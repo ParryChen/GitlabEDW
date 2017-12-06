@@ -440,9 +440,9 @@
     <server>${DB_CONN_ADDRESS}</server>
     <type>POSTGRESQL</type>
     <access>Native</access>
-    <database>${PG_DATABASE}</database>
-    <port>${PG_PORT}</port>
-    <username>${PG_USERNAME}</username>
+    <database>${DB_CONN_DATABASE}</database>
+    <port>${DB_CONN_PORT}</port>
+    <username>${DB_CONN_USERNAME}</username>
     <password>${DB_CONN_PASSWORD}</password>
     <servername />
     <data_tablespace />
