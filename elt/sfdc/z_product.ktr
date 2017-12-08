@@ -511,7 +511,7 @@
       <schema>sfdc</schema>
       <table>z_product</table>
       <key>
-        <name>External Id</name>
+        <name>Record ID</name>
         <field>id</field>
         <condition>=</condition>
         <name2 />
