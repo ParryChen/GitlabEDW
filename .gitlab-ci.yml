@@ -1,6 +1,7 @@
 stages:
   - build
   - extract
+  - model
 
 extract_container:
   stage: build
@@ -40,3 +41,12 @@ zuora:
   script:
     - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
     - elt/zuora/zuora_export.py
+
+model:
+  stage: model
+  image: $CI_REGISTRY_IMAGE/extract:$CI_COMMIT_REF_NAME
+  tags:
+    - analytics
+  script:
+    - envsubst < "elt/config/profiles.yml" > "elt/config/profiles.yml"
+    - dbt run --models /elt/dbt/models --profiles-dir /etl/config
