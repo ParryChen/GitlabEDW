@@ -49,5 +49,5 @@ model:
     - analytics
   script:
     - envsubst < "elt/config/profiles.yml" > "elt/config/profiles.yml"
-    - cd /elt/dbt
+    - cd elt/dbt
     - dbt run  --profiles-dir ../config 
