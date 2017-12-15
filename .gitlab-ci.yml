@@ -26,6 +26,7 @@ sfdc:
   image: $CI_REGISTRY_IMAGE/extract:$CI_COMMIT_REF_NAME
   tags:
     - analytics
+  when: manual
   script:
     - envsubst < "elt/config/kettle/kettle.properties" > "$KETTLE_HOME/.kettle/kettle.properties"
     - cp "elt/config/kettle/repositories.xml" "$KETTLE_HOME/.kettle/repositories.xml"
@@ -38,6 +39,7 @@ zuora:
   image: $CI_REGISTRY_IMAGE/extract:$CI_COMMIT_REF_NAME
   tags:
     - analytics
+  when: manual
   script:
     - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
     - elt/zuora/zuora_export.py
@@ -49,6 +51,8 @@ model:
     - analytics
   script:
     - mkdir -p ~/.dbt
-    - envsubst < "elt/config/dbt/profiles.yml" > "~/.dbt/profiles.yml"
+    - envsubst < "elt/config/dbt/profiles.yml" > "elt/config/dbt/profiles.yml"
+    - cp elt/config/dbt/profiles.yml ~/.dbt/profiles.yml
     - cd elt/dbt
-    - dbt run
+    - dbt debug --config-dir
+    - dbt run 
