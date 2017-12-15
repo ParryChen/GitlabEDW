@@ -1,7 +1,7 @@
 name: 'gitlab_dw'
 version: '1.0'
 
-profile: 'default'
+profile: 'gitlab'
 
 source-paths: ["models"]
 
