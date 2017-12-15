@@ -50,4 +50,4 @@ model:
   script:
     - envsubst < "elt/config/profiles.yml" > "elt/config/profiles.yml"
     - cd elt/dbt
-    - dbt run --profiles-dir /bizops/elt/config/
+    - dbt run --profiles-dir /bizops/elt/config/dbt/
