@@ -50,8 +50,6 @@ model:
   tags:
     - analytics
   script:
-    - mkdir -p ~/.dbt
-    - envsubst < "elt/config/dbt/profiles.yml" > "elt/config/dbt/profiles.yml"
-    - cp elt/config/dbt/profiles.yml ~/.dbt/profiles.yml
+    - envsubst < "elt/config/dbt/profile/profiles.yml" > "elt/config/dbt/profile/profiles.yml"
     - cd elt/dbt
-    - dbt run --profiles-dir ~/.dbt/profiles.yml
+    - dbt run --profiles-dir profile/
