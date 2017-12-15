@@ -48,6 +48,6 @@ model:
   tags:
     - analytics
   script:
-    - envsubst < "elt/config/profiles.yml" > "elt/config/profiles.yml"
+    - envsubst < "elt/config/dbt/profiles.yml" > "elt/config/dbt/profiles.yml"
     - cd elt/dbt
     - dbt run --profiles-dir /bizops/elt/config/dbt/
