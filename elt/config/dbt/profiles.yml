@@ -7,7 +7,7 @@ gitlab:
     prod:
       type: postgres
       threads: 2
-      host: $PG_HOST
+      host: $PG_ADDRESS
       port: $PG_PORT
       user: $PG_USERNAME
       pass: $PG_PASSWORD
@@ -16,7 +16,7 @@ gitlab:
     dev:
       type: postgres
       threads: 2
-      host: $PG_HOST
+      host: $PG_ADDRESS
       port: $PG_PORT
       user: $PG_USERNAME
       pass: $PG_PASSWORD
