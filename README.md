@@ -207,7 +207,7 @@ Together with the `.gitlab-ci.yml` file and [project variables](https://docs.git
 * Develop a roadmap for systems evolution in alignment with the Company’s data architecture plan.
 
 ### GitLab Internal Analytics Architecture
-![GitLab Internal Analytics Architecture](img/WIP_GitLab_Analytics_Architecture.jpg)
+![GitLab Internal Analytics Architecture](img/WIP_ GitLab_Analytics_Architecture.jpg)
 
 #### ETL Layer
 * Since we are using Open Source tools, Pentaho DI is the industry standard when they have OOB connectors (SFDC is the primary need).
