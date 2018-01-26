@@ -8,6 +8,6 @@ SELECT row_number() OVER (
        COALESCE(name, 'Unknown') as name,
        COALESCE(industry, 'Unknown') as industry,
        COALESCE(type, 'Unknown') as type,
-       COALESCE(sales_segmentation, 'Unknown') as sales_segmentation
+       COALESCE(Sales_Segmentation__c, 'Unknown') as sales_segmentation
 
 FROM account 
