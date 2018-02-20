@@ -83,7 +83,7 @@ def getResults(url, username, password, headers, data):
 
 def writeToFile(filename, r):
     logger.debug('Writing to local file: ' + filename)
-    with open(filename + '.csv', "wb") as file:
+    with open(filename + '.csv') as file:
         file.write(r.content)
         logger.debug("Writing file: " + filename + '.csv')
         file.close()
