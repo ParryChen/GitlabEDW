@@ -104,7 +104,7 @@ def replace(fieldList):
 
 def writeToDb(username, password, host, database, item, port, r):
     logger.debug('Writing to ' + database + ' on ' + host)
-    reader = csv.reader(r.iter_lines(), delimiter=',', quotechar='"',
+    reader = csv.reader(r.iter_lines(decode_unicode=True), delimiter=',', quotechar='"',
                         quoting=csv.QUOTE_ALL)
     try:
         mydb = psycopg2.connect(host=host, user=username,
