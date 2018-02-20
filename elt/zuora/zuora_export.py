@@ -3,7 +3,7 @@ import requests
 from requests.auth import HTTPBasicAuth
 import json
 import time
-from ConfigParser import SafeConfigParser
+from configparser import SafeConfigParser
 import psycopg2
 import csv
 import logging
