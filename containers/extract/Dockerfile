@@ -44,11 +44,11 @@ ENV CARTE_MASTER_IS_MASTER  "Y"
 RUN apt-get update \
     && apt-get install -y \
         git \
+        python3 \
+        python3-pip \
         gettext-base \
         libwebkitgtk-1.0-0 \
         software-properties-common \
-    && add-apt-repository ppa:deadsnakes/ppa
-    && apt-get install python3.6
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps
