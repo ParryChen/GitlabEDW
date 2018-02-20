@@ -48,7 +48,6 @@ RUN apt-get update \
         python3-pip \
         gettext-base \
         libwebkitgtk-1.0-0 \
-        software-properties-common \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps
