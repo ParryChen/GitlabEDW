@@ -8,5 +8,6 @@
 *.DS_Store
 *.idea
 *.csv
-Pipfile
-Pipfile.lock
+Pipfile*
+tmp_log.txt
+
