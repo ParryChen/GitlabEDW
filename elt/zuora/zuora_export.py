@@ -133,9 +133,6 @@ def writeToDb(username, password, host, database, item, port, r):
         mydb.close()
     except psycopg2.Error as err:
         logger.debug('Something went wrong: {}'.format(err))
-        # Can show customer information in CI logs. Only use locally.
-        logger.debug('Error: ' + str(row))
-
     logger.debug('Total Count: %s', count)
 
 
