@@ -7,5 +7,6 @@
 *.pyc
 *.DS_Store
 *.idea
+*.csv
 Pipfile
 Pipfile.lock
