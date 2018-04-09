@@ -13,11 +13,6 @@ stages:
   tags:
     - analytics
 
-.manual_elt_job: &manual_elt_job
-  when: manual
-  except:
-    - master
-
 .sfdc_extract: &sfdc_extract
   variables:
     FIXED_SFDC_PASSWORD: $SFDC_PASSWORD
