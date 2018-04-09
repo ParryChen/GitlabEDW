@@ -133,6 +133,14 @@ $ env $(<.env) docker-compose -f stack.yml start
 
 You should be ready to go!
 
+### Working with the CI Pipelines
+
+A sample pipeline is included in the Repo, which is used to power GitLabs data pipeline. Included are a few best practices:
+* Utilization of Cloud SQL for a mananaged PostgreSQL instance.
+* Variables are passed security through project secret variables.
+* A review pipeline, which stands up a test database with manual jobs that can be triggered to run against it. The jobs are manual so they do not consume unnecessary API quotas from the sources.
+* A production pipeline, which is run every 2 hours by a scheduled pipeline trigger.
+
 ### Managing API requests and limits
 
 Many of the SaaS sources have various types of API limits, typically a given quota per day. If you are nearing the limit of a given source, or are iterating frequently on your repo, you may need to implement some additional measures to manage usage.
