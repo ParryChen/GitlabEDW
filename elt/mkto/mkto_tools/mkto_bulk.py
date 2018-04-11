@@ -6,12 +6,17 @@ import csv
 import re
 import os
 import datetime
-
 import requests
 
 from .mkto_token import get_token, mk_endpoint
-from .mkto_leads import get_leads_fieldnames_mkto, describe_leads, write_to_db_from_csv, upsert_to_db_from_csv
+from .mkto_leads import get_leads_fieldnames_mkto, describe_leads, write_to_db_from_csv, upsert_to_db_from_csv, PRIMARY_KEY as LEADS_PRIMARY_KEY
+from .mkto_activities import PRIMARY_KEY as ACTIVITIES_PRIMARY_KEY
 from .mkto_utils import db_open, bulk_filter_builder, get_mkto_config
+from config import MarketoSource, ExportType, ExportOutput
+
+
+FIELD_CREATED_AT = "createdAt"
+FIELD_UPDATED_AT = "updatedAt"
 
 
 def bulk_create_job(filter, data_type, fields=None, format="CSV", column_header_names=None):
@@ -32,7 +37,7 @@ def bulk_create_job(filter, data_type, fields=None, format="CSV", column_header_
         print("No job created. Token Error.")
         return
 
-    create_url = mk_endpoint + 'bulk/v1/' + data_type + '/export/create.json'
+    create_url = mk_endpoint + 'bulk/v1/' + str(data_type) + '/export/create.json'
 
     headers = {
         "Authorization": "Bearer " + str(token),
@@ -105,7 +110,7 @@ def bulk_enqueue_job(data_type, export_id):
         print("No job created. Token Error.")
         return
 
-    enqueue_url = mk_endpoint + 'bulk/v1/' + data_type + '/export/' + export_id + '/enqueue.json'
+    enqueue_url = mk_endpoint + 'bulk/v1/' + str(data_type) + '/export/' + export_id + '/enqueue.json'
 
     headers = {
         "Authorization": "Bearer " + str(token),
@@ -133,7 +138,7 @@ def bulk_job_status(data_type, export_id):
         print("No job created. Token Error.")
         return
 
-    status_url = mk_endpoint + 'bulk/v1/' + data_type + '/export/' + export_id + '/status.json'
+    status_url = mk_endpoint + 'bulk/v1/' + str(data_type) + '/export/' + export_id + '/status.json'
 
     payload = {
         "access_token": token
@@ -160,8 +165,8 @@ def bulk_get_file(data_type, export_id):
         print("No job created. Token Error.")
         return
 
-    file_url = mk_endpoint + 'bulk/v1/' + data_type + '/export/' + export_id + '/file.json'
-    output_file = data_type + '.csv'
+    file_url = mk_endpoint + 'bulk/v1/' + str(data_type) + '/export/' + export_id + '/file.json'
+    output_file = str(data_type) + '.csv'
 
     payload = {
         "access_token": token
@@ -214,7 +219,7 @@ def bulk_cancel_job(data_type, export_id):
         print("No job created. Token Error.")
         return
 
-    cancel_url = mk_endpoint + 'bulk/v1/' + data_type + '/export/' + export_id + '/cancel.json'
+    cancel_url = mk_endpoint + 'bulk/v1/' + str(data_type) + '/export/' + export_id + '/cancel.json'
 
     headers = {
         "Authorization": "Bearer " + str(token),
@@ -257,24 +262,24 @@ def bulk_export(args):
         date_end = next_day.strftime("%Y-%m-%d") + 'T00:00:00Z'
         date_start = offset.strftime("%Y-%m-%d") + 'T00:00:00Z'
 
-    if args.type == "created":
-        pull_type = "createdAt"
+    if args.type == ExportType.CREATED:
+        pull_type = FIELD_CREATED_AT
 
-    if args.type == "updated":
-        pull_type = "updatedAt"
+    if args.type == ExportType.UPDATED:
+        pull_type = FIELD_UPDATED_AT
 
-    if args.source == "activities":
+    if args.source == MarketoSource.ACTIVITIES:
         # If Activities, default is to get all activity types. All fields are returned by Marketo API by default
         activity_objects = get_mkto_config('Activities', 'objects')
         activity_ids = [int(get_mkto_config(ob, 'id')) for ob in activity_objects.split(',')]
-        primary_key = "marketoguid"
+        primary_key = ACTIVITIES_PRIMARY_KEY
 
-    if args.source == "leads":
+    if args.source == MarketoSource.LEADS:
         # This is an API call to Marketo. Should probably pull from static config and periodically check for differences
         fields = get_leads_fieldnames_mkto(describe_leads())
-        primary_key="id"
+        primary_key = LEADS_PRIMARY_KEY
 
-    output_file = args.source + '.csv'
+    output_file = str(args.source) + '.csv'
     filter = bulk_filter_builder(start_date=date_start, end_date=date_end, pull_type=pull_type, activity_ids=activity_ids)
     new_job = bulk_create_job(filter=filter, data_type=args.source, fields=fields)
 
@@ -285,12 +290,12 @@ def bulk_export(args):
     print("Get Results File")
     bulk_get_file(args.source, export_id)
 
-    if args.output == "db":
+    if args.output == ExportOutput.DB:
         print("Upserting to Database")
         with db_open(**vars(args)) as db:
             upsert_to_db_from_csv(db, output_file, primary_key)
 
-    if args.nodelete or args.output == "file":
+    if args.nodelete or args.output == ExportOutput.FILE:
         return
     else:
         os.remove(output_file)

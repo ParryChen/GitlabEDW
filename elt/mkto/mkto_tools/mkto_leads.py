@@ -9,10 +9,11 @@ import requests
 
 from .mkto_token import get_token, mk_endpoint
 from .mkto_schema import Schema, Column, data_type
+from config import MarketoSource
 
 
 PG_SCHEMA = 'mkto'
-PG_TABLE = 'leads'
+PG_TABLE = str(MarketoSource.LEADS)
 PRIMARY_KEY = 'id'
 
 def describe_schema(args) -> Schema:
