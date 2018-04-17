@@ -15,6 +15,7 @@ simple-salesforce = "*"
 SQLAlchemy = "*"
 Pyrseas = "*"
 psycopg2 = "== 2.7.4"
+"elt" = {path="elt/lib/elt.py"}
 
 [dev-packages]
 "flake8" = "*"
