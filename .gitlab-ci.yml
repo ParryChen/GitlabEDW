@@ -13,7 +13,20 @@ stages:
   tags:
     - analytics
 
-.sfdc_extract: &sfdc_extract
+.marketo_extract: &marketo_extract
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - bash processes/mkto_processor.sh
+    - stop_cloudsqlproxy
+
+# Stage: extract
+
+## Production Jobs
+
+sfdc_extract: &sfdc_extract
   variables:
     FIXED_SFDC_PASSWORD: $SFDC_PASSWORD
   stage: extract
@@ -26,7 +39,7 @@ stages:
     - kitchen.sh -file=elt/sfdc/sfdc_extract.kjb -level=Minimal
     - stop_cloudsqlproxy
 
-.zuora: &zuora
+zuora_extract: &zuora
   variables:
     FIXED_ZUORA_PASSWORD: $ZUORA_PASSWORD
   stage: extract
@@ -38,7 +51,7 @@ stages:
     - python3 elt/zuora/zuora_export.py
     - stop_cloudsqlproxy
 
-.pings: &pings
+pings_extract: &pings
   stage: extract
   <<: *job_definition
   script:
@@ -47,16 +60,24 @@ stages:
     - bash processes/hosts_to_sfdc/python_timecheck.sh
     - stop_cloudsqlproxy
 
-.marketo: &marketo
-  stage: extract
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - bash processes/mkto_processor.sh
-    - stop_cloudsqlproxy
+marketo_extract:
+  <<: *marketo_extract
+  only:
+    - master
 
-.dbt:
+# Manual Jobs
+
+marketo_extract_manual:
+  <<: *marketo_extract
+  only:
+    - branches
+  except:
+    - master
+  when: manual
+
+# Stage: model
+
+dbt: &dbt
   stage: model
   <<: *job_definition
   script:
@@ -68,7 +89,9 @@ stages:
     - dbt -d test --profiles-dir profile
     - stop_cloudsqlproxy
 
-.sfdc_update: &sfdc_update
+# Stage: update
+
+sfdc_update: &sfdc_update
   stage: update
   <<: *job_definition
   script:
@@ -77,7 +100,7 @@ stages:
     - python3 processes/sfdc_processor.py
     - stop_cloudsqlproxy
 
-.sfdc_snapshot: &sfdc_snapshot
+sfdc_snapshot: &sfdc_snapshot
   stage: update
   <<: *job_definition
   script:
@@ -86,87 +109,7 @@ stages:
     - python3 elt/util/snapshot.py
     - stop_cloudsqlproxy
 
-# Production Jobs
-
-sfdc_extract_prod:
-  <<: *sfdc_extract
-  only:
-    - master
-
-zuora_prod:
-  <<: *zuora
-  only:
-    - master
-
-pings_prod:
-  <<: *pings
-  only:
-    - master
-
-dbt_prod:
-  <<: *dbt
-  only:
-    - master
-
-sfdc_update_prod:
-  <<: *sfdc_update
-  only:
-    - master
-
-sfdc_snapshot_prod:
-  <<: *sfdc_snapshot
-  only:
-    - master
-
-# Review Jobs
-
-sfdc_extract_review:
-  <<: *sfdc_extract
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-zuora_review:
-  <<: *zuora
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-pings_review:
-  <<: *pings
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-dbt_review:
-  <<: *dbt
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-sfdc_update_review:
-  <<: *sfdc_update
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-sfdc_snapshot_review:
-  <<: *sfdc_snapshot
-  only:
-    - branches
-  except:
-    - master
-  when: manual
+# Stage: review 
 
 review:
   stage: review
@@ -185,6 +128,8 @@ review:
     - branches
   except:
     - master
+
+# Stage: review_stop
 
 review_stop:
   stage: review_stop
