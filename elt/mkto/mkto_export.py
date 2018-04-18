@@ -1,15 +1,15 @@
-#!/usr/bin/python3
 import argparse
 import sys
 
 from enum import Enum
+from elt.schema import schema_apply, SchemaException
+from elt.utils import db_open
+from elt.cli import parser_db_conn, parser_date_window
 from mkto_tools.mkto_bulk import bulk_export
-from mkto_tools.mkto_schema import schema_apply, SchemaException
 from mkto_tools.mkto_leads import describe_schema as describe_leads_schema
 from mkto_tools.mkto_activities import describe_schema as describe_activities_schema
-from mkto_tools.mkto_utils import db_open
 from mkto_tools.mkto_token import get_token
-from config import MarketoSource, ExportType, ExportOutput, parser_db_conn
+from config import MarketoSource, ExportType, ExportOutput
 
 
 schema_func_map = {
@@ -48,12 +48,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Use the Marketo Bulk Export to get Leads or Activities")
 
     parser_db_conn(parser, required=False)
-
-    parser.add_argument('action',
-                        type=MarketoAction.from_str,
-                        choices=list(MarketoAction),
-                        default=MarketoAction.EXPORT,
-                        help="export: bulk export data into the output.\ndescribe: export the schema into a schema file.")
+    parser_date_window(parser)
 
     parser.add_argument('-s',
                         dest="source",
@@ -75,18 +70,6 @@ if __name__ == '__main__':
                         choices=list(ExportType),
                         default=ExportType.CREATED,
                         help="Specifies either created or updated. Use updated for incremental pulls. Default is created.")
-
-    parser.add_argument('--days',
-                        type=int,
-                        help="Specify the number of preceding days from the current time to get incremental records for. Only used for lead records.")
-
-    parser.add_argument('-b',
-                        dest="start",
-                        help="The start date in the isoformat of 2018-01-01. This will be formatted properly downstream.")
-
-    parser.add_argument('-e',
-                        dest="end",
-                        help="The end date in the isoformat of 2018-02-01. This will be formatted properly downstream.")
 
     parser.add_argument('--nodelete',
                         action='store_true',

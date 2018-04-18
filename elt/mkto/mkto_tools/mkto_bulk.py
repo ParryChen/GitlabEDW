@@ -8,9 +8,10 @@ import requests
 import psycopg2
 import psycopg2.sql
 
+from elt.utils import db_open
 from .mkto_token import get_token, mk_endpoint
 from .mkto_leads import get_leads_fieldnames_mkto, describe_leads
-from .mkto_utils import db_open, bulk_filter_builder, get_mkto_config
+from .mkto_utils import bulk_filter_builder, get_mkto_config
 from config import MarketoSource, ExportType, ExportOutput, config_table_name, config_primary_key
 
 

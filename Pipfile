@@ -14,8 +14,8 @@ tldextract = "*"
 simple-salesforce = "*"
 SQLAlchemy = "*"
 Pyrseas = "*"
-psycopg2 = "== 2.7.4"
-"elt" = {path="elt/lib/elt.py"}
+"psycopg2" = "==2.7.4"
+"ae7a3bd" = {path = "./elt/lib", editable = true}
 
 [dev-packages]
 "flake8" = "*"
