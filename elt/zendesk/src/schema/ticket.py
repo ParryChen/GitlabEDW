@@ -11,16 +11,20 @@ def describe_schema(args) -> Schema:
     table_schema = args.schema or PG_SCHEMA
 
     # curry the Column object
-    column = lambda column_name, data_type, is_nullable=True: Column(table_schema=args.schema,
-                                                                     table_name=table_name,
-                                                                     column_name=column_name,
-                                                                     data_type=data_type.value,
-                                                                     is_nullable=is_nullable)
+    def column(column_name, data_type, *,
+               is_nullable=True,
+               is_mapping_key=False):
+        return Column(table_schema=table_schema,
+                      table_name=table_name,
+                      column_name=column_name,
+                      data_type=data_type.value,
+                      is_nullable=is_nullable,
+                      is_mapping_key=is_mapping_key)
 
     return Schema(table_schema, [
-        column("id",                     DBType.Integer),
+        column("id",                     DBType.Integer, is_mapping_key=True),
         column("url",                    DBType.String),
-        column("external_id",            DBType.String),
+        column("external_id",            DBType.String, is_mapping_key=True),
         column("type",                   DBType.String),
         column("subject",                DBType.String),
         column("raw_subject",            DBType.String),
