@@ -8,11 +8,6 @@ class MarketoSource(OptionEnum):
     ACTIVITIES = "activities"
 
 
-class ExportOutput(OptionEnum):
-    DB = "db"
-    FILE = "file"
-
-
 class ExportType(OptionEnum):
     CREATED = "created"
     UPDATED = "updated"

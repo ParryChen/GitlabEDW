@@ -1,51 +1,59 @@
-"""BizOps Zendesk Export
-Usage:
-  bizops-zendesk export [-S <SCHEMA>] [-T <TABLE_NAME>] [-d <DATABASE>] [-H <HOST>]
-                        [-p <PORT>] [-u <USER>] [-W <PASSWORD>] [--days=<DAYS>]
-                        [-b <START>] [-e <END>] -s (leads|activities)
-                        [(-o db|[-o file] -F <OUTPUT_FILE>)]
-                        [-t (created|updated)] [--nodelete] [-F OUTPUT_FILE]
-  bizops-zendesk (-h|--help)
+import argparse
+import schema.ticket as ticket
+
+from elt.cli import parser_db_conn, parser_date_window, parser_output
+from elt.utils import db_open
+from elt.schema import schema_apply
+from enum import Enum
 
 
-Use the Marketo Bulk Export to get Leads or Activities
+def action_export(args):
+    pass
 
-Optional arguments:
-  -h, --help            show this help message and exit
-  -S SCHEMA, --schema SCHEMA
-                        Database schema to use.
-  -T TABLE_NAME, --table TABLE_NAME
-                        Table to import the data to.
-  -d DATABASE, --db DATABASE
-                        Database to import the data to.
-  -H HOST, --host HOST  Database host address.
-  -p PORT, --port PORT  Database port.
-  -u USER, --user USER  Specifies the user to connect to the database with.
-  -W PASSWORD, --password PASSWORD
-                        Specify password
-  --days DAYS           Specify the number of preceding days from the current
-                        time to get incremental records for. Only used for
-                        lead records.
-  -b START              The start date in the isoformat of 2018-01-01. This
-                        will be formatted properly downstream.
-  -e END                The end date in the isoformat of 2018-02-01. This will
-                        be formatted properly downstream.
-  -s {leads,activities}
-                        Specifies either leads or activies records.
-  -o {db,file}          Specifies the output store for the extracted data.
-  -t {created,updated}  Specifies either created or updated. Use updated for
-                        incremental pulls. Default is created.
-  --nodelete            If argument is provided, the CSV file generated will
-                        not be deleted.
-  -F OUTPUT_FILE, --output-file OUTPUT_FILE
-                        Specifies the output to write the output to. Implies
-                        `-o file`.
 
-"""
-from elt.cli import OptionEnum
+def action_schema_apply(args):
+    schema = ticket.describe_schema(args)
+    with db_open(**vars(args)) as db:
+        schema_apply(db, schema)
+
+
+class Action(Enum):
+    EXPORT = ('export', action_export)
+    APPLY_SCHEMA = ('apply_schema', action_schema_apply)
+
+    @classmethod
+    def from_str(cls, name):
+        print(name)
+        return cls[name.upper()]
+
+    def __str__(self):
+        return self.value[0]
+
+    def __call__(self, args):
+        return self.value[1](args)
+
+
+def parse():
+    parser = argparse.ArgumentParser(
+        description="Use the Zendesk Ticket API to retrieve ticket data.")
+
+    parser_db_conn(parser)
+    parser_date_window(parser)
+    parser_output(parser)
+
+    parser.add_argument('action',
+                        type=Action.from_str,
+                        choices=list(Action),
+                        default=Action.EXPORT,
+                        help=("export: bulk export data into the output.\n"
+                              "apply_schema: export the schema into a schema file."))
+
+    return parser.parse_args()
 
 
 def main():
-    print("Hello.")
+    args = parse()
+    args.action(args)
+
 
 main()
