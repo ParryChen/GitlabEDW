@@ -290,7 +290,7 @@ def bulk_export(args):
     if args.output == ExportOutput.DB:
         print("Upserting to Database")
         with db_open(**vars(args)) as db:
-            upsert_to_db_from_csv(db, output_file, primary_key)
+            upsert_to_db_from_csv(db, output_file, primary_key=primary_key)
 
     if args.nodelete or args.output == ExportOutput.FILE:
         return
