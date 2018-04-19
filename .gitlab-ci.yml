@@ -1,3 +1,6 @@
+variables:
+  PYTHONPATH: /bizops/bizops/elt/lib/:$PYTHONPATH
+
 stages:
   - review
   - build
