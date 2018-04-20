@@ -50,6 +50,7 @@ def describe_schema(args) -> Schema:
         column("satisfaction_rating",    DBType.JSON),
         column("sharing_agreement_ids",  DBType.ArrayOfID),
         column("followup_ids",           DBType.ArrayOfID),
+        column("email_cc_ids",           DBType.ArrayOfID),
         column("via_followup_source_id", DBType.Integer),
         column("macro_ids",              DBType.ArrayOfID),
         column("ticket_form_id",         DBType.Integer),
@@ -58,4 +59,10 @@ def describe_schema(args) -> Schema:
         column("is_public",              DBType.Boolean),
         column("created_at",             DBType.Date),
         column("updated_at",             DBType.Date),
+        column("generated_timestamp",    DBType.Date),
+        column("fields",                 DBType.JSON),
     ])
+
+
+def table_name(args):
+    return args.table_name or PG_TABLE
