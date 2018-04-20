@@ -1,0 +1,11 @@
+#!/bin/bash
+# ./get_tables /Users/jacobschatz/projects/gitlab-development-kit/postgresql gitlabhq_development
+psql -h $1 -d $2 -f ./get_tables.sql
+output=/tmp/gitlabhq_tables_output
+mkdir $/tmp/gitlabhq_tables_output
+chmod +x /tmp/gitlab_tables.csv
+while read p; do
+	psql -h $1 -d $2 -c "\copy $p to $output/$p.csv with csv"
+done </tmp/gitlab_tables.csv
+
+
