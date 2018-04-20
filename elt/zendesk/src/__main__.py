@@ -4,12 +4,12 @@ import schema.ticket as ticket
 from elt.cli import parser_db_conn, parser_date_window, parser_output
 from elt.utils import db_open
 from elt.schema import schema_apply
-from export import export
+from export import extract
 from enum import Enum
 
 
 def action_export(args):
-    export(args)
+    extract(args)
 
 
 def action_schema_apply(args):
