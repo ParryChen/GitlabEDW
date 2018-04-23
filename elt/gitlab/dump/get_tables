@@ -1,11 +1,29 @@
 #!/bin/bash
-# ./get_tables /Users/jacobschatz/projects/gitlab-development-kit/postgresql gitlabhq_development
+
+# ./get_tables host db_name
+# e.g. ./get_tables /Users/jacobschatz/projects/gitlab-development-kit/postgresql gitlabhq_development
 psql -h $1 -d $2 -f ./get_tables.sql
 output=/tmp/gitlabhq_tables_output
-mkdir $/tmp/gitlabhq_tables_output
-chmod +x /tmp/gitlab_tables.csv
+table_list=/tmp/gitlab_tables.csv
+mkdir $output
+chmod +x $table_list
 while read p; do
-	psql -h $1 -d $2 -c "\copy $p to $output/$p.csv with csv"
-done </tmp/gitlab_tables.csv
+  psql -h $1 -d $2 -c "\copy $p to $output/$p.csv with csv"
+done <$table_list
+needs_pseudo_anonymous=(users)
+echo ${needs_pseudo_anonymous[0]}
 
+# loop through things needing pseudoanon
+for item in ${needs_pseudo_anonymous[*]} do
+  new_lines=""
+  while read p; do
+    new_p=${p};
+    while IFS=',' read -ra row; do
+      sha="$(python sha512.py -s ${row[0]})"
+      new_p="${p/$row/$sha}"
+      new_lines=$'\n$new_p'
+    done <<< "$p"
+  done <$output/${needs_pseudo_anonymous[0]}.csv
+  echo $new_lines
+done
 
