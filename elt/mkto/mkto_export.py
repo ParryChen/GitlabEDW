@@ -4,7 +4,7 @@ import sys
 from enum import Enum
 from elt.schema import schema_apply, SchemaException
 from elt.utils import db_open
-from elt.cli import parser_db_conn, parser_date_window
+from elt.cli import parser_db_conn, parser_date_window, parser_output
 from mkto_tools.mkto_bulk import bulk_export
 from mkto_tools.mkto_leads import describe_schema as describe_leads_schema
 from mkto_tools.mkto_activities import describe_schema as describe_activities_schema
@@ -49,6 +49,7 @@ if __name__ == '__main__':
 
     parser_db_conn(parser, required=False)
     parser_date_window(parser)
+    parser_output(parser)
 
     parser.add_argument('action',
                         type=MarketoAction.from_str,
@@ -56,7 +57,6 @@ if __name__ == '__main__':
                         default=MarketoAction.EXPORT,
                         help=("export: bulk export data into the output.\n"
                               "describe: export the schema into a schema file."))
-
 
     parser.add_argument('-s',
                         dest="source",
@@ -72,11 +72,7 @@ if __name__ == '__main__':
                         default=ExportType.CREATED,
                         help="Specifies either created or updated. Use updated for incremental pulls. Default is created.")
 
-
     args = parser.parse_args()
-
-    if args.output_file is not None:
-        args.output = 'file' # force file output
 
     try:
         args.action(args)

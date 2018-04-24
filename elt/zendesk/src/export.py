@@ -121,7 +121,6 @@ def flatten(schema: Schema, table_name, entry):
 
 def flatten_value(db_type: DBType, value):
     null = lambda x: x if x is not None else 'null'
-    noop = lambda x: x
     # X -> 'wx(q|w)'
     around = lambda w, x, q=None: ''.join((str(w), str(x), str(q or w)))
     quote = functools.partial(around, "'")

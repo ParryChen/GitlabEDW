@@ -63,7 +63,6 @@ def bulk_create_job(filter, data_type, fields=None, format="CSV", column_header_
                              json=payload,
                              headers=auth_headers(token))
 
-    import pdb; pdb.set_trace()
     if response.status_code == 200:
         r_json = response.json()
         if r_json.get("success"):
@@ -238,7 +237,7 @@ def bulk_export(args):
 
     try:
         window = DateWindow(args, formatter=lambda t: t.isoformat() + 'Z')
-        (start_date, end_date) = window.formatted_range()
+        (date_start, date_end) = window.formatted_range()
     except TypeError:
         print("Start date is not in the proper format.")
         return
