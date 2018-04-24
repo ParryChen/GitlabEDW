@@ -8,4 +8,4 @@ SELECT
   usage60.*
 FROM
   usage60
-  JOIN cleaned_urls AS curls ON coalesce(usage60.hostname, usage60.source_ip) = curls.domain
+  JOIN public.cleaned_urls AS curls ON coalesce(usage60.hostname, usage60.source_ip) = curls.domain
