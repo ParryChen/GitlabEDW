@@ -1,7 +1,7 @@
 from elt.schema import Schema, Column, DBType
 
 
-PG_SCHEMA = 'zdsk'
+PG_SCHEMA = 'zendesk'
 PG_TABLE = 'tickets'
 PRIMARY_KEY = 'id' # TODO: confirm
 

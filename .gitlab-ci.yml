@@ -29,8 +29,8 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - python3 elt/zendesk/src/__main__.py --schema zdsk apply_schema
-    - python3 elt/zendesk/src/__main__.py --schema zdsk --days=1 export
+    - python3 elt/zendesk/src/__main__.py --schema zendesk apply_schema
+    - python3 elt/zendesk/src/__main__.py --schema zendesk --days=1 export
     - stop_cloudsqlproxy
 
 # Stage: extract
