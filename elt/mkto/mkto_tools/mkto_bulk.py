@@ -9,7 +9,7 @@ import psycopg2
 import psycopg2.sql
 
 from elt.utils import db_open
-from elt.cli import ExportOutput
+from elt.cli import ExportOutput, DateWindow
 from elt.process import write_to_db_from_csv, upsert_to_db_from_csv
 from .mkto_token import get_token, mk_endpoint
 from .mkto_leads import get_leads_fieldnames_mkto, describe_leads
@@ -236,30 +236,12 @@ def bulk_export(args):
     activity_ids = None
     output_file = "{}.csv".format(args.source)
 
-    # Validates that the date is of the format "YYYY-MM-DD".
-    iso_check = re.compile(r'^\d{4}-\d{2}-\d{2}')
-    if args.start is not None:
-        try:
-            iso_check.match(args.start)
-            date_start = args.start + 'T00:00:00Z'
-        except TypeError:
-            print("Start date is not in the proper format.")
-            return
-
-    if args.end is not None:
-        try:
-            iso_check.match(args.end)
-            date_end = args.end + 'T00:00:00Z'
-        except TypeError:
-            print("Start date is not in the proper format.")
-            return
-
-    if args.days is not None:
-        date_now = datetime.datetime.now()
-        next_day = date_now + datetime.timedelta(days=1)
-        offset = date_now - datetime.timedelta(days=args.days)
-        date_end = next_day.strftime("%Y-%m-%d") + 'T00:00:00Z'
-        date_start = offset.strftime("%Y-%m-%d") + 'T00:00:00Z'
+    try:
+        window = DateWindow(args, formatter=lambda t: t.isoformat() + 'Z')
+        (start_date, end_date) = window.formatted_range()
+    except TypeError:
+        print("Start date is not in the proper format.")
+        return
 
     if args.type == ExportType.CREATED:
         pull_type = FIELD_CREATED_AT

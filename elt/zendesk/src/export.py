@@ -8,6 +8,7 @@ import asyncio
 from tempfile import NamedTemporaryFile
 from datetime import datetime
 from requests.auth import HTTPBasicAuth
+from elt.cli import DateWindow
 from elt.utils import compose, db_open
 from elt.schema import DBType, Schema, ExceptionAggregator, AggregateException
 from elt.process import write_to_db_from_csv, upsert_to_db_from_csv
@@ -25,9 +26,8 @@ def get_auth():
 
 
 def extract(args):
-    exporter = export_file(args,
-                           args.start_time,
-                           args.end_time)
+    window = DateWindow(args, formatter=datetime.timestamp)
+    exporter = export_file(args, *window.formatted_range())
     importer = import_file(args, exporter)
 
     loop = asyncio.get_event_loop()
@@ -52,18 +52,17 @@ def export_file(args, start_time, end_time):
     envelope = None
 
     def get_tickets(envelope):
-        if envelope is None:
-            tickets_url = "{}/incremental/tickets.json".format(ENDPOINT)
-            payload = {
-                "start_time": start_time,
-            }
+        tickets_url = "{}/incremental/tickets.json".format(ENDPOINT)
+        payload = {
+            "start_time": start_time,
+        }
 
-            return requests.get(tickets_url,
-                                 auth=get_auth(),
-                                 params=payload)
-        else:
-            return requests.get(envelope['next_page'],
-                                auth=get_auth())
+        if envelope is not None:
+            payload['start_time'] = envelope['end_time']
+
+        return requests.get(tickets_url,
+                            params=payload,
+                            auth=get_auth())
 
     def finished(envelope):
         if envelope is None: return False
@@ -72,21 +71,25 @@ def export_file(args, start_time, end_time):
           envelope['end_time'] <= end_time
 
     while not finished(envelope):
-        envelope = get_tickets(envelope).json();
+        envelope = get_tickets(envelope).json()
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
             print("Wrote response at {}".format(f.name))
 
-        print("Found {} tickets.".format(envelope['count']))
         try:
-            yield flatten_csv(args, envelope['tickets'])
+            schema = ticket.describe_schema(args)
+            yield flatten_csv(args, schema, envelope['tickets'])
         except AggregateException as e:
             [print(ex) for ex in e.exceptions]
 
 
-def flatten_csv(args, entries):
-    schema = ticket.describe_schema(args)
+def flatten_csv(args, schema, entries):
+    """
+    Flatten a list of objects according to the specfified schema.
+
+    Returns the output filename
+    """
     table_name = ticket.table_name(args)
     output_file = args.output_file or "tickets-{}.csv".format(datetime.utcnow().timestamp())
     flatten_entry = functools.partial(flatten, schema, table_name)
@@ -95,7 +98,7 @@ def flatten_csv(args, entries):
     with open(output_file, 'w') as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=header.keys())
         writer.writeheader()
-        [writer.writerow(flatten_entry(entry)) for entry in entries]
+        writer.writerows(map(flatten_entry, entries))
 
     return output_file
 
