@@ -140,6 +140,5 @@ def flatten_value(db_type: DBType, value):
     }
 
     strategy = strategies.get(db_type, null)
-    print("Strategy: {}".format(strategy))
 
     return compose(null, strategy)(value)
