@@ -1,1 +1,0 @@
-Types = {'int', 'double'}
