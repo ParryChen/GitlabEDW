@@ -232,7 +232,7 @@ If you want direct access to the data warehouse (outside of Looker or JupyterHub
 * Run `gcloud auth application-default login`
 * Connect to cloudsqlproxy `./cloud_sql_proxy -instances=gitlab-analysis:us-west1:dev-bizops=tcp:5432`
 * Connect to the Data Warehouse through the terminal (a separate tab) with `psql "host=127.0.0.1 sslmode=disable dbname=dw_production user=<username>`
-* Alternatively, use your favorite database tool with the host and database specified above.
+* Alternatively, use your favorite database tool with `host=127.0.0.1` and `dbname=dw_production`
 
 #### Hosts Records Dataflow
 
