@@ -438,13 +438,13 @@
   </notepads>
   <connection>
     <name>PG</name>
-    <server>${DB_CONN_ADDRESS}</server>
+    <server>127.0.0.1</server>
     <type>POSTGRESQL</type>
     <access>Native</access>
-    <database>${DB_CONN_DATABASE}</database>
-    <port>${DB_CONN_PORT}</port>
-    <username>${DB_CONN_USERNAME}</username>
-    <password>${DB_CONN_PASSWORD}</password>
+    <database>dw_production</database>
+    <port>5432</port>
+    <username>gitlab</username>
+    <password>Encrypted 64353538414f4c64563876594437474ccad2fc8127eac6d1a03ba628d6c2fded</password>
     <servername />
     <data_tablespace />
     <index_tablespace />
@@ -463,7 +463,7 @@
       </attribute>
       <attribute>
         <code>PORT_NUMBER</code>
-        <attribute>${DB_CONN_PORT}</attribute>
+        <attribute>5432</attribute>
       </attribute>
       <attribute>
         <code>PRESERVE_RESERVED_WORD_CASE</code>
@@ -1897,15 +1897,15 @@
       <method>none</method>
       <schema_name />
     </partitioning>
-    <targeturl>${SFDC_URL}</targeturl>
-    <username>${SFDC_USERNAME}</username>
-    <password>${SFDC_PASSWORD}</password>
+    <targeturl>https://login.salesforce.com/services/Soap/u/37.0</targeturl>
+    <username>bflood@gitlab.com</username>
+    <password>Encrypted 4272694f246330363034333434656c304637cae8cba658cb93adbc09bb64cdbfa1f7</password>
     <timeout>60000</timeout>
     <useCompression>N</useCompression>
     <module>Opportunity</module>
-    <condition>SystemModStamp = LAST_N_DAYS:3</condition>
+    <condition>Opportunity_Owner__c != null</condition>
     <specifyQuery>N</specifyQuery>
-    <query />
+    <query>WHERE 'opportunity_owner__c' IS NOT NULL</query>
     <include_targeturl>N</include_targeturl>
     <targeturl_field />
     <include_module>N</include_module>
