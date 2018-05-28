@@ -239,7 +239,7 @@ class NetsuiteClient:
         return self.client.type_factory(namespace)
 
 
-    def export_supported_entities(self):
+    def export_supported_entities(self, only_transactions=False):
         """
         Return a list of initialized objects of main entities
 
@@ -254,17 +254,18 @@ class NetsuiteClient:
         """
         entities = []
 
-        currency = Currency(self)
-        entities.append(currency)
+        if only_transactions == False:
+            currency = Currency(self)
+            entities.append(currency)
 
-        department = Department(self)
-        entities.append(department)
+            department = Department(self)
+            entities.append(department)
 
-        subsidiary = Subsidiary(self)
-        entities.append(subsidiary)
+            subsidiary = Subsidiary(self)
+            entities.append(subsidiary)
 
-        account = Account(self)
-        entities.append(account)
+            account = Account(self)
+            entities.append(account)
 
         transaction = Transaction(self)
         entities.append(transaction)

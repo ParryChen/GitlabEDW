@@ -1,4 +1,3 @@
-import os
 import logging
 import psycopg2
 import psycopg2.sql
@@ -20,7 +19,8 @@ def extract_transaction_type(args):
     window = DateWindow(args, formatter=datetime.date)
     start_time, end_time = window.formatted_range()
 
-    logging.info("Extracting Transaction Types")
+    logging.info("NetSuite Extract Transaction Types Started")
+    logging.info("Date interval = [{},{}]".format(start_time, end_time))
 
     # Initialize the SOAP client and fetc the wsdl
     client = NetsuiteClient()
