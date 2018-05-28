@@ -3,6 +3,7 @@ import argparse
 from soap_api.netsuite_soap_client import NetsuiteClient
 from soap_api.account import Account
 from soap_api.test import test_client
+from soap_api.utils.extract_transaction_type import extract_transaction_type
 
 from elt.cli import parser_db_conn, parser_date_window, parser_output, parser_logging
 from elt.utils import setup_logging, setup_db
@@ -30,10 +31,15 @@ def action_test(args):
     test_client(args)
 
 
+def action_extract_type(args):
+    extract_transaction_type(args)
+
+
 class Action(Enum):
     EXPORT = ('export', action_export)
     APPLY_SCHEMA = ('apply_schema', action_schema_apply)
     TEST = ('test', action_test)
+    EXTRACT_TYPE = ('extract_type', action_extract_type)
 
     @classmethod
     def from_str(cls, name):
@@ -61,7 +67,8 @@ def parse():
                         default=Action.EXPORT,
                         help=("export: bulk export data into the output.\n"
                               "apply_schema: export the schema into a schema file.\n"
-                              "test: test the netsuite client."))
+                              "test: test the netsuite client.\n"
+                              "extract_type: extract the type for fetched Transactions."))
 
     return parser.parse_args()
 

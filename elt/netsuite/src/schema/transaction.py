@@ -24,9 +24,12 @@ def describe_schema(args) -> Schema:
                       is_mapping_key=is_mapping_key)
 
     return Schema(table_schema,
-        [ column("internal_id", DBType.Long, is_mapping_key=True) ]  \
+        [
+          column("internal_id",      DBType.Long, is_mapping_key=True),
+          column("transaction_type", DBType.String),
+        ]  \
         + utils.columns_from_mappings(column, COLUMN_MAPPINGS)  \
-        + [ column("imported_at", DBType.Timestamp) ]
+        + [ column("imported_at",    DBType.Timestamp) ]
     )
 
 

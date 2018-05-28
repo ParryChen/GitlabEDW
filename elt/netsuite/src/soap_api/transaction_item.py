@@ -3,7 +3,7 @@ import json
 import datetime
 
 import schema.transaction_item as transaction_item_schema
-import soap_api.utils as utils
+import soap_api.utils.utils as utils
 
 class TransactionItem:
     """
