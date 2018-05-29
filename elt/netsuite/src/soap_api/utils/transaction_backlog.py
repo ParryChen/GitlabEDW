@@ -20,8 +20,8 @@ def transaction_backlog(args):
 
     Otherwise, find the earliest modified date fetched and use it as a pivot
      date for creating a search date interval [start, end] with:
-     end =  earliest modified date in DB
-     start = end - days provided  in ards.days
+     end =  {earliest modified date in DB} + 1 day (interval's end is not inclusive)
+     start = {earliest modified date in DB} - days provided in ards.days
 
     We re-fetch the earliest modified date in order to be sure that no records
      are missing between calls to transaction_backlog()
@@ -56,8 +56,8 @@ def transaction_backlog(args):
             logging.info("No data fetched yet - aborting backlog")
             return None
 
-        end_time = result[0].date()
-        start_time = end_time - days
+        end_time = result[0].date() + datetime.timedelta(days=1)
+        start_time = result[0].date() - days
 
         return (start_time, end_time)
     except psycopg2.Error as err:
