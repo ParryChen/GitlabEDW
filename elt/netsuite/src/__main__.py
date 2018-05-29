@@ -2,7 +2,6 @@ import argparse
 import logging
 
 from soap_api.netsuite_soap_client import NetsuiteClient
-from soap_api.account import Account
 from soap_api.test import test_client
 from soap_api.utils.extract_transaction_type import extract_transaction_type
 from soap_api.utils.transaction_backlog import transaction_backlog
@@ -16,11 +15,10 @@ from export import extract
 from enum import Enum
 
 
-def action_export(args, only_transactions=False):
-    extract(args, only_transactions)
-
-
 def action_schema_apply(args):
+    """
+    Create or update the schema in our DW for all supported entities
+    """
     supported_entity_classes = NetsuiteClient.supported_entity_classes()
 
     with db_open() as db:
@@ -29,11 +27,28 @@ def action_schema_apply(args):
             schema_apply(db, schema)
 
 
-def action_test(args):
-    test_client(args)
+def action_export(args):
+    """
+    Extract the data for all supported entities and export them to our DW
+    """
+
+    # Initialize the SOAP client and fetch the wsdl
+    client = NetsuiteClient()
+
+    # Login
+    if client.login():
+        entities_to_export = client.export_supported_entities()
+
+        extract(args, entities_to_export)
+    else:
+        logging.info("Could NOT login to NetSuite - Script Failed")
 
 
 def action_extract_type(args):
+    """
+    Extract the type of transactions for a given date interval
+      and update the stored Transactions with the fetched type.
+    """
     extract_transaction_type(args)
 
 
@@ -50,13 +65,32 @@ def action_backlog(args):
         args.start = date_range[0].isoformat()
         args.end  = date_range[1].isoformat()
 
-        # Run the export script ONLY for Transactions
-        action_export(args, only_transactions=True)
+        # Initialize the SOAP client and fetch the wsdl
+        client = NetsuiteClient()
 
-        # Run the extract type script
-        action_extract_type(args)
+        # Login
+        if client.login():
+            # Run the export script ONLY for Transactions
+            entities_to_export = client.export_supported_entities(only_transactions=True)
 
-        logging.info("Transaction BackLog completed Successfully")
+            extract(args, entities_to_export)
+
+            # Run the extract transaction type script for the same date interval
+            extract_transaction_type(args)
+
+            logging.info("Transaction BackLog completed Successfully")
+        else:
+            logging.info("Could NOT login to NetSuite - Script Failed")
+
+
+def action_test(args):
+    """
+    Test the core aspects of NetSuite ELT:
+     Init Client, fetch WSDL, check that credentials are set correctly and login,
+     fetch single record, fetch all records for a simple entity,
+     search with paging enabled and incrimentally fetch more records.
+    """
+    test_client(args)
 
 
 class Action(Enum):

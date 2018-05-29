@@ -1,7 +1,7 @@
 from elt.schema import Schema, Column, DBType
 
-from .transaction_config import TRANSACTION_TYPES, COLUMN_MAPPINGS, RELATED_ENTITIES
-import schema.utils as utils
+from schema.transaction_config import TRANSACTION_TYPES, COLUMN_MAPPINGS, RELATED_ENTITIES
+from schema.utils import columns_from_mappings
 
 PG_SCHEMA = 'netsuite'
 PG_TABLE = 'transactions'
@@ -28,7 +28,7 @@ def describe_schema(args) -> Schema:
           column("internal_id",      DBType.Long, is_mapping_key=True),
           column("transaction_type", DBType.String),
         ]  \
-        + utils.columns_from_mappings(column, COLUMN_MAPPINGS)  \
+        + columns_from_mappings(column, COLUMN_MAPPINGS)  \
         + [ column("imported_at",    DBType.Timestamp) ]
     )
 

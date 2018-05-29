@@ -16,33 +16,25 @@ from elt.process import write_to_db_from_csv, upsert_to_db_from_csv
 from soap_api.netsuite_soap_client import NetsuiteClient
 
 
-def extract(args, only_transactions=False):
+def extract(args, entities_to_export):
     window = DateWindow(args, formatter=datetime.date)
     start_time, end_time = window.formatted_range()
 
     logging.info("NetSuit Extract Started")
     logging.info("Date interval = [{},{}]".format(start_time, end_time))
 
-    # Initialize the SOAP client and fetc the wsdl
-    client = NetsuiteClient()
+    loop = asyncio.get_event_loop()
 
-    # Login
-    if client.login():
-        loop = asyncio.get_event_loop()
+    # Export data for the provided entities
+    for entity in entities_to_export:
+        logging.info("+ Extracting {}".format(entity.name_plural))
+        exporter = export_file(args, entity, start_time, end_time)
+        importer = import_file(args, exporter)
 
-        # Export All supported entities
-        supported_entities = client.export_supported_entities(only_transactions)
+        loop.run_until_complete(importer)
 
-        for entity in supported_entities:
-            logging.info("+ Extracting {}".format(entity.name_plural))
-            exporter = export_file(args, entity, start_time, end_time)
-            importer = import_file(args, exporter)
+    loop.close()
 
-            loop.run_until_complete(importer)
-
-        loop.close()
-    else:
-        logging.info("Could NOT login to NetSuite")
 
 @asyncio.coroutine
 async def import_file(args, exporter):

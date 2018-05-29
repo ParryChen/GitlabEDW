@@ -71,4 +71,4 @@ def extract_transaction_type(args):
 
         logging.info("Extraction of Transaction Types completed Successfully")
     else:
-        logging.info("Could NOT login to NetSuite")
+        logging.info("Could NOT login to NetSuite - Script Failed")
