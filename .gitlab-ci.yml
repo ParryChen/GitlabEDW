@@ -202,6 +202,8 @@ dbt:
     - dbt -d run --profiles-dir profile --target prod --models zuora
     - dbt -d test --profiles-dir profile
     - stop_cloudsqlproxy
+  
+# Stage: update 
 
 sfdc_update:
   stage: update
@@ -221,6 +223,23 @@ sfdc_snapshot:
     - using_proxy python3 elt/util/snapshot.py
     - stop_cloudsqlproxy
 
+update_db: &update_db
+  <<: *job_housekeeping
+  stage: update
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 ci_scripts/grant_roles.py
+    - stop_cloudsqlproxy    
+  only:
+    - branches
+  except:
+    - master
+
+force_update_db:
+  <<: *update_db
+  when: manual
+  
 # Stage: review 
 
 review: &review
@@ -233,9 +252,6 @@ review: &review
   script:
     - set_sql_instance_name
     - manage_review_cloudsql
-    - setup_cloudsqlproxy
-    - using_proxy python3 ci_scripts/grant_roles_dev_cloudsql.py
-    - stop_cloudsqlproxy
   environment:
     name: review/$CI_COMMIT_REF_NAME
     on_stop: review_stop
@@ -271,6 +287,8 @@ review_stop:
     name: review/$CI_COMMIT_REF_NAME
     action: stop
 
+# Stage: dev_refresh
+
 refresh_dev: &refresh_dev
   <<: *job_housekeeping
   stage: dev_refresh
@@ -280,7 +298,7 @@ refresh_dev: &refresh_dev
   script:
     - refresh_dev_cloudsql
     - setup_cloudsqlproxy $GCP_DEV_INSTANCE_NAME
-    - using_proxy python3 ci_scripts/grant_roles_dev_cloudsql.py
+    - using_proxy python3 ci_scripts/grant_roles.py
     - stop_cloudsqlproxy
   only:
     - master
