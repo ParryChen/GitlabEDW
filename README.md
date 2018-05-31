@@ -146,10 +146,11 @@ Currently we are using this tool to extract data from the following data sources
   - Zuora
   - NetSuite
   - Marketo
+  - Lever
   
 #### Architecture
 
-The `meltano-extract-common` is currently only a set of tools to help build EL scripts. It enforce very little structure on how the process should be handled.
+The `meltano-extract-common` is currently only a set of tools to help build EL scripts. It enforces very little structure on how the process should be handled.
 
 EL scripts should describe the `Schema` or the data source they try to integrate data from. This schema can then be applied to the data warehouse, if possible.
 
