@@ -122,11 +122,11 @@ As development progresses, additional documentation on getting started along wit
 
 It is expected that the Meltano project will have many applications managed in the top level of the project. Some or parts of these applications could be useful to many organizations, and some may only be useful within GitLab. We have no plans on weighing the popularity of an individual application at the top level of the Meltano project for inclusion/exclusion. 
 
-### Meltano ELT
+### Meltano Fuse
 
-_Meltano ELT is under development, consider it a moving target: API breakage are frequent and spontaneous._
+_Meltano Fuse is under development, consider it a moving target: API breakage are frequent and spontaneous._
 
-To satisfy our data integration needs, we started working on custom ELT scripts, creating the Meltano ELT `meltano-common` python module. 
+To satisfy our data integration needs, we started working on custom ELT scripts, creating the Meltano fuse `meltano-fuse-common` python module. 
 
 Features include:
 
@@ -149,7 +149,7 @@ Currently we are using this tool to extract data from the following data sources
   
 #### Architecture
 
-The `meltano-common` is currently only a set of tools to help build ELT scripts. It enforce very little structure on how the process should be handled.
+The `meltano-fuse-common` is currently only a set of tools to help build ELT scripts. It enforce very little structure on how the process should be handled.
 
 ELT scripts should describe the `Schema` or the data source they try to integrate data from. This schema can then be applied to the data warehouse, if possible.
 
