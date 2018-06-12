@@ -249,10 +249,11 @@ dbt:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - cd elt/dbt
-    - dbt -d archive --profiles-dir profile --target prod --models sfdc
+    - dbt -d run --profiles-dir profile --target prod --models sfdc
     - dbt -d run --profiles-dir profile --target version --models pings
     - dbt -d run --profiles-dir profile --target prod --models zuora
     - dbt -d test --profiles-dir profile
+    - dbt -d archive --profiles-dir profile --target prod --models sfdc
     - stop_cloudsqlproxy
   
 # Stage: update 
