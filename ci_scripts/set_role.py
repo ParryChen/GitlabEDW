@@ -66,10 +66,9 @@ def main():
 
     with psycopg2.connect(**db_config()) as db:
         with db.cursor() as cursor:
-            applied_roles = set_role(cursor, Roles.GITLAB)
+            role, result = set_role(cursor, Roles.GITLAB)
 
-            for role, result in applied_roles:
-                print("Changed role to dbt for {} → {}.".format(role, result))
+            print("Changed role to dbt for {} → {}.".format(role, result))
 
 
 if __name__ == "__main__":
