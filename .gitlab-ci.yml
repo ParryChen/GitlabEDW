@@ -246,6 +246,9 @@ netsuite_manual:
 dbt:
   stage: model
   <<: *job_definition
+  variables:
+    PG_USERNAME: $DBT_PG_USERNAME
+    PG_PASSWORD: $DBT_PG_PASSWORD
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
