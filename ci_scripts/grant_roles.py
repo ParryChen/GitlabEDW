@@ -13,6 +13,7 @@ class Roles(str, Enum):
     ANALYTICS = 'analytics'
     READONLY = 'readonly'
     LOOKER = 'looker'
+    DBT = 'dbt'
 
 
 class User:
@@ -76,7 +77,8 @@ def apply_role(cursor, user: User):
         )
         cursor.execute(
             psycopg2.sql.SQL("GRANT {} TO {}").format(
-                psycopg2.sql.Identifier(Roles.ANALYTICS.value),
+                # psycopg2.sql.Identifier(Roles.ANALYTICS.value),
+                psycopg2.sql.Identifier(Roles.DBT.value),
                 role_identifier
             )
         )
@@ -105,7 +107,7 @@ def main():
             applied_roles = map(partial(apply_role, cursor), users_in_readonly)
 
             for role, result in applied_roles:
-                print("Changed role to analytics for {} → {}.".format(role, result))
+                print("Changed role to dbt for {} → {}.".format(role, result))
 
 
 if __name__ == "__main__":
