@@ -9,8 +9,8 @@ gitlab:
       threads: 2
       host: "{{ env_var('PG_ADDRESS') }}"
       port: "{{ env_var('PG_PORT') }}"
-      user: "{{ env_var('PG_USERNAME') }}"
-      pass: "{{ env_var('PG_PASSWORD') }}"
+      user: "{{ env_var('DBT_PG_USERNAME') }}"
+      pass: "{{ env_var('DBT_PG_PASSWORD') }}"
       dbname: "{{ env_var('PG_DATABASE') }}"
       schema: "{{ env_var('PG_PROD_SCHEMA') }}"
     dev:
@@ -18,8 +18,8 @@ gitlab:
       threads: 2
       host: "{{ env_var('PG_ADDRESS') }}"
       port: "{{ env_var('PG_PORT') }}"
-      user: "{{ env_var('PG_USERNAME') }}"
-      pass: "{{ env_var('PG_PASSWORD') }}"
+      user: "{{ env_var('DBT_PG_USERNAME') }}"
+      pass: "{{ env_var('DBT_PG_PASSWORD') }}"
       dbname: "{{ env_var('PG_DATABASE') }}"
       schema: "{{ env_var('PG_DEV_SCHEMA') }}"
     version:
@@ -27,8 +27,8 @@ gitlab:
       threads: 2
       host: "{{ env_var('PG_ADDRESS') }}"
       port: "{{ env_var('PG_PORT') }}"
-      user: "{{ env_var('PG_USERNAME') }}"
-      pass: "{{ env_var('PG_PASSWORD') }}"
+      user: "{{ env_var('DBT_PG_USERNAME') }}"
+      pass: "{{ env_var('DBT_PG_PASSWORD') }}"
       dbname: "{{ env_var('PG_DATABASE') }}"
       schema: version
   target: dev

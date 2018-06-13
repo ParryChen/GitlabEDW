@@ -249,7 +249,6 @@ dbt:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 ci_scripts/grant_roles_test.py
     - cd elt/dbt
     - dbt -d run --profiles-dir profile --target prod --models sfdc
     - dbt -d run --profiles-dir profile --target version --models pings
