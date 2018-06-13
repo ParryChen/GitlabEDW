@@ -34,12 +34,9 @@ models:
         materialized: table
 
 archive:
-    - source_schema: production_data         # schema to look for tables in (declared below)
-      target_schema: dbt_archive             # where to archive the data to
+    - source_schema: sfdc_derived         # schema to look for tables in (declared below)
+      target_schema: sfdc_derived            # where to archive the data to
       tables:                                # list of tables to archive
-        - source_table: users                # table to archive (production_data.users)
-          target_table: users_archived       # table to insert archived data into (dbt_archive.users_archived)
-          updated_at: updated_at             # used to determine when data has changed
+          target_table: ss_opportunity       # table to insert archived data into (dbt_archive.users_archived)
+          updated_at: snapshot_date             # used to determine when data has changed
           unique_key: id                     # used to generate archival query
-
-    - source_schema: some_other_schema
