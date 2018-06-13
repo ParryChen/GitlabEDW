@@ -246,12 +246,10 @@ netsuite_manual:
 dbt:
   stage: model
   <<: *job_definition
-  variables:
-    PG_USERNAME: $DBT_PG_USERNAME
-    PG_PASSWORD: $DBT_PG_PASSWORD
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
+    - using_proxy python3 ci_scripts/set_role.py
     - cd elt/dbt
     - dbt -d run --profiles-dir profile --target prod --models sfdc
     - dbt -d run --profiles-dir profile --target version --models pings
