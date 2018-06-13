@@ -42,7 +42,7 @@ def set_role(cursor, user: User):
     try:
         cursor.execute(
             psycopg2.sql.SQL("SET ROLE {}").format(
-                psycopg2.sql.Identifier(Roles.DBT.value)
+                psycopg2.sql.Identifier(Roles.ANALYTICS.value)
             )
         )
 
@@ -68,7 +68,7 @@ def main():
         with db.cursor() as cursor:
             role, result = set_role(cursor, Roles.GITLAB)
 
-            print("Changed role to dbt for {} → {}.".format(role, result))
+            print("Changed role to analytics for {} → {}.".format(role, result))
 
 
 if __name__ == "__main__":
