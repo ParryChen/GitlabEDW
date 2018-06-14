@@ -37,6 +37,7 @@ archive:
     - source_schema: sfdc_derived         # schema to look for tables in (declared below)
       target_schema: sfdc_derived            # where to archive the data to
       tables:                                # list of tables to archive
+          source_table: opportunity
           target_table: ss_opportunity       # table to insert archived data into (dbt_archive.users_archived)
           updated_at: snapshot_date             # used to determine when data has changed
           unique_key: id                     # used to generate archival query
