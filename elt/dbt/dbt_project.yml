@@ -32,12 +32,3 @@ models:
       base:
         enabled: true
         materialized: table
-
-archive:
-     - source_schema: sfdc
-       target_schema: sfdc_derived
-       tables:
-         - source_table: opportunity
-           target_table: ss_opportunity
-           updated_at: snapshot_date
-           unique_key: id
