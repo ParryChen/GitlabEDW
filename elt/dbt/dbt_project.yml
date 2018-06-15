@@ -34,7 +34,7 @@ models:
         materialized: table
 
 archive:
-     - source_schema: sfdc_derived
+     - source_schema: sfdc
        target_schema: sfdc_derived
        tables:
          - source_table: opportunity
