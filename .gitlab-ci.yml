@@ -253,7 +253,6 @@ dbt:
     - dbt -d run --profiles-dir profile --target version --models pings
     - dbt -d run --profiles-dir profile --target prod --models zuora
     - dbt -d test --profiles-dir profile
-    - dbt -d archive --profiles-dir profile --target prod
     - stop_cloudsqlproxy
   
 # Stage: update 
