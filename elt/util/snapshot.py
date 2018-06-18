@@ -33,3 +33,4 @@ try:
 
 except Exception as e:
     print('There was an error snapshotting data', e)
+    raise
