@@ -48,11 +48,11 @@ class Schema:
         return "{}_{}_mapping_key".format(column.table_name,
                                           column.column_name)
 
-    def table_key(column: Column):
-        return column.table_name
+    def table_key(self: Column):
+        return self.table_name
 
-    def column_key(column: Column):
-        return (column.table_name, column.column_name)
+    def column_key(self: Column):
+        return self.table_name, self.column_name
 
     def __init__(self, name, columns: Sequence[Column] = [],
                  primary_key_name='__row_id'):

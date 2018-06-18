@@ -65,6 +65,18 @@ stages:
     - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
     - stop_cloudsqlproxy
 
+.stripe_extract: &stripe_extract
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/stripe/src --schema lever apply_schema
+    - using_proxy python3 elt/stripe/src --schema lever --days=7 export
+    - stop_cloudsqlproxy
+
+
 # Stage: extract
 
 ## Production Jobs
