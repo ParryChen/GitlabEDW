@@ -1,5 +1,4 @@
 import argparse
-from datetime import datetime
 
 from elt.cli import parser_db_conn, parser_date_window, parser_output, parser_logging, DateWindow
 from elt.utils import setup_logging, setup_db
@@ -14,9 +13,8 @@ def action_schema_apply():
 
 
 def extract():
-    date_window = DateWindow(args, formatter=datetime.timestamp)
-    start_date, end_date = date_window.formatted_range()
-    Extractor(args, int(start_date), int(end_date)).load()
+    date_window = DateWindow(args, formatter=lambda x: int(x.timestamp()))
+    Extractor(args, *date_window.formatted_range()).load()
 
 
 ACTIONS = {
@@ -51,10 +49,10 @@ args = parse()
 def main():
     setup_logging(args)
     setup_db(args)
-    action = ACTIONS.get(args.action)
-    with_error_exit_code(
-        action()
+    action = with_error_exit_code(
+        ACTIONS.get(args.action)
     )
+    action()
 
 
 main()

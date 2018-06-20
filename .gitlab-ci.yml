@@ -150,6 +150,14 @@ netsuite_extract:
   only:
     - master
 
+stripe_extract:
+  <<: *stripe_extract
+  retry: 1
+  only:
+    - master
+
+## Review Jobs
+
 netsuite_backlog_manual:
   stage: extract
   allow_failure: true
@@ -161,9 +169,6 @@ netsuite_backlog_manual:
     - stop_cloudsqlproxy
   retry: 1
   when: manual
-
-
-## Review Jobs
 
 marketo_extract_manual:
   <<: *marketo_extract
@@ -193,6 +198,15 @@ lever_extract_manual:
 
 netsuite_extract_manual:
   <<: *netsuite_extract
+  retry: 1
+  only:
+    - branches
+  except:
+    - master
+  when: manual
+
+ыекшзу_extract_manual:
+  <<: *stripe_extract
   retry: 1
   only:
     - branches

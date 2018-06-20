@@ -19,13 +19,11 @@ Pyrseas = "*"
 "d32390c" = {path = "./elt/shared_modules", editable = true}
 lxml = "*"
 zeep = "*"
-stripe = "*"
 
 [dev-packages]
 "flake8" = "*"
 "autopep8" = "*"
 pytest = "*"
-bpython = "*"
 
 [requires]
 python_version = "3.5"

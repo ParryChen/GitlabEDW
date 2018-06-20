@@ -52,7 +52,7 @@ class Schema:
         return self.table_name
 
     def column_key(self: Column):
-        return self.table_name, self.column_name
+        return (self.table_name, self.column_name)
 
     def __init__(self, name, columns: Sequence[Column] = [],
                  primary_key_name='__row_id'):

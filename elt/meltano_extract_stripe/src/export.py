@@ -1,14 +1,24 @@
 import os
-import requests
 import json
+import typing
+
+import requests
 
 from elt.db import DB
+from elt.error import ExtractError
 from elt.utils import get_basic_auth
+from requests import Timeout
 from sqlalchemy.orm import sessionmaker
-from schema.charges import Charge
+
+from schema import Charge, Customer, Dispute, Product, Refund
 
 PAGE_SIZE = 100
 API_ROOT = 'https://api.stripe.com/v1'
+CHARGES_LIST_URI = '/charges'
+CUSTOMERS_LIST_URI = '/customers'
+DISPUTES_LIST_URI = '/disputes'
+PRODUCTS_LIST_URI = '/products'
+REFUNDS_LIST_URI = '/refunds'
 
 DB.setup()
 engine = DB.engine()
@@ -29,26 +39,48 @@ class Extractor:
         self.end_time = end_time
         self.limit = PAGE_SIZE
 
-    def get_charges(self):
+    def get_resource(self, endpoint_uri: str, starting_after_object_id: str = None) -> typing.Tuple[dict, bool]:
+        """
+        General handler for the stripe API list resources.
+        Handles extraction of the given resource type (e.g. Charge, Refund...)
+        with the limit and start & end date set at the instance init stage from the cli args.
+        :api_endpoint: `/charges`, `/refunds` endpoint of the resource
+        :starting_after: id of the object after which results must be given (pagination)
+        https://stripe.com/docs/api/curl#pagination
+
+        :return: (data from this request, more results for pagination)
+        """
         payload = {
-            'limit': self.limit,
+            'limit':       self.limit,
             'created[gt]': self.start_time,
             'created[lt]': self.end_time,
         }
-
+        if starting_after_object_id:
+            payload['starting_after'] = starting_after_object_id
         r = requests.get(
-            API_ROOT + '/charges',
+            API_ROOT + endpoint_uri,
             params=payload,
             auth=auth,
         )
-        # TODO: add pagination to collect all charges
-        return r.json()['data']
+        r.raise_for_status()
+        resp_dict = r.json()
+        return (resp_dict['data'], resp_dict.get('has_more', False))
 
-    def get_customers(self):
-        pass
-
-    def get_products(self):
-        pass
+    def get_all_w_pagination(self, endpoint_uri: str) -> typing.List:
+        """
+        Go over API pagination and extract all of the items for the given method (e.g. Charges, Customers)
+        :endpoint_uri:
+        :return: generator of items chunks with max len == PAGE_SIZE
+        """
+        items, has_more = self.get_resource(endpoint_uri)
+        while True:
+            if len(items) > 0:
+                yield items
+            if has_more is False:
+                break
+            else:
+                last_charge_in_chunk_id = items[-1].get('id', None)
+                items, has_more = self.get_resource(endpoint_uri, starting_after_object_id=last_charge_in_chunk_id)
 
     @staticmethod
     def transform(item: dict, model) -> dict:
@@ -57,7 +89,6 @@ class Extractor:
         1) Transforms item to the format expected by the DB
         2) Dictionary values are stored as JSON in the DB
         :param model: Model object that is being transformed - it must implement get_substitution_map()
-        TODO: Better name item?
         :param item: instance of the dict to be transformed
         :return: items that are ready to be inserted to the DB
         """
@@ -72,13 +103,56 @@ class Extractor:
                 transformed_dict[key] = val
                 if type(val) == dict:
                     transformed_dict[key] = json.dumps(val)
+                elif type(val) == list:
+                    transformed_dict[key] = str(val)
         return transformed_dict
 
-    def load(self):
-        # Extracted from the Model, could be extracted from other sources (e.g. map file)
-        for charge in self.get_charges():
-            transformed_charge = self.transform(charge, Charge)
-            session.add(
-                Charge(**transformed_charge)
-            )
-        session.commit()
+    def load(self) -> None:
+        """
+        For each of the resources paginate over all pages and add data to the DW
+        """
+        # shorter (less readable?) implementation:
+        # session.add_all([
+        #     Charge(**self.transform(charge, Charge))
+        #     for charge in self.get_charges() ])
+
+        # Charges
+        for page in self.get_all_w_pagination(endpoint_uri=CHARGES_LIST_URI):
+            for charge in page:
+                transformed_charge = self.transform(charge, Charge)
+                session.add(
+                    Charge(**transformed_charge)
+                )
+            session.commit()
+        # Customers
+        for page in self.get_all_w_pagination(endpoint_uri=CUSTOMERS_LIST_URI):
+            for customer in page:
+                transformed_customer = self.transform(customer, Customer)
+                session.add(
+                    Customer(**transformed_customer)
+                )
+            session.commit()
+        # Disputes
+        for page in self.get_all_w_pagination(endpoint_uri=DISPUTES_LIST_URI):
+            for dispute in page:
+                transformed_dispute = self.transform(dispute, Dispute)
+                session.add(
+                    Dispute(**transformed_dispute)
+                )
+            session.commit()
+        # Products
+        for page in self.get_all_w_pagination(endpoint_uri=PRODUCTS_LIST_URI):
+            for product in page:
+                transformed_product = self.transform(product, Product)
+                session.add(
+                    Product(**transformed_product)
+                )
+            session.commit()
+        # Refunds
+        for page in self.get_all_w_pagination(endpoint_uri=PRODUCTS_LIST_URI):
+            for refund in page:
+                transformed_refund = self.transform(refund, Refund)
+                session.add(
+                    Product(**transformed_refund)
+                )
+            session.commit()
