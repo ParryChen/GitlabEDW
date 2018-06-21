@@ -91,7 +91,7 @@ class Dispute(Base):
     @staticmethod
     def get_substitution_map():
         return {
-            'metadata': 'charge_metadata',
+            'metadata': 'dispute_metadata',
         }
 
 

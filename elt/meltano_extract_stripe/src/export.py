@@ -3,13 +3,10 @@ import json
 import typing
 
 import requests
-
-from elt.db import DB
-from elt.error import ExtractError
-from elt.utils import get_basic_auth
-from requests import Timeout
 from sqlalchemy.orm import sessionmaker
 
+from elt.db import DB
+from elt.utils import get_basic_auth
 from schema import Charge, Customer, Dispute, Product, Refund
 
 PAGE_SIZE = 100
@@ -111,11 +108,6 @@ class Extractor:
         """
         For each of the resources paginate over all pages and add data to the DW
         """
-        # shorter (less readable?) implementation:
-        # session.add_all([
-        #     Charge(**self.transform(charge, Charge))
-        #     for charge in self.get_charges() ])
-
         # Charges
         for page in self.get_all_w_pagination(endpoint_uri=CHARGES_LIST_URI):
             for charge in page:
