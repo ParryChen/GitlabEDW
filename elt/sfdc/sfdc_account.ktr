@@ -3842,6 +3842,11 @@
         <update>Y</update>
       </value>
       <value>
+        <name>product_category__c</name>
+        <rename>Product Category</rename>
+        <update>Y</update>
+      </value>
+      <value>
         <name>shippingcountry</name>
         <rename>Shipping Country</rename>
         <update>Y</update>
