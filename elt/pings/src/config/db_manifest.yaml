@@ -42,7 +42,7 @@ conversational_development_indices:
     percentage_notes: double precision
     percentage_projects_prometheus_active: double precision
     percentage_service_desk_issues: double precision
-    conversational_development_indices_id_mapping_key: id
+  export_table_primary_key: id
 fortune_companies:
   import_db: VERSION_DB
   import_query: >
@@ -59,7 +59,7 @@ fortune_companies:
     domain: character varying
     created_at: timestamp without time zone
     updated_at: timestamp without time zone
-    fortune_companies_id_mapping_key: id
+  export_table_primary_key: id
 hosts:
   import_db: VERSION_DB
   import_query: >
@@ -77,7 +77,7 @@ hosts:
     star: boolean
     fortune_rank: integer
     in_salesforce: boolean
-    hosts_id_mapping_key: id
+  export_table_primary_key: id
 licenses:
   import_db: VERSION_DB
   import_query: >
@@ -100,7 +100,7 @@ licenses:
     historical_max_users_count: integer
     last_ping_received_at: timestamp without time zone
     version: character varying
-    licenses_id_mapping_key: id
+  export_table_primary_key: id
 schema_migrations:
   import_db: VERSION_DB
   import_query: >
@@ -111,7 +111,7 @@ schema_migrations:
   export_table: 'schema_migrations'
   export_table_schema:
     version: character varying
-    schema_migrations_version_mapping_key: version
+  export_table_primary_key: version
 usage_data:
   import_db: VERSION_DB
   import_query: >
@@ -143,7 +143,7 @@ usage_data:
     edition: character varying
     hostname: character varying
     host_id: integer
-    usage_data_id_mapping_key: id
+  export_table_primary_key: id
 users:
   import_db: VERSION_DB
   import_query: >
@@ -167,7 +167,7 @@ users:
     updated_at: timestamp without time zone
     provider: character varying
     uid: character varying
-    users_id_mapping_key: id
+  export_table_primary_key: id
 version_checks:
   import_db: VERSION_DB
   import_query: >
@@ -185,7 +185,7 @@ version_checks:
     gitlab_version: character varying
     referer_url: character varying
     host_id: integer
-    version_checks_id_mapping_key: id
+  export_table_primary_key: id
 versions:
   import_db: VERSION_DB
   import_query: >
@@ -201,4 +201,4 @@ versions:
     vulnerable: boolean
     created_at: timestamp without time zone
     updated_at: timestamp without time zone
-    versions_id_mapping_key: id
+  export_table_primary_key: id

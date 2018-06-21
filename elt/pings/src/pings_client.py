@@ -1,5 +1,8 @@
 import os
 import yaml
+import logging
+import psycopg2
+import psycopg2.sql
 
 from configparser import ConfigParser
 from datetime import datetime
@@ -49,6 +52,14 @@ class PingsClient:
 
 
     def process_db_manifest(self):
+        """
+        Read the db_manifest.yaml and store all the info for the tables to be
+        extracted in self.tables
+
+        Info stored for each table:
+           {import_db:, import_query:, export_db:, export_schema:,
+            export_table:, export_table_schema: Schema}
+        """
         myDir = os.path.dirname(os.path.abspath(__file__))
         db_manifest = os.path.join(myDir, 'config', 'db_manifest.yaml')
 
@@ -60,20 +71,16 @@ class PingsClient:
                 table_info = {}
 
                 table_info['import_db'] = table_data['import_db']
-                table_info['import_query'] = table_data['import_query'].format(days=self.days_to_run)
+                table_info['import_query'] = (table_data['import_query'].format(days=self.days_to_run)).strip()
                 table_info['export_db'] = table_data['export_db']
                 table_info['export_schema'] = table_data['export_schema']
                 table_info['export_table'] = table_data['export_table']
+                table_info['export_table_primary_key'] = table_data['export_table_primary_key'].strip()
 
                 columns = []
 
                 for column, data_type in table_data['export_table_schema'].items():
-                    if column.endswith("_mapping_key"):
-                        continue
-
-                    # HACK: we should reformat this manifest file
-                    mapping_key = "{}_{}_mapping_key".format(table, column)
-                    is_mapping_key = mapping_key in table_data['export_table_schema']
+                    is_mapping_key = column == table_info['export_table_primary_key']
 
                     column = Column(table_schema=table_data['export_schema'],
                                     table_name=table_data['export_table'],
@@ -89,6 +96,9 @@ class PingsClient:
 
 
     def schema_apply(self):
+        """
+        Apply the schema for all the tables in self.tables to the EXPORT_DB
+        """
         db_config = self.get_db_creds('EXPORT_DB')
         export_db = DB(db_config)
 
@@ -99,12 +109,111 @@ class PingsClient:
                 schema_apply(db, table_info['export_table_schema'])
 
 
-    def export(self):
+    def prepare_db_connections(self):
+        """
+        Create one DB object for each import database we are going to read from
+        """
+        import_dbs = {}
+
         for table_info in self.tables:
-            print('---')
-            print('')
-            print('import_db: {}'.format(table_info['import_db']))
-            print('import_query: {}'.format(table_info['import_query']))
-            print('export_db: {}'.format(table_info['export_db']))
-            print('export_schema: {}'.format(table_info['export_schema']))
-            print('export_table: {}'.format(table_info['export_table']))
+            if table_info['import_db'] not in import_dbs:
+                db_config = self.get_db_creds(table_info['import_db'])
+                import_dbs[table_info['import_db']] = DB(db_config)
+
+        return import_dbs
+
+
+    def export(self):
+        """
+        Export the data for each table defined in self.tables and import them
+        in EXPORT_DB
+        """
+        psycopg2.extras.register_default_json(loads=lambda x: x)
+
+        import_dbs = self.prepare_db_connections()
+
+        db_config = self.get_db_creds('EXPORT_DB')
+        export_db = DB(db_config)
+
+        for table_info in self.tables:
+            logging.info("Exporting data for : {}".format(table_info['export_table']))
+
+            mydb = import_dbs[table_info['import_db']]
+
+            target_columns = PingsClient.target_columns(table_info['export_table_schema'])
+
+            with mydb.open() as db, \
+              db.cursor(cursor_factory=psycopg2.extras.DictCursor) as import_cursor:
+                query = PingsClient.filter_query(
+                            table_info['import_query'],
+                            target_columns
+                        )
+
+                import_cursor.execute(query)
+
+                logging.info('Records fetched: {}'.format(import_cursor.rowcount))
+
+                insert_query = PingsClient.generate_insert_query(table_info, target_columns)
+
+                insert_template = PingsClient.generate_template(table_info['export_table_schema'])
+
+                with export_db.open() as dw, dw.cursor() as dw_cursor:
+                    # result = import_cursor.fetchall()
+
+                    # psycopg2.extras.execute_values (
+                    #     dw_cursor, insert_query, result,
+                    #     template='({})'.format(insert_template),
+                    #     page_size=1000
+                    # )
+
+                    result = import_cursor.fetchmany(1000)
+
+                    while result:
+                        psycopg2.extras.execute_values (
+                            dw_cursor, insert_query, result,
+                            template='({})'.format(insert_template),
+                            page_size=1000
+                        )
+
+                        result = import_cursor.fetchmany(1000)
+
+
+    def generate_template(schema):
+        """
+        Helper method that given a target schema generates the attributes as a
+        comma seperated string
+        """
+        return ','.join(map(str, ['%({})s'.format(v.column_name) for v in schema.columns.values()]))
+
+
+    def target_columns(schema):
+        """
+        Helper method that given a target schema generates the attributes as a
+        comma seperated string
+        """
+        return ','.join(map(str, [v.column_name for v in schema.columns.values()]))
+
+
+    def filter_query(query, filtered_columns):
+        """
+        Helper method that given an SQL query as string and a target schema
+        extends the query tp select only the attributes from the target schema
+        """
+        return psycopg2.sql.SQL(
+            'SELECT {filtered_columns} FROM ({import_query}) as tmp'.format(
+                filtered_columns=filtered_columns,
+                import_query=query
+            )
+        )
+
+
+    def generate_insert_query(table_info, columns):
+        """
+        Helper method that given a table_info entry generates the base INSERT SQL
+        """
+        return 'INSERT INTO {export_schema}.{export_table} ({columns}) values %s ON CONFLICT ({pkey}) DO NOTHING'.format(
+                    export_schema=table_info['export_schema'],
+                    export_table=table_info['export_table'],
+                    columns=columns,
+                    pkey=table_info['export_table_primary_key'],
+               )
