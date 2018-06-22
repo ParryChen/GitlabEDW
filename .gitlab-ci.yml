@@ -145,7 +145,7 @@ pings:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --run_after 2 --run_before 5
-    - using_proxy python3 elt/pings/src export --days 10 --run_after 2 --run_before 5
+    - using_proxy python3 elt/pings/src export --days 2 --run_after 2 --run_before 5
     - stop_cloudsqlproxy
   only:
     - master
