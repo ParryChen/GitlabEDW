@@ -50,7 +50,6 @@ class DB:
     def engine_uri(self):
         return "postgresql://{user}:{password}@{host}:{port}/{database}".format(**self.db_config)
 
-
     @contextlib.contextmanager
     def open(self):
         """Provide a raw connection in a transaction."""
@@ -62,7 +61,6 @@ class DB:
         except:
             connection.rollback()
             raise
-
 
     @contextlib.contextmanager
     def session(self):

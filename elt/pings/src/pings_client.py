@@ -27,9 +27,12 @@ class PingsClient:
         self.db_env_parser = self.get_db_environment()
 
         # Tables to be extracted
-        # List of {import_db:, import_query:, export_db:, export_schema:,
-        #          export_table:, export_table_schema: Schema} dictionaries
+        # List of {import_db:, import_query:, export_db:, export_schema:, export_table:,
+        #          export_table_primary_key:, export_table_schema: Schema} dictionaries
         self.tables = []
+
+        # Go through the DB manifest, generate the information needed for
+        #  the tables to be extracted and store everything in self.tables
         self.process_db_manifest()
 
 
@@ -58,7 +61,7 @@ class PingsClient:
 
         Info stored for each table:
            {import_db:, import_query:, export_db:, export_schema:,
-            export_table:, export_table_schema: Schema}
+            export_table:, export_table_primary_key:, export_table_schema: Schema}
         """
         myDir = os.path.dirname(os.path.abspath(__file__))
         db_manifest = os.path.join(myDir, 'config', 'db_manifest.yaml')
@@ -128,6 +131,10 @@ class PingsClient:
         Export the data for each table defined in self.tables and import them
         in EXPORT_DB
         """
+
+        # Fetch jason strings as strings in order to easily store them back
+        # Otherwise, psycopg2 converts them to python objects and we would have
+        #  to run additional check during load and convert them back to strings
         psycopg2.extras.register_default_json(loads=lambda x: x)
 
         import_dbs = self.prepare_db_connections()
@@ -138,12 +145,16 @@ class PingsClient:
         for table_info in self.tables:
             logging.info("Exporting data for : {}".format(table_info['export_table']))
 
-            mydb = import_dbs[table_info['import_db']]
+            import_db = import_dbs[table_info['import_db']]
 
+            # generate once the columns used for filtering during export and for
+            #  inserting data in the DW to make sure that the order is the same
             target_columns = PingsClient.target_columns(table_info['export_table_schema'])
 
-            with mydb.open() as db, \
+            with import_db.open() as db, \
               db.cursor(cursor_factory=psycopg2.extras.DictCursor) as import_cursor:
+                # generate the export query with only the target columns
+                #  selected (filter out unwanted or PII)
                 query = PingsClient.filter_query(
                             table_info['import_query'],
                             target_columns
@@ -157,33 +168,21 @@ class PingsClient:
 
                 insert_template = PingsClient.generate_template(table_info['export_table_schema'])
 
-                with export_db.open() as dw, dw.cursor() as dw_cursor:
-                    # result = import_cursor.fetchall()
-
-                    # psycopg2.extras.execute_values (
-                    #     dw_cursor, insert_query, result,
-                    #     template='({})'.format(insert_template),
-                    #     page_size=1000
-                    # )
-
+                # One connection per table in order to commit between
+                #  exporting different tables
+                with export_db.open() as dw, dw.cursor() as export_cursor:
                     result = import_cursor.fetchmany(1000)
 
                     while result:
                         psycopg2.extras.execute_values (
-                            dw_cursor, insert_query, result,
+                            export_cursor,
+                            insert_query,
+                            result,
                             template='({})'.format(insert_template),
-                            page_size=1000
+                            page_size=1000,
                         )
 
                         result = import_cursor.fetchmany(1000)
-
-
-    def generate_template(schema):
-        """
-        Helper method that given a target schema generates the attributes as a
-        comma seperated string
-        """
-        return ','.join(map(str, ['%({})s'.format(v.column_name) for v in schema.columns.values()]))
 
 
     def target_columns(schema):
@@ -197,7 +196,7 @@ class PingsClient:
     def filter_query(query, filtered_columns):
         """
         Helper method that given an SQL query as string and a target schema
-        extends the query tp select only the attributes from the target schema
+        extends the query to select only the attributes from the target schema
         """
         return psycopg2.sql.SQL(
             'SELECT {filtered_columns} FROM ({import_query}) as tmp'.format(
@@ -211,9 +210,46 @@ class PingsClient:
         """
         Helper method that given a table_info entry generates the base INSERT SQL
         """
-        return 'INSERT INTO {export_schema}.{export_table} ({columns}) values %s ON CONFLICT ({pkey}) DO NOTHING'.format(
-                    export_schema=table_info['export_schema'],
-                    export_table=table_info['export_table'],
+        return 'INSERT INTO {schema}.{table} ({columns}) values %s {upsert}'.format(
+                    schema=table_info['export_schema'],
+                    table=table_info['export_table'],
                     columns=columns,
-                    pkey=table_info['export_table_primary_key'],
+                    upsert=PingsClient.generate_upsert_clause(table_info),
                )
+
+    def generate_upsert_clause(table_info):
+        """
+        Generate the ON CONFLICT() DO UPDATE SET clause for a table
+
+        Use the special excluded table alias to skip reiterating the values
+         and allow for mass insert with psycopg2.extras.execute_values()
+        """
+        update_clause = ''
+
+        for column in table_info['export_table_schema'].columns.values():
+            if column.column_name != table_info['export_table_primary_key']:
+                if update_clause:
+                    update_clause += ', '
+                update_clause += '{attr} = excluded.{attr}'.format(attr=column.column_name)
+
+        if update_clause:
+            upsert_clause = 'ON CONFLICT ({pkey}) DO UPDATE SET {update_clause}'.format(
+                pkey=table_info['export_table_primary_key'],
+                update_clause=update_clause,
+            )
+        else:
+            # Needed for single attribute tables (e.g. schema_migrations)
+            #  and join tables in the future (all attributes are unique)
+            upsert_clause = 'ON CONFLICT ({pkey}) DO NOTHING'.format(
+                pkey=table_info['export_table_primary_key']
+            )
+
+        return upsert_clause
+
+
+    def generate_template(schema):
+        """
+        Helper method that given a target schema generates the template used by
+        execute_values() with the proper order of provided attributes
+        """
+        return ','.join(map(str, ['%({})s'.format(v.column_name) for v in schema.columns.values()]))

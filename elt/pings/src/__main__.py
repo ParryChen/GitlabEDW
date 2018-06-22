@@ -3,6 +3,7 @@ import logging
 import argparse
 
 from enum import Enum
+from datetime import datetime
 
 from elt.error import with_error_exit_code, Error
 from elt.utils import setup_logging
@@ -53,6 +54,20 @@ def parse():
     )
 
     parser.add_argument(
+        '--run_after',
+        type=int,
+        choices=range(0, 24),
+        help=("UTC hour after which the script can run.")
+    )
+
+    parser.add_argument(
+        '--run_before',
+        type=int,
+        choices=range(1, 25),
+        help=("UTC hour before which the script can run.")
+    )
+
+    parser.add_argument(
         'action',
         type=Action.from_str,
         choices=list(Action),
@@ -78,11 +93,9 @@ def check_ci_cd_vars():
       "PG_USERNAME",
       "PG_PASSWORD",
       "VERSION_DB_USER",
-      "VERSION_DB_PASS",
       "VERSION_DB_HOST",
       "VERSION_DB_NAME",
       "CI_STATS_DB_USER",
-      "CI_STATS_DB_PASS",
       "CI_STATS_DB_HOST",
       "CI_STATS_DB_NAME",
     ]
@@ -104,6 +117,18 @@ def main():
     check_ci_cd_vars()
     args = parse()
     setup_logging(args)
+
+
+    utc_hour = (datetime.utcnow()).hour
+
+    if args.run_after and args.run_before \
+      and not (args.run_after < utc_hour < args.run_before) :
+        logging.info(
+            'The extract Pings ELT will not run: Only runs between'
+            ' the hours of {}:00 UTC and {}:00 UTC.'.format(args.run_after,args.run_before)
+        )
+        return
+
     execute(args)
 
 
