@@ -26,7 +26,7 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy bash processes/mkto_processor.sh
+    - sleep 15 ; bash processes/mkto_processor.sh
     - stop_cloudsqlproxy
 
 .zendesk_extract: &zendesk_extract
@@ -36,8 +36,8 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/zendesk/src --schema zendesk apply_schema
-    - using_proxy python3 elt/zendesk/src --schema zendesk --days=1 export
+    - sleep 15 ; python3 elt/zendesk/src --schema zendesk apply_schema
+    - sleep 15 ; python3 elt/zendesk/src --schema zendesk --days=1 export
     - stop_cloudsqlproxy
 
 .lever_extract: &lever_extract
@@ -47,9 +47,9 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/lever/src --schema lever apply_schema
-    - using_proxy python3 elt/lever/src --schema lever --days=7 export
-    - using_proxy python3 elt/lever/src --schema lever --days=365 --only_offers export
+    - sleep 15 ; python3 elt/lever/src --schema lever apply_schema
+    - sleep 15 ; python3 elt/lever/src --schema lever --days=7 export
+    - sleep 15 ; python3 elt/lever/src --schema lever --days=365 --only_offers export
     - stop_cloudsqlproxy
 
 .netsuite_extract: &netsuite_extract
@@ -59,9 +59,9 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite apply_schema
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite export --days 3
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
+    - sleep 15 ; python3 elt/netsuite/src/ --schema netsuite apply_schema
+    - sleep 15 ; python3 elt/netsuite/src/ --schema netsuite export --days 3
+    - sleep 15 ; python3 elt/netsuite/src/ --schema netsuite backlog --days 15
     - stop_cloudsqlproxy
 
 .zuora_extract: &zuora_extract
@@ -73,7 +73,7 @@ stages:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
-    - using_proxy python3 elt/zuora/zuora_export.py
+    - sleep 15 ; python3 elt/zuora/zuora_export.py
     - stop_cloudsqlproxy
   
 .pings_extract: &pings_extract 
@@ -93,7 +93,7 @@ stages:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy bash processes/hosts_to_sfdc/python_timecheck.sh
+    - sleep 15 ; bash processes/hosts_to_sfdc/python_timecheck.sh
     - stop_cloudsqlproxy
   
 .sfdc_extract: &sfdc_extract
@@ -107,7 +107,7 @@ stages:
     - setup_cloudsqlproxy
     - envsubst < "elt/config/kettle/kettle.properties" > "$KETTLE_HOME/.kettle/kettle.properties"
     - cp "elt/config/kettle/repositories.xml" "$KETTLE_HOME/.kettle/repositories.xml"
-    - using_proxy kitchen.sh -file=elt/sfdc/sfdc_extract.kjb -level=Minimal
+    - sleep 15 ; kitchen.sh -file=elt/sfdc/sfdc_extract.kjb -level=Minimal
     - stop_cloudsqlproxy
 
 # Stage: extract
@@ -164,7 +164,7 @@ netsuite_backlog_manual:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 60
+    - sleep 15 ; python3 elt/netsuite/src/ --schema netsuite backlog --days 60
     - stop_cloudsqlproxy
   retry: 1
   when: manual
@@ -262,7 +262,7 @@ sfdc_update:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 processes/sfdc_processor.py
+    - sleep 15 ; python3 processes/sfdc_processor.py
     - stop_cloudsqlproxy
 
 sfdc_snapshot:
@@ -271,7 +271,7 @@ sfdc_snapshot:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/util/snapshot.py
+    - sleep 15 ; python3 elt/util/snapshot.py
     - stop_cloudsqlproxy
   
 # Stage: review 
@@ -332,7 +332,7 @@ refresh_dev: &refresh_dev
   script:
     - refresh_dev_cloudsql
     - setup_cloudsqlproxy $GCP_DEV_INSTANCE_NAME
-    - using_proxy python3 ci_scripts/grant_roles.py
+    - sleep 15 ; python3 ci_scripts/grant_roles.py
     - stop_cloudsqlproxy
   only:
     - master
@@ -352,7 +352,7 @@ update_db: &update_db
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 ci_scripts/grant_roles.py
+    - sleep 15 ; python3 ci_scripts/grant_roles.py
     - stop_cloudsqlproxy    
   only:
     - branches
