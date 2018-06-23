@@ -65,15 +65,26 @@ stages:
     - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
     - stop_cloudsqlproxy
 
-.stripe_extract: &stripe_extract
+.stripe_extract_githost: &stripe_extract
   stage: extract
   allow_failure: true
   <<: *job_definition
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/stripe/src --schema lever apply_schema
-    - using_proxy python3 elt/stripe/src --schema lever --days=7 export
+    - using_proxy python3 elt/stripe/src --schema stripe_githost apply_schema
+    - using_proxy python3 elt/stripe/src --schema stripe_githost --days=7 export
+    - stop_cloudsqlproxy
+
+.stripe_extract_about_gitlab: &stripe_extract
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab apply_schema
+    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab --days=7 export
     - stop_cloudsqlproxy
 
 
@@ -150,8 +161,18 @@ netsuite_extract:
   only:
     - master
 
-stripe_extract:
-  <<: *stripe_extract
+stripe_extract_about_gitlab:
+  variables:
+    ABOUT_GITLAB_STRIPE_API_KEY_SK: $ABOUT_GITLAB_STRIPE_API_KEY_SK
+  <<: *stripe_extract_about_gitlab
+  retry: 1
+  only:
+    - master
+
+stripe_extract_githost:
+  variables:
+    GITHOST_STRIPE_API_KEY_SK: $GITHOST_STRIPE_API_KEY_SK
+  <<: *stripe_extract_githost
   retry: 1
   only:
     - master
@@ -205,8 +226,17 @@ netsuite_extract_manual:
     - master
   when: manual
 
-ыекшзу_extract_manual:
-  <<: *stripe_extract
+stripe_extract_githost_manual:
+  <<: *stripe_extract_githost
+  retry: 1
+  only:
+    - branches
+  except:
+    - master
+  when: manual
+
+stripe_extract_about_gitlab_manual:
+  <<: *stripe_extract_about_gitlab
   retry: 1
   only:
     - branches

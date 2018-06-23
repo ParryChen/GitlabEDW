@@ -2,11 +2,14 @@ from sqlalchemy import Column
 from sqlalchemy.sql.sqltypes import String, Boolean, JSON, Integer
 from sqlalchemy.ext.declarative import declarative_base
 
+from __main__ import args
+
 Base = declarative_base()
 
 
 class Charge(Base):
     __tablename__ = 'charges'
+    __table_args__ = {"schema": args.schema}
     id = Column(String, primary_key=True)
     amount = Column(Integer)
     amount_refunded = Column(Integer)
@@ -50,15 +53,20 @@ class Charge(Base):
 
 class Customer(Base):
     __tablename__ = 'customers'
+    __table_args__ = {"schema": args.schema}
     id = Column(String, primary_key=True)
     account_balance = Column(Integer)
     created = Column(Integer)
     currency = Column(String)
+    discount = Column(JSON)
     default_source = Column(String)
     delinquent = Column(Boolean)
     description = Column(String)
     customer_metadata = Column(JSON)
     subscriptions = Column(JSON)
+    # string that would be passed as a request param to expand returned objects
+    # https://stripe.com/docs/api#expanding_objects
+    _expand_fields = 'data.discount'
 
     @classmethod
     def get_data_fields(cls):
@@ -73,6 +81,7 @@ class Customer(Base):
 
 class Dispute(Base):
     __tablename__ = 'disputes'
+    __table_args__ = {"schema": args.schema}
     id = Column(String, primary_key=True)
     amount = Column(Integer)
     balance_transactions = Column(JSON)
@@ -97,6 +106,7 @@ class Dispute(Base):
 
 class Product(Base):
     __tablename__ = 'products'
+    __table_args__ = {"schema": args.schema}
     id = Column(String, primary_key=True)
     active = Column(Boolean)
     attributes = Column(String)
@@ -126,6 +136,7 @@ class Product(Base):
 
 class Refund(Base):
     __tablename__ = 'refunds'
+    __table_args__ = {"schema": args.schema}
     id = Column(String, primary_key=True)
     amount = Column(Integer)
     balance_transaction = Column(String)

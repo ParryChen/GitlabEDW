@@ -5,6 +5,7 @@ import typing
 import requests
 from sqlalchemy.orm import sessionmaker
 
+from __main__ import api_key_name
 from elt.db import DB
 from elt.utils import get_basic_auth
 from schema import Charge, Customer, Dispute, Product, Refund
@@ -21,7 +22,8 @@ DB.setup()
 engine = DB.engine()
 Session = sessionmaker(bind=engine)
 session = Session()
-auth = get_basic_auth(os.getenv("STRIPE_API_KEY"), '')
+
+auth = get_basic_auth(os.getenv(api_key_name), '')
 
 
 class Extractor:
@@ -36,7 +38,11 @@ class Extractor:
         self.end_time = end_time
         self.limit = PAGE_SIZE
 
-    def get_resource(self, endpoint_uri: str, starting_after_object_id: str = None) -> typing.Tuple[dict, bool]:
+    def get_resource(
+            self, endpoint_uri: str,
+            starting_after_object_id: str = None,
+            schema=None,
+    ) -> typing.Tuple[dict, bool]:
         """
         General handler for the stripe API list resources.
         Handles extraction of the given resource type (e.g. Charge, Refund...)
@@ -48,28 +54,34 @@ class Extractor:
         :return: (data from this request, more results for pagination)
         """
         payload = {
-            'limit':       self.limit,
+            'limit': self.limit,
             'created[gt]': self.start_time,
             'created[lt]': self.end_time,
         }
+        # add pagination
         if starting_after_object_id:
             payload['starting_after'] = starting_after_object_id
-        r = requests.get(
+        # add expanding of fields
+        expand_fields = getattr(schema, '_expand_fields', False)
+        if expand_fields:
+            payload['expand[]'] = expand_fields
+
+        resp = requests.get(
             API_ROOT + endpoint_uri,
             params=payload,
             auth=auth,
         )
-        r.raise_for_status()
-        resp_dict = r.json()
+        resp.raise_for_status()
+        resp_dict = resp.json()
         return (resp_dict['data'], resp_dict.get('has_more', False))
 
-    def get_all_w_pagination(self, endpoint_uri: str) -> typing.List:
+    def get_all_w_pagination(self, endpoint_uri: str, schema: object = None) -> typing.List:
         """
         Go over API pagination and extract all of the items for the given method (e.g. Charges, Customers)
         :endpoint_uri:
         :return: generator of items chunks with max len == PAGE_SIZE
         """
-        items, has_more = self.get_resource(endpoint_uri)
+        items, has_more = self.get_resource(endpoint_uri, schema=schema)
         while True:
             if len(items) > 0:
                 yield items
@@ -93,15 +105,16 @@ class Extractor:
         if substitutions:
             for old_key, new_key in substitutions.items():
                 item[new_key] = item.pop(old_key)
-        charge_fields = model.get_data_fields()
+        item_fields = model.get_data_fields()
         transformed_dict = {}
         for key, val in item.items():
-            if key in charge_fields:
-                transformed_dict[key] = val
+            if key in item_fields:
                 if type(val) == dict:
                     transformed_dict[key] = json.dumps(val)
-                elif type(val) == list:
+                elif type(val) == list and len(val) > 0:
                     transformed_dict[key] = str(val)
+                else:
+                    transformed_dict[key] = val
         return transformed_dict
 
     def load(self) -> None:
@@ -109,7 +122,7 @@ class Extractor:
         For each of the resources paginate over all pages and add data to the DW
         """
         # Charges
-        for page in self.get_all_w_pagination(endpoint_uri=CHARGES_LIST_URI):
+        for page in self.get_all_w_pagination(endpoint_uri=CHARGES_LIST_URI, schema=Charge):
             for charge in page:
                 transformed_charge = self.transform(charge, Charge)
                 session.add(
@@ -117,7 +130,7 @@ class Extractor:
                 )
             session.commit()
         # Customers
-        for page in self.get_all_w_pagination(endpoint_uri=CUSTOMERS_LIST_URI):
+        for page in self.get_all_w_pagination(endpoint_uri=CUSTOMERS_LIST_URI, schema=Customer):
             for customer in page:
                 transformed_customer = self.transform(customer, Customer)
                 session.add(
@@ -125,7 +138,7 @@ class Extractor:
                 )
             session.commit()
         # Disputes
-        for page in self.get_all_w_pagination(endpoint_uri=DISPUTES_LIST_URI):
+        for page in self.get_all_w_pagination(endpoint_uri=DISPUTES_LIST_URI, schema=Dispute):
             for dispute in page:
                 transformed_dispute = self.transform(dispute, Dispute)
                 session.add(
@@ -133,7 +146,7 @@ class Extractor:
                 )
             session.commit()
         # Products
-        for page in self.get_all_w_pagination(endpoint_uri=PRODUCTS_LIST_URI):
+        for page in self.get_all_w_pagination(endpoint_uri=PRODUCTS_LIST_URI, schema=Product):
             for product in page:
                 transformed_product = self.transform(product, Product)
                 session.add(
@@ -141,10 +154,10 @@ class Extractor:
                 )
             session.commit()
         # Refunds
-        for page in self.get_all_w_pagination(endpoint_uri=PRODUCTS_LIST_URI):
+        for page in self.get_all_w_pagination(endpoint_uri=REFUNDS_LIST_URI, schema=Refund):
             for refund in page:
                 transformed_refund = self.transform(refund, Refund)
                 session.add(
-                    Product(**transformed_refund)
+                    Refund(**transformed_refund)
                 )
             session.commit()
