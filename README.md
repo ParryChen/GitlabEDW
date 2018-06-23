@@ -1,19 +1,22 @@
 [![pipeline status](https://gitlab.com/meltano/meltano/badges/master/pipeline.svg)](https://gitlab.com/meltano/meltano/commits/master)
 
+[Keynote PDF](https://drive.google.com/open?id=1oNiCtHkorYKq19kx8CwGr8Z7QCjVQiOj)  
+[Keynote](https://drive.google.com/open?id=1WmleHjP41nsxszGV50ionZKx-b2X3PvF)
+
 # Meltano
 
 Meltano is an open source convention-over-configuration product for data engineering, analytics, business intelligence, and data science. It leverages open source software and software development best practices including version control, CI, CD, and review apps.
 
-Meltano stands for the [steps of the data engineering life-cycle](#data-engineering-lifecycle): Model, Extract, Load, Transform, Analyze, Notebook, and Orchestrate.
+Meltano stands for the [steps of the data science life-cycle](#data-engineering-lifecycle): Model, Extract, Load, Transform, Analyze, Notebook, and Orchestrate.
 
-## Data Engineering Lifecycle
+## Data Science Lifecycle
 
 | Stage     | Meltano selected | OSS considered but not selected | Proprietary alternatives |
 | --------- | ------------ | -------------- | --------------------- |
-| Model | [dbt](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) | Python scripts | [LookML](https://looker.com/platform/data-modeling), [Matillion](http://www.stephenlevin.co/data-modeling-layer-startup-analytics-dbt-vs-matillion-vs-lookml/) |
-| Extract   | Meltano Extract | [Pentaho DI](http://www.pentaho.com/product/data-integration), [Talend](https://www.talend.com/) | [Alooma](https://www.alooma.com/) |
-| Load      | Meltano Load | [Pentaho DI](http://www.pentaho.com/product/data-integration), [Talend](https://www.talend.com/) | [Alooma](https://www.alooma.com/) |
-| Transform | [dbt](https://www.getdbt.com/) | Stored procedures, [Pentaho DI](http://www.pentaho.com/product/data-integration) | [Alooma](https://www.alooma.com/) |  
+| Model | [dbt](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) | [Open ModelSphere](http://www.modelsphere.com/org/) | [LookML](https://looker.com/platform/data-modeling), [Matillion](http://www.stephenlevin.co/data-modeling-layer-startup-analytics-dbt-vs-matillion-vs-lookml/) |
+| Extract   | [Meltano Extract](#meltano-extract) | [Pentaho DI](http://www.pentaho.com/product/data-integration), [Talend](https://www.talend.com/), [Singer Tap](https://www.singer.io/#taps) | [Alooma](https://www.alooma.com/) |
+| Load      | [Meltano Load](#meltano-load) | [Pentaho DI](http://www.pentaho.com/product/data-integration), [Talend](https://www.talend.com/), [Singer Target](https://www.singer.io/#targets) | [Alooma](https://www.alooma.com/) |
+| Transform | [dbt](https://www.getdbt.com/), [Python scripts](#python-scripts) | [Stored procedures](#stored-procedures), [Pentaho DI](http://www.pentaho.com/product/data-integration) | [Alooma](https://www.alooma.com/) |  
 | Analyze | [Superset](https://superset.incubator.apache.org/) | [D3.js](https://d3js.org/) | [Looker](https://looker.com/), [Periscope](https://www.periscopedata.com/) |
 | Notebooks | [JupyterHub](https://github.com/jupyterhub/jupyterhub) | [Metabase](https://www.metabase.com/) | [Nurtch](https://www.nurtch.com/), [Datadog notebooks](https://www.datadoghq.com/blog/data-driven-notebooks/) |
 | Orchestrate | [GitLab CI](https://about.gitlab.com/features/gitlab-ci-cd/) | [Luigi](https://github.com/spotify/luigi), [Airflow](https://airflow.apache.org/) | [Fivetran](https://fivetran.com/) |
@@ -24,23 +27,30 @@ We believe that information is the foundation of good decisions, and that compan
 
 In addition, believe that the information a business uses to make decisions must come from all parts of that business. Meltano joins data from multiple systems used by Sales, Marketing, Product and others, thereby providing a comprehensive view of the relationship between business activities, associated costs, and customer long-term value.
 
-## Meeting Agenda
+## Media
 
-[Meeting Agenda](https://docs.google.com/document/d/1nayKquFLL8DN3h8mnLo3pVZsEKyPcBgQm2mqc5GggPA)
+- [Google Docs Meeting Agenda](https://docs.google.com/document/d/1nayKquFLL8DN3h8mnLo3pVZsEKyPcBgQm2mqc5GggPA)
+- [Youtube Channel](https://www.youtube.com/channel/UCmp7zJAZEC7I_n9BEydH8XQ/videos)
+- [Issue board](https://gitlab.com/meltano/meltano/boards/528368?=)
 
 ## Approach
 
-### Meltano is a product within GitLab.
-For many companies GitLab serves as the single data store for their engineering organization, shepherding their ideas all the way through to delivering them to customers. There are key gaps however in understanding the effectiveness of sales and marketing. By expanding the common data store to include go to market information, additional insights can be drawn across the customer lifecycle.
+### Meltano is the market (data science) lifecycle, just like GitLab is the product (DevOps) lifecycle.
 
-### Meltano is open core and built upon open source tools.
-Open core within GitLab provides the broadest possible access to core Meltano features while allowing GitLab to generate revenue with features critical to large enterprises. Building on an open source toolset also provides collaboration opportunities to improve tooling, establish best practices, and move more quickly.
+For many companies GitLab serves as the single data store for their engineering organization, shepherding their ideas all the way through to delivering them to customers. There are key gaps however in understanding the effectiveness of sales and marketing. By expanding the common data store to include go to market information, additional insights can be drawn across the customer lifecycle. This evolution is as follows:
 
-### Meltano is BI as code.
+1. Business intelligence, this is the current state of the project.
+2. Data science, add more machine learning (ML) and Artificial Intelligence (AI)
+3. Market lifecycle, the complete go-to-market lifecycle with the user/customer jouney.
+
+### Meltano is business intelligence (BI) as code.
 Meltano uses GitLab CI/CD to setup and maintain its stack, so software and scripts required are checked into SCM with the attendant benefits: full version control, history, easy collaboration and reviews. Automated management of the BI environment means it is easy to make alterations, re-deploy in the event of an issue or outage, as well as provision new environments for different uses like a staging server.
 
-### Meltano works for GitLab first.
-We are building Meltano to solve a problem that we share with all other software companies - how to acquire the highest-value customers at the lowest cost of acquisition?  We are solving this problem for ourselves first, incorporating what we learn along the way into a product that delivers practical and quantifiable value to our customers.
+### Evolution from an internal project, to a community, to open core
+
+1. We are building Meltano to solve a problem that GitLab share with all other software companies - how to acquire the highest-value customers at the lowest cost of acquisition?  We are solving this problem for ourselves first, incorporating what we learn along the way into a product that delivers practical and quantifiable value to our customers.
+2. Next we'll focus on building a community around Meltano with more users and regular contributiors to the code base.
+3. Right now Meltano is completely open source. After we have a community we'll introduce propietary features to have a sustainable business model to do quality control, marketing, security, dependency upgrades, and performance improvements. We'll always be good [stewards similar to GitLab](https://about.gitlab.com/stewardship/).
 
 ## Roadmap
 
@@ -56,6 +66,18 @@ We are building Meltano to solve a problem that we share with all other software
   * Seamless handle some schema changes, like a field rename
   * Match user fields to common data model, without intervention
 
+## Data security and privacy
+
+When using Meltano, like any data science tool, it is important to consider the security and privacy implications.
+
+* Meltano expects the required credentials for each extractor to be stored as a project variable. Project members with the role [`Maintainer` or `Owner`](https://docs.gitlab.com/ee/user/permissions.html#project-members-permissions) will be able to see these in plaintext, as well as any instance wide administrators. If you are using GitLab.com, this includes select GitLab employees responsible for the service.
+  * Support for KMS systems is being considered for a future release.
+* Because these variables are passed to GitLab CI jobs, it is possible to accidentally or maliciously compromise them. 
+  * For example a developer who normally cannot see the variables in project settings, could accidentally print the environment variables when debugging a CI job, causing them to be readable by a wider audience than intended.
+  * Similarly it is possible for a malicious developer to utilize the variables to extract data from a source, then send it to an unauthorized destination.
+  * These risks can be mitigated by [restricting the production variables](https://docs.gitlab.com/ee/ci/variables/#protected-variables) to only protected branches, so code is reviewed before it is able run with access to the credentials. It is also possible to set job logs to be available to only those with `Developer` roles or above, in CI/CD settings.
+* When designing your data warehouse, consider any relevant laws and regulations, like GDPR. For example, historical data being retained as part of a snapshot could present challenges in the event a user requests to be forgotten.
+
 ### Competition & Value
 
 This should be a replacement for other ELT & Data Integration tools: [Boomi](https://boomi.com/), [Informatica Cloud](https://www.informatica.com/products/cloud-integration/cloud-data-integration.html), and [Alooma](https://www.alooma.com/).
@@ -69,6 +91,14 @@ We use dbt for testing too, instead of [Great Expectations](https://github.com/g
 At GitLab we're using Looker instead of Superset, for sure for the rest of 2018.
 If we switch we'll want to make sure that most of the functionality can be replicated in Superset, and the switch will be gradual.
 For now try to keep as much functionality as possible in DBT instead of Looker.
+
+### Meltano data security and privacy at GitLab
+
+We take user security and privacy seriously at GitLab. We internally use Meltano to learn about how users interact with GitLab.com, build a better product, and efficiently run our organization. We adhere to the following guidelines:
+
+1. GitLab employees have access to the data warehouse and can see pseudonymized data. In some cases due to public projects, it is possible to tie a pseudonymized account to a public account. It is not possible to learn the private projects a user is working on or contents of their communications.
+1. We will never release the pseudonymized data set publicly, in the event it is possible to reverse engineer unintended content.
+1. Select GitLab employees have administrative access to GitLab.com, and the credentials used for our extractors. As [noted above](#data-security-and-privacy), developers on the Meltano project could maliciously emit credentials into a job log, however the logs are not publicly available.
 
 ## Metrics
 
@@ -127,6 +157,57 @@ As development progresses, additional documentation on getting started along wit
 
 It is expected that the Meltano project will have many applications managed in the top level of the project. Some or parts of these applications could be useful to many organizations, and some may only be useful within GitLab. We have no plans on weighing the popularity of an individual application at the top level of the Meltano project for inclusion/exclusion. 
 
+### Meltano Extract
+
+_Meltano Extract is under development, consider it a moving target: API breakage are frequent and spontaneous._
+
+To satisfy our data integration needs, we started working on custom EL scripts, creating the Meltano fuse `meltano-extract-common` python module. 
+
+Features include:
+
+  - Automatic schema creation
+  - Automatic schema mutation
+  - Fields whitelisting
+  - Fields pseudonymization
+  - Job logging (recovery)
+  - CLI configuration
+  - REST data source
+  - SOAP data source
+  - SQL data source
+  
+Currently we are using this tool to extract data from the following data sources:
+  
+  - Zendesk
+  - Zuora
+  - NetSuite
+  - Marketo
+  - Lever
+  
+#### Architecture
+
+The `meltano-extract-common` is currently only a set of tools to help build EL scripts. It enforces very little structure on how the process should be handled.
+
+EL scripts should describe the `Schema` or the data source they try to integrate data from. This schema can then be applied to the data warehouse, if possible.
+
+EL scripts are responsible for extracting data that complies for the specified configuration options (incremental, full) and save them to an intermediary format (currently CSV).
+
+Then, using PostgreSQL `COPY FROM ...`, EL scripts should insert/upsert into the backend (warehouse).
+
+Job logging can also be provided to make the run persistent and recoverable.
+
+### Meltano Load
+
+Right now Meltano Load is part of the code of [Meltano Extract](#meltano-extract).
+We're planning on splitting it into a separate piece of code.
+
+### Python scripts
+
+Some transformations can't be done with DBT like API calls.
+
+### Stored procedures
+
+We don't use stored procedures because they are hard to keep under version control.
+
 ### Local environment
 
 #### On the host machine
@@ -137,7 +218,7 @@ The most standard setup using Python 3.5.
 You might want to customize the `.env.example` file according to your needs.
 
 ```
-$ cp .env.example > .env
+$ cp .env.example .env
 ```
 
 Then, create the virtualenv using `pipenv`:
@@ -238,20 +319,10 @@ zuora_review:
 
 ![GitLab Internal Analytics Architecture](img/WIP_ GitLab_Analytics_Architecture.jpg)
 
-#### Staging Tables
-
-* We’ll want to stage our data before loading it into the data warehouse.
-* Local Postgres db's are a good choice if we are not using Cloud SQL.
-* Primarily used for transformation and data scrubbing prior to loading into the Data Warehouse.
-* Allows for data quality monitoring of source data.
-* Minimizes impact to production systems.
-* Ideally incremental loads (extract only what changed since the last extract).
-* Prevents need to query production db's impacting app performance
-
 #### Data Warehouse
 
 * Using Cloud SQL.
-* Consolidated repository of all source data - scrubbed and modeled into a format optimized for analytic workliads (Dimensional model).
+* Consolidated repository of all source data - scrubbed and modeled into a format optimized for analytic workloads (Dimensional model).
 * Serves as the Single Source of Truth for reporting, analysis, and visualization applications.
 * Will need to be audited regularly back to the source.
 * Should not be generally available - will require strict access controls for direct querying not done through a controlled application such as metabase.
@@ -278,9 +349,11 @@ This single host record is then enriched with data from three sources: DiscoverO
 
 We then take all of the cleaned records and use dbt to make multiple transformations. The last 60 days of pings are aligned with Salesforce accounts using the account name or the account website. Based on this, tables are generated of host records to upload to SFDC. If no accounts are found, we then generate a table of accounts to create within SFDC. 
 
-Finally, we use Python to generate SFDC accounts and to upload the host records to the appropriate SFDC account. We also generate any accounts necessary and update any SFDC accounts with DiscoverOrg and Clearbit data if any of the relevant fields are not already present in SFDC.
+Finally, we use Python to generate SFDC accounts and to upload the host records to the appropriate SFDC account. We also generate any accounts necessary and update any SFDC accounts with DiscoverOrg, Clearbit, and WHOIS data if any of the relevant fields are not already present in SFDC.
 
 #### Updating SFDC Extract
+[Taylor explains Pentaho Data Integration](https://drive.google.com/open?id=1OD7QQ2aD-4LWL-ExM8WAyyeuBm2bTRa6) GitLab internal because of credentials being viewable.
+
 As of 2018-05-24:
 
 If removing a field from the extract, delete the fields from the `.ktr` file, similar to what was done in [this commit](https://gitlab.com/meltano/meltano/commit/0a76c160816d2505105eb4c2642b6b82ca9b1350).
@@ -304,12 +377,12 @@ The `readonly` role was generated using the following commands:
 ```sql
 CREATE ROLE readonly;
 
-GRANT USAGE on SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora to readonly;
+GRANT USAGE on SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora to readonly;
 
-GRANT SELECT on ALL TABLES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora to readonly;
+GRANT SELECT on ALL TABLES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora to readonly;
 
 -- Ensures all future tables are available to the role
-ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora 
+ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora 
   GRANT SELECT ON TABLES TO readonly;
 
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA sandbox TO readonly;
@@ -322,12 +395,12 @@ The `analytics` role was generated using the following commands:
 
 CREATE ROLE analytics;
 
-GRANT USAGE on SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora to analytics;
+GRANT USAGE on SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora to analytics;
 
-GRANT SELECT on ALL TABLES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora to analytics;
+GRANT SELECT on ALL TABLES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora to analytics;
 
 -- Ensures all future tables are available to the role
-ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, version, zuora 
+ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, customers, gitlab, historical, lever, license, mkto, public, sandbox, sfdc, sfdc_derived, version, zuora 
   GRANT SELECT ON TABLES TO analytics;
 
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA analytics, public, sandbox TO analytics;
@@ -338,6 +411,8 @@ New user roles are added to a specific role via:
 
 ```sql
 CREATE ROLE newrole WITH PASSWORD 'tmppassword' IN ROLE metarole;
+
+ALTER ROLE newrole WITH LOGIN;
 ```
 
 New readonly and analytics users are then given instructions via Google Drive on how to connect their computer to the CloudSQL Proxy and on how to change their password once they login.
@@ -352,6 +427,134 @@ Some of the GitLab specific ELTs connect to databases which are in peered GCP pr
 1. The Kubernetes cluster where the runner executes has been setup to use [IP aliasing](https://cloud.google.com/kubernetes-engine/docs/how-to/ip-aliases), so each pod gets a real routable IP within GCP.
 1. A [VPC peering relationship](https://cloud.google.com/vpc/docs/vpc-peering) has been established between the two projects and their networks.
 1. A firewall rule has been created in the upstream project to allow access from the runner Kubernetes cluster's pod subnet.
+
+### dbt Coding Conventions
+
+At Gitlab we use dbt for data transformation, as referenced in "Tools" above. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)*
+
+
+#### Policy & Procedure
+
+- Reviewers should have 48 hours to complete a review, so plan ahead with the end of your sprint.
+- When possible, questions/problems should be discussed with your reviewer before MR time. MR time is by definition the worst possible time to have to make meaningful changes to your models, because you’ve already done all of the work!
+
+#### Model Configuration
+
+- Model-specific attributes (like sort/dist keys) should be specified in the model.
+- If a particular configuration applies to all models in a directory, it should be specified in the project.
+- In-model configurations should be specified like this:
+
+```python
+{{
+  config(
+    materialized = ’table’,
+    sort = ’id’,
+    dist = ’id’
+  )
+}}
+```
+
+#### Base Models
+
+- Only base models should select from source tables / views.
+- Only a single base model should be able to select from a given source table / view.
+- Base models should be placed in a `base/` directory.
+- Base models should perform all necessary data type casting.
+- Base models should perform all field naming to force field names to conform to standard field naming conventions.
+- Source fields that use reserved words must be renamed in base models.
+
+#### Field Naming Conventions
+
+- TBD
+
+#### CTEs
+
+- All `{{ ref('...') }}` statements should be placed in CTEs at the top of the file.
+- Where performance permits, CTEs should perform a single, logical unit of work.
+- CTE names should be as verbose as needed to convey what they do.
+- CTEs with confusing or noteable logic should be commented.
+- CTEs that are duplicated across models should be pulled out into their own models.
+- CTEs should be formatted like this:
+
+``` sql
+WITH events AS (
+
+  ...
+
+),
+
+-- CTE comments go here
+filtered_events AS (
+
+  ...
+
+)
+
+SELECT * 
+FROM filtered_events
+```
+
+#### Style Guide
+
+- Indents should be four spaces (except for predicates, which should line up with the `where` keyword).
+- Lines of SQL should be no longer than 80 characters.
+- Field names should all be lowercased.
+- Function names should all be capitalized.
+- The `as` keyword should be used when projecting a field or table name.
+- Fields should be stated before aggregates / window functions.
+- Ordering and grouping by a number (eg. group by 1, 2) is ok.
+- When possible, take advantage of `using` in joins.
+- Prefer `union all` to `union` [*](http://docs.aws.amazon.com/redshift/latest/dg/c_example_unionall_query.html).
+- *DO NOT OPTIMIZE FOR A SMALLER NUMBER OF LINES OF CODE. NEWLINES ARE CHEAP, BRAIN TIME IS EXPENSIVE*
+
+##### Example Code
+```sql
+with my_data as (
+
+    SELECT * 
+    FROM {{ ref('my_data') }}
+
+),
+
+some_cte as (
+
+    SELECT * 
+    FROM {{ ref('some_cte') }}
+
+)
+
+SELECT [distinct]
+    field_1,
+    field_2,
+    field_3,
+    CASE
+        WHEN cancellation_date is null and expiration_date is not null then expiration_date
+        WHEN cancellation_date is null then start_date+7
+        ELSE cancellation_date
+    END AS canellation_date
+
+    SUM(field_4),
+    MAX(field_5)
+
+FROM my_data
+JOIN some_cte USING (id)
+
+WHERE field_1 = ‘abc’
+  AND (
+    field_2 = ‘def’ OR
+    field_2 = ‘ghi’
+  )
+
+GROUP BY 1, 2, 3
+HAVING count(*) > 1
+```
+
+#### Testing
+
+- Every model should be tested in a schema.yml file
+- At minimum, unique, not nullable fields, and foreign key constraints should be tested (if applicable)
+- The output of dbt test should be pasted into MRs
+- Any failing tests should be fixed or explained prior to requesting a review
 
 # Contributing to Meltano
 

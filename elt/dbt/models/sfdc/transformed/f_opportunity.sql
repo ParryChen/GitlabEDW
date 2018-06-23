@@ -59,11 +59,14 @@ SELECT o.sfdc_id AS opportunity_id
          END AS is_risky
        , o.days_in_stage
        , o.lastactivitydate
+       , o.competitors__C
        , i.qty AS quantity
        , i.iacv
        , i.renewal_acv
        , i.acv
        , i.tcv
+       , o.deal_size
+       , o.is_won
 FROM lineitems i
 INNER JOIN opportunity o ON i.opportunity_id=o.sfdc_id
 INNER JOIN oppstage s ON o.stagename=s.masterlabel
