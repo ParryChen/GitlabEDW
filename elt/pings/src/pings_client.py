@@ -3,6 +3,7 @@ import yaml
 import logging
 import psycopg2
 import psycopg2.sql
+import time
 
 from configparser import ConfigParser
 from datetime import datetime
@@ -151,8 +152,27 @@ class PingsClient:
             #  inserting data in the DW to make sure that the order is the same
             target_columns = PingsClient.target_columns(table_info['export_table_schema'])
 
+            # Use a server side cursor as we may have results with millions of records
+            # Server side cursors only send what is requested through fetchmany()
+            #  and not the whole result at once
+            # Choose a unique cursor name with seconds level precision just in
+            #  case multiple pipelines run at once
+            cursor_unique_name = 'cursor_{}_{}'.format(
+                table_info['export_table'],
+                int(time.time()),
+            )
+
             with import_db.open() as db, \
-              db.cursor(cursor_factory=psycopg2.extras.DictCursor) as import_cursor:
+                 db.cursor(
+                    cursor_unique_name,
+                    cursor_factory=psycopg2.extras.DictCursor
+                 ) as import_cursor:
+
+                # Number of rows to fetch from the backend at each network roundtrip
+                # Increased to 50K from the default 2K in order to balance between
+                #  performance and stable excecution.
+                import_cursor.itersize = 50000
+
                 # generate the export query with only the target columns
                 #  selected (filter out unwanted or PII)
                 query = PingsClient.filter_query(
@@ -162,8 +182,6 @@ class PingsClient:
 
                 import_cursor.execute(query)
 
-                logging.info('Records fetched: {}'.format(import_cursor.rowcount))
-
                 insert_query = PingsClient.generate_insert_query(table_info, target_columns)
 
                 insert_template = PingsClient.generate_template(table_info['export_table_schema'])
@@ -171,18 +189,29 @@ class PingsClient:
                 # One connection per table in order to commit between
                 #  exporting different tables
                 with export_db.open() as dw, dw.cursor() as export_cursor:
-                    result = import_cursor.fetchmany(1000)
+                    iteration_no = 0
+                    total_rows_exported = 0
+
+                    result = import_cursor.fetchmany(50000)
 
                     while result:
+                        iteration_no += 1
+                        total_rows_exported += import_cursor.rowcount
+                        logging.info('    iteration #{0:3} | {1:8} total rows'.format(
+                                iteration_no,
+                                total_rows_exported
+                            )
+                        )
+
                         psycopg2.extras.execute_values (
                             export_cursor,
                             insert_query,
                             result,
                             template='({})'.format(insert_template),
-                            page_size=1000,
+                            page_size=50000,
                         )
 
-                        result = import_cursor.fetchmany(1000)
+                        result = import_cursor.fetchmany(50000)
 
 
     def target_columns(schema):
