@@ -1,5 +1,5 @@
 with usage60 as (
-  SELECT * FROM {{ ref('last60usagepings') }}
+  SELECT * FROM {{ ref('pings_last_60_usage_pings') }}
 )
 
 SELECT
