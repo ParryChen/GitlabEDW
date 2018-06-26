@@ -13,11 +13,11 @@ from elt.job import Job, State
 
 from utils.db import DB
 
-class PingsClient:
+class DBExtractor:
     JOB_VERSION = 1
     DATE_MIN = datetime(2013, 1, 1)
 
-    def __init__(self, days_to_run=None):
+    def __init__(self, db_manifest, days_to_run=None):
         # Days in the past the extractor will fetch
         if days_to_run and int(days_to_run) > 0:
             self.days_to_run = int(days_to_run)
@@ -34,7 +34,7 @@ class PingsClient:
 
         # Go through the DB manifest, generate the information needed for
         #  the tables to be extracted and store everything in self.tables
-        self.process_db_manifest()
+        self.process_db_manifest(db_manifest)
 
 
     def get_db_environment(self):
@@ -55,17 +55,21 @@ class PingsClient:
         }
 
 
-    def process_db_manifest(self):
+    def process_db_manifest(self, db_manifest):
         """
-        Read the db_manifest.yaml and store all the info for the tables to be
-        extracted in self.tables
+        Read the db_manifest for the export source and store all the info for
+         the tables to be extracted in self.tables
 
         Info stored for each table:
            {import_db:, import_query:, export_db:, export_schema:,
             export_table:, export_table_primary_key:, export_table_schema: Schema}
         """
         myDir = os.path.dirname(os.path.abspath(__file__))
-        db_manifest = os.path.join(myDir, 'config', 'db_manifest.yaml')
+        db_manifest = os.path.join(
+                        myDir,
+                        'config',
+                        '{}_db_manifest.yaml'.format(db_manifest),
+                      )
 
         with open(db_manifest, 'r') as f:
             yaml_str = f.read()
@@ -150,7 +154,7 @@ class PingsClient:
 
             # generate once the columns used for filtering during export and for
             #  inserting data in the DW to make sure that the order is the same
-            target_columns = PingsClient.target_columns(table_info['export_table_schema'])
+            target_columns = DBExtractor.target_columns(table_info['export_table_schema'])
 
             # Use a server side cursor as we may have results with millions of records
             # Server side cursors only send what is requested through fetchmany()
@@ -175,16 +179,16 @@ class PingsClient:
 
                 # generate the export query with only the target columns
                 #  selected (filter out unwanted or PII)
-                query = PingsClient.filter_query(
+                query = DBExtractor.filter_query(
                             table_info['import_query'],
                             target_columns
                         )
 
                 import_cursor.execute(query)
 
-                insert_query = PingsClient.generate_insert_query(table_info, target_columns)
+                insert_query = DBExtractor.generate_insert_query(table_info, target_columns)
 
-                insert_template = PingsClient.generate_template(table_info['export_table_schema'])
+                insert_template = DBExtractor.generate_template(table_info['export_table_schema'])
 
                 # One connection per table in order to commit between
                 #  exporting different tables
@@ -243,7 +247,7 @@ class PingsClient:
                     schema=table_info['export_schema'],
                     table=table_info['export_table'],
                     columns=columns,
-                    upsert=PingsClient.generate_upsert_clause(table_info),
+                    upsert=DBExtractor.generate_upsert_clause(table_info),
                )
 
     def generate_upsert_clause(table_info):

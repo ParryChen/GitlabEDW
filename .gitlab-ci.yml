@@ -144,8 +144,8 @@ pings:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --run_after 2 --run_before 5
-    - using_proxy python3 elt/pings/src export --days 2 --run_after 2 --run_before 5
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest version --run_after 2 --run_before 5
+    - using_proxy python3 elt/pings/src export --db_manifest version --days 2 --run_after 2 --run_before 5
     - stop_cloudsqlproxy
   only:
     - master
@@ -230,8 +230,8 @@ pings_manual:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema
-    - using_proxy python3 elt/pings/src export --days 10
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest version
+    - using_proxy python3 elt/pings/src export --db_manifest version --days 10
     - stop_cloudsqlproxy
   only:
     - branches
@@ -245,8 +245,8 @@ pings_30_days_manual:
   script:
     - set_sql_instance_name
     - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema
-    - using_proxy python3 elt/pings/src export --days 30
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest version
+    - using_proxy python3 elt/pings/src export --db_manifest version --days 30
     - stop_cloudsqlproxy
   only:
     - master

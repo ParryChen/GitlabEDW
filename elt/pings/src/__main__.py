@@ -9,19 +9,19 @@ from elt.error import with_error_exit_code, Error
 from elt.utils import setup_logging
 from elt.cli import parser_logging
 
-from pings_client import PingsClient
+from db_extractor import DBExtractor
 
 
 def action_export(args):
     logging.info("Exporting Ping Data for the past {} days.".format(args.days))
-    client = PingsClient(int(args.days))
+    client = DBExtractor(args.db_manifest, int(args.days))
     client.export()
     logging.info("Export completed Successfully.")
 
 
 def action_schema_apply(args):
     logging.info("Applying Schema")
-    client = PingsClient(int(args.days))
+    client = DBExtractor(args.db_manifest, int(args.days))
     client.schema_apply()
 
 
@@ -41,7 +41,7 @@ class Action(Enum):
 
 def parse():
     parser = argparse.ArgumentParser(
-        description="Extract Ping data (Version/Customers/Licenses).")
+        description="Extract Ping data (Version/CI Stats/Customers/Licenses).")
 
     parser_logging(parser)
 
@@ -65,6 +65,13 @@ def parse():
         type=int,
         choices=range(1, 25),
         help=("UTC hour before which the script can run.")
+    )
+
+    parser.add_argument(
+        '--db_manifest',
+        required=True,
+        choices=['version', 'ci_stats'],
+        help="Which DB manifest to use to get the export list."
     )
 
     parser.add_argument(
