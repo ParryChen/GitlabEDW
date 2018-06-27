@@ -12,6 +12,9 @@ stages:
 
 .job_template: &job_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  except:
+    variables:
+      - $EXTRACT_SKIP
   tags:
     - analytics
 
