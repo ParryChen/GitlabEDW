@@ -31,7 +31,15 @@ def engine_factory(args: Dict[str, str]) -> Engine:
 def csv_loader(paths: str, conn_dict: Dict[str,str] = None)  -> None:
     """
     Load in data from a csv file and return it in a DataFrame.
-    Path can be a list that is separated by commas. No spaces.
+
+    Loader expects the naming convention of the file to be:
+    <schema>.<table>.csv
+
+    Column names can not contain parentheses. Spaces and slashes will be
+    replaced with underscores.
+
+    Path can be a list that is separated by commas. No spaces. i.e.:
+    <path_1>,<path_2>,<path_3>
     """
 
     engine = engine_factory(conn_dict or env)
