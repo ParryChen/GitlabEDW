@@ -190,23 +190,25 @@ class DBExtractor:
 
                 insert_template = DBExtractor.generate_template(table_info['export_table_schema'])
 
-                # One connection per table in order to commit between
-                #  exporting different tables
-                with export_db.open() as dw, dw.cursor() as export_cursor:
-                    iteration_no = 0
-                    total_rows_exported = 0
 
-                    result = import_cursor.fetchmany(50000)
+                iteration_no = 0
+                total_rows_exported = 0
 
-                    while result:
-                        iteration_no += 1
-                        total_rows_exported += import_cursor.rowcount
-                        logging.info('    iteration #{0:3} | {1:8} total rows'.format(
-                                iteration_no,
-                                total_rows_exported
-                            )
+                result = import_cursor.fetchmany(50000)
+
+                while result:
+                    iteration_no += 1
+                    total_rows_exported += import_cursor.rowcount
+                    logging.info('    iteration #{0:3} | {1:8} total rows'.format(
+                            iteration_no,
+                            total_rows_exported
                         )
+                    )
 
+                    # One connection per iteration in order to commit every 50K
+                    #  records fetched and be able to handle imported tables
+                    #  with more than a million records in the result
+                    with export_db.open() as dw, dw.cursor() as export_cursor:
                         psycopg2.extras.execute_values (
                             export_cursor,
                             insert_query,

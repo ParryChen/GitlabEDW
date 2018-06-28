@@ -271,7 +271,7 @@ ci_stats_manual:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 1
+    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 2
     - stop_cloudsqlproxy
   only:
     - branches
