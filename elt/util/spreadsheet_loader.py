@@ -43,7 +43,7 @@ def csv_loader(paths: str, conn_dict: Dict[str,str] = None)  -> None:
     """
 
     engine = engine_factory(conn_dict or env)
-
+    # Extract the schema and the table name from the file name
     for path in paths.split(','):
         schema, table = path.split('/')[-1].split('.')[0:2]
         try:
@@ -52,15 +52,17 @@ def csv_loader(paths: str, conn_dict: Dict[str,str] = None)  -> None:
             print('File {} not found.'.format(path))
             continue
 
+        # Upload to the database with an extra column stating the upload date
         sheet_df.columns = [column_name.replace(' ','_').replace('/','_')
                             for column_name in sheet_df.columns]
-        # Uploads are append only, so the time is added for de-duplication
         sheet_df['uploaded_at'] = time()
         sheet_df.to_sql(name=table,con=engine,schema=schema,
                         if_exists='append', index=False)
 
         print('Successfully loaded {} rows into {}.{}'.format(sheet_df.shape[0],
                                                           schema, table))
+
+
 
 
 if __name__ == "__main__":
