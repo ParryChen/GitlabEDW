@@ -150,6 +150,18 @@ pings:
   only:
     - master
 
+ci_stats:
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats --run_after 2 --run_before 5
+    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 2 --run_after 2 --run_before 5
+    - stop_cloudsqlproxy
+  only:
+    - master
+
 domains:
   <<: *domains_extract
   only:
@@ -249,6 +261,21 @@ pings_backfill:
     - using_proxy python3 elt/pings/src export --db_manifest version
     - stop_cloudsqlproxy
   only:
+    - master
+  when: manual
+
+ci_stats_manual:
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
+    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 1
+    - stop_cloudsqlproxy
+  only:
+    - branches
+  except:
     - master
   when: manual
 
