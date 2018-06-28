@@ -9,3 +9,4 @@ SELECT
 FROM
   usage60
   JOIN public.cleaned_urls AS curls ON coalesce(usage60.hostname, usage60.source_ip) = curls.domain
+

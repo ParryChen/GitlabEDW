@@ -10,5 +10,3 @@ FROM
   version60
   JOIN public.cleaned_urls AS curls ON version60.referer_url = curls.domain
 
-
-
