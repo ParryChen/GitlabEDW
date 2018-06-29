@@ -13,13 +13,20 @@ default_args = {
 
 with DAG('marketo', default_args=default_args) as dag:
     t1 = BashOperator(
-        task_id='set_sql_instance_name',
-        bash_command='date',
-        dag=dag)
-
-    t2 = BashOperator(
         task_id='sleep',
         bash_command='sleep 5',
         dag=dag)
 
-    dag >> t1 >> t2
+    dag >> t1
+
+
+'''
+.marketo_extract: &marketo_extract
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy bash processes/mkto_processor.sh
+    - stop_cloudsqlproxy
+'''

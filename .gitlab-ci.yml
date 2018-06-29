@@ -29,6 +29,12 @@ stages:
     - using_proxy bash processes/mkto_processor.sh
     - stop_cloudsqlproxy
 
+.marketo_extract_airflow: &marketo_extract_airflow
+  stage: extract
+  <<: *job_definition
+  script:
+    - airflow backfill marketo -e $(date +%Y-%m-%d"T"%H:%M:%S)
+
 .zendesk_extract: &zendesk_extract
   stage: extract
   allow_failure: true
@@ -149,6 +155,13 @@ pings:
     - stop_cloudsqlproxy
   only:
     - master
+
+marketo_airflow:
+  <<: *marketo_extract_airflow
+  only:
+    - branches
+    except:
+      - master
 
 domains:
   <<: *domains_extract
