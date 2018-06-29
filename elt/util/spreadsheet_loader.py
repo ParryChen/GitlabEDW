@@ -38,7 +38,7 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     Column names can not contain parentheses. Spaces and slashes will be
     replaced with underscores.
 
-    Path can be a list that is separated by commas. No spaces. i.e.:
+    Paths can be a list that is separated by commas. No spaces. i.e.:
     python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
     """
 
