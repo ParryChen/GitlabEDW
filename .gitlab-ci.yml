@@ -160,8 +160,8 @@ marketo_airflow:
   <<: *marketo_extract_airflow
   only:
     - branches
-    except:
-      - master
+  except:
+    - master
 
 domains:
   <<: *domains_extract
