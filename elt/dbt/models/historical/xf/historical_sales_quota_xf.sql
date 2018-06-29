@@ -1,12 +1,12 @@
 with agent_mapping as (
 
 	SELECT *
-	FROM eburke_scratch.historical_sfdc_agent_mapping
+	FROM {{ref('historical_sfdc_agent_mapping')}}
 
 ), base as ( 
 
 	SELECT *
-	FROM eburke_scratch.historical_sales_quota
+	FROM {{ref('historical_sales_quota')}}
 
 ), jan_17 as (
 
