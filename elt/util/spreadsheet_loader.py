@@ -1,6 +1,6 @@
 from os import environ as env
 from time import time
-from typing import Dict
+from typing import Dict, List
 
 from fire import Fire
 import pandas as pd
@@ -28,7 +28,7 @@ def engine_factory(args: Dict[str, str]) -> Engine:
     return create_engine(conn_string)
 
 
-def csv_loader(paths: str, conn_dict: Dict[str,str] = None)  -> None:
+def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     """
     Load in data from a csv file and return it in a DataFrame.
 
@@ -39,12 +39,12 @@ def csv_loader(paths: str, conn_dict: Dict[str,str] = None)  -> None:
     replaced with underscores.
 
     Path can be a list that is separated by commas. No spaces. i.e.:
-    <path_1>,<path_2>,<path_3>
+    python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
     """
 
     engine = engine_factory(conn_dict or env)
     # Extract the schema and the table name from the file name
-    for path in paths.split(','):
+    for path in paths:
         schema, table = path.split('/')[-1].split('.')[0:2]
         try:
             sheet_df =  pd.read_csv(path)
