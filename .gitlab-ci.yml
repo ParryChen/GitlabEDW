@@ -157,7 +157,7 @@ ci_stats:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --hours 12
+    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 1
     - stop_cloudsqlproxy
   only:
     - master
@@ -271,23 +271,12 @@ ci_stats_manual:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --hours 12
+    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --days 1
     - stop_cloudsqlproxy
   only:
     - branches
   except:
     - master
-  when: manual
-
-ci_stats_2days_backfill:
-  stage: extract
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --hours 48
-    - stop_cloudsqlproxy
   when: manual
 
 domains_manual:

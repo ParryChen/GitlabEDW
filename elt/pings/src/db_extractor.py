@@ -17,17 +17,12 @@ class DBExtractor:
     JOB_VERSION = 1
     DATE_MIN = datetime(2013, 1, 1)
 
-    def __init__(self, db_manifest, days_to_run=None, hours_to_run=None):
-        # Days/Hours in the past the extractor will fetch
+    def __init__(self, db_manifest, days_to_run=None):
+        # Days in the past the extractor will fetch
         if days_to_run and int(days_to_run) > 0:
             self.days_to_run = int(days_to_run)
         else:
             self.days_to_run = 10
-
-        if hours_to_run and int(hours_to_run) > 0:
-            self.hours_to_run = int(hours_to_run)
-        else:
-            self.hours_to_run = 12
 
         # Connection settings for each DB used
         self.db_env_parser = self.get_db_environment()
@@ -84,11 +79,7 @@ class DBExtractor:
                 table_info = {}
 
                 table_info['import_db'] = table_data['import_db']
-                table_info['import_query'] = (table_data['import_query'].format(
-                                                    days=self.days_to_run,
-                                                    hours=self.hours_to_run,
-                                                )
-                                             ).strip()
+                table_info['import_query'] = (table_data['import_query'].format(days=self.days_to_run)).strip()
                 table_info['export_db'] = table_data['export_db']
                 table_info['export_schema'] = table_data['export_schema']
                 table_info['export_table'] = table_data['export_table']
