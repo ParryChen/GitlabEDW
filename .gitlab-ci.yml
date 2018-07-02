@@ -154,6 +154,7 @@ spreadsheet_loader_manual:
   stage: extract
   <<: *job_definition
   script:
+    - pip install -U pyasn1-modules
     - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
   when: manual
 
