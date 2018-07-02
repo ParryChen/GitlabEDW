@@ -150,6 +150,14 @@ pings:
   only:
     - master
 
+spreadsheet_loader:
+  stage: extract
+  <<: *job_definition
+  script:
+    - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
+  only:
+    - master
+
 domains:
   <<: *domains_extract
   only:
