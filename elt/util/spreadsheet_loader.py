@@ -41,8 +41,9 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                     for column_name in data.columns]
     data['uploaded_at'] = time()
     try:
-        data.to_sql(name=table,con=engine,schema=schema,
-                    if_exists='append', index=False)
+        # Forcefully drop the tables before uploading the new data
+        engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
+        data.to_sql(name=table,con=engine,schema=schema,index=False)
         print('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
@@ -53,7 +54,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
 
 def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     """
-    Load in data from a csv file and return it in a DataFrame.
+    Load data from a csv file and return it in a DataFrame.
 
     Loader expects the naming convention of the file to be:
     <schema>.<table>.csv
@@ -107,6 +108,6 @@ def sheet_loader(*sheet_list: List[str], gapi_keyfile_path: str = None,
 if __name__ == "__main__":
     Fire({
         'csv': csv_loader,
-        'sheet': sheet_loader
+        'sheet': sheet_loader,
     })
 
