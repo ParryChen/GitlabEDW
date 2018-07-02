@@ -3,6 +3,9 @@ from time import time
 from typing import Dict, List
 
 from fire import Fire
+import gspread
+from gspread.exceptions import SpreadsheetNotFound
+from oauth2client.service_account import ServiceAccountCredentials
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
@@ -28,6 +31,26 @@ def engine_factory(args: Dict[str, str]) -> Engine:
     return create_engine(conn_string)
 
 
+def dw_uploader(engine: Engine, table: str, schema: str,
+                data: pd.DataFrame) -> bool:
+    """
+    Use a DB engine to upload a dataframe.
+    """
+    # Upload to the database with an extra column stating the upload date
+    data.columns = [column_name.replace(' ','_').replace('/','_')
+                    for column_name in data.columns]
+    data['uploaded_at'] = time()
+    try:
+        data.to_sql(name=table,con=engine,schema=schema,
+                    if_exists='append', index=False)
+        print('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
+                                                          schema, table))
+        return True
+    except:
+        print('Failed to load {}.{}'.format(schema, table))
+        return False
+
+
 def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     """
     Load in data from a csv file and return it in a DataFrame.
@@ -51,21 +74,39 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
         except FileNotFoundError:
             print('File {} not found.'.format(path))
             continue
-
-        # Upload to the database with an extra column stating the upload date
-        sheet_df.columns = [column_name.replace(' ','_').replace('/','_')
-                            for column_name in sheet_df.columns]
-        sheet_df['uploaded_at'] = time()
-        sheet_df.to_sql(name=table,con=engine,schema=schema,
-                        if_exists='append', index=False)
-
-        print('Successfully loaded {} rows into {}.{}'.format(sheet_df.shape[0],
-                                                          schema, table))
+        dw_uploader(engine, table, schema, sheet_df)
 
 
+def sheet_loader(*sheet_list: List[str], gapi_keyfile_path: str = None,
+                 conn_dict: Dict[str, str] = None) -> None:
+    """
+    Read a list of sheet names and upload them to the datawarehouse.
+    """
+
+    engine = engine_factory(conn_dict or env)
+    # Get the credentials for sheets and the database engine
+    scope = ['https://spreadsheets.google.com/feeds',
+             'https://www.googleapis.com/auth/drive']
+    credentials = (ServiceAccountCredentials
+                    .from_json_keyfile_name(gapi_keyfile_path or env['GCP_SERVICE_CREDS'], scope))
+    gc = gspread.authorize(credentials)
+
+    for sheet_name in sheet_list:
+        schema, table = sheet_name.split('.')
+        try:
+            sheet = gc.open(sheet_name).sheet1.get_all_values()
+        except SpreadsheetNotFound:
+            print('Sheet {} not found.'.format(sheet_name))
+            continue
+        sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
+        dw_uploader(engine, table, schema, sheet_df)
+
+    print('Done.')
 
 
 if __name__ == "__main__":
     Fire({
-        'csv': csv_loader
+        'csv': csv_loader,
+        'sheet': sheet_loader
     })
+
