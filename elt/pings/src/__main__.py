@@ -2,6 +2,8 @@ import os
 import logging
 import argparse
 
+from psycopg2 import OperationalError
+
 from enum import Enum
 from datetime import datetime
 
@@ -19,9 +21,19 @@ def action_export(args):
         )
     )
     client = DBExtractor(args.db_manifest, args.days)
-    client.export()
-    logging.info("Export completed Successfully.")
 
+    try:
+        client.export()
+        logging.info("Export completed Successfully.")
+    except OperationalError as err:
+        # Connections to the Version DB are refused once per day around 06:00
+        # Don't fail the job if that's the case, just log the error and complete it
+        if args.db_manifest == 'version' \
+          and 'Connection refused' in str(err):
+            logging.info("Export skipped due to Connection to Version DB refused.")
+            logging.info("Error: {}".format(err))
+        else:
+            raise Error("DBExtractor.export() failed: {}".format(err))
 
 def action_schema_apply(args):
     logging.info("Applying Schema")
