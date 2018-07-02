@@ -95,38 +95,7 @@ def parse():
 def execute(args):
     args.action(args)
 
-
-def check_ci_cd_vars():
-    # Temporary check - will be replaced by MR !205
-    CI_CD_VARS_REQUIRED = [
-      "PG_ADDRESS",
-      "PG_PORT",
-      "PG_DATABASE",
-      "PG_USERNAME",
-      "PG_PASSWORD",
-      "VERSION_DB_USER",
-      "VERSION_DB_HOST",
-      "VERSION_DB_NAME",
-      "CI_STATS_DB_USER",
-      "CI_STATS_DB_HOST",
-      "CI_STATS_DB_NAME",
-    ]
-
-    missing_params = 0
-
-    for var in CI_CD_VARS_REQUIRED:
-        param_value = os.getenv(var)
-
-        if param_value is None or param_value == "":
-            logging.error("Param {} is missing!".format(var))
-            missing_params += 1
-
-    if missing_params > 0:
-        raise Error('Missing {} Required CI/CD variables.'.format(missing_params))
-
-
 def main():
-    check_ci_cd_vars()
     args = parse()
     setup_logging(args)
 
