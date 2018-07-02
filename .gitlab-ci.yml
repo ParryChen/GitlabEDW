@@ -150,6 +150,13 @@ pings:
   only:
     - master
 
+spreadsheet_loader_manual:
+  stage: extract
+  <<: *job_definition
+  script:
+    - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
+  when: manual
+
 spreadsheet_loader:
   stage: extract
   <<: *job_definition
