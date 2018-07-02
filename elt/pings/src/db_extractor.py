@@ -172,6 +172,20 @@ class DBExtractor:
                 import_connection.set_session(readonly=True)
 
                 with import_connection.cursor(
+                    cursor_factory=psycopg2.extras.DictCursor
+                ) as import_cursor:
+                    query_ranges = DBExtractor.id_range_query(
+                                table_info['import_query'],
+                                table_info['export_table_primary_key'],
+                                import_cursor
+                            )
+
+            with import_db.open() as import_connection:
+
+                # Make the import cursor readonly
+                import_connection.set_session(readonly=True)
+
+                with import_connection.cursor(
                     cursor_unique_name,
                     cursor_factory=psycopg2.extras.DictCursor
                 ) as import_cursor:
@@ -245,6 +259,40 @@ class DBExtractor:
                 import_query=query
             )
         )
+
+
+    def id_range_query(query, pkey, db_cursor):
+        """
+        Helper method that given an SQL query as string and a target schema
+        extends the query to select only the attributes from the target schema
+        """
+        from_position = (query.lower()).find('from')
+
+        if from_position > 0:
+
+            id_range_query = 'SELECT MIN({pkey}) as min_key, MAX({pkey}) as max_key {query}'.format(
+                            pkey=pkey,
+                            query=query[from_position:]
+                         )
+
+            print('')
+            print('----')
+            logging.info('id_range_query:')
+            print('{}'.format(id_range_query))
+
+            db_cursor.execute(id_range_query)
+            result = db_cursor.fetchone()
+
+
+            print('')
+            logging.info('result:')
+            print('{}'.format(result))
+            print('----')
+            print('')
+
+            return result
+        else:
+            return None
 
 
     def generate_insert_query(table_info, columns):
