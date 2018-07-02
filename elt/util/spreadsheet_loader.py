@@ -36,7 +36,8 @@ def dw_uploader(engine: Engine, table: str, schema: str,
     """
     Use a DB engine to upload a dataframe.
     """
-    # Upload to the database with an extra column stating the upload date
+
+    # Clean the column names and add a timestamp column
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
     data['uploaded_at'] = time()
@@ -54,7 +55,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
 
 def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     """
-    Load data from a csv file and return it in a DataFrame.
+    Load data from a csv file into a DataFrame and pass it to dw_uploader.
 
     Loader expects the naming convention of the file to be:
     <schema>.<table>.csv
@@ -62,7 +63,7 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     Column names can not contain parentheses. Spaces and slashes will be
     replaced with underscores.
 
-    Paths can be a list that is separated by commas. No spaces. i.e.:
+    Paths is a list that is separated spaces. i.e.:
     python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
     """
 
@@ -78,10 +79,20 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
         dw_uploader(engine, table, schema, sheet_df)
 
 
-def sheet_loader(*sheet_list: List[str], gapi_keyfile_path: str = None,
+def sheet_loader(*sheets: List[str], gapi_keyfile_path: str = None,
                  conn_dict: Dict[str, str] = None) -> None:
     """
-    Read a list of sheet names and upload them to the datawarehouse.
+    Load data from a google sheet into a DataFrame and pass it to dw_uploader.
+    The sheet must have been shared with the google service account of the runner.
+
+    Loader expects the name of the sheet to be:
+    <schema>.<table>
+
+    Column names can not contain parentheses. Spaces and slashes will be
+    replaced with underscores.
+
+    Sheets is a list that is separated spaces. i.e.:
+    python spreadsheet_loader.py sheet <name_1> <name_2> <name_3> ...
     """
 
     engine = engine_factory(conn_dict or env)
@@ -92,7 +103,7 @@ def sheet_loader(*sheet_list: List[str], gapi_keyfile_path: str = None,
                     .from_json_keyfile_name(gapi_keyfile_path or env['GCP_SERVICE_CREDS'], scope))
     gc = gspread.authorize(credentials)
 
-    for sheet_name in sheet_list:
+    for sheet_name in sheets:
         schema, table = sheet_name.split('.')
         try:
             sheet = gc.open(sheet_name).sheet1.get_all_values()
@@ -102,12 +113,11 @@ def sheet_loader(*sheet_list: List[str], gapi_keyfile_path: str = None,
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
         dw_uploader(engine, table, schema, sheet_df)
 
-    print('Done.')
-
 
 if __name__ == "__main__":
     Fire({
         'csv': csv_loader,
         'sheet': sheet_loader,
     })
+    print('Done.')
 
