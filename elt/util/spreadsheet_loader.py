@@ -16,11 +16,11 @@ def engine_factory(args: Dict[str, str]) -> Engine:
     Create a database engine from a dictionary of database info.
     """
 
-    db_address = args['DB_CONN_ADDRESS']
-    db_database = args['DB_CONN_DATABASE']
-    db_port = args['DB_CONN_PORT']
-    db_username = args['DB_CONN_USERNAME']
-    db_password = args['DB_CONN_PASSWORD']
+    db_address = args['PG_ADDRESS']
+    db_database = args['PG_DATABASE']
+    db_port = args['PG_PORT']
+    db_username = args['PG_USERNAME']
+    db_password = args['PG_PASSWORD']
 
     conn_string = 'postgresql://{}:{}@{}:{}/{}'.format(db_username,
                                                        db_password,
