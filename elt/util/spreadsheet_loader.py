@@ -38,15 +38,19 @@ def dw_uploader(engine: Engine, table: str, schema: str,
     Use a DB engine to upload a dataframe.
     """
 
-    # Clean the column names and add a timestamp column
+    # Clean the column names
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
-    data['uploaded_at'] = time()
     try:
-        # Forcefully drop the table if it exists before uploading the new data
         if engine.has_table(table, schema):
+            existing_table = (pd.read_sql_table(table, engine, schema)
+                                .drop('uploaded_at', axis=1))
+            if existing_table.equals(data):
+                print('Table has not changed. Aborting upload.')
+                return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data.to_sql(name=table,con=engine,schema=schema,index=False)
+        data['uploaded_at'] = time()
         print('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
