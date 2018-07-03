@@ -42,8 +42,9 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                     for column_name in data.columns]
     data['uploaded_at'] = time()
     try:
-        # Forcefully drop the tables before uploading the new data
-        engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
+        # Forcefully drop the table if it exists before uploading the new data
+        if engine.has_table(table, schema):
+            engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data.to_sql(name=table,con=engine,schema=schema,index=False)
         print('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
