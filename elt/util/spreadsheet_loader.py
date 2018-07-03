@@ -50,7 +50,8 @@ def dw_uploader(engine: Engine, table: str, schema: str,
         print('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
-    except:
+    except Exception as e:
+        print(repr(e))
         print('Failed to load {}.{}'.format(schema, table))
         return False
 
