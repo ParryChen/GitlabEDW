@@ -1,6 +1,7 @@
 from os import environ as env
 from time import time
 from typing import Dict, List
+from yaml import load
 
 from fire import Fire
 import gspread
@@ -80,7 +81,7 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
         dw_uploader(engine, table, schema, sheet_df)
 
 
-def sheet_loader(*sheets: List[str], gapi_keyfile_path: str = None,
+def sheet_loader(*sheets: List[str], gapi_keyfile: str = None,
                  conn_dict: Dict[str, str] = None) -> None:
     """
     Load data from a google sheet into a DataFrame and pass it to dw_uploader.
@@ -100,8 +101,8 @@ def sheet_loader(*sheets: List[str], gapi_keyfile_path: str = None,
     # Get the credentials for sheets and the database engine
     scope = ['https://spreadsheets.google.com/feeds',
              'https://www.googleapis.com/auth/drive']
-    credentials = (ServiceAccountCredentials
-                    .from_json_keyfile_name(gapi_keyfile_path or env['GCP_SERVICE_CREDS'], scope))
+    keyfile = load(gapi_keyfile or env['GCP_SERVICE_CREDS'])
+    credentials = (ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope))
     gc = gspread.authorize(credentials)
 
     for sheet_name in sheets:
