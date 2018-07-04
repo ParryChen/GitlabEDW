@@ -181,9 +181,9 @@ class DBExtractor:
                     total_rows_exported = 0
 
                     # Number of rows to fetch from the backend at each network roundtrip
-                    # Increased to 50K from the default 2K in order to balance between
+                    # Increased to 5K from the default 2K in order to balance between
                     #  performance and stable excecution.
-                    import_cursor.itersize = 50000
+                    import_cursor.itersize = 5000
 
                     # generate the export query with only the target columns
                     #  selected (filter out unwanted or PII)
@@ -200,12 +200,12 @@ class DBExtractor:
                     # Execute the query and start fetching the data in 50K batches
                     import_cursor.execute(query)
 
-                    result = import_cursor.fetchmany(50000)
+                    result = import_cursor.fetchmany(5000)
 
                     while result:
                         iteration_no += 1
                         total_rows_exported += import_cursor.rowcount
-                        logging.info('    iteration #{0:3} | {1:8} total rows'.format(
+                        logging.info('    iteration #{0:4} | {1:8} total rows'.format(
                                 iteration_no,
                                 total_rows_exported
                             )
@@ -220,10 +220,10 @@ class DBExtractor:
                                 insert_query,
                                 result,
                                 template='({})'.format(insert_template),
-                                page_size=50000,
+                                page_size=5000,
                             )
 
-                        result = import_cursor.fetchmany(50000)
+                        result = import_cursor.fetchmany(5000)
 
 
     def target_columns(schema):
