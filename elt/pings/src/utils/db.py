@@ -3,11 +3,15 @@ import os
 import contextlib
 import logging
 
+from psycopg2.extras import LoggingConnection
+
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.orm import sessionmaker, scoped_session
 from sqlalchemy.ext.declarative import declarative_base
 
 class DB:
+    connection_class = LoggingConnection
+
     # db_config dictionary with {'host', 'port', 'user', 'password', 'database'}
     def __init__(self, db_config):
         self.db_config = db_config
@@ -28,11 +32,16 @@ class DB:
         if self._connection is not None:
             return self._connection
 
-        conn = psycopg2.connect(**self.db_config)
+        conn = psycopg2.connect(**self.db_config,
+                                connection_factory=self.connection_class)
+        conn.initialize(logging.getLogger(__name__))
         return conn
 
     def engine(self):
         return self._engine
+
+    def set_connection_class(self, cls):
+        self.connection_class = cls
 
     def close(self):
         if self.engine is not None:
@@ -50,7 +59,6 @@ class DB:
             yield connection
             connection.commit()
         except:
-            logging.info("DB.open(): Exception was raised. Rolling back the transaction")
             connection.rollback()
             raise
 
@@ -62,6 +70,5 @@ class DB:
             yield session
             session.commit()
         except:
-            logging.info("DB.session(): Exception was raised. Rolling back the transaction")
             session.rollback()
             raise
