@@ -174,6 +174,10 @@ pings:
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest version
     - using_proxy python3 elt/pings/src export --db_manifest version --days 1
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest customers
+    - using_proxy python3 elt/pings/src export --db_manifest customers --days 1
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest license
+    - using_proxy python3 elt/pings/src export --db_manifest license --days 1
     - stop_cloudsqlproxy
   only:
     - master
@@ -276,6 +280,10 @@ pings_manual:
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest version
     - using_proxy python3 elt/pings/src export --db_manifest version --days 10
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest customers
+    - using_proxy python3 elt/pings/src export --db_manifest customers --days 10
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest license
+    - using_proxy python3 elt/pings/src export --db_manifest license --days 10
     - stop_cloudsqlproxy
   only:
     - branches
@@ -292,6 +300,10 @@ pings_backfill:
     - setup_cloudsqlproxy
     - using_proxy python3 elt/pings/src apply_schema --db_manifest version
     - using_proxy python3 elt/pings/src export --db_manifest version
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest customers
+    - using_proxy python3 elt/pings/src export --db_manifest customers
+    - using_proxy python3 elt/pings/src apply_schema --db_manifest license
+    - using_proxy python3 elt/pings/src export --db_manifest license
     - stop_cloudsqlproxy
   only:
     - master
