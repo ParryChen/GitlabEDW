@@ -4,11 +4,9 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-gpread = "*"
 oauth2client = "*"
 requests = "*"
 configparser = "*"
-dbt = "*"
 fire = "*"
 toolz = "*"
 clearbit = "*"
@@ -18,9 +16,6 @@ simple-salesforce = "*"
 SQLAlchemy = "*"
 pandas = "*"
 Pyrseas = "*"
-"psycopg2" = "==2.7.4"
-"ae7a3bd" = {path = "./elt/shared_modules", editable = true}
-"d32390c" = {path = "./elt/shared_modules", editable = true}
 lxml = "*"
 zeep = "*"
 
@@ -30,4 +25,4 @@ zeep = "*"
 pytest = "*"
 
 [requires]
-python_version = "3.5"
+python_version = "3.7"
