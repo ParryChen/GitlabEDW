@@ -1,21 +1,240 @@
-variables:
-  PYTHONPATH: "/meltano/meltano/elt/shared_modules/:$PYTHONPATH"
+# Globals defined at the bottom of the file.
+
+# Job Templates
+
+.job_template: &job_definition
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  tags:
+    - analytics
+
+.job_housekeeping: &job_housekeeping
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  tags:
+    - housekeeping
+
+.marketo_extract: &marketo_extract
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy bash processes/mkto_processor.sh
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|marketo/
+
+.zendesk_extract: &zendesk_extract
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/zendesk/src --schema zendesk apply_schema
+    - using_proxy python3 elt/zendesk/src --schema zendesk --days=1 export
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|zendesk/
+
+.lever_extract: &lever_extract
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - python3 ci_scripts/check_ci_cd_vars.py --file elt/lever/src/config/required_ci_cd_vars.yaml
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/lever/src --schema lever apply_schema
+    - using_proxy python3 elt/lever/src --schema lever --days=7 export
+    - using_proxy python3 elt/lever/src --schema lever --days=365 --only_offers export
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|lever/
+
+.netsuite_extract: &netsuite_extract
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - python3 ci_scripts/check_ci_cd_vars.py --file elt/netsuite/src/config/required_ci_cd_vars.yaml
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/netsuite/src/ --schema netsuite apply_schema
+    - using_proxy python3 elt/netsuite/src/ --schema netsuite export --days 3
+    - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|netsuite/
+
+.spreadsheet_extract: &spreadsheet_extract
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - sleep 20
+    - pip3 install -U pyasn1-modules
+    - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
+    - stop_cloudsqlproxy
+
+.zuora_extract: &zuora_extract
+  variables:
+    FIXED_ZUORA_PASSWORD: $ZUORA_PASSWORD
+  stage: extract
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
+    - using_proxy python3 elt/zuora/zuora_export.py
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|zuora/
+
+.domains_extract: &domains_extract
+  stage: extract
+  retry: 1
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy bash processes/hosts_to_sfdc/python_timecheck.sh
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|domains/
+
+.sfdc_extract: &sfdc_extract
+  variables:
+    FIXED_SFDC_PASSWORD: $SFDC_PASSWORD
+  stage: extract
+  retry: 1
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - envsubst < "elt/config/kettle/kettle.properties" > "$KETTLE_HOME/.kettle/kettle.properties"
+    - cp "elt/config/kettle/repositories.xml" "$KETTLE_HOME/.kettle/repositories.xml"
+    - using_proxy kitchen.sh -file=elt/sfdc/sfdc_extract.kjb -level=Minimal
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|sfdc/
+
+.stripe_extract_githost: &stripe_extract_githost
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/stripe/src --schema stripe_githost apply_schema
+    - using_proxy python3 elt/stripe/src --schema stripe_githost --days=7 export
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|stripe_githost/
+
+.stripe_extract_about_gitlab: &stripe_extract_about_gitlab
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab apply_schema
+    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab --days=7 export
+    - stop_cloudsqlproxy
+  except:
+    variables:
+      - $EXTRACT_SKIP =~ /all|stripe_gitlab/
+
+# ---------------------------------------------------------------------------
 
 # Stages
 stages:
   - review
   - setup
-  - build
   - extract
   - model
   - update
   - review_stop
 
-before_script:
-  - *meltano
+# Stage: review
+
+review: &review
+  stage: review
+  image: google/cloud-sdk:latest
+  variables:
+    GIT_STRATEGY: none
+  tags:
+    - analytics
+  script:
+    - set_sql_instance_name
+    - manage_review_cloudsql
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    on_stop: review_stop
+  only:
+    - branches
+  except:
+    - master
+
+review_refresh:
+  <<: *review
+  variables:
+    GIT_STRATEGY: none
+    FORCE: "true"
+  when: manual
+
+# Stage: setup
+
+refresh_dev: &refresh_dev
+  <<: *job_housekeeping
+  stage: setup
+  variables:
+    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
+    GIT_STRATEGY: clone # TODO make the script part of the container
+  script:
+    - refresh_dev_cloudsql
+    - setup_cloudsqlproxy $GCP_DEV_INSTANCE_NAME
+    - using_proxy python3 ci_scripts/grant_roles.py
+    - stop_cloudsqlproxy
+  only:
+    - master
+
+force_refresh_dev:
+  <<: *refresh_dev
+  variables:
+    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
+    GIT_STRATEGY: clone # TODO make the script part of the container
+    GIT_DEPTH: 1
+    FORCE: "true"
+  when: manual
+
+update_db: &update_db
+  <<: *job_housekeeping
+  stage: setup
+  script:
+    - set_sql_instance_name
+    - setup_cloudsqlproxy
+    - using_proxy python3 ci_scripts/grant_roles.py
+    - stop_cloudsqlproxy
+  only:
+    - branches
+  except:
+    - master
+
+force_update_db:
+  <<: *update_db
+  when: manual
 
 # Stage: extract
-
 ## Production Jobs
 
 sfdc:
@@ -247,6 +466,7 @@ stripe_extract_about_gitlab_manual:
   except:
     - master
   when: manual
+
 # Stage: model
 
 dbt:
@@ -298,32 +518,6 @@ sfdc_snapshot:
     variables:
       - $UPDATE_SKIP =~ /all|sfdc_snapshot/
 
-# Stage: review
-
-review: &review
-  stage: review
-  image: google/cloud-sdk:latest
-  variables:
-    GIT_STRATEGY: none
-  tags:
-    - analytics
-  script:
-    - set_sql_instance_name
-    - manage_review_cloudsql
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    on_stop: review_stop
-  only:
-    - branches
-  except:
-    - master
-
-review_refresh:
-  <<: *review
-  variables:
-    GIT_STRATEGY: none
-    FORCE: "true"
-  when: manual
 
 # Stage: review_stop
 
@@ -345,205 +539,7 @@ review_stop:
     name: review/$CI_COMMIT_REF_NAME
     action: stop
 
-# Stage: setup
-
-refresh_dev: &refresh_dev
-  <<: *job_housekeeping
-  stage: setup
-  variables:
-    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_STRATEGY: clone # TODO make the script part of the container
-  script:
-    - refresh_dev_cloudsql
-    - setup_cloudsqlproxy $GCP_DEV_INSTANCE_NAME
-    - using_proxy python3 ci_scripts/grant_roles.py
-    - stop_cloudsqlproxy
-  only:
-    - master
-
-force_refresh_dev:
-  <<: *refresh_dev
-  variables:
-    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_STRATEGY: clone # TODO make the script part of the container
-    GIT_DEPTH: 1
-    FORCE: "true"
-  when: manual
-
-update_db: &update_db
-  <<: *job_housekeeping
-  stage: setup
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 ci_scripts/grant_roles.py
-    - stop_cloudsqlproxy
-  only:
-    - branches
-  except:
-    - master
-
-force_update_db:
-  <<: *update_db
-  when: manual
-
-#----------------------------------------------------------------------------
-
-# Job Templates
-
-.job_template: &job_definition
-  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
-  tags:
-    - analytics
-
-.job_housekeeping: &job_housekeeping
-  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
-  tags:
-    - housekeeping
-
-.marketo_extract: &marketo_extract
-  stage: extract
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy bash processes/mkto_processor.sh
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|marketo/
-
-.zendesk_extract: &zendesk_extract
-  stage: extract
-  allow_failure: true
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/zendesk/src --schema zendesk apply_schema
-    - using_proxy python3 elt/zendesk/src --schema zendesk --days=1 export
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|zendesk/
-
-.lever_extract: &lever_extract
-  stage: extract
-  allow_failure: true
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/lever/src/config/required_ci_cd_vars.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/lever/src --schema lever apply_schema
-    - using_proxy python3 elt/lever/src --schema lever --days=7 export
-    - using_proxy python3 elt/lever/src --schema lever --days=365 --only_offers export
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|lever/
-
-.netsuite_extract: &netsuite_extract
-  stage: extract
-  allow_failure: true
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/netsuite/src/config/required_ci_cd_vars.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite apply_schema
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite export --days 3
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|netsuite/
-
-.spreadsheet_extract: &spreadsheet_extract
-  stage: extract
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - sleep 20
-    - pip3 install -U pyasn1-modules
-    - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
-    - stop_cloudsqlproxy
-
-.zuora_extract: &zuora_extract
-  variables:
-    FIXED_ZUORA_PASSWORD: $ZUORA_PASSWORD
-  stage: extract
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
-    - using_proxy python3 elt/zuora/zuora_export.py
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|zuora/
-
-.domains_extract: &domains_extract
-  stage: extract
-  retry: 1
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy bash processes/hosts_to_sfdc/python_timecheck.sh
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|domains/
-
-.sfdc_extract: &sfdc_extract
-  variables:
-    FIXED_SFDC_PASSWORD: $SFDC_PASSWORD
-  stage: extract
-  retry: 1
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - envsubst < "elt/config/kettle/kettle.properties" > "$KETTLE_HOME/.kettle/kettle.properties"
-    - cp "elt/config/kettle/repositories.xml" "$KETTLE_HOME/.kettle/repositories.xml"
-    - using_proxy kitchen.sh -file=elt/sfdc/sfdc_extract.kjb -level=Minimal
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|sfdc/
-
-.stripe_extract_githost: &stripe_extract_githost
-  stage: extract
-  allow_failure: true
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/stripe/src --schema stripe_githost apply_schema
-    - using_proxy python3 elt/stripe/src --schema stripe_githost --days=7 export
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|stripe_githost/
-
-.stripe_extract_about_gitlab: &stripe_extract_about_gitlab
-  stage: extract
-  allow_failure: true
-  <<: *job_definition
-  script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab apply_schema
-    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab --days=7 export
-    - stop_cloudsqlproxy
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|stripe_gitlab/
-
-# ---------------------------------------------------------------------------
+#--------------------------------------------------------------------------
 
 # Function Definitions
 
@@ -695,4 +691,11 @@ force_update_db:
         echo "Dev instance refresh not run: Only run between the hours of 4 AM UTC and 7 AM UTC"
     fi
   }
+#-----------------------------------------------------------------------------
+
+before_script:
+  - *meltano
+
+variables:
+  PYTHONPATH: "/meltano/meltano/elt/shared_modules/:$PYTHONPATH"
 
