@@ -32,6 +32,7 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
     '''
     find the gcp instance with the same ref slug, don't worry about the ID
     '''
+
     if env['CI_COMMIT_REF_NAME'] == 'master':
         return env['GCP_PRODUCTION_INSTANCE_NAME']
 
@@ -69,7 +70,7 @@ def set_sql_instance() -> Tuple[str, str]:
     info('Found instance with name: {}'.format(instance_name))
     return instance_name, job_gcp_instance_name
 
-def use_cloudsqlproxy(command: str=None):
+def use_cloudsqlproxy(command: str=None) -> None:
     '''
     start the cloud proxy
     make sure it is available
@@ -83,7 +84,7 @@ def use_cloudsqlproxy(command: str=None):
     sql_proxy = Popen(sql_proxy_command.format(env['GCP_PROJECT'],
                                              env['GCP_REGION'],
                                              instance_name),
-                    shell=True)
+                      shell=True)
 
     # Make sure the proxy hasn't failed before running the command
     if sql_proxy.poll():
@@ -96,7 +97,7 @@ def use_cloudsqlproxy(command: str=None):
     sql_proxy.kill()
     info('Proxy has been killed.')
     info('Job complete.')
-    sys.exit()
+    return
 
 
 def delete_review_cloudsql():
@@ -114,6 +115,8 @@ if __name__ == '__main__':
     basicConfig(stream=sys.stdout, level=20)
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
-    Fire({
-        'use_proxy': use_cloudsqlproxy
-    })
+    sys.exit(
+            Fire({
+                'use_proxy': use_cloudsqlproxy
+            })
+    )
