@@ -1,7 +1,8 @@
 from functools import partial
-from logging import info, exception
+from logging import info, exception, basicConfig
 from os import environ as env
 from subprocess import run, PIPE, Popen
+import sys
 from typing import Tuple
 
 from fire import Fire
@@ -88,10 +89,14 @@ def use_cloudsqlproxy(command: str=None):
     if sql_proxy.poll():
         exception('The proxy has failed.')
     info('Proxy is running.')
-    run(command, shell=True, check=True)
+    try:
+        run(command, shell=True, check=True)
+    except:
+        exception('Sub command failed.')
     sql_proxy.kill()
     info('Proxy has been killed.')
     info('Job complete.')
+    sys.exit()
 
 
 def delete_review_cloudsql():
@@ -106,6 +111,7 @@ def refresh_dev_cloudsql():
     '''
 
 if __name__ == '__main__':
+    basicConfig(stream=sys.stdout, level=20)
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
     Fire({
