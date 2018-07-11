@@ -8,8 +8,9 @@ from fire import Fire
 
 def auth_gcloud(bash):
     '''
-    Authenticate with Gcloud
+    Authenticate the gcloud service account
     '''
+
     try:
         with open('gcp_credentials.json', 'w') as file:
             file.write(env['GCP_SERVICE_CREDS'])
@@ -25,27 +26,46 @@ def auth_gcloud(bash):
     info('Account successfully authenticated.')
 
 
-def find_sql_instance(bash):
+def find_sql_instance(gcp_instance_ref_slug):
     '''
-    if the commit ref name is master than just use the production instance name
     find the gcp instance with the same ref slug, don't worry about the ID
     '''
     if env['CI_COMMIT_REF_NAME'] == 'master':
         return env['GCP_PRODUCTION_INSTANCE_NAME']
 
-    instance_list_raw = bash('gcloud sql instances list --project {}'.format(env['GCP_PROJECT']), stdout=PIPE).stdout
-    instance_list = [instance_name
-                     for instance_row
-                     in instance_list_raw.decode("utf-8").split(' ')
-                     for instance_name
-                     in instance_row.split('\n')
-                     if env['CI_COMMIT_REF_NAME'] in instance_name]
-    print(instance_list)
+    instance_list_raw = run('gcloud sql instances list --project {}'.format(env['GCP_PROJECT']),
+                            stdout=PIPE,
+                            shell=True,
+                            check=True).stdout
+    try:
+        [instance_name] = [instance_name
+                           for instance_row
+                           in instance_list_raw.decode("utf-8").split(' ')
+                           for instance_name
+                           in instance_row.split('\n')
+                           if gcp_instance_ref_slug in instance_name]
+    except:
+        exception('No instance found.')
+    return instance_name
+
 
 def set_sql_instance():
     '''
-    create a sql instance using the slug and ci_job_id
+    Create a sql instance using the slug and ci_job_id.
+
+    Max length for instance name is 95, take away the length of the
+    job_id and the two hyphens and that leaves 83 characters for the name.
     '''
+
+    slug_length = 83 - len(env['CI_PROJECT_NAME'])
+    gcp_instance_ref_slug = '{}-{}'.format(env['CI_PROJECT_NAME'],
+                                       env['CI_COMMIT_REF_SLUG'][0:slug_length])
+    job_gcp_instance_name = '{}-{}'.format(gcp_instance_ref_slug,
+                                           env['CI_JOB_ID'])
+
+    instance_name = find_sql_instance(gcp_instance_ref_slug)
+    info('Found instance with name: {}'.format(instance_name))
+    return instance_name, job_gcp_instance_name
 
 def delete_review_cloudsql():
     '''
@@ -69,5 +89,5 @@ if __name__ == '__main__':
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
     Fire({
-        'find_sql_instance': find_sql_instance(bash)
+        'set_sql_instance': set_sql_instance
     })
