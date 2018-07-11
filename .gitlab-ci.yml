@@ -74,12 +74,8 @@
   stage: extract
   <<: *job_definition
   script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - sleep 20
     - pip3 install -U pyasn1-modules
-    - python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota
-    - stop_cloudsqlproxy
+    - python3 ci_scripts/ci_helpers.py use_proxy --command "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota"
 
 .zuora_extract: &zuora_extract
   variables:

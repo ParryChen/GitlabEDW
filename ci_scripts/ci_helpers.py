@@ -1,12 +1,13 @@
 from functools import partial
 from logging import info, exception
 from os import environ as env
-from subprocess import run, PIPE
+from subprocess import run, PIPE, Popen
+from typing import Tuple
 
 from fire import Fire
 
 
-def auth_gcloud(bash):
+def auth_gcloud(bash) -> None:
     '''
     Authenticate the gcloud service account
     '''
@@ -26,7 +27,7 @@ def auth_gcloud(bash):
     info('Account successfully authenticated.')
 
 
-def find_sql_instance(gcp_instance_ref_slug):
+def find_sql_instance(gcp_instance_ref_slug) -> str:
     '''
     find the gcp instance with the same ref slug, don't worry about the ID
     '''
@@ -49,7 +50,7 @@ def find_sql_instance(gcp_instance_ref_slug):
     return instance_name
 
 
-def set_sql_instance():
+def set_sql_instance() -> Tuple[str, str]:
     '''
     Create a sql instance using the slug and ci_job_id.
 
@@ -67,18 +68,37 @@ def set_sql_instance():
     info('Found instance with name: {}'.format(instance_name))
     return instance_name, job_gcp_instance_name
 
-def delete_review_cloudsql():
-    '''
-    delete the instance unless it is master
-    '''
-
-def setup_cloudsqlproxy():
+def use_cloudsqlproxy(command: str=None):
     '''
     start the cloud proxy
     make sure it is available
     run the command
     stop the proxy
     '''
+
+    # Get the instance name and start the proxy
+    instance_name, _ = set_sql_instance()
+    sql_proxy_command = 'cloud_sql_proxy -instances={}:{}:{}=tcp:5432 -credential_file=gcp_credentials.json -verbose=False'
+    sql_proxy = Popen(sql_proxy_command.format(env['GCP_PROJECT'],
+                                             env['GCP_REGION'],
+                                             instance_name),
+                    shell=True)
+
+    # Make sure the proxy hasn't failed before running the command
+    if sql_proxy.poll():
+        exception('The proxy has failed.')
+    info('Proxy is running.')
+    run(command, shell=True, check=True)
+    sql_proxy.kill()
+    info('Proxy has been killed.')
+    info('Job complete.')
+
+
+def delete_review_cloudsql():
+    '''
+    delete the instance unless it is master
+    '''
+
 
 def refresh_dev_cloudsql():
     '''
@@ -89,5 +109,5 @@ if __name__ == '__main__':
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
     Fire({
-        'set_sql_instance': set_sql_instance
+        'use_proxy': use_cloudsqlproxy
     })
