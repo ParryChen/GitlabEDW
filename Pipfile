@@ -15,7 +15,6 @@ tldextract = "*"
 simple-salesforce = "*"
 SQLAlchemy = "*"
 pandas = "*"
-Pyrseas = "*"
 lxml = "*"
 zeep = "*"
 
