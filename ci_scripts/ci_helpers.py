@@ -1,12 +1,25 @@
+from atexit import register
 from functools import partial
 from logging import info, exception, basicConfig
 from os import environ as env
-from subprocess import run, PIPE, Popen
+from subprocess import run, PIPE, Popen, _active, _cleanup
 import sys
 from typing import Tuple
 
 from fire import Fire
 
+
+def exit_cleanup():
+    '''
+    Make sure that when the script exits it kills all subprocesses.
+    '''
+
+    for proc in _active:
+        proc.kill()
+        proc.communicate()
+    _cleanup()
+    info('Processes cleaned up.')
+    print(_active)
 
 def auth_gcloud(bash) -> None:
     '''
@@ -96,7 +109,6 @@ def use_cloudsqlproxy(command: str=None) -> None:
         exception('Sub command failed.')
     sql_proxy.kill()
     info('Proxy has been killed.')
-    info('Job complete.')
     return
 
 
@@ -112,11 +124,13 @@ def refresh_dev_cloudsql():
     '''
 
 if __name__ == '__main__':
+    # Do some setup before running any Fire functions
+    register(exit_cleanup)
     basicConfig(stream=sys.stdout, level=20)
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
-    sys.exit(
-            Fire({
-                'use_proxy': use_cloudsqlproxy
-            })
-    )
+    Fire({
+        'use_proxy': use_cloudsqlproxy
+    })
+    info('Job complete.')
+    sys.exit()
