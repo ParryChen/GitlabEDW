@@ -18,8 +18,10 @@ def exit_cleanup():
         proc.kill()
         proc.communicate()
     _cleanup()
-    info('Processes cleaned up.')
-    print(_active)
+    if not _active:
+        info('Processes cleaned up.')
+    else:
+        exception('Sub processes could not be cleaned up.')
 
 def auth_gcloud(bash) -> None:
     '''
@@ -59,9 +61,9 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
                            in instance_list_raw.decode("utf-8").split(' ')
                            for instance_name
                            in instance_row.split('\n')
-                           if gcp_instance_ref_slug in instance_name]
+                           if gcp_instance_ref_slug in instance_name] or [None]
     except:
-        exception('No instance found.')
+        info('No instance found.')
     return instance_name
 
 
@@ -85,10 +87,7 @@ def set_sql_instance() -> Tuple[str, str]:
 
 def use_cloudsqlproxy(command: str=None) -> None:
     '''
-    start the cloud proxy
-    make sure it is available
-    run the command
-    stop the proxy
+    Execute a command while running the cloud sql proxy in the background.
     '''
 
     # Get the instance name and start the proxy
@@ -107,21 +106,73 @@ def use_cloudsqlproxy(command: str=None) -> None:
         run(command, shell=True, check=True)
     except:
         exception('Sub command failed.')
-    sql_proxy.kill()
-    info('Proxy has been killed.')
     return
 
 
-def delete_review_cloudsql():
+def delete_review_cloudsql() -> None:
     '''
-    delete the instance unless it is master
+    Delete the cloudsql instance unless it is master (production).
     '''
+
+    # Set the instance name and make sure it exists and isn't master
+    instance_name, _ = set_sql_instance()
+    if not instance_name:
+        exception('This instance does not exist. Call manage_instances to create one.')
+        return
+    if instance_name == env['GCP_PRODUCTION_INSTANCE_NAME']:
+        info('The branch name cannot match the production EDW instance name.')
+
+    delete_instance_command = 'gcloud sql instances delete -q --project "{}" "{}"'
+    run(delete_instance_command.format(env['GCP_PROJECT'], instance_name),
+        shell=True, check=True)
+    info('Instance Deleted.')
+    return
+
+
+def manage_review_cloudsql() -> None:
+    '''
+    Create a new Cloud SQL instance.
+    '''
+
+    instance_name, job_gcp_instance_name = set_sql_instance()
+
+    # Check if script should force delete related instances
+    if instance_name and env.get('FORCE') == 'true':
+        info('Cleaning up old sql instances.')
+        list_instances_command = 'gcloud sql instances list --project {} --filter {}'
+        instance_list_raw = run(list_instances_command.format(env['GCP_PROJECT'],
+                                                             env['GCP_INSTANCE_REF_SLUG']),
+                                shell=True, check=True, stdout=PIPE).stdout
+        instance_list = [instance_name
+                         for instance_row
+                         in instance_list_raw.decode("utf-8").split(' ')
+                         for instance_name
+                         in instance_row.split('\n')
+                         if env['CI_PROJECT_NAME'] in instance_name]
+        delete_instance_command = 'gcloud sql instances delete -q --project {} {}'
+        for instance in instance_list:
+            info('Deleting instance: {}'.format(instance))
+            run(delete_instance_command.format(env['GCP_PROJECT'], instance))
+    # If not forcing deletion, echo the instance name
+    elif instance_name:
+        info('Instance is available at: {}'.format(instance_name))
+        return
+
+    # If no instance existed or force deleted, create a new instance
+    info('Cloning new instance {}'.format(job_gcp_instance_name))
+    clone_instance_command = 'gcloud sql instances clone -q --project "{}" "{}" "{}"'
+    run(clone_instance_command.format(env['GCP_PROJECT'],
+                                      env['GCP_PRODUCTION_INSTANCE_NAME'],
+                                      job_gcp_instance_name),
+        shell=True, check=True)
+    return
 
 
 def refresh_dev_cloudsql():
     '''
     Update the dev instance once per day
     '''
+
 
 if __name__ == '__main__':
     # Do some setup before running any Fire functions
@@ -130,7 +181,9 @@ if __name__ == '__main__':
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
     Fire({
-        'use_proxy': use_cloudsqlproxy
+        'get_sql_instance': set_sql_instance,
+        'use_proxy': use_cloudsqlproxy,
+        'manage_instances': manage_review_cloudsql,
+        'delete_instance': delete_review_cloudsql,
+        'refresh_dev_instance': refresh_dev_cloudsql
     })
-    info('Job complete.')
-    sys.exit()
