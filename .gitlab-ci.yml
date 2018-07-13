@@ -131,7 +131,7 @@ stages:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/stripe/src --schema stripe_githost apply_schema
-    - using_proxy python3 elt/stripe/src --schema stripe_githost --days=7 export
+    - using_proxy python3 elt/stripe/src --schema stripe_githost --days=90 export
     - stop_cloudsqlproxy
   except:
     variables:
@@ -145,7 +145,7 @@ stages:
     - set_sql_instance_name
     - setup_cloudsqlproxy
     - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab apply_schema
-    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab --days=7 export
+    - using_proxy python3 elt/stripe/src --schema stripe_about_gitlab --days=90 export
     - stop_cloudsqlproxy
   except:
     variables:
