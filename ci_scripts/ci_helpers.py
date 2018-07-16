@@ -1,12 +1,13 @@
 from atexit import register
 from functools import partial
 from logging import info, exception, basicConfig
-from os import environ as env
+from os import environ as env, remove
 from subprocess import run, PIPE, Popen, _active, _cleanup
 import sys
 from typing import Tuple
 
 from fire import Fire
+import pandas as pd
 
 
 def exit_cleanup():
@@ -56,6 +57,7 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
                             shell=True,
                             check=True).stdout
     try:
+        ## TODO: rewrite this to use pandas
         [instance_name] = [instance_name
                            for instance_row
                            in instance_list_raw.decode("utf-8").split(' ')
@@ -131,7 +133,7 @@ def delete_review_cloudsql() -> None:
 
 def manage_review_cloudsql() -> None:
     '''
-    Create a new Cloud SQL instance.
+    Detemine whether to create, do nothing to, or clean up cloud instances.
     '''
 
     instance_name, job_gcp_instance_name = set_sql_instance()
@@ -143,6 +145,7 @@ def manage_review_cloudsql() -> None:
         instance_list_raw = run(list_instances_command.format(env['GCP_PROJECT'],
                                                              env['GCP_INSTANCE_REF_SLUG']),
                                 shell=True, check=True, stdout=PIPE).stdout
+        ## TODO: Rewrite this to use pandas
         instance_list = [instance_name
                          for instance_row
                          in instance_list_raw.decode("utf-8").split(' ')
@@ -153,7 +156,7 @@ def manage_review_cloudsql() -> None:
         for instance in instance_list:
             info('Deleting instance: {}'.format(instance))
             run(delete_instance_command.format(env['GCP_PROJECT'], instance))
-    # If not forcing deletion, echo the instance name
+    # If not forcing deletion and there is an instance, echo the name
     elif instance_name:
         info('Instance is available at: {}'.format(instance_name))
         return
@@ -172,6 +175,31 @@ def refresh_dev_cloudsql():
     '''
     Update the dev instance once per day
     '''
+
+    info('Restoring the dev instance from the latest successful prod backup.')
+
+    # Dump  a list of recent backups into a txt file
+    run('gcloud config set project {}'.format(env['GCP_PROJECT']),
+        shell=True, check=True)
+
+    backup_list_filename = 'backup_list.txt'
+    run('gcloud sql backups list --instance {} > {}'.format(env['GCP_PRODUCTION_INSTANCE_NAME'],
+                                                            backup_list_filename),
+        shell=True, check=True, stdout=PIPE).stdout
+
+    # Get the most recent successful backup ID
+    backup_df = pd.read_table('backup_list.txt', delim_whitespace=True).query('STATUS == "SUCCESSFUL"')
+    backup_df['WINDOW_START_TIME'] = pd.to_datetime(backup_df['WINDOW_START_TIME'])
+    newest_backup = backup_df['WINDOW_START_TIME'].max()
+    [backup_id] = backup_df.query('WINDOW_START_TIME == @newest_backup')['ID']
+    remove(backup_list_filename)
+
+    # Trigger the dev instance refresh
+    instance_refresh_command = 'gcloud sql backups restore {} -q --restore-instance="{}" --backup-instance="{}"'
+    run(instance_refresh_command.format(backup_id,
+                                        env['GCP_DEV_INSTANCE_NAME'],
+                                        env['GCP_PRODUCTION_INSTANCE_NAME']),
+        shell=True, check=True)
 
 
 if __name__ == '__main__':
