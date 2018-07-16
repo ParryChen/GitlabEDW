@@ -57,7 +57,6 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
                             shell=True,
                             check=True).stdout
     try:
-        ## TODO: rewrite this to use pandas
         [instance_name] = [instance_name
                            for instance_row
                            in instance_list_raw.decode("utf-8").split(' ')
@@ -145,7 +144,6 @@ def manage_review_cloudsql() -> None:
         instance_list_raw = run(list_instances_command.format(env['GCP_PROJECT'],
                                                              env['GCP_INSTANCE_REF_SLUG']),
                                 shell=True, check=True, stdout=PIPE).stdout
-        ## TODO: Rewrite this to use pandas
         instance_list = [instance_name
                          for instance_row
                          in instance_list_raw.decode("utf-8").split(' ')
