@@ -195,7 +195,7 @@ def refresh_dev_cloudsql():
     # Trigger the dev instance refresh
     instance_refresh_command = 'gcloud sql backups restore {} -q --restore-instance="{}" --backup-instance="{}"'
     run(instance_refresh_command.format(backup_id,
-                                        env['GCP_DEV_INSTANCE_NAME'],
+                                        env['GCP_REFRESH_INSTANCE_NAME'],
                                         env['GCP_PRODUCTION_INSTANCE_NAME']),
         shell=True, check=True)
 

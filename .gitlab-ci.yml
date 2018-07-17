@@ -76,7 +76,6 @@
   script:
     - pip3 install -U pyasn1-modules
     - python3 ci_scripts/ci_helpers.py use_proxy --command "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota"
-    - pkill -f python
 
 .zuora_extract: &zuora_extract
   variables:
@@ -172,8 +171,7 @@ review: &review
   tags:
     - analytics
   script:
-    - set_sql_instance_name
-    - manage_review_cloudsql
+    - python3 ci_scripts/ci_helpers.py manage_instances
   environment:
     name: review/$CI_COMMIT_REF_NAME
     on_stop: review_stop
