@@ -153,7 +153,8 @@ def manage_review_cloudsql() -> None:
         delete_instance_command = 'gcloud sql instances delete -q --project {} {}'
         for instance in instance_list:
             info('Deleting instance: {}'.format(instance))
-            run(delete_instance_command.format(env['GCP_PROJECT'], instance))
+            run(delete_instance_command.format(env['GCP_PROJECT'], instance),
+                shell=True, check=True)
     # If not forcing deletion and there is an instance, echo the name
     elif instance_name:
         info('Instance is available at: {}'.format(instance_name))
