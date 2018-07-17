@@ -183,7 +183,6 @@ review: &review
 review_refresh:
   <<: *review
   variables:
-    GIT_STRATEGY: none
     FORCE: "true"
   when: manual
 
