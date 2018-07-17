@@ -61,12 +61,9 @@
   <<: *job_definition
   script:
     - python3 ci_scripts/check_ci_cd_vars.py --file elt/netsuite/src/config/required_ci_cd_vars.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite apply_schema
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite export --days 3
-    - using_proxy python3 elt/netsuite/src/ --schema netsuite backlog --days 15
-    - stop_cloudsqlproxy
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite apply_schema"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite export --days 3"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite backlog --days 15"
   except:
     variables:
       - $EXTRACT_SKIP =~ /all|netsuite/
