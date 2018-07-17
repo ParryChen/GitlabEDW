@@ -46,6 +46,15 @@
     variables:
       - $EXTRACT_SKIP =~ /all|lever/
 
+.ci_stats: &ci_stats
+  stage: extract
+  allow_failure: true
+  <<: *job_definition
+  script:
+    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_ci_stats.yaml
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/pings/src apply_schema --db_manifest ci_stats"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/pings/src export --db_manifest ci_stats --hours 8"
+
 .netsuite_extract: &netsuite_extract
   stage: extract
   allow_failure: true
@@ -72,6 +81,14 @@
   except:
     variables:
       - $EXTRACT_SKIP =~ /all|netsuite/
+
+.pings_backfill: &pings_backfill
+  stage: extract
+  <<: *job_definition
+  script:
+    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_pings.yaml
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/pings/src apply_schema --db_manifest version"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/pings/src export --db_manifest version"
 
 .spreadsheet_extract: &spreadsheet_extract
   stage: extract
@@ -244,19 +261,37 @@ pings:
   only:
     - master
 
+pings_manual:
+  stage: extract
+  <<: *pings_extract
+  only:
+    - branches
+  except:
+    - master
+  when: manual
+
+pings_backfill:
+  stage: extract
+  <<: *pings_backfill
+  only:
+    - master
+  when: manual
+
 ci_stats:
   stage: extract
   allow_failure: true
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_ci_stats.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --hours 8
-    - stop_cloudsqlproxy
+  <<: *ci_stats
   only:
     - master
+
+ci_stats_manual:
+  stage: extract
+  <<: *ci_stats
+  only:
+    - branches
+  except:
+    - master
+  when: manual
 
 spreadsheet_extract_manual:
   stage: extract
@@ -344,51 +379,7 @@ zuora_manual:
     - master
   when: manual
 
-pings_manual:
-  stage: extract
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_pings.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --db_manifest version
-    - using_proxy python3 elt/pings/src export --db_manifest version --days 10
-    - stop_cloudsqlproxy
-  only:
-    - branches
-  except:
-    - master
-  when: manual
 
-pings_backfill:
-  stage: extract
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_pings.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --db_manifest version
-    - using_proxy python3 elt/pings/src export --db_manifest version
-    - stop_cloudsqlproxy
-  only:
-    - master
-  when: manual
-
-ci_stats_manual:
-  stage: extract
-  <<: *job_definition
-  script:
-    - python3 ci_scripts/check_ci_cd_vars.py --file elt/pings/src/config/required_vars_ci_stats.yaml
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 elt/pings/src apply_schema --db_manifest ci_stats
-    - using_proxy python3 elt/pings/src export --db_manifest ci_stats --hours 8
-    - stop_cloudsqlproxy
-  only:
-    - branches
-  except:
-    - master
-  when: manual
 
 domains_manual:
   <<: *domains_extract
