@@ -84,7 +84,7 @@ def set_sql_instance() -> Tuple[str, str]:
 
     instance_name = find_sql_instance(gcp_instance_ref_slug)
     info('Found instance with name: {}'.format(instance_name))
-    return instance_name, job_gcp_instance_name
+    return instance_name, job_gcp_instance_name, gcp_instance_ref_slug
 
 def use_cloudsqlproxy(command: str=None) -> None:
     '''
@@ -92,7 +92,7 @@ def use_cloudsqlproxy(command: str=None) -> None:
     '''
 
     # Get the instance name and start the proxy
-    instance_name, _ = set_sql_instance()
+    instance_name, *_ = set_sql_instance()
     sql_proxy_command = 'cloud_sql_proxy -instances={}:{}:{}=tcp:5432 -credential_file=gcp_credentials.json -verbose=False'
     sql_proxy = Popen(sql_proxy_command.format(env['GCP_PROJECT'],
                                              env['GCP_REGION'],
@@ -116,7 +116,7 @@ def delete_review_cloudsql() -> None:
     '''
 
     # Set the instance name and make sure it exists and isn't master
-    instance_name, _ = set_sql_instance()
+    instance_name, *_ = set_sql_instance()
     if not instance_name:
         exception('This instance does not exist. Call manage_instances to create one.')
         return
@@ -135,14 +135,14 @@ def manage_review_cloudsql() -> None:
     Detemine whether to create, do nothing to, or clean up cloud instances.
     '''
 
-    instance_name, job_gcp_instance_name = set_sql_instance()
+    instance_name, job_gcp_instance_name, gcp_instance_ref_slug = set_sql_instance()
 
     # Check if script should force delete related instances
     if instance_name and env.get('FORCE') == 'true':
         info('Cleaning up old sql instances.')
         list_instances_command = 'gcloud sql instances list --project {} --filter {}'
         instance_list_raw = run(list_instances_command.format(env['GCP_PROJECT'],
-                                                             env['GCP_INSTANCE_REF_SLUG']),
+                                                              gcp_instance_ref_slug),
                                 shell=True, check=True, stdout=PIPE).stdout
         instance_list = [instance_name
                          for instance_row
