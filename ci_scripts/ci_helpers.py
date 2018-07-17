@@ -10,6 +10,7 @@ from fire import Fire
 import pandas as pd
 
 
+@register
 def exit_cleanup():
     '''
     Make sure that when the script exits it kills all subprocesses.
@@ -19,11 +20,8 @@ def exit_cleanup():
         proc.kill()
         proc.communicate()
     _cleanup()
-    run('kill -9 $(pgrep cloud_sql_proxy)', shell=True)
-    if not _active:
-        info('Processes cleaned up.')
-    else:
-        exception('Sub processes could not be cleaned up.')
+    run('kill -9 $(pgrep cloud_sql_proxy)', shell=True, stdout=PIPE)
+    sys.exit(1)
 
 
 def auth_gcloud(bash) -> None:
@@ -205,7 +203,6 @@ def refresh_dev_cloudsql():
 
 if __name__ == '__main__':
     # Do some setup before running any Fire functions
-    register(exit_cleanup)
     basicConfig(stream=sys.stdout, level=20)
     bash = partial(run, shell=True, check=True)
     auth_gcloud(bash)
