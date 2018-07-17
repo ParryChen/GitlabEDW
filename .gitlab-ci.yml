@@ -75,7 +75,7 @@
   <<: *job_definition
   script:
     - pip3 install -U pyasn1-modules
-    - python3 ci_scripts/ci_helpers.py use_proxy --command "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota"
 
 .zuora_extract: &zuora_extract
   variables:
@@ -193,7 +193,7 @@ refresh_dev: &refresh_dev
   stage: setup
   variables:
     GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_STRATEGY: clone # TODO make the script part of the container
+    GIT_STRATEGY: clone
   script:
     - refresh_dev_cloudsql
     - setup_cloudsqlproxy $GCP_DEV_INSTANCE_NAME
@@ -206,7 +206,6 @@ force_refresh_dev:
   <<: *refresh_dev
   variables:
     GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_STRATEGY: clone # TODO make the script part of the container
     GIT_DEPTH: 1
     FORCE: "true"
   when: manual
@@ -215,10 +214,7 @@ update_db: &update_db
   <<: *job_housekeeping
   stage: setup
   script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy python3 ci_scripts/grant_roles.py
-    - stop_cloudsqlproxy
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 ci_scripts/grant_roles.py"
   only:
     - branches
   except:
