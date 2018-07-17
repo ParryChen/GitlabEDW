@@ -23,10 +23,8 @@ def exit_cleanup():
     run('kill -9 $(pgrep cloud_sql_proxy)', shell=True, stderr=PIPE)
     if not _active:
         info('Processes cleaned up.')
-        sys.exit()
     else:
         error('Sub processes could not be cleaned up.')
-        sys.exit(1)
 
 
 def auth_gcloud(bash) -> None:
