@@ -111,10 +111,7 @@
   retry: 1
   <<: *job_definition
   script:
-    - set_sql_instance_name
-    - setup_cloudsqlproxy
-    - using_proxy bash processes/hosts_to_sfdc/python_timecheck.sh
-    - stop_cloudsqlproxy
+    - python3 ci_scripts/ci_helpers.py use_proxy "bash processes/hosts_to_sfdc/python_timecheck.sh"
   except:
     variables:
       - $EXTRACT_SKIP =~ /all|domains/
