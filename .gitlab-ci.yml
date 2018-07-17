@@ -167,7 +167,7 @@ review: &review
   stage: review
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables:
-    GIT_STRATEGY: none
+    GIT_STRATEGY: clone
   tags:
     - analytics
   script:
