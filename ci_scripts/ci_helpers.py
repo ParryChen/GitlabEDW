@@ -1,6 +1,6 @@
 from atexit import register
 from functools import partial
-from logging import info, exception, basicConfig
+from logging import info, error, basicConfig
 from os import environ as env, remove
 from subprocess import run, PIPE, Popen, _active, _cleanup
 import sys
@@ -20,8 +20,13 @@ def exit_cleanup():
         proc.kill()
         proc.communicate()
     _cleanup()
-    run('kill -9 $(pgrep cloud_sql_proxy)', shell=True, stdout=PIPE)
-    sys.exit(1)
+    run('kill -9 $(pgrep cloud_sql_proxy)', shell=True, stderr=PIPE)
+    if not _active:
+        info('Processes cleaned up.')
+        sys.exit()
+    else:
+        error('Sub processes could not be cleaned up.')
+        sys.exit(1)
 
 
 def auth_gcloud(bash) -> None:
@@ -33,13 +38,14 @@ def auth_gcloud(bash) -> None:
         with open('gcp_credentials.json', 'w') as file:
             file.write(env['GCP_SERVICE_CREDS'])
     except:
-        exception('Could not store GCP creds as a json file.')
-        raise
+        error('Could not store GCP creds as a json file.')
+        sys.exit(1)
 
     try:
         bash('gcloud auth activate-service-account --key-file=gcp_credentials.json')
     except:
-        exception('Could not authenticate service account.')
+        error('Could not authenticate service account.')
+        sys.exit(1)
 
     info('Account successfully authenticated.')
 
@@ -101,12 +107,14 @@ def use_cloudsqlproxy(command: str=None) -> None:
 
     # Make sure the proxy hasn't failed before running the command
     if sql_proxy.poll():
-        exception('The proxy has failed.')
+        error('The proxy has failed.')
+        sys.exit(1)
     info('Proxy is running.')
     try:
         run(command, shell=True, check=True)
     except:
-        exception('Sub command failed.')
+        error('Sub command failed.')
+        sys.exit(1)
     return
 
 
@@ -118,8 +126,8 @@ def delete_review_cloudsql() -> None:
     # Set the instance name and make sure it exists and isn't master
     instance_name, *_ = set_sql_instance()
     if not instance_name:
-        exception('This instance does not exist. Call manage_instances to create one.')
-        return
+        error('This instance does not exist. Call manage_instances to create one.')
+        sys.exit(1)
     if instance_name == env['GCP_PRODUCTION_INSTANCE_NAME']:
         info('The branch name cannot match the production EDW instance name.')
 

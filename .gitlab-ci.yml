@@ -171,7 +171,6 @@ review: &review
   tags:
     - analytics
   script:
-    - set -e
     - python3 ci_scripts/ci_helpers.py manage_instances
   environment:
     name: review/$CI_COMMIT_REF_NAME
