@@ -165,7 +165,7 @@ stages:
 
 review: &review
   stage: review
-  image: google/cloud-sdk:latest
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables:
     GIT_STRATEGY: none
   tags:
