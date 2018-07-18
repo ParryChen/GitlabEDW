@@ -1,5 +1,16 @@
 
-{% macro sfdc_id_15_to_18(input_id) %}
+{% macro sfdc_id_15_to_18(id_list) %}
+
+    {% for input_id in id_list %}
+
+        {{ gitlab_dw.sfdc_individual(input_id) }}
+
+    {% endfor %}
+
+{% endmacro %}
+
+
+{% macro sfdc_individual(input_id) %}
 
     {% if input_id|length != 15 %}
 
@@ -56,6 +67,8 @@
 
     {% set final_value = input_id ~ finalsuffix['suffix'] %}
 
-    {{ return(final_value|string) }}
---This returns the right value but it's not being used appropriately in the sql. Maybe I can't force this as a UDF?
+        {{final_value}}
+
+   {# {{ return(final_value|string) }} #}
+
 {% endmacro %}
