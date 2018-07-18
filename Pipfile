@@ -1,14 +1,16 @@
 [[source]]
+
 url = "https://pypi.python.org/simple"
 verify_ssl = true
 name = "pypi"
 
+
 [packages]
+
 gpread = "*"
-oauth2client = "*"
+"oauth2client" = "*"
 requests = "*"
 configparser = "*"
-dbt = "*"
 fire = "*"
 toolz = "*"
 clearbit = "*"
@@ -16,19 +18,24 @@ ipwhois = "*"
 tldextract = "*"
 simple-salesforce = "*"
 salesforce-bulk = "==2.1.0"
-SQLAlchemy = "*"
+sqlalchemy = "*"
 pandas = "*"
-Pyrseas = "*"
+pyrseas = "*"
 "psycopg2" = "==2.7.4"
 "ae7a3bd" = {path = "./elt/shared_modules", editable = true}
 "d32390c" = {path = "./elt/shared_modules", editable = true}
 lxml = "*"
 zeep = "*"
+dbt = "*"
+
 
 [dev-packages]
+
 "flake8" = "*"
 "autopep8" = "*"
 pytest = "*"
 
+
 [requires]
+
 python_version = "3.5"
