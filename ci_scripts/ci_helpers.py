@@ -90,6 +90,24 @@ def set_sql_instance() -> Tuple[str, str]:
     info('Found instance with name: {}'.format(instance_name))
     return instance_name, job_gcp_instance_name, gcp_instance_ref_slug
 
+
+def async_run(command: str, instance: str) -> None:
+    '''
+    Run gcloud commands using the async flag and waiting for them to finish/fail
+    '''
+
+    info('Running command using async: {}'.format(command))
+    run(command + ' --async', shell=True, check=True, stdout=PIPE)
+    # Returns bytes with newlines, assume the first operation id is correct
+    pending_operations = run("gcloud sql operations list --instance='{}' --filter='status!=DONE' --format='value(name)'".format(instance),
+                             shell=True, check=True, stdout=PIPE).stdout.decode('utf-8')
+    info('Pending Operation: {}'.format(pending_operations))
+    info('Waiting for operation to finish/fail...')
+    run('sleep 10 ; gcloud sql operations wait "{}"'.format(pending_operations),
+        shell=True, check=True)
+    return
+
+
 def use_cloudsqlproxy(command: str=None) -> None:
     '''
     Execute a command while running the cloud sql proxy in the background.
@@ -169,10 +187,10 @@ def manage_review_cloudsql() -> None:
     # If no instance existed or force deleted, create a new instance
     info('Cloning new instance {}'.format(job_gcp_instance_name))
     clone_instance_command = 'gcloud sql instances clone -q --project "{}" "{}" "{}"'
-    run(clone_instance_command.format(env['GCP_PROJECT'],
-                                      env['GCP_PRODUCTION_INSTANCE_NAME'],
-                                      job_gcp_instance_name),
-        shell=True, check=True)
+    async_run(clone_instance_command.format(env['GCP_PROJECT'],
+                                            env['GCP_PRODUCTION_INSTANCE_NAME'],
+                                            job_gcp_instance_name),
+              job_gcp_instance_name)
     return
 
 
