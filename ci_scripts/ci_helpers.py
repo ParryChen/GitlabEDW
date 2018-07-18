@@ -100,7 +100,7 @@ def async_run(command: str, instance: str) -> None:
     run(command + ' --async', shell=True, check=True, stdout=PIPE)
     # Returns bytes with newlines, assume the first operation id is correct
     pending_operations = run("gcloud sql operations list --instance='{}' --filter='status!=DONE' --format='value(name)'".format(instance),
-                             shell=True, check=True, stdout=PIPE).stdout.decode('utf-8')
+                             shell=True, check=True, stdout=PIPE).stdout.decode('utf-8').rstrip()
     info('Pending Operation: {}'.format(pending_operations))
     info('Waiting for operation to finish/fail...')
     run('sleep 10 ; gcloud sql operations wait "{}"'.format(pending_operations),
