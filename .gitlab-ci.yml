@@ -99,7 +99,7 @@
   <<: *job_definition
   script:
     - pip3 install -U pyasn1-modules
-    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/util/spreadsheet_loader.py csv somefile"
+    - python3 ci_scripts/ci_helpers.py use_proxy "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota"
 
 .zuora_extract: &zuora_extract
   variables:
