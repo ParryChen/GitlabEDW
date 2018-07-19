@@ -74,7 +74,7 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
 
 def set_sql_instance() -> Tuple[str, str]:
     '''
-    Create a sql instance using the slug and ci_job_id.
+    Create a sql instance using the slug and ci_job_id
 
     Max length for instance name is 95, take away the length of the
     job_id and the two hyphens and that leaves 83 characters for the name.
@@ -99,12 +99,18 @@ def async_run(command: str, instance: str) -> None:
     info('Running command using async: {}'.format(command))
     run(command + ' --async', shell=True, check=True, stdout=PIPE)
     # Returns bytes with newlines, assume the first operation id is correct
-    pending_operations = run("gcloud sql operations list --instance='{}' --filter='status!=DONE' --format='value(name)'".format(instance),
-                             shell=True, check=True, stdout=PIPE).stdout.decode('utf-8').rstrip()
-    info('Pending Operation: {}'.format(pending_operations))
+    operation = run("gcloud sql operations list --instance='{}' --filter='status!=DONE' --format='value(name)'".format(instance),
+                    shell=True, check=True, stdout=PIPE).stdout.decode('utf-8').rstrip()
+    info('Pending Operation: {}'.format(operation))
     info('Waiting for operation to finish/fail...')
-    run('sleep 10 ; gcloud sql operations wait "{}"'.format(pending_operations),
-        shell=True, check=True)
+    while True:
+        status = run('sleep 10; gcloud sql operations describe "{}" --format="value(status)"'.format(operation),
+                     shell=True, check=True, stdout=PIPE).stdout.decode('utf-8').rstrip()
+        if status == 'DONE':
+            info(status)
+            break
+        else:
+            info(status)
     return
 
 
