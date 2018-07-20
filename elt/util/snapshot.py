@@ -14,7 +14,7 @@ try:
     # create cursor
     cursor = conn.cursor()
     check_sql = "SELECT count(*) as cnt FROM sfdc_derived.ss_opportunity where " +\
-                "snapshot_date::date = (current_date as time zone 'PST' - interval '1 day')::date"
+                "snapshot_date::date = (current_date at time zone 'PST' - interval '1 day')::date"
     cursor.execute(check_sql)
     rs = cursor.fetchone()
     if rs[0] > 1:
