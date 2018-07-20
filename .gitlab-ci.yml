@@ -271,6 +271,9 @@ pings:
 pings_backfill:
   stage: extract
   <<: *pings_backfill
+  only:
+    - master
+  when: manual
 
 stripe_githost:
   <<: *stripe_extract_githost
