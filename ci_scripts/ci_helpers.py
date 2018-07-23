@@ -1,13 +1,15 @@
+#!/usr/bin/env python3
+
+import sys
+import pandas as pd
+
 from atexit import register
 from functools import partial
 from logging import info, error, basicConfig
 from os import environ as env, remove
 from subprocess import run, PIPE, Popen, _active, _cleanup
-import sys
 from typing import Tuple
-
 from fire import Fire
-import pandas as pd
 
 
 @register
