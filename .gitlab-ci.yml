@@ -487,7 +487,7 @@ sfdc_update:
   stage: update
   <<: *job_definition
   script:
-    - python3 ci_helpers.py use_proxy "python3 processes/sfdc_processor.py"
+    - ci_helpers.py use_proxy "python3 processes/sfdc_processor.py"
   except:
     variables:
       - $UPDATE_SKIP =~ /all|sfdc_update/
@@ -496,7 +496,7 @@ sfdc_snapshot:
   stage: update
   <<: *job_definition
   script:
-    - python3 ci_helpers.py use_proxy "python3 elt/util/snapshot.py"
+    - ci_helpers.py use_proxy "python3 elt/util/snapshot.py"
   except:
     variables:
       - $UPDATE_SKIP =~ /all|sfdc_snapshot/
@@ -529,7 +529,7 @@ variables:
   PYTHONPATH: "/meltano/meltano/elt/shared_modules/:$PYTHONPATH"
 
 before_script:
-  - export PATH="/meltano/meltano/ci_scripts/ci_helpers/:$PATH"
-  - chmod +x /meltano/meltano/ci_scripts/ci_helpers.py
-  - chmod +x /meltano/meltano/ci_scripts/check_ci_cd_vars.py
+  - export PATH="ci_scripts/ci_helpers/:$PATH"
+  - chmod +x ci_scripts/ci_helpers.py
+  - chmod +x ci_scripts/check_ci_cd_vars.py
 
