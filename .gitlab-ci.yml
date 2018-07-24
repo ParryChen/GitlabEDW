@@ -516,7 +516,7 @@ sfdc_update_manual:
     - ci_helpers.py use_proxy "python3 processes/sfdc_processor.py"
   only:
     refs:
-      - master
+      - branches
   when: manual
 
 sfdc_snapshot_manual:
