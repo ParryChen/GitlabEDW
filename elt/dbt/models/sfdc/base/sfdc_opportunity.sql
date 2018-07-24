@@ -5,10 +5,6 @@ WITH source AS (
 
 ),
 
-    stages AS (
-        SELECT * FROM {{ ref('sfdc_opportunitystage') }}
-),
-
     renamed AS(
 
 	SELECT 
@@ -43,6 +39,8 @@ WITH source AS (
 		amount as total_contract_value,
 		leadsource as lead_source,
 		products_purchased__c AS products_purchased,
+		reason_for_lost__c as reason_for_loss,
+        reason_for_lost_details__c as reason_for_loss_details,
 		CASE WHEN
             incremental_acv_2__c :: DECIMAL < 5000
             THEN '1 - Small (<5k)'
@@ -67,16 +65,7 @@ WITH source AS (
 	WHERE accountid IS NOT NULL
 	AND isdeleted = FALSE
 
-),
-
-    layered AS (
-        SELECT
-            renamed.*,
-            s.is_won AS is_won,
-            s.stage_id as opportunity_stage_id
-        FROM renamed
-        INNER JOIN stages s on renamed.stage_name = s.primary_label
 )
 
 SELECT *
-FROM layered
+FROM renamed
