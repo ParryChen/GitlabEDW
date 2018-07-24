@@ -229,71 +229,108 @@ ci_stats:
   stage: extract
   <<: *ci_stats
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $CI_STATS
 
 domains:
   <<: *domains_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $DOMAINS
 
 lever:
   <<: *lever_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $LEVER
 
 marketo:
   <<: *marketo_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $MARKETO
 
 netsuite:
   <<: *netsuite_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $NETSUITE
 
 pings:
   stage: extract
   <<: *pings_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $PINGS
 
 sfdc:
   <<: *sfdc_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $SFDC
 
 sfdc_kettle:
   <<: *sfdc_kettle_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $SFDC_KETTLE
 
 spreadsheet_extract:
   stage: extract
   <<: *spreadsheet_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $SPREADSHEET
 
 stripe_about_gitlab:
   <<: *stripe_extract_about_gitlab
   only:
-    - master
-  when: manual
+    refs:
+      - master
+    variables:
+      - $STRIPE_ABOUT_GITLAB
 
 stripe_githost:
   <<: *stripe_extract_githost
   only:
-    - master
-  when: manual
+    refs:
+      - master
+    variables:
+      - $STRIPE_GITHOST
 
 zendesk:
   <<: *zendesk_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $ZENDESK
 
 zuora:
   <<: *zuora_extract
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $ZUORA
 
 ## Review Jobs
 
@@ -422,6 +459,22 @@ dbt:
     - cd elt/dbt
     - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
+  only:
+    refs:
+      - master
+    variables:
+      - $DBT
+
+dbt_review:
+  stage: model
+  <<: *job_definition
+  script:
+    - cd elt/dbt
+    - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
+    - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
+  only:
+    refs:
+      - branches
 
 dbt_refresh:
   stage: model
@@ -439,19 +492,42 @@ sfdc_update:
   <<: *job_definition
   script:
     - ci_helpers.py use_proxy "python3 processes/sfdc_processor.py"
-  except:
+  only:
+    refs:
+      - master
     variables:
-      - $UPDATE_SKIP =~ /all|sfdc_update/
+      - $SFDC_UPDATE
 
 sfdc_snapshot:
   stage: update
   <<: *job_definition
   script:
     - ci_helpers.py use_proxy "python3 elt/util/snapshot.py"
-  except:
+  only:
+    refs:
+      - master
     variables:
-      - $UPDATE_SKIP =~ /all|sfdc_snapshot/
+      - $SFDC_SNAPSHOT
 
+sfdc_update_manual:
+  stage: update
+  <<: *job_definition
+  script:
+    - ci_helpers.py use_proxy "python3 processes/sfdc_processor.py"
+  only:
+    refs:
+      - master
+  when: manual
+
+sfdc_snapshot_manual:
+  stage: update
+  <<: *job_definition
+  script:
+    - ci_helpers.py use_proxy "python3 elt/util/snapshot.py"
+  only:
+    refs:
+      - branches
+  when: manual
 
 # Stage: review_stop
 
