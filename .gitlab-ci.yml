@@ -527,5 +527,7 @@ review_stop:
 
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/elt/shared_modules/:$PYTHONPATH"
-  PATH: "$CI_PROJECT_DIR/ci_scripts/:$PATH"
 
+before_script:
+  - export PATH="$CI_PROJECT_DIR/ci_scripts/:$PATH"
+  - export PYTHONPATH="$CI_PROJECT_DIR/elt/shared_modules/:$PYTHONPATH"
