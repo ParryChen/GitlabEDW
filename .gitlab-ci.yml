@@ -527,9 +527,5 @@ review_stop:
 
 variables:
   PYTHONPATH: "/meltano/meltano/elt/shared_modules/:$PYTHONPATH"
-
-before_script:
-  - export PATH="ci_scripts/ci_helpers/:$PATH"
-  - chmod +x ci_scripts/ci_helpers.py
-  - chmod +x ci_scripts/check_ci_cd_vars.py
+  PATH: "/meltano/meltano/ci_scripts/:$PATH"
 
