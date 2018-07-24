@@ -475,6 +475,7 @@ dbt_review:
   only:
     refs:
       - branches
+  when: manual
 
 dbt_refresh:
   stage: model
