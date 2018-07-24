@@ -14,9 +14,9 @@ from fire import Fire
 
 @register
 def exit_cleanup():
-    '''
+    """
     Make sure that when the script exits it kills all subprocesses.
-    '''
+    """
 
     for proc in _active:
         proc.kill()
@@ -30,9 +30,9 @@ def exit_cleanup():
 
 
 def auth_gcloud(bash) -> None:
-    '''
-    Authenticate the gcloud service account
-    '''
+    """
+    Authenticate the gcloud service account.
+    """
 
     try:
         with open('gcp_credentials.json', 'w') as file:
@@ -51,9 +51,9 @@ def auth_gcloud(bash) -> None:
 
 
 def find_sql_instance(gcp_instance_ref_slug) -> str:
-    '''
-    find the gcp instance with the same ref slug, don't worry about the ID
-    '''
+    """
+    Find the gcp instance with the same ref slug, don't worry about the ID.
+    """
 
     if env['CI_COMMIT_REF_NAME'] == 'master':
         return env['GCP_PRODUCTION_INSTANCE_NAME']
@@ -75,12 +75,12 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
 
 
 def set_sql_instance() -> Tuple[str, str]:
-    '''
-    Create a sql instance using the slug and ci_job_id
+    """
+    Create a sql instance using the slug and ci_job_id.
 
     Max length for instance name is 95, take away the length of the
     job_id and the two hyphens and that leaves 83 characters for the name.
-    '''
+    """
 
     slug_length = 83 - len(env['CI_PROJECT_NAME'])
     gcp_instance_ref_slug = '{}-{}'.format(env['CI_PROJECT_NAME'],
@@ -94,9 +94,9 @@ def set_sql_instance() -> Tuple[str, str]:
 
 
 def async_run(command: str, instance: str) -> None:
-    '''
-    Run gcloud commands using the async flag and waiting for them to finish/fail
-    '''
+    """
+    Run gcloud commands using the async flag and waiting for them to finish/fail.
+    """
 
     info('Running command using async: {}'.format(command))
     run(command + ' --async', shell=True, check=True, stdout=PIPE)
@@ -117,9 +117,9 @@ def async_run(command: str, instance: str) -> None:
 
 
 def use_cloudsqlproxy(command: str=None) -> None:
-    '''
+    """
     Execute a command while running the cloud sql proxy in the background.
-    '''
+    """
 
     # Get the instance name and start the proxy
     instance_name, *_ = set_sql_instance()
@@ -143,9 +143,9 @@ def use_cloudsqlproxy(command: str=None) -> None:
 
 
 def delete_review_cloudsql() -> None:
-    '''
+    """
     Delete the cloudsql instance unless it is master (production).
-    '''
+    """
 
     # Set the instance name and make sure it exists and isn't master
     instance_name, *_ = set_sql_instance()
@@ -163,9 +163,9 @@ def delete_review_cloudsql() -> None:
 
 
 def manage_review_cloudsql() -> None:
-    '''
+    """
     Detemine whether to create, do nothing to, or clean up cloud instances.
-    '''
+    """
 
     instance_name, job_gcp_instance_name, gcp_instance_ref_slug = set_sql_instance()
 
@@ -203,9 +203,9 @@ def manage_review_cloudsql() -> None:
 
 
 def refresh_dev_cloudsql():
-    '''
-    Update the dev instance once per day
-    '''
+    """
+    Update the dev instance.
+    """
 
     info('Restoring the dev instance from the latest successful prod backup.')
 
