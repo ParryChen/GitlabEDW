@@ -17,9 +17,6 @@
   <<: *job_definition
   script:
     - ci_helpers.py use_proxy "bash processes/mkto_processor.sh"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|marketo/
 
 .zendesk_extract: &zendesk_extract
   stage: extract
@@ -28,9 +25,6 @@
   script:
     - ci_helpers.py use_proxy "python3 elt/zendesk/src --schema zendesk apply_schema"
     - ci_helpers.py use_proxy "python3 elt/zendesk/src --schema zendesk --days=1 export"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|zendesk/
 
 .lever_extract: &lever_extract
   stage: extract
@@ -41,9 +35,6 @@
     - ci_helpers.py use_proxy "python3 elt/lever/src --schema lever apply_schema"
     - ci_helpers.py use_proxy "python3 elt/lever/src --schema lever --days=7 export"
     - ci_helpers.py use_proxy "python3 elt/lever/src --schema lever --days=365 --only_offers export"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|lever/
 
 .ci_stats: &ci_stats
   stage: extract
@@ -63,9 +54,6 @@
     - ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite apply_schema"
     - ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite export --days 3"
     - ci_helpers.py use_proxy "python3 elt/netsuite/src/ --schema netsuite backlog --days 15"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|netsuite/
 
 .netsuite_backlog: &netsuite_backlog
   stage: extract
@@ -86,9 +74,6 @@
     - ci_helpers.py use_proxy "python3 elt/pings/src export --db_manifest customers --days 1"
     - ci_helpers.py use_proxy "python3 elt/pings/src apply_schema --db_manifest license"
     - ci_helpers.py use_proxy "python3 elt/pings/src export --db_manifest license --days 1"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|netsuite/
 
 .pings_backfill: &pings_backfill
   stage: extract
@@ -113,9 +98,6 @@
   script:
     - envsubst < "elt/config/environment.conf.template" > "elt/config/environment.conf"
     - ci_helpers.py use_proxy "python3 elt/zuora/zuora_export.py"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|zuora/
 
 .sfdc_extract: &sfdc_extract
   variables:
@@ -127,9 +109,6 @@
     - pip3 install salesforce-bulk # TODO: add me to the container
     - ci_helpers.py use_proxy "python3 elt/sfdc/src/ --schema salesforce apply_schema"
     - ci_helpers.py use_proxy "python3 elt/sfdc/src/ --schema salesforce export"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|sfdc/
 
 # DEPRECATED
 .sfdc_kettle_extract: &sfdc_kettle_extract
@@ -142,9 +121,6 @@
     - envsubst < "elt/config/kettle/kettle.properties" > "$KETTLE_HOME/.kettle/kettle.properties"
     - cp "elt/config/kettle/repositories.xml" "$KETTLE_HOME/.kettle/repositories.xml"
     - ci_helpers.py use_proxy "kitchen.sh -file=elt/sfdc_kettle/sfdc_extract.kjb -level=Minimal"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|sfdc/
 
 .domains_extract: &domains_extract
   stage: extract
@@ -152,9 +128,6 @@
   <<: *job_definition
   script:
     - ci_helpers.py use_proxy "bash processes/hosts_to_sfdc/python_timecheck.sh"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|domains/
 
 .stripe_extract_githost: &stripe_extract_githost
   variables:
@@ -165,9 +138,6 @@
   script:
     - ci_helpers.py use_proxy "python3 elt/stripe/src --schema stripe_githost apply_schema"
     - ci_helpers.py use_proxy "python3 elt/stripe/src --schema stripe_githost --days=7 export"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|stripe_githost/
 
 .stripe_extract_about_gitlab: &stripe_extract_about_gitlab
   variables:
@@ -178,9 +148,6 @@
   script:
     - ci_helpers.py use_proxy "python3 elt/stripe/src --schema stripe_about_gitlab apply_schema"
     - ci_helpers.py use_proxy "python3 elt/stripe/src --schema stripe_about_gitlab --days=7 export"
-  except:
-    variables:
-      - $EXTRACT_SKIP =~ /all|stripe_gitlab/
 
 # ---------------------------------------------------------------------------
 
