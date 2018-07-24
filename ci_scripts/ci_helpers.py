@@ -37,12 +37,11 @@ def auth_gcloud(bash) -> None:
     try:
         with open('gcp_credentials.json', 'w') as file:
             file.write(env['GCP_SERVICE_CREDS'])
-    except:
+
+        bash('gcloud auth activate-service-account --key-file=gcp_credentials.json')
+    except IOError:
         error('Could not store GCP creds as a json file.')
         sys.exit(1)
-
-    try:
-        bash('gcloud auth activate-service-account --key-file=gcp_credentials.json')
     except:
         error('Could not authenticate service account.')
         sys.exit(1)
@@ -74,7 +73,7 @@ def find_sql_instance(gcp_instance_ref_slug) -> str:
     return instance_name
 
 
-def set_sql_instance() -> Tuple[str, str]:
+def set_sql_instance() -> Tuple[str, str, str]:
     """
     Create a sql instance using the slug and ci_job_id.
 
