@@ -34,4 +34,17 @@ def table_name(args):
 
 
 COLUMN_MAPPINGS = [
+    {'in': 'externalId',              'out': 'external_id', 'type':'String'},
+    {'in': 'balance',              'out': 'balance', 'type':'Double'},
+    {'in': 'billPay',              'out': 'bill_pay', 'type':'Boolean'},
+    {'in': 'buyingReason',              'out': 'buying_reason', 'type':'RecordRef'},
+    {'in': 'buyingTimeFrame',              'out': 'buying_time_frame', 'type':'RecordRef'},
+    {'in': 'campaignCategory',              'out': 'campaign_category', 'type':'RecordRef'},
+    {'in': 'category',              'out': 'category', 'type':'RecordRef'},
+    {'in': 'clickStream',              'out': 'click_stream', 'type':'String'},
+    {'in': 'comments',              'out': 'comments', 'type':'String'},
+    {'in': 'companyName',              'out': 'company_name', 'type':'String'},
+    {'in': 'consolAging',              'out': 'consol_aging', 'type':'Double'},
+    {'in': 'consolAging',              'out': 'consol_aging', 'type':'Double'},
+    {'in': 'consolBalance',              'out': 'consol_balance', 'type':'Double'},
 ]
