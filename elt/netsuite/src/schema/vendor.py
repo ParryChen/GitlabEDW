@@ -3,7 +3,7 @@ from elt.schema import Schema, Column, DBType
 from schema.utils import columns_from_mappings
 
 PG_SCHEMA = 'netsuite'
-PG_TABLE = 'vendor'
+PG_TABLE = 'vendors'
 PRIMARY_KEY = 'internal_id' # TODO: confirm
 
 
