@@ -16,6 +16,7 @@ from elt.error import Error
 
 from .account import Account
 from .currency import Currency
+from .customer import Customer
 from .department import Department
 from .subsidiary import Subsidiary
 from .transaction import Transaction
@@ -324,6 +325,7 @@ class NetsuiteClient:
         """
         entities = [
             Currency,
+            Customer,
             Department,
             Subsidiary,
             Account,
@@ -345,6 +347,7 @@ class NetsuiteClient:
         """
         classes = {
             'Currency': Currency,
+            'Customer': Customer,
             'Department': Department,
             'Subsidiary': Subsidiary,
             'Account': Account,
