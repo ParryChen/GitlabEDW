@@ -54,7 +54,7 @@ def schema_printer(schema_list: List[Dict[str, str]]) -> None:
 
     schema_format = "'in': '{in}', 'out': '{out}', 'type':'{type}'"
     for schema in schema_list:
-        print('{' + schema_format.format(**schema) + '}')
+        print('{' + schema_format.format(**schema) + '},')
 
     return
 
