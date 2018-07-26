@@ -301,6 +301,9 @@ class NetsuiteClient:
             currency = Currency(self)
             entities.append(currency)
 
+            customer = Customer(self)
+            entities.append(customer)
+
             department = Department(self)
             entities.append(department)
 
