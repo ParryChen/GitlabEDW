@@ -15,8 +15,8 @@ class Customer:
         # The core soap client used to make all the requests
         self.client = netsuite_soap_client
 
-        self.accounting_namespace = self.client.type_factory(
-                'urn:accounting_{}.lists.webservices.netsuite.com'.format(
+        self.relationships_namespace = self.client.type_factory(
+                'urn:relationships_{}.lists.webservices.netsuite.com'.format(
                     os.getenv("NETSUITE_ENDPOINT")
                 )
             )
@@ -28,7 +28,7 @@ class Customer:
 
         Returns all the records found as a list
         """
-        CustomerSearchAdvanced = self.accounting_namespace.CustomerSearchAdvanced
+        CustomerSearchAdvanced = self.relationships_namespace.CustomerSearchAdvanced
         customer_search = CustomerSearchAdvanced()
 
         return self.client.fetch_all_records_for_type(customer_search)
@@ -47,7 +47,7 @@ class Customer:
 
         if searchResult is None:
             # New search
-            CustomerSearchAdvanced = self.accounting_namespace.CustomerSearchAdvanced
+            CustomerSearchAdvanced = self.relationships_namespace.CustomerSearchAdvanced
             customer_search = CustomerSearchAdvanced()
 
             return self.client.search_incremental(customer_search)
