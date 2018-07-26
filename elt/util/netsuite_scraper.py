@@ -27,7 +27,7 @@ def parse_html_table(html_source: str, table_num: int=0) -> pd.DataFrame:
     return pd.read_html(html_source, header=0)[table_num][['Name', 'Type']]
 
 
-def schema_formatter(raw_df: pd.DataFrame) -> pd.DataFrame:
+def schema_formatter(raw_df: pd.DataFrame) -> Dict[str, str]:
     """
     Creates a dataframe in the right format to be used to generate a valid
     valid schema file.
@@ -59,6 +59,16 @@ def schema_printer(schema_list: List[Dict[str, str]]) -> None:
     return
 
 
+def main(args: List[str]) -> None:
+    """
+    Take a URL or raw HTML and print the table from it in the format of the
+    netsuite schema files.
+    """
+
+    html_source = args[1]
+    parsed_table = parse_html_table(html_source)
+    schema_list = schema_formatter(parsed_table.copy())
+    schema_printer(schema_list)
 
 if __name__ == '__main__':
     main(sys.argv)
