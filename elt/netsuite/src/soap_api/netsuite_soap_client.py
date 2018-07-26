@@ -24,6 +24,7 @@ from .expense import Expense
 from .transaction_item import TransactionItem
 from .application import Application
 from .transaction_line import TransactionLine
+from .vendor import Vendor
 
 class NetsuiteClient:
     def __init__(self):
@@ -298,6 +299,9 @@ class NetsuiteClient:
         entities = []
 
         if only_transactions == False:
+            account = Account(self)
+            entities.append(account)
+
             currency = Currency(self)
             entities.append(currency)
 
@@ -310,8 +314,8 @@ class NetsuiteClient:
             subsidiary = Subsidiary(self)
             entities.append(subsidiary)
 
-            account = Account(self)
-            entities.append(account)
+            vendor = Vendor(self)
+            entities.append(vendor)
 
         transaction = Transaction(self)
         entities.append(transaction)
@@ -327,16 +331,17 @@ class NetsuiteClient:
          the schema of all supported entities (both top level and support ones)
         """
         entities = [
+            Account,
+            Application,
             Currency,
             Customer,
             Department,
-            Subsidiary,
-            Account,
-            Transaction,
             Expense,
+            Subsidiary,
+            Transaction,
             TransactionItem,
-            Application,
             TransactionLine,
+            Vendor,
         ]
 
         return entities
@@ -349,16 +354,17 @@ class NetsuiteClient:
         Return None if the Entity / Class name is not supported
         """
         classes = {
+            'Account': Account,
+            'Application': Application,
             'Currency': Currency,
             'Customer': Customer,
             'Department': Department,
-            'Subsidiary': Subsidiary,
-            'Account': Account,
-            'Transaction': Transaction,
             'Expense': Expense,
+            'Subsidiary': Subsidiary,
+            'Transaction': Transaction,
             'TransactionItem': TransactionItem,
-            'Application': Application,
             'TransactionLine': TransactionLine,
+            'Vendor': Vendor,
         }
 
         if class_name in classes:
