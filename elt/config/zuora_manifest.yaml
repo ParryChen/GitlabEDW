@@ -857,7 +857,7 @@ subscription:
   currenttermperiodtype: text
   endcustomerdetails__c: text
   excludefromanalysis__c: boolean
-  excludefromrenewalreport__c: boolean
+  excludefromrenewalreport__c__c: boolean
   id: text
   initialterm: integer
   initialtermperiodtype: text
