@@ -65,7 +65,7 @@ SELECT
   (stats -> 'milestones') :: TEXT :: NUMERIC                       AS milestones,
   (stats -> 'notes') :: TEXT :: NUMERIC                            AS notes,
   (stats -> 'pages_domains') :: TEXT :: NUMERIC                    AS pages_domains,
-  (stats -> 'projects_prometheus_active')::text::numeric           AS projects_prometheus_active,
+  (stats -> 'projects_prometheus_active') :: TEXT :: NUMERIC       AS projects_prometheus_active,
   (stats -> 'projects') :: TEXT :: NUMERIC                         AS projects,
   (stats -> 'projects_imported_from_github') :: TEXT :: NUMERIC    AS projects_imported_from_github,
   (stats -> 'protected_branches') :: TEXT :: NUMERIC               AS protected_branches,
