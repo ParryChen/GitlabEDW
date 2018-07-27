@@ -54,7 +54,7 @@ SELECT
   (stats -> 'deploy_keys') :: TEXT :: NUMERIC                      AS deploy_keys,
   (stats -> 'deployments') :: TEXT :: NUMERIC                      AS deployments,
   (stats -> 'environments') :: TEXT :: NUMERIC                     AS environments,
-  (stats -> 'gcp_clusters')::text::NUMERIC                         AS gcp_clusters,
+  (stats -> 'gcp_clusters') :: TEXT ::NUMERIC                      AS gcp_clusters,
   (stats -> 'groups') :: TEXT :: NUMERIC                           AS groups,
   (stats -> 'in_review_folder') :: TEXT :: NUMERIC                 AS in_review_folder,
   (stats -> 'issues') :: TEXT :: NUMERIC                           AS issues,
