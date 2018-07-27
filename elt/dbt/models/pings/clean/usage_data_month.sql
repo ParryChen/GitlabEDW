@@ -20,7 +20,7 @@ usage_count_month AS (
       MAX(milestones)                      AS milestones,
       MAX(projects)                        AS projects,
       MAX(projects_prometheus_active)      AS projects_prometheus_active
-    FROM version.usage_data
+    FROM usage_data
     WHERE created_at > (CURRENT_DATE - INTERVAL '420 days')
     AND created_at < date_trunc('month', CURRENT_DATE)
     GROUP BY 1, 2
