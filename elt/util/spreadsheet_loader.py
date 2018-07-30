@@ -48,7 +48,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
             existing_table = (pd.read_sql_table(table, engine, schema)
                                 .drop('updated_at', axis=1))
             if existing_table.equals(data):
-                info('Table has not changed. Aborting upload.')
+                info('Table "{}" has not changed. Aborting upload.'.format(table))
                 return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data['updated_at'] = time()
