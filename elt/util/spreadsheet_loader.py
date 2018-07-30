@@ -118,7 +118,7 @@ def sheet_loader(*sheets: List[str], gapi_keyfile: str = None,
             sheet = gc.open(sheet_name).sheet1.get_all_values()
         except SpreadsheetNotFound:
             info('Sheet {} not found.'.format(sheet_name))
-            continue
+            raise
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
         dw_uploader(engine, table, schema, sheet_df)
 
