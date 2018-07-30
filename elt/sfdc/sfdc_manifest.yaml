@@ -504,6 +504,7 @@ contact:
   mailingstatecode: character varying
   mailingstreet: character varying
   masterrecordid: character varying
+  mobilephone: character varying
   name: character varying
   outbound_bdr__c: character varying
   outreach_stage__c: character varying
@@ -786,6 +787,7 @@ account:
   ultimateparentsalessegmentation__c: character varying
   ultimate_parent_account_id__c: character varying
   ultimate_parent_account__c: character varying
+  ultimate_parent_id__c: character varying
   ultimate_parent_is_current_account__c: boolean
   ultimate_parent_old__c: character varying
   using_ce__c: boolean
@@ -856,6 +858,7 @@ lead:
   ee_trial_start_date__c: date
   emailbounceddate: timestamp without time zone
   emailbouncedreason: character varying
+  firstname: character varying
   geocodeaccuracy: character varying
   githost_other_response__c: character varying
   githost_response_status__c: character varying
