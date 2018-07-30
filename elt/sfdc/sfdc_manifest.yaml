@@ -858,7 +858,7 @@ lead:
   ee_trial_start_date__c: date
   emailbounceddate: timestamp without time zone
   emailbouncedreason: character varying
-  firstname: character varying
+  firstname__c: character varying
   geocodeaccuracy: character varying
   githost_other_response__c: character varying
   githost_response_status__c: character varying
