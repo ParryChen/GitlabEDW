@@ -135,6 +135,19 @@ opportunitylineitem:
   ticket_group_numeric__c: real
   totalprice: real
   unitprice: real
+opportunityhistory:
+  id: character varying
+  opportunityid: character varying
+  createdbyid: character varying
+  createddate: timestamp without time zone
+  stagename: character varying
+  amount: character varying
+  expectedrevenue: character varying
+  closedate: date
+  probability: character varying
+  forecastcategory: character varying
+  systemmodstamp: timestamp without time zone
+  isdeleted: boolean
 zqu__quote__c:
   click_through_eula_contract_language__c: character varying
   click_through_eula_test__c: character varying
@@ -787,6 +800,7 @@ account:
   ultimateparentsalessegmentation__c: character varying
   ultimate_parent_account_id__c: character varying
   ultimate_parent_account__c: character varying
+  ultimate_parent_account_id__c: character varying
   ultimate_parent_is_current_account__c: boolean
   ultimate_parent_old__c: character varying
   using_ce__c: boolean
@@ -1610,7 +1624,7 @@ userrole:
   rollupdescription: character varying
   systemmodstamp: timestamp without time zone
   userrole_id_mapping_key: id
-z_billingaccount:
+zuora__customeraccount__c:
   id: character varying
   isdeleted: boolean
   name: character varying
