@@ -4,7 +4,7 @@ import re
 
 from typing import Generator
 from functools import partial
-from schema import Schema, Column
+from elt.schema import Schema, Column
 from .base import Serializer
 
 
