@@ -787,7 +787,6 @@ account:
   ultimateparentsalessegmentation__c: character varying
   ultimate_parent_account_id__c: character varying
   ultimate_parent_account__c: character varying
-  ultimate_parent_id__c: character varying
   ultimate_parent_is_current_account__c: boolean
   ultimate_parent_old__c: character varying
   using_ce__c: boolean
@@ -1612,6 +1611,65 @@ userrole:
   rollupdescription: character varying
   systemmodstamp: timestamp without time zone
   userrole_id_mapping_key: id
+z_billingaccount:
+  id: character varying
+  isdeleted: boolean
+  name: character varying
+  createddate: timestamp without time zone
+  createdbyid: character varying
+  lastmodifieddate: timestamp without time zone
+  lastmodifiedbyid: character varying
+  systemmodstamp: timestamp without time zone
+  lastactivitydate: date
+  zuora__account__c: character varying
+  zuora__accountnumber__c: character varying
+  zuora__autopay__c: boolean
+  zuora__balance__c: real
+  zuora__batch__c: character varying
+  zuora__billcycleday__c: character varying
+  zuora__billtoaddress1__c: character varying
+  zuora__billtoaddress2__c: character varying
+  zuora__billtocity__c: character varying
+  zuora__billtocountry__c: character varying
+  zuora__billtofax__c: character varying
+  zuora__billtoid__c: character varying
+  zuora__billtoname__c: character varying
+  zuora__billtopostalcode__c: character varying
+  zuora__billtostate__c: character varying
+  zuora__billtoworkemail__c: character varying
+  zuora__billtoworkphone__c: character varying
+  zuora__creditbalance__c: real
+  zuora__creditcardexpiration__c: character varying
+  zuora__creditcardnumber__c: character varying
+  zuora__creditcardtype__c: character varying
+  zuora__creditcard_expiration__c: character varying
+  zuora__creditcard_number__c: character varying
+  zuora__credit_balance__c: real
+  zuora__currency__c: character varying
+  zuora__customerservicerepname__c: character varying
+  zuora__defaultpaymentmethod__c: character varying
+  zuora__default_payment_method__c: character varying
+  zuora__external_id__c: character varying
+  zuora__is_crm_id_change_processed__c: boolean
+  zuora__lastinvoicedate__c: date
+  zuora__mrr__c: real
+  zuora__parent__c: character varying
+  zuora__paymentmethodtype__c: character varying
+  zuora__paymentmethod_type__c: character varying
+  zuora__paymentterm__c: character varying
+  zuora__payment_term_formula__c: character varying
+  zuora__payment_term__c: character varying
+  zuora__purchaseordernumber__c: character varying
+  zuora__salesrepname__c: character varying
+  zuora__soldtoid__c: character varying
+  zuora__soldtoname__c: character varying
+  zuora__status__c: character varying
+  zuora__zuora_id__c: character varying
+  account_type__c: character varying
+  account_id__c: character varying
+  sales_segmentation__c: character varying
+  potential_ee_users__c: real
+  employees__c: real
 zuora__product__c:
   createdbyid: character varying
   createddate: timestamp without time zone
