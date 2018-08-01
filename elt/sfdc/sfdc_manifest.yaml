@@ -481,6 +481,8 @@ contact:
   domain__c: character varying
   ee_trial_end_date__c: date
   ee_trial_start_date__c: date
+  emailbounceddate: timestamp without time zone
+  emailbouncedreason: character varying
   githost_other_response__c: character varying
   githost_response_status__c: character varying
   gitlabcom_user_id__c: character varying
@@ -749,6 +751,7 @@ account:
   primary_contact_id__c: character varying
   primary_contact__c: character varying
   products_purchased__c: character varying
+  product_category__c:  character varying
   recordtypeid: character varying
   reference_type__c: character varying
   referenceable_customer_notes__c: character varying

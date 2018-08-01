@@ -24,8 +24,6 @@ WITH source AS (
 		--lead info
 		isconverted as is_converted,
 		converteddate as converted_date,
-		firstname as first_name,
-		mobilephone as mobile_phone,
 		title as title,
 		donotcall as is_do_not_call,
 		hasoptedoutofemail as has_opted_out_email,
