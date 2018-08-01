@@ -1330,7 +1330,7 @@ opportunity:
   infer__infer_score__c: real
   infer__infer_won_amount__c: real
   mkto_si__marketoanalyzer__c: character varying
-  of_users_on_ce__c: real
+  of_users_on_ce__c: integer
   zqu__currentgenerators__c: character varying
   zqu__deliveryinstallationstatus__c: character varying
   zqu__maincompetitors__c: character varying
