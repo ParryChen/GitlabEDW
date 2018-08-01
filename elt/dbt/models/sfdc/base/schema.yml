@@ -165,14 +165,23 @@ sfdc_opportunitystage:
             - stage_id
             - sfdc_id
 
+sfdc_user_roles:
+    constraints:
+        not_null:
+            - id
+        unique:
+            - id
+
+sfdc_users:
+    constraints:
+        not_null:
+            - id
+        unique:
+            - id
+
 snapshot_opportunity:
     constraints:
         not_null:
             - sfdc_opportunity_id
             - snapshot_date
             - ownerid    
-
-users:
-    constraints:
-        unique:
-            - id
