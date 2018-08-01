@@ -1161,7 +1161,7 @@ opportunity:
   internal_champion__c: character varying
   invoice_amount__c: real
   invoice_number__c: character varying
-  invoice_paid_date__c: date
+  invoice_paid_date__c: timestamp without time zone
   invoice_paid__c: boolean
   isclosed: boolean
   isdeleted: boolean
@@ -1698,6 +1698,179 @@ zuora__product__c:
   zuora__external_id__c: character varying
   zuora__product__c_id_mapping_key: id
   zuora__sku__c: character varying
+zqu__quote__c:
+  zqu__billingcycleday__c: character varying
+  zqu__account__c: character varying
+  zqu__amendment_name__c: character varying
+  zqu__amendmentname__c: character varying
+  zqu__applycreditbalance__c: boolean
+  zqu__approvalstatus__c: character varying
+  zqu__autorenew__c: boolean
+  zqu__billcycleday__c: character varying
+  zqu__billtocontact__c: character varying
+  zqu__billingbatch__c: character varying
+  zqu__billingentity__c: character varying
+  zqu__calculate_quote_metrics_through__c: character varying
+  zqu__cancellationdate__c: date
+  zqu__cancellationeffectivedate__c: character varying
+  zqu__certificate_id__c: character varying
+  zqu__certificate_type__c: character varying
+  click_through_eula_contract_language__c: character varying
+  click_through_eula_test__c: character varying
+  clickthrougheularequired__c: character varying
+  zqu__communicationprofile__c: character varying
+  zqu__company_code__c: character varying
+  createdbyemailaddress__c: character varying
+  createdbyfirstname__c: character varying
+  createdbyid: character varying
+  createdbylastname__c: character varying
+  createddate: timestamp without time zone
+  createdbyphone__c: character varying
+  zqu__currency__c: character varying
+  zqu__customer_acceptance_date__c: date
+  isdeleted: boolean
+  zqu__previewed_delta_mrr__c: real
+  zqu__previewed_delta_tcv__c: real
+  zqu__deltamrr__c: real
+  zqu__deltatcv__c: real
+  zqu__description__c: character varying
+  zqu__tax_exempt_description__c: character varying
+  zqu__previewed_discount__c: real
+  zqu__electronicpaymentmethodid__c: character varying
+  zqu__existsubscriptionid__c: character varying
+  zqu__generateinvoice__c: boolean
+  gitlab_privacy_url__c: character varying
+  gitlab_terms_url__c: character varying
+  has_githost_cb__c: boolean
+  has_githost__c: boolean
+  invoice_owner_account_id__c: character varying
+  has_invoice_owner__c: character varying
+  zqu__hidden_subscription_name__c: character varying
+  zqu__initialterm__c: real
+  zqu__initialtermperiodtype__c: character varying
+  invoice_amount__c: real
+  zqu__invoicedate__c: date
+  zqu__billingmethod__c: character varying
+  zqu__invoiceid__c: character varying
+  invoice_number__c: character varying
+  zqu__invoiceownername__c: character varying
+  invoice_owner_account_type__c: character varying
+  reseller_bill_to__c: character varying
+  zqu__invoiceownerid__c: character varying
+  invoiceownerpaymentterms__c: real
+  reseller_type__c: character varying
+  invoice_owner_vat_id__c: character varying
+  invoice_paid_date__c: date
+  invoice_paid__c: boolean
+  zqu__invoiceprocessingoption__c: character varying
+  zqu__invoiceseparately__c: boolean
+  zqu__invoicetargetdate__c: date
+  zqu__invoicetemplate__c: character varying
+  zqu__is_charge_expired__c: boolean
+  zqu__is_parent_quote__c: boolean
+  zqu__issuing_jurisdiction__c: character varying
+  lastactivitydate: date
+  lastmodifiedbyid: character varying
+  lastmodifieddate: timestamp without time zone
+  lastreferenceddate: timestamp without time zone
+  lastvieweddate: timestamp without time zone
+  max_premium_discount__c: real
+  max_premium_discount_2__c: real
+  zqu__previewed_mrr__c: real
+  zqu__mrr__c: real
+  mrr_rollup__c: real
+  max_ticket_group_numeric__c: real
+  nrv_roll_up__c: real
+  zqu__number__c: character varying
+  zqu__opportunity__c: character varying
+  opportunity_amount__c: real
+  opportunity_id__c: character varying
+  opportunity_stage__c: character varying
+  original_contract_signature_date__c: date
+  ownerid: character varying
+  zqu__parentquote__c: character varying
+  zqu__paymentgateway__c: character varying
+  zqu__paymentmethod__c: character varying
+  zqu__paymentterm__c: character varying
+  previous_renewal_term__c: real
+  zqu__primary__c: boolean
+  zqu__processpayment__c: boolean
+  zqu__productselectorversion__c: character varying
+  purchase_order__c: character varying
+  zqu__quotebusinesstype__c: character varying
+  quote_entity__c: character varying
+  quote_entity_bank_information__c: character varying
+  quote_entity_beneficiary_information__c: character varying
+  quote_entity_contact_information__c: character varying
+  quote_entity_legal_name__c: character varying
+  quote_entity_override__c: boolean
+  name: character varying
+  quote_tcv__c: real
+  zqu__quotetemplate__c: character varying
+  quote_opportunity_amount_match__c: character varying
+  id: character varying
+  recordtypeid: character varying
+  zqu__recordreadonly__c: boolean
+  related_subscription__c: character varying
+  renewal_mrr__c: real
+  zqu__renewalsetting__c: character varying
+  zqu__renewalterm__c: real
+  zqu__renewaltermperiodtype__c: character varying
+  resellerbilltocity__c: character varying
+  resellerbilltocountry__c: character varying
+  resellerbilltoemail__c: character varying
+  resellerbilltofirstname__c: character varying
+  resellerbilltolastname__c: character varying
+  resellerbilltophone__c: character varying
+  resellerbilltopostalcode__c: character varying
+  resellerbilltostateprovince__c: character varying
+  resellerbilltostreet__c: character varying
+  reseller_entity_bank_information__c: character varying
+  reseller_entity_beneficiary_information__c: character varying
+  reseller_entity_contact_information__c: character varying
+  reseller_entity_legal_name__c: character varying
+  send_githost_email_to_support__c: boolean
+  zqu__service_activation_date__c: date
+  sold_to_country_code__c: character varying
+  sold_to_email__c: character varying
+  zqu__soldtocontact__c: character varying
+  zqu__terms__c: character varying
+  zqu__startdate__c: date
+  zqu__status__c: character varying
+  zqu__previewed_subtotal__c: real
+  subscription_agreement_amendments__c: character varying
+  subscription_agreement_effective_date__c: date
+  subscription_agreement_effective_date_ca__c: character varying
+  subscription_agreement_id__c: character varying
+  zqu__subscription_name__c: character varying
+  zqu__subscriptionname__c: character varying
+  zqu__subscriptiontermenddate__c: date
+  zqu__subscriptiontermstartdate__c: date
+  zqu__subscription_term_type__c: character varying
+  zqu__subscriptiontype__c: character varying
+  zqu__subscriptionversion__c: real
+  systemmodstamp: timestamp without time zone
+  zqu__previewed_tcv__c: real
+  zqu__tcv__c: real
+  tcv_including_discount__c: real
+  zqu__previewed_tax__c: real
+  zqu__tax_exempt__c: character varying
+  zqu__tax__c: real
+  zqu__termstartdate__c: date
+  zqu__previewed_total__c: real
+  zqu__total__c: real
+  trigger_workflow__c: boolean
+  zqu__vat_id__c: character varying
+  vat_tax_id__c: character varying
+  zqu__validuntil__c: date
+  zqu__zuoraaccountid__c: character varying
+  zqu__zuora_account_number__c: character varying
+  zqu__zuoraconfig__c: character varying
+  zqu__zuoraentityid__c: character varying
+  zqu__zuoraparentbillingaccountid__c: character varying
+  zqu__zuoraparentbillingaccountname__c: character varying
+  zqu__zuorapaymentid__c: character varying
+  zqu__zuorasubscriptionid__c: character varying
 zqu__quoterateplan__c:
   createdbyid: character varying
   createddate: timestamp without time zone
