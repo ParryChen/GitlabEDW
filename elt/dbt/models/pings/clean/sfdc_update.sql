@@ -21,7 +21,6 @@ SELECT
   coalesce(sf.industry, external_combined.industry)                                   AS industry,
   coalesce(sf.description, external_combined.description)                             AS description,
   coalesce(sf.numberofemployees :: TEXT, external_combined.numberofemployees :: TEXT) AS numberofemployees,
-  coalesce(sf.phone, external_combined.phone)                                    AS phone
 FROM sfdc.account AS sf
   INNER JOIN external_combined ON
                                 sf.name = external_combined.name

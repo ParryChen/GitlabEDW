@@ -26,7 +26,7 @@ WITH source AS (
 		--account_manager_account_team__c as account_manager_account_team ## Why are these all null?
 		--account_manager_lu__c
 		account_owner_calc__c as account_owner,
-		account_owner_manager_email__c as account_owner_manager,
+		-- account_owner_manager_email__c as account_owner_manager,
 		account_owner_team__c as account_owner_team,
 		business_development_rep__c as business_development_rep,
 		business_development_rep_account_team__c as business_development_rep_team,

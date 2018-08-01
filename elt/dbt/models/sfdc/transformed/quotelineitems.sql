@@ -11,7 +11,7 @@ SELECT c.id,
            round(o.Renewal_ACV__c * (COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c) / sum(COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c)) OVER (PARTITION BY q.id)), 4) END AS renewal_acv,
            CASE WHEN  sum(COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c)) OVER (PARTITION BY q.id) = 0 THEN 0 ELSE 
            round(o.Amount * (COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c) / sum(COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c)) OVER (PARTITION BY q.id)), 4) END AS tcv
-    FROM sfdc.z_quote q
+    FROM sfdc.zqu__quote__c q
     JOIN sfdc.z_quoterateplan r ON r.zqu__quote__c = q.id
     JOIN sfdc.z_quoterateplancharge c ON c.zqu__quoterateplan__c = r.id
     JOIN sfdc.z_productrateplan pr ON r.zqu__productrateplan__c = pr.id
