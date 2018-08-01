@@ -1161,7 +1161,7 @@ opportunity:
   internal_champion__c: character varying
   invoice_amount__c: real
   invoice_number__c: character varying
-  invoice_paid_date__c: timestamp without time zone
+  invoice_paid_date__c: date
   invoice_paid__c: boolean
   isclosed: boolean
   isdeleted: boolean
