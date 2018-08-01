@@ -36,7 +36,7 @@ WITH source AS (
 		solutions_architect__c as solutions_architect,
 
 		--key people outside
-		bill_to_email__c as bill_to_email,
+		-- bill_to_email__c as bill_to_email,
 
 
 		-- info

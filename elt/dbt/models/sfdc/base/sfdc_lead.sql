@@ -25,7 +25,6 @@ WITH source AS (
 		isconverted as is_converted,
 		converteddate as converted_date,
 		firstname as first_name,
-		email as email,
 		mobilephone as mobile_phone,
 		title as title,
 		donotcall as is_do_not_call,
