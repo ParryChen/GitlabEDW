@@ -12,10 +12,10 @@ SELECT c.id,
            CASE WHEN  sum(COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c)) OVER (PARTITION BY q.id) = 0 THEN 0 ELSE 
            round(o.Amount * (COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c) / sum(COALESCE(c.zqu__billingsubtotal__c, c.zqu__total__c)) OVER (PARTITION BY q.id)), 4) END AS tcv
     FROM sfdc.zqu__quote__c q
-    JOIN sfdc.z_quoterateplan r ON r.zqu__quote__c = q.id
-    JOIN sfdc.z_quoterateplancharge c ON c.zqu__quoterateplan__c = r.id
-    JOIN sfdc.z_productrateplan pr ON r.zqu__productrateplan__c = pr.id
-    JOIN sfdc.z_zproduct p ON pr.zqu__zproduct__c = p.id
+    JOIN sfdc.zqu__quoterateplan__c r ON r.zqu__quote__c = q.id
+    JOIN sfdc.zqu__quoterateplancharge__c c ON c.zqu__quoterateplan__c = r.id
+    JOIN sfdc.zqu__productrateplan__c pr ON r.zqu__productrateplan__c = pr.id
+    JOIN sfdc.zqu__zproduct__c p ON pr.zqu__zproduct__c = p.id
     JOIN sfdc.opportunity o ON q.opportunity_id__c = o.id::text
     WHERE q.isdeleted = FALSE
       AND r.isdeleted = FALSE
