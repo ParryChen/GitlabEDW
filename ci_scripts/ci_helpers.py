@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 
+import json
 import sys
 import time
 import pandas as pd
+import requests
 
 from atexit import register
 from functools import partial, wraps
@@ -13,9 +15,10 @@ from typing import Tuple
 from fire import Fire
 
 
-def retry(exceptions, tries=4, backoff=2):
+def retry_or_notify(exceptions, tries=4, backoff=2):
     """
-    Retry calling the decorated function using an exponential backoff.
+    Retry calling the decorated function using an exponential backoff,
+    if all attempts fail then send a slack notification.
 
     Args:
         exceptions: The exception to check. may be a tuple of
@@ -25,6 +28,8 @@ def retry(exceptions, tries=4, backoff=2):
             each retry).
     """
     def deco_retry(f):
+        tries = env.get('RETRIES', tries)
+        backoff = env.get('BACKOFF', 3)
 
         @wraps(f)
         def f_retry(*args, **kwargs):
@@ -38,6 +43,17 @@ def retry(exceptions, tries=4, backoff=2):
                     error(msg)
                     time.sleep(mdelay)
                     continue
+            else:
+                job_msg = 'Job Failed: {} -- {}'.format(env['CI_JOB_NAME'], env['CI_JOB_URL'])
+                stage_msg = 'Stage: {}'.format(env['CI_JOB_STAGE'])
+                pipeline_msg = 'Pipeline: {}'.format(env['CI_PIPELINE_URL'])
+                triggered_msg = 'Triggered: {}'.format(env['CI_PIPELINE_SOURCE'])
+                command_msg = 'Command: {}'.format(*kwargs)
+                slack_payload = {'text': "\n".join([job_msg, stage_msg,
+                                                    pipeline_msg, triggered_msg,
+                                                    command_msg])}
+                r.post('https://hooks.slack.com/services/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',
+                        data=json.dumps(slack_payload))
             return f(*args, **kwargs)
 
         return f_retry  # true decorator
@@ -147,6 +163,7 @@ def async_run(command: str, instance: str) -> None:
     return
 
 
+@retry_or_notify
 def use_cloudsqlproxy(command: str=None) -> None:
     """
     Execute a command while running the cloud sql proxy in the background.
