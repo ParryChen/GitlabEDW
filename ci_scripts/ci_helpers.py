@@ -1,15 +1,47 @@
 #!/usr/bin/env python3
 
 import sys
+import time
 import pandas as pd
 
 from atexit import register
-from functools import partial
+from functools import partial, wraps
 from logging import info, error, basicConfig
 from os import environ as env, remove
 from subprocess import run, PIPE, Popen, _active, _cleanup
 from typing import Tuple
 from fire import Fire
+
+
+def retry(exceptions, tries=4, backoff=2):
+    """
+    Retry calling the decorated function using an exponential backoff.
+
+    Args:
+        exceptions: The exception to check. may be a tuple of
+            exceptions to check.
+        tries: Number of times to try (not retry) before giving up.
+        backoff: Backoff multiplier (e.g. value of 2 will double the delay
+            each retry).
+    """
+    def deco_retry(f):
+
+        @wraps(f)
+        def f_retry(*args, **kwargs):
+
+            for attempt in range(1, tries):
+                mdelay = attempt * backoff
+                try:
+                    return f(*args, **kwargs)
+                except exceptions as e:
+                    msg = '{}, Attempt: {}, Retrying in {} seconds...'.format(e, attempt, mdelay)
+                    error(msg)
+                    time.sleep(mdelay)
+                    continue
+            return f(*args, **kwargs)
+
+        return f_retry  # true decorator
+    return deco_retry
 
 
 @register
