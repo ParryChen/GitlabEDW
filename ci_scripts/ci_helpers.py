@@ -27,9 +27,9 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
         backoff: Backoff multiplier (e.g. value of 2 will double the delay
             each retry).
     """
+    tries = env.get('RETRIES', tries)
+    backoff = env.get('BACKOFF', backoff)
     def deco_retry(f):
-        tries = env.get('RETRIES', tries)
-        backoff = env.get('BACKOFF', 3)
 
         @wraps(f)
         def f_retry(*args, **kwargs):
