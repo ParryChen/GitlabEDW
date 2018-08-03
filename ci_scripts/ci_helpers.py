@@ -4,7 +4,7 @@ import json
 import sys
 import time
 import pandas as pd
-import requests
+import requests as r
 
 from atexit import register
 from functools import partial, wraps
