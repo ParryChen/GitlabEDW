@@ -1259,7 +1259,7 @@ opportunity:
   renewal_amount__c: real
   renewal_mrr__c: real
   renewal_notification__c: boolean
-  renewal_term__c: integer
+  renewal_term__c: real
   role_prospect_plays_in_evaluation__c: character varying
   sdr_lu__c: character varying
   sdr__c: character varying
