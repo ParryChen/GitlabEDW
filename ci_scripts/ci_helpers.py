@@ -162,7 +162,7 @@ def async_run(command: str, instance: str) -> None:
     return
 
 
-@retry_or_notify
+@retry_or_notify(Exception)
 def use_cloudsqlproxy(command: str=None) -> None:
     """
     Execute a command while running the cloud sql proxy in the background.
