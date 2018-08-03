@@ -1578,67 +1578,6 @@ zuora__customeraccount__c:
   lastactivitydate: date
   lastmodifiedbyid: character varying
   lastmodifieddate: timestamp without time zone
-  potential_ee_users__c: real
-  sales_segmentation__c: character varying
-  systemmodstamp: timestamp without time zone
-  zuora__accountnumber__c: character varying
-  zuora__account__c: character varying
-  zuora__autopay__c: boolean
-  zuora__balance__c: real
-  zuora__batch__c: character varying
-  zuora__billcycleday__c: character varying
-  zuora__creditbalance__c: real
-  zuora__credit_balance__c: real
-  zuora__currency__c: character varying
-  zuora__customeraccount__c_id_mapping_key: id
-  zuora__customerservicerepname__c: character varying
-  zuora__defaultpaymentmethod__c: character varying
-  zuora__default_payment_method__c: character varying
-  zuora__external_id__c: character varying
-  zuora__is_crm_id_change_processed__c: boolean
-  zuora__lastinvoicedate__c: date
-  zuora__mrr__c: real
-  zuora__parent__c: character varying
-  zuora__paymentmethodtype__c: character varying
-  zuora__paymentmethod_type__c: character varying
-  zuora__paymentterm__c: character varying
-  zuora__payment_term_formula__c: character varying
-  zuora__payment_term__c: character varying
-  zuora__purchaseordernumber__c: character varying
-  zuora__salesrepname__c: character varying
-  zuora__soldtoid__c: character varying
-  zuora__status__c: character varying
-  zuora__zuora_id__c: character varying
-userrole:
-  caseaccessforaccountowner: character varying
-  contactaccessforaccountowner: character varying
-  developername: character varying
-  forecastuserid: character varying
-  id: character varying
-  lastmodifiedbyid: character varying
-  lastmodifieddate: timestamp without time zone
-  mayforecastmanagershare: boolean
-  name: character varying
-  opportunityaccessforaccountowner: character varying
-  parentroleid: character varying
-  portalaccountid: character varying
-  portalaccountownerid: character varying
-  portalrole: character varying
-  portaltype: character varying
-  rollupdescription: character varying
-  systemmodstamp: timestamp without time zone
-  userrole_id_mapping_key: id
-zuora__customeraccount__c:
-  account_id__c: character varying
-  account_type__c: character varying
-  createdbyid: character varying
-  createddate: timestamp without time zone
-  employees__c: real
-  id: character varying
-  isdeleted: boolean
-  lastactivitydate: date
-  lastmodifiedbyid: character varying
-  lastmodifieddate: timestamp without time zone
   name: character varying
   potential_ee_users__c: real
   sales_segmentation__c: character varying
@@ -1668,6 +1607,7 @@ zuora__customeraccount__c:
   zuora__creditcardnumber__c: character varying
   zuora__creditcardtype__c: character varying
   zuora__currency__c: character varying
+  zuora__customeraccount__c_id_mapping_key: id
   zuora__customerservicerepname__c: character varying
   zuora__default_payment_method__c: character varying
   zuora__defaultpaymentmethod__c: character varying
@@ -1687,6 +1627,25 @@ zuora__customeraccount__c:
   zuora__soldtoname__c: character varying
   zuora__status__c: character varying
   zuora__zuora_id__c: character varying
+userrole:
+  caseaccessforaccountowner: character varying
+  contactaccessforaccountowner: character varying
+  developername: character varying
+  forecastuserid: character varying
+  id: character varying
+  lastmodifiedbyid: character varying
+  lastmodifieddate: timestamp without time zone
+  mayforecastmanagershare: boolean
+  name: character varying
+  opportunityaccessforaccountowner: character varying
+  parentroleid: character varying
+  portalaccountid: character varying
+  portalaccountownerid: character varying
+  portalrole: character varying
+  portaltype: character varying
+  rollupdescription: character varying
+  systemmodstamp: timestamp without time zone
+  userrole_id_mapping_key: id
 zuora__product__c:
   createdbyid: character varying
   createddate: timestamp without time zone
