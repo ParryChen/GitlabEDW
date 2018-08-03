@@ -145,6 +145,7 @@ opportunityhistory:
   id: character varying
   isdeleted: boolean
   opportunityid: character varying
+  opportunityhistory_id_mapping_key: id
   probability: character varying
   stagename: character varying
   systemmodstamp: timestamp without time zone
@@ -1216,7 +1217,7 @@ opportunity:
   number_of_pushes__c: integer
   online_purchase__c: boolean
   open_amount__c: real
-  opportunity_age__c: integer
+  opportunity_age__c: real
   opportunity_closed__c: boolean
   opportunity_id_mapping_key: id
   opportunity_owner__c: character varying
