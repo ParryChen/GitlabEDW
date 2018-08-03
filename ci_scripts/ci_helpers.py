@@ -44,15 +44,16 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
                     time.sleep(mdelay)
                     continue
             else:
-                job_msg = 'Job Failed: {} -- {}'.format(env['CI_JOB_NAME'], env['CI_JOB_URL'])
-                stage_msg = 'Stage: {}'.format(env['CI_JOB_STAGE'])
-                pipeline_msg = 'Pipeline: {}'.format(env['CI_PIPELINE_URL'])
-                triggered_msg = 'Triggered: {}'.format(env['CI_PIPELINE_SOURCE'])
-                command_msg = 'Command: {}'.format(*args)
-                slack_payload = {'text': "\n".join([job_msg, stage_msg,
-                                                    pipeline_msg, triggered_msg,
-                                                    command_msg])}
-                r.post(env['SLACK_WEBHOOK_URL'], data=json.dumps(slack_payload))
+                if env['CI_COMMIT_REF_NAME'] == 'master':
+                    job_msg = 'Job Failed: {} -- {}'.format(env['CI_JOB_NAME'], env['CI_JOB_URL'])
+                    stage_msg = 'Stage: {}'.format(env['CI_JOB_STAGE'])
+                    pipeline_msg = 'Pipeline: {}'.format(env['CI_PIPELINE_URL'])
+                    triggered_msg = 'Triggered: {}'.format(env['CI_PIPELINE_SOURCE'])
+                    command_msg = 'Command: {}'.format(*args)
+                    slack_payload = {'text': "\n".join([job_msg, stage_msg,
+                                                        pipeline_msg, triggered_msg,
+                                                        command_msg])}
+                    r.post(env['SLACK_WEBHOOK_URL'], data=json.dumps(slack_payload))
             return f(*args, **kwargs)
 
         return f_retry  # true decorator
