@@ -15,7 +15,7 @@ from typing import Tuple
 from fire import Fire
 
 
-def retry_or_notify(exceptions, tries=4, backoff=2):
+def retry_or_notify(exceptions, tries: int=4, backoff: int=2):
     """
     Retry calling the decorated function using an exponential backoff,
     if all attempts fail then send a slack notification.
@@ -27,8 +27,8 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
         backoff: Backoff multiplier (e.g. value of 2 will double the delay
             each retry).
     """
-    tries = env.get('RETRIES', tries)
-    backoff = env.get('BACKOFF', backoff)
+    tries = int(env.get('MELT_CI_RETRIES', tries))
+    backoff = int(env.get('MELT_CI_BACKOFF', backoff))
     def deco_retry(f):
 
         @wraps(f)
@@ -178,10 +178,8 @@ def use_cloudsqlproxy(command: str) -> None:
                       shell=True)
 
     info('Proxy is running.')
-    try:
-        run(command, shell=True, check=True)
-    except:
-        raise
+    run(command, shell=True, check=True)
+
     return
 
 
