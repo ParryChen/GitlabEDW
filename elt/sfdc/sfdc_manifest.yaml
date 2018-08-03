@@ -1158,7 +1158,7 @@ opportunity:
   incremental_amount_2__c: real
   incremental_amount__c: real
   initial_iacv__c: real
-  initial_term__c: integer
+  initial_term__c: real
   interested_in_gitlab_ee__c: character varying
   interested_in_hosted_solution__c: boolean
   internal_champion__c: character varying
