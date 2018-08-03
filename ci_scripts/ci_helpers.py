@@ -48,7 +48,7 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
                 stage_msg = 'Stage: {}'.format(env['CI_JOB_STAGE'])
                 pipeline_msg = 'Pipeline: {}'.format(env['CI_PIPELINE_URL'])
                 triggered_msg = 'Triggered: {}'.format(env['CI_PIPELINE_SOURCE'])
-                command_msg = 'Command: {}'.format(*kwargs)
+                command_msg = 'Command: {}'.format(*args)
                 slack_payload = {'text': "\n".join([job_msg, stage_msg,
                                                     pipeline_msg, triggered_msg,
                                                     command_msg])}
@@ -163,7 +163,7 @@ def async_run(command: str, instance: str) -> None:
 
 
 @retry_or_notify(Exception)
-def use_cloudsqlproxy(command: str=None) -> None:
+def use_cloudsqlproxy(command: str) -> None:
     """
     Execute a command while running the cloud sql proxy in the background.
     """
@@ -176,10 +176,6 @@ def use_cloudsqlproxy(command: str=None) -> None:
                                              instance_name),
                       shell=True)
 
-    # Make sure the proxy hasn't failed before running the command
-    if sql_proxy.poll():
-        error('The proxy has failed.')
-        sys.exit(1)
     info('Proxy is running.')
     try:
         run(command, shell=True, check=True)
