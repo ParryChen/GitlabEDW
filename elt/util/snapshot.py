@@ -309,7 +309,6 @@ try:
               "o.channel_partner_stage_override__c," + \
               "o.acv_test__c," + \
               "o.does_not_require_approval__c," + \
-              "null," + \
               "o.channel_partner_close_date_override__c," + \
               "o.fiscal," + \
               "o.mrr2__c," + \
