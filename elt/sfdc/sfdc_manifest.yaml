@@ -1070,7 +1070,7 @@ opportunity:
   auto_renewal__c: boolean
   awaiting_approval_stage__c: integer
   bdr_lu__c: character varying
-  bdr_qualified_stage__c: integer
+  bdr_qualified_stage__c: real
   booking_category__c: character varying
   business_development_rep__c: character varying
   business_problems_to_solve__c: character varying
