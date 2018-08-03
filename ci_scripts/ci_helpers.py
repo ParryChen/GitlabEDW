@@ -34,7 +34,7 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
         @wraps(f)
         def f_retry(*args, **kwargs):
 
-            for attempt in range(1, tries):
+            for attempt in range(1, tries + 1):
                 mdelay = attempt * backoff
                 try:
                     return f(*args, **kwargs)
@@ -184,7 +184,7 @@ def use_cloudsqlproxy(command: str=None) -> None:
     try:
         run(command, shell=True, check=True)
     except:
-        error('Sub command failed.')
+        raise
     return
 
 
