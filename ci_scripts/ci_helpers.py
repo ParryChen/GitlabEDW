@@ -52,8 +52,7 @@ def retry_or_notify(exceptions, tries=4, backoff=2):
                 slack_payload = {'text': "\n".join([job_msg, stage_msg,
                                                     pipeline_msg, triggered_msg,
                                                     command_msg])}
-                r.post('https://hooks.slack.com/services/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',
-                        data=json.dumps(slack_payload))
+                r.post(env['SLACK_WEBHOOK_URL'], data=json.dumps(slack_payload))
             return f(*args, **kwargs)
 
         return f_retry  # true decorator
