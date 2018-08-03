@@ -185,7 +185,6 @@ def use_cloudsqlproxy(command: str=None) -> None:
         run(command, shell=True, check=True)
     except:
         error('Sub command failed.')
-        sys.exit(1)
     return
 
 
