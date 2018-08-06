@@ -1,3 +1,6 @@
+variables:
+  DAG: 'elt/test_config3.yml'
+
 include:
-  - 'elt/test_ci3.yml'
+  - $DAG
 
