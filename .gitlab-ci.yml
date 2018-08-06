@@ -1,6 +1,2 @@
-variables:
-  DAG: 'elt/test_config3.yml'
-
-include:
-  - $DAG
+include: $DAG
 
