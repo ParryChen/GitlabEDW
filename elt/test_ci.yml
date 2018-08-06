@@ -1,3 +1,5 @@
+stages:
+  - extract
 
 .job_template: &job_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
@@ -7,8 +9,7 @@
 .spreadsheet_extract: &spreadsheet_extract
   <<: *job_definition
   script:
-    - pip3 install -U pyasn1-modules
-    - ci_helpers.py use_proxy "python3 elt/util/spreadsheet_loader.py sheet historical.sales_quota.sales_quota historical.headcount.headcount historical.metrics.metrics"
+    - echo "it worked"
 
 spreadsheet_extract_manual:
   stage: extract
