@@ -14,5 +14,8 @@ stages:
 spreadsheet_extract_man:
   stage: model
   <<: *spreadsheet_extract
-  when: manual
+  only:
+    variables:
+      - $DAG
+
 
