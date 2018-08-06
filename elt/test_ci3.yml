@@ -12,12 +12,12 @@ stages:
   script:
     - echo "it worked"
 
-spreadsheet_extract_manual:
+spreadsheet_extract_manl:
   stage: update
   <<: *spreadsheet_extract
   when: manual
 
-spreadsheet_extract_manual:
+spreadsheet_extract_manua:
   stage: updater
   <<: *spreadsheet_extract
   when: manual
