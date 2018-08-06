@@ -1,0 +1,23 @@
+stages:
+  - update
+  - updater
+
+.job_template: &job_definition
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  tags:
+    - analytics
+
+.spreadsheet_extract: &spreadsheet_extract
+  <<: *job_definition
+  script:
+    - echo "it worked"
+
+spreadsheet_extract_manual:
+  stage: update
+  <<: *spreadsheet_extract
+  when: manual
+
+spreadsheet_extract_manual:
+  stage: updater
+  <<: *spreadsheet_extract
+  when: manual
