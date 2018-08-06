@@ -1,2 +1,3 @@
 include:
   - 'elt/test_ci.yml'
+  - 'elt/test_ci2.yml'
