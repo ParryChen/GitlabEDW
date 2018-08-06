@@ -1,3 +1,6 @@
+stages:
+  - spreadsheet
+
 .job_template: &job_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   tags:
@@ -14,5 +17,3 @@ spreadsheet_extract_manual:
   <<: *spreadsheet_extract
   when: manual
 
-stages:
-  - spreadshseet
