@@ -16,8 +16,8 @@
         JOIN zuora_accts ba_1           ON a_1.account_id :: TEXT = ba_1.account_id
         JOIN sfdc_acct sa_1             ON ba_1.crm_id = sa_1.account_id :: TEXT
         JOIN sfdc_acct pa_1             ON sa_1.ultimate_parent_account_id = pa_1.account_id :: TEXT
-      WHERE c_1.effective_start_date <= current_date
-            AND (c_1.effective_end_date > current_date OR c_1.effective_end_date IS NULL)
+      WHERE c_1.effective_start_date <= (date_trunc('month', current_date::DATE) - '{{ the_month }} month'::INTERVAL - '1 day'::INTERVAL)
+            AND (c_1.effective_end_date > (date_trunc('month', current_date::DATE) - '{{ the_month }} month'::INTERVAL - '1 day'::INTERVAL) OR c_1.effective_end_date IS NULL)
       GROUP BY pa_1.account_id
     ),
 
@@ -94,14 +94,6 @@
       WHERE r.rate_plan_name :: TEXT = 'Trueup' :: TEXT
       GROUP BY pa.account_id
 
-    ),
-
-    acct_churn_linked_{{ the_month }} AS (
-        SELECT
-            s.*,
-            a.crm_id
-        FROM acct_churn_{{ the_month }} s
-        JOIN zuora_accts a ON s.account_id = a.account_id
     )
 
 {% endmacro %}
