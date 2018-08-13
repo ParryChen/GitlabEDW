@@ -49,7 +49,7 @@ def parse():
 
     parser.add_argument('action',
                         type=Action.from_str,
-                        choices=[Action],
+                        choices=list(Action),
                         default=Action.EXPORT,
                         help=("export: bulk export data into the output.\n"
                               "apply_schema: export the schema into a schema file."))
