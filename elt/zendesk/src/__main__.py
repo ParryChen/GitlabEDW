@@ -1,5 +1,6 @@
 import argparse
 import schema.ticket as ticket
+import schema.group as group
 
 from elt.cli import parser_db_conn, parser_date_window, parser_output, parser_logging
 from elt.utils import setup_logging, setup_db
@@ -15,9 +16,11 @@ def action_export(args):
 
 
 def action_schema_apply(args):
-    schema = ticket.describe_schema(args)
+    schemas = [ticket.describe_schema(args),
+               group.describe_schema(args),]
     with db_open() as db:
-        schema_apply(db, schema)
+        for schema in schemas:
+            schema_apply(db, schema)
 
 
 class Action(Enum):
@@ -37,7 +40,7 @@ class Action(Enum):
 
 def parse():
     parser = argparse.ArgumentParser(
-        description="Use the Zendesk Ticket API to retrieve ticket data.")
+        description="Use the Zendesk API to retrieve ticket data.")
 
     parser_db_conn(parser)
     parser_date_window(parser)
@@ -46,7 +49,7 @@ def parse():
 
     parser.add_argument('action',
                         type=Action.from_str,
-                        choices=list(Action),
+                        choices=[Action],
                         default=Action.EXPORT,
                         help=("export: bulk export data into the output.\n"
                               "apply_schema: export the schema into a schema file."))
@@ -63,4 +66,4 @@ def main():
     setup_db(args)
     execute(args)
 
-main()
+<main()

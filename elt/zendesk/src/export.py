@@ -16,8 +16,11 @@ from elt.error import ExceptionAggregator, SchemaError
 from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
 import schema.ticket as ticket
+import schema.group as group
 
 
+
+SCHEMAS = [ticket, group]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
@@ -30,22 +33,23 @@ def get_auth():
 
 def extract(args):
     window = DateWindow(args, formatter=datetime.timestamp)
-    exporter = export_file(args, *window.formatted_range())
-    importer = import_file(args, exporter)
+    for schema in SCHEMAS:
+        exporter = export_file(args, schema, *window.formatted_range())
+        importer = import_file(args, exporter, schema)
 
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(importer)
-    loop.close()
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(importer)
+        loop.close()
 
 
 @asyncio.coroutine
-async def import_file(args, exporter):
+async def import_file(args, exporter, schema):
     try:
         for csv_file in exporter:
             with db_open() as db:
                 upsert_to_db_from_csv(db, csv_file,
-                                      primary_key=ticket.PRIMARY_KEY,
-                                      table_name=ticket.table_name(args),
+                                      primary_key=schema.PRIMARY_KEY,
+                                      table_name=schema.table_name(args),
                                       table_schema=args.schema,
                                       csv_options={
                                           'NULL': "'null'",
@@ -55,11 +59,10 @@ async def import_file(args, exporter):
         logging.info("Import finished.")
 
 
-def export_file(args, start_time, end_time):
+def export_file(args, schema, start_time, end_time):
     envelope = None
 
-    def get_tickets(envelope):
-        tickets_url = "{}/incremental/tickets.json".format(ENDPOINT)
+    def get_response(envelope, schema):
         payload = {
             "start_time": start_time,
         }
@@ -67,7 +70,7 @@ def export_file(args, start_time, end_time):
         if envelope is not None:
             payload['start_time'] = envelope['end_time']
 
-        return requests.get(tickets_url,
+        return requests.get(schema.url.format(ENDPOINT),
                             params=payload,
                             auth=get_auth())
 
@@ -78,15 +81,15 @@ def export_file(args, start_time, end_time):
           envelope['end_time'] <= end_time
 
     while not finished(envelope):
-        envelope = get_tickets(envelope).json()
+        envelope = get_response(envelope).json()
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
             logging.info("Wrote response at {}".format(f.name))
 
         try:
-            schema = ticket.describe_schema(args)
-            yield flatten_csv(args, schema, envelope['tickets'])
+            schema_description = schema.describe_schema(args)
+            yield flatten_csv(args, schema_description, envelope[schema.PG_TABLE])
         except SchemaError as e:
             logging.warn(e)
 

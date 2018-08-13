@@ -4,6 +4,7 @@ from elt.schema import Schema, Column, DBType
 PG_SCHEMA = 'zendesk'
 PG_TABLE = 'group'
 PRIMARY_KEY = 'id'
+URL = "{}/incremental/groups.json"
 
 
 def describe_schema(args) -> Schema:
