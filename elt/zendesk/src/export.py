@@ -3,7 +3,6 @@ import requests
 import json
 import functools
 import csv
-import asyncio
 import logging
 
 from tempfile import NamedTemporaryFile
@@ -37,13 +36,8 @@ def extract(args):
         exporter = export_file(args, schema, *window.formatted_range())
         importer = import_file(args, exporter, schema)
 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(importer)
-        loop.close()
 
-
-@asyncio.coroutine
-async def import_file(args, exporter, schema):
+def import_file(args, exporter, schema):
     try:
         for csv_file in exporter:
             with db_open() as db:
@@ -70,7 +64,7 @@ def export_file(args, schema, start_time, end_time):
         if envelope is not None:
             payload['start_time'] = envelope['end_time']
 
-        return requests.get(schema.url.format(ENDPOINT),
+        return requests.get(schema.URL.format(ENDPOINT),
                             params=payload,
                             auth=get_auth())
 
@@ -81,7 +75,7 @@ def export_file(args, schema, start_time, end_time):
           envelope['end_time'] <= end_time
 
     while not finished(envelope):
-        envelope = get_response(envelope).json()
+        envelope = get_response(envelope, schema).json()
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))

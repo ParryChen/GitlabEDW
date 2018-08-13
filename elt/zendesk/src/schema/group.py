@@ -2,9 +2,9 @@ from elt.schema import Schema, Column, DBType
 
 
 PG_SCHEMA = 'zendesk'
-PG_TABLE = 'group'
+PG_TABLE = 'groups'
 PRIMARY_KEY = 'id'
-URL = "{}/incremental/groups.json"
+URL = "{}/groups.json"
 
 
 def describe_schema(args) -> Schema:
