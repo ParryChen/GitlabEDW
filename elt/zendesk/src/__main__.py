@@ -66,4 +66,4 @@ def main():
     setup_db(args)
     execute(args)
 
-<main()
+main()
