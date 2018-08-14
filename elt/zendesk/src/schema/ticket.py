@@ -5,6 +5,7 @@ PG_SCHEMA = 'zendesk'
 PG_TABLE = 'tickets'
 PRIMARY_KEY = 'id' # TODO: confirm
 URL = "{}/incremental/tickets.json"
+incremental = True
 
 
 def describe_schema(args) -> Schema:

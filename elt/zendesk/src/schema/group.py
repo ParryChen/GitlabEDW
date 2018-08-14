@@ -5,6 +5,7 @@ PG_SCHEMA = 'zendesk'
 PG_TABLE = 'groups'
 PRIMARY_KEY = 'id'
 URL = "{}/groups.json"
+incremental = False
 
 
 def describe_schema(args) -> Schema:

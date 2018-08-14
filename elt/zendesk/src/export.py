@@ -68,14 +68,18 @@ def export_file(args, schema, start_time, end_time):
                             params=payload,
                             auth=get_auth())
 
-    def finished(envelope):
+    def finished(envelope, schema):
         if envelope is None: return False
 
-        return envelope['count'] < PAGE_SIZE and \
-          envelope['end_time'] <= end_time
+        if schema.incremental:
+            return envelope['count'] < PAGE_SIZE and \
+              envelope['end_time'] <= end_time
+        else:
+            return envelope['count'] < PAGE_SIZE
 
-    while not finished(envelope):
+    while not finished(envelope, schema):
         envelope = get_response(envelope, schema).json()
+        print(envelope.keys())
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
@@ -83,20 +87,20 @@ def export_file(args, schema, start_time, end_time):
 
         try:
             schema_description = schema.describe_schema(args)
-            yield flatten_csv(args, schema_description, envelope[schema.PG_TABLE])
+            yield flatten_csv(args, schema_description, schema, envelope[schema.PG_TABLE])
         except SchemaError as e:
             logging.warn(e)
 
 
-def flatten_csv(args, schema, entries):
+def flatten_csv(args, schema_description, schema, entries):
     """
     Flatten a list of objects according to the specfified schema.
 
     Returns the output filename
     """
-    table_name = ticket.table_name(args)
-    output_file = args.output_file or "tickets-{}.csv".format(datetime.utcnow().timestamp())
-    flatten_entry = functools.partial(flatten, schema, table_name)
+    table_name = schema.table_name(args)
+    output_file = args.output_file or "{}-{}.csv".format(table_name, datetime.utcnow().timestamp())
+    flatten_entry = functools.partial(flatten, schema_description, table_name)
 
     header = entries[0]
     with open(output_file, 'w') as csv_file:
