@@ -42,7 +42,7 @@ def extract(args):
 async def import_file(args, exporter):
     try:
         for csv_file in exporter:
-            with DB.open() as db:
+            with DB.default.open() as db:
                 upsert_to_db_from_csv(db, csv_file,
                                       primary_key=ticket.PRIMARY_KEY,
                                       table_name=ticket.table_name(args),
