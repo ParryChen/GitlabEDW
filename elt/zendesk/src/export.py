@@ -18,11 +18,12 @@ import schema.ticket as ticket
 import schema.group as group
 import schema.organization as organization
 import schema.organization_membership as organization_membership
+import schema.brand as brand
 
 
 
-#SCHEMAS = [ticket, group, organization, organization_membership]
-SCHEMAS = [ticket]
+#SCHEMAS = [ticket, group, organization, organization_membership, brand]
+SCHEMAS = [brand]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
