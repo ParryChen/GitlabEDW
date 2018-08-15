@@ -88,7 +88,7 @@ def export_file(args, schema, start_time, end_time):
             schema_description = schema.describe_schema(args)
             yield flatten_csv(args, schema_description, schema, envelope[schema.PG_TABLE])
         except SchemaError as e:
-            logging.warn(e)
+            raise(e)
 
 
 def flatten_csv(args, schema_description, schema, entries):
