@@ -1,10 +1,4 @@
 import argparse
-import schema.ticket as ticket
-import schema.group as group
-import schema.group_membership as group_membership
-import schema.organization as organization
-import schema.organization_membership as organization_membership
-import schema.brand as brand
 
 from elt.cli import parser_db_conn, parser_date_window, parser_output, parser_logging
 from elt.utils import setup_logging, setup_db
@@ -14,6 +8,14 @@ from elt.error import with_error_exit_code
 from export import extract
 from enum import Enum
 
+import schema.ticket as ticket
+import schema.ticket_event as ticket_event
+import schema.group as group
+import schema.group_membership as group_membership
+import schema.organization as organization
+import schema.organization_membership as organization_membership
+import schema.brand as brand
+
 
 def action_export(args):
     extract(args)
@@ -21,6 +23,7 @@ def action_export(args):
 
 def action_schema_apply(args):
     schemas = [ticket.describe_schema(args),
+               ticket_event.describe_schema(args),
                group.describe_schema(args),
                group_membership.describe_schema(args),
                organization.describe_schema(args),

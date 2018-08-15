@@ -16,6 +16,7 @@ from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
 
 import schema.ticket as ticket
+import schema.ticket_event as ticket_event
 import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
@@ -23,9 +24,10 @@ import schema.organization_membership as organization_membership
 import schema.brand as brand
 
 
-
-#SCHEMAS = [ticket, group, organization, organization_membership, brand, group_membership]
-SCHEMAS = [group_membership]
+# ticket_event is excluded due to a nested JSON issue
+SCHEMAS = [ticket, group, group_membership,
+           organization, organization_membership, brand]
+SCHEMAS = [ticket_event]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
@@ -82,10 +84,7 @@ def export_file(args, schema, start_time, end_time):
         else:
             url = schema.URL.format(ENDPOINT)
 
-        payload = {'page_size': PAGE_SIZE}
-
         return requests.get(url,
-                            params=payload,
                             auth=get_auth())
 
 
