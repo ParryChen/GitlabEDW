@@ -16,10 +16,11 @@ from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
 import schema.ticket as ticket
 import schema.group as group
+import schema.organization as organization
 
 
 
-SCHEMAS = [ticket, group]
+SCHEMAS = [ticket, group, organization]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
@@ -56,7 +57,7 @@ def import_file(args, exporter, schema):
 def export_file(args, schema, start_time, end_time):
     envelope = None
 
-    def get_response(envelope, schema):
+    def get_incremental_response(envelope, schema):
         payload = {
             "start_time": start_time,
         }
@@ -68,6 +69,21 @@ def export_file(args, schema, start_time, end_time):
                             params=payload,
                             auth=get_auth())
 
+
+    def get_response(envelope, schema):
+
+        if envelope is not None:
+            url = envelope['next_page']
+        else:
+            url = schema.URL.format(ENDPOINT)
+
+        payload = {'page_size': PAGE_SIZE}
+
+        return requests.get(url,
+                            params=payload,
+                            auth=get_auth())
+
+
     def finished(envelope, schema):
         if envelope is None: return False
 
@@ -75,10 +91,14 @@ def export_file(args, schema, start_time, end_time):
             return envelope['count'] < PAGE_SIZE and \
               envelope['end_time'] <= end_time
         else:
-            return envelope['count'] < PAGE_SIZE
+            return envelope['next_page'] is None
 
     while not finished(envelope, schema):
-        envelope = get_response(envelope, schema).json()
+        if schema.incremental:
+            envelope = get_incremental_response(envelope, schema).json()
+        if not schema.incremental:
+            envelope = get_response(envelope, schema).json()
+        logging.info('Responses Exported: {}'.format(len(envelope[schema.PG_TABLE])))
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
