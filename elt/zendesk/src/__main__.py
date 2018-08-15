@@ -1,6 +1,7 @@
 import argparse
 import schema.ticket as ticket
 import schema.group as group
+import schema.group_membership as group_membership
 import schema.organization as organization
 import schema.organization_membership as organization_membership
 import schema.brand as brand
@@ -21,6 +22,7 @@ def action_export(args):
 def action_schema_apply(args):
     schemas = [ticket.describe_schema(args),
                group.describe_schema(args),
+               group_membership.describe_schema(args),
                organization.describe_schema(args),
                organization_membership.describe_schema(args),
                brand.describe_schema(args),]

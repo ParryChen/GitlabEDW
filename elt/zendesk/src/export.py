@@ -14,16 +14,18 @@ from elt.db import db_open
 from elt.error import ExceptionAggregator, SchemaError
 from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
+
 import schema.ticket as ticket
 import schema.group as group
+import schema.group_membership as group_membership
 import schema.organization as organization
 import schema.organization_membership as organization_membership
 import schema.brand as brand
 
 
 
-#SCHEMAS = [ticket, group, organization, organization_membership, brand]
-SCHEMAS = [brand]
+#SCHEMAS = [ticket, group, organization, organization_membership, brand, group_membership]
+SCHEMAS = [group_membership]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
