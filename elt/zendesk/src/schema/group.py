@@ -24,12 +24,12 @@ def describe_schema(args) -> Schema:
                       is_mapping_key=is_mapping_key)
 
     return Schema(table_schema, [
-        column("created_at",             DBType.Date),
-        column("deleted",                DBType.Boolean),
         column("id",                     DBType.Long, is_mapping_key=True),
         column("name",                   DBType.String),
         column("updated_at",             DBType.Date),
         column("url",                    DBType.String),
+        column("created_at",             DBType.Date),
+        column("deleted",                DBType.Boolean),
     ])
 
 

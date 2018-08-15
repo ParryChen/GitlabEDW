@@ -17,10 +17,12 @@ from elt.process import upsert_to_db_from_csv
 import schema.ticket as ticket
 import schema.group as group
 import schema.organization as organization
+import schema.organization_membership as organization_membership
 
 
 
-SCHEMAS = [ticket, group, organization]
+#SCHEMAS = [ticket, group, organization, organization_membership]
+SCHEMAS = [ticket]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
@@ -93,12 +95,18 @@ def export_file(args, schema, start_time, end_time):
         else:
             return envelope['next_page'] is None
 
+    record_count = 0
     while not finished(envelope, schema):
         if schema.incremental:
             envelope = get_incremental_response(envelope, schema).json()
         if not schema.incremental:
             envelope = get_response(envelope, schema).json()
-        logging.info('Responses Exported: {}'.format(len(envelope[schema.PG_TABLE])))
+        record_count += len(envelope[schema.table_name(args)])
+        remaining_count = envelope['count']
+        logging_msg = 'Object: {} | Records Exported: {} | Records Remaining: {}'
+        logging.info(logging_msg.format(schema.table_name(args),
+                                        record_count,
+                                        remaining_count - record_count))
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
@@ -106,7 +114,7 @@ def export_file(args, schema, start_time, end_time):
 
         try:
             schema_description = schema.describe_schema(args)
-            yield flatten_csv(args, schema_description, schema, envelope[schema.PG_TABLE])
+            yield flatten_csv(args, schema_description, schema, envelope[schema.table_name(args)])
         except SchemaError as e:
             raise(e)
 
