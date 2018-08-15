@@ -79,7 +79,6 @@ def export_file(args, schema, start_time, end_time):
 
     while not finished(envelope, schema):
         envelope = get_response(envelope, schema).json()
-        print(envelope.keys())
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
