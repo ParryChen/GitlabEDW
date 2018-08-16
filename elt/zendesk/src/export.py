@@ -27,8 +27,9 @@ import schema.ticket_field as ticket_field # doesn't work
 import schema.user as user
 
 # ticket_event is excluded due to a nested JSON issue
-SCHEMAS = [ticket, user, group, group_membership,
-           organization, organization_membership, brand]
+SCHEMAS = [ticket, group, group_membership,
+           organization, organization_membership,
+           brand, user]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
