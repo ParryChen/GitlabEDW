@@ -20,15 +20,15 @@ import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
 import schema.organization_membership as organization_membership
+import schema.tag as tag # doesn't work
 import schema.ticket as ticket
-import schema.ticket_event as ticket_event
-import schema.ticket_field as ticket_field
+import schema.ticket_event as ticket_event # doesn't work
+import schema.ticket_field as ticket_field # doesn't work
 import schema.user as user
 
 # ticket_event is excluded due to a nested JSON issue
 SCHEMAS = [ticket, user, group, group_membership,
            organization, organization_membership, brand]
-SCHEMAS = [user]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
