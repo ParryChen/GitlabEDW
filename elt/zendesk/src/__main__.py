@@ -8,14 +8,15 @@ from elt.error import with_error_exit_code
 from export import extract
 from enum import Enum
 
-import schema.ticket as ticket
-import schema.ticket_event as ticket_event
-import schema.ticket_field as ticket_field
+import schema.brand as brand
 import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
 import schema.organization_membership as organization_membership
-import schema.brand as brand
+import schema.ticket as ticket
+import schema.ticket_event as ticket_event
+import schema.ticket_field as ticket_field
+import schema.user as user
 
 
 def action_export(args):
@@ -28,6 +29,7 @@ def action_schema_apply(args):
                ticket_field.describe_schema(args),
                group.describe_schema(args),
                group_membership.describe_schema(args),
+               user.describe_schema(args),
                organization.describe_schema(args),
                organization_membership.describe_schema(args),
                brand.describe_schema(args),]

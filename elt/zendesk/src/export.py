@@ -15,20 +15,20 @@ from elt.error import ExceptionAggregator, SchemaError
 from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
 
-import schema.ticket as ticket
-import schema.ticket_event as ticket_event
-import schema.ticket_field as ticket_field
+import schema.brand as brand
 import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
 import schema.organization_membership as organization_membership
-import schema.brand as brand
-
+import schema.ticket as ticket
+import schema.ticket_event as ticket_event
+import schema.ticket_field as ticket_field
+import schema.user as user
 
 # ticket_event is excluded due to a nested JSON issue
-SCHEMAS = [ticket, ticket_field, group, group_membership,
+SCHEMAS = [ticket, user, group, group_membership,
            organization, organization_membership, brand]
-SCHEMAS = [group]
+SCHEMAS = [user]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
