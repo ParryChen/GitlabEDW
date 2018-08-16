@@ -10,6 +10,7 @@ from enum import Enum
 
 import schema.ticket as ticket
 import schema.ticket_event as ticket_event
+import schema.ticket_field as ticket_field
 import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
@@ -24,6 +25,7 @@ def action_export(args):
 def action_schema_apply(args):
     schemas = [ticket.describe_schema(args),
                ticket_event.describe_schema(args),
+               ticket_field.describe_schema(args),
                group.describe_schema(args),
                group_membership.describe_schema(args),
                organization.describe_schema(args),

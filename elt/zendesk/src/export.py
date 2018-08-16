@@ -17,6 +17,7 @@ from elt.process import upsert_to_db_from_csv
 
 import schema.ticket as ticket
 import schema.ticket_event as ticket_event
+import schema.ticket_field as ticket_field
 import schema.group as group
 import schema.group_membership as group_membership
 import schema.organization as organization
@@ -25,9 +26,9 @@ import schema.brand as brand
 
 
 # ticket_event is excluded due to a nested JSON issue
-SCHEMAS = [ticket, group, group_membership,
+SCHEMAS = [ticket, ticket_field, group, group_membership,
            organization, organization_membership, brand]
-SCHEMAS = [ticket_event]
+SCHEMAS = [group]
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
