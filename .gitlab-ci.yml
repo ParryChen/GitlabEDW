@@ -526,7 +526,7 @@ review_stop:
   variables:
     GIT_STRATEGY: NONE
   script:
-    - git clone CI_REPOSITORY_URL
+    - git clone $CI_REPOSITORY_URL
     - ci_helpers.py delete_instance
   when: manual
   allow_failure: true
