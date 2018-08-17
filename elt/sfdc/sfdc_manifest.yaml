@@ -853,6 +853,20 @@ opportunitycontactrole:
   opportunityid: character varying
   role: character varying
   systemmodstamp: timestamp without time zone
+Executive_Business_Review__c:
+  EBR_Account__c: id
+  EBR_Action_Items_Takeaways__c: character varying
+  EBR_Date__c: timestamp without time zone
+  EBR_Notes__c: character varying
+  EBR_Number__c: real
+  EBR_Outcome__c: character varying
+  EBR_Quarter__c: character varying
+  EBR_Status__c: character varying
+  EBR_Success__c: character varying
+  EBR_Summary__c: character varying
+  First_Date_Success_Updated__c: timestamp without time zone
+  Quarter_End_Date__c: timestamp without time zone
+  Quarter_Start_Date__c: timestamp without time zone
 lead:
   bdr_lu__c: character varying
   bdr_text__c: character varying
