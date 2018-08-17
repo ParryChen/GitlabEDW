@@ -854,7 +854,8 @@ opportunitycontactrole:
   role: character varying
   systemmodstamp: timestamp without time zone
 Executive_Business_Review__c:
-  EBR_Account__c: id
+  Executive_Business_Review__c_id_mapping_key: EBR_Account__c
+  EBR_Account__c: character varying
   EBR_Action_Items_Takeaways__c: character varying
   EBR_Date__c: timestamp without time zone
   EBR_Notes__c: character varying
