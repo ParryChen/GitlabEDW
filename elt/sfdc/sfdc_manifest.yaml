@@ -853,21 +853,21 @@ opportunitycontactrole:
   opportunityid: character varying
   role: character varying
   systemmodstamp: timestamp without time zone
-Executive_Business_Review__c:
-  Executive_Business_Review__c_id_mapping_key: EBR_Account__c
-  EBR_Account__c: character varying
-  EBR_Action_Items_Takeaways__c: character varying
-  EBR_Date__c: timestamp without time zone
-  EBR_Notes__c: character varying
-  EBR_Number__c: real
-  EBR_Outcome__c: character varying
-  EBR_Quarter__c: character varying
-  EBR_Status__c: character varying
-  EBR_Success__c: character varying
-  EBR_Summary__c: character varying
-  First_Date_Success_Updated__c: timestamp without time zone
-  Quarter_End_Date__c: timestamp without time zone
-  Quarter_Start_Date__c: timestamp without time zone
+executive_business_review__c:
+  ebr_account__c: character varying
+  executive_business_review__c_id_mapping_key: ebr_account__c
+  ebr_action_items_takeaways__c: character varying
+  ebr_date__c: timestamp without time zone
+  ebr_notes__c: character varying
+  ebr_number__c: real
+  ebr_outcome__c: character varying
+  ebr_quarter__c: character varying
+  ebr_status__c: character varying
+  ebr_success__c: character varying
+  ebr_summary__c: character varying
+  first_date_success_updated__c: timestamp without time zone
+  quarter_end_date__c: timestamp without time zone
+  quarter_start_date__c: timestamp without time zone
 lead:
   bdr_lu__c: character varying
   bdr_text__c: character varying
