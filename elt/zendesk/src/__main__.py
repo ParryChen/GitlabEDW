@@ -2,7 +2,7 @@ import argparse
 
 from elt.cli import parser_db_conn, parser_date_window, parser_output, parser_logging
 from elt.utils import setup_logging, setup_db
-from elt.db import db_open
+from elt.db import DB
 from elt.schema import schema_apply
 from elt.error import with_error_exit_code
 from export import extract
@@ -35,7 +35,7 @@ def action_schema_apply(args):
                organization.describe_schema(args),
                organization_membership.describe_schema(args),
                brand.describe_schema(args),]
-    with db_open() as db:
+    with DB.default.open() as db:
         for schema in schemas:
             schema_apply(db, schema)
 
