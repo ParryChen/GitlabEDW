@@ -856,6 +856,9 @@ opportunitycontactrole:
 executive_business_review__c:
   id: character varying
   executive_business_review__c_id_mapping_key: id
+  createdby: character varying
+  lastmodifiedby: character varying
+  owner: character varying
   name: character varying
   ebr_account__c: character varying
   ebr_action_items_takeaways__c: character varying
