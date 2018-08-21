@@ -858,7 +858,7 @@ executive_business_review__c:
   executive_business_review__c_id_mapping_key: id
   createdbyid: character varying
   lastmodifiedbyid: character varying
-  owner: character varying
+  ownerid: character varying
   name: character varying
   ebr_account__c: character varying
   ebr_action_items_takeaways__c: character varying
