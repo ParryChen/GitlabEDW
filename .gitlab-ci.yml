@@ -181,7 +181,7 @@ stages:
 
 # Orchestrate
 
-orchestrate: &orchestrate
+orchestrate:
   <<: *orchestrate
   stage: orchestrate
   script:
