@@ -112,7 +112,7 @@
           historical.headcount.headcount
           historical.metrics.metrics
           historical.regional_quotas.transposed
-          historical.google_referrals.data"
+          historical.google_referrals.google_referrals"
 
 .zuora_extract: &zuora_extract
   variables:
