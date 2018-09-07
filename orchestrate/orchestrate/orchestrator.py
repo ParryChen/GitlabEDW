@@ -125,9 +125,12 @@ async def cancel_running_jobs(api_token: str, project_id: str,
 def run_scheduler():
     # shutdown any existing Orchestrate instances
     job_name = 'orchestrate' if env['CI_COMMIT_REF_NAME'] == 'master' else 'test_orchestrate'
-    cancel_running_jobs(env['CI_PIPELINE_TOKEN'],
-                        env['CI_PROJECT_ID'],
-                        job_name=job_name)
+    cancel_orchestrators = cancel_running_jobs(env['CI_PIPELINE_TOKEN'],
+                                               env['CI_PROJECT_ID'],
+                                               job_name=job_name)
+    asyncio.get_event_loop().run_until_complete(cancel_orchestrators)
+
+    # Add Orchestrate jobs, start the scheduler and run an event loop forever
     job_adder(env.copy())
     scheduler.start()
 
