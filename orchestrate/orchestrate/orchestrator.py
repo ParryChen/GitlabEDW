@@ -98,11 +98,12 @@ def job_adder(env_vars: Dict[str, str]):
 
 
 async def cancel_running_jobs(api_token: str, project_id: str,
-                        job_name: str) -> bool:
+                              job_name: str) -> bool:
     """
     Find all jobs with a certain name and shut them down.
     """
 
+    logging.info('Searching for jobs with the name: {}'.format(job_name))
     scope = ['running', 'pending']
     response, _ = await list_project_jobs(api_token, project_id, scope)
     job_list = response
@@ -110,6 +111,7 @@ async def cancel_running_jobs(api_token: str, project_id: str,
     running_schedulers = find_job_by_name_and_scope(job_list, job_name, scope)
 
     # cancel the jobs and get a list of the status_codes
+    logging.info('Cancelling the following Job IDs: {}'.format(running_schedulers))
     status_codes = {(await job_operations(api_token, project_id, job_id, 'cancel'))[1]
                     for job_id in running_schedulers}
 
