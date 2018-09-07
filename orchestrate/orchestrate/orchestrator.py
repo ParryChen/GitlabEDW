@@ -49,6 +49,7 @@ async def pipeline_manager(env_vars: Dict[str, str], job_vars: Dict[str, str],
     Manage running, monitoring and retrying pipelines and jobs.
     """
 
+    logging.info('Running Pipeline: {}'.format(pipeline_name))
     API_TOKEN = env_vars['CI_PIPELINE_TOKEN']
     PROJECT_ID = env_vars['CI_PROJECT_ID']
 
