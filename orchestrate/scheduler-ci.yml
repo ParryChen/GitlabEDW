@@ -51,7 +51,7 @@ publish_orchestrate:
 
 # Stage: test
 
-run_orchestrate: &run_orchestrate
+orchestrate: &orchestrate
   <<: *orchestrate_branch
   stage: test
   variables:

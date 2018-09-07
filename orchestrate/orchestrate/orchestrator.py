@@ -121,10 +121,10 @@ async def cancel_running_jobs(api_token: str, project_id: str,
 
 
 def run_scheduler():
-    # shutdown any existing scheduler instances
+    # shutdown any existing Orchestrate instances
     cancel_running_jobs(env['CI_PIPELINE_TOKEN'],
                         env['CI_PROJECT_ID'],
-                        job_name='scheduler')
+                        job_name='orchestrate') # this is hard-coded
     job_adder(env.copy())
     scheduler.start()
 
