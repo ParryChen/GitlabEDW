@@ -98,6 +98,15 @@ def job_adder(env_vars: Dict[str, str]):
         logging.info('Added job to scheduler: {}'.format(job['pipeline_name']))
 
 
+def string_to_datetime(time_string: str):
+    """
+    Convert a string timestamp in the GitLab CI format to a datetime object.
+    """
+
+    date_format = '%Y-%m-%dT%H:%M:%S.%f'
+    return datetime.datetime.strptime(start_time[:-1], date_format)
+
+
 async def get_start_time(api_token, project_id, job_id: str=''):
     """
     If a job_id exists, use it to look up the start time of the job. Otherwise,
@@ -108,15 +117,55 @@ async def get_start_time(api_token, project_id, job_id: str=''):
         return datetime.datetime.now()
 
     job_metadata, _ = await job_operations(api_token, project_id, job_id)
-    start_time = job_metadata['created_at'][:-1] # chop off the timezone
-    date_format = '%Y-%m-%dT%H:%M:%S.%f'
-    return datetime.datetime.strptime(start_time, date_format)
+    start_time = job_metadata['created_at']
+    return string_to_datetime(start_time)
 
+
+async def check_for_new_instances(api_token, project_id,
+                                  job_name: str, start_time) -> bool:
+    """
+    Using a start_time and a job_name, continually check to see if a new
+    instance has been created and is running. If so, return True.
+    """
+
+    scope = ['running']
+
+    job_list, _ = await list_project_jobs(api_token, project_id, scope)
+    logging.info('Checking for new instances...')
+    new_instances = [job['id'] for job in job_list
+                     if job['name'] == job_name
+                     and string_to_datetime(job['created_at']) > start_time]
+    if new_instances != []:
+        return True
+
+
+async def instance_shutoff(api_token, project_id,
+                           job_name: str, job_id: str) -> None:
+    """
+    Get the created_at time of the current job instance and use that to
+    continually check for newer instances of the same job. If a newer
+    instance is found, gracefully shutdown the scheduler and wait for the
+    jobs to finish.
+    """
+
+    start_time = await get_start_time(api_token, project_id, job_id)
+
+    while True:
+        shutoff_signal = await check_for_new_instances(api_token, project_id,
+                                                   job_name, start_time)
+        # Gracefully shut down the scheduler, waits for running jobs to finish
+        if shutoff_signal:
+            scheduler.stop()
+            logging.info('Scheduler gracefully shut down.')
+            sys.exit()
 
 def run_scheduler():
-    # shutdown any existing Orchestrate instances
+    # when the loop starts, run the instance_shutoff function
     job_name = 'orchestrate' if env['CI_COMMIT_REF_NAME'] == 'master' else 'test_orchestrate'
-    asyncio.get_event_loop().run_until_complete(cancel_orchestrators)
+    asyncio.ensure_future(instance_shutoff(env['CI_PIPELINE_TOKEN'],
+                                           env['CI_PROJECT_ID'],
+                                           job_name,
+                                           env['CI_JOB_ID']))
 
     # Add Orchestrate jobs, start the scheduler and run an event loop forever
     job_adder(env.copy())
