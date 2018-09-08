@@ -104,7 +104,7 @@ def string_to_datetime(time_string: str):
     """
 
     date_format = '%Y-%m-%dT%H:%M:%S.%f'
-    return datetime.datetime.strptime(start_time[:-1], date_format)
+    return datetime.datetime.strptime(time_string[:-1], date_format)
 
 
 async def get_start_time(api_token, project_id, job_id: str=''):
