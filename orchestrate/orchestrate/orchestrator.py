@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import logging
 from os import environ as env, getenv
 import sys
@@ -97,37 +98,24 @@ def job_adder(env_vars: Dict[str, str]):
         logging.info('Added job to scheduler: {}'.format(job['pipeline_name']))
 
 
-async def cancel_running_jobs(api_token: str, project_id: str,
-                              job_name: str) -> bool:
+async def get_start_time(api_token, project_id, job_id: str=''):
     """
-    Find all jobs with a certain name and shut them down.
+    If a job_id exists, use it to look up the start time of the job. Otherwise,
+    just return the current time.
     """
 
-    logging.info('Searching for jobs with the name: {}'.format(job_name))
-    scope = ['running', 'pending']
-    response, _ = await list_project_jobs(api_token, project_id, scope)
-    job_list = response
+    if job_id == '':
+        return datetime.datetime.now()
 
-    running_schedulers = find_job_by_name_and_scope(job_list, job_name, scope)
-
-    # cancel the jobs and get a list of the status_codes
-    logging.info('Cancelling the following Job IDs: {}'.format(running_schedulers))
-    status_codes = {(await job_operations(api_token, project_id, job_id, 'cancel'))[1]
-                    for job_id in running_schedulers}
-
-    # return true if all jobs returned a 200 code, false otherwise
-    if status_codes == {201} or status_codes == set():
-        return True
-    else:
-        return False
+    job_metadata, _ = await job_operations(api_token, project_id, job_id)
+    start_time = job_metadata['created_at'][:-1] # chop off the timezone
+    date_format = '%Y-%m-%dT%H:%M:%S.%f'
+    return datetime.datetime.strptime(start_time, date_format)
 
 
 def run_scheduler():
     # shutdown any existing Orchestrate instances
     job_name = 'orchestrate' if env['CI_COMMIT_REF_NAME'] == 'master' else 'test_orchestrate'
-    cancel_orchestrators = cancel_running_jobs(env['CI_PIPELINE_TOKEN'],
-                                               env['CI_PROJECT_ID'],
-                                               job_name=job_name)
     asyncio.get_event_loop().run_until_complete(cancel_orchestrators)
 
     # Add Orchestrate jobs, start the scheduler and run an event loop forever
