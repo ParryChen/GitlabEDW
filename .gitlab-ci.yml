@@ -190,8 +190,9 @@ orchestrate:
   only:
     refs:
       - master
+  except:
     variables:
-      - $ORCHESTRATE
+      - $ORCHESTRATE_JOB
 
 # Stage: review
 
