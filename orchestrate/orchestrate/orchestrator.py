@@ -131,7 +131,6 @@ async def check_for_new_instances(api_token, project_id,
     scope = ['running']
 
     job_list, _ = await list_project_jobs(api_token, project_id, scope)
-    logging.info('Checking for new instances...')
     new_instances = [job['id'] for job in job_list
                      if job['name'] == job_name
                      and string_to_datetime(job['created_at']) > start_time]
@@ -151,11 +150,15 @@ async def instance_shutoff(api_token, project_id,
     logging.info('Checking for Job ID: {}'.format(job_id))
     start_time = await get_start_time(api_token, project_id, job_id)
 
+
     while True:
+        logging.info('Watching for new instances...')
+        await asyncio.sleep(10)
         shutoff_signal = await check_for_new_instances(api_token, project_id,
                                                    job_name, start_time)
         # Gracefully shut down the scheduler, waits for running jobs to finish
         if shutoff_signal:
+            logging.info('Newer instance found. Shutting down the scheduler...')
             scheduler.stop()
             logging.info('Scheduler gracefully shut down.')
             sys.exit()
