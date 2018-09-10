@@ -148,6 +148,7 @@ async def instance_shutoff(api_token, project_id,
     jobs to finish.
     """
 
+    logging.info('Checking for Job ID: {}'.format(job_id))
     start_time = await get_start_time(api_token, project_id, job_id)
 
     while True:
@@ -160,19 +161,22 @@ async def instance_shutoff(api_token, project_id,
             sys.exit()
 
 def run_scheduler():
+    loop = asyncio.get_event_loop()
     # when the loop starts, run the instance_shutoff function
     job_name = 'orchestrate' if env['CI_COMMIT_REF_NAME'] == 'master' else 'test_orchestrate'
     asyncio.ensure_future(instance_shutoff(env['CI_PIPELINE_TOKEN'],
                                            env['CI_PROJECT_ID'],
                                            job_name,
-                                           env['CI_JOB_ID']))
+                                           env['CI_JOB_ID']),
+                          loop=loop)
 
     # Add Orchestrate jobs, start the scheduler and run an event loop forever
     job_adder(env.copy())
     scheduler.start()
 
     try:
-        asyncio.get_event_loop().run_forever()
+        logging.info('Starting the event loop...')
+        loop.run_forever()
     except (KeyboardInterrupt, SystemExit):
         pass
 
