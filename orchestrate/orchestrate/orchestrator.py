@@ -16,6 +16,9 @@ from config_reader import config_paths, config_parser, format_job_vars
 from scheduler_config import scheduler
 
 
+# Create the event loop
+loop = asyncio.get_event_loop()
+
 # Set logging defaults
 logging.basicConfig(stream=sys.stdout, level=20)
 logging.getLogger('apscheduler').setLevel(logging.DEBUG)
@@ -156,16 +159,18 @@ async def instance_shutoff(api_token, project_id,
         await asyncio.sleep(10)
         shutoff_signal = await check_for_new_instances(api_token, project_id,
                                                    job_name, start_time)
-        # Gracefully shut down the scheduler, waits for running jobs to finish
         if shutoff_signal:
-            logging.info('Newer instance found. Shutting down the scheduler...')
-            scheduler.stop()
-            logging.info('Scheduler gracefully shut down.')
-            sys.exit()
+            break
+
+    # Gracefully shutdown the scheduler and the event loop
+    logging.info('Newer instance found. Shutting down the scheduler...')
+    scheduler.shutdown()
+    logging.info('Scheduler gracefully shut down.')
+    loop.stop()
+
 
 def run_scheduler():
-    loop = asyncio.get_event_loop()
-    # when the loop starts, run the instance_shutoff function
+    # Add the instance_shutoff future to the loop when it starts
     job_name = 'orchestrate' if env['CI_COMMIT_REF_NAME'] == 'master' else 'test_orchestrate'
     asyncio.ensure_future(instance_shutoff(env['CI_PIPELINE_TOKEN'],
                                            env['CI_PROJECT_ID'],
@@ -173,7 +178,7 @@ def run_scheduler():
                                            env['CI_JOB_ID']),
                           loop=loop)
 
-    # Add Orchestrate jobs, start the scheduler and run an event loop forever
+    # Add Orchestrate jobs, start the scheduler and run the event loop
     job_adder(env.copy())
     scheduler.start()
 
