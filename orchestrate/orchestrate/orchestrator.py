@@ -150,12 +150,11 @@ async def instance_shutoff(api_token, project_id,
     jobs to finish.
     """
 
-    logging.info('Checking for Job ID: {}'.format(job_id))
+    logging.info('Watching for new instances...')
     start_time = await get_start_time(api_token, project_id, job_id)
 
 
     while True:
-        logging.info('Watching for new instances...')
         await asyncio.sleep(10)
         shutoff_signal = await check_for_new_instances(api_token, project_id,
                                                    job_name, start_time)
