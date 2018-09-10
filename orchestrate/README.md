@@ -20,7 +20,12 @@ The easiest way to run the scheduler is to download the image `registry.gitlab.c
 
 #### Handling multiple Orchestrate Instances
 Orchestrate is designed to only have one instance running at a time. That means that there should only be
-one Orchestrate CI job per repo. In order to achieve this it does the following:  
-- Whenver an Orchestrate instance starts up it at to the event loop
-- This coroutine continually polls the running jobs for whatever project it is in using `$CI_PROJECT_ID`
-- If it finds a running instance of a job with the title `orchestrate` that has a newer `created_at` 
+one Orchestrate CI job per repo. Whenver Orchestrate starts up it also attaches a special coroutine to the
+event loop that avoids duplicate scheduler instances.
+In order to achieve this it does the following:  
+- Using its own `$JOB_ID`, query the jobs api to determine what its own created_at time is
+- Continually poll the jobs api for all running jobs in the current project, as specified by automatically by `$CI_PROJECT_ID`
+- If an Orchestrate instance with the same job name (the job is named `orchestrate` in the Meltano/Analytics repo) and newer `created_at` time is found -> 
+- - Gracefully shutdown the scheduler. Stops scheduling new jobs and waits for current jobs to finish.
+- - Stop the event loop
+- - Job exits as a success.
