@@ -2,14 +2,6 @@ WITH sfdc_poc AS (
 
   SELECT * FROM {{ ref('sfdc_proof_of_concept') }}
 
-), sfdc_account AS (
-
-  SELECT * FROM {{ ref('sfdc_account') }}
-
-), sfdc_opportunity AS (
-
-    SELECT * FROM {{ref('sfdc_opportunity')}}
-
 ), sfdc_users AS (
 
     SELECT * FROM {{ref('users')}}
