@@ -10,9 +10,9 @@ WITH sfdc_poc AS (
 
   SELECT
       sfdc_poc.*,
-      owner.name as poc_owner_name,
-      solarch.name as solution_architect_name,
-      tam.name as technical_account_manager_name
+      owner.name    as poc_owner_name,
+      solarch.name  as solution_architect_name,
+      tam.name      as technical_account_manager_name
 
   FROM sfdc_poc
   LEFT JOIN sfdc_users owner ON sfdc_poc.poc_owner_id = owner.id
