@@ -45,9 +45,8 @@ publish_orchestrate:
   only:
     refs:
       - master
-  except:
-    refs:
-      - schedules
+    variables:
+      - $CI_PIPELINE_SOURCE == 'push'
 
 # Stage: test
 
