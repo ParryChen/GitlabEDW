@@ -1,4 +1,4 @@
-## SheetShift - Spreadsheet Loader Utility
+## SheetLoad - Spreadsheet Loader Utility
 
 Spreadsheets can be loaded into the DW (Data Warehouse) using `elt/util/spreadsheet_loader.py`. Local CSV files can be loaded as well as spreadsheets in Google Sheets.
 A file will only be loaded if there has been a change between the current and existing data in the DW.
@@ -23,3 +23,10 @@ Further Usage Help:
 
   - See the CI file (spreadsheet_extractor job) for real world example of usage
   - Run the following command(s) for additional usage info `python3 elt/util/spreadsheet_loader.py <csv|sheet> -- --help`
+
+### Behaviour
+
+SheetLoad is designed to make the table in the database a mirror image of what is in the sheet that it is loading from. Whenever SheetLoad detects a change in the source sheet
+it will forcefully drop the database table and recreate it in the image of the updated spreadsheet. This means that if columns are added, changed, etc. it will all get reflected
+in the database.
+
