@@ -9,6 +9,7 @@ WITH source AS (
 
     SELECT
     -- id
+		id,
     usage_data_id  AS ping_id,
 
     -- data
