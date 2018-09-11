@@ -1,6 +1,6 @@
 ## SheetLoad - Spreadsheet Loader Utility
 
-![SheetLoad_Logo.jpg](https://gitlab.com/meltano/analytics/uploads/d90d572dbc2b1b2c32ce987d581314da/sheetload_logo.png)
+<img src="https://gitlab.com/meltano/analytics/uploads/d90d572dbc2b1b2c32ce987d581314da/sheetload_logo.png" alt="SheetLoadLogo" width="600"/>
 
 Spreadsheets can be loaded into the DW (Data Warehouse) using `extract/historical/sheetload.py`. Local CSV files can be loaded as well as spreadsheets in Google Sheets.
 A file will only be loaded if there has been a change between the current and existing data in the DW.
