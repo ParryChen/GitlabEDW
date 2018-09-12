@@ -15,7 +15,7 @@ WITH source AS (
 			active_core_hosts::decimal as active_core_hosts,
 			com_availability::decimal as com_availability,
 			com_response_time::decimal as com_response_time,
-			com_active_30_day_users::decimal as com_active_30_day_users,
+			com_monthly_active_users::decimal as com_monthly_active_users,
 			com_projects::decimal as com_projects,
 			ending_cash::decimal as ending_cash,
 			ending_loc::decimal as ending_loc,
@@ -32,6 +32,7 @@ WITH source AS (
 			sales_efficiency::decimal, 
 			gross_burn_rate::decimal as gross_burn_rate,
 			cap_consumption::decimal as capital_consumption,
+			sclau::decimal as sclau
 			
 			--metadata
 			TIMESTAMP 'epoch' + updated_at * INTERVAL '1 second' as updated_at
