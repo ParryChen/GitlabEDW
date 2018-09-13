@@ -17,6 +17,7 @@ WITH source AS (
     code_missing,
     code_sd,
 
+		issue_average,
     issue_missing,
     issue_sd,
 
