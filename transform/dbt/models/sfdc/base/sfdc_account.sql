@@ -60,7 +60,6 @@ WITH source AS (
 		sales_segmentation_new__c 									as new_account_segment,
 		sales_segmentation__c 											as account_segment, -- I would this be called account_segment or sales_segment, but I think this is a breaking change
 		support_level__c 														as support_level,
-		support_level_new__c 												as support_level_new,
 		support_level_numeric__c 										as support_level_numeric,
 
 		--present state info
