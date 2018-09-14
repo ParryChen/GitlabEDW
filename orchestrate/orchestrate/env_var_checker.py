@@ -6,6 +6,7 @@ import sys
 required_env_vars = {'jobs_path': 'MELT_JOBS_HOME',
                      'api_token': 'CI_PIPELINE_TOKEN',
                      'branch_name': 'CI_COMMIT_REF_NAME',
+                     'job_id': 'CI_JOB_ID',
                      'project_id': 'CI_PROJECT_ID'}
 
 # env_vars gets imported into the CLI as a neat way to handle all of the vars
