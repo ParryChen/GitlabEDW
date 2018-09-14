@@ -17,7 +17,7 @@ class CIApiWrapper:
 
         while True:
             await asyncio.sleep(5)
-            response, status = await pipeline_operations(pipeline_id)
+            response, status = await self.pipeline_operations(pipeline_id)
             status = response['status']
             if status in ('success', 'failed', 'skipped', 'canceled'):
                 return response, status
