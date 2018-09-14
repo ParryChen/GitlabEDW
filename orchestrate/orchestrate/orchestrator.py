@@ -147,8 +147,6 @@ async def instance_shutoff(api_token, project_id,
     logging.info('Watching for new instances...')
 
     # init the CIApiWrapper class
-    api_token = config['api_token']
-    project_id = config['project_id']
     async with aiohttp.ClientSession() as session:
         ci_api = CIApiWrapper(api_token, session, project_id)
 
