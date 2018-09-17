@@ -1,0 +1,33 @@
+dbt:
+  stage: model
+  <<: *job_definition
+  script:
+    - cd transform/cloudsql-dbt
+    - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
+    - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
+  only:
+    refs:
+      - master
+    variables:
+      - $DBT
+
+dbt_run:
+  stage: model
+  <<: *job_definition
+  script:
+    - cd transform/cloudsql-dbt
+    - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
+    - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
+  only:
+    refs:
+      - branches
+  when: manual
+
+dbt_full_refresh:
+  stage: model
+  <<: *job_definition
+  script:
+    - cd transform/cloudsql-dbt
+    - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod --full-refresh"
+    - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
+  when: manual
