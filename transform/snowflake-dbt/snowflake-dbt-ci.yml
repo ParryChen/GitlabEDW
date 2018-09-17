@@ -36,7 +36,7 @@ snowflake_load_run:
 # Model
 
 dbt_snowflake:
-  <<: *dbt_jobs
+  <<: *snowflake_dbt_jobs
   script:
     - dbt -d deps --profiles-dir profile
     - dbt -d run --profiles-dir profile --target prod
@@ -48,7 +48,7 @@ dbt_snowflake:
       - $DBT
 
 dbt_snowflake_run:
-  <<: *dbt_jobs
+  <<: *snowflake_dbt_jobs
   script:
     - dbt -d deps --profiles-dir profile
     - dbt -d run --profiles-dir profile --target prod
@@ -59,7 +59,7 @@ dbt_snowflake_run:
   when: manual
 
 dbt_snowflake_full_refresh:
-  <<: *dbt_jobs
+  <<: *snowflake_dbt_jobs
   script:
     - dbt -d deps --profiles-dir profile
     - dbt -d run --profiles-dir profile --target prod --full-refresh
