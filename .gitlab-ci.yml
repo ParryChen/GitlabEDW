@@ -39,7 +39,7 @@ stages:
 include:
   - "extract/extract-ci.yml"
   - "transform/cloudsql-dbt/cloudsql-dbt-ci.yml"
-  - "transform/snowflake-dbt/snowflake-dbt-ci.yml
+  - "transform/snowflake-dbt/snowflake-dbt-ci.yml"
   - "/orchestrate/scheduler-ci.yml"
 
 # Orchestrate
