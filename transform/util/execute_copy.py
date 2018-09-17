@@ -5,6 +5,9 @@ from os import environ as env
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 
+# Set logging defaults
+logging.basicConfig(stream=sys.stdout, level=20)
+
 # Query to be executed
 query = """copy into raw.snowplow.events (jsontext)
                 from @raw.snowplow.events
@@ -31,7 +34,7 @@ finally:
 try:
     connection = engine.connect()
     result = connection.execute(query).rowcount
-    logging.info(result)
+    logging.info('Rows Loaded: {}'.format(result))
 finally:
     connection.close()
     engine.dispose()
