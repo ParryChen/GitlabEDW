@@ -30,7 +30,7 @@ finally:
 # Execute the query
 try:
     connection = engine.connect()
-    result = connection.execute(query).rowcount()
+    result = connection.execute(query).rowcount
     logging.info(result)
 finally:
     connection.close()
