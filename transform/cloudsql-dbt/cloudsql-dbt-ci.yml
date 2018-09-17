@@ -1,4 +1,4 @@
-.dbt_template: &dbt_definition
+.cloudsql_dbt_jobs: &cloudsql_dbt_jobs
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
@@ -8,7 +8,7 @@
 
 dbt:
   stage: model
-  <<: *dbt_definition
+  <<: *cloudsql_dbt_jobs
   script:
     - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
@@ -20,7 +20,7 @@ dbt:
 
 dbt_run:
   stage: model
-  <<: *dbt_definition
+  <<: *cloudsql_dbt_jobs
   script:
     - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
@@ -31,7 +31,7 @@ dbt_run:
 
 dbt_full_refresh:
   stage: model
-  <<: *dbt_definition
+  <<: *cloudsql_dbt_jobs
   script:
     - ci_helpers.py use_proxy "dbt -d run --profiles-dir profile --target prod --full-refresh"
     - ci_helpers.py use_proxy "dbt -d test --profiles-dir profile --target prod"
