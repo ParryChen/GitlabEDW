@@ -32,13 +32,14 @@ stages:
   - setup
   - orchestrate
   - extract # extract/extract-ci.yml
-  - model # transform/cloudsql-dbt/cloudsql-dbt-ci.yml
+  - model # transform/cloudsql-dbt/cloudsql-dbt-ci.ym transform/snowflake-dbt/snowflake-dbt-ci.yml
   - update
   - review_stop
 
 include:
   - "extract/extract-ci.yml"
   - "transform/cloudsql-dbt/cloudsql-dbt-ci.yml"
+  - "transform/snowflake-dbt/snowflake-dbt-ci.yml
   - "/orchestrate/scheduler-ci.yml"
 
 # Orchestrate

@@ -1,0 +1,67 @@
+.snowflake_load: &snowflake_load
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  stage: extract
+  before_script:
+    - cd transformt/util/
+    - pip3 install -U snowflake-sqlalchemy
+  tags:
+    - loading
+
+.dbt_jobs: &dbt_jobs
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  stage: model
+  before_script:
+    - cd transform/snowflake-dbt/
+  tags:
+    - modeling
+
+# Load
+
+snowflake_load:
+  <<: *snowflake_load
+  script:
+    - python3 execute_copy.py
+  only:
+    refs:
+      - master
+    variables:
+      - $SNOWFLAKE_LOAD
+
+snowflake_load_run:
+  <<: *snowflake_load
+  script:
+    - python3 execute_copy.py
+  when: manual
+
+# Model
+
+dbt_snowflake:
+  <<: *dbt_jobs
+  script:
+    - dbt -d deps --profiles-dir profile
+    - dbt -d run --profiles-dir profile --target prod
+    - dbt -d test --profiles-dir profile --target prod
+  only:
+    refs:
+      - master
+    variables:
+      - $DBT
+
+dbt_snowflake_run:
+  <<: *dbt_jobs
+  script:
+    - dbt -d deps --profiles-dir profile
+    - dbt -d run --profiles-dir profile --target prod
+    - dbt -d test --profiles-dir profile --target prod
+  only:
+    refs:
+      - branches
+  when: manual
+
+dbt_snowflake_full_refresh:
+  <<: *dbt_jobs
+  script:
+    - dbt -d deps --profiles-dir profile
+    - dbt -d run --profiles-dir profile --target prod --full-refresh
+    - dbt -d test --profiles-dir profile --target prod
+  when: manual
