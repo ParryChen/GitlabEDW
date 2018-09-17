@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import logging
 from os import environ as env
+import sys
 
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
