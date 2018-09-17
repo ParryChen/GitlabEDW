@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import logging
 from os import environ as env
 
 from snowflake.sqlalchemy import URL
@@ -21,7 +22,7 @@ engine = create_engine(
 try:
     connection = engine.connect()
     results = connection.execute('select current_version()').fetchone()
-    print(results[0])
+    logging.info(results[0])
 finally:
     connection.close()
     engine.dispose()
@@ -29,7 +30,8 @@ finally:
 # Execute the query
 try:
     connection = engine.connect()
-    connection.execute(query)
+    result = connection.execute(query).rowcount()
+    logging.info(result)
 finally:
     connection.close()
     engine.dispose()
