@@ -1,4 +1,9 @@
 # Job definitions
+#
+.job_template: &job_definition
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  tags:
+    - analytics
 
 .marketo_extract: &marketo_extract
   stage: extract
