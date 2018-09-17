@@ -11,13 +11,11 @@ query = """copy into raw.snowplow.events (jsontext)
                 on_error='skip_file';"""
 
 engine = create_engine(
-            URL(
-                user=env['SF_USER'],
+            URL(user=env['SF_USER'],
                 password=env['SF_PASSWORD'],
                 account=env['SF_ACCOUNT'],
                 role='LOADER',
-                warehouse='LOADING'
-))
+                warehouse='LOADING'))
 
 # Test the connection and print the version
 try:
