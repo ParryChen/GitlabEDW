@@ -24,25 +24,22 @@
 # ---------------------------------------------------------------------------
 
 # Stages
-# Note some jobs come from glocal 'include' statements
+# Note some jobs come from global 'include' statements
 stages:
-  - build
-  - test
+  - build # /orchestrate/scheduler-ci.yml
+  - test # /orchestreate/scheduler-ci.yml
   - review
   - setup
   - orchestrate
-  - extract
-  - model
+  - extract # extract/extract-ci.yml
+  - model # transform/cloudsql-dbt/cloudsql-dbt-ci.yml
   - update
   - review_stop
 
-# Build
-
-include: "/orchestrate/scheduler-ci.yml"
-
-# Test
-
-include: "/orchestrate/scheduler-ci.yml"
+include:
+  - "extract/extract-ci.yml"
+  - "transform/cloudsql-dbt/cloudsql-dbt-ci.yml"
+  - "/orchestrate/scheduler-ci.yml"
 
 # Orchestrate
 
@@ -125,13 +122,6 @@ force_update_db:
   <<: *update_db
   when: manual
 
-# Stage: extract
-
-include: "extract/extract-ci.yml"
-
-# Stage: model
-
-include: "transform/cloudsql-dbt/cloudsql-dbt-ci.yml"
 
 # Stage: update
 

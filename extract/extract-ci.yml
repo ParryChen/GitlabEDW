@@ -1,26 +1,26 @@
 # Job definitions
 #
-.job_template: &job_definition
+.job_template: &extract_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   tags:
     - analytics
 
 .marketo_extract: &marketo_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "bash transform/mkto_processor.sh"
 
 .zendesk_extract: &zendesk_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "python3 extract/zendesk/src --schema zendesk apply_schema"
     - ci_helpers.py use_proxy "python3 extract/zendesk/src --schema zendesk --days=1 export"
 
 .lever_extract: &lever_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/lever/src/config/required_ci_cd_vars.yaml
     - ci_helpers.py use_proxy "python3 extract/lever/src --schema lever apply_schema"
@@ -29,7 +29,7 @@
 
 .ci_stats: &ci_stats
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_ci_stats.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest ci_stats"
@@ -37,7 +37,7 @@
 
 .netsuite_extract: &netsuite_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/netsuite/src/config/required_ci_cd_vars.yaml
     - ci_helpers.py use_proxy "python3 extract/netsuite/src/ --schema netsuite apply_schema"
@@ -46,14 +46,14 @@
 
 .netsuite_backlog: &netsuite_backlog
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/netsuite/src/config/required_ci_cd_vars.yaml
     - ci_helpers.py use_proxy "python3 extract/netsuite/src/ --schema netsuite backlog --days 60"
 
 .pings_extract: &pings_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_pings.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest version"
@@ -65,7 +65,7 @@
 
 .pings_backfill: &pings_backfill
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_pings.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest version"
@@ -73,7 +73,7 @@
 
 .gitlab_profiler_extract: &gitlab_profiler_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_gitlab_profiler.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest gitlab_profiler"
@@ -81,7 +81,7 @@
 
 .gitlab_profiler_backfill: &gitlab_profiler_backfill
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_gitlab_profiler.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest gitlab_profiler"
@@ -89,7 +89,7 @@
 
 .sheetload: &sheetload
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - pip3 install -U pyasn1-modules
     - ci_helpers.py use_proxy "python3 extract/historical/sheetload.py sheet
@@ -103,7 +103,7 @@
   variables:
     FIXED_ZUORA_PASSWORD: $ZUORA_PASSWORD
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - envsubst < "extract/config/environment.conf.template" > "extract/config/environment.conf"
     - ci_helpers.py use_proxy "python3 extract/zuora/zuora_export.py"
@@ -112,7 +112,7 @@
   variables:
     FIXED_SFDC_PASSWORD: $SFDC_PASSWORD_NOTOKEN
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - pip3 install salesforce-bulk # TODO: add me to the container
     - ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema"
@@ -120,7 +120,7 @@
 
 .domains_extract: &domains_extract
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "bash transform/hosts_to_sfdc/python_timecheck.sh"
 
@@ -128,7 +128,7 @@
   variables:
     GITHOST_STRIPE_API_KEY_SK: $GITHOST_STRIPE_API_KEY_SK
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "python3 extract/stripe/src --schema stripe_githost apply_schema"
     - ci_helpers.py use_proxy "python3 extract/stripe/src --schema stripe_githost --days=7 export"
@@ -137,7 +137,7 @@
   variables:
     ABOUT_GITLAB_STRIPE_API_KEY_SK: $ABOUT_GITLAB_STRIPE_API_KEY_SK
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "python3 extract/stripe/src --schema stripe_about_gitlab apply_schema"
     - ci_helpers.py use_proxy "python3 extract/stripe/src --schema stripe_about_gitlab --days=7 export"
@@ -145,14 +145,14 @@
 .gitlab_extract: &gitlab_extract
   stage: extract
   retry: 1
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - ci_helpers.py use_proxy "python3 extract/gitlab/src -S gitlab apply_schema"
     - ci_helpers.py use_proxy "python3 extract/gitlab/src -S gitlab export"
 
 .discover_gitlab_dbs_schema: &discover_gitlab_dbs_schema
   stage: extract
-  <<: *job_definition
+  <<: *extract_definition
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_ci_stats.yaml
     - ci_helpers.py use_proxy "python3 extract/pings/src discover_schema --db_manifest ci_stats"
@@ -166,7 +166,6 @@
 ## Production Jobs
 
 ci_stats:
-  stage: extract
   <<: *ci_stats
   only:
     refs:
@@ -224,7 +223,6 @@ pings:
       - $PINGS
 
 gitlab_profiler:
-  stage: extract
   <<: *gitlab_profiler_extract
   only:
     refs:
