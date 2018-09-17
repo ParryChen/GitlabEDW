@@ -5,7 +5,7 @@
     - cd transform/util/
     - pip3 install -U snowflake-sqlalchemy
   tags:
-    - loading
+    - analytics
 
 .snowflake_dbt_jobs: &snowflake_dbt_jobs
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
@@ -13,7 +13,7 @@
   before_script:
     - cd transform/snowflake-dbt/
   tags:
-    - modeling
+    - analytics
 
 # Load
 
