@@ -1,6 +1,7 @@
 .dbt_template: &dbt_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - cd transform/cloudsql-dbt
   tags:
     - analytics
