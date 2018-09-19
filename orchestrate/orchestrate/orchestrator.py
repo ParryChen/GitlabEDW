@@ -166,12 +166,13 @@ async def instance_shutoff(api_token, project_id,
 
 def run_scheduler(config: Dict):
     # Add the instance_shutoff future to the loop when it starts
-    job_name = 'orchestrate' if config['branch_name'] == 'master' else 'test_orchestrate'
-    asyncio.ensure_future(instance_shutoff(config['api_token'],
-                                           config['project_id'],
-                                           job_name,
-                                           config['job_id']),
-                          loop=loop)
+    if config.get('ORCHESTRATOR_MODE') != 'standalone':
+        job_name = 'orchestrate' if config['branch_name'] == 'master' else 'test_orchestrate'
+        asyncio.ensure_future(instance_shutoff(config['api_token'],
+                                               config['project_id'],
+                                               job_name,
+                                               config['job_id']),
+                              loop=loop)
 
     # Add Orchestrate jobs, start the scheduler and run the event loop
     job_adder(config.copy())

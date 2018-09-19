@@ -16,7 +16,7 @@ for name, var_name in required_env_vars.items():
     try:
         env_vars[name] = environ[var_name]
     except KeyError:
-        missing_vars += [var]
+        missing_vars += [var_name]
         pass
 
 if missing_vars != []:
