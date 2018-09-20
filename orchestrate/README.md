@@ -28,6 +28,9 @@ with the proper stages existing as well, with the build names.
 
 To run a simplified version of the tests that skip all integration tests (no api calls are made), run `make test-quick`
 
+#### Environment Variables
+A list of required variables can be found in `orchestrate/env_var_checker.py`. The CLI module imports this module which ensures all required env vars exist. If any are missing, it will list them and exit with a non-zero exit status.
+
 
 #### Handling multiple Orchestrate Instances
 Orchestrate is designed to only have one instance running at a time. That means that there should only be
