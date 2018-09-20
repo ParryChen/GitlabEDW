@@ -94,7 +94,6 @@ def job_adder(config: Dict[str, str]):
                           trigger=CronTrigger.from_crontab(job['schedule']),
                           id=job['pipeline_name'],
                           name=job['pipeline_name'])
-        logging.info('Added job to scheduler: {}'.format(job['pipeline_name']))
 
 
 def string_to_datetime(time_string: str):
