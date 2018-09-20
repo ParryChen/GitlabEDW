@@ -8,7 +8,11 @@ from pytz import utc
 
 # Initial Configuration of the Scheduler
 jobstores = {
-        'default': SQLAlchemyJobStore(url=getenv('SCHED_CONN_STRING', 'sqlite:///jobs.sqlite'))
+        # default to sqlite if no other job store is specified
+        'default': SQLAlchemyJobStore(
+                        url=getenv('SCHED_CONN_STRING', 'sqlite:///jobs.sqlite'),
+                        tablename='orchestrator_jobs',
+                        tableschema='public')
 }
 job_defaults = {
     'max_instances': getenv('SCHED_MAX_INSTANCES', 10),

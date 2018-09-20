@@ -5,14 +5,16 @@ services:
   orchestrator:
     build: .
     environment:
-      CONN_STRING: "postgresql://root:password@localhost:5432/orchestrator"
-      MELT_JOBS_HOME: "/orchestrate/examples/examples_jobs/"
-      ORCHESTRATOR_MODE: "standalone"
-      CI_PIPELINE_TOKEN: "notafaketoken"
-      CI_COMMIT_REF_NAME: "notafakebranch"
-      CI_PROJECT_ID: "notafakeproject"
-      CI_JOB_ID: "notafakejobid"
-    command: "python orchestrate/orchestrate/cli.py scheduler"
+      - SCHED_CONN_STRING=postgresql://root:password@database:5432/orchestrator
+      - MELT_JOBS_HOME=/orchestrate/examples/example_jobs/
+      - ORCHESTRATOR_MODE=standalone
+      - CI_PIPELINE_TOKEN
+      - CI_COMMIT_REF_NAME
+      - CI_PROJECT_ID
+      - CI_JOB_ID
+    command: [sh, -c, "sleep 10 ; python /orchestrate/orchestrate/cli.py scheduler"]
+    volumes:
+      - .:/orchestrate
 
   database:
     image: "postgres:9.3-alpine"

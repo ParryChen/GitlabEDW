@@ -92,7 +92,8 @@ def job_adder(config: Dict[str, str]):
                                 job['pipeline_name'],
                                 job['num_retries']),
                           trigger=CronTrigger.from_crontab(job['schedule']),
-                          id=job['pipeline_name'])
+                          id=job['pipeline_name'],
+                          name=job['pipeline_name'])
         logging.info('Added job to scheduler: {}'.format(job['pipeline_name']))
 
 
@@ -166,7 +167,7 @@ async def instance_shutoff(api_token, project_id,
 
 def run_scheduler(config: Dict):
     # Add the instance_shutoff future to the loop when it starts
-    if config.get('ORCHESTRATOR_MODE') != 'standalone':
+    if config.get('orchestrator_mode') != 'standalone':
         job_name = 'orchestrate' if config['branch_name'] == 'master' else 'test_orchestrate'
         asyncio.ensure_future(instance_shutoff(config['api_token'],
                                                config['project_id'],
