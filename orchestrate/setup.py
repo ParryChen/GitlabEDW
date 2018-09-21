@@ -1,14 +1,12 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 setup(
     # this is too generic, maybe change?
     name="orchestrate",
     version="0.1",
-    packages=[
-        'orchestrate'
-    ],
+    packages=find_packages(),
     entry_points={
         'console_scripts': [
-            'orchestrate = orchestrate.cli'
+            'orchestrate = orchestrate.cli:main'
         ]
     },
     # this needs to be pared down to the actual deps
