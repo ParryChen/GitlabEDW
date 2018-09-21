@@ -57,6 +57,7 @@ run_orchestrate_examples: &test_orchestrate
     MELT_JOBS_HOME: /orchestrate/examples/example_jobs/
   script:
     - echo $MELT_JOBS_HOME
+    - pip install pandas requests
     - ci_helpers.py use_proxy "orchestrate scheduler"
   when: manual
 
