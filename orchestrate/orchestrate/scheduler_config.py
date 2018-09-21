@@ -1,9 +1,26 @@
 # Configure the scheduler here, it will then be imported into the orchestrator.
+import logging
 from os import getenv
+import time
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from pytz import utc
+from sqlalchemy import create_engine
+
+
+conn_string = getenv('SCHED_CONN_STRING', 'sqlite:///jobs.sqlite')
+if getenv('SCHED_CONN_STRING'):
+    engine = create_engine(conn_string)
+    while True:
+        time.sleep(5)
+        try:
+            connection = engine.connect()
+            connection.close()
+            logging.info('Connected to database.')
+            break
+        except e:
+            logging.warning("Can't connect to database, trying again...")
 
 
 # Initial Configuration of the Scheduler
