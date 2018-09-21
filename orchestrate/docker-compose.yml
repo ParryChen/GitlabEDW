@@ -12,9 +12,11 @@ services:
       - CI_COMMIT_REF_NAME
       - CI_PROJECT_ID
       - CI_JOB_ID
-    command: [sh, -c, "sleep 10 ; python /orchestrate/orchestrate/cli.py scheduler"]
+    command: ["orchestrate", "scheduler"]
     volumes:
       - .:/orchestrate
+    depends_on:
+      - database
 
   database:
     image: "postgres:9.3-alpine"

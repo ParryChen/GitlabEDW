@@ -7,10 +7,10 @@ from typing import List, Dict
 import aiohttp
 from apscheduler.triggers.cron import CronTrigger
 
-from ci_api_wrappers import CIApiWrapper
-from ci_response_helpers import find_failed_job, find_job_by_name_and_scope
-from config_reader import config_paths, config_parser, format_job_vars
-from scheduler_config import scheduler
+from .ci_api_wrappers import CIApiWrapper
+from .ci_response_helpers import find_failed_job, find_job_by_name_and_scope
+from .config_reader import config_paths, config_parser, format_job_vars
+from .scheduler_config import scheduler
 
 
 # Create the event loop
