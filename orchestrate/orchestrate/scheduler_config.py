@@ -19,7 +19,7 @@ if getenv('SCHED_CONN_STRING'):
             connection.close()
             logging.info('Connected to database.')
             break
-        except e:
+        except:
             logging.warning("Can't connect to database, trying again...")
 
 
