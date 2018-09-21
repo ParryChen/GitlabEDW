@@ -2,9 +2,11 @@ FROM python:3.7
 
 ENV ORCHESTRATOR_MODE=live
 
-COPY requirements.txt orchestrate/
+WORKDIR /orchestrate
 
-RUN pip install -r orchestrate/requirements.txt
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
 
-COPY . orchestrate/
+COPY . ./
 
+RUN pip install -e .
