@@ -50,17 +50,17 @@ publish_orchestrate:
 
 # Stage: test
 
-test_orchestrate: &test_orchestrate
+run_orchestrate_examples: &test_orchestrate
   <<: *orchestrate_branch
   stage: test
   variables:
     MELT_JOBS_HOME: /orchestrate/examples/example_jobs/
   script:
     - echo $MELT_JOBS_HOME
-    - python /orchestrate/orchestrate/cli.py scheduler
+    - orchestrate scheduler
   when: manual
 
-run_orchestrate_tests: &run_orchestrate_tests
+test_orchestrate: &run_orchestrate_tests
   <<: *orchestrate_branch
   stage: test
   script:
