@@ -48,8 +48,11 @@ orchestrate:
   <<: *orchestrate
   stage: orchestrate
   script:
+    - wget https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64 -O /usr/bin/cloud_sql_proxy
+    - chmod +x /usr/bin/cloud_sql_proxy
+    - pip install pandas requests
     - echo $MELT_JOBS_HOME
-    - python /orchestrate/orchestrate/cli.py scheduler
+    - ci_helpers.py use_proxy "orchestrate scheduler"
   only:
     refs:
       - master
