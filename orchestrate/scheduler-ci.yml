@@ -71,7 +71,8 @@ test_orchestrate: &run_orchestrate_tests
   <<: *orchestrate_branch
   stage: test
   script:
-    - pytest /orchestrate -vv
+    - cd /orchestrate
+    - pytest -vv
   when: manual
 
 var_test: &var_test
