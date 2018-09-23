@@ -86,14 +86,26 @@ def job_adder(config: Dict[str, str]):
     job_configs = config_parser(config_paths(jobs_dir))
 
     for job in job_configs:
-        scheduler.add_job(pipeline_manager,
-                          args=(config.copy(),
-                                job['variables'],
-                                job['pipeline_name'],
-                                job['num_retries']),
-                          trigger=CronTrigger.from_crontab(job['schedule']),
-                          id=job['pipeline_name'],
-                          name=job['pipeline_name'])
+        job_object = scheduler.get_job(job['pipeline_name'])
+        # If the job already exists update it with the current values
+        if job_object is not None:
+            logging.info('Job exists. Updating existing job...')
+            job_object.modify(args=(config.copy(),
+                                    job['variables'],
+                                    job['pipeline_name'],
+                                    job['num_retries']))
+            job_object.reschedule(trigger=CronTrigger.from_crontab(job['schedule']))
+        else:
+            # Create a new job with these configuration values
+            logging.info('Job doesn\'t exist, adding it...')
+            scheduler.add_job(pipeline_manager,
+                              args=(config.copy(),
+                                    job['variables'],
+                                    job['pipeline_name'],
+                                    job['num_retries']),
+                              trigger=CronTrigger.from_crontab(job['schedule']),
+                              id=job['pipeline_name'],
+                              name=job['pipeline_name'])
 
 
 def string_to_datetime(time_string: str):
@@ -175,8 +187,8 @@ def run_scheduler(config: Dict):
                               loop=loop)
 
     # Add Orchestrate jobs, start the scheduler and run the event loop
-    job_adder(config.copy())
     scheduler.start()
+    job_adder(config.copy())
 
     try:
         logging.info('Starting the event loop...')
