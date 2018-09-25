@@ -141,3 +141,4 @@ users:
   users_id_mapping_key: id
   verified: boolean
   iana_time_zone: character varying
+  permanently_deleted: boolean

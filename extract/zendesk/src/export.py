@@ -22,6 +22,7 @@ from schema.auto import entity_url, is_entity_incremental
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
+ONLY_FIRST_PAGE = bool(os.getenv("ZENDESK_ONLY_FIRST_PAGE"))
 PAGE_SIZE = 1000
 
 
@@ -86,6 +87,9 @@ def export_file(args, schema, entity_name, start_time, end_time):
     def finished():
         if not envelope:
             return False
+
+        if ONLY_FIRST_PAGE: # to debug entity schemas
+            return True
 
         if is_entity_incremental(entity_name):
             logging.debug("Fetching incremental records...")
