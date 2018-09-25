@@ -1,8 +1,10 @@
+from urllib.parse import urljoin
 from elt.schema import Schema
 from elt.schema.serializers import MeltanoSerializer
 from config import manifest_file_path
 
 PG_SCHEMA = "zendesk"
+PRIMARY_KEY = "id"
 INCREMENTAL_ENTITIES = ("tickets", "organizations", "users")
 
 def describe_schema(args) -> Schema:
@@ -15,10 +17,13 @@ def describe_schema(args) -> Schema:
 
 
 def entity_url(endpoint, entity_name):
-    if is_entity_incremental(entity_name):
-        return "/".join([endpoint, "incremental", "{}.json".format(entity_name.lower())])
+    base_url = endpoint
+    path = "{}.json".format(entity_name.lower())
 
-    return "/".join([endpoint, "{}.json".format(entity_name.lower())])
+    if is_entity_incremental(entity_name):
+        base_url = urljoin(base_url, "incremental/")
+
+    return urljoin(base_url, path)
 
 
 def is_entity_incremental(entity_name):

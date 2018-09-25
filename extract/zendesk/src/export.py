@@ -17,7 +17,7 @@ from elt.schema import DBType, Schema
 from elt.process import upsert_to_db_from_csv
 
 import schema.auto as auto_schema
-from schema.auto import entity_url, is_entity_incremental
+from schema.auto import PRIMARY_KEY, entity_url, is_entity_incremental
 
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
@@ -44,7 +44,7 @@ def import_file(args, exporter, entity_name):
         for csv_file in exporter:
             with DB.default.open() as db:
                 upsert_to_db_from_csv(db, csv_file,
-                                      primary_key='id',
+                                      primary_key=PRIMARY_KEY,
                                       table_name=entity_name,
                                       table_schema=args.schema,
                                       csv_options={
@@ -78,10 +78,12 @@ def export_file(args, schema, entity_name, start_time, end_time):
 
             if res.status_code == requests.codes.ok:
                 return res
-            elif res.status_code == 429:
-                delay = int(res.headers['Retry-After'])
+            elif res.status_code == requests.codes.too_many_requests:
+                delay = int(res.headers.get('Retry-After', 5))
                 logging.info("Rate limit reached, waiting {}s before continuing.".format(delay))
                 sleep(delay)
+            else:
+                res.raise_for_status()
 
 
     def finished():
@@ -101,8 +103,6 @@ def export_file(args, schema, entity_name, start_time, end_time):
 
     while not finished():
         res = get_response()
-        # TODO: HTTP error handling
-
         envelope = res.json()
 
         record_count += len(envelope[entity_name])
