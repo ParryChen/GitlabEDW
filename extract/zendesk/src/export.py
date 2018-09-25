@@ -22,7 +22,6 @@ from schema.auto import PRIMARY_KEY, entity_url, is_entity_incremental
 USER = "{}/token".format(os.getenv("ZENDESK_EMAIL"))
 TOKEN = os.getenv("ZENDESK_API_TOKEN")
 ENDPOINT = os.getenv("ZENDESK_ENDPOINT")
-ONLY_FIRST_PAGE = bool(os.getenv("ZENDESK_ONLY_FIRST_PAGE"))
 PAGE_SIZE = 1000
 
 
@@ -90,9 +89,6 @@ def export_file(args, schema, entity_name, start_time, end_time):
         if not envelope:
             return False
 
-        if ONLY_FIRST_PAGE: # to debug entity schemas
-            return True
-
         if is_entity_incremental(entity_name):
             logging.debug("Fetching incremental records...")
             return envelope['count'] < PAGE_SIZE and \
@@ -131,9 +127,9 @@ def flatten_csv(args, schema, table_name, entries):
     output_file = args.output_file or "{}-{}.csv".format(table_name, datetime.utcnow().timestamp())
     flatten_entry = functools.partial(flatten, schema, table_name)
 
-    header = entries[0]
+    header = list(schema.table_columns(table_name))
     with open(output_file, 'w') as csv_file:
-        writer = csv.DictWriter(csv_file, fieldnames=header.keys())
+        writer = csv.DictWriter(csv_file, restval="null", fieldnames=header)
         writer.writeheader()
         writer.writerows(map(flatten_entry, entries))
 
