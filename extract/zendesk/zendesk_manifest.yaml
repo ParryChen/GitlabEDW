@@ -72,6 +72,7 @@ organizations:
   shared_tickets: boolean
   tags: character varying[]
   updated_at: date
+  deleted_at: date
   url: character varying
 organization_memberships:
   created_at: date
@@ -139,3 +140,4 @@ users:
   user_fields: json
   users_id_mapping_key: id
   verified: boolean
+  iana_time_zone: character varying

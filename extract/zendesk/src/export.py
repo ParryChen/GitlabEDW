@@ -110,7 +110,7 @@ def export_file(args, schema, entity_name, start_time, end_time):
 
         with NamedTemporaryFile(mode="w", delete=not args.nodelete) as f:
             f.write(json.dumps(envelope))
-            logging.info("Wrote response at {}".format(f.name))
+            logging.debug("Wrote response at {}".format(f.name))
 
         try:
             yield flatten_csv(args, schema, entity_name, envelope[entity_name])
