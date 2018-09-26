@@ -17,6 +17,7 @@ from .scheduler_config import scheduler
 loop = asyncio.get_event_loop()
 
 # Set logging defaults
+logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logging.getLogger('apscheduler').setLevel(logging.DEBUG)
 
 
