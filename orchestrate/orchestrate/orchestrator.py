@@ -140,7 +140,6 @@ async def check_for_new_instances(ci_api, job_name: str, start_time) -> bool:
     scope = ['running']
 
     job_list, _ = await ci_api.list_project_jobs(scope)
-    logging.info(job_list, status)
     new_instances = [job['id'] for job in job_list
                      if job['name'] == job_name
                      and string_to_datetime(job['created_at']) > start_time]
@@ -180,7 +179,7 @@ async def instance_shutoff(api_token, project_id,
 def run_scheduler(config: Dict):
     # Add the instance_shutoff future to the loop when it starts
     if config.get('orchestrator_mode') != 'standalone':
-        job_name = 'orchestrate' if config['branch_name'] == 'master' else 'test_orchestrate'
+        job_name = 'orchestrate' if config['branch_name'] == 'master' else 'run_orchestrate_examples'
         asyncio.ensure_future(instance_shutoff(config['api_token'],
                                                config['project_id'],
                                                job_name,
