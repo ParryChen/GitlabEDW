@@ -140,6 +140,7 @@ async def check_for_new_instances(ci_api, job_name: str, start_time) -> bool:
     scope = ['running']
 
     job_list, _ = await ci_api.list_project_jobs(scope)
+    logging.info(job_list, status)
     new_instances = [job['id'] for job in job_list
                      if job['name'] == job_name
                      and string_to_datetime(job['created_at']) > start_time]
