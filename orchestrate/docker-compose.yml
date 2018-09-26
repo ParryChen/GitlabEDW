@@ -5,6 +5,7 @@ services:
   orchestrator:
     build: .
     environment:
+      - PYTHONUNBUFFERED=1
       - SCHED_CONN_STRING=postgresql://root:password@database:5432/orchestrator
       - MELT_JOBS_HOME=/orchestrate/examples/example_jobs/
       - CI_PIPELINE_TOKEN
