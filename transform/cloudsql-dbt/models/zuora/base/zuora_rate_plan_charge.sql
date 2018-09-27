@@ -31,8 +31,8 @@ WITH source AS (
 		-- info
 		effectivestartdate              as effective_start_date,
 		effectiveenddate                as effective_end_date,
-		date_trunc('month',rp.effective_start_date)::DATE 											as effective_start_month,
-  	(date_trunc('month',rp.effective_end_date) - '1 month'::INTERVAL)::DATE as effective_end_month,
+		date_trunc('month', effectivestartdate)::DATE 											as effective_start_month,
+  	(date_trunc('month', effectiveenddate) - '1 month'::INTERVAL)::DATE as effective_end_month,
 		enddatecondition                as end_date_condition,
 
 		mrr,
