@@ -7,9 +7,10 @@ WITH source AS (
 ), renamed AS(
 
 	SELECT
-	    id                                  as subscription_id,
+		id                                  as subscription_id,
 		name                                as subscription_name,
-		--keys	
+	  {{ target.schema }}.zuora_slugify(name)                      as subscription_name_slugify,
+		--keys
 		accountid                           as account_id,
 		creatoraccountid                    as creator_account_id,
 		creatorinvoiceownerid               as creator_invoice_owner_id,
@@ -57,6 +58,7 @@ WITH source AS (
 		--renewal info
 		renewalsetting                      as renewal_setting,
 		renewal_subscription__c__c          as zuora_renewal_subscription_name,
+	  {{ target.schema }}.zuora_slugify(renewal_subscription__c__c)        as zuora_renewal_subscription_name_slugify,
 		renewalterm                         as renewal_term,
 		renewaltermperiodtype               as renewal_term_period_type,
 		exclude_from_renewal_report__c__c   as exclude_from_renewal_report,
