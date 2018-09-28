@@ -17,3 +17,4 @@ SELECT
   date_trunc('year', subscription_start_date)::date                         as cohort_year
 
 FROM zuora_subs
+WHERE subscription_status in ('Active','Cancelled')
