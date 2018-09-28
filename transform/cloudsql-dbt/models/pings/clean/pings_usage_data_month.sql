@@ -1,8 +1,15 @@
+{{
+  config(
+    materialized='incremental',
+    sql_where='created_at >= DATE_TRUNC('month', CURRENT_DATE)',
+    unique_key='unique_key'
+  )
+}}
+
+
+
 WITH usage_data AS (
     SELECT * FROM {{ ref('pings_usage_data_unpacked') }}
-    {% if adapter.already_exists(this.schema, this.table) and not flags.FULL_REFRESH %}
-        WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)
-    {% endif %}
 )
 
 SELECT
