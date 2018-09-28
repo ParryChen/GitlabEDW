@@ -122,7 +122,7 @@ class TestDB:
 
             # Test initial INSERT of 100 rows
             myDir = os.path.dirname(os.path.abspath(__file__))
-            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_1.csv')
+            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_1.data')
 
             upsert_to_db_from_csv(con, csv_file,
                                   primary_key='id',
@@ -154,7 +154,7 @@ class TestDB:
             assert result[0] == 50
 
             # Test UPSERTing updated entries for those 100 records
-            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_2.csv')
+            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_2.data')
 
             upsert_to_db_from_csv(con, csv_file,
                                   primary_key='id',
@@ -185,7 +185,7 @@ class TestDB:
             assert result[0] == 100
 
             # Test APPENDing (i.e. Insert) 10 new records
-            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_3.csv')
+            csv_file = os.path.join(myDir, 'data_files', 'test_table_records_3.data')
 
             upsert_to_db_from_csv(con, csv_file,
                                   primary_key='id',
