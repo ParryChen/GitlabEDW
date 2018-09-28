@@ -27,6 +27,7 @@ google-cloud-storage = ">=1.10.0"
 "flake8" = "*"
 "autopep8" = "*"
 pytest = "*"
+pytest-pythonpath = "*"
 
 [requires]
 python_version = "3.7"
