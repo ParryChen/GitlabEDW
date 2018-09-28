@@ -1,0 +1,1 @@
+grant select on all tables in schema eburke_scratch to looker

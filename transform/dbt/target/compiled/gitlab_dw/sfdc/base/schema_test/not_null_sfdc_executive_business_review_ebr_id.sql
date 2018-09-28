@@ -1,0 +1,6 @@
+
+
+select count(*)
+from "eburke_scratch"."sfdc_executive_business_review"
+where ebr_id is null
+

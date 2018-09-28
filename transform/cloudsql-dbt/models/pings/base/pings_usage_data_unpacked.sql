@@ -6,10 +6,6 @@
   )
 }}
 
-        pings_usage_data_unpacked:
-          materialized: incremental
-          sql_where: 'TRUE'
-
 
 WITH usage_data AS (
     SELECT * FROM {{ ref('pings_usage_data') }}

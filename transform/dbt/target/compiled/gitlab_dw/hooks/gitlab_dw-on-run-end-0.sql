@@ -1,0 +1,1 @@
+grant usage on schema eburke_scratch to looker
