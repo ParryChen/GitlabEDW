@@ -1,3 +1,7 @@
+blahblah:
+  account_id: character varying
+  blahblah__c: date
+  account_id_mapping_key: id
 account:
   absd_campaign__c: character varying
   ae_comments__c: character varying
