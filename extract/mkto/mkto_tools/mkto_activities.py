@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 import requests
-import config
 import logging
 
-from .mkto_token import get_token, mk_endpoint
+import extract.mkto.config as config
+from extract.mkto.mkto_tools.mkto_token import get_token, mk_endpoint
 from elt.schema import Schema, Column, DBType
 
 

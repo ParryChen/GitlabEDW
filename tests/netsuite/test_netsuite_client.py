@@ -1,8 +1,8 @@
 import pytest
 
-from soap_api.netsuite_soap_client import NetsuiteClient
-from soap_api.currency import Currency
-from soap_api.department import Department
+from extract.netsuite.src.soap_api.netsuite_soap_client import NetsuiteClient
+from extract.netsuite.src.soap_api.currency import Currency
+from extract.netsuite.src.soap_api.department import Department
 
 
 @pytest.fixture(scope="class")

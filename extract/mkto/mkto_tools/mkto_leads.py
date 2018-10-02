@@ -1,11 +1,12 @@
 #!/usr/bin/python3
 import requests
-import config
 import logging
 
-from .mkto_token import get_token, mk_endpoint
-from .mkto_schema import data_type
-from .mkto_utils import handle_marketo_response
+import extract.mkto.config as config
+
+from extract.mkto.mkto_tools.mkto_token import get_token, mk_endpoint
+from extract.mkto.mkto_tools.mkto_schema import data_type
+from extract.mkto.mkto_tools.mkto_utils import handle_marketo_response
 from elt.schema import Schema, Column
 
 
