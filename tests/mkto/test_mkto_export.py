@@ -64,20 +64,20 @@ class TestMarketo:
 
         # Fetch past Lead Jobs
         lead_jobs = bulk_get_export_jobs('leads')
-        assert len(lead_jobs['result']) > 0
 
-        latest_lead_job = lead_jobs['result'][0]
-
-        status = bulk_job_status('leads', latest_lead_job['exportId'])
-
-        assert len(status['result']) == 1
+        if len(lead_jobs['result']) > 0:
+            # Required check in case bulk jobs for fetching leads
+            #  have not run in the past couple of days
+            latest_lead_job = lead_jobs['result'][0]
+            status = bulk_job_status('leads', latest_lead_job['exportId'])
+            assert len(status['result']) == 1
 
         # Fetch past Activity Jobs
         activity_jobs = bulk_get_export_jobs('activities')
-        assert len(activity_jobs['result']) > 0
 
-        latest_activity_job = activity_jobs['result'][0]
-
-        status = bulk_job_status('activities', latest_activity_job['exportId'])
-
-        assert len(status['result']) == 1
+        if len(activity_jobs['result']) > 0:
+            # Required check in case bulk jobs for fetching activities
+            #  have not run in the past couple of days
+            latest_activity_job = activity_jobs['result'][0]
+            status = bulk_job_status('activities', latest_activity_job['exportId'])
+            assert len(status['result']) == 1
