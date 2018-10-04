@@ -433,4 +433,3 @@ run_tests_manual:
   script:
     - ci_helpers.py use_proxy "pytest -vv"
   when: manual
-  allow_failure: false
