@@ -38,6 +38,7 @@ SELECT
       a.account_number,
       s.subscription_name,
       s.subscription_name_slugify,
+      s.subscription_slug_for_counting,
       rp.rate_plan_name,
       rpc.rate_plan_charge_name,
       mrr,
@@ -53,9 +54,9 @@ SELECT
       rpc.unit_of_measure,
       rpc.quantity
     FROM zuora_accts a
-      JOIN zuora_subs s ON a.account_id = s.account_id
-      JOIN zuora_rp rp ON rp.subscription_id = s.subscription_id
-      JOIN zuora_rpc rpc ON rpc.rate_plan_id = rp.rate_plan_id
+      LEFT JOIN zuora_subs s ON a.account_id = s.account_id
+      LEFT JOIN zuora_rp rp ON rp.subscription_id = s.subscription_id
+      LEFT JOIN zuora_rpc rpc ON rpc.rate_plan_id = rp.rate_plan_id
       WHERE mrr > 0
 --      -- The following lines remove rate plan charges that are less than 1 month but not if they're on or span the last day of the month
         AND NOT

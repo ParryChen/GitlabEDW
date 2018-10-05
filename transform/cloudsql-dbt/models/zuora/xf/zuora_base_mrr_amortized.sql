@@ -13,6 +13,7 @@ WITH zuora_mrr AS (
     SELECT account_number,
            subscription_name,
            subscription_name_slugify,
+           subscription_slug_for_counting,
            rate_plan_name,
            rate_plan_charge_name,
            mrr,
