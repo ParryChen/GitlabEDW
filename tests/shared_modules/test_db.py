@@ -56,7 +56,7 @@ class TestDB:
             assert result is not None
 
 
-    def test_schema_aply(self, test_table_schema):
+    def test_schema_apply(self, test_table_schema):
         with DB.default.open() as con, con.cursor() as cur:
             # Create the pytest schema and test_table table
             schema_apply(con, test_table_schema)
