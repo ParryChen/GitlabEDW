@@ -1,9 +1,9 @@
 import pytest
 
-from extract.mkto.mkto_tools.mkto_leads import describe_schema as describe_leads_schema
-from extract.mkto.mkto_tools.mkto_activities import describe_schema as describe_activities_schema
-from extract.mkto.mkto_tools.mkto_token import get_token
-from extract.mkto.mkto_tools.mkto_bulk import bulk_get_export_jobs, bulk_job_status
+from mkto.mkto_tools.mkto_leads import describe_schema as describe_leads_schema
+from mkto.mkto_tools.mkto_activities import describe_schema as describe_activities_schema
+from mkto.mkto_tools.mkto_token import get_token
+from mkto.mkto_tools.mkto_bulk import bulk_get_export_jobs, bulk_job_status
 
 @pytest.fixture(scope="class")
 def mkto_args():

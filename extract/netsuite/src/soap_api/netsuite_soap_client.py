@@ -14,17 +14,17 @@ from requests.exceptions import HTTPError, ConnectTimeout
 
 from shared_modules.elt.error import Error
 
-from extract.netsuite.src.soap_api.account import Account
-from extract.netsuite.src.soap_api.currency import Currency
-from extract.netsuite.src.soap_api.customer import Customer
-from extract.netsuite.src.soap_api.department import Department
-from extract.netsuite.src.soap_api.subsidiary import Subsidiary
-from extract.netsuite.src.soap_api.transaction import Transaction
-from extract.netsuite.src.soap_api.expense import Expense
-from extract.netsuite.src.soap_api.transaction_item import TransactionItem
-from extract.netsuite.src.soap_api.application import Application
-from extract.netsuite.src.soap_api.transaction_line import TransactionLine
-from extract.netsuite.src.soap_api.vendor import Vendor
+from netsuite.src.soap_api.account import Account
+from netsuite.src.soap_api.currency import Currency
+from netsuite.src.soap_api.customer import Customer
+from netsuite.src.soap_api.department import Department
+from netsuite.src.soap_api.subsidiary import Subsidiary
+from netsuite.src.soap_api.transaction import Transaction
+from netsuite.src.soap_api.expense import Expense
+from netsuite.src.soap_api.transaction_item import TransactionItem
+from netsuite.src.soap_api.application import Application
+from netsuite.src.soap_api.transaction_line import TransactionLine
+from netsuite.src.soap_api.vendor import Vendor
 
 class NetsuiteClient:
     def __init__(self):

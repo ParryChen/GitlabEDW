@@ -8,11 +8,11 @@ from elt.db import DB
 from elt.schema import schema_apply
 from elt.error import with_error_exit_code
 
-from extract.netsuite.src.export import extract
-from extract.netsuite.src.soap_api.netsuite_soap_client import NetsuiteClient
-from extract.netsuite.src.soap_api.test import test_client
-from extract.netsuite.src.soap_api.utils.extract_transaction_type import extract_transaction_type
-from extract.netsuite.src.soap_api.utils.transaction_backlog import transaction_backlog
+from netsuite.src.export import extract
+from netsuite.src.soap_api.netsuite_soap_client import NetsuiteClient
+from netsuite.src.soap_api.test import test_client
+from netsuite.src.soap_api.utils.extract_transaction_type import extract_transaction_type
+from netsuite.src.soap_api.utils.transaction_backlog import transaction_backlog
 
 
 def action_schema_apply(args):

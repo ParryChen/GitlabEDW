@@ -1,5 +1,5 @@
-import extract.mkto.mkto_tools.mkto_leads as mkto_leads
-import extract.mkto.mkto_tools.mkto_activities as mkto_activities
+import mkto.mkto_tools.mkto_leads as mkto_leads
+import mkto.mkto_tools.mkto_activities as mkto_activities
 
 from elt.cli import OptionEnum
 

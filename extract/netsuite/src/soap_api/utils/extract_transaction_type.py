@@ -7,8 +7,8 @@ from datetime import datetime
 from elt.cli import DateWindow
 from elt.db import DB
 
-from extract.netsuite.src.soap_api.netsuite_soap_client import NetsuiteClient
-from extract.netsuite.src.soap_api.transaction import Transaction
+from netsuite.src.soap_api.netsuite_soap_client import NetsuiteClient
+from netsuite.src.soap_api.transaction import Transaction
 
 
 def extract_transaction_type(args):

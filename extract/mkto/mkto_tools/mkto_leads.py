@@ -2,9 +2,9 @@
 import requests
 import logging
 
-from extract.mkto.mkto_tools.mkto_token import get_token, mk_endpoint
-from extract.mkto.mkto_tools.mkto_schema import data_type
-from extract.mkto.mkto_tools.mkto_utils import handle_marketo_response
+from mkto.mkto_tools.mkto_token import get_token, mk_endpoint
+from mkto.mkto_tools.mkto_schema import data_type
+from mkto.mkto_tools.mkto_utils import handle_marketo_response
 from elt.schema import Schema, Column
 
 
@@ -15,7 +15,7 @@ PRIMARY_KEY = 'id'
 
 def describe_schema(args) -> Schema:
     # Required in order to fix the circular dependency issue in Python 3.5.3
-    from extract.mkto.config import config_table_name
+    from mkto.config import config_table_name
 
     source = args.source
     schema = describe_leads()
