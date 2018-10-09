@@ -41,7 +41,7 @@ SELECT
       s.subscription_slug_for_counting,
       rp.rate_plan_name,
       rpc.rate_plan_charge_name,
-      mrr,
+      rpc.mrr,
       date_trunc('month', s.subscription_start_date) :: DATE                         AS sub_start_month,
       (date_trunc('month', s.subscription_end_date) - '1 month' :: INTERVAL) :: DATE AS sub_end_month,
       date_trunc('month', rpc.effective_start_date) :: DATE                           AS effective_start_month,

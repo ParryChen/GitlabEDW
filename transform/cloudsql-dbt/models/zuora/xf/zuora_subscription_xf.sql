@@ -29,7 +29,6 @@ WITH zuora_subs AS (
     GROUP BY 1, 2
 
 )
--- need to create a slug, ultimate parent slug cte and join on that for counting
 
 SELECT
   z.*,
