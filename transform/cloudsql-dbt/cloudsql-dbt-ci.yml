@@ -44,3 +44,10 @@ cloudsql_mr_dbt:
     - ci_helpers.py use_proxy "dbt run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt test --profiles-dir profile --target prod"
   when: manual
+
+dbt_run_emilie:
+  stage: model
+  <<: *cloudsql_dbt_jobs
+  script:
+    - ci_helpers.py use_proxy "dbt run --profiles-dir profile --target emilie --full-refresh"
+  when: manual

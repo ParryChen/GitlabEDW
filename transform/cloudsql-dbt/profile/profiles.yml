@@ -22,7 +22,7 @@ gitlab:
       pass: "{{ env_var('PG_PASSWORD') }}"
       dbname: "{{ env_var('PG_DATABASE') }}"
       schema: "{{ env_var('PG_DEV_SCHEMA') }}"
-    version:
+    emilie:
       type: postgres
       threads: 2
       host: "{{ env_var('PG_ADDRESS') }}"
@@ -30,5 +30,5 @@ gitlab:
       user: "{{ env_var('PG_USERNAME') }}"
       pass: "{{ env_var('PG_PASSWORD') }}"
       dbname: "{{ env_var('PG_DATABASE') }}"
-      schema: version
+      schema: eburke_scratch
   target: dev
