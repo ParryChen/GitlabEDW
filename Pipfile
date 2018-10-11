@@ -31,7 +31,6 @@ dbt = "*"
 
 "flake8" = "*"
 "autopep8" = "*"
-pytest = "*"
 
 
 [requires]

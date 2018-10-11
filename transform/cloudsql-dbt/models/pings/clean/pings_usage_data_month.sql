@@ -1,3 +1,11 @@
+{{
+  config(
+    materialized='incremental',
+    sql_where='TRUE',
+    unique_key='unique_key'
+  )
+}}
+
 WITH usage_data AS (
     SELECT * FROM {{ ref('pings_usage_data_unpacked') }}
     {% if adapter.already_exists(this.schema, this.table) and not flags.FULL_REFRESH %}
@@ -11,6 +19,7 @@ SELECT
   DATE_TRUNC('month', created_at)                                             AS created_at,
   max(id)                                                                     AS ping_id,
   max(edition)                                                                AS edition,
+  max(assignee_lists)                                                         AS assignee_lists,
   max(auto_devops_disabled)                                                   AS auto_devops_disabled,
   max(auto_devops_enabled)                                                    AS auto_devops_enabled,
   max(boards)                                                                 AS boards,
@@ -34,15 +43,18 @@ SELECT
   max(deploy_keys)                                                            AS deploy_keys,
   max(deployments)                                                            AS deployments,
   max(environments)                                                           AS environments,
+  max(epics)                                                                  AS epics,
   max(gcp_clusters)                                                           AS gcp_clusters,
   max(groups)                                                                 AS groups,
   max(in_review_folder)                                                       AS in_review_folder,
   max(issues)                                                                 AS issues,
   max(keys)                                                                   AS keys,
   max(labels)                                                                 AS labels,
+  max(label_lists)                                                            AS label_lists,
   max(lfs_objects)                                                            AS lfs_objects,
   max(merge_requests)                                                         AS merge_requests,
   max(milestones)                                                             AS milestones,
+  max(milestone_lists)                                                        AS milestone_lists,
   max(notes)                                                                  AS notes,
   max(pages_domains)                                                          AS pages_domains,
   max(projects_prometheus_active)                                             AS projects_prometheus_active,
@@ -51,6 +63,7 @@ SELECT
   max(protected_branches)                                                     AS protected_branches,
   max(releases)                                                               AS releases,
   max(remote_mirrors)                                                         AS remote_mirrors,
+  max(service_desk_issues)                                                    AS service_desk_issues,
   max(snippets)                                                               AS snippets,
   max(todos)                                                                  AS todos,
   max(uploads)                                                                AS uploads,

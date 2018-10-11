@@ -1,3 +1,11 @@
+{{
+  config(
+    materialized='incremental',
+    sql_where='TRUE',
+    unique_key='id'
+  )
+}}
+
 WITH usage_data AS (
     SELECT * FROM {{ ref('pings_usage_data') }}
 )
@@ -35,6 +43,7 @@ SELECT
                                                                    AS major_version,
   hostname,
   host_id,
+  (stats -> 'assignee_lists') :: TEXT :: NUMERIC                   AS assignee_lists,
   (stats -> 'auto_devops_disabled') :: TEXT :: NUMERIC             AS auto_devops_disabled,
   (stats -> 'auto_devops_enabled') :: TEXT :: NUMERIC              AS auto_devops_enabled,
   (stats -> 'boards') :: TEXT :: NUMERIC                           AS boards,
@@ -58,15 +67,18 @@ SELECT
   (stats -> 'deploy_keys') :: TEXT :: NUMERIC                      AS deploy_keys,
   (stats -> 'deployments') :: TEXT :: NUMERIC                      AS deployments,
   (stats -> 'environments') :: TEXT :: NUMERIC                     AS environments,
+  (stats -> 'epics') :: TEXT :: NUMERIC                            AS epics,
   (stats -> 'gcp_clusters')::text::NUMERIC                         AS gcp_clusters,
   (stats -> 'groups') :: TEXT :: NUMERIC                           AS groups,
   (stats -> 'in_review_folder') :: TEXT :: NUMERIC                 AS in_review_folder,
   (stats -> 'issues') :: TEXT :: NUMERIC                           AS issues,
   (stats -> 'keys') :: TEXT :: NUMERIC                             AS keys,
   (stats -> 'labels') :: TEXT :: NUMERIC                           AS labels,
+  (stats -> 'label_lists') :: TEXT :: NUMERIC                      AS label_lists,
   (stats -> 'lfs_objects') :: TEXT :: NUMERIC                      AS lfs_objects,
   (stats -> 'merge_requests') :: TEXT :: NUMERIC                   AS merge_requests,
   (stats -> 'milestones') :: TEXT :: NUMERIC                       AS milestones,
+  (stats -> 'milestone_lists') :: TEXT :: NUMERIC                  AS milestone_lists,
   (stats -> 'notes') :: TEXT :: NUMERIC                            AS notes,
   (stats -> 'pages_domains') :: TEXT :: NUMERIC                    AS pages_domains,
   (stats -> 'projects_prometheus_active')::text::numeric           AS projects_prometheus_active,
@@ -75,6 +87,7 @@ SELECT
   (stats -> 'protected_branches') :: TEXT :: NUMERIC               AS protected_branches,
   (stats -> 'releases') :: TEXT :: NUMERIC                         AS releases,
   (stats -> 'remote_mirrors') :: TEXT :: NUMERIC                   AS remote_mirrors,
+  (stats -> 'service_desk_issues') :: TEXT :: NUMERIC              AS service_desk_issues,
   (stats -> 'snippets') :: TEXT :: NUMERIC                         AS snippets,
   (stats -> 'todos') :: TEXT :: NUMERIC                            AS todos,
   (stats -> 'uploads') :: TEXT :: NUMERIC                          AS uploads,

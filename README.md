@@ -7,6 +7,7 @@
 * JupyterHub Link - https://hub.gitlab-bizops.com/hub/home
 * Snowflake Web UI - https://gitlab.snowflakecomputing.com
 * [Machine Learning Resources](https://drive.google.com/drive/folders/1sOXWW-FujwKU2T-auG7KPR9h6xqDRx0z?usp=sharing) (GitLab Internal)
+* [Email Address to Share Sheetloaded Doc with](https://docs.google.com/document/d/1m8kky3DPv2yvH63W4NDYFURrhUwRiMKHI-himxn1r7k/edit?usp=sharing) (GitLab Internal)
 
 ## Data and Analytics at GitLab
 
@@ -66,13 +67,15 @@ Like the rest of the company, we set quarterly objectives and key results. These
 
 * [dbt docs intro with Drew Banin from Fishtown Analytics](https://www.youtube.com/watch?v=bqIBNvA9xjo)
 
-* [Keep it SQL Stupid, a talk by Connor McArthur of Fishtown Analytics at DataEngConf explaining dbt](https://www.youtube.com/watch?v=9VNh11qSfAo)
+* [Keep it SQL Stupid, a talk by Connor McArthur of Fishtown Analytics at DataEngConf SF '18 explaining dbt](https://www.youtube.com/watch?v=9VNh11qSfAo)
 
 * [Looker Customer Success team shares how the Looker at Looker](https://drive.google.com/file/d/1w__Jqh9UKliPdQNNcd3KpQfp93Q1SuJb/view?usp=sharing)
 
-* Views on Vue Podcast with Jacob Schatz and Taylor Murphy - Coming Soon
+* [Views on Vue Podcast with Jacob Schatz and Taylor Murphy](https://devchat.tv/views-on-vue/vov-030-how-we-use-vue-in-data-science-with-jacob-schatz-taylor-murphy-gitlab-team/)
 
 * Taylor's talk at the 2018 Nashville Analytics Summit - Coming Soon
+
+* Emilie's talk on Digital Analytics - Coming Soon
 
 * [Pain Points by the Airflow Podcast with @tlapiana](https://soundcloud.com/the-airflow-podcast/pain-points)
 
