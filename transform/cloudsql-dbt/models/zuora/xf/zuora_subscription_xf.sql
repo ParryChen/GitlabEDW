@@ -7,8 +7,9 @@ WITH zuora_subs AS (
           PARTITION BY
             subscription_name,
             version
-          ORDER BY updated_date DESC )
+          ORDER BY updated_date DESC ) AS sub_row
     FROM {{ ref('zuora_subscription') }}
+     WHERE subscription_status IN ('Active', 'Cancelled')
      /*
       The partition deduplicates the subscriptions when there are
       more than one version at the same time.
@@ -21,12 +22,16 @@ WITH zuora_subs AS (
     renewal_subs AS (
 
     SELECT
-      zuora_renewal_subscription_name_slugify       AS renewal_subscription_slug,
-      subscription_name_slugify                     AS parent_subscription_slug,
-      min(contract_effective_date)                  AS renewal_contract_start_date
+      zuora_renewal_subscription_name_slugify               AS renewal_subscription_slug,
+      subscription_name_slugify                             AS parent_subscription_slug,
+      contract_effective_date                               AS renewal_contract_start_date,
+      row_number() OVER (
+                    PARTITION BY
+                      zuora_renewal_subscription_name_slugify
+                    ORDER BY contract_effective_date ASC )  AS renewal_row
     FROM zuora_subs
     WHERE zuora_renewal_subscription_name_slugify IS NOT NULL
-    GROUP BY 1, 2
+      AND sub_row = 1
 
 )
 
@@ -55,5 +60,4 @@ SELECT
 
 FROM zuora_subs z
   LEFT JOIN renewal_subs r ON r.renewal_subscription_slug = z.subscription_name_slugify
-WHERE z.subscription_status IN ('Active', 'Cancelled')
-  AND z.row_number = 1
+  WHERE z.sub_row = 1 AND (r.renewal_row = 1 OR r.renewal_row is NULL)

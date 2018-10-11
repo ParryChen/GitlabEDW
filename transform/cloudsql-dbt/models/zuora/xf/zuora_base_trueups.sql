@@ -63,6 +63,7 @@ WITH zuora_accts AS (
       subscription_slug_for_counting
     FROM {{ ref('zuora_base_mrr') }}
     GROUP BY 1, 2, 3, 4, 5
+
 ),
 
 
@@ -76,9 +77,9 @@ WITH zuora_accts AS (
              ii.service_start_date,
              ii.charge_amount -- Only need the charge_amount, for trueups, quantity* unit price always matches to 2 decimals
       FROM zuora_ii ii
-             JOIN zuora_i i ON i.invoice_id = ii.invoice_id
+             INNER JOIN zuora_i i ON i.invoice_id = ii.invoice_id
              LEFT JOIN zuora_rpc rpc ON rpc.rate_plan_charge_id = ii.rate_plan_charge_id
-             INNER JOIN zuora_rp rp ON rpc.rate_plan_id = rp.rate_plan_id
+             LEFT JOIN zuora_rp rp ON rpc.rate_plan_id = rp.rate_plan_id
              LEFT JOIN zuora_subs s ON rp.subscription_id = s.subscription_id
   )
 

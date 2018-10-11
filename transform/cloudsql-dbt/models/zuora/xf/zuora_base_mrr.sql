@@ -57,7 +57,7 @@ SELECT
       LEFT JOIN zuora_subs s ON a.account_id = s.account_id
       LEFT JOIN zuora_rp rp ON rp.subscription_id = s.subscription_id
       LEFT JOIN zuora_rpc rpc ON rpc.rate_plan_id = rp.rate_plan_id
-      WHERE mrr > 0
+      WHERE rpc.mrr > 0
 --      -- The following lines remove rate plan charges that are less than 1 month but not if they're on or span the last day of the month
         AND NOT
                 (
