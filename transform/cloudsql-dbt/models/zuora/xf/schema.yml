@@ -46,7 +46,7 @@ models:
     - name: zuora_subscription_xf
       description: '{{ doc("zuora_subscription_xf") }}'
       columns:
-          - name: row_number
+          - name: sub_row
             tests:
                 - not_null
                 - accepted_values:
