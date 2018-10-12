@@ -221,6 +221,8 @@ review_stop:
   environment:
     name: review/$CI_COMMIT_REF_NAME
     action: stop
+  tags:
+    - housekeeping
 
 #--------------------------------------------------------------------------
 
