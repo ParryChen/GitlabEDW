@@ -207,6 +207,7 @@ review_stop:
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables:
     GIT_STRATEGY: none
+    SF_DATABASE: $CI_COMMIT_REF_NAME
   script:
     - git clone $CI_REPOSITORY_URL
     - pip3 install -U snowflake-sqlalchemy
