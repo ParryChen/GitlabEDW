@@ -210,6 +210,7 @@ review_stop:
     SF_DATABASE: $CI_COMMIT_REF_NAME
   script:
     - git clone $CI_REPOSITORY_URL
+    - pip3 install -U snowflake-sqlalchemy
     - analytics/orchestration/manage_snowflake.py delete_clone
     - analytics/orchestration/ci_helpers.py delete_instance
   when: manual
