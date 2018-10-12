@@ -209,7 +209,7 @@ review_stop:
     GIT_STRATEGY: none
   script:
     - git clone $CI_REPOSITORY_URL
-    - pip install -U snowflake-sqlalchemy
+    - pip3 install -U snowflake-sqlalchemy
     - analytics/orchestration/manage_snowflake.py delete_clone
     - analytics/orchestration/ci_helpers.py delete_instance
   when: manual
