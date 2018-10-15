@@ -115,6 +115,7 @@ def sheet_loader(*sheets: List[str], gapi_keyfile: str = None,
     for sheet_info in sheets:
         # Sheet here refers to the name of the sheet file, table is the actual sheet name
         schema, sheet_file, table = sheet_info.split('.')
+        ## TODO: account for failure due to API rate limiting
         try:
             sheet = gc.open(schema + '.' + sheet_file).worksheet(table).get_all_values()
         except SpreadsheetNotFound:
