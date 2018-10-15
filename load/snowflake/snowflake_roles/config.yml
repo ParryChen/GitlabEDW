@@ -1,0 +1,163 @@
+# Databases
+
+raw:
+    type: database
+
+analytics:
+    type: database
+
+
+# Roles
+
+accountadmin:
+    type: role
+    warehouse:
+        - *
+
+engineer:
+    type: role
+    member_of:
+        - sysadmin
+    warehouse:
+        - transforming
+
+loader:
+    type: role
+    member_of:
+        - sysadmin
+    warehouse:
+        - transforming
+    owns:
+        schemas:
+            raw.*
+        tables:
+            raw.*.*
+
+reporter:
+    type: role
+    warehouse:
+        - transforming
+    privileges:
+        schemas:
+          read:
+            analytics.*
+        tables:
+          read:
+            analytics.*.*
+
+
+securityadmin:
+    type: role
+    member_of:
+        - accountadmin
+    warehouse:
+        - *
+
+sysadmin:
+    type: role
+    member_of:
+        - accountadmin
+    warehouse:
+        - *
+
+transformer:
+    type: role
+    member_of:
+        - sysadmin
+    warehouse:
+        - transforming
+    owns:
+        schemas:
+            analytics.*
+        tables:
+            analytics.*.*
+    privileges:
+        schemas:
+            read:
+                raw.*
+            write:
+                analytics.*
+        tables:
+            read:
+                raw.*.*
+            write:
+                analytics.*.*
+
+
+# Users
+
+eburke:
+    type: user
+    can_login: yes
+    member_of:
+        - sysadmin
+        - transformer
+    has_scratch: yes
+
+eeastwood:
+    type: user
+    can_login: yes
+    member_of:
+        - transformer
+    has_scratch: yes
+
+gitlab-ci:
+    type: user
+    can_login: yes
+    member_of:
+        - loader
+        - sysadmin
+        - transformer
+    has_scratch: no
+
+looker:
+    type: user
+    can_login: yes
+    member_of:
+        - reporter
+    has_scratch: no
+
+iroussos:
+    type: user
+    can_login: yes
+    member_of:
+        - engineer
+        - loader
+  has_scratch: yes
+
+
+tlapiana:
+    type: user
+    can_login: yes
+    member_of:
+        - loader
+        - transformer
+        - sysadmin
+    has_scratch: yes
+
+
+tmurphy:
+    type: user
+    can_login: yes
+    member_of:
+        - sysadmin
+        - transformer
+    has_scratch: yes
+
+
+# Warehouse
+
+loading:
+    type: warehouse
+    size:
+        - x-small
+
+reporting:
+    type: warehouse
+    size:
+        - x-small
+
+transforming:
+    type: warehouse
+    size:
+        - x-small
