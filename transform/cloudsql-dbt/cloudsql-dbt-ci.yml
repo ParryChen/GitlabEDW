@@ -9,6 +9,20 @@
 .dev_cloudsql_dbt_jobs: &dev_cloudsql_dbt_jobs
   <<: *cloudsql_dbt_jobs
 
+.kaniko_build: &kaniko_build
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - export DOCKER_IMAGE_NAME=${IMAGE_NAME:-$CI_REGISTRY_IMAGE}
+    - export DOCKER_IMAGE_TAG=${IMAGE_TAG:-$CI_COMMIT_SHA}
+    - mkdir -p /root/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /root/.docker/config.json
+    - /kaniko/executor --single-snapshot --context $CI_PROJECT_DIR --dockerfile $DOCKERFILE --destination $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_TAG
+  tags:
+    - housekeeping
+
 # Production Job
 dbt:
   stage: model
@@ -50,20 +64,6 @@ cloudsql_mr_dbt:
     - ci_helpers.py use_proxy "dbt run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt test --profiles-dir profile --target prod"
   when: manual
-
-# Build
-
-.kaniko_build: &kaniko_build
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  script:
-    - export DOCKER_IMAGE_NAME=${IMAGE_NAME:-$CI_REGISTRY_IMAGE}
-    - export DOCKER_IMAGE_TAG=${IMAGE_TAG:-$CI_COMMIT_SHA}
-    - mkdir -p /root/.docker
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /root/.docker/config.json
-    - /kaniko/executor --single-snapshot --context $CI_PROJECT_DIR --dockerfile $DOCKERFILE --destination $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_TAG
 
 # Builds the cloudsql dbt container for use in testing on branches
 dev_cloudsql_dbt_image:
