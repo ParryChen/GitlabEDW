@@ -76,6 +76,7 @@ dev_cloudsql_dbt_image:
     - sed -i "1s#.*#FROM $CI_REGISTRY_IMAGE/runner:$CI_COMMIT_SHA#" $DOCKERFILE
   except:
     - master
+  when: manual
 
 cloudsql_dbt_image:
   <<: *kaniko_build
