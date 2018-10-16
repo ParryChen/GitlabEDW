@@ -1,4 +1,4 @@
-.cloudsql_dbt_jobs: &cloudsql_dbt_jobs
+.prod_cloudsql_dbt_jobs: &cloudsql_dbt_jobs
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
@@ -6,6 +6,10 @@
   tags:
     - analytics
 
+.dev_cloudsql_dbt_jobs: &dev_cloudsql_dbt_jobs
+  <<: *cloudsql_dbt_jobs
+
+# Production Job
 dbt:
   stage: model
   <<: *cloudsql_dbt_jobs
@@ -17,6 +21,7 @@ dbt:
     variables:
       - $CLOUDSQL_DBT
 
+# MR Job
 dbt_run:
   stage: model
   <<: *cloudsql_dbt_jobs
@@ -28,6 +33,7 @@ dbt_run:
       - branches
   when: manual
 
+# Full refresh on either dev or prod
 dbt_full_refresh:
   stage: model
   <<: *cloudsql_dbt_jobs
