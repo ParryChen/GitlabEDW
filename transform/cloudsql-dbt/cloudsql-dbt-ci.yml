@@ -69,8 +69,8 @@ cloudsql_mr_dbt:
 dev_cloudsql_dbt_image:
   <<: *kaniko_build
   variables:
-    DOCKERFILE: $CI_PROJECT_DIR/orchestrate/singer/Dockerfile
-    IMAGE_NAME: $CI_REGISTRY_IMAGE/singer_runner
+    DOCKERFILE: $CI_PROJECT_DIR/transform/cloudsql-dbt/Dockerfile
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/cloudsql-dbt
   before_script:
     # replace the FROM ... in the Dockerfile to use this branch's image
     - sed -i "1s#.*#FROM $CI_REGISTRY_IMAGE/runner:$CI_COMMIT_SHA#" $DOCKERFILE
@@ -81,8 +81,8 @@ dev_cloudsql_dbt_image:
 cloudsql_dbt_image:
   <<: *kaniko_build
   variables:
-    DOCKERFILE: $CI_PROJECT_DIR/orchestrate/singer/Dockerfile
-    IMAGE_NAME: $CI_REGISTRY_IMAGE/singer_runner
+    DOCKERFILE: $CI_PROJECT_DIR/transform/cloudsql-dbt/Dockerfile
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/cloudsql-dbt
     IMAGE_TAG: latest
   before_script:
     # replace the FROM ... in the Dockerfile to use this branch's image
