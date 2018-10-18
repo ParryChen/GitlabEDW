@@ -21,7 +21,10 @@ class SnowflakeManager(object):
                             account=config_vars['SF_ACCOUNT'],
                             role='SYSADMIN',
                             warehouse='LOADING'))
-        self.database = config_vars['SF_DATABASE']
+
+        # Snowflake database name should be in CAPS
+        # see https://gitlab.com/meltano/analytics/issues/491
+        self.database = config_vars['SF_DATABASE'].upper()
 
     def manage_clones(self, force: bool=False) -> None:
         """
