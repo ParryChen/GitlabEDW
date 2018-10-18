@@ -311,7 +311,7 @@ zendesk:
     variables:
       - $ZENDESK
 
-zendesk:
+zendesk_singer:
   <<: *zendesk_singer_extract
   only:
     refs:
