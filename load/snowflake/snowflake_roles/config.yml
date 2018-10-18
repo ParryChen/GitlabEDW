@@ -9,56 +9,162 @@ analytics:
 
 # Roles
 
+## Admin Roles
 accountadmin:
     type: role
     warehouse:
-        - *
-
-engineer:
-    type: role
-    member_of:
-        - sysadmin
-    warehouse:
-        - transforming
-
-loader:
-    type: role
-    member_of:
-        - sysadmin
-    warehouse:
-        - transforming
-    owns:
-        schemas:
-            raw.*
-        tables:
-            raw.*.*
-
-reporter:
-    type: role
-    warehouse:
-        - transforming
+        - admin
     privileges:
+        databases:
+            read:
+                - raw
+                - analytics
+            write:
+                - raw
+                - analytics
         schemas:
-          read:
-            analytics.*
+            read:
+                - raw.*
+                - analytics.*
+            write:
+                - raw.*
+                - analytics.*
         tables:
-          read:
-            analytics.*.*
-
+            read:
+                - raw.*.*
+                - analytics.*.*
+            write:
+                - raw.*.*
+                - analytics.*.*
 
 securityadmin:
     type: role
     member_of:
         - accountadmin
     warehouse:
-        - *
+        - admin
+    privileges:
+        databases:
+            read:
+                - raw
+                - analytics
+            write:
+                - raw
+                - analytics
+        schemas:
+            read:
+                - raw.*
+                - analytics.*
+            write:
+                - raw.*
+                - analytics.*
+        tables:
+            read:
+                - raw.*.*
+                - analytics.*.*
+            write:
+                - raw.*.*
+                - analytics.*.*
 
 sysadmin:
     type: role
     member_of:
         - accountadmin
     warehouse:
-        - *
+        - admin
+    privileges:
+        databases:
+            read:
+                - raw
+                - analytics
+            write:
+                - raw
+                - analytics
+        schemas:
+            read:
+                - raw.*
+                - analytics.*
+            write:
+                - raw.*
+                - analytics.*
+        tables:
+            read:
+                - raw.*.*
+                - analytics.*.*
+            write:
+                - raw.*.*
+                - analytics.*.*
+## User Roles
+engineer:
+    type: role
+    member_of:
+        - sysadmin
+    warehouse:
+        - admin
+    privileges:
+        databases:
+            read:
+                - raw
+                - analytics
+            write:
+                - raw
+                - analytics
+        schemas:
+            read:
+                - raw.*
+                - analytics.*
+            write:
+                - raw.*
+                - analytics.*
+        tables:
+            read:
+                - raw.*.*
+                - analytics.*.*
+            write:
+                - raw.*.*
+                - analytics.*.*
+
+loader:
+    type: role
+    warehouse:
+        - loading
+    owns:
+        schemas:
+            - raw.*
+        tables:
+            - raw.*.*
+    privileges:
+        database:
+            read:
+                - raw
+            write:
+                - raw
+        schemas:
+            read:
+                - raw.*
+            write:
+                - raw.*
+        tables:
+            read:
+                - raw.*.*
+            write:
+                - raw.*.*
+
+
+reporter:
+    type: role
+    warehouse:
+        - reporting
+    privileges:
+        databases:
+            read:
+                - analytics
+        schemas:
+            read:
+                - analytics.*
+        tables:
+            read:
+                - analytics.*.*
 
 transformer:
     type: role
@@ -68,20 +174,26 @@ transformer:
         - transforming
     owns:
         schemas:
-            analytics.*
+            - analytics.*
         tables:
-            analytics.*.*
+            - analytics.*.*
     privileges:
+        databases:
+            read:
+                - raw
+                - analytics
+            write:
+                - analytics
         schemas:
             read:
-                raw.*
+                - raw.*
             write:
-                analytics.*
+                - analytics.*
         tables:
             read:
-                raw.*.*
+                - raw.*.*
             write:
-                analytics.*.*
+                - analytics.*.*
 
 
 # Users
@@ -92,14 +204,18 @@ eburke:
     member_of:
         - sysadmin
         - transformer
-    has_scratch: yes
+    owns:
+        schemas:
+            - eburke_scratch
 
 eeastwood:
     type: user
     can_login: yes
     member_of:
         - transformer
-    has_scratch: yes
+    owns:
+        schemas:
+            - eeastwood_scratch
 
 gitlab-ci:
     type: user
@@ -108,14 +224,15 @@ gitlab-ci:
         - loader
         - sysadmin
         - transformer
-    has_scratch: no
 
 looker:
     type: user
     can_login: yes
     member_of:
         - reporter
-    has_scratch: no
+    owns:
+        schemas:
+            - looker_scratch
 
 iroussos:
     type: user
@@ -123,7 +240,9 @@ iroussos:
     member_of:
         - engineer
         - loader
-  has_scratch: yes
+    owns:
+        schemas:
+            - iroussos_scratch
 
 
 tlapiana:
@@ -133,19 +252,29 @@ tlapiana:
         - loader
         - transformer
         - sysadmin
-    has_scratch: yes
+    owns:
+        schemas:
+            - tlapiana_scratch
 
 
 tmurphy:
     type: user
     can_login: yes
     member_of:
+        - accountadmin
         - sysadmin
         - transformer
-    has_scratch: yes
+    owns:
+        schemas:
+            - tmurphy_scratch
 
 
 # Warehouse
+
+admin:
+    type: warehouse
+    size:
+        - x-small
 
 loading:
     type: warehouse
