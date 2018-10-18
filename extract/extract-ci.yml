@@ -23,7 +23,7 @@
     TAP_OUTPUT: $SINGER_RUN_DIR/tap-zendesk.out
     TARGET_REJECTED_DIR: $SINGER_RUN_DIR/target-snowflake
     # This gets overwritten by the schedule ci var
-    ZENDESK_START_DATE: 2018-10-01T00:00:00Z
+    ZENDESK_START_DATE: "2018-10-01T00:00:00Z"
   before_script:
     - pip install -r orchestration/requirements.txt # TODO: add this to `meltano/meltano/runner`
   script:
