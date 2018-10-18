@@ -24,17 +24,14 @@
     TARGET_REJECTED_DIR: $SINGER_RUN_DIR/target-snowflake
     # This gets overwritten by the schedule ci var
     ZENDESK_START_DATE: "2018-10-01T00:00:00Z"
-  before_script:
-    - pip install -r orchestration/requirements.txt # TODO: add this to `meltano/meltano/runner`
   script:
+    - pip install -r orchestration/requirements.txt # TODO: add this to `meltano/meltano/runner`
     # - check_ci_cd_vars.py --file extract/singer/required_ci_cd_vars.yaml
     # - check_ci_cd_vars.py --file load/singer/required_ci_cd_vars.yaml
     #
     # NOTE: to overwrite the sample fields configuration
     # - cp path/to/properties.json /etc/singer/tap/tap-zendesk.properties.json
-    #
-    # - ci_helpers.py use_proxy "meltano schema create $PG_SCHEMA readonly analytics"
-    - ci_helpers.py use_proxy "meltano extract zendesk_singer tap-zendesk --loader_name=target-snowflake"
+      - meltano extract zendesk_singer tap-zendesk --loader_name=target-snowflake
   artifacts:
     paths:
       - /run/singer/tap-zendesk.out
