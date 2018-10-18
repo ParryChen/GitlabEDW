@@ -31,7 +31,7 @@
     #
     # NOTE: to overwrite the sample fields configuration
     # - cp path/to/properties.json /etc/singer/tap/tap-zendesk.properties.json
-      - meltano extract zendesk_singer tap-zendesk --loader_name=target-snowflake
+    - meltano extract zendesk_singer tap-zendesk --loader_name=target-snowflake
   artifacts:
     paths:
       - /run/singer/tap-zendesk.out
