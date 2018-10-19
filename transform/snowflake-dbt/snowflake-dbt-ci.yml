@@ -20,7 +20,6 @@
     - analytics
 
 # Load
-
 snowflake_load:
   <<: *snowflake_load
   script:
@@ -54,7 +53,7 @@ dbt_snowflake:
     variables:
       - $SNOWFLAKE_DBT
 
-dbt_snowflake_run:
+dbt_snowflake_manual:
   <<: *snowflake_dbt_jobs
   script:
     - dbt -d deps --profiles-dir profile
@@ -86,6 +85,6 @@ snowflake_mr_dbt:
   script:
     - dbt -d deps --profiles-dir profile
     - dbt -d run --profiles-dir profile --target prod --full-refresh
-    - dbt -d run --profiles-dir profile --target prod 
+    - dbt -d run --profiles-dir profile --target prod
     - dbt -d test --profiles-dir profile --target prod
   when: manual
