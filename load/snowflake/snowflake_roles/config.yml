@@ -14,62 +14,19 @@ accountadmin:
     type: role
     warehouse:
         - admin
-    privileges:
-        databases:
-            read:
-                - raw
-                - analytics
-            write:
-                - raw
-                - analytics
-        schemas:
-            read:
-                - raw.*
-                - analytics.*
-            write:
-                - raw.*
-                - analytics.*
-        tables:
-            read:
-                - raw.*.*
-                - analytics.*.*
-            write:
-                - raw.*.*
-                - analytics.*.*
+    member_of:
+        - sysadmin
 
 securityadmin:
     type: role
-    member_of:
-        - accountadmin
     warehouse:
         - admin
-    privileges:
-        databases:
-            read:
-                - raw
-                - analytics
-            write:
-                - raw
-                - analytics
-        schemas:
-            read:
-                - raw.*
-                - analytics.*
-            write:
-                - raw.*
-                - analytics.*
-        tables:
-            read:
-                - raw.*.*
-                - analytics.*.*
-            write:
-                - raw.*.*
-                - analytics.*.*
+    member_of:
+        - sysadmin
+
 
 sysadmin:
     type: role
-    member_of:
-        - accountadmin
     warehouse:
         - admin
     privileges:
@@ -168,8 +125,6 @@ reporter:
 
 transformer:
     type: role
-    member_of:
-        - sysadmin
     warehouse:
         - transforming
     owns:
@@ -222,6 +177,7 @@ gitlab-ci:
     can_login: yes
     member_of:
         - loader
+        - reporter
         - sysadmin
         - transformer
 
@@ -249,6 +205,7 @@ tlapiana:
     type: user
     can_login: yes
     member_of:
+        - engineer
         - loader
         - transformer
         - sysadmin
@@ -262,6 +219,7 @@ tmurphy:
     can_login: yes
     member_of:
         - accountadmin
+        - engineer
         - sysadmin
         - transformer
     owns:
