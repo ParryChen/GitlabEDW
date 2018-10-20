@@ -1,3 +1,14 @@
+{{
+  config({
+    "materialized":"table",
+    "post-hook": [
+       "DROP INDEX IF EXISTS {{ this.schema }}.index_zuora_mrr_totals_account_number",
+       "CREATE INDEX IF NOT EXISTS index_zuora_mrr_totals_account_number ON {{ this }}(account_number)"
+    ]
+  })
+}}
+
+
 WITH base_mrr AS (
 
     SELECT *
