@@ -14,6 +14,7 @@ with zuora_mrr_totals as (
 
     SELECT zuora_mrr_totals.*,
            sfdc_accounts_xf.ultimate_parent_account_id,
+           sfdc_accounts_xf.ultimate_parent_account_name,
            row_number() OVER ( PARTITION BY ultimate_parent_account_id
               ORDER BY cohort_month DESC )              AS sub_row,
            min(cohort_month) OVER (
