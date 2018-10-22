@@ -72,11 +72,18 @@ def action_backlog(args):
 
         # Login
         if client.login():
+
             # Run the export script ONLY for Currency Rates
             entity_class = client.supported_entity_class_factory('CurrencyRate')
             if entity_class is None:
                 logging.info("Could NOT fetch a CurrencyRate object - Script Failed")
                 return None
+
+            supported_entity_classes = [entity_class]
+            with DB.default.open() as db:
+                for entity in supported_entity_classes:
+                    schema = entity.schema.describe_schema(args)
+                    schema_apply(db, schema)
 
             entities_to_export = [entity_class(client)]
             extract(args, entities_to_export)
