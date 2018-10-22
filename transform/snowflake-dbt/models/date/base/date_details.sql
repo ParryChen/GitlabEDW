@@ -44,7 +44,7 @@ SELECT
   EXTRACT(dayofyear FROM datum)                             AS day_of_year,
   DATEDIFF(week, DATE_TRUNC('month', datum), datum) + 1     AS week_of_month,
   EXTRACT(week FROM datum)                                  AS week_of_year,
-  EXTRACT(weekiso FROM datum)                               AS week_of_year_iso,
+  YEAR(datum) || CONCAT('-W', WEEKISO(datum)) || CONCAT('-', DAYOFWEEKISO(datum)) AS week_of_year_iso,
   EXTRACT(month FROM datum)                                 AS month_actual,
   -- https://docs.snowflake.net/manuals/sql-reference/functions/monthname.html#monthname
   CASE
@@ -105,4 +105,4 @@ SELECT
   ELSE FALSE
   END                                                       AS weekend_indr
 FROM sequence_gen
-
+ 
