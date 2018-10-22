@@ -18,7 +18,9 @@ with zuora_mrr_totals as (
            row_number() OVER ( PARTITION BY ultimate_parent_account_id
               ORDER BY cohort_month DESC )              AS sub_row,
            min(cohort_month) OVER (
-              PARTITION BY ultimate_parent_account_id)  AS parent_account_cohort_month
+              PARTITION BY ultimate_parent_account_id)  AS parent_account_cohort_month,
+          min(cohort_quarter) OVER (
+              PARTITION BY ultimate_parent_account_id)  AS parent_account_cohort_quarter
     FROM zuora_mrr_totals
     LEFT JOIN zuora_account
         ON zuora_account.account_number = zuora_mrr_totals.account_number
@@ -29,5 +31,8 @@ with zuora_mrr_totals as (
 
 SELECT *,
       date_part('year', age(mrr_month :: TIMESTAMP, parent_account_cohort_month :: TIMESTAMP)) * 12 +
-      date_part('month', age(mrr_month :: TIMESTAMP, parent_account_cohort_month :: TIMESTAMP)) as months_since_parent_cohort_start
+      date_part('month', age(mrr_month :: TIMESTAMP, parent_account_cohort_month :: TIMESTAMP)) as months_since_parent_cohort_start,
+      ((DATE_PART('year', date_trunc('quarter', mrr_month)::date::date) - DATE_PART('year', parent_account_cohort_quarter::date)) * 12 +
+      (DATE_PART('month', date_trunc('quarter', mrr_month)::date::date) - DATE_PART('month', parent_account_cohort_quarter::date)))/3 as quarters_since_parent_cohort_start
+
 FROM joined

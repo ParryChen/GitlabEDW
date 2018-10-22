@@ -49,15 +49,16 @@ SELECT
       date_part('month',age(zuora_rpc.effective_end_date, zuora_rpc.effective_start_date)) +
           (date_part('year',age(zuora_rpc.effective_end_date, zuora_rpc.effective_start_date)) * 12) AS month_interval,
       zuora_rpc.effective_start_date,
-      zuora_rpc.effective_end_date,
+      zuora_rpc.effective_end_date + INTERVAL '12 months' as effective_end_date,
       zuora_subs.cohort_month,
+      zuora_subs.cohort_quarter,
       zuora_rpc.unit_of_measure,
       zuora_rpc.quantity
     FROM zuora_accts
       LEFT JOIN zuora_subs ON zuora_accts.account_id = zuora_subs.account_id
       LEFT JOIN zuora_rp ON zuora_rp.subscription_id = zuora_subs.subscription_id
       LEFT JOIN zuora_rpc ON zuora_rpc.rate_plan_id = zuora_rp.rate_plan_id
-      WHERE zuora_rpc.mrr > 0
+      WHERE zuora_rpc.mrr >= 0
 --      -- The following lines remove rate plan charges that are less than 1 month but not if they're on or span the last day of the month
         AND NOT
                 (
