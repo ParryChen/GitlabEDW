@@ -1,0 +1,26 @@
+version: 2
+
+models:
+    - name: zuora_mrr_totals_levelled
+      description: '{{ doc("zuora_mrr_totals_levelled") }}'
+
+    - name: parent_account_mrr_agg
+      description: '{{ doc("parent_account_mrr") }}'
+      columns:
+          - name: mrr
+            description: Monthly recurring revenue
+            tests:
+                - not_null
+
+    - name: parent_account_mrr
+      description: '{{ doc("parent_account_mrr") }}'
+      columns:
+          - name: mrr
+            description: Monthly recurring revenue
+            tests:
+                - not_null
+
+          - name: mrr_month
+            description: The month the MRR is to be applied to
+            tests:
+                - not_null
