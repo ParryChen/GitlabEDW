@@ -30,7 +30,7 @@ snowflake_load:
     variables:
       - $SNOWFLAKE_LOAD
 
-snowflake_load_run:
+snowflake_load_manual:
   <<: *snowflake_load
   script:
     - python3 execute_copy.py
@@ -40,7 +40,6 @@ snowflake_load_run:
   when: manual
 
 # Model
-
 dbt_snowflake:
   <<: *snowflake_dbt_jobs
   script:
