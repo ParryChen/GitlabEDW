@@ -1,0 +1,6 @@
+date_details:
+    constraints:
+        not_null:
+            - date_actual
+        unique:
+            - date_actual
