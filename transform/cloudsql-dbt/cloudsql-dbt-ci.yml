@@ -50,12 +50,13 @@ pages:
   <<: *cloudsql_dbt_jobs
   script:
     - ci_helpers.py use_proxy "dbt docs generate --profiles-dir profile --target prod"
-    - mkdir public
-    - cp target/catalog.json public/
-    - cp target/graph.gpickle public/
-    - cp target/index.html public/
-    - cp target/manifest.json public/
-    - cp target/run_results.json public/
+    - mkdir $CI_PROJECT_DIR/public
+    - mkdir $CI_PROJECT_DIR/public/cloudsql
+    - cp target/catalog.json $CI_PROJECT_DIR/public/cloudsql/
+    - cp target/graph.gpickle $CI_PROJECT_DIR/public/cloudsql/
+    - cp target/index.html $CI_PROJECT_DIR/public/cloudsql/
+    - cp target/manifest.json $CI_PROJECT_DIR/public/cloudsql/
+    - cp target/run_results.json $CI_PROJECT_DIR/public/cloudsql/
   artifacts:
     paths:
     - public
