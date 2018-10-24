@@ -3,6 +3,53 @@ version: 2
 models:
     - name: zuora_mrr_totals_levelled
       description: '{{ doc("zuora_mrr_totals_levelled") }}'
+          - name: account_number
+            description: '{{ doc("zuora_mrr_totals_col_account_number") }}'
+            tests:
+          - name: subscription_name_slugify
+            description: '{{ doc("zuora_mrr_totals_col_subscription_name_slugify") }}'
+            tests:
+          - name: subscription_name
+            description: '{{ doc("zuora_mrr_totals_col_subscription_name") }}'
+            tests:
+          - name: subscription_slug_for_counting
+            description: '{{ doc("zuora_mrr_totals_col_subscription_slug_for_counting") }}'
+            tests:
+          - name: mrr_month
+            description: '{{ doc("zuora_mrr_totals_col_mrr_month") }}'
+            tests:
+          - name: cohort_month
+            description: '{{ doc("zuora_mrr_totals_col_cohort_month") }}'
+            tests:
+          - name: cohort_quarter
+            description: '{{ doc("zuora_mrr_totals_col_cohort_quarter") }}'
+            tests:
+          - name: months_since_cohort_start
+            description: '{{ doc("zuora_mrr_totals_col_months_since_cohort_start") }}'
+            tests:
+          - name: mrr_type    
+            description: '{{ doc("zuora_mrr_totals_col_mrr_type") }}'
+            tests:
+          - name: mrr
+            description: '{{ doc("zuora_mrr_totals_col_mrr") }}'
+            tests:
+                - not_null
+          - name: mrr_12mo_ago
+            description: '{{ doc("zuora_mrr_totals_col_mrr_12mo_ago") }}'
+            tests:
+          - name: quarters_since_cohort_start
+            description: '{{ doc("zuora_mrr_totals_col_quarters_since_cohort_start") }}'
+            tests:
+          - name: sub_row
+            description: "The number of the subscription for the ultimate parent account, in order from the parent account's original cohort month. Ultimate parent accounts with multiple subscriptions starting in the same cohort month are given sequential numbers."
+          - name: parent_account_cohort_month
+            description: "The cohort month of the ultimate parent account."
+          - name: parent_account_cohort_quarter
+            description: "The cohort quarter of the ultimate parent account."
+          - name: months_since_parent_cohort_start
+            description: "The number of months between the MRR being reported in that row and the parent account cohort month. Must be a positive number."
+          - name: quarters_since_parent_cohort_start
+            description: "The number of quarters between the MRR being reported in that row and the parent account cohort quarter. Must be a positive number."
 
     - name: parent_account_mrr_agg
       description: '{{ doc("parent_account_mrr") }}'
@@ -11,16 +58,12 @@ models:
             description: Monthly recurring revenue
             tests:
                 - not_null
+          - name: net_rention
+            description: Net Retention #add handbook link#
+          - name: gross_retention
+            description: Gross Retention #add handbook link#
 
     - name: parent_account_mrr
       description: '{{ doc("parent_account_mrr") }}'
       columns:
-          - name: mrr
-            description: Monthly recurring revenue
-            tests:
-                - not_null
-
-          - name: mrr_month
-            description: The month the MRR is to be applied to
-            tests:
-                - not_null
+          ## Inherits all columns from zuora_mrr_totals.*

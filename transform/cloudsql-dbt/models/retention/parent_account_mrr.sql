@@ -23,3 +23,4 @@ SELECT *,
        (lag(mrr, 12) over (partition by ultimate_parent_account_id order by mrr_month))   as mrr_12mo_ago
 FROM grouped
 
+ 
