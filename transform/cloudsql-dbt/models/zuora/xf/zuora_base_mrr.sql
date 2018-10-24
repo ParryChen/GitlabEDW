@@ -49,7 +49,7 @@ SELECT
       date_part('month',age(zuora_rpc.effective_end_date, zuora_rpc.effective_start_date)) +
           (date_part('year',age(zuora_rpc.effective_end_date, zuora_rpc.effective_start_date)) * 12) AS month_interval,
       zuora_rpc.effective_start_date,
-      zuora_rpc.effective_end_date as effective_end_date,
+      zuora_rpc.effective_end_date,
       zuora_subs.cohort_month,
       zuora_subs.cohort_quarter,
       zuora_rpc.unit_of_measure,
