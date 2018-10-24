@@ -44,3 +44,19 @@ cloudsql_mr_dbt:
     - ci_helpers.py use_proxy "dbt run --profiles-dir profile --target prod"
     - ci_helpers.py use_proxy "dbt test --profiles-dir profile --target prod"
   when: manual
+
+pages:
+  stage: model
+  <<: *cloudsql_dbt_jobs
+  script:
+    - ci_helpers.py use_proxy "dbt docs generate --profiles-dir profile --target prod"
+    - mkdir public
+    - cp target/catalog.json public/
+    - cp target/graph.gpickle public/
+    - cp target/index.html public/
+    - cp target/manifest.json public/
+    - cp target/run_results.json public/
+  artifacts:
+    paths:
+    - public
+  when: manual
