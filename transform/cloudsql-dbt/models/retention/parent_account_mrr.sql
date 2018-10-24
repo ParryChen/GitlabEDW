@@ -1,4 +1,4 @@
-with mrr_totals_levelled as (
+with mrr_totals_levelled as ( 
 
 	SELECT *
 	FROM {{ref('zuora_mrr_totals_levelled')}}
