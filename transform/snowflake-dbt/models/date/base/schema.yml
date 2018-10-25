@@ -1,6 +1,10 @@
-date_details:
-    constraints:
-        not_null:
-            - date_actual
-        unique:
-            - date_actual
+version: 2
+
+models:
+    - name: date_details
+      description: base view for dates
+      columns:
+          - name: date_actual
+            tests:
+               - not_null
+               - unique
