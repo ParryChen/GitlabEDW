@@ -24,6 +24,7 @@ stages:
   - extract # extract/extract-ci.yml
   - model # transform/cloudsql-dbt/cloudsql-dbt-ci.ym transform/snowflake-dbt/snowflake-dbt-ci.yml
   - update
+  - publish
   - review_stop
 
 include:
@@ -166,6 +167,36 @@ sfdc_snapshot_manual:
   only:
     refs:
       - branches
+  when: manual
+
+# Stage: publish
+
+pages:
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  stage: publish
+  variables:
+    SF_DATABASE: $CI_COMMIT_REF_NAME
+  before_script:
+    - export SF_DATABASE="${SF_DATABASE^^}"
+    - echo $SF_DATABASE
+  script:
+    - cd $CI_PROJECT_DIR/transform/cloudsql-dbt
+    - ci_helpers.py use_proxy "dbt docs generate --profiles-dir profile --target prod"
+    - mkdir -p $CI_PROJECT_DIR/public/dbt/cloudsql
+    - cd target
+    - cp *.json *.html graph.gpickle $CI_PROJECT_DIR/public/dbt/cloudsql/
+
+    - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
+    - dbt deps --profiles-dir profile
+    - dbt docs generate --profiles-dir profile --target prod
+    - mkdir -p $CI_PROJECT_DIR/public/dbt/snowflake
+    - cd target
+    - cp *.json *.html graph.gpickle $CI_PROJECT_DIR/public/dbt/snowflake/
+  artifacts:
+    paths:
+    - public
+  tags:
+    - analytics
   when: manual
 
 # Stage: review_stop
