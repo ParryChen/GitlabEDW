@@ -171,33 +171,25 @@ sfdc_snapshot_manual:
 
 # Stage: publish
 
-pages:
-  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+.pages_job_template: &pages_job_template
   stage: publish
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables:
     SF_DATABASE: $CI_COMMIT_REF_NAME
-  before_script:
+  script:
     - export SF_DATABASE="${SF_DATABASE^^}"
     - echo $SF_DATABASE
-  script:
-    - cd $CI_PROJECT_DIR/transform/cloudsql-dbt
-    - ci_helpers.py use_proxy "dbt docs generate --profiles-dir profile --target prod"
-    - mkdir -p $CI_PROJECT_DIR/public/dbt/cloudsql
-    - cd target
-    - cp *.json *.html graph.gpickle $CI_PROJECT_DIR/public/dbt/cloudsql/
-
-    - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
-    - dbt deps --profiles-dir profile
-    - dbt docs generate --profiles-dir profile --target prod
-    - mkdir -p $CI_PROJECT_DIR/public/dbt/snowflake
-    - cd target
-    - cp *.json *.html graph.gpickle $CI_PROJECT_DIR/public/dbt/snowflake/
+    - generate_dbt_docs.sh
   artifacts:
     paths:
     - public
   tags:
     - analytics
+
+pages:
+  <<: *pages_job_template
   when: manual
+
 
 # Stage: review_stop
 
