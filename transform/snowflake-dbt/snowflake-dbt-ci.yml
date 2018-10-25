@@ -40,7 +40,7 @@ snowflake_load_manual:
   when: manual
 
 # Model
-dbt_snowflake: &dbt_snowflake
+dbt_snowflake:
   <<: *snowflake_dbt_jobs
   script:
     - dbt -d deps --profiles-dir profile
@@ -50,16 +50,6 @@ dbt_snowflake: &dbt_snowflake
       - master
     variables:
       - $SNOWFLAKE_DBT
-
-dbt_snowflake:
-  <<: *dbt_snowflake
-  script:
-    - dbt -d test --profiles-dir profile --target prod
-  only:
-    refs:
-      - master
-    variables:
-      - $SNOWFLAKE_DBT_TEST
 
 dbt_snowflake_manual: &dbt_snowflake_manual
   <<: *snowflake_dbt_jobs
@@ -90,3 +80,21 @@ snowflake_mr_dbt:
     - dbt -d run --profiles-dir profile --target prod --full-refresh
     - dbt -d run --profiles-dir profile --target prod
   when: manual
+
+# Model tests
+dbt_snowflake_tests_manual:
+  <<: *dbt_snowflake_manual
+  stage: model_tests
+  script:
+    - dbt -d test --profiles-dir profile --target prod
+
+dbt_snowflake_tests:
+  <<: *snowflake_dbt_jobs
+  stage: model_tests
+  script:
+    - dbt -d test --profiles-dir profile --target prod
+  only:
+    refs:
+      - master
+    variables:
+      - $SNOWFLAKE_DBT_TEST
