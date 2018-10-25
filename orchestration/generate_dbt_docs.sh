@@ -2,7 +2,7 @@
 
 cd $CI_PROJECT_DIR/transform/cloudsql-dbt
 
-dbt docs generate --profiles-dir profile --target prod
+ci_helpers.py use_proxy "dbt docs generate --profiles-dir profile --target prod"
 
 mkdir -p $CI_PROJECT_DIR/public/dbt/cloudsql
 cd target
