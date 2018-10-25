@@ -188,6 +188,18 @@ sfdc_snapshot_manual:
 
 pages:
   <<: *pages_job_template
+  only:
+    refs:
+      - master
+    variables:
+      - $DEPLOY_DBT_PAGES
+
+test_dbt_pages:
+  <<: *pages_job_template
+  only:
+    - branches
+  except:
+    - master
   when: manual
 
 
