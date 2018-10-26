@@ -30,9 +30,7 @@ with zuora_mrr_totals as (
 )
 
 SELECT *,
-      date_part('year', age(mrr_month :: TIMESTAMP, parent_account_cohort_month :: TIMESTAMP)) * 12 +
-      date_part('month', age(mrr_month :: TIMESTAMP, parent_account_cohort_month :: TIMESTAMP)) as months_since_parent_cohort_start,
-      ((DATE_PART('year', date_trunc('quarter', mrr_month)::date::date) - DATE_PART('year', parent_account_cohort_quarter::date)) * 12 +
-      (DATE_PART('month', date_trunc('quarter', mrr_month)::date::date) - DATE_PART('month', parent_account_cohort_quarter::date)))/3 as quarters_since_parent_cohort_start
+      {{ month_diff('parent_account_cohort_month', 'mrr_month') }} as months_since_parent_cohort_start,
+      {{ quarters_diff('parent_account_cohort_month', 'mrr_month') }} as quarters_since_parent_cohort_start
 
 FROM joined
