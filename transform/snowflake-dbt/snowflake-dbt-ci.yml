@@ -97,4 +97,4 @@ dbt_snowflake_tests:
     refs:
       - master
     variables:
-      - $SNOWFLAKE_DBT_TEST
+      - $SNOWFLAKE_DBT_TESTS

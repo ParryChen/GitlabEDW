@@ -61,4 +61,3 @@ dbt_cloudsql_tests_manual:
     refs:
       - branches
   when: manual
-
