@@ -6,7 +6,8 @@ with mrr_totals_levelled as (
 
 ), grouped as (
 
-	SELECT ultimate_parent_account_id,
+	SELECT md5(ultimate_parent_account_id::varchar||mrr_month::varchar) as distinct_id, 
+		   ultimate_parent_account_id,
 	       ultimate_parent_account_name,
 	       parent_account_cohort_month,
 	       parent_account_cohort_quarter,
@@ -15,7 +16,7 @@ with mrr_totals_levelled as (
 	       quarters_since_parent_cohort_start,
 	       sum(mrr) as mrr
 	FROM mrr_totals_levelled
-	GROUP BY 1, 2, 3, 4, 5, 6, 7
+	GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 
 )
 
