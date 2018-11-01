@@ -10,12 +10,6 @@
   })
 }}
 
-WITH source as (
-
-    SELECT *
-    FROM ci_stats.spec_profiling_results
-)
-
 SELECT *
-FROM source
+FROM ci_stats.spec_profiling_results
 
