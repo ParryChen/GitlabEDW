@@ -21,7 +21,7 @@ WITH active_instances AS (
     SELECT
       host_id,
       version,
-      created_at
+      created_at,
       "usage_ping" AS ping_type
     FROM {{ ref("pings_usage_data") }}
     {% if adapter.already_exists(this.schema, this.table) and not flags.FULL_REFRESH %}
