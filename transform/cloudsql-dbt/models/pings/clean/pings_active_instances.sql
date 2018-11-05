@@ -11,7 +11,7 @@ WITH active_instances AS (
       host_id,
       gitlab_version AS version,
       created_at,
-      "version_ping" AS ping_type
+      'version_ping' AS ping_type
     FROM {{ ref("pings_version_checks") }}
     {% if adapter.already_exists(this.schema, this.table) and not flags.FULL_REFRESH %}
         WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)
@@ -22,7 +22,7 @@ WITH active_instances AS (
       host_id,
       version,
       created_at,
-      "usage_ping" AS ping_type
+      'usage_ping' AS ping_type
     FROM {{ ref("pings_usage_data") }}
     {% if adapter.already_exists(this.schema, this.table) and not flags.FULL_REFRESH %}
         WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)
