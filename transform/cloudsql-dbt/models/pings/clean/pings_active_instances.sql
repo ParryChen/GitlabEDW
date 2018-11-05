@@ -6,7 +6,7 @@
   )
 }}
 
-active_instances AS (
+WITH active_instances AS (
     SELECT
       host_id,
       gitlab_version AS version,
