@@ -1106,6 +1106,25 @@ recordtype:
   recordtype_id_mapping_key: id
   sobjecttype: character varying
   systemmodstamp: timestamp without time zone
+statement_of_work__c:
+  account__c: character varying
+  collaboration_project__c: character varying
+  completed_date__c: timestamp without time zone
+  createdbyid: character varying
+  createddate: timestamp without time zone
+  general_notes__c: character varying
+  go_live_date__c: timestamp without time zone
+  kick_off_date__c: timestamp without time zone
+  name: character varying
+  opportunity__c: character varying
+  owner__c: character varying
+  percentcomplete__c: real
+  professional_services_package__c: character varying
+  signed_acceptance_from_customer__c: boolean
+  sow_link__c: character varying
+  statement_of_work__c_id_mapping_key: id
+  status__c: character varying
+  success_criteria__c: character varying
 user:
   aboutme: character varying
   accountid: character varying
