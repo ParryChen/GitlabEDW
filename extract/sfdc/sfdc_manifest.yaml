@@ -715,8 +715,6 @@ opportunity:
   fiscalyear: bigint
   forecastcategory: character varying
   forecastcategoryname: character varying
-  full_circle_count__c: boolean
-  full_circle_velocity__c: real
   funding__c: character varying
   hasopenactivity: boolean
   hasopportunitylineitem: boolean
