@@ -1114,7 +1114,10 @@ statement_of_work__c:
   createddate: timestamp without time zone
   general_notes__c: character varying
   go_live_date__c: timestamp without time zone
+  id: character varying
   kick_off_date__c: timestamp without time zone
+  lastmodifiedbyid: character varying
+  lastmodifieddate: timestamp without time zone
   name: character varying
   opportunity__c: character varying
   owner__c: character varying
