@@ -1094,7 +1094,6 @@ recordtype:
   sobjecttype: character varying
   systemmodstamp: timestamp without time zone
 statement_of_work__c:
-  account__c: character varying
   collaboration_project__c: character varying
   completed_date__c: timestamp without time zone
   createdbyid: character varying
