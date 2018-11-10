@@ -197,7 +197,6 @@ sfdc_proof_of_concept:
 sfdc_statement_of_work:
     constraints:
         not_null:
-            - account_id
             - opportunity_id
             - owner_id
             - statement_of_work_id
