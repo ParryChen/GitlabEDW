@@ -224,11 +224,6 @@ account:
   zuora__sla__c: character varying
   zuora__upsellopportunity__c: character varying
   billingd__c: character varying
-  infer__infer_band__c: character varying
-  infer__infer_hash__c: character varying
-  infer__infer_last_modified__c: timestamp without time zone
-  infer__infer_rating__c: character varying
-  infer__infer_score__c: real
   of_carr__c: real
   of_licenses__c: real
 campaign:
