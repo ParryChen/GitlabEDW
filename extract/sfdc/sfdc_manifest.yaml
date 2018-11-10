@@ -43,8 +43,6 @@ account:
   customer_since__c: date
   dscorgpkg__fortune_rank__c: character varying
   dscorgpkg__it_employees__c: real
-  data_quality_description__c: character varying
-  data_quality_score__c: real
   days_outstanding__c: real
   dedicated_service_engineer__c: character varying
   description: character varying
@@ -323,8 +321,6 @@ contact:
   contact_status__c: character varying
   createdbyid: character varying
   createddate: timestamp without time zone
-  data_quality_description__c: character varying
-  data_quality_score__c: real
   department: character varying
   digital_ocean_promo_code__c: character varying
   donotcall: boolean
@@ -463,8 +459,6 @@ lead:
   countrycode: character varying
   createdbyid: character varying
   createddate: timestamp without time zone
-  data_quality_description__c: character varying
-  data_quality_score__c: real
   donotcall: boolean
   ee_trial_end_date__c: date
   ee_trial_start_date__c: date
@@ -687,8 +681,6 @@ opportunity:
   createdbyid: character varying
   createddate: timestamp without time zone
   currently_using_ce__c: boolean
-  data_quality_description__c: character varying
-  data_quality_score__c: real
   days_in_0_pending_acceptance__c: real
   days_in_1_discovery__c: real
   days_in_2_scoping__c: real
