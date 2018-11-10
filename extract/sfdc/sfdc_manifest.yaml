@@ -235,8 +235,6 @@ campaign:
   campaign_id_mapping_key: id
   createdbyid: character varying
   createddate: timestamp without time zone
-  data_quality_description__c: character varying
-  data_quality_score__c: real
   description: character varying
   enddate: date
   expectedresponse: real
@@ -761,12 +759,6 @@ opportunity:
   incremental_amount_2__c: real
   incremental_amount__c: real
   incremental_arr__c: real
-  infer__infer_band__c: character varying
-  infer__infer_hash__c: character varying
-  infer__infer_last_modified__c: timestamp without time zone
-  infer__infer_rating__c: character varying
-  infer__infer_score__c: real
-  infer__infer_won_amount__c: real
   initial_iacv__c: real
   initial_term__c: real
   interested_in_gitlab_ee__c: character varying
