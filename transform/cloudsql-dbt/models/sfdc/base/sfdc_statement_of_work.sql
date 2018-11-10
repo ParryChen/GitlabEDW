@@ -10,7 +10,6 @@ WITH source AS (
       id                                 AS statement_of_work_id,
       opportunity__c                     AS opportunity_id,
       owner__c                           AS owner_id,
-      account__c                         AS account_id,
 
     -- Dates
       completed_date__c                  AS completed_date,
