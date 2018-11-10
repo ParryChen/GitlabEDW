@@ -390,11 +390,6 @@ contact:
   web_form__c: character varying
   x30_day_opt_out__c: boolean
   zendesk__create_in_zendesk__c: boolean
-  infer__infer_band__c: character varying
-  infer__infer_hash__c: character varying
-  infer__infer_last_modified__c: timestamp without time zone
-  infer__infer_rating__c: character varying
-  infer__infer_score__c: real
   mkto71_acquisition_date__c: timestamp without time zone
   mkto71_acquisition_program_id__c: real
   mkto71_acquisition_program__c: character varying
@@ -602,16 +597,6 @@ lead:
   x30_day_opt_out__c: boolean
   zendesk__create_in_zendesk__c: boolean
   if_svn_why_looking_to_move_to_git__c: character varying
-  infer__infer_band__c: character varying
-  infer__infer_converted_to_opp__c: boolean
-  infer__infer_created_month__c: character varying
-  infer__infer_good_lead__c: boolean
-  infer__infer_hash__c: character varying
-  infer__infer_is_open__c: boolean
-  infer__infer_last_modified__c: timestamp without time zone
-  infer__infer_lead_age__c: real
-  infer__infer_rating__c: character varying
-  infer__infer_score__c: real
   mkto2__inferred_city__c: character varying
   mkto2__inferred_company__c: character varying
   mkto2__inferred_country__c: character varying
