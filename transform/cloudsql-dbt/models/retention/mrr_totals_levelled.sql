@@ -13,15 +13,21 @@ with zuora_mrr_totals as (
 ), joined as (
 
     SELECT md5(sub_rpc_id||(mrr_month :: varchar)) as sub_rpc_mrr_id,
-           zuora_mrr_totals.*,
            zuora_account.account_id AS zuora_account_id,
            zuora_account.account_name AS zuora_account_name,
            sfdc_accounts_xf.account_id AS sfdc_account_id,
            sfdc_accounts_xf.account_name AS sfdc_account_name,
            sfdc_accounts_xf.ultimate_parent_account_id,
            sfdc_accounts_xf.ultimate_parent_account_name,
+           zuora_mrr_totals.*,
+           CASE WHEN mrr = 0 AND mrr_12mo_ago > 0 THEN 'Cancellation'
+               WHEN mrr_12mo_ago IS NULL THEN 'New'
+               WHEN mrr < mrr_12mo_ago AND mrr != 0 THEN 'Downgrade'
+               WHEN mrr > mrr_12mo_ago THEN 'Upgrade'
+               ELSE 'Retention'
+            END AS retention_type,
            row_number() OVER ( PARTITION BY ultimate_parent_account_id
-              ORDER BY zuora_subscription_cohort_month DESC )              AS sub_row,
+              ORDER BY zuora_subscription_cohort_month DESC ) AS sub_row,
            min(zuora_subscription_cohort_month) OVER (
               PARTITION BY zuora_account.account_id)  AS zuora_account_cohort_month,
            min(zuora_subscription_cohort_quarter) OVER (
@@ -43,11 +49,11 @@ with zuora_mrr_totals as (
 )
 
 SELECT *,
-      {{ month_diff('zuora_account_cohort_month', 'mrr_month') }} as months_since_zuora_account_cohort_start,
-      {{ quarters_diff('zuora_account_cohort_month', 'mrr_month') }} as quarters_since_zuora_account_cohort_start,
-      {{ month_diff('sfdc_account_cohort_month', 'mrr_month') }} as months_since_sfdc_account_cohort_start,
-      {{ quarters_diff('sfdc_account_cohort_month', 'mrr_month') }} as quarters_since_sfdc_account_cohort_start,
-      {{ month_diff('parent_account_cohort_month', 'mrr_month') }} as months_since_parent_account_cohort_start,
-      {{ quarters_diff('parent_account_cohort_month', 'mrr_month') }} as quarters_since_parent_account_cohort_start
+      {{ month_diff('zuora_account_cohort_month', 'mrr_month') }} AS months_since_zuora_account_cohort_start,
+      {{ quarters_diff('zuora_account_cohort_month', 'mrr_month') }} AS quarters_since_zuora_account_cohort_start,
+      {{ month_diff('sfdc_account_cohort_month', 'mrr_month') }} AS months_since_sfdc_account_cohort_start,
+      {{ quarters_diff('sfdc_account_cohort_month', 'mrr_month') }} AS quarters_since_sfdc_account_cohort_start,
+      {{ month_diff('parent_account_cohort_month', 'mrr_month') }} AS months_since_parent_account_cohort_start,
+      {{ quarters_diff('parent_account_cohort_month', 'mrr_month') }} AS quarters_since_parent_account_cohort_start
 
 FROM joined
