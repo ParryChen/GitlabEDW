@@ -37,7 +37,7 @@ with root as (
 	       rate_plan_name,
 	       rate_plan_charge_name,
 	       mrr,
-	       mrr_month + INTERVAL '{{ i }} month' as mrr_month,
+	       (mrr_month + INTERVAL '{{ i }} month')::date as mrr_month,
 	       sub_start_month,
 	       sub_end_month,
 	       effective_start_month,

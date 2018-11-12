@@ -70,7 +70,7 @@ WITH base_mrr AS (
       cohort_month AS zuora_subscription_cohort_month,
       cohort_quarter AS zuora_subscription_cohort_quarter,
       null::float as months_since_zuora_subscription_cohort_start,
-      rate_plan_charge_name AS mrr_type,
+      'cancelation' AS mrr_type,
       quantity,
       mrr
     FROM cancelled_subscriptions
@@ -78,7 +78,7 @@ WITH base_mrr AS (
 )
 
 SELECT *, 
-        CASE WHEN mrr_type != 'Trueup' THEN (lag(mrr, 12) over (partition by subscription_slug_for_counting
+        CASE WHEN mrr_type != 'Trueup' THEN (lag(mrr, 12) over (partition by subscription_name_slugify
          order by mrr_month)) ELSE NULL END as mrr_12mo_ago,
         {{ quarters_diff('zuora_subscription_cohort_quarter', 'mrr_month') }} as quarters_since_zuora_subscription_cohort_start
 
