@@ -14,16 +14,17 @@ WITH base_mrr AS (
     SELECT *
     FROM {{ ref('zuora_base_mrr_amortized') }}
 
-),
-
-    trueup_mrr AS (
+), trueup_mrr AS (
 
       SELECT *
       FROM {{ ref('zuora_base_trueups') }}
 
-  ),
+), cancelled_subscriptions AS (
 
-    mrr_combined AS (
+    SELECT *
+    FROM {{ref('zuora_cancelled_accounts_amortized')}}
+
+), mrr_combined AS (
 
     SELECT
       unique_key as sub_rpc_id,
@@ -57,7 +58,24 @@ WITH base_mrr AS (
       mrr
     FROM base_mrr
 
-  )
+    UNION ALL
+
+    SELECT
+      unique_key as sub_rpc_id,
+      account_number,
+      subscription_name_slugify,
+      subscription_name,
+      subscription_slug_for_counting,
+      mrr_month,
+      cohort_month AS zuora_subscription_cohort_month,
+      cohort_quarter AS zuora_subscription_cohort_quarter,
+      null::float as months_since_zuora_subscription_cohort_start,
+      rate_plan_charge_name AS mrr_type,
+      quantity,
+      mrr
+    FROM cancelled_subscriptions
+
+)
 
 SELECT *, 
         CASE WHEN mrr_type != 'Trueup' THEN (lag(mrr, 12) over (partition by subscription_slug_for_counting
