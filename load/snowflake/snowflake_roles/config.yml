@@ -259,7 +259,13 @@ users:
             - transformer
             - sysadmin
             - iroussos
-
+    
+    - jurbanc:
+        can_login: yes
+        member_of:
+            - securityadmin
+            - sysadmin
+    
     - target_snowflake:
         can_login: yes
         member_of:
