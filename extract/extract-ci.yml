@@ -459,8 +459,8 @@ sfdc_manual:
     - master
   when: manual
 
-sfdc_meltano_manual:
-  <<: *sfdc_meltano_extract
+sfdc_snowflake_manual:
+  <<: *sfdc_extract_meltano
   only:
     - branches
   except:
