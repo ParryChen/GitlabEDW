@@ -5,13 +5,12 @@
   tags:
     - analytics
 
-.meltano_config: &meltano_default_variables
+.variables: &meltano_extract_job__variables
   SINGER_RUN_DIR: /run/singer
   TARGET_REJECTED_DIR: $SINGER_RUN_DIR/target.rejected
   MELTANO_JOB_ID: $CI_JOB_NAME
   SF_ROLE: LOADER
   SF_WAREHOUSE: LOADING
-  SF_DATABASE: $CI_COMMIT_REF_NAME
 
 .meltano_extract_job: &meltano_extract_job
   stage: extract
@@ -39,7 +38,7 @@
     name: registry.gitlab.com/meltano/meltano/singer_runner:0.0.1
     entrypoint: [""]
   variables:
-    <<: *meltano_default_variables
+    <<: *meltano_extract_job__variables
     MELTANO_EXTRACTOR: tap-zendesk
     MELTANO_LOADER: target-snowflake
     ZENDESK_START_DATE: "2018-10-01T00:00:00Z"
@@ -80,7 +79,6 @@
   script:
     - check_ci_cd_vars.py --file extract/netsuite/src/config/required_ci_cd_vars.yaml
     - ci_helpers.py use_proxy "python3 extract/netsuite/src/ --schema netsuite backlog --backfill-entity currency_rate --days 1460"
-
 
 .pings_extract: &pings_extract
   stage: extract
@@ -143,17 +141,22 @@
           historical.alliancesdashboard.alliancesdashboard_actuals
           historical.alliancesdashboard.alliancesdashboard_goals"
 
-.zuora_extract_meltano: &zuora_extract
+# =====
+# Zuora
+# =====
+.variables: &zuora_extract__variables
+  <<: *meltano_extract_job__variables
+  MELTANO_EXTRACTOR: tap-zuora
+  MELTANO_LOADER: target-snowflake
+  ZUORA_START_DATE: "2018-10-01T00:00:00Z"
+  SF_SCHEMA: ZUORA # must be in CAPS
+
+.zuora_extract: &zuora_extract
   <<: *meltano_extract_job
   image:
     name: registry.gitlab.com/meltano/meltano/runner:bc2ead1146c017a4ad12c88d65f19dd968a23d8b
     entrypoint: [""]
-  variables:
-    <<: *meltano_default_variables
-    MELTANO_EXTRACTOR: tap-zuora
-    MELTANO_LOADER: target-snowflake
-    ZUORA_START_DATE: "2018-10-01T00:00:00Z"
-    SF_SCHEMA: ZUORA # must be in CAPS
+  variables: *zuora_extract__variables
   artifacts:
     paths:
       - .meltano/run/tap-zuora/tap.properties.json
@@ -344,6 +347,9 @@ zendesk_snowflake:
 
 zuora:
   <<: *zuora_extract
+  variables:
+    <<: *zuora_extract__variables
+    SF_DATABASE: RAW
   only:
     refs:
       - master
