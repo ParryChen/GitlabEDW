@@ -166,7 +166,7 @@
   <<: *extract_definition
   variables: *sfdc_extract_meltano__variables
   image:
-    name: registry.gitlab.com/meltano/meltano/runner:58cfc6349ba4b5769b79c3f218464eee65f253de
+    name: registry.gitlab.com/meltano/meltano/runner:v0.1.3
     entrypoint: [""]
   script:
     - pip3 install -r orchestration/requirements.txt # required by `ci_helpers`
