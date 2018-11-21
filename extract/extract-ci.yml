@@ -179,7 +179,7 @@
     name: registry.gitlab.com/meltano/meltano/runner:58cfc6349ba4b5769b79c3f218464eee65f253de
     entrypoint: [""]
   variables:
-    <<: *meltano_default_variables
+    <<: *meltano_extract_job__variables
     MELTANO_EXTRACTOR: tap-salesforce
     MELTANO_LOADER: target-snowflake
     SFDC_START_DATE: "2018-10-01T00:00:00Z"
