@@ -152,6 +152,15 @@
   SF_SCHEMA: ZUORA # must be in CAPS
 
 .zuora_extract: &zuora_extract
+  variables:
+    FIXED_ZUORA_PASSWORD: $ZUORA_PASSWORD
+  stage: extract
+  <<: *extract_definition
+  script:
+    - envsubst < "extract/config/environment.conf.template" > "extract/config/environment.conf"
+    - ci_helpers.py use_proxy "python3 extract/zuora/zuora_export.py"
+
+.zuora_extract_meltano: &zuora_extract_meltano
   <<: *meltano_extract_job
   image:
     name: registry.gitlab.com/meltano/meltano/runner:bc2ead1146c017a4ad12c88d65f19dd968a23d8b
@@ -347,6 +356,14 @@ zendesk_snowflake:
 
 zuora:
   <<: *zuora_extract
+  only:
+    refs:
+      - master
+    variables:
+      - $ZUORA
+
+zuora_snowflake:
+  <<: *zuora_extract_meltano
   variables:
     <<: *zuora_extract__variables
     SF_DATABASE: RAW
@@ -496,6 +513,14 @@ zendesk_snowflake_manual:
 
 zuora_manual:
   <<: *zuora_extract
+  only:
+    - branches
+  except:
+    - master
+  when: manual
+
+zuora_snowflake_manual:
+  <<: *zuora_extract_meltano
   only:
     - branches
   except:
