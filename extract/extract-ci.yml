@@ -181,9 +181,22 @@
     - ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema"
     - ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export"
 
+# ==========
+# Salesforce
+# ==========
+.variables: &sfdc_extract_meltano__variables
+  <<: *meltano_extract__variables
+  MELTANO_EXTRACTOR: tap-salesforce
+  MELTANO_LOADER: target-snowflake
+  SFDC_START_DATE: "2018-10-01T00:00:00Z"
+  SFDC_PASSWORD: $SFDC_PASSWORD_NOTOKEN
+  SF_SCHEMA: SALESFORCE # must be in CAPS
+  SF_DATABASE: $CI_COMMIT_REF_NAME
+
 .sfdc_extract_meltano: &sfdc_extract_meltano
   stage: extract
   <<: *extract_definition
+  variables: *sfdc_extract_meltano__variables
   image:
     name: registry.gitlab.com/meltano/meltano/runner:58cfc6349ba4b5769b79c3f218464eee65f253de
     entrypoint: [""]
@@ -315,6 +328,9 @@ sfdc:
 
 sfdc_snowflake:
   <<: *sfdc_extract_meltano
+  variables:
+    <<: *sfdc_extract_meltano__variables
+    SF_DATABASE: RAW
   only:
     refs:
       - master
