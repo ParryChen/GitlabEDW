@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 
 import json
-import sys
-import time
 import pandas as pd
 import requests as r
+import sys
+import time
 
 from atexit import register
+from fire import Fire
 from functools import partial, wraps
 from logging import info, error, basicConfig
 from os import environ as env, remove
 from subprocess import run, PIPE, Popen, _active, _cleanup
 from typing import Tuple
-from fire import Fire
 
 
 def retry_or_notify(exceptions, tries: int = 4, backoff: int = 2):
@@ -34,7 +34,7 @@ def retry_or_notify(exceptions, tries: int = 4, backoff: int = 2):
         @wraps(f)
         def f_retry(*args, **kwargs):
 
-            for attempt in range(1, tries + 1):
+            for attempt in range(1, tries + 2):
                 mdelay = attempt * backoff
                 try:
                     return f(*args, **kwargs)
