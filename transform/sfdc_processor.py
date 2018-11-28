@@ -143,8 +143,7 @@ def update_accounts():
     for result in account_cursor:
         tmp_dict = dict(zip(correct_column_names, list(result)))
         # Remove Name and Website because those are the most stable and we don't need to update
-        # Remove Host_Users__c and Last_Ping__c because they are causing errors
-        fixed_dict = dicttoolz.dissoc(tmp_dict, "Name", "Website","Last_Ping__c", "Host_Users__c")
+        fixed_dict = dicttoolz.dissoc(tmp_dict, "Name", "Website")
         update_obj.append(fixed_dict)
 
     write_count = len(update_obj)
