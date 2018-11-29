@@ -166,7 +166,7 @@ def generate_accounts():
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
     logger.debug("Found %s accounts to generate.", account_cursor.rowcount)
-    if account_cursor.rowcount = 0:
+    if account_cursor.rowcount == 0:
         logger.debug("No accounts to generate.")
         return
 
