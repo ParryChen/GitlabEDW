@@ -23,6 +23,7 @@
 snowflake_load:
   <<: *snowflake_load
   script:
+    - pip3 install -U keyrings.alt
     - python3 execute_copy.py
   only:
     refs:
@@ -33,11 +34,11 @@ snowflake_load:
 snowflake_load_manual:
   <<: *snowflake_load
   script:
-    - pip3 install pygobject
+    - pip3 install -U keyrings.alt
     - python3 execute_copy.py
   only:
     refs:
-      - master
+      - branches
   when: manual
 
 # Model
