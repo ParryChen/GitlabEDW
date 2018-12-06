@@ -33,6 +33,7 @@ snowflake_load:
 snowflake_load_manual:
   <<: *snowflake_load
   script:
+    - pip3 install pygobject
     - python3 execute_copy.py
   only:
     refs:
