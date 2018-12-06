@@ -3,7 +3,8 @@
   stage: extract
   before_script:
     - cd transform/util/
-    - pip3 install -U snowflake-sqlalchemy
+    - pip3 install snowflake-sqlalchemy
+    - pip3 install -U keyrings.alt
   tags:
     - analytics
 
@@ -23,8 +24,6 @@
 snowflake_load:
   <<: *snowflake_load
   script:
-    - pip3 install snowflake-sqlalchemy
-    - pip3 install -U keyrings.alt
     - python3 execute_copy.py
   only:
     refs:
