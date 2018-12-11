@@ -430,9 +430,9 @@ sfdc_snowflake:
     variables:
       - $SFDC_MELTANO
 
-sheetload:
+sheetload_cloudsql:
   stage: extract
-  <<: *sheetload
+  <<: *sheetload_cloudsql
   only:
     refs:
       - master
@@ -682,12 +682,12 @@ sfdc_snowflake_manual:
     - master
   when: manual
 
-sheetload_manual:
+sheetload_cloudsql_manual:
   stage: extract
-  <<: *sheetload
+  <<: *sheetload_cloudsql
   when: manual
 
-sheetload_snowflake:
+sheetload_snowflake_manual:
   stage: extract
   <<: *sheetload_snowflake
   when: manual
