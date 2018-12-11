@@ -14,7 +14,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
 
-def engine_factory(args: Dict[str, str]) -> Engine:
+def postgres_engine_factory(args: Dict[str, str]) -> Engine:
     """
     Create a database engine from a dictionary of database info.
     """
@@ -33,6 +33,28 @@ def engine_factory(args: Dict[str, str]) -> Engine:
 
     return create_engine(conn_string)
 
+
+def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
+    """
+    Create a database engine from a dictionary of database info.
+    """
+
+    db_username = args['SNOWFLAKE_LOAD_USER']
+    db_password = args['SNOWFLAKE_PASSWORD']
+    db_account = args['SNOWFLAKE_ACCOUNT']
+    db_database = args['SNOWFLAKE_LOAD_DATABASE']
+    db_warehouse = args['SNOWFLAKE_LOAD_WAREHOUSE']
+    db_role = args['SNOWFLAKE_LOAD_ROLE']
+
+    conn_string = 'snowflake://{}:{}@{}/{}?warehouse={}?role={}'.format(
+                                                       db_username,
+                                                       db_password,
+                                                       db_account,
+                                                       db_database,
+                                                       db_warehouse,
+                                                       db_role)
+
+    return create_engine(conn_string)
 
 def dw_uploader(engine: Engine, table: str, schema: str,
                 data: pd.DataFrame) -> bool:
@@ -88,7 +110,7 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
         dw_uploader(engine, table, schema, sheet_df)
 
 
-def sheet_loader(*sheets: List[str], gapi_keyfile: str = None,
+def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
                  conn_dict: Dict[str, str] = None) -> None:
     """
     Load data from a google sheet into a DataFrame and pass it to dw_uploader.
@@ -104,7 +126,14 @@ def sheet_loader(*sheets: List[str], gapi_keyfile: str = None,
     python spreadsheet_loader.py sheet <name_1> <name_2> <name_3> ...
     """
 
-    engine = engine_factory(conn_dict or env)
+    with open(sheet_file, 'r') as file:
+        sheets = file.read().splitlines()
+
+    # This dictionary determines what engine gets created
+    engine_dict = {'postgres': postgres_engine_factory,
+                   'snowflake': snowflake_engine_factory}
+
+    engine = engine_dict[destination](conn_dict or env)
     # Get the credentials for sheets and the database engine
     scope = ['https://spreadsheets.google.com/feeds',
              'https://www.googleapis.com/auth/drive']
@@ -128,7 +157,7 @@ if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     Fire({
         'csv': csv_loader,
-        'sheet': sheet_loader,
+        'sheets': sheet_loader,
     })
     info('Done.')
 
