@@ -157,7 +157,8 @@
   <<: *extract_definition
   script:
     - pip3 install -U pyasn1-modules
-    - ci_helpers.py use_proxy "python3 extract/historical/sheetload.py sheets sheets.txt postgres"
+    - cd extract/historical/
+    - ci_helpers.py use_proxy "python3 sheetload.py sheets sheets.txt postgres"
 
 .sheetload_snowflake: &sheetload_snowflake
   stage: extract
@@ -165,7 +166,8 @@
   script:
     - pip3 install -U pyasn1-modules
     - pip3 install -U snowflake-sqlachemy
-    - python3 extract/historical/sheetload.py sheets sheets.txt snowflake
+    - cd extract/historical/
+    - python3 sheetload.py sheets sheets.txt snowflake
 
 # =====
 # Zuora
