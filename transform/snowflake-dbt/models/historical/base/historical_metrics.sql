@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.metrics
+	FROM raw.historical.metrics
 
 ), renamed AS (
 

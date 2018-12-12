@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.transposed
+	FROM raw.historical.transposed
 
 ), renamed AS (
 

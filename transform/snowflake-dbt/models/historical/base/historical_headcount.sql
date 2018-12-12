@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.headcount
+	FROM raw.historical.headcount
 
 ), renamed AS (
 
@@ -10,10 +10,10 @@ WITH source AS (
 			month::date as month_of,
 			function as function,
 			employee_cnt::integer as employee_count,
-			
+
 			--metadata
 			TIMESTAMP 'epoch' + updated_at * INTERVAL '1 second' as updated_at
-			
+
 	FROM source
 
 )

@@ -12,7 +12,7 @@ WITH source AS (
 				 nullif(candidates_per_vacancy, '') :: float    as candidates_per_vacancy,
 				 nullif(declined_candidate_score, '') :: float  as declined_candidate_score,
 				 nullif(vacancies_with_recruiting, '') :: float as vacancies_with_recruiting
-	FROM historical.ccodashboard_actuals
+	FROM raw.historical.ccodashboard_actuals
 )
 
 SELECT *

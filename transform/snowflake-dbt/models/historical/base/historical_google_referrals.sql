@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.google_referrals
+	FROM raw.historical.google_referrals
 
 ), renamed AS (
 

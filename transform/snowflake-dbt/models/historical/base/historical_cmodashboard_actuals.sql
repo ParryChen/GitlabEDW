@@ -11,7 +11,7 @@ WITH source AS (
 				 nullif(unique_hosts, '') :: float      as unique_hosts,
 				 nullif(active_users, '') :: float      as active_users,
 				 nullif(downloads, '') :: float         as downloads
-	FROM historical.cmodashboard_actuals
+	FROM raw.historical.cmodashboard_actuals
 )
 
 SELECT *

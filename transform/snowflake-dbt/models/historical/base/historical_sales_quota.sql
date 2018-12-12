@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.sales_quota
+	FROM raw.historical.sales_quota
 
 ), renamed AS (
 

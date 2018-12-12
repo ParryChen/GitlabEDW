@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.marketing_pipe_to_spend_headcount
+	FROM raw.historical.marketing_pipe_to_spend_headcount
 
 ), renamed AS (
 

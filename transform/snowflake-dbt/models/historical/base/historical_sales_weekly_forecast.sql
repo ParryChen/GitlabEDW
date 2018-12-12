@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.sales_weekly_forecast
+	FROM raw.historical.sales_weekly_forecast
 
 ), renamed AS (
 

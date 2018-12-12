@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM historical.iacv_monthly_goals
+	FROM raw.historical.iacv_monthly_goals
 
 ), renamed AS (
 

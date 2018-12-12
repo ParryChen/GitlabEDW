@@ -11,7 +11,7 @@ WITH source AS (
 				 nullif(vacancies_with_recruiting, '') :: float as vacancies_with_recruiting,
 				 nullif(new_hire_avg_score, '') :: float        as new_hire_avg_score,
 				 nullif(turnover_ratio, '') :: float            as turnover_ratio
-	FROM historical.ccodashboard_goals
+	FROM raw.historical.ccodashboard_goals
 )
 
 SELECT *
