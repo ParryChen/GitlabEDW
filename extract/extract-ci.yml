@@ -165,7 +165,7 @@
   <<: *extract_definition
   script:
     - pip3 install -U pyasn1-modules
-    - pip3 install -U snowflake-sqlachemy
+    - pip3 install -U snowflake-sqlalchemy
     - cd extract/historical/
     - python3 sheetload.py sheets sheets.txt snowflake
 
