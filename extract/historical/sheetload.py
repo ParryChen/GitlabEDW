@@ -10,6 +10,7 @@ import gspread
 from gspread.exceptions import SpreadsheetNotFound
 from oauth2client.service_account import ServiceAccountCredentials
 import pandas as pd
+from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
@@ -40,22 +41,17 @@ def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
     Create a database engine from a dictionary of database info.
     """
 
-    db_username = args['SNOWFLAKE_LOAD_USER']
-    db_password = args['SNOWFLAKE_PASSWORD']
-    db_account = args['SNOWFLAKE_ACCOUNT']
-    db_database = args['SNOWFLAKE_LOAD_DATABASE']
-    db_warehouse = args['SNOWFLAKE_LOAD_WAREHOUSE']
-    db_role = args['SNOWFLAKE_LOAD_ROLE']
-
-    conn_string = 'snowflake://{}:{}@{}/{}?warehouse={}?role={}'.format(
-                                                       db_username,
-                                                       db_password,
-                                                       db_account,
-                                                       db_database,
-                                                       db_warehouse,
-                                                       db_role)
+    conn_string = snowflake_URL(
+            user = args['SNOWFLAKE_LOAD_USER'],
+            password = args['SNOWFLAKE_PASSWORD'],
+            account = args['SNOWFLAKE_ACCOUNT'],
+            database = args['SNOWFLAKE_LOAD_DATABASE'],
+            warehouse = args['SNOWFLAKE_LOAD_WAREHOUSE'],
+            role = args["SNOWFLAKE_LOAD_ROLE"]
+    )
 
     return create_engine(conn_string)
+
 
 def dw_uploader(engine: Engine, table: str, schema: str,
                 data: pd.DataFrame) -> bool:
