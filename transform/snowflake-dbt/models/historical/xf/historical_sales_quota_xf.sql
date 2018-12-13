@@ -194,9 +194,9 @@ with agent_mapping as (
 
 ), dec_18 as (
 
-  SELECT 
+  SELECT
     '2018-12-01'::date as quota_month,
-    account_owner, 
+    account_owner,
     december_2018
   FROM base
 ), unioned as (
@@ -255,12 +255,12 @@ SELECT
   md5(quota_month||UPPER(account_owner)) as sales_quota_id,
   quota_month,
   account_owner,
-  "january_2017"                         as quota
+  'january_2017'                         as quota
 FROM unioned
 
 )
 
-SELECT 
+SELECT
   sales_quota_id,
   quota_month,
   account_owner,

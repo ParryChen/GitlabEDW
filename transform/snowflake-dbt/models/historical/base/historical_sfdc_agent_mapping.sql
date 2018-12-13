@@ -5,8 +5,7 @@ WITH source AS (
 
 ), renamed AS (
 
-
-	SELECT 'id' as account_owner_id,
+	SELECT id as account_owner_id,
 			name as account_owner_name
 	FROM source
 
