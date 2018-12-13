@@ -151,6 +151,15 @@ def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
         dw_uploader(engine, table, SHEETLOAD_SCHEMA, sheet_df)
 
+    if destination == 'snowflake':
+        try:
+            query = 'grant select on all tables in schema raw.historical to role transformer'
+            connection = engine.connect()
+            connection.execute(query)
+        finally:
+            connection.close()
+        info('Permissions granted.')
+
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)

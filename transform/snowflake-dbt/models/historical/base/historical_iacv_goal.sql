@@ -7,7 +7,7 @@ WITH source AS (
 
 
 	SELECT iacv_goal,
-			date as date_day		
+			date as date_day
 	FROM source
 
 )
