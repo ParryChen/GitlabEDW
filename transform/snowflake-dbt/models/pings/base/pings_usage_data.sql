@@ -1,7 +1,7 @@
 WITH source as (
 
     SELECT *
-    FROM version.usage_data
+    FROM raw.version_db.usage_data
 )
 
 SELECT *

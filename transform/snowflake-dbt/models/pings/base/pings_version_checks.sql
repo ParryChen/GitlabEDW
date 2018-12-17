@@ -1,2 +1,2 @@
 SELECT *
-FROM version.version_checks
+FROM raw.version_db.version_checks
