@@ -30,30 +30,6 @@
     - ci_helpers.py use_proxy "meltano elt $MELTANO_JOB_ID --extractor $MELTANO_EXTRACTOR --loader $MELTANO_LOADER --transform skip"
 
 # =======
-# Marketo
-# =======
-.variables: &marketo_extract_meltano__variables
-  <<: *meltano_extract_job__variables
-  MELTANO_EXTRACTOR: tap-marketo
-  MELTANO_LOADER: target-snowflake
-  MARKETO_START_TIME: "2018-10-01T00:00:00Z"
-  MARKETO_CLIENT_ID: $MKTO_CLIENT_ID
-  MARKETO_CLIENT_SECRET: $MKTO_CLIENT_SECRET
-  MARKETO_ENDPOINT: "$MKTO_ENDPOINT/rest"
-  MARKETO_IDENTITY: "$MKTO_ENDPOINT/identity"
-  SNOWFLAKE_SCHEMA: MARKETO # must be in CAPS
-
-.marketo_extract_meltano: &marketo_extract_meltano
-  <<: *meltano_extract_job
-  variables: *marketo_extract_meltano__variables
-
-.marketo_extract: &marketo_extract
-  stage: extract
-  <<: *extract_definition
-  script:
-    - ci_helpers.py use_proxy "bash extract/mkto/mkto_processor.sh"
-
-# =======
 # Zendesk
 # =======
 .variables: &zendesk_extract__variables
@@ -306,25 +282,6 @@ gitlab_profiler:
     variables:
       - $GITLAB_PROFILER
 
-marketo:
-  <<: *marketo_extract
-  only:
-    refs:
-      - master
-    variables:
-      - $MARKETO
-
-marketo_snowflake:
-  <<: *marketo_extract_meltano
-  variables:
-    <<: *marketo_extract_meltano__variables
-    SNOWFLAKE_DATABASE: $SNOWFLAKE_LOAD_DATABASE
-  only:
-    refs:
-      - master
-    variables:
-      - $MARKETO
-
 netsuite:
   <<: *netsuite_extract
   only:
@@ -516,22 +473,6 @@ domains_manual:
 
 gitlab_manual:
   <<: *gitlab_extract
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-marketo_manual:
-  <<: *marketo_extract
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-marketo_snowflake_manual:
-  <<: *marketo_extract_meltano
   only:
     - branches
   except:
