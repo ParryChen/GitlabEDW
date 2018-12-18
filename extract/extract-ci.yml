@@ -29,24 +29,6 @@
     - meltano install
     - ci_helpers.py use_proxy "meltano elt $MELTANO_JOB_ID --extractor $MELTANO_EXTRACTOR --loader $MELTANO_LOADER --transform skip"
 
-# =======
-# Zendesk
-# =======
-.variables: &zendesk_extract__variables
-  <<: *meltano_extract_job__variables
-  MELTANO_EXTRACTOR: tap-zendesk
-  MELTANO_LOADER: target-snowflake
-  ZENDESK_START_DATE: "2018-10-01T00:00:00Z"
-  SNOWFLAKE_SCHEMA: TAP_ZENDESK # must be in CAPS
-
-.zendesk_extract: &zendesk_extract
-  stage: extract
-  <<: *meltano_extract_job
-  variables: *zendesk_extract__variables
-  image:
-    name: registry.gitlab.com/meltano/meltano/runner:v0.2.1
-    entrypoint: [""]
-
 .ci_stats: &ci_stats
   stage: extract
   <<: *extract_definition
@@ -423,17 +405,6 @@ stripe_githost:
     variables:
       - $STRIPE_GITHOST
 
-zendesk_snowflake:
-  <<: *zendesk_extract
-  variables:
-    <<: *zendesk_extract__variables
-    SNOWFLAKE_DATABASE: $SNOWFLAKE_LOAD_DATABASE
-  only:
-    refs:
-      - master
-    variables:
-      - $ZENDESK
-
 zuora:
   <<: *zuora_extract
   only:
@@ -645,14 +616,6 @@ stripe_extract_about_gitlab_manual:
 
 stripe_extract_githost_manual:
   <<: *stripe_extract_githost
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
-zendesk_snowflake_manual:
-  <<: *zendesk_extract
   only:
     - branches
   except:
