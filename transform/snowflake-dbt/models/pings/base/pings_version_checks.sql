@@ -1,2 +1,2 @@
 SELECT *
-FROM raw.version_db.version_checks
+FROM raw.gcloud_postgres_stitch.version_version_checks

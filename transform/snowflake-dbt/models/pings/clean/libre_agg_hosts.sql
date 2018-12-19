@@ -14,7 +14,7 @@ dorg_joined AS (
       'DiscoverOrg' :: TEXT AS source
     FROM
       libre
-      INNER JOIN discoverorg_cache AS dorg ON libre.clean_domain = dorg.domain
+      INNER JOIN {{ref('discoverorg_cache')}} AS dorg ON libre.clean_domain = dorg.domain
     WHERE dorg.company_name IS NOT NULL),
 
 
@@ -33,7 +33,7 @@ cbit_joined AS (
       WHERE dorg_joined.the_clean_url ISNULL
     ) dorg_remainder
 
-    JOIN clearbit_cache AS cbit ON dorg_remainder.clean_domain = cbit.domain
+    JOIN {{ref('clearbit_cache')}} AS cbit ON dorg_remainder.clean_domain = cbit.domain
   WHERE cbit.company_name IS NOT NULL),
 
 
@@ -52,7 +52,7 @@ whois_joined AS (
             cbit_joined.the_clean_url ISNULL
     ) AS cbit_remainder
 
-    JOIN whois_cache AS whois ON cbit_remainder.clean_domain = whois.domain
+    JOIN {{ref('whois_cache')}} AS whois ON cbit_remainder.clean_domain = whois.domain
   WHERE whois.name IS NOT NULL
 )
 

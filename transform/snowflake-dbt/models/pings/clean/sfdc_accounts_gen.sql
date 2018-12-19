@@ -30,7 +30,7 @@ host files (uniquely identified by the clean_domain) where there is no name matc
         id,
         name,
         type
-      FROM sfdc.account) AS sf
+      FROM raw.salesforce_stitch.account) AS sf
       ON lah.company_name = sf.name
       AND sf.type != 'Customer'
   WHERE sf.name IS NULL
@@ -58,7 +58,7 @@ LEFT OUTER JOIN
       sfdc.type,
       sfdc.website                                              AS original,
       regexp_replace(sfdc.website, '^(http(s)?\://)?www\.', '') AS fixed
-    FROM sfdc.account AS sfdc
+    FROM raw.salesforce_stitch.account AS sfdc
     WHERE website IS NOT NULL
   ) AS sf
     ON lah.website = sf.fixed

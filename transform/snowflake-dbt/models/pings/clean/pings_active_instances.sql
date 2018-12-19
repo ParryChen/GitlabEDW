@@ -8,7 +8,7 @@
 
 WITH active_instances AS (
     SELECT
-      host_id::text,
+      to_varchar(host_id) as host_id,
       gitlab_version AS version,
       created_at,
       'version_ping' AS ping_type
@@ -17,9 +17,9 @@ WITH active_instances AS (
         WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)
     {% endif %}
 
-    UNION
+    UNION ALL
     SELECT
-      coalesce(host_id::text, uuid) as host_id,
+      coalesce(to_varchar(host_id), to_varchar(uuid)) as host_id,
       version,
       created_at,
       'usage_ping' AS ping_type
