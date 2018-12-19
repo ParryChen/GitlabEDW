@@ -276,7 +276,7 @@ users:
         can_login: yes
         member_of:
             - reporter
-            = dtang
+            - dtang
 
     - eburke:
         can_login: yes
