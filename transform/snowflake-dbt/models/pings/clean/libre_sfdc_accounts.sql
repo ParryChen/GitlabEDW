@@ -29,7 +29,7 @@ SELECT
   host.license_id                                               AS License_Ids__c,
   host.mattermost_enabled                                       AS Mattermost_Enabled__c,
   host.source                                                   AS Host_Data_Source__c
-FROM sfdc.account sf
+FROM raw.salesforce_stitch.account sf
   INNER JOIN host_data AS host
     ON host.company_name = sf.name
 WHERE sf.isdeleted = FALSE
@@ -54,7 +54,7 @@ SELECT
   host.license_id                                               AS License_Ids__c,
   host.mattermost_enabled                                       AS Mattermost_Enabled__c,
   host.source                                                   AS Host_Data_Source__c
-FROM sfdc.account sf
+FROM raw.salesforce_stitch.account sf
   INNER JOIN host_data AS host
     ON host.clean_domain = regexp_replace(sf.website, '^(http(s)?\://)?www\.', '')
 WHERE sf.isdeleted = FALSE

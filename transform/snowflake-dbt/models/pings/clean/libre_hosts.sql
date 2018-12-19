@@ -19,13 +19,13 @@ SELECT
   max(greatest(udc.version, vcc.gitlab_version)) AS gitlab_version,
   max(greatest(udc.updated_at, vcc.updated_at))  AS ping_date,
   max(greatest(udc.host_id, vcc.host_id))        AS host_id,
-  max(udc.stats :: TEXT) :: JSON                 AS ping_usage_data,
-  max(vcc.request_data :: TEXT) :: JSON          AS ping_version_data,
+  max(parse_json(udc.stats))                     AS ping_usage_data,
+  max(parse_json(vcc.request_data))              AS ping_version_data,
   max(udc.active_user_count)                     AS active_user_count,
   max(udc.edition)                               AS gitlab_edition,
-  string_agg(DISTINCT udc.installation_type :: TEXT, ', ')       AS installation_type,
-  string_agg(DISTINCT udc.license_id :: TEXT, ', ')       AS license_id,
-  max(udc.mattermost_enabled :: TEXT) :: BOOLEAN AS mattermost_enabled
+  listagg(DISTINCT udc.installation_type :: TEXT, ', ')       AS installation_type,
+  listagg(DISTINCT udc.license_id :: TEXT, ', ')       AS license_id,
+  max(udc.mattermost_enabled) AS mattermost_enabled
 
 
 FROM usage_pings AS udc

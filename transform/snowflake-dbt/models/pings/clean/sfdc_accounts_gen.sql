@@ -34,7 +34,7 @@ host files (uniquely identified by the clean_domain) where there is no name matc
       ON lah.company_name = sf.name
       AND sf.type != 'Customer'
   WHERE sf.name IS NULL
-        AND clean_domain !~ '\d+\.\d+.\d+\.\d+'
+        AND clean_domain NOT LIKE '\d+\.\d+.\d+\.\d+'
         AND lah.company_name NOT IN ('Microsoft', 'Amazon.com')
   GROUP BY clean_domain
 )
@@ -64,7 +64,7 @@ LEFT OUTER JOIN
     ON lah.website = sf.fixed
     AND sf.type != 'Customer'
 WHERE sf.fixed IS NULL
-      AND website !~ '\d+\.\d+.\d+\.\d+'
+      AND website NOT LIKE '\d+\.\d+.\d+\.\d+'
       AND lah.name NOT IN ('Microsoft', 'Amazon.com')
 GROUP BY website
 
