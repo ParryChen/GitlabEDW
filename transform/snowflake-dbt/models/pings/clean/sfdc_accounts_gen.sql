@@ -1,4 +1,5 @@
 -- This generates the records that need to be uploaded to SFDC as new accounts
+{% set ip_pattern = "'^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$'"%}
 
 with libre_agg as (
   SELECT * FROM {{ ref('libre_agg_hosts') }}
@@ -34,7 +35,7 @@ host files (uniquely identified by the clean_domain) where there is no name matc
       ON lah.company_name = sf.name
       AND sf.type != 'Customer'
   WHERE sf.name IS NULL
-        AND clean_domain NOT LIKE '\d+\.\d+.\d+\.\d+'
+        AND NOT rlike(clean_domain, {{ ip_pattern }}, 'i')
         AND lah.company_name NOT IN ('Microsoft', 'Amazon.com')
   GROUP BY clean_domain
 )
@@ -64,7 +65,7 @@ LEFT OUTER JOIN
     ON lah.website = sf.fixed
     AND sf.type != 'Customer'
 WHERE sf.fixed IS NULL
-      AND website NOT LIKE '\d+\.\d+.\d+\.\d+'
+      AND NOT rlike(website, {{ ip_pattern }}, 'i')
       AND lah.name NOT IN ('Microsoft', 'Amazon.com')
 GROUP BY website
 
