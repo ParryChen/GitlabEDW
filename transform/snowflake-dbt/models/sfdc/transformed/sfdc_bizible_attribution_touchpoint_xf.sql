@@ -10,6 +10,7 @@ WITH opps AS (
 
 
     SELECT
+      date_trunc('month',opps.sales_qualified_date)                 AS sales_qualified_month,
       touches.*,
       CASE
         WHEN marketing_channel_path = 'CPC.AdWords'
@@ -29,7 +30,7 @@ WITH opps AS (
           THEN 'Web Direct'
         WHEN marketing_channel_path = 'Marketing Site.Organic'
                   OR (medium = 'Marketing Site' AND marketing_channel_path = 'NULL')
-          THEN 'Organic'
+          THEN 'Organic Search'
         WHEN marketing_channel_path IN ('Sponsorship','Speaking Session')
           THEN 'Paid Sponsorship'
         ELSE 'Unknown'
