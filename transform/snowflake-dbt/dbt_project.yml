@@ -58,9 +58,8 @@ models:
     gitlab_snowflake:
       date:
         base:
-            enabled: true
-            materialized: table
-
+          enabled: true
+          materialized: table
       gitter:
         base:
           enabled: true
