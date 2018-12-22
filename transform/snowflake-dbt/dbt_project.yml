@@ -66,3 +66,7 @@ models:
         transformed:
           enabled: true
           materialized: table
+      zuora:
+        xf:
+          enabled: true
+          materialized: table
