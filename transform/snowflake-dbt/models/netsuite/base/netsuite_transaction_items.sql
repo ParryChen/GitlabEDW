@@ -1,7 +1,7 @@
 with base as (
 
     SELECT *
-    FROM raw.netsuite_stitch.netsuite_transaction_items
+    FROM raw.gcloud_postgres_stitch.netsuite_transaction_items
 
 ), renamed as (
 

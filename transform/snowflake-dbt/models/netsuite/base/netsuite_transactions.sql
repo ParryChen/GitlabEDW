@@ -1,7 +1,7 @@
 with base as (
 
     SELECT *
-    FROM raw.netsuite_stitch.netsuite_transaction
+    FROM raw.gcloud_postgres_stitch.netsuite_transactions
 
 ), renamed as (
 
@@ -33,8 +33,8 @@ with base as (
           --next_approver_name
           entity_id,
           entity_name,
-          billing_account_id,
-          billing_account_name,
+          --billing_account_id,
+          --billing_account_name,
           --recurring_bill
           --entity_tax_reg_num_id
           --entity_tax_reg_num_name
@@ -244,7 +244,7 @@ with base as (
           ar_acct_name,
           customer_id,
           customer_name,
-          deposit_list,
+          --deposit_list,
           --is_recurring_payment
           payment,
           payment_method_id,

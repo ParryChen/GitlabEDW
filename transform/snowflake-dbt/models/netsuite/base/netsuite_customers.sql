@@ -9,13 +9,13 @@ with base as (
 
 ), renamed as (
 
-	SELECT internal_id as customer_id,
-		company_name as customer_name,
-       	entity_id as entity_name,
+	SELECT internalid as customer_id,
+		companyname as customer_name,
+       	entityid as entity_name,
        	balance,
-       	consol_balance as consolidated_balance,
-       	consol_days_overdue as consolidated_balance_days_overdue,
-       	overdue_balance
+       	consolbalance as consolidated_balance,
+       	consoloverduebalance as consolidated_balance_days_overdue,
+       	overduebalance
     FROM base
 
 )

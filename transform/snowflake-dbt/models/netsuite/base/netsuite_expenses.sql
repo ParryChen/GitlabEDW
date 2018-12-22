@@ -5,7 +5,7 @@
 with base as (
 
     SELECT *
-    FROM raw.netsuite_stitch.netsuite_expenses
+    FROM raw.gcloud_postgres_stitch.netsuite_expenses
 
 ), renamed as (
 
@@ -22,10 +22,10 @@ with base as (
             category_id,
             category_name,
             CASE
-              WHEN account_name ~ 'Contract'
+              WHEN account_name ILIKE '%Contract%'
                THEN substring(md5(memo),16)
               ELSE memo END AS memo,
-            COALESCE(tax1_amt, tax_amount) as tax_amount,
+            tax1_amt as tax_amount,
             tax_code_id,
             tax_code_name,
             --tax_details_reference

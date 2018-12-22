@@ -7,7 +7,7 @@
 with base as (
 
 		SELECT *
-		FROM raw.netsuite_stitch.netsuite_transaction_lines
+		FROM raw.gcloud_postgres_stitch.netsuite_transaction_lines
 
 ), renamed as (
 
@@ -24,11 +24,11 @@ with base as (
 				department_name,
 				entity_id,
 				CASE
-				  WHEN account_name ILIKE 'Contract'
+				  WHEN account_name ILIKE '%Contract%'
 					THEN substring(md5(entity_name),16)
 				  ELSE entity_name END AS entity_name,
 				CASE
-				  WHEN account_name ILIKE 'Contract'
+				  WHEN account_name ILIKE '%Contract%'
 					THEN substring(md5(memo),16)
 				  ELSE memo END AS memo,
 				--amortization_end_date

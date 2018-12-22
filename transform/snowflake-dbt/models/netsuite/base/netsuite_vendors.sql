@@ -5,12 +5,12 @@
 with base as (
 
 		SELECT *
-		FROM raw.netsuite_stitch.netsuite_vendors
+		FROM raw.gcloud_postgres_stitch.netsuite_vendors
 
 ), renamed as (
 
 		SELECT internal_id as internal_vendor_id,
-				account_number as account_number,
+				-- account_number as account_number, NULL
 				--alt_email
 				--alt_name
 				--alt_phone
@@ -32,7 +32,7 @@ with base as (
 				--give_access
 				--home_phone
 				is1099_eligible as is_1099_eligible,
-				is_accountant as is_accountant,
+				--is_accountant as is_accountant, NULL
 				is_inactive as is_inactive,
 				--is_job_resource_vend as is_job_resource_vendor
 				is_person,

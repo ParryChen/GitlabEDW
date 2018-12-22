@@ -5,7 +5,7 @@
 with base as (
 
     SELECT *
-    FROM raw.netsuite_stitch.netsuite_applications
+    FROM raw.gcloud_postgres_stitch.netsuite_applications
 
 ), renamed as (
 

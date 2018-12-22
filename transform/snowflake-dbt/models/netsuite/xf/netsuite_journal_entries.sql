@@ -87,4 +87,4 @@ SELECT
    FROM journal_entries e
      LEFT JOIN consolidated_exchange_rates r
        ON CAST(r.posting_period_id AS INTEGER) = e.posting_period_id
-              AND CAST(r.from_subsidiary_id AS INT) = e.subsidiary_id
+              AND CAST(r.from_subsidiary_id AS INTEGER) = e.subsidiary_id
