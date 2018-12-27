@@ -46,7 +46,9 @@ dbt_snowflake: &dbt_snowflake
   <<: *snowflake_dbt_jobs
   script:
     - dbt deps --profiles-dir profile
-    - dbt run --profiles-dir profile --target prod
+    - dbt run --profiles-dir profile --target prod --exclude snapshots
+    - dbt archive --profile-dir profile --target prod
+    - dbt run --profiles-dir profile --target prod --models snapshots
   only:
     refs:
       - master
@@ -55,11 +57,6 @@ dbt_snowflake: &dbt_snowflake
 
 dbt_snowflake_manual: &dbt_snowflake_manual
   <<: *dbt_snowflake
-  script:
-    - dbt deps --profiles-dir profile
-    - dbt run --profiles-dir profile --target prod --except snapshots
-    - dbt archive --profile-dir profile --target prod
-    - dbt run --profiles-dir profile --target prod --include snapshots
   only:
     refs:
       - branches
