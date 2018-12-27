@@ -23,12 +23,12 @@ archive:
       tables:
         - source_table: sfdc_account
           target_table: sfdc_account_archived
-          updated_at: _last_dbt_run
+          updated_at: _last_dbt_run::timestamp_ntz
           unique_key: account_id
 
         - source_table: sfdc_opportunity
           target_table: sfdc_opportunity_archived
-          updated_at: _last_dbt_run
+          updated_at: _last_dbt_run::timestamp_ntz
           unique_key: opportunity_id
 
 on-run-start:
