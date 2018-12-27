@@ -42,7 +42,7 @@ snowplow_load_manual:
   when: manual
 
 # Model
-dbt_snowflake:
+dbt_snowflake: &dbt_snowflake
   <<: *snowflake_dbt_jobs
   script:
     - dbt deps --profiles-dir profile
@@ -54,10 +54,12 @@ dbt_snowflake:
       - $SNOWFLAKE_DBT
 
 dbt_snowflake_manual: &dbt_snowflake_manual
-  <<: *snowflake_dbt_jobs
+  <<: *dbt_snowflake
   script:
     - dbt deps --profiles-dir profile
-    - dbt run --profiles-dir profile --target prod
+    - dbt run --profiles-dir profile --target prod --except snapshots
+    - dbt archive --profile-dir profile --target prod
+    - dbt run --profiles-dir profile --target prod --include snapshots
   only:
     refs:
       - branches
