@@ -32,7 +32,7 @@
 
         {%- call statement('get_month_diff', fetch_result=True) %}
 
-            select date_trunc('month', current_date) - '{{ month_diff }} month'::INTERVAL + '1 month'::INTERVAL - '1 day'::INTERVAL
+            select dateadd(day, 1, (dateadd(month, 1, (datediff(month, '{{ month_diff }} month', date_trunc('month', current_date))))
 
         {%- endcall -%}
 
