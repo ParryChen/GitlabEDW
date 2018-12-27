@@ -18,7 +18,7 @@ WITH source AS (
 
 
     FROM source
-	WHERE isdeleted is FALSE
+	WHERE isdeleted = FALSE
 
 )
 
