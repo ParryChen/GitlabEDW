@@ -45,10 +45,10 @@ snowplow_load_manual:
 dbt_snowflake: &dbt_snowflake
   <<: *snowflake_dbt_jobs
   script:
-    - dbt deps --profiles-dir profile
-    - dbt run --profiles-dir profile --target prod --exclude snapshots
-    - dbt archive --profile-dir profile --target prod
-    - dbt run --profiles-dir profile --target prod --models snapshots
+    - dbt deps --profiles-dir profile # install packages
+    - dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models
+    - dbt archive --profile-dir profile --target prod # archive tables that snapshot models needs
+    - dbt run --profiles-dir profile --target prod --models snapshots # run snapshot models with fresh archive
   only:
     refs:
       - master
