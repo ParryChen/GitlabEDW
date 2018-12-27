@@ -8,7 +8,7 @@ WITH source AS (
 
 	SELECT
        date_week::DATE,
-		   eligible_upgrades::INTEGER,
+	   eligible_upgrades::INTEGER,
        trials_referred::INTEGER,
        upgrade_revenue::INTEGER,
        trial_revenue::INTEGER
