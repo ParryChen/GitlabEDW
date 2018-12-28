@@ -1,8 +1,15 @@
 with ss_opportunity as (
 
-       SELECT *
-       FROM dbt_archive.sfdc_opportunity_archived
-       WHERE is_deleted=FALSE
+       -- This table has multiple entires for each day
+       -- Join on the date but then only get the latest timestamp for that day
+       SELECT opp1.*
+       FROM dbt_archive.sfdc_opportunity_archived opp1
+       LEFT JOIN dbt_archive.sfdc_opportunity_archived opp2
+         ON opp1.opportunity_id = opp2.opportunity_id
+         AND opp1._last_dbt_run::date = opp2._last_dbt_run::date
+         AND opp1._last_dbt_run >= opp2._last_dbt_run
+       WHERE opp1.is_deleted=FALSE
+         AND opp2._last_dbt_run IS NULL
 
 ), old_ss_opportunity as (
 
@@ -32,7 +39,7 @@ SELECT opportunity_id AS sfdc_opportunity_id,
        acv,
        renewal_acv,
        total_contract_value,
-       'stitch' AS origin
+       'stitch' AS origin --denote that these rows come from stitch
 
 FROM ss_opportunity
 
@@ -61,6 +68,6 @@ SELECT id AS sfdc_opportunity_id,
        ACV__c AS acv,
        Renewal_ACV__c AS renewal_acv,
        Amount AS total_contract_value,
-       'legacy' AS origin
+       'legacy' AS origin --denote that these rows were loaded from cloudsql and the legacy sfdc extractor
 
 FROM old_ss_opportunity
