@@ -78,6 +78,7 @@ with raw_ss_opportunity as (
              'legacy' AS origin --denote that these rows were loaded from cloudsql and the legacy sfdc extractor
 
       FROM raw_legacy_ss_opportunity
+      WHERE sub_row = 1
 
 )
 
