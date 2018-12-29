@@ -39,9 +39,16 @@ with raw_ss_opportunity as (
 
 ), raw_legacy_ss_opportunity as (
 
-       SELECT *
-       FROM raw.gcloud_postgres_stitch.sfdc_derived_ss_opportunity
-       WHERE isdeleted=FALSE
+      SELECT
+      *,
+      row_number()
+      OVER (
+        PARTITION BY
+          id,
+          snapshot_date
+        ORDER BY snapshot_date DESC ) AS sub_row
+    FROM "RAW"."GCLOUD_POSTGRES_STITCH"."SFDC_DERIVED_SS_OPPORTUNITY"
+    WHERE isdeleted=False
 
 ), legacy_ss_opportunity as (
 
