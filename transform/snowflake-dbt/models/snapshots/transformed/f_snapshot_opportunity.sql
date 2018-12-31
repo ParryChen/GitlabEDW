@@ -27,7 +27,7 @@ curr_snapshot as (
 
 SELECT o.sfdc_opportunity_id AS opportunity_id
        , o.record_type_id
-	     , o.snapshot_date AS snapshot_date
+	     , o.snapshot_date::date AS snapshot_date
        , a.id AS account_id
        , s.stage_id AS opportunity_stage_id
        , l.id AS lead_source_id

@@ -7,7 +7,7 @@ with raw_ss_opportunity as (
        LEFT JOIN dbt_archive.sfdc_opportunity_archived opp2
          ON opp1.opportunity_id = opp2.opportunity_id
          AND opp1._last_dbt_run::date = opp2._last_dbt_run::date
-         AND opp1._last_dbt_run >= opp2._last_dbt_run
+         AND opp1._last_dbt_run > opp2._last_dbt_run
        WHERE opp1.is_deleted=FALSE
          AND opp2._last_dbt_run IS NULL
 
@@ -54,7 +54,7 @@ with raw_ss_opportunity as (
 
       SELECT id AS sfdc_opportunity_id,
              recordtypeid AS record_type_id,
-             snapshot_date,
+             snapshot_date::date,
              accountid AS account_id,
              stagename AS stage_name,
              leadsource AS lead_source,
@@ -85,7 +85,7 @@ with raw_ss_opportunity as (
 SELECT *
 FROM ss_opportunity
 
-UNION ALL
+UNION
 
 SELECT *
 FROM legacy_ss_opportunity
