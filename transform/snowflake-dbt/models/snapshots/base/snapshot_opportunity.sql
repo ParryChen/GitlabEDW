@@ -54,7 +54,7 @@ with raw_ss_opportunity as (
 
       SELECT id AS sfdc_opportunity_id,
              recordtypeid AS record_type_id,
-             snapshot_date::date,
+             snapshot_date::date AS snapshot_date,
              accountid AS account_id,
              stagename AS stage_name,
              leadsource AS lead_source,

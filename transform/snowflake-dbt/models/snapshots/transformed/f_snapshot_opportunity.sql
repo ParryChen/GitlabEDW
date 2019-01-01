@@ -32,11 +32,11 @@ SELECT o.sfdc_opportunity_id AS opportunity_id
        , s.stage_id AS opportunity_stage_id
        , l.id AS lead_source_id
        , COALESCE(o.sales_type, 'Unknown') AS opportunity_type
-       , o.sales_segment AS opportunity_sales_segmentation
-       , o.sales_qualified_date
-       , o.sales_accepted_date
+       , o.sales_segment AS opportunity_sales_segmenation
+       , o.sales_qualified_date::date AS sales_qualified_date
+       , o.sales_accepted_date::date AS sales_accepted_date
        , o.generated_source AS sales_qualified_source
-       , o.close_date AS opportunity_closedate
+       , o.close_date::date AS opportunity_closedate
        , COALESCE(o.opportunity_name, 'Unknown') as opportunity_name
        , o.reason_for_loss
        , o.reason_for_loss_details
