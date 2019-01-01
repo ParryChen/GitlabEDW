@@ -19,10 +19,6 @@ account as (
 oppstage as (
 		select * from {{ ref('dim_opportunitystage') }}
 
-),
-
-curr_snapshot as (
-		select * from {{ ref('f_opportunity') }}
 )
 
 SELECT o.sfdc_opportunity_id AS opportunity_id
