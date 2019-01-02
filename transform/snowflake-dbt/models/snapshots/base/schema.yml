@@ -15,7 +15,7 @@ models:
           tests:
               - not_null
 
-        - name: ownerid
+        - name: owner_id
           description: The ID of the user who recorded the event
           tests:
               - not_null
