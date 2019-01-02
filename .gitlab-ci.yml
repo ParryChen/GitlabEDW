@@ -35,30 +35,6 @@ include:
 
 # Stage: review
 
-cloudsql_review: &cloudsql_review
-  stage: review
-  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
-  variables:
-    GIT_STRATEGY: clone
-  tags:
-    - analytics
-  script:
-    - ci_helpers.py manage_instances
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    on_stop: review_stop
-  only:
-    - branches
-  except:
-    - master
-    - $TEST_PIPELINE
-
-cloudsql_review_refresh:
-  <<: *cloudsql_review
-  variables:
-    FORCE: "true"
-  when: manual
-
 snowflake_review: &snowflake_review
   stage: review
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
@@ -98,44 +74,6 @@ snowflake_review_refresh:
   when: manual
 
 # Stage: setup
-
-refresh_dev: &refresh_dev
-  <<: *job_housekeeping
-  stage: setup
-  variables:
-    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_STRATEGY: clone
-  script:
-    - ci_helpers.py refresh_dev_instance
-    - ci_helpers.py use_proxy "python3 orchestration/grant_roles.py"
-  only:
-    refs:
-      - master
-    variables:
-      - $REFRESH_DEV
-
-force_refresh_dev:
-  <<: *refresh_dev
-  variables:
-    GCP_INSTANCE_NAME: $GCP_PRODUCTION_INSTANCE_NAME
-    GIT_DEPTH: 1
-    FORCE: "true"
-  when: manual
-
-update_db: &update_db
-  <<: *job_housekeeping
-  stage: setup
-  script:
-    - ci_helpers.py use_proxy "python3 orchestration/grant_roles.py"
-  only:
-    - branches
-  except:
-    - master
-    - $TEST_PIPELINE
-
-force_update_db:
-  <<: *update_db
-  when: manual
 
 .snowflake_permissions: &snowflake_permissions
   stage: setup
@@ -194,36 +132,6 @@ sfdc_update:
     variables:
       - $SFDC_UPDATE
 
-sfdc_snapshot: &sfdc_snapshot
-  stage: update
-  <<: *job_definition
-  script:
-    - ci_helpers.py use_proxy "python3 extract/util/snapshot_opportunity.py"
-    - ci_helpers.py use_proxy "python3 extract/util/snapshot_account.py"
-  only:
-    refs:
-      - master
-    variables:
-      - $SFDC_SNAPSHOT
-
-sfdc_update_manual:
-  stage: update
-  <<: *job_definition
-  script:
-    - ci_helpers.py use_proxy "python3 transform/sfdc_processor.py"
-  only:
-    refs:
-      - branches
-  when: manual
-
-sfdc_snapshot_manual:
-  stage: update
-  <<: *sfdc_snapshot
-  only:
-    refs:
-      - branches
-  when: manual
-
 # Stage: publish
 
 # ======
@@ -278,7 +186,6 @@ review_stop:
     - git clone $CI_REPOSITORY_URL
     - pip3 install -U snowflake-sqlalchemy
     - analytics/orchestration/manage_snowflake.py delete_clone
-    - analytics/orchestration/ci_helpers.py delete_instance
   when: manual
   allow_failure: true
   only:
