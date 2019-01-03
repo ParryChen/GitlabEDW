@@ -34,6 +34,28 @@ include:
 
 # Stage: review
 
+cloudsql_review: &cloudsql_review
+  stage: review
+  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  variables:
+    GIT_STRATEGY: clone
+  tags:
+    - analytics
+  script:
+    - ci_helpers.py manage_instances
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    on_stop: review_stop
+  only:
+    - branches
+  when: manual
+
+cloudsql_review_refresh:
+  <<: *cloudsql_review
+  variables:
+    FORCE: "true"
+  when: manual
+
 snowflake_review: &snowflake_review
   stage: review
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
@@ -73,6 +95,15 @@ snowflake_review_refresh:
   when: manual
 
 # Stage: setup
+
+update_db: &update_db
+  <<: *job_housekeeping
+  stage: setup
+  script:
+    - ci_helpers.py use_proxy "python3 orchestration/grant_roles.py"
+  only:
+    - branches
+  when: manual
 
 .snowflake_permissions: &snowflake_permissions
   stage: setup
@@ -118,19 +149,6 @@ permission_bot_snowflake_dry_manual:
 
 # Stage: update
 
-sfdc_update:
-  stage: update
-  <<: *job_definition
-  variables:
-    MELT_CI_RETRIES: 0
-  script:
-    - ci_helpers.py use_proxy "python3 transform/sfdc_processor.py"
-  only:
-    refs:
-      - master
-    variables:
-      - $SFDC_UPDATE
-
 sfdc_snapshot: &sfdc_snapshot
   stage: update
   <<: *job_definition
@@ -142,6 +160,15 @@ sfdc_snapshot: &sfdc_snapshot
       - master
     variables:
       - $SFDC_SNAPSHOT
+
+sfdc_snapshot_manual:
+  stage: update
+  <<: *sfdc_snapshot
+  only:
+    refs:
+      - branches
+  when: manual
+
 
 # Stage: publish
 
