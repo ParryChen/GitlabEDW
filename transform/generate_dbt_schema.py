@@ -18,7 +18,7 @@ def engine_factory(config_dict: Dict) -> Engine:
         user = config_dict['SNOWFLAKE_TRANSFORM_USER'],
         password = config_dict['SNOWFLAKE_PASSWORD'],
         database = config_dict['SNOWFLAKE_TRANSFORM_DATABASE'],
-        schema = config_dict['SNOWFLAKE_TRANSFORM_SCHEMA'],
+        schema = 'INFORMATION_SCHEMA',
         warehouse = config_dict['SNOWFLAKE_TRANSFORM_WAREHOUSE'],
         role = config_dict['SNOWFLAKE_TRANSFORM_ROLE'],
         timezone = config_dict['SNOWFLAKE_TIMEZONE'],
@@ -32,10 +32,11 @@ def write_schema(table_names: List[str]) -> None:
     """
 
     with open("schema.yml", "w") as f:
-        f.write("version: 2 \n \n")
+        f.write("version: 2\n\n")
         f.write("models:")
 
         for table_name in table_names:
+            logging.info(f'Fetching info for table: {table_name}')
             f.write("  - name: "+ table_name.lower() +":\n")
             f.write("    description:\n\n")
             f.write("      columns:\n")
@@ -53,10 +54,10 @@ def write_schema(table_names: List[str]) -> None:
 
             for column_name in column_names[:-1]:
                 f.write("        - name: " + column_name + "\n")
-                f.write("          description: \"\" \n")
+                f.write("          description:\"\"\n")
             else:
                 f.write("        - name: " + column_names[-1] + "\n")
-                f.write("          description: \n \n")
+                f.write("          description:\n\n")
 
 
 
@@ -71,14 +72,17 @@ def main(engine: Engine) -> None:
     table_names_df = pd.read_sql_query(query, engine)
     table_names = list(table_names_df['table_name'])
 
-    write_schema(tables_names)
+    write_schema(table_names)
 
 if __name__ == '__main__':
     logging.basicConfig(level=20)
     logging.info('Starting schema generation script...')
     config_dict = env.copy()
+
     logging.info('Creating engine...')
     engine = engine_factory(config_dict)
+    logging.info(f'Engine Created: {engine}')
+
     logging.info('Creating schema file...')
     main(engine)
     logging.info('Schema generated successfully.')
