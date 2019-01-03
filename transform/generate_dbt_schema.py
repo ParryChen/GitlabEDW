@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import logging
 from os import environ as env
 
@@ -60,7 +62,6 @@ def write_schema(table_names: List[str]) -> None:
                 f.write("          description:\n\n")
 
 
-
 def main(engine: Engine) -> None:
 
     query = """
@@ -73,6 +74,7 @@ def main(engine: Engine) -> None:
     table_names = list(table_names_df['table_name'])
 
     write_schema(table_names)
+
 
 if __name__ == '__main__':
     logging.basicConfig(level=20)
