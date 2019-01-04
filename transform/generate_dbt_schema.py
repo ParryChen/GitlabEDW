@@ -35,12 +35,12 @@ def write_schema(table_names: List[str]) -> None:
 
     with open("schema.yml", "w") as f:
         f.write("version: 2\n\n")
-        f.write("models:")
+        f.write("models:\n")
 
         for table_name in table_names:
             logging.info(f'Fetching info for table: {table_name}')
             f.write("  - name: "+ table_name.lower() +":\n")
-            f.write("    description:\n\n")
+            f.write("    description:\n")
             f.write("      columns:\n")
 
             column_query = """
@@ -59,7 +59,7 @@ def write_schema(table_names: List[str]) -> None:
                 f.write("          description:\"\"\n")
             else:
                 f.write("        - name: " + column_names[-1] + "\n")
-                f.write("          description:\n\n")
+                f.write("          description:\"\"\n\n")
 
 
 def main(engine: Engine) -> None:
