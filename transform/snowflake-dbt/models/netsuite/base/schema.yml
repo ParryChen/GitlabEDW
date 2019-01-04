@@ -83,7 +83,7 @@ models:
           - name: internal_id
             tests:
                 - not_null
-          - name: deleted_timestampe
+          - name: deleted_timestamp
             tests:
                 - not_null
 
