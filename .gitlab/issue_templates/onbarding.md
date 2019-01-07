@@ -11,7 +11,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab data te
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
 - [ ] Read the following pages of the handbook in their entirety. 
-   - [ ] [Data & Analytic](https://about.gitlab.com/handbook/business-ops/data-and-analytics/index.html)
+   - [ ] [Data & Analytics](https://about.gitlab.com/handbook/business-ops/data-and-analytics/index.html)
    - [ ] [Business Operations](https://about.gitlab.com/handbook/business-ops/)
    - [ ] [Data Quality Process](https://about.gitlab.com/handbook/business-ops/data-quality-process/)
 - [ ] Watch @tlapiana's [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team works.
@@ -26,7 +26,7 @@ As you read in the handbook, we currently use Stitch and Meltano for extracting 
 ## dbt
 
 - [ ] Familiarize yourself with [dbt](https://www.getdbt.com/), which we use for transformations in the data warehouse, as it gives us a way to source control the SQL. 
-- [ ] [This article](https://blog.fishtownanalytics.com/what-e actly-is-dbt-47ba57309068) talks about the what/why.
+- [ ] [This article](https://blog.fishtownanalytics.com/what-exactly-is-dbt-47ba57309068) talks about the what/why.
 - [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running. Do not hesitate to ask for help configuring your `profiles.yml` file. 
 - [ ] Read [how we use dbt](https://gitlab.com/meltano/analytics#dbt), especially our coding conventions.
 - [ ] [Official Docs](https://docs.getdbt.com)
