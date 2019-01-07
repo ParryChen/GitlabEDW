@@ -1,25 +1,53 @@
 #!/usr/bin/python3
 
-import os
 import json
 import logging
+import os
 from datetime import datetime
+from sys import exit
 
+import pandas as pd
 import psycopg2
 from simple_salesforce import Salesforce
+from snowflake.sqlalchemy import URL
+from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from toolz import dicttoolz
+from typing import Dict, List
+
 from hosts_to_sfdc.dw_setup import host, username, password, database
 
 
-sf_username= os.environ.get('SFDC_USERNAME')
-sf_password= os.environ.get('SFDC_PASSWORD_NOTOKEN')
-sf_security_token= os.environ.get('SFDC_SECURITY_TOKEN')
+def salesforce_factory(config_dict: Dict) -> Salesforce:
+    """
+    Generate a salesforce connection object from config values.
+    """
 
-sf = Salesforce(username=sf_username, password=sf_password, security_token=sf_security_token, sandbox=False)
+    sf_username = config_dict['SFDC_USERNAME']
+    sf_password = config_dict['SFDC_PASSWORD']
+    sf_security_token = config_dict['SFDC_SECURITY_TOKEN']
 
-mydb = psycopg2.connect(host=host, user=username,
-                            password=password, dbname=database)
-cursor = mydb.cursor()
+    sf = Salesforce(username=sf_username, password=sf_password, security_token=sf_security_token, sandbox=False)
+
+    return sf
+
+
+def snowflake_engine_factory(config_dict: Dict) -> Engine:
+    """
+    Generate a snowflake engine based on a dict.
+    """
+
+    engine = create_engine(URL(
+        account = config_dict['SNOWFLAKE_ACCOUNT'],
+        user = config_dict['SNOWFLAKE_TRANSFORM_USER'],
+        password = config_dict['SNOWFLAKE_PASSWORD'],
+        database = config_dict['SNOWFLAKE_TRANSFORM_DATABASE'],
+        schema = 'SFDC_UPDATE',
+        warehouse = config_dict['SNOWFLAKE_TRANSFORM_WAREHOUSE'],
+        role = config_dict['SNOWFLAKE_TRANSFORM_ROLE'],
+    ))
+    return engine
+
 
 def get_sfdc_fieldnames(object_name):
     sfdc_object = getattr(sf, object_name).describe()
@@ -29,7 +57,6 @@ def get_sfdc_fieldnames(object_name):
     return sf_fields
 
 
-# Match Postgres fields with SFDC fields
 def generate_column_mapping(postgres_table, sfdc_object):
     """
     Returns a dictionary mapping the postgres column name to the sfdc object name
@@ -37,14 +64,15 @@ def generate_column_mapping(postgres_table, sfdc_object):
     :param sfdc_object:
     :return:
     """
-    db_query = "SELECT column_name FROM information_schema.columns WHERE table_name = %s"
-    logger.debug("Executing query %s", cursor.mogrify(db_query, (postgres_table,)))
+    db_query = "SELECT column_name FROM information_schema.columns WHERE table_name = "
+    logging.info("Executing query %s", cursor.mogrify(db_query, (postgres_table,)))
     col_cursor=mydb.cursor()
     col_cursor.execute(db_query, (postgres_table,))
 
     db_fields = [result[0] for result in col_cursor]
     sf_fields = get_sfdc_fieldnames(sfdc_object)
 
+    exit()
     mapping = dict()
 
     for db_col in db_fields:
@@ -56,15 +84,13 @@ def generate_column_mapping(postgres_table, sfdc_object):
 
 
 # Get Hosts to Upload
-def upload_hosts():
+def upload_hosts(salesforce: Salesforce, snowflake_engine: Engine) -> None:
     """
     Funciton that gets all host records, checks them against what exists in
     SFDC, upserts if they exist and inserts if they don't.
-    :return:
     """
-    host_query = "SELECT * FROM version.libre_sfdc_accounts"
-    host_cursor = mydb.cursor()
-    host_cursor.execute(host_query)
+    host_query = "SELECT * FROM analytics.libre_sfdc_accounts"
+    host_df = pd.read_sql_query(host_query, snowflake_engine)
 
     column_mapping = generate_column_mapping('libre_sfdc_accounts', 'Host__c')
 
@@ -106,35 +132,35 @@ def upload_hosts():
 
     upsert_count = len(upsert_obj)
     if upsert_count != 0:
-        logger.debug("%s hosts to upsert.", upsert_count)
+        logging.info("%s hosts to upsert.", upsert_count)
 
         upsert_results = sf.bulk.Host__c.upsert(upsert_obj, "Id")
 
         for result in upsert_results:
             if result.get("success", True) is False:
-                logger.debug("Error on SFDC id: %s", result.get("id", None))
+                logging.info("Error on SFDC id: %s", result.get("id", None))
                 for error in result.get("errors", []):
                     new_error=dicttoolz.dissoc(error, "message")
-                    logger.debug(json.dumps(new_error, indent=2))
+                    logging.info(json.dumps(new_error, indent=2))
     else:
-        logger.debug("No hosts to upsert.")
+        logging.info("No hosts to upsert.")
 
 def bulk_error_report(bulk_query_result, success_statement):
     for result in bulk_query_result:
         if result.get("success", True) is False:
-            logger.debug("Error on SFDC id: %s", result.get("id", None))
+            logging.info("Error on SFDC id: %s", result.get("id", None))
             for error in result.get("errors", []):
                 new_error = dicttoolz.dissoc(error, "message")
-                logger.debug(json.dumps(new_error, indent=2))
+                logging.info(json.dumps(new_error, indent=2))
         else:
-            logger.debug("%s - %s", success_statement, result.get("id", None))
+            logging.info("%s - %s", success_statement, result.get("id", None))
 
 
 def update_accounts():
     account_query = "SELECT * FROM version.sfdc_update"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
-    logger.debug("Found %s accounts to update.", account_cursor.rowcount)
+    logging.info("Found %s accounts to update.", account_cursor.rowcount)
 
     column_mapping = generate_column_mapping('sfdc_update', 'Account')
     correct_column_names = [column_mapping.get(desc[0]) for desc in account_cursor.description]
@@ -150,10 +176,10 @@ def update_accounts():
 
 
     if write_count == 0:
-        logger.debug("No accounts to update.")
+        logging.info("No accounts to update.")
         return
     else:
-        logger.debug("Updating %s Accounts.", write_count)
+        logging.info("Updating %s Accounts.", write_count)
         account_results = sf.bulk.Account.update(update_obj)
 
         bulk_error_report(account_results, "Account Updated")
@@ -165,9 +191,9 @@ def generate_accounts():
     account_query = "SELECT * FROM version.sfdc_accounts_gen"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
-    logger.debug("Found %s accounts to generate.", account_cursor.rowcount)
+    logging.info("Found %s accounts to generate.", account_cursor.rowcount)
     if account_cursor.rowcount == 0:
-        logger.debug("No accounts to generate.")
+        logging.info("No accounts to generate.")
         return
 
     column_mapping = generate_column_mapping('sfdc_accounts_gen', 'Account')
@@ -191,7 +217,7 @@ def generate_accounts():
         # Skips host if host is already an Account
         result_string = result[0] + result[1]
         if existing_accounts.get(result_string, None) is not None:
-            logger.debug("Skipping record. Account already present with Id: %s", existing_accounts.get(result_string))
+            logging.info("Skipping record. Account already present with Id: %s", existing_accounts.get(result_string))
             continue
 
         tmp_dict = dict(zip(correct_column_names, list(result)))
@@ -201,10 +227,10 @@ def generate_accounts():
 
     # Generate SFDC Accounts
     if write_count == 0:
-        logger.debug("No accounts to generate.")
+        logging.info("No accounts to generate.")
         return
     else:
-        logger.debug("Generating %s accounts.", write_count)
+        logging.info("Generating %s accounts.", write_count)
         account_results = sf.bulk.Account.insert(write_obj)
 
         bulk_error_report(account_results, "Generated Account")
@@ -223,10 +249,10 @@ def delete_all_hosts(sf_conn):
     host_count = query.get("totalSize")
 
     if host_count == 0:
-        logger.debug("No hosts to delete.")
+        logging.info("No hosts to delete.")
         return
 
-    logger.debug("Found %s hosts to delete.", query.get("totalSize"))
+    logging.info("Found %s hosts to delete.", query.get("totalSize"))
 
     items_to_delete = []
     for record in query.get("records"):
@@ -237,23 +263,31 @@ def delete_all_hosts(sf_conn):
     print(results)
 
 
-
-logger = logging.getLogger(__name__)
-
-# TODO possibly add CLI interface
-if __name__ == "__main__":
+def main():
+    # Set logging params
     logging.basicConfig(format='%(asctime)s %(message)s',
-                        datefmt='%Y-%m-%d %I:%M:%S %p')
+                        datefmt='%Y-%m-%d %I:%M:%S %p',
+                        level=logging.INFO)
     logging.getLogger(__name__).setLevel(logging.DEBUG)
 
-    logger.debug("Uploading hosts records")
-    upload_hosts()
+    # Get engines and connections
+    config_dict = os.environ.copy()
+    snowflake_engine = snowflake_engine_factory(config_dict)
+    salesforce = salesforce_factory(config_dict)
 
-    logger.debug("Generating SFDC Accounts")
+    logging.info("Uploading hosts records")
+    upload_hosts(salesforce, snowflake_engine)
+
+    logging.info("Generating SFDC Accounts")
     generate_accounts()
 
-    logger.debug("Updating accounts with additional data")
+    logging.info("Updating accounts with additional data")
     update_accounts()
 
     # Don't run this one unless you know what you're doing!
     # delete_all_hosts(sf)
+
+
+# TODO possibly add CLI interface
+if __name__ == "__main__":
+    main()
