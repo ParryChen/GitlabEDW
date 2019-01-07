@@ -1,4 +1,4 @@
-### Tools & Access
+## Tools & Access
 
 Goal: To help bring you, our new data analyst, up to speed in the GitLab data team's analytics stack as efficiently as possible, without sacrificing quality for speed. 
 
@@ -6,28 +6,49 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab data te
 - [ ] Manager: Add to Analytics API user.
 - [ ] Manager: Add to Stitch. 
 - [ ] Manager: Add Developer access to Looker.
-- [ ] Manager: Add to Snowflake. 
+- [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/meltano/analytics#managing-roles-for-snowflake). 
 
-- [ ] New Hire: Read the following pages of the handbook in their entirety. 
-   - [ ] Data & Analytics: https://about.gitlab.com/handbook/business-ops/data-and-analytics/index.html
-   - [ ] Business Operations: https://about.gitlab.com/handbook/business-ops/
-   - [ ] Data Quality Process: https://about.gitlab.com/handbook/business-ops/data-quality-process/
+WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
+
+- [ ] Read the following pages of the handbook in their entirety. 
+   - [ ] [Data & Analytic](https://about.gitlab.com/handbook/business-ops/data-and-analytics/index.html)
+   - [ ] [Business Operations](https://about.gitlab.com/handbook/business-ops/)
+   - [ ] [Data Quality Process](https://about.gitlab.com/handbook/business-ops/data-quality-process/)
+- [ ] Watch @tlapiana's [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team works.
 
 Our data stack looks roughly like this:
 <img src = "https://cdn-images-1.medium.com/max/2000/1*BogoeTTK1OXFU1hPfUyCFw.png">
 
 As you read in the handbook, we currently use Stitch and Meltano for extracting data from its raw sources and loading it into our Snowflake data warehouse. We use open source dbt (more on this in a moment) as our transformation tool and Looker as our business intelligence/data visualization tool. The bulk of your projects and tasks will be in dbt and Looker, so we will spend a lot of time familiarizing yourself with those tools and then dig into specific data sources. 
 
-- [ ] Download a SQL development tool such as [PGAdmin](https://www.pgadmin.org/).
-- [ ] Familiarize yourself with the [Meltano project](https://gitlab.com/meltano/meltano), especially the [elt folder](https://gitlab.com/meltano/meltano/tree/master/elt)
-- [ ] Familiarize yourself with the [ELT container for Meltano](https://gitlab.com/meltano/meltano-elt/)
+- [ ] Download a SQL development tool that is compatible with Snowflake, such as [SQLWorkbench/J](http://sql-workbench.net) or [DataGrip](https://www.jetbrains.com/datagrip/). If you're interested in DataGrip, follow the [instructions to get a JetBrains license in the handbook](https://about.gitlab.com/handbook/tools-and-tips/#jetbrains).
+
+## dbt
+
 - [ ] Familiarize yourself with [dbt](https://www.getdbt.com/), which we use for transformations in the data warehouse, as it gives us a way to source control the SQL. 
-  - [ ] [This article](https://blog.fishtownanalytics.com/what-e actly-is-dbt-47ba57309068) talks about the what/why.
-  - [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running.
-  - [ ] [Official Reference](https://docs.getdbt.com/reference)
+- [ ] [This article](https://blog.fishtownanalytics.com/what-e actly-is-dbt-47ba57309068) talks about the what/why.
+- [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running. Do not hesitate to ask for help configuring your `profiles.yml` file. 
+- [ ] Read [how we use dbt](https://gitlab.com/meltano/analytics#dbt), especially our coding conventions.
+- [ ] [Official Docs](https://docs.getdbt.com)
+- We use dbt to maintain [our own internal documentation](https://meltano.gitlab.io/analytics/dbt/snowflake/#!/model/model.gitlab_dw.zuora_mrr_totals) on the data transformations we have in place. This is a public link. I suggest bookmarking it. 
+
+Snowflake SQL is probably not that different from the dialects of SQL you're already familiar with, but here are a couple of resources to point you in the right direction:
+- [ ] [Differences we found while transition from Postgres to Snowflake](https://gitlab.com/meltano/analytics/issues/645)
+- [ ] [How Compatible are Redshift and Snowflake’s SQL Syntaxes?](https://medium.com/@jthandy/how-compatible-are-redshift-and-snowflakes-sql-syntaxes-c2103a43ae84)
+- [ ] [Snowflake Functions](https://docs.snowflake.net/manuals/sql-reference/functions-all.html)
+
+
+## Looker
+- [ ] Read our Looker [Readme](https://gitlab.com/gitlab-data/looker/blob/master/README.md).
+- [ ] Make an account on training.looker.com. There are four courses. Please take all four, independent of your familiarity with Looker. 
+- [ ] [Additional GitLab training resources on Looker](https://gitlab.com/gitlab-data/looker/#training-sessions-gitlab-internal).
+- [ ] Watch [Creating Explores Your End Users Love](https://www.youtube.com/watch?v=16N2UMAlzco)
+
+
+## Misc
+- [ ] Familiarize yourself with the [Meltano project](https://gitlab.com/meltano/meltano), especially the [elt folder](https://gitlab.com/meltano/meltano/tree/master/elt)
 - [ ] Get setup with Python 3.5.3 and [pipenv](https://docs.pipenv.org/) locally
 - [ ] Familiarize yourself with GitLab CI https://docs.gitlab.com/ee/ci/quick_start/ and our running pipelines
-- [ ] Make an account on training.looker.com
 
 
 ## Salesforce 
