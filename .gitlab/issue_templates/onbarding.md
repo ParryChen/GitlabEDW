@@ -30,7 +30,7 @@ As you read in the handbook, we currently use Stitch and Meltano for extracting 
 - [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running. Do not hesitate to ask for help configuring your `profiles.yml` file. 
 - [ ] Read [how we use dbt](https://gitlab.com/meltano/analytics#dbt), especially our coding conventions.
 - [ ] [Official Docs](https://docs.getdbt.com)
-- We use dbt to maintain [our own internal documentation](https://meltano.gitlab.io/analytics/dbt/snowflake/#!/model/model.gitlab_dw.zuora_mrr_totals) on the data transformations we have in place. This is a public link. I suggest bookmarking it. 
+- [ ] We use dbt to maintain [our own internal documentation](https://meltano.gitlab.io/analytics/dbt/snowflake/#!/model/model.gitlab_dw.zuora_mrr_totals) on the data transformations we have in place. This is a public link. I suggest bookmarking it. 
 
 Snowflake SQL is probably not that different from the dialects of SQL you're already familiar with, but here are a couple of resources to point you in the right direction:
 - [ ] [Differences we found while transition from Postgres to Snowflake](https://gitlab.com/meltano/analytics/issues/645)
@@ -71,4 +71,4 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 ### Metrics and Methods
 
 - [ ] Read through [SaaS Metrics 2.0](http://www.forentrepreneurs.com/saas-metrics-2/) to get a good understanding of general SaaS metrics.
-- [ ] Familiarize yourself with the [GitLab Metrics Sheet](https://docs.google.com/spreadsheets/d/1njA1HIWA4 Yhizy6LmfoIzWqnMV8g8wG0W0KB p7PgQ/edit?usp=sharing) which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
+- [ ] Familiarize yourself with the [GitLab Metrics Sheet] which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
