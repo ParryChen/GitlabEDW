@@ -47,7 +47,7 @@ def snowflake_connection_factory(config_dict: Dict) -> Connect:
     return mydb
 
 
-def get_sfdc_fieldnames(object_name):
+def get_sfdc_fieldnames(object_name, sf):
     sfdc_object = getattr(sf, object_name).describe()
 
     sf_fields = [field.get("name", "Error") for field in sfdc_object.get("fields", [])]
@@ -55,7 +55,8 @@ def get_sfdc_fieldnames(object_name):
     return sf_fields
 
 
-def generate_column_mapping(postgres_table: str, sfdc_object: str, mydb: Connect) -> Dict:
+def generate_column_mapping(postgres_table: str, sfdc_object: str,
+                            sf: Salesforce, mydb: Connect) -> Dict:
     """
     Returns a dictionary mapping the postgres column name to the sfdc object name
     :param postgres_table:
@@ -68,21 +69,20 @@ def generate_column_mapping(postgres_table: str, sfdc_object: str, mydb: Connect
     col_cursor.execute(db_query)
 
     db_fields = [result[0] for result in col_cursor]
-    sf_fields = get_sfdc_fieldnames(sfdc_object)
+    sf_fields = get_sfdc_fieldnames(sfdc_object, sf)
 
-    exit()
     mapping = dict()
 
     for db_col in db_fields:
         for sf_col in sf_fields:
-            if db_col == sf_col.lower():
+            if db_col.lower() == sf_col.lower():
                 mapping[db_col] = sf_col
 
     return mapping
 
 
 # Get Hosts to Upload
-def upload_hosts(salesforce: Salesforce, mydb: Connect) -> None:
+def upload_hosts(sf: Salesforce, mydb: Connect) -> None:
     """
     Funciton that gets all host records, checks them against what exists in
     SFDC, upserts if they exist and inserts if they don't.
@@ -92,7 +92,7 @@ def upload_hosts(salesforce: Salesforce, mydb: Connect) -> None:
     host_cursor.execute(host_query)
 
     column_mapping = generate_column_mapping('libre_sfdc_accounts',
-                                             'Host__c',
+                                             'Host__c', sf,
                                               mydb)
 
     #Generate an ordered list of the correct column mappings
@@ -143,8 +143,11 @@ def upload_hosts(salesforce: Salesforce, mydb: Connect) -> None:
                 for error in result.get("errors", []):
                     new_error=dicttoolz.dissoc(error, "message")
                     logging.info(json.dumps(new_error, indent=2))
+        logging.info("Hosts upsert completed.")
     else:
         logging.info("No hosts to upsert.")
+    return
+
 
 def bulk_error_report(bulk_query_result, success_statement):
     for result in bulk_query_result:
@@ -188,8 +191,8 @@ def update_accounts():
     return
 
 
-def generate_accounts():
-    account_query = "SELECT * FROM version.sfdc_accounts_gen"
+def generate_accounts(sf: Salesforce, mydb: Connect) -> None:
+    account_query = "SELECT * FROM analytics.sfdc_accounts_gen"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
     logging.info("Found %s accounts to generate.", account_cursor.rowcount)
@@ -197,7 +200,7 @@ def generate_accounts():
         logging.info("No accounts to generate.")
         return
 
-    column_mapping = generate_column_mapping('sfdc_accounts_gen', 'Account')
+    column_mapping = generate_column_mapping('sfdc_accounts_gen', 'Account', sf, mydb)
     correct_column_names = [column_mapping.get(desc[0]) for desc in account_cursor.description]
 
     # Checks for Accounts that were created by the API user
@@ -208,7 +211,7 @@ def generate_accounts():
     # Generates a unique string to compare against
     existing_accounts = {}
     for account in sfdc_account_query:
-        account_string = account.get("Name") + account.get("Website")
+        account_string = account.get("Name") + str(account.get("Website"))
         existing_accounts[account_string]=account.get("Id")
 
 
@@ -233,9 +236,9 @@ def generate_accounts():
     else:
         logging.info("Generating %s accounts.", write_count)
         account_results = sf.bulk.Account.insert(write_obj)
-
         bulk_error_report(account_results, "Generated Account")
 
+    logging.info('Account Generation Complete.')
     return
 
 
@@ -280,7 +283,7 @@ def main():
     upload_hosts(salesforce, mydb)
 
     logging.info("Generating SFDC Accounts")
-    generate_accounts()
+    generate_accounts(salesforce, mydb)
 
     logging.info("Updating accounts with additional data")
     update_accounts()
