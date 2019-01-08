@@ -153,7 +153,9 @@ sfdc_update: &sfdc_update
   stage: update
   <<: *job_definition
   script:
-    - python3 transform/sfdc_processor.py
+    - python3 transform/sfdc_processor.py upload_hosts
+    - python3 transform/sfdc_processor.py generate_accounts
+    - python3 transform/sfdc_processor.py update_accounts
   only:
     refs:
       - master

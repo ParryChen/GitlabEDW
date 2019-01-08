@@ -8,6 +8,7 @@ from datetime import datetime
 
 import pandas as pd
 import snowflake.connector
+from fire import Fire
 from simple_salesforce import Salesforce
 from snowflake.connector import Connect
 from toolz import dicttoolz
@@ -82,11 +83,17 @@ def generate_column_mapping(postgres_table: str, sfdc_object: str,
 
 
 # Get Hosts to Upload
-def upload_hosts(sf: Salesforce, mydb: Connect) -> None:
+def upload_hosts(config_dict=None) -> None:
     """
     Funciton that gets all host records, checks them against what exists in
     SFDC, upserts if they exist and inserts if they don't.
     """
+
+    config_dict = config_dict or os.environ.copy()
+    mydb = snowflake_connection_factory(config_dict)
+    sf = salesforce_factory(config_dict)
+    logging.info("Uploading hosts records")
+
     host_query = "SELECT * FROM analytics.libre_sfdc_accounts"
     host_cursor = mydb.cursor()
     host_cursor.execute(host_query)
@@ -160,7 +167,16 @@ def bulk_error_report(bulk_query_result, success_statement):
             logging.info("%s - %s", success_statement, result.get("id", None))
 
 
-def update_accounts(sf: Salesforce, mydb: Connect) -> None:
+def update_accounts(config_dict=None) -> None:
+    """
+    Update Accounts in SFDC that already exist.
+    """
+
+    config_dict = config_dict or os.environ.copy()
+    mydb = snowflake_connection_factory(config_dict)
+    sf = salesforce_factory(config_dict)
+    logging.info("Updating accounts with additional data")
+
     account_query = "SELECT * FROM analytics.sfdc_update"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
@@ -191,7 +207,16 @@ def update_accounts(sf: Salesforce, mydb: Connect) -> None:
     return
 
 
-def generate_accounts(sf: Salesforce, mydb: Connect) -> None:
+def generate_accounts(config_dict=None) -> None:
+    """
+    Generate account records and upload to salesforce.
+    """
+
+    config_dict = config_dict or os.environ.copy()
+    mydb = snowflake_connection_factory(config_dict)
+    sf = salesforce_factory(config_dict)
+    logging.info("Generating SFDC Accounts.")
+
     account_query = "SELECT * FROM analytics.sfdc_accounts_gen"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
@@ -267,7 +292,7 @@ def delete_all_hosts(sf_conn):
     print(results)
 
 
-def main():
+if __name__ == "__main__":
     # Set logging params
     logging.basicConfig(format='%(asctime)s %(message)s',
                         datefmt='%Y-%m-%d %I:%M:%S %p',
@@ -278,20 +303,11 @@ def main():
     config_dict = os.environ.copy()
     mydb = snowflake_connection_factory(config_dict)
     sf = salesforce_factory(config_dict)
-
-    logging.info("Uploading hosts records")
-    upload_hosts(sf, mydb)
-
-    logging.info("Generating SFDC Accounts")
-    generate_accounts(sf, mydb)
-
     logging.info("Updating accounts with additional data")
-    update_accounts(sf, mydb)
 
-    # Don't run this one unless you know what you're doing!
-    # delete_all_hosts(sf)
-
-
-# TODO possibly add CLI interface
-if __name__ == "__main__":
-    main()
+    Fire({
+        'upload_hosts': upload_hosts,
+        'generate_accounts': generate_accounts,
+        'update_accounts': update_accounts,
+        'delete_all_hosts': delete_all_hosts,
+    })
