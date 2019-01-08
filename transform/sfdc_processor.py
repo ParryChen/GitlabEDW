@@ -160,13 +160,13 @@ def bulk_error_report(bulk_query_result, success_statement):
             logging.info("%s - %s", success_statement, result.get("id", None))
 
 
-def update_accounts():
-    account_query = "SELECT * FROM version.sfdc_update"
+def update_accounts(sf: Salesforce, mydb: Connect) -> None:
+    account_query = "SELECT * FROM analytics.sfdc_update"
     account_cursor = mydb.cursor()
     account_cursor.execute(account_query)
     logging.info("Found %s accounts to update.", account_cursor.rowcount)
 
-    column_mapping = generate_column_mapping('sfdc_update', 'Account')
+    column_mapping = generate_column_mapping('sfdc_update', 'Account', sf, mydb)
     correct_column_names = [column_mapping.get(desc[0]) for desc in account_cursor.description]
 
     update_obj = []
@@ -277,16 +277,16 @@ def main():
     # Get engines and connections
     config_dict = os.environ.copy()
     mydb = snowflake_connection_factory(config_dict)
-    salesforce = salesforce_factory(config_dict)
+    sf = salesforce_factory(config_dict)
 
     logging.info("Uploading hosts records")
-    upload_hosts(salesforce, mydb)
+    upload_hosts(sf, mydb)
 
     logging.info("Generating SFDC Accounts")
-    generate_accounts(salesforce, mydb)
+    generate_accounts(sf, mydb)
 
     logging.info("Updating accounts with additional data")
-    update_accounts()
+    update_accounts(sf, mydb)
 
     # Don't run this one unless you know what you're doing!
     # delete_all_hosts(sf)
