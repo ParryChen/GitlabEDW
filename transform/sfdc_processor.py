@@ -3,15 +3,13 @@
 import json
 import logging
 import os
+import sys
 from datetime import datetime
-from sys import exit
 
 import pandas as pd
-import psycopg2
+import snowflake.connector
 from simple_salesforce import Salesforce
-from snowflake.sqlalchemy import URL
-from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from snowflake.connector import Connect
 from toolz import dicttoolz
 from typing import Dict, List
 
@@ -32,12 +30,12 @@ def salesforce_factory(config_dict: Dict) -> Salesforce:
     return sf
 
 
-def snowflake_engine_factory(config_dict: Dict) -> Engine:
+def snowflake_connection_factory(config_dict: Dict) -> Connect:
     """
     Generate a snowflake engine based on a dict.
     """
 
-    engine = create_engine(URL(
+    mydb = snowflake.connector.connect(
         account = config_dict['SNOWFLAKE_ACCOUNT'],
         user = config_dict['SNOWFLAKE_TRANSFORM_USER'],
         password = config_dict['SNOWFLAKE_PASSWORD'],
@@ -45,8 +43,8 @@ def snowflake_engine_factory(config_dict: Dict) -> Engine:
         schema = 'SFDC_UPDATE',
         warehouse = config_dict['SNOWFLAKE_TRANSFORM_WAREHOUSE'],
         role = config_dict['SNOWFLAKE_TRANSFORM_ROLE'],
-    ))
-    return engine
+    )
+    return mydb
 
 
 def get_sfdc_fieldnames(object_name):
@@ -57,17 +55,17 @@ def get_sfdc_fieldnames(object_name):
     return sf_fields
 
 
-def generate_column_mapping(postgres_table, sfdc_object):
+def generate_column_mapping(postgres_table: str, sfdc_object: str, mydb: Connect) -> Dict:
     """
     Returns a dictionary mapping the postgres column name to the sfdc object name
     :param postgres_table:
     :param sfdc_object:
     :return:
     """
-    db_query = "SELECT column_name FROM information_schema.columns WHERE table_name = "
-    logging.info("Executing query %s", cursor.mogrify(db_query, (postgres_table,)))
-    col_cursor=mydb.cursor()
-    col_cursor.execute(db_query, (postgres_table,))
+    db_query = "SELECT column_name FROM information_schema.columns WHERE table_name = '{}'".format(postgres_table.upper())
+    logging.info("Executing query {}".format(db_query))
+    col_cursor = mydb.cursor()
+    col_cursor.execute(db_query)
 
     db_fields = [result[0] for result in col_cursor]
     sf_fields = get_sfdc_fieldnames(sfdc_object)
@@ -84,15 +82,18 @@ def generate_column_mapping(postgres_table, sfdc_object):
 
 
 # Get Hosts to Upload
-def upload_hosts(salesforce: Salesforce, snowflake_engine: Engine) -> None:
+def upload_hosts(salesforce: Salesforce, mydb: Connect) -> None:
     """
     Funciton that gets all host records, checks them against what exists in
     SFDC, upserts if they exist and inserts if they don't.
     """
     host_query = "SELECT * FROM analytics.libre_sfdc_accounts"
-    host_df = pd.read_sql_query(host_query, snowflake_engine)
+    host_cursor = mydb.cursor()
+    host_cursor.execute(host_query)
 
-    column_mapping = generate_column_mapping('libre_sfdc_accounts', 'Host__c')
+    column_mapping = generate_column_mapping('libre_sfdc_accounts',
+                                             'Host__c',
+                                              mydb)
 
     #Generate an ordered list of the correct column mappings
     correct_column_names = [column_mapping.get(desc[0]) for desc in host_cursor.description]
@@ -272,11 +273,11 @@ def main():
 
     # Get engines and connections
     config_dict = os.environ.copy()
-    snowflake_engine = snowflake_engine_factory(config_dict)
+    mydb = snowflake_connection_factory(config_dict)
     salesforce = salesforce_factory(config_dict)
 
     logging.info("Uploading hosts records")
-    upload_hosts(salesforce, snowflake_engine)
+    upload_hosts(salesforce, mydb)
 
     logging.info("Generating SFDC Accounts")
     generate_accounts()
