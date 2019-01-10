@@ -149,6 +149,8 @@ permission_bot_snowflake_dry_manual:
 
 # Stage: update
 
+# Takes data from dbt models, enriches it and uploads it back to SFDC.
+# Also responsible for the tables in the sfdc_updates schema
 sfdc_update: &sfdc_update
   stage: update
   <<: *job_definition
