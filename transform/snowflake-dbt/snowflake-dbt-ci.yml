@@ -17,6 +17,8 @@
     - cd transform/snowflake-dbt/
     - if [ $SNOWFLAKE_DATABASE = "master" ]; then export SNOWFLAKE_TRANSFORM_DATABASE="ANALYTICS"; else export SNOWFLAKE_TRANSFORM_DATABASE="${CI_COMMIT_REF_NAME^^}"; fi
     - echo $SNOWFLAKE_TRANSFORM_DATABASE
+    - pip3 install -U dbt
+    - dbt --version
   tags:
     - analytics
 
