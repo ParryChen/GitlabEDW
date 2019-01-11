@@ -206,7 +206,6 @@ sfdc_snapshot_manual:
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables: *pages_job__variables
   script:
-    - pip3 install -U dbt
     - generate_dbt_docs.sh
   artifacts:
     paths:
