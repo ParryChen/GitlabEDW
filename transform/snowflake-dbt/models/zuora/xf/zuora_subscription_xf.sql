@@ -34,20 +34,22 @@ WITH zuora_subscription AS (
 )
 
 SELECT zuora_subs_fixed.*,
-      coalesce(parent_subscription_slug, zuora_subs_fixed.subscription_name_slugify)  AS subscription_slug_for_counting,
+        renewal_subs.parent_subscription_slug                                     AS parent_subscription_slug,
+
+      --coalesce(parent_subscription_slug, )  AS subscription_slug_for_counting,
       -- Dates
-      date_trunc('month', zuora_subs_fixed.subscription_start_date)::date             AS subscription_start_month,
-      dateadd('month', -1, zuora_subs_fixed.subscription_end_date)::date              AS subscription_end_month,
+      date_trunc('month', zuora_subs_fixed.subscription_start_date)::date         AS subscription_start_month,
+      dateadd('month', -1, zuora_subs_fixed.subscription_end_date)::date          AS subscription_end_month,
 
       -- This properly links a subscription to its renewal so that future subscriptions inherit the proper cohorts.
       {{ case_when }} THEN date_trunc('month', zuora_subs_fixed.contract_effective_date)::date
-          ELSE date_trunc('month', {{ coalescing }}                                       AS cohort_month,
+          ELSE date_trunc('month', {{ coalescing }}                               AS cohort_month,
 
       {{ case_when }} THEN date_trunc('quarter', zuora_subs_fixed.contract_effective_date)::date
-          ELSE date_trunc('quarter', {{ coalescing }}                                     AS cohort_quarter,
+          ELSE date_trunc('quarter', {{ coalescing }}                             AS cohort_quarter,
 
       {{ case_when }} THEN date_trunc('year', zuora_subs_fixed.contract_effective_date)::date
-          ELSE date_trunc('year', {{ coalescing }}                                        AS cohort_year
+          ELSE date_trunc('year', {{ coalescing }}                                AS cohort_year
 
 FROM zuora_subs_fixed
 LEFT JOIN renewal_subs ON renewal_subs.renewal_subscription_slug = zuora_subs_fixed.subscription_name_slugify
