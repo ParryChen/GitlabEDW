@@ -17,7 +17,7 @@ WITH source AS (
 		invoiceownerid                      		as invoice_owner_id,
 		opportunityid__c                    		as sfdc_opportunity_id,
 		originalid                          		as original_id,
-		previoussubscriptionid              		as previous_subscription_id,
+		nullif(previoussubscriptionid, '')          as previous_subscription_id,
 		recurlyid__c                        		as sfdc_recurly_id,
 		cpqbundlejsonid__qt                 		as cpq_bundle_json_id,
 		
