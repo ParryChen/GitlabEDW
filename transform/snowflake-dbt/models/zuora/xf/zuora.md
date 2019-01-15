@@ -57,7 +57,7 @@ This function is used to simplify Zuora subscriptions names. Subscription names,
 {% enddocs %}
 
 {% docs zuora_sub_parent_id %}
-This model follows the example laid out in [this discourse post](https://discourse.getdbt.com/t/querying-hierarchical-data-with-a-dbt-macro-redshift/21) when needing to understand parent-child hierachical realationships, even relying on the macro in the gist to create this model with the max relationship of 40 depth. This is a stop-gap solution until Snowflake supports recursive SQL.
+This model follows the example laid out in [this discourse post](https://discourse.getdbt.com/t/querying-hierarchical-data-with-a-dbt-macro-redshift/21) and takes advatnage of the macro in the gist to create this model with the max depth of 40. This is a stop-gap solution until Snowflake supports recursive SQL.
 {% enddocs %}
 
 
