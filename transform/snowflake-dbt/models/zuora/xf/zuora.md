@@ -1,9 +1,3 @@
-{% docs sub_mrr_agg %}
-
-This model aggregates net retention and gross retention by month. It was separated from `zuora_mrr_totals` because Looker doesn't support conditonal filtering on measures, which is needed since we filter out accounts that did not exist a year ago before aggregating. 
-
-{% enddocs %}
-
 {% docs zuora_base_mrr %}
 
 This model generates an entry for each unique charge associated with a subscription. The specific information about what is happening with a subscription is stored with the rate plan charge. That RPC is part of a Rate Plan, which is then linked to a subscription. There can be multiple rate plans and charges per subscription. The effective start and end dates define the time period that a charge is effective.
@@ -62,9 +56,12 @@ This function is used to simplify Zuora subscriptions names. Subscription names,
 
 {% enddocs %}
 
+{% docs zuora_sub_parent_id %}
+This model follows the example laid out in [this discourse post](https://discourse.getdbt.com/t/querying-hierarchical-data-with-a-dbt-macro-redshift/21) when needing to understand parent-child hierachical realationships, even relying on the macro in the gist to create this model with the max relationship of 40 depth. This is a stop-gap solution until Snowflake supports recursive SQL.
+{% enddocs %}
 
 
-{% docs zuora_subscription_xf %}
+{% docs zuora_subscription_intermediate %}
 
 This table is the transformed table for Zuora subscriptions.
 
@@ -76,4 +73,8 @@ The final select statement creates a new field specifically for counting subscri
 
 The subscription_end_month calculation is taken as the previous month for a few reasons. Technically, on Zuora's side, the effective end date stored in the database the day _after_ the subscription ended. (More info here https://community.zuora.com/t5/Subscriptions/How-to-get-ALL-the-products-per-active-subscription/td-p/2224) By subtracting the month, we're guaranteed to get the correct month for an end date. If in the DB it ends 7/31, then in reality that is the day before and is therefore not in effect for the month of July (because it has to be in effect on the last day to be in force for that month). If the end date is 8/1, then it is in effect for the month of July and we're making the proper calculation. 
 
+{% enddocs %}
+
+{% docs zuora_subscription_xf %}
+This takes the ultimate parent slug created in `zuora_sub_parent_id` for each account and uses it as the `subscription_slug_for_counting`.
 {% enddocs %}

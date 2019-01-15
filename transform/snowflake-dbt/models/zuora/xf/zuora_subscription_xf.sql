@@ -1,7 +1,11 @@
 with subscription_intermediate as (
+	
 	SELECT * FROM {{ref('zuora_subscription_intermediate')}}
+
 ), zuora_sub_parent_id as (
+	
 	SELECT * FROM {{ref('zuora_sub_parent_id')}}
+
 )
 
 SELECT subscription_intermediate.SUBSCRIPTION_ID,
@@ -54,7 +58,7 @@ SELECT subscription_intermediate.SUBSCRIPTION_ID,
 		subscription_intermediate.CREATED_BY_ID,
 		subscription_intermediate.CREATED_DATE,
 		subscription_intermediate.SUB_ROW,
-		zuora_sub_parent_id.top_parent_subscription_slug AS subscription_slug_for_counting,
+		coalesce(zuora_sub_parent_id.top_parent_subscription_slug, subscription_intermediate.SUBSCRIPTION_NAME_SLUGIFY) AS subscription_slug_for_counting,
 		subscription_intermediate.SUBSCRIPTION_START_MONTH,
 		subscription_intermediate.SUBSCRIPTION_END_MONTH,
 		subscription_intermediate.COHORT_MONTH,
