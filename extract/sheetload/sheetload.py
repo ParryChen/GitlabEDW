@@ -62,7 +62,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
     # Clean the column names
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
-    info('Rows to upload: {}'.format(data.shape[0])
+    info('Rows to upload: {}'.format(data.shape[0]))
     try:
         if engine.has_table(table, schema):
             existing_table = (pd.read_sql_table(table, engine, schema)
@@ -72,7 +72,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                 return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data['updated_at'] = time()
-        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=10000)
+        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=50000)
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
