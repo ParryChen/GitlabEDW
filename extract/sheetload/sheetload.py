@@ -72,7 +72,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                 return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data['updated_at'] = time()
-        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=50000)
+        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=15000)
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
