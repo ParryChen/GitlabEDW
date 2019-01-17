@@ -1,13 +1,31 @@
--- depends_on: {{ ref('zuora_subscription_intermediate') }}
+with base as (
 
+	SELECT *
+	FROM {{ ref('zuora_subscription_intermediate') }}
 
-with subs_with_top_parent_id as (
+), source as (
 
-{{parent_details(
-      table = "{{ref('zuora_subscription_intermediate')}}",
-      entity_id_column_name = "subscription_name_slugify",
-      parent_id_column_name = "parent_subscription_slug",
-)}}
+	SELECT distinct base.subscription_name_slugify as zuora_renewal_subscription_name_slugify, 
+			null as subscription_name_slugify
+	FROM base
+	LEFT JOIN base b 
+	ON base.zuora_renewal_subscription_name_slugify = b.subscription_name_slugify
+	WHERE b.subscription_name_slugify IS NOT NULL
+
+	UNION ALL
+
+	SELECT zuora_renewal_subscription_name_slugify, 
+			subscription_name_slugify
+	FROM base 
+	WHERE zuora_renewal_subscription_name_slugify IS NOT NULL
+
+), subs_with_top_parent_id as (
+
+	{{parent_details(
+	      table = "source",
+	      entity_id_column_name = "zuora_renewal_subscription_name_slugify",
+	      parent_id_column_name = "subscription_name_slugify",
+	)}}
 
 )
 
