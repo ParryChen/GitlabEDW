@@ -64,7 +64,7 @@
   stage: extract
   <<: *extract_definition
   variables:
-    $PINGS_LOAD_DAYS: 2
+    PINGS_LOAD_DAYS: 2
   script:
     - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_pings.yaml
     - echo "Days to load: " $PINGS_LOAD_DAYS
