@@ -62,6 +62,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
     # Clean the column names
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
+    info('Rows to upload: {}'.format(data.shape[0])
     try:
         if engine.has_table(table, schema):
             existing_table = (pd.read_sql_table(table, engine, schema)
@@ -71,7 +72,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                 return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
         data['updated_at'] = time()
-        data.to_sql(name=table,con=engine,schema=schema,index=False)
+        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=10000)
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
@@ -81,7 +82,8 @@ def dw_uploader(engine: Engine, table: str, schema: str,
         raise
 
 
-def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
+def csv_loader(*paths: List[str], destination: str,
+        conn_dict: Dict[str,str] = None, compression: str = None)  -> None:
     """
     Load data from a csv file into a DataFrame and pass it to dw_uploader.
 
@@ -95,12 +97,22 @@ def csv_loader(*paths: List[str], conn_dict: Dict[str,str] = None)  -> None:
     python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
     """
 
-    engine = engine_factory(conn_dict or env)
+    # Determine what engine gets created
+    engine_dict = {'postgres': postgres_engine_factory,
+                   'snowflake': snowflake_engine_factory}
+
+    engine = engine_dict[destination](conn_dict or env)
+    compression = compression or 'infer'
     # Extract the schema and the table name from the file name
     for path in paths:
         schema, table = path.split('/')[-1].split('.')[0:2]
         try:
-            sheet_df =  pd.read_csv(path)
+            sheet_df =  pd.read_csv(
+                    path,
+                    engine='c',
+                    low_memory=False,
+                    compression=compression
+            )
         except FileNotFoundError:
             info('File {} not found.'.format(path))
             continue
