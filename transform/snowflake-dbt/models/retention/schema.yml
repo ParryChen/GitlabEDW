@@ -42,16 +42,3 @@ models:
           description: '{{ doc("mrr_totals_levelled_col_months_since_parent_cohort_start") }}'
         - name: quarters_since_parent_cohort_start
           description: '{{ doc("mrr_totals_levelled_col_quarters_since_parent_cohort_start") }}'
-
-
-  - name: parent_account_mrr_agg
-    description: '{{ doc("parent_account_mrr_agg") }}'
-    columns:
-        - name: mrr_month
-          description: MRR Month
-          tests:
-            - not_null
-        - name: net_rention
-          description: Net Retention #add handbook link#
-        - name: gross_retention
-          description: Gross Retention #add handbook link#
