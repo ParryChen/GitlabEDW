@@ -20,4 +20,5 @@
 --WHERE other.subscription_name_slugify IS NOT NULL
 --AND age < 0
 
-SELECT 1
+SELECT 1 as col
+WHERE col > 10
