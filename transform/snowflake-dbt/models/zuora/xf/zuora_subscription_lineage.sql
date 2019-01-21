@@ -5,7 +5,7 @@ with source as (
 	SELECT subscription_name,
 			subscription_name_slugify,
 			zuora_renewal_subscription_name_slugify as zuora_renewal_subscription_name_slugify
-	FROM {{ref('zuora_subscription_xf')}} 
+	FROM {{ref('zuora_subscription_intermediate')}} 
 
 ), level_1 as (
 
@@ -27,8 +27,7 @@ with source as (
 
 ), level_3 as (
 
-	SELECT a.subscription_name_slugify, a.zuora_renewal_subscription_name_slugify,
-			b.zuora_renewal_subscription_name_slugify as two,
+	SELECT a.subscription_name_slugify, 
 			(a.lineage {{ next_in_lineage }} as lineage
 	FROM level_2 as a
 	LEFT JOIN source as b
@@ -42,5 +41,5 @@ with source as (
 
 )
 
-SELECT subscription_name_slugify, count(*)
+SELECT *
 FROM deduped
