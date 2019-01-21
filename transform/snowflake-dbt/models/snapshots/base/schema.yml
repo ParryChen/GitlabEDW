@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: snapshot_opportunity
-    description: A table containing snapshotted sheetload data of the sfdc_opportunity table
+    description: A table containing snapshotted historical data of the sfdc_opportunity table
 
     columns:
         - name: sfdc_opportunity_id
