@@ -1,14 +1,31 @@
-WITH zuora_subscription AS (
+with flattening as (
 
-    SELECT
-        *,
-        row_number()
-        OVER (
-          PARTITION BY
-            subscription_name,
-            version
-          ORDER BY updated_date DESC ) AS sub_row
+    SELECT {{ dbt_utils.star(from=ref('zuora_subscription'), except=["ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY"]) }}, 
+            C.value::string as ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY
+    FROM {{ref('zuora_subscription')}},
+    lateral flatten(input=>split(ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY, '||')) C
+    WHERE lower(ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY) LIKE '%||%'
+
+), flattened as (
+
+    SELECT {{ dbt_utils.star(from=ref('zuora_subscription'), except=["ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY"]) }}, 
+            ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY
     FROM {{ ref('zuora_subscription') }}
+    WHERE lower(ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY) NOT LIKE '%||%' OR lower(ZUORA_RENEWAL_SUBSCRIPTION_NAME_SLUGIFY) IS NULL
+
+), unioned as (
+
+    SELECT * FROM flattening
+    UNION ALL 
+    SELECT * FROM flattened
+
+), zuora_subscription as (
+
+    SELECT *,
+        row_number() OVER (
+          PARTITION BY subscription_name, version
+          ORDER BY updated_date DESC ) AS sub_row
+    FROM unioned
      /*
       The partition deduplicates the subscriptions when there are
       more than one version at the same time.
@@ -67,3 +84,4 @@ FROM zuora_subs_fixed
   WHERE 
     zuora_subs_fixed.sub_row = 1 
     AND (renewal_subs.renewal_row = 1 OR renewal_subs.renewal_row is NULL)
+
