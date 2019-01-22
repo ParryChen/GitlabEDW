@@ -57,14 +57,16 @@ def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
 
 
 def dw_uploader(engine: Engine, table: str, schema: str,
-        data: pd.DataFrame, chunk: int = 0) -> bool:
+        data: pd.DataFrame, chunk: int = 0, force_dtypes: str = None) -> bool:
     """
     Use a DB engine to upload a dataframe.
     """
 
-    # Clean the column names and add metadata
+    # Clean the column names and add metadata, generate the dtypes
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
+    if force_dtypes:
+        data[data.columns] = data[data.columns].astype(force_dtypes)
 
     # If the data isn't chunked, or this is the first iteration, truncate
     if not chunk:
@@ -83,11 +85,13 @@ def dw_uploader(engine: Engine, table: str, schema: str,
     data['_updated_at'] = time()
     if_exists = 'append' if chunk else 'replace'
     try:
-        data.to_sql(name=table,
+        data.to_sql(
+                name=table,
                 con=engine,
                 schema=schema,
                 index=False,
-                if_exists=if_exists)
+                if_exists=if_exists,
+        )
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
@@ -214,7 +218,6 @@ def gcs_loader(*paths: List[str], bucket: str, destination: str,
     # Determine what engine gets created
     engine_dict = {'postgres': postgres_engine_factory,
                    'snowflake': snowflake_engine_factory}
-
     engine = engine_dict[destination](conn_dict or env)
 
     # Get the gcloud storage client and authenticate
@@ -245,11 +248,14 @@ def gcs_loader(*paths: List[str], bucket: str, destination: str,
 
         # Upload each chunk of the file
         for chunk in sheet_df:
-            dw_uploader(engine=engine,
+            dw_uploader(
+                    engine=engine,
                     table=table,
                     schema=schema,
                     data=chunk,
-                    chunk=chunk_iter,)
+                    chunk=chunk_iter,
+                    force_dtypes='str'
+            )
             chunk_iter += 1
 
     return
