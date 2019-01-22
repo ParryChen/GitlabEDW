@@ -198,13 +198,13 @@ def gcs_loader(*paths: List[str], bucket: str, destination: str,
     """
     Download a CSV file from a GCS bucket and then pass it to dw_uploader.
 
-    Loader has no expectations of the filename or format of the filename.
+    Loader expects <table_name>.*
 
     Column names can not contain parentheses. Spaces and slashes will be
     replaced with underscores.
 
     Paths is a list that is separated spaces. i.e.:
-    python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
+    python sheetload.py gcs --bucket <bucket> --destination <snowflake|postgres>  <path_1> <path_2> ...
     """
 
     # Set some vars
