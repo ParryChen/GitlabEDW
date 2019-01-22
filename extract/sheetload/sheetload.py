@@ -223,10 +223,10 @@ def gcs_loader(*paths: List[str], bucket: str, destination: str,
     credentials = service_account.Credentials.from_service_account_info(keyfile)
     scoped_credentials = credentials.with_scopes(scope)
     storage_client = storage.Client(credentials=scoped_credentials)
+    bucket = storage_client.get_bucket(bucket)
 
     # Download the file and then pass it in chunks to dw_uploader
     for path in paths:
-        bucket = storage_client.get_bucket(bucket)
         blob = bucket.blob(path)
         blob.download_to_filename(path)
         table = path.split('.')[0]
