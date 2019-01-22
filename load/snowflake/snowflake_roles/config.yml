@@ -412,6 +412,7 @@ users:
     - wwright:
         can_login: yes
         member_of:
+            - engineer
             - transformer
             - wwright
 
