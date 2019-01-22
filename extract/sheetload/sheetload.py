@@ -1,20 +1,23 @@
 from logging import exception, info, basicConfig
 from os import environ as env
-import sys
 from time import time
 from typing import Dict, List
 from yaml import load
+import sys
 
-from fire import Fire
 import gspread
+import pandas as pd
+from fire import Fire
+from google.cloud import storage
+from google.oauth2 import service_account
 from gspread.exceptions import SpreadsheetNotFound
 from oauth2client.service_account import ServiceAccountCredentials
-import pandas as pd
 from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
 SHEETLOAD_SCHEMA = 'sheetload'
+
 
 def postgres_engine_factory(args: Dict[str, str]) -> Engine:
     """
@@ -54,25 +57,38 @@ def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
 
 
 def dw_uploader(engine: Engine, table: str, schema: str,
-                data: pd.DataFrame) -> bool:
+        data: pd.DataFrame, chunk: int = 0) -> bool:
     """
     Use a DB engine to upload a dataframe.
     """
 
-    # Clean the column names
+    # Clean the column names and add metadata
     data.columns = [column_name.replace(' ','_').replace('/','_')
                     for column_name in data.columns]
-    info('Rows to upload: {}'.format(data.shape[0]))
+
+    # If the data isn't chunked, or this is the first iteration, truncate
+    if not chunk:
+        try:
+            if engine.has_table(table, schema):
+                existing_table = (pd.read_sql_table(table, engine, schema)
+                                    .drop('_updated_at', axis=1))
+                if existing_table.equals(data):
+                    info('Table "{}" has not changed. Aborting upload.'.format(table))
+                    return False
+                engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
+        except Exception as e:
+            info(repr(e))
+            raise
+
+    # Add the _updated_at metadata and set some vars if chunked
+    data['_updated_at'] = time()
+    if_exists = 'append' if chunk else 'replace'
     try:
-        if engine.has_table(table, schema):
-            existing_table = (pd.read_sql_table(table, engine, schema)
-                                .drop('updated_at', axis=1))
-            if existing_table.equals(data):
-                info('Table "{}" has not changed. Aborting upload.'.format(table))
-                return False
-            engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
-        data['_updated_at'] = time()
-        data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=15000)
+        data.to_sql(name=table,
+                con=engine,
+                schema=schema,
+                index=False,
+                if_exists=if_exists)
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
         return True
@@ -80,7 +96,6 @@ def dw_uploader(engine: Engine, table: str, schema: str,
         info(repr(e))
         info('Failed to load {}.{}'.format(schema, table))
         raise
-
 
 def csv_loader(*paths: List[str], destination: str,
         conn_dict: Dict[str,str] = None, compression: str = None)  -> None:
@@ -94,7 +109,7 @@ def csv_loader(*paths: List[str], destination: str,
     replaced with underscores.
 
     Paths is a list that is separated spaces. i.e.:
-    python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
+    python spreadsheet_loader.py csv <path_1> <path_2> ... <snowflake|postgres>
     """
 
     # Determine what engine gets created
@@ -177,13 +192,13 @@ def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
     return
 
 
-def gcs_loader(*paths: List[str], destination: str,
-        conn_dict: Dict[str,str] = None, compression: str = 'gzip')  -> None:
+def gcs_loader(*paths: List[str], bucket: str, destination: str,
+        compression: str = 'gzip', conn_dict: Dict[str,str] = None,
+        gapi_keyfile: str = None, schema: str = 'sheetload')  -> None:
     """
     Download a CSV file from a GCS bucket and then pass it to dw_uploader.
 
-    Loader expects the naming convention of the file to be:
-    <schema>.<table>.csv
+    Loader has no expectations of the filename or format of the filename.
 
     Column names can not contain parentheses. Spaces and slashes will be
     replaced with underscores.
@@ -192,26 +207,50 @@ def gcs_loader(*paths: List[str], destination: str,
     python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
     """
 
+    # Set some vars
+    chunksize = 15000
+    chunk_iter = 0
 
     # Determine what engine gets created
     engine_dict = {'postgres': postgres_engine_factory,
                    'snowflake': snowflake_engine_factory}
 
     engine = engine_dict[destination](conn_dict or env)
-    # Extract the schema and the table name from the file name
+
+    # Get the gcloud storage client and authenticate
+    scope = ['https://www.googleapis.com/auth/cloud-platform']
+    keyfile = load(gapi_keyfile or env['GCP_SERVICE_CREDS'])
+    credentials = service_account.Credentials.from_service_account_info(keyfile)
+    scoped_credentials = credentials.with_scopes(scope)
+    storage_client = storage.Client(credentials=scoped_credentials)
+
+    # Download the file and then pass it in chunks to dw_uploader
     for path in paths:
-        schema, table = path.split('/')[-1].split('.')[0:2]
+        bucket = storage_client.get_bucket(bucket)
+        blob = bucket.blob(path)
+        blob.download_to_filename(path)
+        table = path.split('.')[0]
+
         try:
             sheet_df =  pd.read_csv(
                     path,
                     engine='c',
                     low_memory=False,
-                    compression=compression
+                    compression=compression,
+                    chunksize=chunksize,
             )
         except FileNotFoundError:
             info('File {} not found.'.format(path))
             continue
-        dw_uploader(engine, table, schema, sheet_df)
+
+        # Upload each chunk of the file
+        for chunk in sheet_df:
+            dw_uploader(engine=engine,
+                    table=table,
+                    schema=schema,
+                    data=chunk,
+                    chunk=chunk_iter,)
+            chunk_iter += 1
 
     return
 
