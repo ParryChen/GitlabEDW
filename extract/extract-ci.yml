@@ -475,7 +475,7 @@ sheetload_snowflake_manual:
   <<: *sheetload_snowflake
   when: manual
 
-sheetload_snowflake_manual:
+sheetload_gcs_snowflake_manual:
   stage: extract
   <<: *sheetload_gcs_snowflake
   when: manual
