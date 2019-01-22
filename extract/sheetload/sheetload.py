@@ -71,7 +71,7 @@ def dw_uploader(engine: Engine, table: str, schema: str,
                 info('Table "{}" has not changed. Aborting upload.'.format(table))
                 return False
             engine.connect().execute('drop table {}.{} cascade'.format(schema, table))
-        data['updated_at'] = time()
+        data['_updated_at'] = time()
         data.to_sql(name=table,con=engine,schema=schema,index=False, chunksize=15000)
         info('Successfully loaded {} rows into {}.{}'.format(data.shape[0],
                                                           schema, table))
@@ -117,6 +117,8 @@ def csv_loader(*paths: List[str], destination: str,
             info('File {} not found.'.format(path))
             continue
         dw_uploader(engine, table, schema, sheet_df)
+
+    return
 
 
 def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
@@ -172,12 +174,54 @@ def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
             connection.close()
         info('Permissions granted.')
 
+    return
+
+
+def gcs_loader(*paths: List[str], destination: str,
+        conn_dict: Dict[str,str] = None, compression: str = 'gzip')  -> None:
+    """
+    Download a CSV file from a GCS bucket and then pass it to dw_uploader.
+
+    Loader expects the naming convention of the file to be:
+    <schema>.<table>.csv
+
+    Column names can not contain parentheses. Spaces and slashes will be
+    replaced with underscores.
+
+    Paths is a list that is separated spaces. i.e.:
+    python spreadsheet_loader.py csv <path_1> <path_2> <path_3> ...
+    """
+
+
+    # Determine what engine gets created
+    engine_dict = {'postgres': postgres_engine_factory,
+                   'snowflake': snowflake_engine_factory}
+
+    engine = engine_dict[destination](conn_dict or env)
+    # Extract the schema and the table name from the file name
+    for path in paths:
+        schema, table = path.split('/')[-1].split('.')[0:2]
+        try:
+            sheet_df =  pd.read_csv(
+                    path,
+                    engine='c',
+                    low_memory=False,
+                    compression=compression
+            )
+        except FileNotFoundError:
+            info('File {} not found.'.format(path))
+            continue
+        dw_uploader(engine, table, schema, sheet_df)
+
+    return
+
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     Fire({
         'csv': csv_loader,
         'sheets': sheet_loader,
+        'gcs': gcs_loader,
     })
     info('Done.')
 
