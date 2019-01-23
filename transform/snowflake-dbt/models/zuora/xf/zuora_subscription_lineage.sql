@@ -1,4 +1,4 @@
-{% set next_in_lineage = "||nvl(nullif((','||nvl(b.zuora_renewal_subscription_name_slugify, '')), ','), ''))" %}
+{% set next_in_lineage = "||ifnull(nullif((','||nvl(b.zuora_renewal_subscription_name_slugify, '')), ','), ''))" %}
 
 with source as (
 
@@ -27,16 +27,43 @@ with source as (
 
 ), level_3 as (
 
-	SELECT a.subscription_name_slugify, 
-			(a.lineage {{ next_in_lineage }} as lineage
+	SELECT a.subscription_name_slugify, a.zuora_renewal_subscription_name_slugify,
+	       b.zuora_renewal_subscription_name_slugify as two,
+	      (a.lineage {{ next_in_lineage }} as lineage
 	FROM level_2 as a
+	LEFT JOIN source as b
+	ON a.two = b.subscription_name_slugify
+
+), level_4 as (
+
+	SELECT a.subscription_name_slugify, a.zuora_renewal_subscription_name_slugify,
+	       b.zuora_renewal_subscription_name_slugify as two,
+	      (a.lineage {{ next_in_lineage }} as lineage
+	FROM level_3 as a
+	LEFT JOIN source as b
+	ON a.two = b.subscription_name_slugify
+
+), level_5 as (
+
+	SELECT a.subscription_name_slugify, a.zuora_renewal_subscription_name_slugify,
+	       b.zuora_renewal_subscription_name_slugify as two,
+	      (a.lineage {{ next_in_lineage }} as lineage
+	FROM level_4 as a
+	LEFT JOIN source as b
+	ON a.two = b.subscription_name_slugify
+
+), level_6 as (
+
+	SELECT a.subscription_name_slugify,  -- note that the final depth here only produces two columns!
+			(a.lineage {{ next_in_lineage }} as lineage
+	FROM level_5 as a
 	LEFT JOIN source as b
 	ON a.two = b.subscription_name_slugify
 
 ), deduped as (
 
 	SELECT *
-	FROM level_3
+	FROM level_6
 	GROUP BY 1, 2
 
 )
