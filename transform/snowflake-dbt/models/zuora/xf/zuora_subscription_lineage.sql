@@ -14,7 +14,7 @@ with source as (
 	      (a.zuora_renewal_subscription_name_slugify {{ next_in_lineage }} as lineage
 	FROM source a
 	LEFT JOIN source as b
-	ON a.zuora_renewal_subscription_name_slugify = b.zuora_renewal_subscription_name_slugify
+	ON a.zuora_renewal_subscription_name_slugify = b.subscription_name_slugify
 
 ), level_2 as (
 
