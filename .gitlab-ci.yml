@@ -68,8 +68,6 @@ snowflake_review: &snowflake_review
   tags:
     - analytics
   script:
-    - pip3 install snowflake-sqlalchemy
-    - pip3 install -U keyrings.alt
     - manage_snowflake.py manage_clones
   environment:
     name: review/$CI_COMMIT_REF_NAME
@@ -98,7 +96,6 @@ snowflake_review: &snowflake_review
 snowflake_review_refresh:
   <<: *snowflake_review
   script:
-    - pip3 install -U snowflake-sqlalchemy
     - manage_snowflake.py manage_clones --force
   when: manual
 
@@ -264,7 +261,6 @@ review_stop:
     SNOWFLAKE_DATABASE: $CI_COMMIT_REF_NAME
   script:
     - git clone $CI_REPOSITORY_URL
-    - pip3 install -U snowflake-sqlalchemy
     - analytics/orchestration/manage_snowflake.py delete_clone
   when: manual
   allow_failure: true
