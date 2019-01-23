@@ -128,7 +128,7 @@
     - pip3 install -U google-auth
     - pip3 install -U google-cloud-storage
     - cd extract/sheetload/
-    - python3 sheetload.py gcs --bucket gitlab-elt --destination snowflake --schema gitlab_dotcom merge_request_diffs.csv.gz merge_request_metrics.csv.gz merge_requests.csv.gz members.csv.gz projects.csv.gz users.csv.gz issues.csv.gz
+    - python3 sheetload.py gcs --bucket gitlab-elt --destination snowflake --schema gitlab_dotcom projects.csv.gz users.csv.gz issues.csv.gz
 
 .sfdc_extract: &sfdc_extract
   variables:
