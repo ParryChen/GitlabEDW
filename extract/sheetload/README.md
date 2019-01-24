@@ -2,8 +2,8 @@
 
 <img src="https://gitlab.com/meltano/analytics/uploads/d90d572dbc2b1b2c32ce987d581314da/sheetload_logo.png" alt="SheetLoadLogo" width="600"/>
 
-Spreadsheets can be loaded into the DW (Data Warehouse) using `extract/historical/sheetload.py`. Local CSV files can be loaded as well as spreadsheets in Google Sheets.
-A file will only be loaded if there has been a change between the current and existing data in the DW.
+Spreadsheets can be loaded into the DW (Data Warehouse) using `extract/sheetload/sheetload.py`. Local CSV files can be loaded as well as spreadsheets in Google Sheets or files from GCS.
+A Google Sheet or local CSV will only be loaded if there has been a change between the current and existing data in the DW. GCS files will always force a full reload.
 
 Loading a CSV:
 
