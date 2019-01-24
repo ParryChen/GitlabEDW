@@ -119,17 +119,6 @@
     - cd extract/sheetload/
     - python3 sheetload.py sheets sheets.txt snowflake
 
-.sheetload_gcs_snowflake: &sheetload_gcs_snowflake
-  stage: extract
-  <<: *extract_definition
-  script:
-    - pip3 install -U pyasn1-modules
-    - pip3 install -U snowflake-sqlalchemy
-    - pip3 install -U google-auth
-    - pip3 install -U google-cloud-storage
-    - cd extract/sheetload/
-    - python3 sheetload.py gcs --bucket gitlab-elt --destination snowflake --schema gitlab_dotcom projects.csv.gz users.csv.gz issues.csv.gz
-
 .sfdc_extract: &sfdc_extract
   variables:
     FIXED_SFDC_PASSWORD: $SFDC_PASSWORD_NOTOKEN
@@ -473,11 +462,6 @@ sfdc_manual:
 sheetload_snowflake_manual:
   stage: extract
   <<: *sheetload_snowflake
-  when: manual
-
-sheetload_gcs_snowflake_manual:
-  stage: extract
-  <<: *sheetload_gcs_snowflake
   when: manual
 
 # Stage: test
