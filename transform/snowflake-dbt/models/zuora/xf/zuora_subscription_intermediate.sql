@@ -35,7 +35,7 @@ with flattening as (
 
 ), zuora_subs_fixed AS (
 
-  SELECT * 
+  SELECT *  
   FROM zuora_subscription
   WHERE subscription_status IN ('Active', 'Cancelled')
 
@@ -43,16 +43,14 @@ with flattening as (
 
 SELECT
   zuora_subs_fixed.*,
-
-  zuora_subs_fixed.subscription_name_slugify AS subscription_slug_for_counting,
   -- Dates
   date_trunc('month', zuora_subs_fixed.subscription_start_date) :: DATE                 AS subscription_start_month,
   date_trunc('month', dateadd('day', -1, zuora_subs_fixed.subscription_end_date))::DATE AS subscription_end_month,
 
 -- These are place holders
-  date_trunc('month', zuora_subs_fixed.contract_effective_date)::date AS cohort_month,
-  date_trunc('quarter', zuora_subs_fixed.contract_effective_date)::date AS cohort_quarter,
-  date_trunc('year', zuora_subs_fixed.contract_effective_date)::date AS cohort_year
+  date_trunc('month', zuora_subs_fixed.contract_effective_date)::date AS subscription_month,
+  date_trunc('quarter', zuora_subs_fixed.contract_effective_date)::date AS subscription_quarter,
+  date_trunc('year', zuora_subs_fixed.contract_effective_date)::date AS subscription_year
 
 FROM zuora_subs_fixed
   WHERE 
