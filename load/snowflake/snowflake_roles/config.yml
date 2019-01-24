@@ -230,6 +230,13 @@ roles:
             schemas:
                 - analytics.iroussos_scratch
 
+    - jsalazar:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.jsalazar_scratch
+    
     - jurbanc:
         warehouses:
             - reporting
@@ -284,6 +291,13 @@ roles:
                     - raw.gcloud_postgres_stitch.version_usage_data
                     - raw.gcloud_postgres_stitch.version_version_checks
                     - raw.version_db.*
+
+    - wwright:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.wwright_scratch
 
 # Users
 users:
@@ -344,6 +358,13 @@ users:
             - sysadmin
             - iroussos
     
+    - jsalazar:
+        can_login: yes
+        member_of:
+            - securityadmin
+            - sysadmin
+            - jsalazar
+
     - jurbanc:
         can_login: yes
         member_of:
@@ -388,6 +409,12 @@ users:
             - reporter
             - tszuromi
 
+    - wwright:
+        can_login: yes
+        member_of:
+            - engineer
+            - transformer
+            - wwright
 
 # Warehouses
 warehouses:
