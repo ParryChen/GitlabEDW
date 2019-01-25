@@ -2,6 +2,8 @@
 #
 .job_template: &extract_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  variables:
+    SNOWFLAKE_DATABASE: $CI_COMMIT_REF_NAME
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
