@@ -4,11 +4,17 @@
 
 .job_template: &job_definition
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   tags:
     - analytics
 
 .job_housekeeping: &job_housekeeping
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   tags:
     - housekeeping
 
@@ -299,9 +305,4 @@ review_stop:
 # Global variables
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-
-# Global before_script
-before_script:
-  - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-  - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
 
