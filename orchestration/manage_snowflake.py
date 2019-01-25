@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import logging
-from os import environ as env
 import sys
+from os import environ as env
 from typing import Dict
 
 from fire import Fire
