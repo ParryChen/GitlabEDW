@@ -239,6 +239,9 @@ sfdc_snapshot_manual:
   stage: publish
   image: registry.gitlab.com/meltano/meltano-elt/extract:latest
   variables: *pages_job__variables
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
     - generate_dbt_docs.sh
   artifacts:
