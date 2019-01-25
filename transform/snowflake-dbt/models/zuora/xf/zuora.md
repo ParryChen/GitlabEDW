@@ -71,3 +71,48 @@ The final select statement creates a new field specifically for counting subscri
 The subscription_end_month calculation is taken as the previous month for a few reasons. Technically, on Zuora's side, the effective end date stored in the database the day _after_ the subscription ended. (More info here https://community.zuora.com/t5/Subscriptions/How-to-get-ALL-the-products-per-active-subscription/td-p/2224) By subtracting the month, we're guaranteed to get the correct month for an end date. If in the DB it ends 7/31, then in reality that is the day before and is therefore not in effect for the month of July (because it has to be in effect on the last day to be in force for that month). If the end date is 8/1, then it is in effect for the month of July and we're making the proper calculation. 
 
 {% enddocs %}
+
+{% docs zuora_subscription_parentage_start %}
+This is the first part of a two-part model. (It is in two parts because of memory constraints.)
+
+The `flattened` CTE takes the data from lineage, which was organized as `subscription | list,of,subsequent,subs,with,commas`. This flattens them to be be in one-per row. 
+
+example: 
+
+```
+SUBSCRIPTION_NAME_SLUGIFY,SUBSCRIPTIONS_IN_LINEAGE,CHILD_INDEX
+a-s00011817,a-s00011818,0
+a-s00011816,a-s00011817,0
+a-s00011816,a-s00011818,1
+a-s00003063,a-s00011816,0
+a-s00003063,a-s00011817,1
+a-s00003063,a-s00011818,2
+```
+
+Then we identify the version of the `subscriptions_in_lineage` with the max depth (in the `find_max_depth` CTE) and join it to the `flattened` CTE in the `with_parents` CTE. This allows us to identify the ultimate parent subscription in any given subscription. 
+
+For this series of subscriptions, the transformation result is:
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,DEPTH
+a-s00003063,a-s00011816,0
+a-s00003063,a-s00011817,1
+a-s00003063,a-s00011818,2
+```
+
+Of note here is that parent accounts _only_ appear in the parents column. `a-s00003063` does not appear linked to itself. (We correct for this in `subscriptions_xf` when introducing the `subscription_slug_for_counting` value and coalescing it with the slug.)
+
+In the final CTE `finalish`, we join to intermediate to retreive the cohort dates before joining to `subscription_intermediate` in `subscription_xf`.
+
+The end result of those same subscriptions:
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,COHORT_MONTH,COHORT_QUARTER,COHORT_YEAR
+a-s00003063,a-s00011816,2014-08-01,2014-07-01,2014-01-01
+a-s00003063,a-s00011817,2014-08-01,2014-07-01,2014-01-01
+a-s00003063,a-s00011818,2014-08-01,2014-07-01,2014-01-01
+```
+
+This transformation process does not handle the consolidation of subscriptions, though, which is what `zuora_subscription_parentage_finish` picks up.
+
+{% enddocs %}
