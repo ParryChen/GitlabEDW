@@ -3,7 +3,7 @@
 # Job Templates
 
 .job_template: &job_definition
-  image: registry.gitlab.com/meltano/meltano-elt/extract:latest
+  image: registry.gitlab.com/gitlab-data/data-image:latest
   variables:
     SNOWFLAKE_DATABASE: $CI_COMMIT_REF_NAME
   before_script:
