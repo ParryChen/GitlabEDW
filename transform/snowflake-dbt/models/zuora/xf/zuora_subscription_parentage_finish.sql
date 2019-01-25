@@ -1,3 +1,5 @@
+{% set partition_statement = "OVER ( PARTITION BY child_sub ORDER BY cohort_month)" %}
+
 with base as (
 
   SELECT *
@@ -14,11 +16,11 @@ with base as (
 
 ), consolidated_parents as (
 
-  SELECT first_value(ultimate_parent_sub) OVER ( PARTITION BY child_sub ORDER BY cohort_month) as ultimate_parent_sub_2,
+  SELECT first_value(ultimate_parent_sub) {{ partition_statement }} as ultimate_parent_sub_2,
          child_sub,
-         min(cohort_month) OVER ( PARTITION BY child_sub ORDER BY cohort_month) as cohort_month,
-         min(cohort_quarter) OVER ( PARTITION BY child_sub ORDER BY cohort_month) as cohort_quarter,
-         min(cohort_year)OVER ( PARTITION BY child_sub ORDER BY cohort_month) as cohort_year
+         min(cohort_month) {{ partition_statement }} as cohort_month,
+         min(cohort_quarter) {{ partition_statement }} as cohort_quarter,
+         min(cohort_year) {{ partition_statement }} as cohort_year
   FROM new_base
 
 ), deduped_consolidations as (

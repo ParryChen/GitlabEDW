@@ -134,6 +134,27 @@ models:
               - unique
           - name: lineage
             description: "All the subscriptions subsquent to the primary subscription, separated by commas."
+    - name: zuora_subscription_parentage_finish
+      description: '{{ doc("zuora_subscription_parentage_finish") }}'
+      columns:
+          - name: ultimate_parent_sub
+            tests:
+              - not_null
+          - name: child_sub
+            tests:
+              - not_null
+              - unique
+          - name: cohort_month
+            tests:
+              - not_null
+          - name: cohort_quarter
+            tests:
+              - not_null
+          - name: cohort_year
+            tests:
+              - not_null
+    - name: zuora_subscription_parentage_start
+      description: '{{doc("zuora_subscription_parentage_start")}}'
     - name: zuora_subscription_xf
       description: This models takes the `zuora_subscription_intermediate` model and joins it to the `zuora_subscription_lineage` model. The end result is every subscription is linked to its lineage (or null).
       columns:

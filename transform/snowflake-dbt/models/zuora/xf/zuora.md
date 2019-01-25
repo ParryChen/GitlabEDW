@@ -116,3 +116,49 @@ a-s00003063,a-s00011818,2014-08-01,2014-07-01,2014-01-01
 This transformation process does not handle the consolidation of subscriptions, though, which is what `zuora_subscription_parentage_finish` picks up.
 
 {% enddocs %}
+
+{% docs zuora_subscription_parentage_finish %}
+
+This is the second part of a two-part model. (It is in two parts because of memory constraints.) For the first part, please checkout the docs for zuora_subscription_parentage_start.
+
+Some accounts are not a direct renewal, they are the consolidation of many subscriptions into one. While the lineage model is build to accomodate these well, simply flattening the model produces one parent for many children accounts, for example:
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,COHORT_MONTH,COHORT_QUARTER,COHORT_YEAR
+a-s00003114,a-s00005209,2016-01-01,2016-01-01,2016-01-01
+a-s00003873,a-s00005209,2017-01-01,2017-01-01,2017-01-01
+```
+
+Since the whole point of ultimate parent is to understand cohorts, this poses a problem (not just for fan outs when joining) because it is inaccurate.
+
+The `new_base` CTE identifies all affected subscriptions, while `consolidated_parents` and `deduped_parents` find the oldest version of the subscription. 
+
+This produces 
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,COHORT_MONTH,COHORT_QUARTER,COHORT_YEAR
+a-s00003114,a-s00005209,2016-01-01,2016-01-01,2016-01-01
+```
+but drops the subscriptions that are not the ultimate parent but had not previously been identified as children, in this case `a-s00003873`.
+
+The first part of the `unioned` CTE isolates these subscriptions, naming them children of the newly-minted ultimate parent subscription (really just the oldest in a collection of related subscriptions), producing
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,COHORT_MONTH,COHORT_QUARTER,COHORT_YEAR
+a-s00003114,a-s00003873,2016-01-01,2016-01-01,2016-01-01
+a-s00003114,a-s00003873,2016-01-01,2016-01-01,2016-01-01
+```
+
+It unions this to the results of `deduped_consolidations` and all original base table where the subscriptions were not affected by consolidations. Finally we deduplicate one more time.  
+
+The final result:
+
+```
+ULTIMATE_PARENT_SUB,CHILD_SUB,COHORT_MONTH,COHORT_QUARTER,COHORT_YEAR
+a-s00003114,a-s00009998,2016-01-01,2016-01-01,2016-01-01
+a-s00003114,a-s00003873,2016-01-01,2016-01-01,2016-01-01
+a-s00003114,a-s00005209,2016-01-01,2016-01-01,2016-01-01
+```
+
+
+{% enddocs %}
