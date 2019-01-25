@@ -48,7 +48,7 @@ class SnowflakeManager(object):
                 grant_analytics_query.format(self.analytics_database),
                 grant_roles_transformer.format(self.analytics_database),
                 grant_roles_loader.format(self.analytics_database),
-                create_raw_query.formt(self.raw_database),
+                create_raw_query.format(self.raw_database),
                 grant_raw_query.format(self.raw_database),
                 grant_roles_transformer.format(self.raw_database),
                 grant_roles_loader.format(self.raw_database),
