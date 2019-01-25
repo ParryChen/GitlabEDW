@@ -8,7 +8,7 @@ with zuora_subscription_intermediate as (
 
 ), zuora_subscription_parentage as (
 
-    SELECT * FROM {{ ref ('zuora_subscription_parentage')}}
+    SELECT * FROM {{ ref ('zuora_subscription_parentage_finish')}}
 
 )
 
