@@ -73,6 +73,9 @@ snowflake_review: &snowflake_review
     SNOWFLAKE_DATABASE: $CI_COMMIT_REF_NAME
   tags:
     - analytics
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
     - pip3 install snowflake-sqlalchemy
     - pip3 install -U keyrings.alt
