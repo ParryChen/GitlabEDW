@@ -52,6 +52,9 @@ cloudsql_review: &cloudsql_review
     GIT_STRATEGY: clone
   tags:
     - analytics
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
     - ci_helpers.py manage_instances
   environment:
