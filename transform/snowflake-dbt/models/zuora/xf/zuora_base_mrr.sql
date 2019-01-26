@@ -43,6 +43,7 @@ SELECT
       zuora_rp.rate_plan_name,
       zuora_rpc.rate_plan_charge_name,
       zuora_rpc.mrr,
+      zuora_rpc.tcv,
       date_trunc('month', zuora_subscriptions_xf.subscription_start_date::date) AS sub_start_month,
       date_trunc('month', dateadd(day, -1, zuora_subscriptions_xf.subscription_end_date::date))    AS sub_end_month,
       date_trunc('month', zuora_rpc.effective_start_date::date)     AS effective_start_month,
