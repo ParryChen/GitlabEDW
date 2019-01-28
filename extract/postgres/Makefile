@@ -11,7 +11,9 @@ test: build
 
 run_ci_stats: build
 	@echo "Running tap-postgres..."
-	docker run ${APP_NAME} python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
+	docker run -e CI_STATS_DB_USER -e CI_STATS_DB_PASS -e CI_STATS_DB_HOST \
+		-e CI_STATS_DB_NAME -e PG_PORT ${APP_NAME} \
+		python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
 
 mypy: build
 	@echo "Running mypy for type-checking..."

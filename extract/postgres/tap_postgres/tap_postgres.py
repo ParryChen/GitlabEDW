@@ -6,6 +6,8 @@ from typing import Dict, List
 import pandas as pd
 from fire import Fire
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
+
 
 def manifest_reader(file_path: str) -> Dict[str, str]:
     """
@@ -18,16 +20,22 @@ def manifest_reader(file_path: str) -> Dict[str, str]:
     return manifest_dict
 
 
-def get_query_df(query: str) -> pd.DataFrame:
+def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     """
     Use pandas to run a sql query and load it into a dataframe.
     Yield it back in chunks for scalability.
     """
 
-    'woot'
+    query_df_iterator = pd.read_sql(
+            sql=query,
+            con=engine,
+            chunksize=10000,
+    )
+
+    yield query_df_iterator
 
 
-def engine_factory(connection_dict: Dict[str, str])
+def engine_factory(connection_dict: Dict[str, str]):
     """
     Create a postgres engine to be used by pandas.
     """
@@ -58,6 +66,16 @@ def main(*file_paths: List[str]) -> None:
         logging.info("Creating database engine...")
         connection_dict = manifest_dict['connection_info']
         engine = engine_factory(connection_dict)
+
+        for table in manifest_dict["tables"]:
+            logging.info(f"Querying for table: {table}")
+            results_chunker = query_results_generator(
+                    query=manifest_dict["tables"][table]["import_query"],
+                    engine=engine,
+            )
+
+            for chunk_df in results_chunker:
+                print(chunk.head())
 
 
 if  __name__ == "__main__":
