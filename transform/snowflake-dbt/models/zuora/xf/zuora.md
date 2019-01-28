@@ -75,9 +75,16 @@ The subscription_end_month calculation is taken as the previous month for a few 
 {% docs zuora_subscription_parentage_start %}
 This is the first part of a two-part model. (It is in two parts because of memory constraints.)
 
-The `flattened` CTE takes the data from lineage, which was organized as `subscription | list,of,subsequent,subs,with,commas`. This flattens them to be be in one-per row. 
+The `flattened` CTE takes the data from lineage, which starts in the following state: 
 
-example: 
+```
+SUBSCRIPTION_NAME_SLUGIFY,LINEAGE
+a-s00011816,"a-s00011817,a-s00011818"
+a-s00011817,a-s00011818
+a-s00003063,"a-s00011816,a-s00011817,a-s00011818"
+```
+
+This flattens them to be be in one-per row. Rxample: 
 
 ```
 SUBSCRIPTION_NAME_SLUGIFY,SUBSCRIPTIONS_IN_LINEAGE,CHILD_INDEX
