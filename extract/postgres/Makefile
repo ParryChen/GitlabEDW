@@ -9,9 +9,9 @@ build:
 test: build
 	@echo "Running full test suite..."
 
-run: build
+run_ci_stats: build
 	@echo "Running tap-postgres..."
-	docker run ${APP_NAME} python tap_postgres/tap_postgres.py
+	docker run ${APP_NAME} python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
 
 mypy: build
 	@echo "Running mypy for type-checking..."
