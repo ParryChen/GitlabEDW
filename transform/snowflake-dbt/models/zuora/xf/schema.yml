@@ -125,7 +125,7 @@ models:
                 - accepted_values:
                         values: ['Active','Cancelled']
     - name: zuora_subscription_lineage
-      description: Connects a subscription to all of the subscriptions in its lineage 
+      description:  '{{doc("zuora_subscription_lineage")}}'
       columns: 
           - name: subscription_name_slugify
             description: '{{ doc("zuora_mrr_totals_col_subscription_name_slugify") }}'
