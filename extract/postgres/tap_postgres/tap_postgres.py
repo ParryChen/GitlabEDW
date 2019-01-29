@@ -1,5 +1,6 @@
 import logging
 import os
+import sys
 import yaml
 from typing import Dict, List
 
@@ -50,6 +51,7 @@ def engine_factory(connection_dict: Dict[str, str]):
 
     # Inject the values to create the engine
     engine = create_engine(f"postgresql://{user}:{password}@{host}/{database}:{port}")
+    logging.info(engine)
     return engine
 
 
@@ -69,6 +71,7 @@ def main(*file_paths: List[str]) -> None:
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
+            sys.exit()
             results_chunker = query_results_generator(
                     query=manifest_dict["tables"][table]["import_query"],
                     engine=engine,
