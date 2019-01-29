@@ -41,6 +41,7 @@
   <<: *extract_definition
   script:
     - cd extract/postgres/
+    - export HOURS=8
     - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
 
 .netsuite_extract: &netsuite_extract
