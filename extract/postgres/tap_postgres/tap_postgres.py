@@ -84,7 +84,7 @@ def main(*file_paths: List[str]) -> None:
             )
 
             for chunk_df in results_chunker:
-                logging.info(chunk_df.shape)
+                logging.info('loaded a chunk...')
 
 
 if  __name__ == "__main__":
