@@ -50,7 +50,7 @@ def engine_factory(connection_dict: Dict[str, str]):
     port = env[connection_dict['port']]
 
     # Inject the values to create the engine
-    engine = create_engine(f"postgresql://{user}:{password}@{host}/{database}:{port}")
+    engine = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
     return engine
 
 
