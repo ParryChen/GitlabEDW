@@ -8,10 +8,10 @@ with source as (
 
 ), flattened as (
 
-    select subscription_name_slugify, 
+    SELECT subscription_name_slugify, 
     		c.value::string as subscriptions_in_lineage, 
     		c.index as child_index
-    from source,
+    FROM source,
     lateral flatten(input =>split(lineage, ',')) C
 
 ), find_max_depth as (
