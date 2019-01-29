@@ -6,13 +6,13 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      ID                                    AS board_id,
-      PROJECT_ID                            AS project_id,
-      CREATED_AT                            AS board_created_at,
-      UPDATED_AT                            AS board_updated_at,
-      MILESTONE_ID                          AS milestone_id,
-      GROUP_ID                              AS group_id,
-      WEIGHT                                AS weight
+      id                                    as board_id,
+      project_id,
+      created_at                            as board_created_at,
+      updated_at                            as board_updated_at,
+      milestone_id,
+      group_id,
+      weight
     FROM source
 
 

@@ -6,9 +6,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      ID                                    AS board_assignee_relation_id,
-      BOARD_ID                              AS board_id,
-      ASSIGNEE_ID                           AS board_assignee_id
+      id                                    as board_assignee_relation_id,
+      board_id,
+      assignee_id                           as board_assignee_id
 
     FROM source
 

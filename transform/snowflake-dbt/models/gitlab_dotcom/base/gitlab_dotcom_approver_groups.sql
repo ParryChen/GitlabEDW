@@ -6,11 +6,11 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      ID                                    AS approver_group_id,
-      TARGET_TYPE                           AS approve_gropup_target_type,
-      GROUP_ID                              AS group_id,
-      CREATED_AT                            AS approver_group_created_at,
-      UPDATED_AT                            AS approver_group_updated_at
+      id                                    as approver_group_id,
+      target_type                           as approve_gropup_target_type,
+      group_id,
+      created_at                            as approver_group_created_at,
+      updated_at                            as approver_group_updated_at
 
     FROM source
 

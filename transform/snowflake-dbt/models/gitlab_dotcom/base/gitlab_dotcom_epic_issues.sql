@@ -6,10 +6,10 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      ID                                    AS epic_issues_relation_id,
-      EPIC_ID                               AS epic_id,
-      ISSUE_ID                              AS issue_id,
-      RELATIVE_POSITION                     AS epic_issue_relative_position
+      id                                    as epic_issues_relation_id,
+      epic_id,
+      issue_id,
+      relative_position                     as epic_issue_relative_position
 
     FROM source
 

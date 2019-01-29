@@ -6,9 +6,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      ID                                    AS board_label_relation_id,
-      BOARD_ID                              AS board_id,
-      LABEL_ID                              AS label_id
+      id                                    as board_label_relation_id,
+      board_id,
+      label_id
 
     FROM source
 
