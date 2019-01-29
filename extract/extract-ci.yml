@@ -33,9 +33,8 @@
   stage: extract
   <<: *extract_definition
   script:
-    - check_ci_cd_vars.py --file extract/pings/src/config/required_vars_ci_stats.yaml
-    - ci_helpers.py use_proxy "python3 extract/pings/src apply_schema --db_manifest ci_stats"
-    - ci_helpers.py use_proxy "python3 extract/pings/src export --db_manifest ci_stats --hours 8"
+    - cd extract/postgres/
+    - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
 
 .netsuite_extract: &netsuite_extract
   stage: extract
