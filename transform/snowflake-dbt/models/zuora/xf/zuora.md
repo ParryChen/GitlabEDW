@@ -83,12 +83,13 @@ This is the first part of a two-part model. (It is in two parts because of memor
 
 The `flattened` CTE takes the data from lineage, which starts in the following state: 
 
-```
-SUBSCRIPTION_NAME_SLUGIFY,LINEAGE
-a-s00011816,"a-s00011817,a-s00011818"
-a-s00011817,a-s00011818
-a-s00003063,"a-s00011816,a-s00011817,a-s00011818"
-```
+
+|SUBSCRIPTION_NAME_SLUGIFY|LINEAGE|
+|:-:|:-:|
+|a-s00011816|a-s00011817,a-s00011818|
+|a-s00011817|a-s00011818|
+|a-s00003063|a-s00011816,a-s00011817,a-s00011818|
+
 
 This flattens them to be be in one-per row. Rxample: 
 
