@@ -40,9 +40,10 @@
   stage: extract
   <<: *extract_definition
   script:
+    - pip install git+https://gitlab.com/meltano/target-snowflake.git # install target-snowflake
     - cd extract/postgres/
     - export HOURS=8
-    - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
+    - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml | target-snowflake -c config.json
 
 .netsuite_extract: &netsuite_extract
   stage: extract

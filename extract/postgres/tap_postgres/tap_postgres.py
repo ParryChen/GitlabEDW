@@ -5,6 +5,7 @@ import yaml
 from typing import Dict, List
 
 import pandas as pd
+import singer
 from fire import Fire
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -15,7 +16,7 @@ def manifest_reader(file_path: str) -> Dict[str, str]:
     Read a manifest file into a dictionary and pass it back.
     """
 
-    with open(file_path, 'r') as file:
+    with open(file_path, "r") as file:
         manifest_dict = yaml.load(file)
 
     return manifest_dict
@@ -27,11 +28,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     Yield it back in chunks for scalability.
     """
 
-    query_df_iterator = pd.read_sql(
-            sql=query,
-            con=engine,
-            chunksize=10000,
-    )
+    query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=10000)
     return query_df_iterator
 
 
@@ -41,11 +38,11 @@ def engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engi
     """
 
     # Set the Vars
-    user = env[connection_dict['user']]
-    password = env[connection_dict['pass']]
-    host = env[connection_dict['host']]
-    database = env[connection_dict['database']]
-    port = env[connection_dict['port']]
+    user = env[connection_dict["user"]]
+    password = env[connection_dict["pass"]]
+    host = env[connection_dict["host"]]
+    database = env[connection_dict["database"]]
+    port = env[connection_dict["port"]]
 
     # Inject the values to create the engine
     engine = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
@@ -67,27 +64,40 @@ def main(*file_paths: List[str]) -> None:
         manifest_dict = manifest_reader(file_path)
 
         logging.info("Creating database engine...")
-        connection_dict = manifest_dict['connection_info']
+        connection_dict = manifest_dict["connection_info"]
         engine = engine_factory(connection_dict, env)
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
+            table_dict = manifest_dict["tables"][table]
 
             # Format the query
-            raw_query = manifest_dict["tables"][table]["import_query"]
+            raw_query = table_dict["import_query"]
             query = raw_query.format(**env)
 
-            results_chunker = query_results_generator(
-                    query=query,
-                    engine=engine,
-            )
+            results_chunker = query_results_generator(query=query, engine=engine)
 
             for chunk_df in results_chunker:
-                logging.info(chunk_df.shape)
+                logging.info("Writing out Chunk...")
+                table_name = table_dict["export_table"]
+                tap_stream_id = table_dict[
+                    "export_table_primary_key"
+                ]  # This is hard-coded to require all IDs be called id
+
+                singer.write_schema(
+                    stream_name=table_name,
+                    schema={
+                        "properties": pd.io.json.build_table_schema(
+                            chunk_df, primary_key=tap_stream_id
+                        )
+                    },
+                    key_properties=[tap_stream_id],
+                )
+                singer.write_records(
+                    stream_name=table_name, records=chunk_df.to_dict(orient="records")
+                )
 
 
-if  __name__ == "__main__":
+if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    Fire({
-        'tap': main,
-    })
+    Fire({"tap": main})
