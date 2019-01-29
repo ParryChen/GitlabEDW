@@ -32,8 +32,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
             con=engine,
             chunksize=10000,
     )
-
-    yield query_df_iterator
+    return query_df_iterator
 
 
 def engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engine:
@@ -84,7 +83,7 @@ def main(*file_paths: List[str]) -> None:
             )
 
             for chunk_df in results_chunker:
-                logging.info('loaded a chunk...')
+                logging.info(chunk_df.shape)
 
 
 if  __name__ == "__main__":
