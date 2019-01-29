@@ -36,13 +36,12 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     yield query_df_iterator
 
 
-def engine_factory(connection_dict: Dict[str, str]):
+def engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engine:
     """
     Create a postgres engine to be used by pandas.
     """
 
     # Set the Vars
-    env = os.environ.copy()
     user = env[connection_dict['user']]
     password = env[connection_dict['pass']]
     host = env[connection_dict['host']]
@@ -60,18 +59,27 @@ def main(*file_paths: List[str]) -> None:
     Singer spec.
     """
 
+    # Get the env vars
+    env = os.environ.copy()
+
+    # Iterate through the manifests
     for file_path in file_paths:
         logging.info(f"Reading manifest at location: {file_path}")
         manifest_dict = manifest_reader(file_path)
 
         logging.info("Creating database engine...")
         connection_dict = manifest_dict['connection_info']
-        engine = engine_factory(connection_dict)
+        engine = engine_factory(connection_dict, env)
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
+
+            # Format the query
+            raw_query = manifest_dict["tables"][table]["import_query"]
+            query = raw_query.format(**env)
+
             results_chunker = query_results_generator(
-                    query=manifest_dict["tables"][table]["import_query"],
+                    query=query,
                     engine=engine,
             )
 
