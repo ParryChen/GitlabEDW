@@ -96,7 +96,7 @@ def main(*file_paths: List[str]) -> None:
                 )
 
                 # Convert all of the columns to strings and write out
-                for column in chunk_df.columns
+                for column in chunk_df.columns:
                     chunk_df[column] = chunk_df[column].astype(str)
                 logging.info("Writing records...")
                 singer.write_records(
