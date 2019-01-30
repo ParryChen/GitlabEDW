@@ -84,7 +84,7 @@ def main(*file_paths: List[str]) -> None:
                     "export_table_primary_key"
                 ]  # This is hard-coded to require all IDs be called id
 
-                logging.info("Writing schema..."
+                logging.info("Writing schema...")
                 singer.write_schema(
                     stream_name=table_name,
                     schema={
