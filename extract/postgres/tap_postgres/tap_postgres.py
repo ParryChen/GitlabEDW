@@ -79,12 +79,12 @@ def main(*file_paths: List[str]) -> None:
             results_chunker = query_results_generator(query=query, engine=engine)
 
             for chunk_df in results_chunker:
-                logging.info("Writing out Chunk...")
                 table_name = table_dict["export_table"]
                 tap_stream_id = table_dict[
                     "export_table_primary_key"
                 ]  # This is hard-coded to require all IDs be called id
 
+                logging.info("Writing schema..."
                 singer.write_schema(
                     stream_name=table_name,
                     schema={
@@ -93,6 +93,7 @@ def main(*file_paths: List[str]) -> None:
                         )
                     },
                     key_properties=[tap_stream_id],
+                logging.info("Writing records...")
                 )
                 singer.write_records(
                     stream_name=table_name, records=chunk_df.to_dict(orient="records")
