@@ -107,7 +107,7 @@ def main(*file_paths: List[str]) -> None:
                         schema="tap_postgres",
                         if_exists="append",
                         index=False,
-                        chunkize=15000,
+                        chunksize=15000,
                         method="multi",
                 )
 
