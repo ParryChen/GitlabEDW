@@ -108,7 +108,6 @@ def main(*file_paths: List[str]) -> None:
                         if_exists="append",
                         index=False,
                         chunksize=15000,
-                        method="multi",
                 )
 
 
