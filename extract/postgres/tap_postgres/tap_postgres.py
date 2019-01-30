@@ -93,8 +93,9 @@ def main(*file_paths: List[str]) -> None:
                         )
                     },
                     key_properties=[tap_stream_id],
-                logging.info("Writing records...")
                 )
+
+                logging.info("Writing records...")
                 singer.write_records(
                     stream_name=table_name, records=chunk_df.to_dict(orient="records")
                 )
