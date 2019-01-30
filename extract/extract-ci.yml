@@ -41,6 +41,7 @@
   <<: *extract_definition
   script:
     - pip install git+https://gitlab.com/meltano/target-snowflake.git # install target-snowflake
+    - pip install target-stitch
     - cd extract/postgres/
     - export HOURS=8 # how far back to load data
     - echo $STITCH_CONFIG > config.json
