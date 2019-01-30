@@ -95,6 +95,9 @@ def main(*file_paths: List[str]) -> None:
                     key_properties=[tap_stream_id],
                 )
 
+                # Convert all of the columns to strings and write out
+                for column in chunk_df.columns
+                    chunk_df[column] = chunk_df[column].astype(str)
                 logging.info("Writing records...")
                 singer.write_records(
                     stream_name=table_name, records=chunk_df.to_dict(orient="records")
