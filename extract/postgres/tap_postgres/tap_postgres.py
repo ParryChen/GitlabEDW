@@ -28,7 +28,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     Yield it back in chunks for scalability.
     """
 
-    query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=10000)
+    query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=15000)
     return query_df_iterator
 
 
@@ -39,18 +39,20 @@ def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
 
     # Use snowflake_URL to assist in generating the string
     conn_string = snowflake_URL(
-            user = args['SNOWFLAKE_LOAD_USER'],
-            password = args['SNOWFLAKE_PASSWORD'],
-            account = args['SNOWFLAKE_ACCOUNT'],
-            database = args['SNOWFLAKE_LOAD_DATABASE'],
-            warehouse = args['SNOWFLAKE_LOAD_WAREHOUSE'],
-            role = args["SNOWFLAKE_LOAD_ROLE"]
+        user=args["SNOWFLAKE_LOAD_USER"],
+        password=args["SNOWFLAKE_PASSWORD"],
+        account=args["SNOWFLAKE_ACCOUNT"],
+        database=args["SNOWFLAKE_LOAD_DATABASE"],
+        warehouse=args["SNOWFLAKE_LOAD_WAREHOUSE"],
+        role=args["SNOWFLAKE_LOAD_ROLE"],
     )
 
     return create_engine(conn_string)
 
 
-def postgres_engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engine:
+def postgres_engine_factory(
+    connection_dict: Dict[str, str], env: Dict[str, str]
+) -> Engine:
     """
     Create a postgres engine to be used by pandas.
     """
@@ -72,8 +74,10 @@ def main(*file_paths: List[str]) -> None:
     Singer spec.
     """
 
-    # Get the env vars
+    # Set vars
     env = os.environ.copy()
+    chunksize = 15000
+    snowflake_schema = "tap_postgres"
 
     # Iterate through the manifests
     for file_path in file_paths:
@@ -95,24 +99,21 @@ def main(*file_paths: List[str]) -> None:
             query = raw_query.format(**env)
 
             results_chunker = query_results_generator(
-                    query=query,
-                    engine=postgres_engine,
+                query=query, engine=postgres_engine
             )
 
             for chunk_df in results_chunker:
-                logging.info("Uploading chunk to snowflake...")
+                logging.info(f"Uploading {chunksize} records to snowflake...")
                 chunk_df.to_sql(
-                        name=table_name,
-                        con=snowflake_engine,
-                        schema="tap_postgres",
-                        if_exists="append",
-                        index=False,
-                        chunksize=15000,
+                    name=table_name,
+                    con=snowflake_engine,
+                    schema=snowflake_schema,
+                    if_exists="append",
+                    index=False,
+                    chunksize=chunksize,
                 )
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    Fire({
-        "tap": main,
-    })
+    Fire({"tap": main})
