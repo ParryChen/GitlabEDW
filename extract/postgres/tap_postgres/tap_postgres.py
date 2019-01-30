@@ -105,7 +105,7 @@ def create_config(config_path: str='config.json') -> None:
     """
     env = os.environ.copy()
 
-    logging.info("Writing config file to: {config_path}...")
+    logging.info(f"Writing config file to: {config_path}...")
     config_dict = {
             "account": env['SNOWFLAKE_ACCOUNT'],
             "username": env['SNOWFLAKE_LOAD_USER'],
