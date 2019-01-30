@@ -1,4 +1,3 @@
-import json
 import logging
 import os
 import sys
@@ -6,10 +5,10 @@ import yaml
 from typing import Dict, List
 
 import pandas as pd
-import singer
 from fire import Fire
+from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine.base import Engine
 
 
 def manifest_reader(file_path: str) -> Dict[str, str]:
@@ -33,7 +32,25 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     return query_df_iterator
 
 
-def engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engine:
+def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
+    """
+    Create a database engine from a dictionary of database info.
+    """
+
+    # Use snowflake_URL to assist in generating the string
+    conn_string = snowflake_URL(
+            user = args['SNOWFLAKE_LOAD_USER'],
+            password = args['SNOWFLAKE_PASSWORD'],
+            account = args['SNOWFLAKE_ACCOUNT'],
+            database = args['SNOWFLAKE_LOAD_DATABASE'],
+            warehouse = args['SNOWFLAKE_LOAD_WAREHOUSE'],
+            role = args["SNOWFLAKE_LOAD_ROLE"]
+    )
+
+    return create_engine(conn_string)
+
+
+def postgres_engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engine:
     """
     Create a postgres engine to be used by pandas.
     """
@@ -46,8 +63,7 @@ def engine_factory(connection_dict: Dict[str, str], env: Dict[str, str]) -> Engi
     port = env[connection_dict["port"]]
 
     # Inject the values to create the engine
-    engine = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
-    return engine
+    return create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
 
 
 def main(*file_paths: List[str]) -> None:
@@ -66,72 +82,38 @@ def main(*file_paths: List[str]) -> None:
 
         logging.info("Creating database engine...")
         connection_dict = manifest_dict["connection_info"]
-        engine = engine_factory(connection_dict, env)
+        postgres_engine = postgres_engine_factory(connection_dict, env)
+        snowflake_engine = snowflake_engine_factory(env)
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
             table_dict = manifest_dict["tables"][table]
+            table_name = "{import_db}_{export_table}".format(**table_dict)
 
             # Format the query
             raw_query = table_dict["import_query"]
             query = raw_query.format(**env)
 
-            results_chunker = query_results_generator(query=query, engine=engine)
+            results_chunker = query_results_generator(
+                    query=query,
+                    engine=postgres_engine,
+            )
 
             for chunk_df in results_chunker:
-                table_name = table_dict["export_table"]
-                tap_stream_id = table_dict[
-                    "export_table_primary_key"
-                ]  # This is hard-coded to require all IDs be called id
-
-                logging.info("Writing schema...")
-                singer.write_schema(
-                    stream_name=table_name,
-                    schema={
-                        "properties": pd.io.json.build_table_schema(
-                            chunk_df, primary_key=tap_stream_id
-                        )
-                    },
-                    key_properties=[tap_stream_id],
+                logging.info("Uploading chunk to snowflake...")
+                chunk_df.to_sql(
+                        name=table_name,
+                        con=snowflake_engine,
+                        schema="tap_postgres",
+                        if_exists="append",
+                        index=False,
+                        chunkize=15000,
+                        method="multi",
                 )
-
-                # Convert all of the columns to strings and write out
-                for column in chunk_df.columns:
-                    chunk_df[column] = chunk_df[column].astype(str)
-                logging.info("Writing records...")
-                singer.write_records(
-                    stream_name=table_name, records=chunk_df.to_dict(orient="records")
-                )
-
-
-def create_config(config_path: str='config.json') -> None:
-    """
-    Generate the config needed for tap-snowflake.
-    """
-    env = os.environ.copy()
-
-    logging.info(f"Writing config file to: {config_path}...")
-    config_dict = {
-            "account": env['SNOWFLAKE_ACCOUNT'],
-            "username": env['SNOWFLAKE_LOAD_USER'],
-            "password": env['SNOWFLAKE_LOAD_PASSWORD'],
-            "role": env['SNOWFLAKE_LOAD_ROLE'],
-            "database": env['SNOWFLAKE_LOAD_DATABASE'],
-            "schema": 'tap_postgres',
-            "warehouse": env['SNOWFLAKE_LOAD_WAREHOUSE'],
-            "batch_size": 15000,
-            "timestamp_column": "__uploaded_at",
-    }
-
-    with open('config.json', 'w') as file:
-        file.write(json.dumps(config_dict))
-
-    return
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     Fire({
         "tap": main,
-        "create_config": create_config,
     })

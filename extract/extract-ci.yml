@@ -40,12 +40,9 @@
   stage: extract
   <<: *extract_definition
   script:
-    - pip install git+https://gitlab.com/meltano/target-snowflake.git # install target-snowflake
-    - pip install target-stitch
     - cd extract/postgres/
     - export HOURS=8 # how far back to load data
-    - echo $STITCH_CONFIG > config.json
-    - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml | target-stitch -c config.json
+    - python tap_postgres/tap_postgres.py tap manifests/ci_stats_db_manifest.yaml
 
 .netsuite_extract: &netsuite_extract
   stage: extract

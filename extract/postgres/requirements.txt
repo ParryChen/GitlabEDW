@@ -3,5 +3,4 @@ mypy
 pandas
 psycopg2-binary
 pyyaml
-singer-python
-sqlalchemy
+snowflake-sqlalchemy
