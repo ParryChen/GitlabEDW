@@ -92,7 +92,7 @@ def main(*file_paths: List[str]) -> None:
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
             table_dict = manifest_dict["tables"][table]
-            table_name = "{import_db}_{export_table}".format(**table_dict)
+            table_name = "{import_db}_{export_table}".format(**table_dict).upper()
 
             # Format the query
             raw_query = table_dict["import_query"]
