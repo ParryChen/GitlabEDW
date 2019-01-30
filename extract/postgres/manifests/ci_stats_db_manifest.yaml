@@ -18,19 +18,19 @@ tables:
     export_table: 'spec_profiling_results'
     export_table_schema:
       id: integer
-      commit: character varying
-      date: timestamp without time zone
-      file: text
+      commit: string
+      date: number
+      file: string
       line_number: integer
-      description: text
-      spec_time: numeric
-      status: character varying
-      exception: text
+      description: string
+      spec_time: number
+      status: string
+      exception: string
       query_count: integer
-      query_time: numeric
+      query_time: number
       request_count: integer
-      request_time: numeric
-      branch: character varying
-      created_at: timestamp without time zone
-      updated_at: timestamp without time zone
+      request_time: number
+      branch: string
+      created_at: number
+      updated_at: number
     export_table_primary_key: id
