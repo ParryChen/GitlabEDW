@@ -102,7 +102,9 @@ def main(*file_paths: List[str]) -> None:
                 query=query, engine=postgres_engine
             )
 
+            chunk_counter = 0
             for chunk_df in results_chunker:
+                chunk_counter += 1
                 logging.info(f"Uploading {chunksize} records to snowflake...")
                 chunk_df.to_sql(
                     name=table_name,
@@ -112,6 +114,7 @@ def main(*file_paths: List[str]) -> None:
                     index=False,
                     chunksize=chunksize,
                 )
+                logging.info(f"{chunk_counter * chunksize} total records uploaded...")
 
 
 if __name__ == "__main__":
