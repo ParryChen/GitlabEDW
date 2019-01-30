@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import sys
@@ -98,6 +99,34 @@ def main(*file_paths: List[str]) -> None:
                 )
 
 
+def create_config(config_path: str='config.json') -> None:
+    """
+    Generate the config needed for tap-snowflake.
+    """
+    env = os.environ.copy()
+
+    logging.info("Writing config file to: {config_path}...")
+    config_dict = {
+            "account": env['SNOWFLAKE_ACCOUNT'],
+            "username": env['SNOWFLAKE_LOAD_USER'],
+            "password": env['SNOWFLAKE_LOAD_PASSWORD'],
+            "role": env['SNOWFLAKE_LOAD_ROLE'],
+            "database": env['SNOWFLAKE_LOAD_DATABASE'],
+            "schema": 'tap_postgres',
+            "warehouse": env['SNOWFLAKE_LOAD_WAREHOUSE'],
+            "batch_size": 15000,
+            "timestamp_column": "__uploaded_at",
+    }
+
+    with open('config.json', 'w') as file:
+        file.write(json.dumps(config_dict))
+
+    return
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    Fire({"tap": main})
+    Fire({
+        "tap": main,
+        "create_config": create_config,
+    })
