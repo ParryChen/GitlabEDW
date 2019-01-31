@@ -303,6 +303,7 @@ FROM filtered_events
 - The `AS` keyword should be used when projecting a field or table name.
 - Fields should be stated before aggregates / window functions.
 - Ordering and grouping by a number (eg. group by 1, 2) is preferred.
+- Prefer `WHERE` to `HAVING` when either would suffice.
 - Be explicity when joining, e.g. use `LEFT JOIN` instead of `JOIN`.
 - **Never** use `USING` in joins. It will produce inaccurate results. 
 - Prefer `UNION ALL` to `UNION`.
