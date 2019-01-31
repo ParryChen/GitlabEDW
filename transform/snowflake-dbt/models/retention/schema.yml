@@ -75,7 +75,7 @@ models:
         - name: ultimate_parent_account_name
           tests:
               - not_null
-        - name: mrr_month
+        - name: retention_month
           tests:
               - not_null
         - name: mrr
