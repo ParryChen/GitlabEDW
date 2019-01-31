@@ -237,7 +237,7 @@ At Gitlab we use dbt (data build tool) for data transformation. What follows are
 
 ##### Policy & Procedure
 
-- Reviewers should have 48 hours to complete a review, so plan ahead with the end of your sprint.
+- Reviewers should have 48 hours to complete a review, so plan ahead with the end of the milestone.
 - When possible, questions/problems should be discussed with your reviewer before MR time. MR time is by definition the worst possible time to have to make meaningful changes to your models, because you’ve already done all of the work!
 
 ##### Model Configuration
