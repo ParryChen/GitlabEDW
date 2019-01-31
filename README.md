@@ -228,7 +228,9 @@ Finally, we use Python to generate SFDC accounts and to upload the host records 
 
 #### dbt (and SQL) Style Guide
 
-At Gitlab we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)*
+At Gitlab, we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)*
+
+Since we don't have a linter, it is *our collective responsibility* to enforce this Style Guide. 
 
 #### Useful Links
 - Watch [this video (GitLab internal)](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) on how to use dbt
