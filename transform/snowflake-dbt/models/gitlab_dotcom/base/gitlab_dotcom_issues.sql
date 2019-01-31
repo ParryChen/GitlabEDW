@@ -12,15 +12,15 @@ private_projects AS (
 
     SELECT
 
-      TRY_CAST(id as integer)                                     as issue_id,
-      TRY_CAST(author_id as integer)                              as author_id,
-      TRY_CAST(project_id as integer)                             as project_id,
+      CAST(id as integer)                                     as issue_id,
+      CAST(author_id as integer)                              as author_id,
+      CAST(project_id as integer)                             as project_id,
       TRY_CAST(milestone_id as integer)                           as milestone_id,
       TRY_CAST(updated_by_id as integer)                          as updated_by_id,
       TRY_CAST(last_edited_by_id as integer)                      as last_edited_by_id,
       TRY_CAST(moved_to_id as integer)                            as moved_to_id,
-      TRY_CAST(created_at as timestamp)                           as issue_created_at,
-      TRY_CAST(updated_at as timestamp)                           as issue_updated_at,
+      CAST(created_at as timestamp)                           as issue_created_at,
+      CAST(updated_at as timestamp)                           as issue_updated_at,
       TRY_CAST(last_edited_at as timestamp)                       as last_edited_at,
       TRY_CAST(closed_at as timestamp)                            as closed_at,
       CAST(confidential as boolean)                               as confidential,

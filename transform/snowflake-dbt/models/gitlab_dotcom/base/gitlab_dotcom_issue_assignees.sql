@@ -2,12 +2,12 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.issue_assignees
-    WHERE user_id != 'user_id'
+  WHERE NOT id ilike 'id'
 ), renamed AS (
 
     SELECT
-      user_id,
-      issue_id
+      CAST(user_id as integer)      as user_id,
+      CAST(issue_id as integer)     as issue_id
 
     FROM source
 

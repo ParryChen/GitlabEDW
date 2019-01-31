@@ -7,16 +7,17 @@ WITH source AS (
 
     SELECT
 
-      id                                        as label_id,
-      title,
+      CAST(id as integer)                                 as label_id,
+      -- title // hidden as contains PII
+      LENGTH(title)                                       as title_length,
       color,
-      project_id,
-      CAST(group_id as integer)                         as group_id,
+      CAST(project_id as integer)                         as project_id,
+      CAST(group_id as integer)                           as group_id,
       template,
       type,
-      TRY_CAST(created_at as timestamp)                       as label_created_at,
-      TRY_CAST(updated_at as timestamp)                       as label_updated_at,
-      TO_TIMESTAMP(CAST(_updated_at as integer))                  as labels_last_updated_at
+      CAST(created_at as timestamp)                       as label_created_at,
+      CAST(updated_at as timestamp)                       as label_updated_at,
+      TO_TIMESTAMP(CAST(_updated_at as integer))          as labels_last_updated_at
 
     FROM source
 

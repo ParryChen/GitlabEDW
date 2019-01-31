@@ -2,13 +2,13 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.board_labels
-    where ID != 'id'
+  WHERE NOT id ilike 'id'
 ), renamed AS (
 
     SELECT
-      id                                    as board_label_relation_id,
-      board_id,
-      label_id
+      CAST(id as integer)        as board_label_relation_id,
+      CAST(board_id as integer)  as board_id,
+      CAST(label_id as integer)  as label_id
 
     FROM source
 

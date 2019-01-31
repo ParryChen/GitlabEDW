@@ -2,7 +2,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.merge_requests_closing_issues
-  WHERE merge_request_id != 'merge_request_id'
+  WHERE NOT merge_request_id ilike 'merge_request_id'
 ), renamed AS (
 
     SELECT
