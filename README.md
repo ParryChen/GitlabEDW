@@ -377,6 +377,7 @@ We use Looker as our analysis and visualization tool. Please see the README in t
 - [Looker Documentation](https://docs.looker.com)
 - [Fishtown Analytics Blog](https://blog.fishtownanalytics.com)
 - [Data Science Roundup Newsletter](http://roundup.fishtownanalytics.com/)
+- [Silota](http://www.silota.com/docs/recipes/)
 - [Mode Analytics Blog](https://blog.modeanalytics.com/)
 - [Looker Blog](https://looker.com/blog)
 - [Periscope Data Blog](https://www.periscopedata.com/blog)
