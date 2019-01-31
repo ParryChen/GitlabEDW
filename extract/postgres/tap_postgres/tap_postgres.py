@@ -104,9 +104,8 @@ def main(*file_paths: List[str]) -> None:
 
             chunk_counter = 0
             for chunk_df in results_chunker:
-                logging.info(chunk_df.shape[0])
-                sys.exit()
-                logging.info(f"Uploading {chunksize} records to snowflake...")
+                row_count = chunk_df.shape[0]
+                logging.info(f"Uploading {row_count} records to snowflake...")
                 chunk_df.to_sql(
                     name=table_name,
                     con=snowflake_engine,
@@ -115,7 +114,8 @@ def main(*file_paths: List[str]) -> None:
                     index=False,
                     chunksize=chunksize,
                 )
-                logging.info(f"{chunk_counter * chunksize} total records uploaded...")
+                chunk_counter += row_count
+                logging.info(f"{chunk_counter} total records uploaded...")
     return
 
 
