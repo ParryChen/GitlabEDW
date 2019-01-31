@@ -227,7 +227,6 @@ version_db:
   stage: extract
   <<: *version_db_extract
   variables:
-    EXPORT_DATABASE: "version"
     DAYS: 1
     AVG_CYCLE_ANALYTICS_ID: 1
   only:
@@ -384,11 +383,9 @@ discover_gitlab_dbs_schema_manual:
 
 version_db_manual:
   stage: extract
-  <<: *postgres_db_extract
+  <<: *version_db_extract
   variables:
-    EXPORT_DATABASE: "version"
     DAYS: 1
-    HOURS: 0
     AVG_CYCLE_ANALYTICS_ID: 1341780
   only:
     - branches
@@ -398,11 +395,9 @@ version_db_manual:
 
 customers_db_manual:
   stage: extract
-  <<: *postgres_db_extract
+  <<: *customers_db_extract
   variables:
-    EXPORT_DATABASE: "customers"
     DAYS: 1
-    HOURS: 0
   only:
     - branches
   except:
@@ -411,11 +406,9 @@ customers_db_manual:
 
 license_db_manual:
   stage: extract
-  <<: *postgres_db_extract
+  <<: *license_db_extract
   variables:
-    EXPORT_DATABASE: "license"
     DAYS: 1
-    HOURS: 0
   only:
     - branches
   except:
@@ -424,10 +417,8 @@ license_db_manual:
 
 ci_stats_db_manual:
   stage: extract
-  <<: *postgres_db_extract
+  <<: *ci_stats_db_extract
   variables:
-    EXPORT_DATABASE: "ci_stats"
-    DAYS: 0
     HOURS: 8
   only:
     - branches
@@ -437,11 +428,9 @@ ci_stats_db_manual:
 
 gitlab_profiler_db_manual:
   stage: extract
-  <<: *postgres_db_extract
+  <<: *gitlab_profiler_db_extract
   variables:
-    EXPORT_DATABASE: "gitlab_profiler"
     DAYS: 15
-    HOURS: 0
   only:
     - branches
   except:
