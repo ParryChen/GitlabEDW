@@ -42,3 +42,96 @@ models:
           description: '{{ doc("mrr_totals_levelled_col_months_since_parent_cohort_start") }}'
         - name: quarters_since_parent_cohort_start
           description: '{{ doc("mrr_totals_levelled_col_quarters_since_parent_cohort_start") }}'
+  - name: retention
+    description: '{{ doc("retention") }}'
+    columns: 
+        - name: subscription_name
+          tests:
+              - not_null
+        - name: subscription_name_slugify
+          tests:
+              - not_null
+        - name: subscription_slug_for_counting
+          tests:
+              - not_null
+        - name: account_number
+          tests:
+              - not_null
+        - name: zuora_account_id
+          tests:
+              - not_null
+        - name: zuora_account_name
+          tests:
+              - not_null
+        - name: sfdc_account_id
+          tests:
+              - not_null
+        - name: sfdc_account_name
+          tests:
+              - not_null
+        - name: ultimate_parent_account_id
+          tests:
+              - not_null
+        - name: ultimate_parent_account_name
+          tests:
+              - not_null
+        - name: mrr_month
+          tests:
+              - not_null
+        - name: mrr
+          tests:
+              - not_null
+        - name: net_retention_mrr
+          tests:
+              - not_null
+        - name: gross_retention_mrr
+          tests:
+              - not_null
+        - name: zuora_subscription_cohort_month
+          tests:
+              - not_null
+        - name: zuora_subscription_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_zuora_subscription_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_zuora_subscription_cohort_start
+          tests:
+              - not_null
+        - name: zuora_account_cohort_month
+          tests:
+              - not_null
+        - name: zuora_account_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_zuora_account_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_zuora_account_cohort_start
+          tests:
+              - not_null
+        - name: sfdc_account_cohort_month
+          tests:
+              - not_null
+        - name: sfdc_account_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_sfdc_account_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_sfdc_account_cohort_start
+          tests:
+              - not_null
+        - name: parent_account_cohort_month
+          tests:
+              - not_null
+        - name: parent_account_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_parent_account_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_parent_account_cohort_start  
+          tests:
+              - not_null
