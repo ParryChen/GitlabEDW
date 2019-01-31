@@ -3,6 +3,11 @@ WITH source AS (
 	SELECT *
 	FROM raw.gitlab_dotcom.issues
 
+),
+private_projects AS (
+
+  select CAST(id as integer) as project_id, 'not-public' as visibility from raw.gitlab_dotcom.projects where visibility_level != '20'
+
 ), renamed AS (
 
     SELECT
@@ -21,12 +26,14 @@ WITH source AS (
       CAST(confidential as boolean)                               as confidential,
 
       CASE
-        WHEN confidential ilike 'TRUE' then 'confidential issue - content masked'
+        WHEN confidential ilike 'TRUE' THEN 'confidential issue - content masked'
+        WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE title
       END                                                         as title,
 
       CASE
-        WHEN confidential ilike 'TRUE' then 'confidential issue - content masked'
+        WHEN confidential ilike 'TRUE' THEN 'confidential issue - content masked'
+        WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE description
       END                                                         as description,
 
@@ -38,7 +45,7 @@ WITH source AS (
       TRY_CAST(discussion_locked as boolean)                      as discussion_locked,
       TO_TIMESTAMP(CAST(_updated_at as integer))                  as issues_last_updated_at
 
-    FROM source
+    FROM source left join private_projects using(project_id)
 
 
 )
