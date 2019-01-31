@@ -306,10 +306,10 @@ FROM filtered_events
 - Fields should be stated before aggregates / window functions.
 - Ordering and grouping by a number (eg. group by 1, 2) is preferred.
 - Prefer `WHERE` to `HAVING` when either would suffice.
-- Be explicity when joining, e.g. use `LEFT JOIN` instead of `JOIN`.
+- Be explicit when joining, e.g. use `LEFT JOIN` instead of `JOIN`. (Default joins are `INNER`)
 - **Never** use `USING` in joins. It will produce inaccurate results. 
 - Prefer `UNION ALL` to `UNION`.
-- Consider performance. Understand the difference between `LIKE` and `ILIKE`, `IS` and `=`, and `NOT` and `!`. Use appropriately.
+- Consider performance. Understand the difference between `LIKE` vs `ILIKE`, `IS` vs `=`, and `NOT` vs `!` vs `<>`. Use appropriately.
 - Familiarize yourself with [the DRY Principal](https://docs.getdbt.com/docs/design-patterns). Leverage jinja and macros. If you type the same line twice, it needs to be maintained in two places. 
 - *DO NOT OPTIMIZE FOR A SMALLER NUMBER OF LINES OF CODE. NEWLINES ARE CHEAP. BRAIN TIME IS EXPENSIVE.*
 
