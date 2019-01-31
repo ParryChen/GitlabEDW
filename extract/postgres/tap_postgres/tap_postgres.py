@@ -11,7 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
 
-def manifest_reader(file_path: str) -> Dict[str, str]:
+def manifest_reader(file_path: str) -> Dict[str, Dict]:
     """
     Read a manifest file into a dictionary and pass it back.
     """
@@ -84,7 +84,7 @@ def main(*file_paths: List[str]) -> None:
         logging.info(f"Reading manifest at location: {file_path}")
         manifest_dict = manifest_reader(file_path)
 
-        logging.info("Creating database engine...")
+        logging.info("Creating database engines...")
         connection_dict = manifest_dict["connection_info"]
         postgres_engine = postgres_engine_factory(connection_dict, env)
         snowflake_engine = snowflake_engine_factory(env)
@@ -104,7 +104,8 @@ def main(*file_paths: List[str]) -> None:
 
             chunk_counter = 0
             for chunk_df in results_chunker:
-                chunk_counter += 1
+                logging.info(chunk_df.shape[0])
+                sys.exit()
                 logging.info(f"Uploading {chunksize} records to snowflake...")
                 chunk_df.to_sql(
                     name=table_name,
@@ -115,6 +116,7 @@ def main(*file_paths: List[str]) -> None:
                     chunksize=chunksize,
                 )
                 logging.info(f"{chunk_counter * chunksize} total records uploaded...")
+    return
 
 
 if __name__ == "__main__":
