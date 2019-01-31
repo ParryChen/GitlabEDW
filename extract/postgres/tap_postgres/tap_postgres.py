@@ -120,6 +120,7 @@ def main(*file_paths: List[str]) -> None:
 
                 chunk_counter += row_count
                 logging.info(f"{chunk_counter} total records uploaded...")
+            logging.info(f"Finished upload for table: {table}")
     return
 
 
