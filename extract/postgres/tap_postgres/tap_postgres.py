@@ -2,6 +2,7 @@ import logging
 import os
 import sys
 import yaml
+from time import time
 from typing import Dict, List
 
 import pandas as pd
@@ -106,6 +107,8 @@ def main(*file_paths: List[str]) -> None:
             for chunk_df in results_chunker:
                 row_count = chunk_df.shape[0]
                 logging.info(f"Uploading {row_count} records to snowflake...")
+
+                chunk_df['_uploaded_at'] = time()
                 chunk_df.to_sql(
                     name=table_name,
                     con=snowflake_engine,
@@ -114,6 +117,7 @@ def main(*file_paths: List[str]) -> None:
                     index=False,
                     chunksize=chunksize,
                 )
+
                 chunk_counter += row_count
                 logging.info(f"{chunk_counter} total records uploaded...")
     return
