@@ -10,7 +10,7 @@ tables:
     import_query: >
       SELECT *
       FROM customers
-      WHERE updated_at >= CURRENT_TIMESTAMP - interval '{days} day'
+      WHERE updated_at >= CURRENT_TIMESTAMP - interval '{DAYS} day'
     export_db: EXPORT_DB
     export_schema: 'customers'
     export_table: 'customers'
@@ -20,7 +20,7 @@ tables:
     import_query: >
       SELECT *
       FROM orders
-      WHERE updated_at >= CURRENT_TIMESTAMP - interval '{days} day'
+      WHERE updated_at >= CURRENT_TIMESTAMP - interval '{DAYS} day'
     export_db: EXPORT_DB
     export_schema: 'customers'
     export_table: 'orders'
@@ -30,7 +30,7 @@ tables:
     import_query: >
       SELECT *
       FROM versions
-      WHERE created_at >= CURRENT_TIMESTAMP - interval '{days} day'
+      WHERE created_at >= CURRENT_TIMESTAMP - interval '{DAYS} day'
     export_db: EXPORT_DB
     export_schema: 'customers'
     export_table: 'versions'
