@@ -1,3 +1,7 @@
+{% set fields_to_mask = ['title', 'description'] %}
+
+
+
 WITH source AS (
 
 	SELECT *
@@ -29,17 +33,13 @@ private_projects AS (
       TRY_CAST(closed_at as timestamp)                            as closed_at,
       confidential :: boolean                                     as confidential,
 
+      {% for field in fields_to_mask %}
       CASE
         WHEN LOWER(confidential) = 'true' THEN 'confidential issue - content masked'
         WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
-        ELSE title
-      END                                                         as title,
-
-      CASE
-        WHEN LOWER(confidential) = 'true' THEN 'confidential issue - content masked'
-        WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
-        ELSE description
-      END                                                         as description,
+        ELSE {{field}}
+      END                                                         as {{field}},
+      {{ endfor }}
 
       state,
       TRY_CAST(weight as number)                                  as weight,

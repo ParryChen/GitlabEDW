@@ -1,3 +1,7 @@
+{% set sensitive_fields = ['description', 'import_source','issues_template','build_coverage_regex'] %}
+
+{% set fields_to_mask = ['name', 'path','import_url','merge_requests_template'] %}
+
 WITH source AS (
 
 	SELECT *
@@ -7,89 +11,55 @@ WITH source AS (
 
     SELECT
 
-      id :: integer                                                              as project_id,
-      IFF(visibility_level != '20',
-          'Project is private/internal', name)                                   as project_name,
+      id :: integer                                                                as project_id,
 
+      {% for field in fields_to_mask %}
       IFF(visibility_level != '20',
-          'Project is private/internal', path)                                   as project_path,
+          'Project is private/internal', {{field}})                                     as {{field}},
+      {% endfor %}
+
+      {% for field in sensitive_fields %}
 
       CASE
         WHEN visibility_level != '20'
           THEN 'project is private/internal'
-        WHEN visibility_level = '20' AND description = 'nan'
+        WHEN visibility_level = '20' AND {{field}} = 'nan'
           THEN NULL
-        WHEN visibility_level = '20' AND description != 'nan'
-          THEN description
-      END                                                                         as project_description,
+        WHEN visibility_level = '20' AND {{field}} != 'nan'
+          THEN {{field}}
+      END
+                                                                                    as {{field}},
+      {% endfor %}
 
-      created_at :: timestamp                                                     as project_created_at,
-      updated_at :: timestamp                                                     as project_updated_at,
+      created_at :: timestamp                                                       as project_created_at,
+      updated_at :: timestamp                                                       as project_updated_at,
 
-      creator_id :: number                                                        as creator_id,
-      namespace_id :: number                                                      as namespace_id,
+      creator_id :: number                                                          as creator_id,
+      namespace_id :: number                                                        as namespace_id,
 
-      last_activity_at :: timestamp                                               as last_activity_at,
-
-      IFF(visibility_level != '20',
-          'Project is private/internal', import_url)                              as import_url,
+      last_activity_at :: timestamp                                                 as last_activity_at,
 
       CASE
         WHEN visibility_level = '20' THEN 'public'
         WHEN visibility_level = '10' THEN 'internal'
         ELSE 'private'
-      END                                                                         as visibiity_level,
+      END                                                                           as visibiity_level,
 
-      TRY_CAST(archived as boolean)                                               as archived,
+      TRY_CAST(archived as boolean)                                                 as archived,
 
-      IFF(avatar IS NULL, TRUE, FALSE)                                            as has_avatar,
+      IFF(avatar IS NULL, FALSE, TRUE)                                              as has_avatar,
 
       import_status,
-
-      IFF(visibility_level != '20',
-          'Project is private/internal',
-          merge_requests_template)                                                as merge_requests_template,
-
-      star_count :: integer                                                       as start_count,
-      TRY_CAST(merge_requests_rebase_enabled as boolean)                          as merge_requests_rebase_enabled,
-      IFF(import_type = 'nan', NULL, import_type)                                 as import_type,
-
-      CASE
-        WHEN visibility_level != '20'
-          THEN 'project is private/internal'
-        WHEN visibility_level = '20' AND description = 'nan'
-          THEN NULL
-        WHEN visibility_level = '20' AND description != 'nan'
-          THEN import_source
-      END                                                                         as import_source,
-
-      approvals_before_merge :: integer                                           as approvals_before_merge,
-      TRY_CAST(reset_approvals_on_push as boolean)                                as reset_approvals_on_push,
-      TRY_CAST(merge_requests_ff_only_enabled as boolean)                         as merge_requests_ff_only_enabled,
-
-      CASE
-        WHEN visibility_level != '20'
-          THEN 'project is private/internal'
-        WHEN visibility_level = '20' AND description = 'nan'
-          THEN NULL
-        WHEN visibility_level = '20' AND description != 'nan'
-          THEN issues_template
-      END                                                                          as issues_template,
-
-      TRY_CAST(mirror as boolean)                                                  as mirror,
-      TRY_CAST(mirror_user_id as integer)                                          as mirror_user_id,
-      TRY_CAST(ci_id as integer)                                                   as ci_id,
-      TRY_CAST(shared_runners_enabled as boolean)                                  as shared_runners_enabled,
-
-      CASE
-        WHEN visibility_level != '20'
-          THEN 'project is private/internal'
-        WHEN visibility_level = '20' AND description = 'nan'
-          THEN NULL
-        WHEN visibility_level = '20' AND description != 'nan'
-          THEN build_coverage_regex
-      END                                                                           as build_coverage_regex,
-
+      star_count :: integer                                                         as start_count,
+      TRY_CAST(merge_requests_rebase_enabled as boolean)                            as merge_requests_rebase_enabled,
+      IFF(import_type = 'nan', NULL, import_type)                                   as import_type,
+      approvals_before_merge :: integer                                             as approvals_before_merge,
+      TRY_CAST(reset_approvals_on_push as boolean)                                  as reset_approvals_on_push,
+      TRY_CAST(merge_requests_ff_only_enabled as boolean)                           as merge_requests_ff_only_enabled,
+      TRY_CAST(mirror as boolean)                                                   as mirror,
+      TRY_CAST(mirror_user_id as integer)                                           as mirror_user_id,
+      TRY_CAST(ci_id as integer)                                                    as ci_id,
+      TRY_CAST(shared_runners_enabled as boolean)                                   as shared_runners_enabled,
       TRY_CAST(build_allow_git_fetch as boolean)                                    as build_allow_git_fetch,
       TRY_CAST(build_timeout as integer)                                            as build_timeout,
       TRY_CAST(mirror_trigger_builds as boolean)                                    as mirror_trigger_builds,

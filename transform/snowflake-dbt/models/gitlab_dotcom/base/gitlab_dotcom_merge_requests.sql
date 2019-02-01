@@ -41,7 +41,7 @@ WITH source AS (
       TRY_CAST(updated_at as timestamp)                            as merge_request_updated_at,
       TRY_CAST(last_edited_at as timestamp)                        as merge_request_last_edited_at,
 
-      --merge_params // hidden until we can figure out visibility based on project, this may contain commit notes.
+      --merge_params // hidden for privacy
 
       TO_TIMESTAMP(_updated_at :: integer)                         as merge_requests_last_updated_at
 
