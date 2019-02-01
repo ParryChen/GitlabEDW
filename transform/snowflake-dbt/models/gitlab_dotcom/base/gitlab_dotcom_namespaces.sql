@@ -14,7 +14,7 @@ WITH source AS (
 
       owner_id :: integer                                             as owner_id,
       type,
-      IFF(avatar IS NULL, TRUE, FALSE)                                as has_avatar,
+      IFF(avatar IS NULL, FALSE, TRUE)                                as has_avatar,
       created_at :: timestamp                                         as namespace_created_at,
       updated_at :: timestamp                                         as namespace_updated_at,
       membership_lock :: boolean                                      as membership_lock,
