@@ -26,10 +26,10 @@ with mrr_totals_levelled AS (
 
 ), finals AS (
 
-       SELECT coalesce(retention_subs.retention_mrr, 0) AS gross_retention_mrr,
-              CASE WHEN gross_retention_mrr > 0 
-                  THEN least(gross_retention_mrr, mrr)
-                  ELSE 0 END AS net_retention_mrr,
+       SELECT coalesce(retention_subs.retention_mrr, 0) AS net_retention_mrr,
+              CASE WHEN net_retention_mrr > 0 
+                  THEN least(net_retention_mrr, mrr)
+                  ELSE 0 END AS gross_retention_mrr,
               retention_month,
               mrr_totals_levelled.*
        FROM mrr_totals_levelled

@@ -29,7 +29,7 @@ The approach here is that we will be looking for an active subscription for each
 
 Once we have isolated these renewal subscriptions that exist in the future, we can compare the retention subscriptions with subscriptions. This looks like (Some columns have been excluded from this example): 
 
-|GROSS_RETENTION_MRR|NET_RETENTION_MRR|RETENTION_MONTH|MRR_MONTH|
+|NET_RETENTION_MRR|GROSS_RETENTION_MRR|RETENTION_MONTH|MRR_MONTH|
 |------|------|------|------|
 |0|0||2016-01-01|408.333333333|
 |0|0||2016-02-01|408.333333333|
@@ -51,7 +51,7 @@ The final select statement does no additional transformation, except for anchori
 
 The final result for this subscription is:
 
-|RETENTION_MONTH|ORIGINAL_MRR|NET_RETENTION_MRR|GROSS_RETENTION_MRR|
+|RETENTION_MONTH|ORIGINAL_MRR|GROSS_RETENTION_MRR|NET_RETENTION_MRR|
 |2017-01-01|408.333333333|0|0|
 |2017-02-01|408.333333333|0|0|
 |2017-03-01|408.333333333|0|0|
