@@ -107,6 +107,7 @@ def main(*file_paths: List[str]) -> None:
             for chunk_df in results_chunker:
                 row_count = chunk_df.shape[0]
                 logging.info(f"Uploading {row_count} records to snowflake...")
+                logging.info(chunk_df.dtypes)
 
                 chunk_df['_uploaded_at'] = time()
                 chunk_df.to_sql(
