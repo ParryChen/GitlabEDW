@@ -31,7 +31,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.approvals
-	WHERE id != 'id'
+	WHERE NOT id ilike 'id'
 
 ), renamed AS (
 
