@@ -78,7 +78,7 @@ models:
         - name: retention_month
           tests:
               - not_null
-        - name: mrr
+        - name: original_mrr
           tests:
               - not_null
         - name: net_retention_mrr

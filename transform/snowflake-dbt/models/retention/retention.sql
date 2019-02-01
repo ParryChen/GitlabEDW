@@ -6,7 +6,7 @@ with mrr_totals_levelled AS (
 
        SELECT subscription_name_slugify AS original_sub,
                      c.value::string AS subscriptions_in_lineage,
-      mrr_month as original_mrr_month,
+                     mrr_month as original_mrr_month,
                      dateadd('year', 1, mrr_month) AS retention_month
        FROM mrr_totals_levelled,
        lateral flatten(input =>split(lineage, ',')) C
@@ -16,8 +16,8 @@ with mrr_totals_levelled AS (
 
        SELECT original_sub,
                retention_month,
-          original_mrr_month,
-                    sum(mrr) AS retention_mrr
+               original_mrr_month,
+               sum(mrr) AS retention_mrr
        FROM list
        INNER JOIN mrr_totals_levelled AS subs
        ON retention_month = mrr_month
@@ -27,10 +27,10 @@ with mrr_totals_levelled AS (
 ), finals AS (
 
        SELECT coalesce(retention_subs.retention_mrr, 0) AS gross_retention_mrr,
-                    CASE WHEN gross_retention_mrr > 0 THEN least(gross_retention_mrr, mrr)
+              CASE WHEN gross_retention_mrr > 0 THEN least(gross_retention_mrr, mrr)
                 ELSE 0 END AS net_retention_mrr,
-          retention_month,
-                    mrr_totals_levelled.*
+              retention_month,
+              mrr_totals_levelled.*
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
        ON subscription_name_slugify = original_sub
@@ -48,8 +48,8 @@ SELECT subscription_name,
        sfdc_account_name,
        ultimate_parent_account_id,
        ultimate_parent_account_name,
-       retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
-       mrr,
+       dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
+       mrr as original_mrr,
        net_retention_mrr,
        gross_retention_mrr,
        zuora_subscription_cohort_month,
