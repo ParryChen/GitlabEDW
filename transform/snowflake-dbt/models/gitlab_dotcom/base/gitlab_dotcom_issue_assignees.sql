@@ -7,8 +7,8 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      CAST(user_id as integer)      as user_id,
-      CAST(issue_id as integer)     as issue_id
+      user_id :: integer       as user_id,
+      issue_id :: integer      as issue_id
 
     FROM source
 

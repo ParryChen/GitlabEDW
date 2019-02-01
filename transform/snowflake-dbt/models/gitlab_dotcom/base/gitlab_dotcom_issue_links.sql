@@ -7,11 +7,11 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      CAST(id as integer)                      as issue_link_id,
-      CAST(source_id as integer)               as source_id,
-      CAST(target_id as integer)               as target_id,
-      CAST(created_at as timestamp)            as issue_link_created_at,
-      CAST(updated as timestamp)            as issue_link_updated_at
+      id :: integer                      as issue_link_id,
+      source_id :: integer               as source_id,
+      target_id :: integer               as target_id,
+      created_at :: timestamp            as issue_link_created_at,
+      updated :: timestamp               as issue_link_updated_at
 
     FROM source
 

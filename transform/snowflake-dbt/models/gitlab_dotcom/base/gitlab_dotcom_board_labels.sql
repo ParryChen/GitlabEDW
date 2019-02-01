@@ -7,9 +7,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      CAST(id as integer)        as board_label_relation_id,
-      CAST(board_id as integer)  as board_id,
-      CAST(label_id as integer)  as label_id
+      id :: integer        as board_label_relation_id,
+      board_id :: integer  as board_id,
+      label_id :: integer  as label_id
 
     FROM source
 

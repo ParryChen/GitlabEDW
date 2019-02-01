@@ -8,10 +8,10 @@ WITH source AS (
 
     SELECT
 
-      CAST(project_id as integer)                as project_id,
-      CAST(created_at as timestamp)                          as project_auto_devops_created_at,
-      CAST(updated_at as timestamp)                          as project_auto_devops_updated_at,
-      CAST(enabled as boolean)           as auto_devops_enabled
+      project_id :: integer              as project_id,
+      created_at :: timestamp            as project_auto_devops_created_at,
+      updated_at :: timestamp            as project_auto_devops_updated_at,
+      enabled :: boolean                 as auto_devops_enabled
 
     FROM source
 

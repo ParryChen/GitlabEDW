@@ -7,7 +7,7 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                                        as project_id,
+      id :: integer                                                              as project_id,
       IFF(visibility_level != '20',
           'Project is private/internal', name)                                   as project_name,
 
@@ -23,13 +23,13 @@ WITH source AS (
           THEN description
       END                                                                         as project_description,
 
-      CAST(created_at as timestamp)                                               as project_created_at,
-      CAST(updated_at as timestamp)                                               as project_updated_at,
+      created_at :: timestamp                                                     as project_created_at,
+      updated_at :: timestamp                                                     as project_updated_at,
 
-      CAST(creator_id as number)                                                  as creator_id,
-      CAST(namespace_id as number)                                                as namespace_id,
+      creator_id :: number                                                        as creator_id,
+      namespace_id :: number                                                      as namespace_id,
 
-      CAST(last_activity_at as timestamp)                                         as last_activity_at,
+      last_activity_at :: timestamp                                               as last_activity_at,
 
       IFF(visibility_level != '20',
           'Project is private/internal', import_url)                              as import_url,
@@ -50,7 +50,7 @@ WITH source AS (
           'Project is private/internal',
           merge_requests_template)                                                as merge_requests_template,
 
-      CAST(star_count as integer)                                                 as start_count,
+      star_count :: integer                                                       as start_count,
       TRY_CAST(merge_requests_rebase_enabled as boolean)                          as merge_requests_rebase_enabled,
       IFF(import_type = 'nan', NULL, import_type)                                 as import_type,
 
@@ -63,7 +63,7 @@ WITH source AS (
           THEN import_source
       END                                                                         as import_source,
 
-      CAST(approvals_before_merge as integer)                                     as approvals_before_merge,
+      approvals_before_merge :: integer                                           as approvals_before_merge,
       TRY_CAST(reset_approvals_on_push as boolean)                                as reset_approvals_on_push,
       TRY_CAST(merge_requests_ff_only_enabled as boolean)                         as merge_requests_ff_only_enabled,
 

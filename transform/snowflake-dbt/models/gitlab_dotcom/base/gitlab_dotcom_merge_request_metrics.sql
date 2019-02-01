@@ -8,8 +8,8 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                        as merge_request_metric_id,
-      CAST(merge_request_id as integer)                          as merge_request_id,
+      id :: integer                                              as merge_request_metric_id,
+      merge_request_id :: integer                                as merge_request_id,
 
       TRY_CAST(latest_build_started_at as timestamp)             as latest_build_started_at,
       TRY_CAST(latest_build_finished_at as timestamp)            as latest_build_finished_at,
@@ -23,7 +23,7 @@ WITH source AS (
       TRY_CAST(merged_by_id as integer)                          as merged_by_id,
       TRY_CAST(latest_closed_by_id as integer)                   as latest_closed_by_id,
 
-      TO_TIMESTAMP(CAST(_updated_at as integer))                 as merge_request_metrics_last_updated_at
+      TO_TIMESTAMP(_updated_at :: integer)                       as merge_request_metrics_last_updated_at
 
     FROM source
 

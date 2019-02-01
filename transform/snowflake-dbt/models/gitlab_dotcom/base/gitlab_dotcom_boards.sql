@@ -7,13 +7,13 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      CAST(id as integer)             as board_id,
-      CAST(project_id as integer)     as project_id,
-      CAST(created_at as timestamp)   as board_created_at,
-      CAST(updated_at as timestamp)   as board_updated_at,
-      CAST(milestone_id as integer)   as milestone_id,
-      CAST(group_id as integer)       as group_id,
-      CAST(weight as integer)         as weight
+      id :: integer              as board_id,
+      project_id :: integer      as project_id,
+      created_at :: timestamp    as board_created_at,
+      updated_at :: timestamp    as board_updated_at,
+      milestone_id :: integer    as milestone_id,
+      group_id :: integer        as group_id,
+      weight :: integer          as weight
 
     FROM source
 

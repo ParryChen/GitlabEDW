@@ -8,9 +8,9 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                 as license_id,
-      CAST(created_at as timestamp)                       as license_created_at,
-      CAST(updated_at as timestamp)                       as license_updated_at
+      id :: integer                                 as license_id,
+      created_at :: timestamp                       as license_created_at,
+      updated_at :: timestamp                       as license_updated_at
 
     FROM source
 

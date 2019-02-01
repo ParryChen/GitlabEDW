@@ -8,10 +8,10 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                     as namespace_statistics_id,
-      CAST(namespace_id as integer)                           as namespace_id,
-      CAST(shared_runners_seconds as integer)                 as shared_runners_seconds,
-      CAST(shared_runners_seconds_last_reset as timestamp)    as shared_runners_seconds_last_reset
+      id :: integer                                      as namespace_statistics_id,
+      namespace_id :: integer                            as namespace_id,
+      shared_runners_seconds :: integer                  as shared_runners_seconds,
+      shared_runners_seconds_last_reset :: timestamp     as shared_runners_seconds_last_reset
 
     FROM source
 

@@ -8,9 +8,9 @@ WITH source AS (
 
     SELECT
 
-      CAST(user_id as integer)                as user_id,
-      CAST(project_id as integer)             as project_id,
-      CAST(access_level as integer)           as access_level
+      user_id :: integer               as user_id,
+      project_id :: integer            as project_id,
+      access_level :: integer          as access_level
 
     FROM source
 

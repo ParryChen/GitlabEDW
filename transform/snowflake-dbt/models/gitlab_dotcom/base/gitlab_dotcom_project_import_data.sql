@@ -8,8 +8,8 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                     as project_group_link_id,
-      CAST(project_id as integer)                             as project_id
+      id :: integer                      as project_group_link_id,
+      project_id :: integer              as project_id
 
     FROM source
 

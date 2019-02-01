@@ -8,14 +8,14 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)         as subscription_id,
-      CAST(user_id as integer)         as user_id,
-      CAST(subscribable_id as integer)         as subscribable_id,
-      CAST(project_id as integer)         as project_id,
+      id :: integer               as subscription_id,
+      user_id :: integer          as user_id,
+      subscribable_id :: integer  as subscribable_id,
+      project_id :: integer       as project_id,
       subscribable_type,
-      CAST(subscribed as boolean)         as subscribed,
-      CAST(created_at as timestamp)         as created_at,
-      CAST(updated_at as timestamp)         as updated_at
+      subscribed :: boolean       as subscribed,
+      created_at :: timestamp     as created_at,
+      updated_at :: timestamp     as updated_at
 
     FROM source
 

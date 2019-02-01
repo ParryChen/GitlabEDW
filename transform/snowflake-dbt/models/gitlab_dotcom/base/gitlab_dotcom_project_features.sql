@@ -8,16 +8,16 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                     as project_feature_id,
-      CAST(project_id as integer)                             as project_id,
-      CAST(merge_requests_access_level as integer)            as merge_requests_access_level,
-      CAST(issues_access_level as integer)                    as issues_access_level,
-      CAST(wiki_access_level as integer)                      as wiki_access_level,
-      CAST(snippets_access_level as integer)                  as snippets_access_level,
-      CAST(builds_access_level as integer)                    as builds_access_level,
-      CAST(repository_access_level as integer)                as repository_access_level,
-      CAST(created_at as timestamp)                           as project_features_created_at,
-      CAST(updated_at as timestamp)                           as project_features_updated_at
+      id :: integer                                     as project_feature_id,
+      project_id :: integer                             as project_id,
+      merge_requests_access_level :: integer            as merge_requests_access_level,
+      issues_access_level :: integer                    as issues_access_level,
+      wiki_access_level :: integer                      as wiki_access_level,
+      snippets_access_level :: integer                  as snippets_access_level,
+      builds_access_level :: integer                    as builds_access_level,
+      repository_access_level :: integer                as repository_access_level,
+      created_at :: timestamp                           as project_features_created_at,
+      updated_at :: timestamp                           as project_features_updated_at
 
     FROM source
 

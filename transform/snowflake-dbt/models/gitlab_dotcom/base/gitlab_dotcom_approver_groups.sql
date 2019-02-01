@@ -7,11 +7,11 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-      CAST(id as integer)                   as approver_group_id,
+      id :: integer                   as approver_group_id,
       target_type,
-      CAST(group_id as integer)             as group_id,
-      CAST(created_at as timestamp)         as approver_group_created_at,
-      CAST(updated_at as timestamp)         as approver_group_updated_at
+      group_id :: integer             as group_id,
+      created_at :: timestamp         as approver_group_created_at,
+      updated_at :: timestamp         as approver_group_updated_at
 
     FROM source
 

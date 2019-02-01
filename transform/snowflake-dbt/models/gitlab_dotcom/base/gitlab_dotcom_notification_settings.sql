@@ -8,13 +8,13 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                               as notification_settings_id,
-      CAST(user_id as integer)                          as user_id,
+      id :: integer                                     as notification_settings_id,
+      user_id :: integer                                as user_id,
       TRY_CAST(source_id as integer)                    as source_id,
       TRY_CAST(source_type as integer)                  as source_type,
-      CAST(level as integer)                            as settings_level,
-      CAST(created_at as timestamp)                     as notification_settings_created_at,
-      CAST(updated_at as timestamp)                     as notification_settings_updated_at,
+      level :: integer                                  as settings_level,
+      created_at :: timestamp                           as notification_settings_created_at,
+      updated_at :: timestamp                           as notification_settings_updated_at,
 
       TRY_CAST(new_note as boolean)                     as new_note,
       TRY_CAST(new_issue as boolean)                    as new_issue,

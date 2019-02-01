@@ -8,12 +8,12 @@ WITH source AS (
 
     SELECT
 
-      CAST(id as integer)                                     as label_link_id,
-      CAST(label_id as integer)                               as label_id,
-      CAST(target_id as integer)                              as target_id,
+      id :: integer                                    as label_link_id,
+      label_id :: integer                              as label_id,
+      target_id :: integer                             as target_id,
       target_type,
-      CAST(created_at as timestamp)                           as label_link_created_at,
-      CAST(updated_at as timestamp)                           as label_link_updated_at
+      created_at :: timestamp                          as label_link_created_at,
+      updated_at :: timestamp                          as label_link_updated_at
 
 
     FROM source
