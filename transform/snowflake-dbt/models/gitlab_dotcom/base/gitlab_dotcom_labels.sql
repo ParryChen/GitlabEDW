@@ -1,42 +1,3 @@
-{%set data_maps = [
-                      {  'original_name': 'id',
-                         'dtype': 'integer',
-                         'target_name': 'label_id',
-                         'cast_type': 'hard'},
-
-                      {  'original_name':'color',
-                         'dtype': 'text',
-                         'target_name': 'color',
-                         'cast_type': 'hard'},
-
-                      {  'original_name':'template',
-                         'dtype': 'text',
-                         'target_name': 'template',
-                         'cast_type': 'hard'},
-
-                      {  'original_name': 'project_id',
-                         'dtype': 'integer',
-                         'target_name': 'project_id',
-                         'cast_type': 'hard'},
-
-                      {  'original_name': 'group_id',
-                         'dtype': 'integer',
-                         'target_name': 'group_id',
-                         'cast_type': 'hard'},
-
-                      {   'original_name': 'created_at',
-                          'dtype': 'timestamp',
-                          'target_name': 'label_created_at',
-                          'cast_type': 'hard'},
-
-                      {   'original_name': 'updated_at',
-                          'dtype': 'timestamp',
-                          'target_name': 'label_updated_at',
-                          'cast_type': 'hard'}
-                  ]
-%}
-
-
 WITH source AS (
 
 	SELECT *
@@ -46,8 +7,17 @@ WITH source AS (
 
     SELECT
 
+      CAST(id as integer)                                 as label_id,
+      -- title // hidden as contains PII
+      LENGTH(title)                                       as title_length,
+      color,
+      CAST(project_id as integer)                         as project_id,
+      CAST(group_id as integer)                           as group_id,
+      template,
+      type,
+      CAST(created_at as timestamp)                       as label_created_at,
+      CAST(updated_at as timestamp)                       as label_updated_at,
       TO_TIMESTAMP(CAST(_updated_at as integer))          as labels_last_updated_at
-      {{cast_data_types(data_maps)}}
 
     FROM source
 
