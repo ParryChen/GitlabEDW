@@ -2,7 +2,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.project_auto_devops
-  WHERE NOT project_id ilike 'project_id'
+  WHERE LOWER(project_id) != 'project_id'
 
 ), renamed AS (
 

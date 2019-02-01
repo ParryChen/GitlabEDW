@@ -2,7 +2,8 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.board_labels
-  WHERE NOT id ilike 'id'
+	WHERE LOWER(id) != 'id'
+
 ), renamed AS (
 
     SELECT

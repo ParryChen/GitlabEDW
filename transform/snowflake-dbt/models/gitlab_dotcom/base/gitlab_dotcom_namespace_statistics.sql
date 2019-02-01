@@ -2,7 +2,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.namespace_statistics
-  WHERE NOT id ilike 'id'
+	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 

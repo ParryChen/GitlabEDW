@@ -26,13 +26,13 @@ private_projects AS (
       CAST(confidential as boolean)                               as confidential,
 
       CASE
-        WHEN confidential ilike 'TRUE' THEN 'confidential issue - content masked'
+        WHEN LOWER(confidential) = 'true' THEN 'confidential issue - content masked'
         WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE title
       END                                                         as title,
 
       CASE
-        WHEN confidential ilike 'TRUE' THEN 'confidential issue - content masked'
+        WHEN LOWER(confidential) = 'true' THEN 'confidential issue - content masked'
         WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE description
       END                                                         as description,
