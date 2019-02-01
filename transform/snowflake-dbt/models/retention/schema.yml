@@ -12,32 +12,41 @@ models:
           description: '{{ doc("zuora_mrr_totals_col_subscription_name") }}'
         - name: subscription_slug_for_counting
           description: '{{ doc("zuora_mrr_totals_col_subscription_slug_for_counting") }}'
+        - name: lineage
         - name: mrr_month
           description: '{{ doc("zuora_mrr_totals_col_mrr_month") }}'
-        - name: cohort_month
+        - name: zuora_subscription_cohort_month
           description: '{{ doc("zuora_mrr_totals_col_cohort_month") }}'
-        - name: cohort_quarter
+        - name: zuora_subscription_cohort_quarter
           description: '{{ doc("zuora_mrr_totals_col_cohort_quarter") }}'
-        - name: months_since_cohort_start
-          description: '{{ doc("zuora_mrr_totals_col_months_since_cohort_start") }}'
-        - name: mrr_type    
-          description: '{{ doc("zuora_mrr_totals_col_mrr_type") }}'
         - name: mrr
           description: '{{ doc("zuora_mrr_totals_col_mrr") }}'
-        - name: mrr_12mo_ago
-          description: '{{ doc("zuora_mrr_totals_col_mrr_12mo_ago") }}'
+        - name: months_since_zuora_subscription_cohort_start
+          description: '{{ doc("zuora_mrr_totals_col_months_since_cohort_start") }}'
+        - name: quarters_since_zuora_subscription_cohort_start
+          description: '{{ doc("zuora_mrr_totals_col_quarters_since_cohort_start") }}'
+        - name: zuora_account_id
+        - name: zuora_account_name
+        - name: sfdc_account_id 
+        - name: sfdc_account_name 
         - name: ultimate_parent_account_id
           description: '{{ doc("sfdc_accounts_xf_col_ultimate_parent_account_id") }}'
         - name: ultimate_parent_account_name
           description: '{{ doc("sfdc_accounts_xf_col_ultimate_parent_account_name") }}'
-        - name: quarters_since_cohort_start
-          description: '{{ doc("zuora_mrr_totals_col_quarters_since_cohort_start") }}'
         - name: sub_row
           description: "The number of the subscription for the ultimate parent account, in order from the parent account's original cohort month. Ultimate parent accounts with multiple subscriptions starting in the same cohort month are given sequential numbers."
+        - name: zuora_account_cohort_month
+        - name: zuora_account_cohort_quarter
+        - name: sfdc_account_cohort_month
+        - name: sfdc_account_cohort_quarter
         - name: parent_account_cohort_month
           description: '{{ doc("mrr_totals_levelled_col_parent_account_cohort_month") }}'
         - name: parent_account_cohort_quarter
           description: '{{ doc("mrr_totals_levelled_col_parent_account_cohort_quarter") }}'
+        - name: months_since_zuora_account_cohort_start
+        - name: quarters_since_zuora_account_cohort_start
+        - name: months_since_sfdc_account_cohort_start
+        - name: quarters_since_sfdc_account_cohort_start
         - name: months_since_parent_cohort_start
           description: '{{ doc("mrr_totals_levelled_col_months_since_parent_cohort_start") }}'
         - name: quarters_since_parent_cohort_start
