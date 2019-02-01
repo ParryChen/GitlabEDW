@@ -2,7 +2,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.issue_assignees
-	WHERE LOWER(id) != 'id'
+	WHERE LOWER(user_id) != 'user_id'
 
 ), renamed AS (
 

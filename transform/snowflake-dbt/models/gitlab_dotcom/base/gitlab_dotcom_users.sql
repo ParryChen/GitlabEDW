@@ -24,7 +24,7 @@ WITH source AS (
       can_create_group :: boolean                                        as can_create_group,
       can_create_team :: boolean                                         as can_create_team,
       state,
-      color_scheme_id :: integer)                                        as color_scheme_id,
+      color_scheme_id :: integer                                         as color_scheme_id,
       TRY_CAST(password_expires_at as timestamp)                         as password_expires_at,
       TRY_CAST(created_by_id as integer)                                 as created_by_id,
       TRY_CAST(last_credential_check_at as timestamp)                    as last_credential_check_at,

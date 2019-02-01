@@ -39,7 +39,7 @@ private_projects AS (
         WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE {{field}}
       END                                                         as {{field}},
-      {{ endfor }}
+      {% endfor %}
 
       state,
       TRY_CAST(weight as number)                                  as weight,
