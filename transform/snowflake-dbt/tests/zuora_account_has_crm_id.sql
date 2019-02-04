@@ -12,10 +12,10 @@ with zuora_mrr_totals as (
 
 ), joined as (
 
-    SELECT zuora_account.account_id as zuora_account_id,
+    SELECT zuora_account.account_id     as zuora_account_id,
            zuora_account.account_name,
            zuora_account.crm_id,
-					 sfdc_accounts_xf.account_id as sfdc_account_id,
+					 sfdc_accounts_xf.account_id  as sfdc_account_id,
            sfdc_accounts_xf.ultimate_parent_account_id
     FROM zuora_mrr_totals
     LEFT JOIN zuora_account
