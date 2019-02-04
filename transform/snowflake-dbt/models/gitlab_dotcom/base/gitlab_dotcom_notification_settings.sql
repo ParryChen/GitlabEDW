@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.notification_settings
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 

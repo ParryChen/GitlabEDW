@@ -2,13 +2,12 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.project_statistics
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 
     SELECT
 
-      id :: integer                                     as project_mirror_data_id,
+      id :: integer                                     as project_statistics_id,
       project_id :: integer                             as project_id,
       namespace_id :: integer                           as namespace_id,
       commit_count :: integer                           as commit_count,

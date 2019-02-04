@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.subscriptions
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 
@@ -14,8 +13,8 @@ WITH source AS (
       project_id :: integer       as project_id,
       subscribable_type,
       subscribed :: boolean       as subscribed,
-      created_at :: timestamp     as created_at,
-      updated_at :: timestamp     as updated_at
+      created_at :: timestamp     as subscription_created_at,
+      updated_at :: timestamp     as subscription_updated_at
 
     FROM source
 

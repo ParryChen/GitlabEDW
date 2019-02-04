@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.milestones
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 

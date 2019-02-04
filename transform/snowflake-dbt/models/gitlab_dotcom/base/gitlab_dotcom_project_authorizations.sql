@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.project_authorizations
-  WHERE LOWER(user_id) != 'user_id'
 
 ), renamed AS (
 

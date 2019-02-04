@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.licenses
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 

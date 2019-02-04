@@ -2,7 +2,7 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.approvals
-	WHERE LOWER(id) != 'id'
+
 
 ), renamed AS (
 

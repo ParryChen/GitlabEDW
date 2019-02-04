@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.label_priorities
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 

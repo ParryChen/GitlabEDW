@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.project_mirror_data
-	WHERE LOWER(id) != 'id'
 
 
 ), renamed AS (

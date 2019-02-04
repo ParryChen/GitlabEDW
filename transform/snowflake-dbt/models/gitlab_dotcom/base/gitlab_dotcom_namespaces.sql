@@ -2,16 +2,22 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.namespaces
-	WHERE LOWER(id) != 'id'
 
 ), renamed AS (
 
     SELECT
 
       id :: integer                                                   as namespace_id,
-      IFF(visibility_level != '20', name, 'private name')             as namespace_name,
-      IFF(visibility_level != '20', path, 'private path')             as namespace_path,
-
+      CASE
+        WHEN visibility_level = '20' THEN name
+        WHEN visibility_level = '10' THEN 'internal - masked'
+        ELSE 'private - masked'
+      END                                                             as namespace_name,
+      CASE
+        WHEN visibility_level = '20' THEN path
+        WHEN visibility_level = '10' THEN 'internal - masked'
+        ELSE 'private - masked'
+      END                                                             as namespace_path,
       owner_id :: integer                                             as owner_id,
       type,
       IFF(avatar IS NULL, FALSE, TRUE)                                as has_avatar,
