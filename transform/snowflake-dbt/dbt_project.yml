@@ -78,6 +78,11 @@ models:
           enabled: true
           materialized: table
 
+      gitlab_dotcom:
+        base:
+          enabled: true
+          materialized: view
+
       gitter:
         transformed:
           enabled: true
