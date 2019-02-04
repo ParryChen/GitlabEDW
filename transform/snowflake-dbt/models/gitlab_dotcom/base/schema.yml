@@ -79,11 +79,10 @@ models:
     columns:
       - name: merge_request_id
         tests:
-          - unique
+          - not_null
 
       - name: issue_id
         tests:
-          - unique
           - not_null
 
       - name: merge_request_closing_issue_created_at
