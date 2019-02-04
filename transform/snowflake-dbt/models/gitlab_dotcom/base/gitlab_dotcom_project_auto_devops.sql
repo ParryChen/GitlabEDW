@@ -2,7 +2,6 @@ WITH source AS (
 
 	SELECT *
 	FROM raw.gitlab_dotcom.project_auto_devops
-  WHERE LOWER(project_id) != 'project_id'
 
 ), renamed AS (
 

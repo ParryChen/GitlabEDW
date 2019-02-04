@@ -79,11 +79,11 @@ models:
     columns:
       - name: merge_request_id
         tests:
-          - not_null
           - unique
 
       - name: issue_id
         tests:
+          - unique
           - not_null
 
       - name: merge_request_closing_issue_created_at
@@ -336,7 +336,6 @@ models:
       - name: issue_metrics_updated_at
         tests:
           - not_null
-          - unique
 
   - name: gitlab_dotcom_project_group_links
     description: Base model for Gitlab.com group links
@@ -386,10 +385,6 @@ models:
           - not_null
           - unique
 
-      - name: project_id
-        tests:
-          - not_null
-
   - name: gitlab_dotcom_label_links
     description: Base model for Gitlab.com label links
     columns:
@@ -397,22 +392,6 @@ models:
         tests:
           - not_null
           - unique
-
-      - name: label_id
-        tests:
-          - not_null
-
-      - name: target_id
-        tests:
-          - not_null
-
-      - name: label_link_created_at
-        tests:
-          - not_null
-
-      - name: label_link_updated_at
-        tests:
-          - not_null
 
   - name: gitlab_dotcom_project_mirror_data
     description: Base model for Gitlab.com mirror data
@@ -469,14 +448,6 @@ models:
         tests:
           - not_null
           - unique
-
-      - name: label_created_at
-        tests:
-          - not_null
-
-      - name: label_updated_at
-        tests:
-          - not_null
 
   - name: gitlab_dotcom_projects
     description: Base model for Gitlab.com projects
