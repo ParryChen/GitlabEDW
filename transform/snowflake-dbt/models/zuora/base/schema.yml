@@ -11,6 +11,12 @@ models:
           - name: account_name
             tests:
                 - not_null
+          - name: crm_id
+            tests: 
+                - relationships:
+                    to: ref('sfdc_accounts_xf')
+                    field: account_id
+
     - name: zuora_contact
       description: Base model for Zuora contacts
       columns:
