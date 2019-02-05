@@ -11,8 +11,8 @@ WITH source AS (
 
 
 
-      IFF(target_branch ilike 'MASTER', TRUE, FALSE)               as merge_to_master,
-      IFF(merge_error ilike 'NAN', NULL, merge_error)              as merge_error,
+      IFF(lower(target_branch) = 'master', TRUE, FALSE)               as is_merge_to_master,
+      IFF(lower(merge_error) = 'nan', NULL, merge_error)              as merge_error,
 
 
       TRY_CAST(assignee_id as integer)                             as assignee_id,
@@ -29,13 +29,13 @@ WITH source AS (
       TRY_CAST(target_project_id as integer)                       as target_project_id,
       TRY_CAST(author_id as integer)                               as author_id,
 
-      state,
-      merge_status,
+      state                                                        as merge_request_state,
+      merge_status                                                 as merge_request_status,
 
-      TRY_CAST(merge_when_pipeline_succeeds as boolean)            as merge_when_pipeline_succeeds,
-      TRY_CAST(squash as boolean)                                  as squash,
-      TRY_CAST(discussion_locked as boolean)                       as discussion_locked,
-      TRY_CAST(allow_maintainer_to_push as boolean)                as allow_maintainer_to_push,
+      TRY_CAST(merge_when_pipeline_succeeds as boolean)            as does_merge_when_pipeline_succeeds,
+      TRY_CAST(squash as boolean)                                  as does_squash,
+      TRY_CAST(discussion_locked as boolean)                       as is_discussion_locked,
+      TRY_CAST(allow_maintainer_to_push as boolean)                as does_allow_maintainer_to_push,
 
       TRY_CAST(created_at as timestamp)                            as merge_request_created_at,
       TRY_CAST(updated_at as timestamp)                            as merge_request_updated_at,

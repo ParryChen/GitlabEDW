@@ -14,7 +14,7 @@ WITH source AS (
 
       TRY_CAST(start_date as date)            as start_date,
       TRY_CAST(due_date as date)              as due_date,
-      state,
+      state                                   as milestone_status,
 
       created_at :: timestamp                 as milestone_created_at,
       updated_at :: timestamp                 as milestone_updated_at

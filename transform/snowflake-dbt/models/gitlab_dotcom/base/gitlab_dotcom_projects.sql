@@ -15,7 +15,7 @@ WITH source AS (
 
       {% for field in fields_to_mask %}
       IFF(visibility_level != '20',
-          'Project is private/internal', {{field}})                                     as {{field}},
+          'Project is private/internal', {{field}})                                     as project_{{field}},
       {% endfor %}
 
       {% for field in sensitive_fields %}
@@ -28,7 +28,7 @@ WITH source AS (
         WHEN visibility_level = '20' AND {{field}} != 'nan'
           THEN {{field}}
       END
-                                                                                    as {{field}},
+                                                                                    as project_{{field}},
       {% endfor %}
 
       created_at :: timestamp                                                       as project_created_at,
@@ -50,9 +50,9 @@ WITH source AS (
       IFF(avatar IS NULL, FALSE, TRUE)                                              as has_avatar,
 
       import_status,
-      star_count :: integer                                                         as start_count,
+      star_count :: integer                                                         as project_star_count,
       TRY_CAST(merge_requests_rebase_enabled as boolean)                            as merge_requests_rebase_enabled,
-      IFF(import_type = 'nan', NULL, import_type)                                   as import_type,
+      IFF(lower(import_type) = 'nan', NULL, import_type)                                   as import_type,
       approvals_before_merge :: integer                                             as approvals_before_merge,
       TRY_CAST(reset_approvals_on_push as boolean)                                  as reset_approvals_on_push,
       TRY_CAST(merge_requests_ff_only_enabled as boolean)                           as merge_requests_ff_only_enabled,
@@ -79,9 +79,9 @@ WITH source AS (
       TRY_CAST(only_allow_merge_if_all_discussions_are_resolved as boolean)         as only_allow_merge_if_all_discussions_are_resolved,
       TRY_CAST(repository_size_limit as int)                                        as repository_size_limit,
       TRY_CAST(printing_merge_request_link_enabled as boolean)                      as printing_merge_request_link_enabled,
-      IFF(auto_cancel_pending_pipelines = 1, TRUE, FALSE)                           as auto_cancel_pending_pipelines,
+      IFF(auto_cancel_pending_pipelines :: int = 1, TRUE, FALSE)                    as auto_cancel_pending_pipelines,
       TRY_CAST(service_desk_enabled as boolean)                                     as service_desk_enabled,
-      IFF(delete_error = 'nan', NULL, delete_error)                                 as delete_error,
+      IFF(lower(delete_error) = 'nan', NULL, delete_error)                          as delete_error,
       TRY_CAST(last_repository_updated_at as timestamp)                             as last_repository_updated_at,
       TRY_CAST(storage_version as integer)                                          as storage_version,
       TRY_CAST(resolve_outdated_diff_discussions as boolean)                        as resolve_outdated_diff_discussions,

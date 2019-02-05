@@ -10,7 +10,7 @@ WITH source AS (
       project_id :: integer              as project_id,
       created_at :: timestamp            as project_auto_devops_created_at,
       updated_at :: timestamp            as project_auto_devops_updated_at,
-      enabled :: boolean                 as auto_devops_enabled
+      enabled :: boolean                 as has_auto_devops_enabled
 
     FROM source
 

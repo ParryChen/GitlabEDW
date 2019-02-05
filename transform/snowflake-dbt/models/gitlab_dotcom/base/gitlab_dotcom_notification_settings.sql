@@ -15,18 +15,18 @@ WITH source AS (
       created_at :: timestamp                           as notification_settings_created_at,
       updated_at :: timestamp                           as notification_settings_updated_at,
 
-      TRY_CAST(new_note as boolean)                     as new_note,
-      TRY_CAST(new_issue as boolean)                    as new_issue,
-      TRY_CAST(reopen_issue as boolean)                 as reopen_issue,
-      TRY_CAST(close_issue as boolean)                  as close_issue,
-      TRY_CAST(reassign_issue as boolean)               as reassign_issue,
-      TRY_CAST(new_merge_request as boolean)            as new_merge_request,
-      TRY_CAST(reopen_merge_request as boolean)         as reopen_merge_request,
-      TRY_CAST(close_merge_request as boolean)          as close_merge_request,
-      TRY_CAST(reassign_merge_request as boolean)       as reassign_merge_request,
-      TRY_CAST(merge_merge_request as boolean)          as merge_merge_request,
-      TRY_CAST(failed_pipeline as boolean)              as failed_pipeline,
-      TRY_CAST(success_pipeline as boolean)             as success_pipeline
+      TRY_CAST(new_note as boolean)                     as has_new_note_enabled,
+      TRY_CAST(new_issue as boolean)                    as has_new_issue_enabled,
+      TRY_CAST(reopen_issue as boolean)                 as has_reopen_issue_enabled,
+      TRY_CAST(close_issue as boolean)                  as has_close_issue_enabled,
+      TRY_CAST(reassign_issue as boolean)               as has_reassign_issue_enabled,
+      TRY_CAST(new_merge_request as boolean)            as has_new_merge_request_enabled,
+      TRY_CAST(reopen_merge_request as boolean)         as has_reopen_merge_request_enabled,
+      TRY_CAST(close_merge_request as boolean)          as has_close_merge_request_enabled,
+      TRY_CAST(reassign_merge_request as boolean)       as has_reassign_merge_request_enabled,
+      TRY_CAST(merge_merge_request as boolean)          as has_merge_merge_request_enabled,
+      TRY_CAST(failed_pipeline as boolean)              as has_failed_pipeline_enabled,
+      TRY_CAST(success_pipeline as boolean)             as has_success_pipeline_enabled
 
 
     FROM source

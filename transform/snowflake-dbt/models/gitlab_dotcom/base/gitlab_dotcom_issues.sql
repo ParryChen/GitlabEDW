@@ -31,7 +31,7 @@ private_projects AS (
       updated_at :: timestamp                                     as issue_updated_at,
       TRY_CAST(last_edited_at as timestamp)                       as last_edited_at,
       TRY_CAST(closed_at as timestamp)                            as closed_at,
-      confidential :: boolean                                     as confidential,
+      confidential :: boolean                                     as is_confidential,
 
       {% for field in fields_to_mask %}
       CASE
@@ -46,7 +46,7 @@ private_projects AS (
       TRY_CAST(due_date as date)                                  as due_date,
       TRY_CAST(lock_version as number)                            as lock_version,
       TRY_CAST(time_estimate as number)                           as time_estimate,
-      TRY_CAST(discussion_locked as boolean)                      as discussion_locked,
+      TRY_CAST(discussion_locked as boolean)                      as has_discussion_locked,
       TO_TIMESTAMP(_updated_at :: integer)                        as issues_last_updated_at
 
     FROM source left join

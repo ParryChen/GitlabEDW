@@ -12,7 +12,7 @@ WITH source AS (
       subscribable_id :: integer  as subscribable_id,
       project_id :: integer       as project_id,
       subscribable_type,
-      subscribed :: boolean       as subscribed,
+      subscribed :: boolean       as is_subscribed,
       created_at :: timestamp     as subscription_created_at,
       updated_at :: timestamp     as subscription_updated_at
 

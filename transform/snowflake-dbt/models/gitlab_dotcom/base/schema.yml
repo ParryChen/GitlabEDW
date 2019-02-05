@@ -8,11 +8,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: approval_created_at
         tests:
           - not_null
-
       - name: approval_updated_at
         tests:
           - not_null
@@ -25,27 +23,23 @@ models:
         tests:
           - not_null
           - unique
-
       - name: merge_request_metric_created_at
         tests:
           - not_null
-
       - name: merge_request_metric_updated_at
         tests:
           - not_null
 
   - name: gitlab_dotcom_approver_groups
-    description: Bse model for Gitlab.com approver groups
+    description: Base model for Gitlab.com approver groups
     columns:
       - name: approver_group_id
         tests:
           - not_null
-          - unique
-
+          - uniqu
       - name: approver_group_created_at
         tests:
           - not_null
-
       - name: approver_group_updated_at
         tests:
           - not_null
@@ -57,11 +51,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: merge_request_created_at
         tests:
           - not_null
-
       - name: merge_request_updated_at
         tests:
           - not_null
@@ -80,15 +72,12 @@ models:
       - name: merge_request_id
         tests:
           - not_null
-
       - name: issue_id
         tests:
           - not_null
-
       - name: merge_request_closing_issue_created_at
         tests:
           - not_null
-
       - name: merge_request_closing_issue_created_at
         tests:
           - not_null
@@ -100,11 +89,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: board_id
         tests:
           - not_null
-
       - name: label_id
         tests:
           - not_null
@@ -116,11 +103,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: milestone_created_at
         tests:
           - not_null
-
       - name: milestone_updated_at
         tests:
           - not_null
@@ -132,11 +117,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: board_created_at
         tests:
           - not_null
-
       - name: board_created_at
         tests:
           - not_null
@@ -148,7 +131,6 @@ models:
         tests:
           - not_null
           - unique
-
       - name: namespace_id
         tests:
           - not_null
@@ -160,11 +142,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: epic_id
         tests:
           - not_null
-
       - name: issue_id
         tests:
           - not_null
@@ -176,11 +156,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: namespace_created_at
         tests:
           - not_null
-
       - name: namespace_updated_at
         tests:
           - not_null
@@ -192,11 +170,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: epic_metrics_created_at
         tests:
           - not_null
-
       - name: epic_metrics_updated_at
         tests:
           - not_null
@@ -208,15 +184,12 @@ models:
         tests:
           - not_null
           - unique
-
       - name: user_id
         tests:
-          - not_null
-
+          - not_nul
       - name: notification_settings_created_at
         tests:
           - not_null
-
       - name: notification_settings_updated_at
         tests:
           - not_null
@@ -228,11 +201,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: epic_created_at
         tests:
           - not_null
-
       - name: epic_created_at
         tests:
           - not_null
@@ -243,11 +214,9 @@ models:
       - name: user_id
         tests:
           - not_null
-
       - name: project_id
         tests:
-          - not_null
-
+          - not_nul
       - name: access_level
         tests:
           - not_null
@@ -258,7 +227,6 @@ models:
       - name: user_id
         tests:
           - not_null
-
       - name: issue_id
         tests:
           - not_null
@@ -270,11 +238,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_auto_devops_created_at
         tests:
           - not_null
-
       - name: project_auto_devops_updated_at
         tests:
           - not_null
@@ -286,11 +252,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: issue_link_created_at
         tests:
           - not_null
-
       - name: issue_link_updated_at
         tests:
           - not_null
@@ -302,16 +266,13 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_id
         tests:
           - not_null
           - unique
-
       - name: project_features_created_at
         tests:
           - not_null
-
       - name: project_features_updated_at
         tests:
           - not_null
@@ -323,15 +284,12 @@ models:
         tests:
           - not_null
           - unique
-
       - name: issue_id
         tests:
           - not_null
-
       - name: issue_metrics_created_at
         tests:
           - not_null
-
       - name: issue_metrics_updated_at
         tests:
           - not_null
@@ -343,19 +301,15 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_id
         tests:
           - not_null
-
       - name: group_id
         tests:
           - not_null
-
       - name: project_features_created_at
         tests:
           - not_null
-
       - name: project_features_updated_at
         tests:
           - not_null
@@ -367,11 +321,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: issue_created_at
         tests:
           - not_null
-
       - name: issue_updated_at
         tests:
           - not_null
@@ -399,7 +351,6 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_id
         tests:
           - not_null
@@ -411,19 +362,15 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_id
         tests:
           - not_null
-
       - name: label_id
         tests:
           - not_null
-
       - name: label_priority_created_at
         tests:
           - not_null
-
       - name: label_priority_updated_at
         tests:
           - not_null
@@ -435,7 +382,6 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_id
         tests:
           - not_null
@@ -455,11 +401,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: project_created_at
         tests:
           - not_null
-
       - name: project_updated_at
         tests:
           - not_null
@@ -471,11 +415,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: license_created_at
         tests:
           - not_null
-
       - name: license_updated_at
         tests:
           - not_null
@@ -487,17 +429,14 @@ models:
         tests:
           - not_null
           - unique
-
       - name: subscription_created_at
         tests:
           - not_null
           - unique
-
       - name: subscription_updated_at
         tests:
           - not_null
           - unique
-
 
   - name: gitlab_dotcom_members
     description: Base model for Gitlab.com members
@@ -514,11 +453,9 @@ models:
         tests:
           - not_null
           - unique
-
       - name: user_created_at
         tests:
           - not_null
-
       - name: user_updated_at
         tests:
           - not_null
@@ -530,15 +467,12 @@ models:
         tests:
           - not_null
           - unique
-
       - name: merge_request_id
         tests:
           - not_null
-
       - name: merge_request_diff_created_at
         tests:
           - not_null
-
       - name: merge_request_diff_updated_at
         tests:
           - not_null

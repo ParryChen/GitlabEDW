@@ -23,9 +23,9 @@ WITH source AS (
       IFF(avatar IS NULL, FALSE, TRUE)                                as has_avatar,
       created_at :: timestamp                                         as namespace_created_at,
       updated_at :: timestamp                                         as namespace_updated_at,
-      membership_lock :: boolean                                      as membership_lock,
-      request_access_enabled :: boolean                               as request_access_enabled,
-      share_with_group_lock :: boolean                                as share_with_group_lock,
+      membership_lock :: boolean                                      as is_membership_locked,
+      request_access_enabled :: boolean                               as has_request_access_enabled,
+      share_with_group_lock :: boolean                                as has_share_with_group_locked,
       CASE
         WHEN visibility_level = '20' THEN 'public'
         WHEN visibility_level = '10' THEN 'internal'
@@ -40,7 +40,7 @@ WITH source AS (
       TRY_CAST(parent_id as integer)                                  as parent_id,
       shared_runners_minutes_limit :: number                          as shared_runners_minutes_limit,
       TRY_CAST(repository_size_limit as number)                       as repository_size_limit,
-      require_two_factor_authentication :: boolean                    as require_two_factor_authentication,
+      require_two_factor_authentication :: boolean                    as does_require_two_factor_authentication,
       two_factor_grace_period :: number                               as two_factor_grace_period,
       plan_id :: integer                                              as plan_id,
       TRY_CAST(project_creation_level as integer)                     as project_creation_level
