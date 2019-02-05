@@ -246,8 +246,13 @@ models:
           - not_null
 
   - name: gitlab_dotcom_project_authorizations
-    description: Base model for Gitlab.com authorizations
+    description: Base model for Gitlab.com authorizations, duplicate rows have not been included.
     columns:
+      - name: user_project_access_relation_id
+        description: unique key created with an md5 hash of user_id, project_id and access_level
+        tests:
+            - not_null
+            - unique
       - name: user_id
         tests:
           - not_null
@@ -259,8 +264,13 @@ models:
           - not_null
 
   - name: gitlab_dotcom_issue_assignees
-    description: Base model for Gitlab.com issue assignees
+    description: Base model for Gitlab.com issue assignees, duplicate rows have not been included.
     columns:
+      - name: user_issue_relation_id
+        description: unique key created with an md5 hash of user_id and issue_id
+        tests:
+            - not_null
+            - unique
       - name: user_id
         tests:
           - not_null
