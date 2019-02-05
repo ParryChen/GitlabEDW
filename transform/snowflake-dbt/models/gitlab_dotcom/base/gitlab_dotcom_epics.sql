@@ -11,7 +11,7 @@ WITH source AS (
       TRY_CAST(group_id as integer)                   as group_id,
       TRY_CAST(author_id as integer)                  as author_id,
       TRY_CAST(assignee_id as integer)                as assignee_id,
-      TRY_CAST(iid as integer)                        as iid,
+      TRY_CAST(iid as integer)                        as epic_internal_id,
       TRY_CAST(updated_by_id as integer)              as updated_by_id,
       TRY_CAST(last_edited_by_id as integer)          as last_edited_by_id,
       TRY_CAST(lock_version as integer)               as lock_version,
