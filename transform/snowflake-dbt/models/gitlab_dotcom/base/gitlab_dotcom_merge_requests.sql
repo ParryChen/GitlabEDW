@@ -11,8 +11,8 @@ WITH source AS (
 
 
 
-      IFF(lower(target_branch) = 'master', TRUE, FALSE)               as is_merge_to_master,
-      IFF(lower(merge_error) = 'nan', NULL, merge_error)              as merge_error,
+      IFF(lower(target_branch) = 'master', TRUE, FALSE)            as is_merge_to_master,
+      IFF(lower(merge_error) = 'nan', NULL, merge_error)           as merge_error,
 
 
       TRY_CAST(assignee_id as integer)                             as assignee_id,

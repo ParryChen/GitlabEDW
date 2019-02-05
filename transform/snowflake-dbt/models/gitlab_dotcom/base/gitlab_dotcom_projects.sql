@@ -11,11 +11,11 @@ WITH source AS (
 
     SELECT
 
-      id :: integer                                                                as project_id,
+      id :: integer                                                                 as project_id,
 
       {% for field in fields_to_mask %}
       IFF(visibility_level != '20',
-          'Project is private/internal', {{field}})                                     as project_{{field}},
+          'Project is private/internal', {{field}})                                 as project_{{field}},
       {% endfor %}
 
       {% for field in sensitive_fields %}
@@ -43,7 +43,7 @@ WITH source AS (
         WHEN visibility_level = '20' THEN 'public'
         WHEN visibility_level = '10' THEN 'internal'
         ELSE 'private'
-      END                                                                           as visibiity_level,
+      END                                                                           as visibility_level,
 
       TRY_CAST(archived as boolean)                                                 as archived,
 
@@ -52,7 +52,7 @@ WITH source AS (
       import_status,
       star_count :: integer                                                         as project_star_count,
       TRY_CAST(merge_requests_rebase_enabled as boolean)                            as merge_requests_rebase_enabled,
-      IFF(lower(import_type) = 'nan', NULL, import_type)                                   as import_type,
+      IFF(lower(import_type) = 'nan', NULL, import_type)                            as import_type,
       approvals_before_merge :: integer                                             as approvals_before_merge,
       TRY_CAST(reset_approvals_on_push as boolean)                                  as reset_approvals_on_push,
       TRY_CAST(merge_requests_ff_only_enabled as boolean)                           as merge_requests_ff_only_enabled,

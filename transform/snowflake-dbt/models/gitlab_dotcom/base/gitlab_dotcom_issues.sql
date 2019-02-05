@@ -11,10 +11,10 @@ WITH source AS (
 private_projects AS (
 
   SELECT
-    id :: integer as project_id,
+     project_id,
     'not-public' as visibility
-  FROM raw.gitlab_dotcom.projects
-  WHERE visibility_level != '20'
+  FROM {{ ref('gitlab_dotcom_projects') }}
+  WHERE visibility_level != 'public'
 
 ), renamed AS (
 
