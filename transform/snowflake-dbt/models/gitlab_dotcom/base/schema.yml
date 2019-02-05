@@ -83,6 +83,11 @@ models:
   - name: gitlab_dotcom_merge_requests_closing_issues
     description: Base model for Gitlab.com merge requests closing issues
     columns:
+      - name: merge_request_issue_relation_id
+        description: unique id created with an md5 hash of `issue_id`, `merge_request_id`, and `created_at`
+        tests:
+          - not_null
+          - unique
       - name: merge_request_id
         tests:
           - not_null
@@ -475,6 +480,7 @@ models:
         description: '{{ doc("visibility_documentation") }}'
       - name: project_description
         description: '{{ doc("visibility_documentation") }}'
+
   - name: gitlab_dotcom_licenses
     description: Base model for Gitlab.com licenses
     columns:
