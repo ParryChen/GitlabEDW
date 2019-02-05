@@ -9,11 +9,11 @@ with base as (
 		FROM {{ref('zuora_subscription')}}
     WHERE subscription_status IN ('Active', 'Cancelled')
     )
-SELECT a.subscription_name_slugify,
+SELECT 	a.subscription_name_slugify,
 	   	a.zuora_renewal_subscription_name_slugify,
-			a.subscription_start_date,
-			other.subscription_start_date,
-	   datediff(days, a.subscription_start_date, other.subscription_start_date) as age
+		a.subscription_start_date as original_sub_start_date,
+		other.subscription_start_date as renewal_sub_start_date,
+	   	datediff(days, a.subscription_start_date, other.subscription_start_date) as age
 FROM base a
 LEFT JOIN base as other
 ON a.zuora_renewal_subscription_name_slugify = other.subscription_name_slugify
