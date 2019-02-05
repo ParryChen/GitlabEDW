@@ -38,7 +38,7 @@ private_projects AS (
         WHEN LOWER(confidential) = 'true' THEN 'confidential issue - content masked'
         WHEN private_projects.visibility = 'not-public' THEN 'private/internal project - content masked'
         ELSE {{field}}
-      END                                                         as {{field}},
+      END                                                         as issue_{{field}},
       {% endfor %}
 
       state,

@@ -1,3 +1,5 @@
+{% set fields_to_mask = ['name', 'path'] %}
+
 WITH source AS (
 
 	SELECT *
@@ -8,16 +10,13 @@ WITH source AS (
     SELECT
 
       id :: integer                                                   as namespace_id,
+      {% for field in fields_to_mask %}
       CASE
-        WHEN visibility_level = '20' THEN name
+        WHEN visibility_level = '20' THEN {{field}}
         WHEN visibility_level = '10' THEN 'internal - masked'
         ELSE 'private - masked'
-      END                                                             as namespace_name,
-      CASE
-        WHEN visibility_level = '20' THEN path
-        WHEN visibility_level = '10' THEN 'internal - masked'
-        ELSE 'private - masked'
-      END                                                             as namespace_path,
+      END                                                             as namespace_{{field}},
+      {% endfor %}
       owner_id :: integer                                             as owner_id,
       type,
       IFF(avatar IS NULL, FALSE, TRUE)                                as has_avatar,

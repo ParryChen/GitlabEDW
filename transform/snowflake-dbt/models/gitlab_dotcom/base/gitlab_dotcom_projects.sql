@@ -79,7 +79,7 @@ WITH source AS (
       TRY_CAST(only_allow_merge_if_all_discussions_are_resolved as boolean)         as only_allow_merge_if_all_discussions_are_resolved,
       TRY_CAST(repository_size_limit as int)                                        as repository_size_limit,
       TRY_CAST(printing_merge_request_link_enabled as boolean)                      as printing_merge_request_link_enabled,
-      IFF(auto_cancel_pending_pipelines :: int = 1, TRUE, FALSE)                    as auto_cancel_pending_pipelines,
+      IFF(auto_cancel_pending_pipelines :: int = 1, TRUE, FALSE)                    as has_auto_canceling_pending_pipelines,
       TRY_CAST(service_desk_enabled as boolean)                                     as service_desk_enabled,
       IFF(lower(delete_error) = 'nan', NULL, delete_error)                          as delete_error,
       TRY_CAST(last_repository_updated_at as timestamp)                             as last_repository_updated_at,

@@ -36,7 +36,7 @@ models:
       - name: approver_group_id
         tests:
           - not_null
-          - uniqu
+          - unique
       - name: approver_group_created_at
         tests:
           - not_null
@@ -45,7 +45,7 @@ models:
           - not_null
 
   - name: gitlab_dotcom_merge_requests
-    description: Base model for Gitlab.com merge requests
+    description: Base model for Gitlab.com merge requests, column `merge_params` is hidden for privacy concerns.
     columns:
       - name: merge_request_id
         tests:
@@ -57,6 +57,8 @@ models:
       - name: merge_request_updated_at
         tests:
           - not_null
+      - name: is_merge_to_master
+        description: This fields queries if the target branch name is "master" and returns a boolean
 
   - name: gitlab_dotcom_board_assignees
     description: Base model for Gitlab.com Board Assignees
@@ -162,6 +164,12 @@ models:
       - name: namespace_updated_at
         tests:
           - not_null
+      - name: namespace_path
+        description: '{{ doc("visibility_documentation") }}'
+      - name: namespace_name
+        description: '{{ doc("visibility_documentation") }}'
+      - name: visbility_level
+        description: '{{ doc("visibility_documentation") }}'
 
   - name: gitlab_dotcom_epic_metrics
     description: Base model for Gitlab.com epic metrics
@@ -186,7 +194,7 @@ models:
           - unique
       - name: user_id
         tests:
-          - not_nul
+          - not_null
       - name: notification_settings_created_at
         tests:
           - not_null
@@ -216,7 +224,7 @@ models:
           - not_null
       - name: project_id
         tests:
-          - not_nul
+          - not_null
       - name: access_level
         tests:
           - not_null
@@ -327,6 +335,11 @@ models:
       - name: issue_updated_at
         tests:
           - not_null
+      - name: issue_title
+        description: '{{ doc("visibility_documentation") }}'
+      - name: issue_description
+        description: '{{ doc("visibility_documentation") }}'
+
 
   - name: gitlab_dotcom_project_import_data
     description: Base model for Gitlab.com import data
@@ -387,7 +400,7 @@ models:
           - not_null
 
   - name: gitlab_dotcom_labels
-    description: Base model for Gitlab.com labels
+    description: Base model for Gitlab.com labels, the field `title` is hidden as contains PII.
     columns:
       - name: label_id
         tests:
@@ -407,7 +420,28 @@ models:
       - name: project_updated_at
         tests:
           - not_null
-
+      - name: has_avatar
+        description: This field will try to find an avatar file, if none is available will set this value as False, otherwise True.
+      - name: visbility_level
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_description
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_import_source
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_issues_template
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_build_coverage_regex
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_name
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_path
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_import_url
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_merge_requests_template
+        description: '{{ doc("visibility_documentation") }}'
+      - name: project_description
+        description: '{{ doc("visibility_documentation") }}'
   - name: gitlab_dotcom_licenses
     description: Base model for Gitlab.com licenses
     columns:
@@ -447,7 +481,7 @@ models:
           - unique
 
   - name: gitlab_dotcom_users
-    description: Base model for Gitlab.com users
+    description: Base model for Gitlab.com users, the follwing fields are hidden for privacy `current_sign_in_ip`, `last_sign_in_ip`, `unconfirmed_email`, `website_url`, `notification_email`, `public_email`, `note`, `organization`
     columns:
       - name: user_id
         tests:
