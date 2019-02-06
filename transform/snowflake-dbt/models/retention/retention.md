@@ -68,3 +68,9 @@ The final result for this subscription is:
 Like the `mrr_totals_levelled` analysis, this analysis can be aggregated at the Zuora subscription, Zuora Account, SFDC Account, or SFDC Ultimate Parent Account level. 
 
 {% enddocs %}
+
+{% docs sfdc_account_retention %}
+{% enddocs %}
+
+{% docs parent_account_retention %}
+{% enddocs %}

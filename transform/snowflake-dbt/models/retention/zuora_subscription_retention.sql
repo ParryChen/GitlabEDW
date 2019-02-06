@@ -40,15 +40,7 @@ with mrr_totals_levelled AS (
 )
 
 SELECT subscription_name,
-       subscription_name_slugify,
        subscription_slug_for_counting,
-       zuora_account_number,
-       zuora_account_id,
-       zuora_account_name,
-       sfdc_account_id,
-       sfdc_account_name,
-       ultimate_parent_account_id,
-       ultimate_parent_account_name,
        dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
        mrr as original_mrr,
        net_retention_mrr,
@@ -56,17 +48,5 @@ SELECT subscription_name,
        zuora_subscription_cohort_month,
        zuora_subscription_cohort_quarter,
        months_since_zuora_subscription_cohort_start,
-       quarters_since_zuora_subscription_cohort_start,
-       zuora_account_cohort_month,
-       zuora_account_cohort_quarter,
-       months_since_zuora_account_cohort_start,
-       quarters_since_zuora_account_cohort_start,
-       sfdc_account_cohort_month,
-       sfdc_account_cohort_quarter,
-       months_since_sfdc_account_cohort_start,
-       quarters_since_sfdc_account_cohort_start,
-       parent_account_cohort_month,
-       parent_account_cohort_quarter,
-       months_since_parent_account_cohort_start,
-       quarters_since_parent_account_cohort_start
+       quarters_since_zuora_subscription_cohort_start
 FROM finals

@@ -113,31 +113,7 @@ models:
         - name: subscription_name
           tests:
               - not_null
-        - name: subscription_name_slugify
-          tests:
-              - not_null
         - name: subscription_slug_for_counting
-          tests:
-              - not_null
-        - name: zuora_account_number
-          tests:
-              - not_null
-        - name: zuora_account_id
-          tests:
-              - not_null
-        - name: zuora_account_name
-          tests:
-              - not_null
-        - name: sfdc_account_id
-          tests:
-              - not_null
-        - name: sfdc_account_name
-          tests:
-              - not_null
-        - name: ultimate_parent_account_id
-          tests:
-              - not_null
-        - name: ultimate_parent_account_name
           tests:
               - not_null
         - name: retention_month
@@ -164,16 +140,25 @@ models:
         - name: quarters_since_zuora_subscription_cohort_start
           tests:
               - not_null
-        - name: zuora_account_cohort_month
+  - name: sfdc_account_retention
+    description: '{{ doc("sfdc_account_retention") }}'
+    columns: 
+        - name: sfdc_account_id
           tests:
               - not_null
-        - name: zuora_account_cohort_quarter
+        - name: sfdc_account_name
           tests:
               - not_null
-        - name: months_since_zuora_account_cohort_start
+        - name: retention_month
           tests:
               - not_null
-        - name: quarters_since_zuora_account_cohort_start
+        - name: original_mrr
+          tests:
+              - not_null
+        - name: net_retention_mrr
+          tests:
+              - not_null
+        - name: gross_retention_mrr
           tests:
               - not_null
         - name: sfdc_account_cohort_month
@@ -186,6 +171,27 @@ models:
           tests:
               - not_null
         - name: quarters_since_sfdc_account_cohort_start
+          tests:
+              - not_null
+  - name: parent_account_retention
+    description: '{{ doc("parent_account_retention") }}'
+    columns:
+        - name: ultimate_parent_account_id
+          tests:
+              - not_null
+        - name: ultimate_parent_account_name
+          tests:
+              - not_null
+        - name: retention_month
+          tests:
+              - not_null
+        - name: original_mrr
+          tests:
+              - not_null
+        - name: net_retention_mrr
+          tests:
+              - not_null
+        - name: gross_retention_mrr
           tests:
               - not_null
         - name: parent_account_cohort_month

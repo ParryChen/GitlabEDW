@@ -47,8 +47,8 @@ SELECT finals.sfdc_account_id,
        gross_retention_mrr,
        sfdc_account_cohort_month,
        sfdc_account_cohort_quarter,
-       months_since_sfdc_account_cohort_start,
-       quarters_since_sfdc_account_cohort_start
+       datediff(month, sfdc_account_cohort_month, original_mrr_month) as months_since_sfdc_account_cohort_start,
+       datediff(quarter, sfdc_account_cohort_quarter, original_mrr_month) as quarters_since_sfdc_account_cohort_start
 FROM finals
 LEFT JOIN mrr_totals_levelled
 ON finals.sfdc_account_id = mrr_totals_levelled.sfdc_account_id
