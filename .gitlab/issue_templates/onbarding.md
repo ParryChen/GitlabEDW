@@ -127,7 +127,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 
 ## GitLab.com aka "Dot Com" (Product)
 This data comes from our GitLab.com SaaS product.
-- [ ] Become familiar with the [API docs]](https://gitlab.com/gitlab-org/gitlab-ee/tree/master/doc/api).
+- [ ] Become familiar with the [API docs](https://gitlab.com/gitlab-org/gitlab-ee/tree/master/doc/api).
 
 ## Netsuite (Accounting)
 - [ ] [Coming soon]
