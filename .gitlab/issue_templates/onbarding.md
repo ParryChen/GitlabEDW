@@ -103,11 +103,11 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 
 ## Zuora
 - [ ] Become familiar with Zuora
-  - [ ] Watch Brian e plain Zuora to Taylor [GDrive Link](https://drive.google.com/open?id=1fCr48jZbPiW0ViGr-6rZ VVdBpKIoopg)
+  - [ ] Watch Brian explain Zuora to Taylor [GDrive Link](https://drive.google.com/file/d/1fCr48jZbPiW0ViGr-6rZxVVdBpKIoopg/view)
   - [ ] [Zuora documentation](https://knowledgecenter.zuora.com/)
   - [ ] [Data Model from Zuora for Salesforce](https://knowledgecenter.zuora.com/CA_Commerce/A_Zuora_CPQ/A2_Zuora4Salesforce_Object_Model)
   - [ ] [Data Model inside Zuora](https://knowledgecenter.zuora.com/BB_Introducing_Z_Business/D_Zuora_Business_Objects_Relationship)
-  - [ ] [Definitions of Objects](https://knowledgecenter.zuora.com/CD_Reporting/D_Data_Sources_and_E ports/AB_Data_Source_Availability)
+  - [ ] [Definitions of Objects](https://knowledgecenter.zuora.com/CD_Reporting/D_Data_Sources_and_Exports/AB_Data_Source_Availability)
 
 ### Metrics and Methods
 
