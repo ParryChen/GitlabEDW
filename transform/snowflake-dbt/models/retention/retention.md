@@ -4,7 +4,7 @@ This model extends `zuora_mrr_totals` by joining it to SFDC account data through
 
 {% enddocs %}
 
-{% docs retention %}
+{% docs zuora_subscription_retention %}
 
 This model is to be used for calculated retention at all levels of analysis for the GitLab organization. 
 

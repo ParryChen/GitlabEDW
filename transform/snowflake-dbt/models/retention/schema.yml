@@ -107,8 +107,8 @@ models:
               - not_null
         - name: quarters_since_parent_account_cohort_start
           description: '{{ doc("mrr_totals_levelled_col_quarters_since_parent_cohort_start") }}'
-  - name: retention
-    description: '{{ doc("retention") }}'
+  - name: zuora_subscription_retention
+    description: '{{ doc("zuora_subscription_retention") }}'
     columns: 
         - name: subscription_name
           tests:
