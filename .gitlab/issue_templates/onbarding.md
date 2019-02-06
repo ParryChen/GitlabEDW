@@ -11,6 +11,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
 - [ ] Manager: Add future grant to analytics schema to user with `grant select on future tables in schema analytics to user [username`
 - [ ] Manager: DM the GitLab Metrics Sheet to the new hire. (Not linked because it is GitLab Internal link)
+- [ ] Manager: Inform new hire what his/her/they scratch schema will be called. 
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
