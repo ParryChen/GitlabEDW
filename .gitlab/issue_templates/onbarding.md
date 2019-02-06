@@ -9,6 +9,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to `@data-team` alias on Slack.
 - [ ] Manager: Add to Data Team Vault in 1Password.
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
+- [ ] Manager: Add future grant to analytics schema to user with `grant select on future tables in schema analytics to user [username`
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
