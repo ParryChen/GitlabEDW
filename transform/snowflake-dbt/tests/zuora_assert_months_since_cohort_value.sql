@@ -6,4 +6,5 @@ SELECT *, md5(subscription_name_slugify) as new_slug
 FROM {{ ref('zuora_mrr_totals') }}
 WHERE MONTHS_SINCE_ZUORA_SUBSCRIPTION_COHORT_START < 0
 AND subscription_name_slugify NOT IN ('a-s00002925')
--- AND new_slug NOT IN ()
+
+-- AND new_slug NOT IN () 
