@@ -16,6 +16,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Invite to Milestone Planning, Milestone Grooming, and DataOps Meetings. Ping appropriate person to get new hire added to Finance team meetings.
 - [ ] Manager: Update issue with one or two Good First Issues. 
 - [ ] Manager: Schedule 1:1.
+- [ ] Manager: Customize this template for the analysts specialty, if any. Delete sections, if appropriate.
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
@@ -106,7 +107,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 - [ ] Consider subscribing to the [Data Science Roundup](http://roundup.fishtownanalytics.com) (Not required, but recommended).
 - [ ] There are many Slack channels organized around interests, such as `#fitlab`, `#bookclub`, and `#woodworking`. There are also many organized by location (these all start with `#loc_`). This is a great way to connect to GitLabbers outside of the team. Join some that are relevant to your interests, if you'd like. 
 
-## Salesforce 
+## Salesforce (Sales, Marketing, Finance)
 - [ ] Become familiar with Salesforce using [Trailhead](https://trailhead.salesforce.com/).  
   - [ ] If you are new to Salesforce or CRMs in general, start with [Intro to CRM Basics](https://trailhead.salesforce.com/trails/getting_started_crm_basics).
   - [ ] If you have not used Salesforce before, take this [intro to the platform](https://trailhead.salesforce.com/trails/force_com_admin_beginner/modules/starting_force_com).
@@ -114,7 +115,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
   - [ ] You can review the general data model in [this reference](https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/data_model.htm). Pay particular attention to the [Sales Objects](https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_erd_majors.htm).
   - [ ] To familiarize yourself with the Salesforce APIs, take [Intro to SFDC APIs](https://trailhead.salesforce.com/trails/force_com_dev_intermediate/modules/api_basics).
 
-## Zuora
+## Zuora (Finance, Billing SSOT)
 - [ ] Become familiar with Zuora.
   - [ ] Watch Brian explain Zuora to Taylor [GDrive Link](https://drive.google.com/file/d/1fCr48jZbPiW0ViGr-6rZxVVdBpKIoopg/view).
   - [ ] [Zuora documentation](https://knowledgecenter.zuora.com/).
