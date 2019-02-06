@@ -6,6 +6,8 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to Analytics API user.
 - [ ] Manager: Add to Stitch. 
 - [ ] Manager: Add Developer access to Looker.
+- [ ] Manager: Add to `@data-team` alias on Slack.
+- [ ] Manager: Add to Data Team Vault in 1Password.
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
