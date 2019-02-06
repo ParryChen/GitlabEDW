@@ -19,6 +19,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
+- [ ] Read (skim) through this full issue, just so you have a sense of what's coming. 
 - [ ] Join the following channels on Slack: `analytics`, `analytics-pipelines`, and `business-operations`.
 - [ ] Read the following pages of the handbook in their entirety. 
    - [ ] [Data Team](https://about.gitlab.com/handbook/business-ops/data-team/index.html)
@@ -125,7 +126,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 ### Metrics and Methods
 
 - [ ] Read through [SaaS Metrics 2.0](http://www.forentrepreneurs.com/saas-metrics-2/) to get a good understanding of general SaaS metrics.
-- [ ] Familiarize yourself with the GitLab Metrics Sheet which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
+- [ ] Familiarize yourself with the GitLab Metrics Sheet (your manager DM'd it to you!) which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
 
 ## Suggested Bookmarks
 
