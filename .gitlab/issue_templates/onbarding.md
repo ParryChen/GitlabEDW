@@ -7,6 +7,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to Stitch. 
 - [ ] Manager: Add Developer access to Looker.
 - [ ] Manager: Add to `@data-team` alias on Slack.
+- [ ] Manager: Invite to `data-team` channel on Slack.
 - [ ] Manager: Add to Data Team Vault in 1Password.
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
 - [ ] Manager: Add future grant to analytics schema to user with `grant select on future tables in schema analytics to user [username`
@@ -18,6 +19,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
+- [ ] Join the following channels on Slack: `analytics`, `analytics-pipelines`, and `business-operations`.
 - [ ] Read the following pages of the handbook in their entirety. 
    - [ ] [Data Team](https://about.gitlab.com/handbook/business-ops/data-team/index.html)
    - [ ] [Business Operations](https://about.gitlab.com/handbook/business-ops/)
@@ -92,6 +94,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 - [ ] Consider joining [Locally Optimistic slack](https://www.locallyoptimistic.com/community/)
  (Not required, but recommended)
 - [ ] Consider subscribing to the [Data Science Roundup](http://roundup.fishtownanalytics.com)
+- [ ] There are many Slack channels organized around interests, such as #FitLab, #bookclub, and #woodworking. There are also many organized by location (these all start with `#loc_`). This is a great way to connect to GitLabbers outside of the team. Join some that are relevant to your interests, if you'd like. 
 
 ## Salesforce 
 - [ ] Become familiar with Salesforce using [Trailhead](https://trailhead.salesforce.com/)  
@@ -108,6 +111,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
   - [ ] [Data Model from Zuora for Salesforce](https://knowledgecenter.zuora.com/CA_Commerce/A_Zuora_CPQ/A2_Zuora4Salesforce_Object_Model)
   - [ ] [Data Model inside Zuora](https://knowledgecenter.zuora.com/BB_Introducing_Z_Business/D_Zuora_Business_Objects_Relationship)
   - [ ] [Definitions of Objects](https://knowledgecenter.zuora.com/CD_Reporting/D_Data_Sources_and_Exports/AB_Data_Source_Availability)
+  - [ ] [Zuora Subscription Data Management](https://about.gitlab.com/handbook/finance/zuora-sub-data/)
 
 ### Metrics and Methods
 
@@ -128,6 +132,9 @@ None of these are required, but bookmarking these links will make life at GitLab
 - [ ] [dbt Discourse](http://discourse.getdbt.com)
 - [ ] [GitLab's dbt Documentation](https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/overview)
 - [ ] [Looker Discourse](https://discourse.looker.com)
+
+## Recommended Channels to Join in Slack
+
 
 ## Good First Issues:
 - [ ] [Replace]
