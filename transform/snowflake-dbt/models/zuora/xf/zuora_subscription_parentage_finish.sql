@@ -52,8 +52,17 @@ with base as (
   FROM base
   WHERE child_sub NOT IN (SELECT child_sub FROM new_base)
 
+), fix_consols as (
+
+  SELECT first_value(ultimate_parent_sub) {{ partition_statement }} as ultimate_parent_sub,
+         child_sub,
+         min(cohort_month) OVER {{ partition_statement }} as cohort_month,
+         min(cohort_quarter) OVER {{ partition_statement }} as cohort_quarter,
+         min(cohort_year) OVER {{ partition_statement }} as cohort_year
+  FROM unioned
+
 )
 
 SELECT *
-FROM unioned
+FROM fix_consols
 GROUP BY 1, 2, 3, 4, 5
