@@ -91,7 +91,7 @@ WITH source AS (
       TRY_CAST(pull_mirror_available_overridden as boolean)                         as pull_mirror_available_overridden,
       TRY_CAST(mirror_overwrites_diverged_branches as boolean)                      as mirror_overwrites_diverged_branches,
       TRY_CAST(external_authorization_classification_label as boolean)              as external_authorization_classification_label,
-      TO_TIMESTAMP(cast(_updated_at as int))                                        as projects_last_updated
+      TO_TIMESTAMP(cast(_updated_at as int))                                        as projects_last_updated_at
     FROM source
 
 

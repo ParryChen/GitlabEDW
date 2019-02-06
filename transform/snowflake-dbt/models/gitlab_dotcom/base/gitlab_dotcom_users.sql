@@ -57,7 +57,7 @@ WITH source AS (
       TRY_CAST(support_bot as boolean)                                   as is_support_bot,
       IFF(lower(preferred_language) = 'nan', NULL, preferred_language)   as preferred_language,
       TRY_CAST(theme_id as integer)                                      as theme_id,
-      TO_TIMESTAMP(cast(_updated_at as int))                             as projects_last_updated
+      TO_TIMESTAMP(cast(_updated_at as int))                             as users_last_updated_at
 
 
     FROM source
