@@ -10,6 +10,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to Data Team Vault in 1Password.
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
 - [ ] Manager: Add future grant to analytics schema to user with `grant select on future tables in schema analytics to user [username`
+- [ ] Manager: DM the GitLab Metrics Sheet to the new hire. (Not linked because it is GitLab Internal link)
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
