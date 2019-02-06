@@ -14,6 +14,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Inform new hire what his/her/they scratch schema will be called. Do not create the schema, as this will lead to conflicts when dbt runs. 
 - [ ] Manager: Invite to Milestone Planning, Milestone Grooming, and DataOps Meetings. Ping appropriate person to get added to Finance team meetings.
 - [ ] Manager: Update issue with Good First Issues. 
+- [ ] Manager: Schedule 1:1.
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
@@ -22,6 +23,7 @@ WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU.
    - [ ] [Business Operations](https://about.gitlab.com/handbook/business-ops/)
    - [ ] [Data Quality Process](https://about.gitlab.com/handbook/business-ops/data-quality-process/)
 - [ ] Watch @tlapiana's [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team works.
+- [ ] Create a new issue in the Analytics project (this project). As you proceed and things are unclear, document it in the issue. Don't worry about organizing it; just brain dump it into the issue! This will help us iterate on the onboarding process.
 
 Our data stack looks roughly like this:
 <img src = "https://cdn-images-1.medium.com/max/2000/1*BogoeTTK1OXFU1hPfUyCFw.png">
@@ -89,6 +91,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 - [ ] Familiarize yourself with GitLab CI https://docs.gitlab.com/ee/ci/quick_start/ and our running pipelines
 - [ ] Consider joining [Locally Optimistic slack](https://www.locallyoptimistic.com/community/)
  (Not required, but recommended)
+- [ ] Consider subscribing to the [Data Science Roundup](http://roundup.fishtownanalytics.com)
 
 ## Salesforce 
 - [ ] Become familiar with Salesforce using [Trailhead](https://trailhead.salesforce.com/)  
@@ -110,6 +113,21 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 
 - [ ] Read through [SaaS Metrics 2.0](http://www.forentrepreneurs.com/saas-metrics-2/) to get a good understanding of general SaaS metrics.
 - [ ] Familiarize yourself with the [GitLab Metrics Sheet] which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
+
+## Suggested Bookmarks
+
+None of these are required, but bookmarking these links will make life at GitLab much easier. Some of these are not hyperlinked for security concerns. 
+
+- [ ] [Company Call Agenda](https://docs.google.com/document/d/1JiLWsTOm0yprPVIW9W-hM4iUsRxkBt_1bpm3VXV4Muc/edit)
+- [ ] [DataOps Meeting Agenda](https://docs.google.com/document/d/1qCfpRRKQfSU3VplI45huE266CT0nB82levb3lF9xeUs/edit)
+- [ ] 1:1 with Manger Agenda
+- [ ] [Create new issue in Analytics Project](https://gitlab.com/gitlab-data/analytics/issues/new?issue%5Bassignee_id%5D=&issue%5Bmilestone_id%5D=)
+- [ ] [Active Milestone](https://gitlab.com/gitlab-data/analytics/issues?scope=all&utf8=✓&state=opened&milestone_title=%23started) (You may want to update this link to filter to just your issues.)
+- [ ] [Data team page of Handbook](https://about.gitlab.com/handbook/business-ops/data-team/)
+- [ ] [dbt Docs](https://docs.getdbt.com)
+- [ ] [dbt Discourse](http://discourse.getdbt.com)
+- [ ] [GitLab's dbt Documentation](https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/overview)
+- [ ] [Looker Discourse](https://discourse.looker.com)
 
 ## Good First Issues:
 - [ ] [Replace]
