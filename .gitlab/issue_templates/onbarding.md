@@ -13,7 +13,6 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Inform new hire what his/her/they scratch schema will be called. Do not create the schema, as this will lead to conflicts when dbt runs. 
 - [ ] Manager: Invite to Milestone Planning, Milestone Grooming, and DataOps Meetings. Ping appropriate person to get new hire added to Finance team meetings.
 - [ ] Manager: Update issue with one or two Good First Issues. 
-- [ ] Manager: Schedule 1:1.
 - [ ] Manager: Customize this template for the analysts specialty, if any. Delete sections, if appropriate.
 
 WELCOME TO THE TEAM! WE'RE SO EXCITED TO HAVE YOU!!!
