@@ -13,6 +13,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: DM the GitLab Metrics Sheet to the new hire. (Not linked because it is GitLab Internal link)
 - [ ] Manager: Inform new hire what his/her/they scratch schema will be called. Do not create the schema, as this will lead to conflicts when dbt runs. 
 - [ ] Manager: Invite to Milestone Planning, Milestone Grooming, and DataOps Meetings. Ping appropriate person to get added to Finance team meetings.
+- [ ] Manager: Update issue with Good First Issues. 
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
@@ -108,3 +109,7 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 
 - [ ] Read through [SaaS Metrics 2.0](http://www.forentrepreneurs.com/saas-metrics-2/) to get a good understanding of general SaaS metrics.
 - [ ] Familiarize yourself with the [GitLab Metrics Sheet] which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/finance/operating-metrics/).
+
+## Good First Issues:
+- [ ] [Replace]
+- [ ] [Replace]
