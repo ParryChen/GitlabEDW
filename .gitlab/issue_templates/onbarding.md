@@ -22,6 +22,7 @@ WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU.
 
 - [ ] Read (skim) through this full issue, just so you have a sense of what's coming. 
 - [ ] Join the following channels on Slack: `analytics`, `analytics-pipelines`, and `business-operations`.
+- [ ] Schedule a recurring monthly skip level meeting with the Director of Business Operations.
 - [ ] Read the following pages of the handbook in their entirety. 
    - [ ] [Data Team](https://about.gitlab.com/handbook/business-ops/data-team/index.html)
    - [ ] [Business Operations](https://about.gitlab.com/handbook/business-ops/)
@@ -106,6 +107,19 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
  (Not required, but recommended).
 - [ ] Consider subscribing to the [Data Science Roundup](http://roundup.fishtownanalytics.com) (Not required, but recommended).
 - [ ] There are many Slack channels organized around interests, such as `#fitlab`, `#bookclub`, and `#woodworking`. There are also many organized by location (these all start with `#loc_`). This is a great way to connect to GitLabbers outside of the team. Join some that are relevant to your interests, if you'd like. 
+
+## GitLab.com aka "Dot Com" (Product)
+This data comes from our GitLab.com SaaS product.
+- [ ] Become familiar with the [API docs]](https://gitlab.com/gitlab-org/gitlab-ee/tree/master/doc/api).
+
+## Netsuite (Accounting)
+- [ ] [Coming soon]
+
+## Pings (Product)
+This data comes from the usage ping that comes with a GitLab installation.
+- [ ] Read about the [usage ping](https://docs.gitlab.com/ee/user/admin_area/settings/usage_statistics.html).
+- [ ] There is not great documentation on the usage ping, but you can get a sense from looking at the `usage.rb` file for [GitLab CE](https://gitlab.com/gitlab-org/gitlab-ee/blob/master/lib/gitlab/usage_data.rb).
+- [ ] It might be helpful to look at [issues related to the usage pings](https://gitlab.com/groups/gitlab-org/-/issues?scope=all&utf8=✓&state=all&label_name%5B%5D=usage%20ping).
 
 ## Salesforce (Sales, Marketing, Finance)
 - [ ] Become familiar with Salesforce using [Trailhead](https://trailhead.salesforce.com/).  
