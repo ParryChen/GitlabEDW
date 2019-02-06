@@ -176,10 +176,10 @@ models:
   - name: parent_account_retention
     description: '{{ doc("parent_account_retention") }}'
     columns:
-        - name: ultimate_parent_account_id
+        - name: parent_account_id
           tests:
               - not_null
-        - name: ultimate_parent_account_name
+        - name: parent_account_name
           tests:
               - not_null
         - name: retention_month

@@ -10,7 +10,6 @@ with mrr_totals_levelled AS (
               sum(mrr) as mrr
        FROM mrr_totals_levelled
        GROUP BY 1, 2, 3
-       HAVING ultimate_parent_account_id = '0016100001Dvf2iAAB'
 
 ), retention_subs AS ( --find which of those subscriptions are real and group them by their sub you're comparing to.
 
