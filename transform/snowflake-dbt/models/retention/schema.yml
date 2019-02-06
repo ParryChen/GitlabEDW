@@ -110,10 +110,10 @@ models:
   - name: zuora_subscription_retention
     description: '{{ doc("zuora_subscription_retention") }}'
     columns: 
-        - name: subscription_name
+        - name: zuora_subscription_name
           tests:
               - not_null
-        - name: subscription_slug_for_counting
+        - name: zuora_subscription_id
           tests:
               - not_null
         - name: retention_month

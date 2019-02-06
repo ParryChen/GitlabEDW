@@ -39,8 +39,8 @@ with mrr_totals_levelled AS (
 
 )
 
-SELECT subscription_name,
-       subscription_slug_for_counting,
+SELECT subscription_name as zuora_subscription_name,
+       subscription_slug_for_counting as zuora_subscription_id,
        dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
        mrr as original_mrr,
        net_retention_mrr,

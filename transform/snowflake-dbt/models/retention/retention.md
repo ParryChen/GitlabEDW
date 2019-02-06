@@ -73,4 +73,5 @@ Like the `mrr_totals_levelled` analysis, this analysis can be aggregated at the 
 {% enddocs %}
 
 {% docs parent_account_retention %}
+WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
 {% enddocs %}

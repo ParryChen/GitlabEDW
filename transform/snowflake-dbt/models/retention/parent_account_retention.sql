@@ -41,8 +41,8 @@ with mrr_totals_levelled AS (
 
 ), joined as(
 
-SELECT finals.ultimate_parent_account_id,
-       ultimate_parent_account_name,
+SELECT finals.ultimate_parent_account_id as parent_account_id,
+       ultimate_parent_account_name as parent_account_name,
        dateadd('year', 1, finals.original_mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
        original_mrr,
        net_retention_mrr,
@@ -57,4 +57,3 @@ ON finals.ultimate_parent_account_id = mrr_totals_levelled.ultimate_parent_accou
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 )
 SELECT * FROM joined
-WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
