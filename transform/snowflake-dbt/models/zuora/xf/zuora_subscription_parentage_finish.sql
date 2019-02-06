@@ -56,9 +56,9 @@ with base as (
 
   SELECT first_value(ultimate_parent_sub) {{ partition_statement }} as ultimate_parent_sub,
          child_sub,
-         min(cohort_month) OVER {{ partition_statement }} as cohort_month,
-         min(cohort_quarter) OVER {{ partition_statement }} as cohort_quarter,
-         min(cohort_year) OVER {{ partition_statement }} as cohort_year
+         min(cohort_month) {{ partition_statement }} as cohort_month,
+         min(cohort_quarter) {{ partition_statement }} as cohort_quarter,
+         min(cohort_year) {{ partition_statement }} as cohort_year
   FROM unioned
 
 )
