@@ -11,7 +11,8 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Add to Snowflake [following Readme Process](https://gitlab.com/gitlab-data/analytics#managing-roles-for-snowflake). 
 - [ ] Manager: Add future grant to analytics schema to user with `grant select on future tables in schema analytics to user [username`
 - [ ] Manager: DM the GitLab Metrics Sheet to the new hire. (Not linked because it is GitLab Internal link)
-- [ ] Manager: Inform new hire what his/her/they scratch schema will be called. 
+- [ ] Manager: Inform new hire what his/her/they scratch schema will be called. Do not create the schema, as this will lead to conflicts when dbt runs. 
+- [ ] Manager: Invite to Milestone Planning, Milestone Grooming, and DataOps Meetings. Ping appropriate person to get added to Finance team meetings.
 
 WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
 
@@ -27,7 +28,10 @@ Our data stack looks roughly like this:
 As you read in the handbook, we currently use Stitch and Meltano for extracting data from its raw sources and loading it into our Snowflake data warehouse. We use open source dbt (more on this in a moment) as our transformation tool and Looker as our business intelligence/data visualization tool. The bulk of your projects and tasks will be in dbt and Looker, so we will spend a lot of time familiarizing yourself with those tools and then dig into specific data sources. 
 
 - [ ] Download a SQL development tool that is compatible with Snowflake, such as [SQLWorkbench/J](http://sql-workbench.net) or [DataGrip](https://www.jetbrains.com/datagrip/). If you're interested in DataGrip, follow the [instructions to get a JetBrains license in the handbook](https://about.gitlab.com/handbook/tools-and-tips/#jetbrains). Snowflake also has a Web UI that some people prefer, to each their own.
-   - [ ] If you're using Snowflake, you need to make a change to your configuration. Go to `Help > Edit Custom VM Options ...`. Then add the line `-Duser.timezone=UTC`.
+   - [ ] If using DataGrip, you may need to downlowd the [Driver](https://docs.snowflake.net/manuals/user-guide/jdbc-download.html#downloading-the-driver).
+   - [ ] If you're using DataGrip with Snowflake, you need to make a change to your configuration. Go to `Help > Edit Custom VM Options ...`. Then add the line `-Duser.timezone=UTC`.
+   - [ ] This template may be useful as you're configuring the DataGrip connection to Snowflake `jdbc:snowflake://{account:param}.snowflakecomputing.com/?{password}[&db={Database:param}][&schema={Schema:param}][&warehouse={Warehouse:param}][&role={Role:param}]`
+
 ## dbt
 
 - [ ] Install dbt via [Homebrew](https://brew.sh) with `brew tap fishtown-analytics/dbt` and `brew install dbt`.
@@ -36,6 +40,7 @@ As you read in the handbook, we currently use Stitch and Meltano for extracting 
 - [ ] [This article](https://blog.fishtownanalytics.com/what-exactly-is-dbt-47ba57309068) talks about the what/why.
 - [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running. Do not hesitate to ask for help configuring your `profiles.yml` file. 
 - [ ] Read [how we use dbt](https://gitlab.com/gitlab-data/analytics#dbt), especially our coding conventions.
+- [ ] Watch [video](https://drive.google.com/file/d/1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn/view) of Taylor introducing Chase to dbt.
 - [ ] [Official Docs](https://docs.getdbt.com)
 - [ ] We use dbt to maintain [our own internal documentation](https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/model/model.gitlab_dw.zuora_mrr_totals) on the data transformations we have in place. This is a public link. I suggest bookmarking it. 
 - [ ] In your root directory, please run `mkdir .dbt`. Then create a `profiles.yml` file that looks as follow:
