@@ -43,16 +43,27 @@ As you read in the handbook, we currently use Stitch and Meltano for extracting 
    - [ ] This template may be useful as you're configuring the DataGrip connection to Snowflake `jdbc:snowflake://{account:param}.snowflakecomputing.com/?{password}[&db={Database:param}][&schema={Schema:param}][&warehouse={Warehouse:param}][&role={Role:param}]`
 
 ## dbt
-- [ ] Install dbt via [Homebrew](https://brew.sh) with `brew tap fishtown-analytics/dbt` and `brew install dbt`.
-- [ ] Run `dbt --version` to know you've successfully installed dbt. 
+
+### What is dbt?
 - [ ] Familiarize yourself with [dbt](https://www.getdbt.com/), which we use for transformations in the data warehouse, as it gives us a way to source control the SQL. 
 - [ ] [This article](https://blog.fishtownanalytics.com/what-exactly-is-dbt-47ba57309068) talks about the what/why.
-- [ ] [This tutorial](https://docs.getdbt.com/docs/introduction) should help get you up and running. Do not hesitate to ask for help configuring your `profiles.yml` file. 
+- [ ] [This introduction](https://docs.getdbt.com/docs/introduction) should help get you understand what dbt is.
 - [ ] Read [how we use dbt](https://gitlab.com/gitlab-data/analytics#dbt), especially our coding conventions.
 - [ ] Watch [video](https://drive.google.com/file/d/1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn/view) of Taylor introducing Chase to dbt.
-- [ ] [Official Docs](https://docs.getdbt.com)
-- [ ] Read about and and watch [Drew demo dbt docs to Emilie & Taylor](https://blog.fishtownanalytics.com/using-dbt-docs-fae6137da3c3).
-- [ ] We use dbt to maintain [our own internal documentation](https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/overview) on the data transformations we have in place. This is a public link. We suggest bookmarking it. 
+- [ ] Peruse the [Official Docs](https://docs.getdbt.com).
+- [ ] In addition to using dbt to manage our transformations, we use dbt to maintain [our own internal documentation](https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/overview) on those data transformations. This is a public link. We suggest bookmarking it. 
+- [ ] Read about and and watch [Drew demo dbt docs to Emilie & Taylor](https://blog.fishtownanalytics.com/using-dbt-docs-fae6137da3c3). Read about [Scaling Knowledge](https://blog.fishtownanalytics.com/scaling-knowledge-160f9f5a9b6c) and the problem we're trying to solve with our documentation.
+- [ ] Consider joining [dbt slack](https://slack.getdbt.com) (Not required, but strongly recommended).
+- [ ] Information and troubleshooting on dbt is sparse on Google & Stack Overflow, we recommend the following sources of help when you need it: 
+   * Your teammates! We are all here to help!
+   * dbt slack has a #beginners channel and they are very helpful.
+   * [Fishtown Analytics Blog](https://blog.fishtownanalytics.com)
+   * [dbt Discourse](http://discourse.getdbt.com)
+
+
+### Getting Set up with dbt locally
+- [ ] Install dbt via [Homebrew](https://brew.sh) with `brew tap fishtown-analytics/dbt` and `brew install dbt`.
+- [ ] Run `dbt --version` to know you've successfully installed dbt. 
 - [ ] In your root directory, please run `mkdir .dbt`. Then create a `profiles.yml` file that looks as follow:
 ```  
 gitlab-snowflake: 
@@ -62,19 +73,29 @@ gitlab-snowflake:
       type: snowflake
       threads: 8
       account: gitlab
-      user: 
-      password: 
+      user: %%YOUR USER%%
+      password: %%YOUR PASSWORD%%
       role: TRANSFORMER
       database: ANALYTICS
       warehouse: TRANSFORMING
       schema: %%YOUR SCRATCH%%
 ```
-- [ ] When you are ready to start working with dbt start by running `dbt deps` and doing a `dbt run`. This will take some time the first time it runs. 
-- [ ] Consider joining [dbt slack](https://slack.getdbt.com) (Not required, but strongly recommended).
-- [ ] Information and troubleshooting on dbt is sparse on Google & Stack Overflow, we recommend the following sources of help when you need it:
-   * dbt slack has a #beginners channel and they are very helpful.
-   * Fishtown Blog
-   * DBT Discourse
+- All dbt commands need to be run within the analytics project, specifically you must be in `analytics/transform/snowflake-dbt` or below. 
+- [ ] Run `dbt compile` to know that your connection has been successful, you are in the correct location, and everything will run smoothly. 
+- [ ] When you are ready to start working with dbt start by running `dbt deps` and doing a `dbt run`. This will take some time (estimate 1 hour, though it could be longer) the first time it runs. 
+
+Here is your dbt commands cheat sheet:
+ * `dbt compile` - compiles all models
+ * `dbt run` - regular run
+ * `dbt run --models modelname` - will only run modelname
+ * `dbt run --models +modelname` - will run modelname and all the models it depends on
+ * `dbt run --models modelname+` - will run modelname and all the models that depend on it
+ * `dbt run --models +modelname+` - will run modelname, all the models it depends on, and all the models that depend on it
+ * `dbt run --exclude modelname` - will run all models except modelname
+ * `dbt run --full-refresh` - will refresh incremental models
+ * `dbt test` - will run custom data tests and schema tests; TIP: `dbt test` takes the same `--model` and `--exclude` syntax referenced for `dbt run`
+ * `dbt docs generate` - will generate files for docs
+ * `dbt docs serve` - will serve the dbt docs locally
 
 ## Snowflake SQL
 Snowflake SQL is probably not that different from the dialects of SQL you're already familiar with, but here are a couple of resources to point you in the right direction:
