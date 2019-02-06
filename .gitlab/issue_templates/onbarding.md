@@ -69,6 +69,10 @@ gitlab-snowflake:
 ```
 - [ ] When you are ready to start working with dbt start by running `dbt deps` and doing a `dbt run`. This will take some time the first time it runs. 
 - [ ] Consider joining [dbt slack](https://slack.getdbt.com) (Not required, but strongly recommended).
+- [ ] Information and troubleshooting on dbt is sparse on Google & Stack Overflow, we recommend the following sources of help when you need it:
+   * dbt slack has a #beginners channel and they are very helpful.
+   * Fishtown Blog
+   * DBT Discourse
 
 ## Snowflake SQL
 
