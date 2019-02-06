@@ -4,7 +4,7 @@ models:
   - name: mrr_totals_levelled
     description: '{{ doc("mrr_totals_levelled") }}'
     columns:
-        - name: account_number
+        - name: zuora_account_number
           description: '{{ doc("zuora_mrr_totals_col_account_number") }}'
           tests:
               - not_null
@@ -119,7 +119,7 @@ models:
         - name: subscription_slug_for_counting
           tests:
               - not_null
-        - name: account_number
+        - name: zuora_account_number
           tests:
               - not_null
         - name: zuora_account_id

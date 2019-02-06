@@ -42,7 +42,7 @@ with mrr_totals_levelled AS (
 SELECT subscription_name,
        subscription_name_slugify,
        subscription_slug_for_counting,
-       account_number,
+       zuora_account_number,
        zuora_account_id,
        zuora_account_name,
        sfdc_account_id,
