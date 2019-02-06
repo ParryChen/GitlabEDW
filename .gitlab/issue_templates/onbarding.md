@@ -61,6 +61,7 @@ gitlab-snowflake:
       schema: %%YOUR SCRATCH%%
 ```
 - [ ] When you are ready to start working with dbt start by running `dbt deps` and doing a `dbt run`. This will take some time the first time it runs. 
+- [ ] Consider joining [dbt slack](https://slack.getdbt.com) (Not required, but strongly recommended)
 
 Snowflake SQL is probably not that different from the dialects of SQL you're already familiar with, but here are a couple of resources to point you in the right direction:
 - [ ] [Differences we found while transition from Postgres to Snowflake](https://gitlab.com/gitlab-data/analytics/issues/645)
@@ -84,9 +85,10 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
 
 ## Misc
 - [ ] Familiarize yourself with the Stitch UI, as this is mostly the source of truth for what data we are loading. An email will have been sent with info on how to get logged in.
-- [ ] Get setup with Python locally. I suggest using the [Anaconda distribution](https://www.anaconda.com/download/#macos) as it will come pre-packaged with most everything we use.
+- [ ] Get setup with Python locally. We suggest using the [Anaconda distribution](https://www.anaconda.com/download/#macos) as it will come pre-packaged with most everything we use.
 - [ ] Familiarize yourself with GitLab CI https://docs.gitlab.com/ee/ci/quick_start/ and our running pipelines
-
+- [ ] Consider joining [Locally Optimistic slack](https://www.locallyoptimistic.com/community/)
+ (Not required, but recommended)
 
 ## Salesforce 
 - [ ] Become familiar with Salesforce using [Trailhead](https://trailhead.salesforce.com/)  
@@ -103,7 +105,6 @@ Snowflake SQL is probably not that different from the dialects of SQL you're alr
   - [ ] [Data Model from Zuora for Salesforce](https://knowledgecenter.zuora.com/CA_Commerce/A_Zuora_CPQ/A2_Zuora4Salesforce_Object_Model)
   - [ ] [Data Model inside Zuora](https://knowledgecenter.zuora.com/BB_Introducing_Z_Business/D_Zuora_Business_Objects_Relationship)
   - [ ] [Definitions of Objects](https://knowledgecenter.zuora.com/CD_Reporting/D_Data_Sources_and_E ports/AB_Data_Source_Availability)
-
 
 ### Metrics and Methods
 
