@@ -50,10 +50,7 @@ with base as (
   
   SELECT *
   FROM base
-  WHERE child_sub NOT IN (SELECT child_sub 
-                          FROM base 
-                          GROUP BY 1 
-                          HAVING count (*)> 1)
+  WHERE child_sub NOT IN (SELECT child_sub FROM new_base)
 
 )
 
