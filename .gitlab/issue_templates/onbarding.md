@@ -16,7 +16,7 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 - [ ] Manager: Schedule 1:1.
 - [ ] Manager: Customize this template for the analysts specialty, if any. Delete sections, if appropriate.
 
-WELCOME TO THE TEAM. WE'RE SO EXCITED TO HAVE YOU. 
+WELCOME TO THE TEAM! WE'RE SO EXCITED TO HAVE YOU!!!
 
 - [ ] Read (skim) through this full issue, just so you have a sense of what's coming. 
 - [ ] Join the following channels on Slack: `analytics`, `analytics-pipelines`, and `business-operations`.
