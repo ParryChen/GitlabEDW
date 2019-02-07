@@ -1,5 +1,6 @@
 {% docs current_arr_segmentation_all_levels %}
-WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
+This model recognizes that there are three levels of analysis: Zuora Subscription, SFDC Account, and SFDC Ultimate Parent Account. It calculates the MRR for the most recent completed month for which a customer was active. We use the MRR value to calculate ARR. Finally, we use ARR to segment into four categories.
+
 {% enddocs %}
 
 {% docs mrr_totals_levelled %}
@@ -9,10 +10,13 @@ This model extends `zuora_mrr_totals` by joining it to SFDC account data through
 {% enddocs %}
 
 {% docs retention_sfdc_account_ %}
+The process is the same as it is for `retention_parent_account_`. Please visit that documentation for details.
 {% enddocs %}
 
 {% docs retention_parent_account_ %}
-WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
+This models is very similar to `retention_zuora_subscription`, but adjusted for a different level of analysis, primarily in that we need to aggregate `mrr_totals_levelled` appropriately before joining it.
+
+The `list` CTE does exactly that aggregation over `mrr_totals_levelled` creating 1 row per month per parent account. The `retention_subs` CTE joins `list` onto itself to isolate all parent accounts that have MRR that also exist 12 months in the future. The `finals` CTE creates the net retention and gross retention MRR values that will be compared to the original MRR value (MRR 12 months prior to the retention month). Finally we join the culled list of columns to to the ARR Segmentation calculated in the `current_arr_segmentation` model and limit the analysis to completed months. 
 {% enddocs %}
 
 {% docs retention_zuora_subscription_ %}
