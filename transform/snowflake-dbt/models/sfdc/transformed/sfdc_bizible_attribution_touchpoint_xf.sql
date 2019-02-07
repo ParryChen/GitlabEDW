@@ -26,9 +26,9 @@ WITH opps AS (
           THEN 'Paid Social'
         WHEN marketing_channel_path IN ('Social.Facebook','Social.LinkedIn','Social.Twitter','Social.YouTube')
           THEN 'Social'
-        WHEN marketing_channel_path = 'Web Referral'
+        WHEN marketing_channel_path IN ('Marketing Site.Web Referral','Web Referral')
           THEN 'Web Referral'
-        WHEN marketing_channel_path = 'Web Direct'
+        WHEN marketing_channel_path in ('Marketing Site.Web Direct', 'Web Direct')
               -- Added to Web Direct
               OR campaign_id in (
                                 '701610000008ciRAAQ', -- Trial - GitLab.com
