@@ -2,6 +2,10 @@ with mrr_totals_levelled AS (
 
        SELECT * FROM {{ref('mrr_totals_levelled')}}
 
+), current_arr_segmentation_all_levels AS (
+
+       SELECT * FROM {{ref('current_arr_segmentation_all_levels')}}
+
 ), list AS ( --get all the subscription + their lineage + the month we're looking for MRR for (12 month in the future)
 
        SELECT ultimate_parent_account_id,
@@ -55,4 +59,10 @@ LEFT JOIN mrr_totals_levelled
 ON finals.ultimate_parent_account_id = mrr_totals_levelled.ultimate_parent_account_id
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 )
-SELECT * FROM joined
+
+SELECT joined.*, 
+        current_arr_segmentation_all_levels.arr_segmentation
+FROM joined
+LEFT JOIN current_arr_segmentation_all_levels
+ON joined.parent_account_id = current_arr_segmentation_all_levels.id
+

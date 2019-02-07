@@ -2,6 +2,10 @@ with mrr_totals_levelled AS (
 
        SELECT * FROM {{ref('mrr_totals_levelled')}}
 
+), current_arr_segmentation_all_levels AS (
+
+       SELECT * FROM {{ref('current_arr_segmentation_all_levels')}}
+
 ), list AS ( --get all the subscription + their lineage + the month we're looking for MRR for (12 month in the future)
 
        SELECT subscription_name_slugify AS original_sub,
@@ -37,16 +41,24 @@ with mrr_totals_levelled AS (
        ON subscription_name_slugify = original_sub
        AND retention_subs.original_mrr_month = mrr_totals_levelled.mrr_month
 
+), joined as (
+
+      SELECT subscription_name as zuora_subscription_name,
+             subscription_slug_for_counting as zuora_subscription_id,
+             dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
+             mrr as original_mrr,
+             net_retention_mrr,
+             gross_retention_mrr,
+             zuora_subscription_cohort_month,
+             zuora_subscription_cohort_quarter,
+             months_since_zuora_subscription_cohort_start,
+             quarters_since_zuora_subscription_cohort_start
+      FROM finals
+
 )
 
-SELECT subscription_name as zuora_subscription_name,
-       subscription_slug_for_counting as zuora_subscription_id,
-       dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
-       mrr as original_mrr,
-       net_retention_mrr,
-       gross_retention_mrr,
-       zuora_subscription_cohort_month,
-       zuora_subscription_cohort_quarter,
-       months_since_zuora_subscription_cohort_start,
-       quarters_since_zuora_subscription_cohort_start
-FROM finals
+SELECT joined.*, 
+        current_arr_segmentation_all_levels.arr_segmentation
+FROM joined
+LEFT JOIN current_arr_segmentation_all_levels
+ON joined.zuora_subscription_id = current_arr_segmentation_all_levels.id
