@@ -2,8 +2,6 @@
                   'sfdc_account_id',
                   'parent_account_id'] %}
 
-
-
 with base as (
     SELECT subscription_slug_for_counting as zuora_subscription_id,
             ultimate_parent_account_id as parent_account_id,
@@ -30,23 +28,27 @@ with base as (
         AND {{level}}_max_month.most_recent_mrr_month = base.mrr_month
     GROUP BY 1, 2
 
-), {{level}}_get_segementation as (
+), {{level}}_get_segmentation as (
 
 SELECT id,
+      '{{level}}'::varchar as level_,
       CASE WHEN (mrr*12) < 5000 THEN 'Under 5K'
           WHEN (mrr*12) < 50000 THEN '5K to 50K'
           WHEN (mrr*12) < 100000 THEN '50K to 100K'
           ELSE '100K and above'
       END AS arr_segmentation
 FROM {{level}}_get_mrr
-GROUP BY 1, 2
+GROUP BY 1, 2, 3
 
 {% endfor -%}
-)
+), unioned as (
 
 {% for level in levels -%} 
 
-SELECT * FROM {{level}}_get_segementation
+SELECT * FROM {{level}}_get_segmentation
 {%- if not loop.last %} UNION ALL {%- endif %}
 
 {% endfor -%}
+)
+SELECT * FROM unioned
+GROUP BY 1, 2, 3

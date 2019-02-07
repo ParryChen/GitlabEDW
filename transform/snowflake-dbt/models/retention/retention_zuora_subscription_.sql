@@ -5,6 +5,7 @@ with mrr_totals_levelled AS (
 ), current_arr_segmentation_all_levels AS (
 
        SELECT * FROM {{ref('current_arr_segmentation_all_levels')}}
+       WHERE level_ = 'zuora_subscription_id'
 
 ), mapping AS (
       
