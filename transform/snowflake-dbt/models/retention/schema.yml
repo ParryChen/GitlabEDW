@@ -168,7 +168,7 @@ models:
           tests:
               - not_null
               - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+                      values: ['5K to 50K', 'Under 5K', '50K to 100K','100K to 500K', '500K to 1M','1M and above']
 
   - name: retention_sfdc_account_
     description: '{{ doc("retention_sfdc_account_") }}'
@@ -216,7 +216,7 @@ models:
           tests:
               - not_null
               - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+                      values: ['5K to 50K', 'Under 5K', '50K to 100K','100K to 500K', '500K to 1M','1M and above']
 
   - name: retention_zuora_subscription_
     description: '{{ doc("retention_zuora_subscription_") }}'
@@ -264,4 +264,4 @@ models:
           tests:
               - not_null
               - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+                      values: ['5K to 50K', 'Under 5K', '50K to 100K','100K to 500K', '500K to 1M','1M and above']

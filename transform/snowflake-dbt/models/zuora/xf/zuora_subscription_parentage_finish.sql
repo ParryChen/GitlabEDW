@@ -52,7 +52,7 @@ with base as (
   FROM base
   WHERE child_sub NOT IN (SELECT child_sub FROM new_base)
 
-), fix_consols as (
+), fix_consolidations as (
 
   SELECT first_value(ultimate_parent_sub) {{ partition_statement }} as ultimate_parent_sub,
          child_sub,
@@ -64,5 +64,5 @@ with base as (
 )
 
 SELECT *
-FROM fix_consols
+FROM fix_consolidations
 GROUP BY 1, 2, 3, 4, 5

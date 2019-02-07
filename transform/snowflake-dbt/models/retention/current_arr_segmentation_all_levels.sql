@@ -35,7 +35,9 @@ SELECT id,
       CASE WHEN (mrr*12) < 5000 THEN 'Under 5K'
           WHEN (mrr*12) < 50000 THEN '5K to 50K'
           WHEN (mrr*12) < 100000 THEN '50K to 100K'
-          ELSE '100K and above'
+          WHEN (mrr*12) < 500000 THEN '100K to 500K'
+          WHEN (mrr*12) < 1000000 THEN '500K to 1M'
+          ELSE '1M and above'
       END AS arr_segmentation
 FROM {{level}}_get_mrr
 GROUP BY 1, 2, 3

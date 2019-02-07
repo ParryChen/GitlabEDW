@@ -68,6 +68,6 @@ SELECT joined.*,
 FROM joined
 LEFT JOIN current_arr_segmentation_all_levels
 ON joined.sfdc_account_id = current_arr_segmentation_all_levels.id
-WHERE retention_month < dateadd(month, -1, CURRENT_DATE)
+WHERE retention_month <= dateadd(month, -1, CURRENT_DATE)
 
 --
