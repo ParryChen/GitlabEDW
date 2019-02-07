@@ -44,6 +44,7 @@ with mrr_totals_levelled AS (
 ), joined as(
 
         SELECT finals.sfdc_account_id,
+               finals.sfdc_account_id as salesforce_account_id,
                sfdc_account_name,
                dateadd('year', 1, finals.original_mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
                original_mrr,
@@ -52,11 +53,12 @@ with mrr_totals_levelled AS (
                sfdc_account_cohort_month,
                sfdc_account_cohort_quarter,
                datediff(month, sfdc_account_cohort_month, original_mrr_month) as months_since_sfdc_account_cohort_start,
-               datediff(quarter, sfdc_account_cohort_quarter, original_mrr_month) as quarters_since_sfdc_account_cohort_start
+               datediff(quarter, sfdc_account_cohort_quarter, original_mrr_month) as quarters_since_sfdc_account_cohort_start,
+               {{churn_type()}}
         FROM finals
         LEFT JOIN mrr_totals_levelled
         ON finals.sfdc_account_id = mrr_totals_levelled.sfdc_account_id
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 
 )
 
@@ -65,5 +67,6 @@ SELECT joined.*,
 FROM joined
 LEFT JOIN current_arr_segmentation_all_levels
 ON joined.sfdc_account_id = current_arr_segmentation_all_levels.id
+WHERE retention_month < dateadd(month, -1, CURRENT_DATE)
 
 --

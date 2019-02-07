@@ -6,6 +6,12 @@ with mrr_totals_levelled AS (
 
        SELECT * FROM {{ref('current_arr_segmentation_all_levels')}}
 
+), mapping AS (
+      
+       SELECT  subscription_name, sfdc_account_id
+       FROM mrr_totals_levelled
+       GROUP BY 1, 2
+
 ), list AS ( --get all the subscription + their lineage + the month we're looking for MRR for (12 month in the future)
 
        SELECT subscription_name_slugify AS original_sub,
@@ -43,17 +49,21 @@ with mrr_totals_levelled AS (
 
 ), joined as (
 
-      SELECT subscription_name as zuora_subscription_name,
-             subscription_slug_for_counting as zuora_subscription_id,
-             dateadd('year', 1, mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
-             mrr as original_mrr,
-             net_retention_mrr,
-             gross_retention_mrr,
-             zuora_subscription_cohort_month,
-             zuora_subscription_cohort_quarter,
-             months_since_zuora_subscription_cohort_start,
-             quarters_since_zuora_subscription_cohort_start
+      SELECT finals.subscription_name as zuora_subscription_name,
+             finals.subscription_slug_for_counting as zuora_subscription_id,
+             mapping.sfdc_account_id as salesforce_account_id,
+             dateadd('year', 1, finals.mrr_month) AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
+             finals.mrr as original_mrr,
+             finals.net_retention_mrr,
+             finals.gross_retention_mrr,
+             finals.zuora_subscription_cohort_month,
+             finals.zuora_subscription_cohort_quarter,
+             finals.months_since_zuora_subscription_cohort_start,
+             finals.quarters_since_zuora_subscription_cohort_start,
+             {{churn_type()}}
       FROM finals
+      LEFT JOIN mapping
+      ON mapping.subscription_name = finals.subscription_name
 
 )
 
@@ -62,3 +72,4 @@ SELECT joined.*,
 FROM joined
 LEFT JOIN current_arr_segmentation_all_levels
 ON joined.zuora_subscription_id = current_arr_segmentation_all_levels.id
+WHERE retention_month < dateadd(month, -1, CURRENT_DATE)
