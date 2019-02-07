@@ -1,10 +1,21 @@
+{% docs current_arr_segmentation_all_levels %}
+WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
+{% enddocs %}
+
 {% docs mrr_totals_levelled %}
 
 This model extends `zuora_mrr_totals` by joining it to SFDC account data through `zuora_account`'s `crm_id` value.  From the account, we get the ultimate parent account information. It now holds details for _every_ level of analysis, including cohort months and cohort quarters for each level. 
 
 {% enddocs %}
 
-{% docs zuora_subscription_retention %}
+{% docs retention_sfdc_account_ %}
+{% enddocs %}
+
+{% docs retention_parent_account_ %}
+WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
+{% enddocs %}
+
+{% docs retention_zuora_subscription_ %}
 
 This model is to be used for calculated retention at all levels of analysis for the GitLab organization. 
 
@@ -67,11 +78,4 @@ The final result for this subscription is:
 
 Like the `mrr_totals_levelled` analysis, this analysis can be aggregated at the Zuora subscription, Zuora Account, SFDC Account, or SFDC Ultimate Parent Account level. 
 
-{% enddocs %}
-
-{% docs sfdc_account_retention %}
-{% enddocs %}
-
-{% docs parent_account_retention %}
-WHERE ultimate_parent_account_id = '0016100001Dvf2iAAB'
 {% enddocs %}

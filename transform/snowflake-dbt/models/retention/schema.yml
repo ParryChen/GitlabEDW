@@ -1,6 +1,20 @@
 version: 2 
 
 models:
+  - name: 
+    description: '{{ doc("current_arr_segmentation_all_levels") }}'
+    columns:
+        - name: id 
+          description: "Subcription Slug, SFDC Account ID, or SFDC Ultimate Parent Account ID"
+          tests:
+              - not_null
+        - name: arr_segmentation
+          description: "ARR Segmentation"
+          tests:
+              - not_null
+              - accepted_values:
+                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+
   - name: mrr_totals_levelled
     description: '{{ doc("mrr_totals_levelled") }}'
     columns:
@@ -108,105 +122,8 @@ models:
         - name: quarters_since_parent_account_cohort_start
           description: '{{ doc("mrr_totals_levelled_col_quarters_since_parent_cohort_start") }}'
 
-  - name: zuora_subscription_retention
-    description: '{{ doc("zuora_subscription_retention") }}'
-    columns: 
-        - name: zuora_subscription_name
-          tests:
-              - not_null
-        - name: zuora_subscription_id
-          tests:
-              - not_null
-        - name: salesforce_account_id
-          description: 'Used only for joining to SFDC in Looker'
-          tests:
-              - not_null
-        - name: retention_month
-          tests:
-              - not_null
-        - name: original_mrr
-          tests:
-              - not_null
-        - name: net_retention_mrr
-          tests:
-              - not_null
-        - name: gross_retention_mrr
-          tests:
-              - not_null
-        - name: zuora_subscription_cohort_month
-          tests:
-              - not_null
-        - name: zuora_subscription_cohort_quarter
-          tests:
-              - not_null
-        - name: months_since_zuora_subscription_cohort_start
-          tests:
-              - not_null
-        - name: quarters_since_zuora_subscription_cohort_start
-          tests:
-              - not_null
-        - name: churn_type
-          tests:
-              - not_null
-              - accepted_values:
-                      values: ['Maintained', 'Upgraded', 'Downgraded', 'Cancelled']
-
-        - name: arr_segmentation
-          tests:
-              - not_null
-              - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
-  - name: sfdc_account_retention
-    description: '{{ doc("sfdc_account_retention") }}'
-    columns: 
-        - name: sfdc_account_id
-          tests:
-              - not_null
-        - name: sfdc_account_name
-          tests:
-              - not_null
-        - name: salesforce_account_id
-          description: 'Used only for joining to SFDC in Looker'
-          tests:
-              - not_null
-        - name: retention_month
-          tests:
-              - not_null
-        - name: original_mrr
-          tests:
-              - not_null
-        - name: net_retention_mrr
-          tests:
-              - not_null
-        - name: gross_retention_mrr
-          tests:
-              - not_null
-        - name: sfdc_account_cohort_month
-          tests:
-              - not_null
-        - name: sfdc_account_cohort_quarter
-          tests:
-              - not_null
-        - name: months_since_sfdc_account_cohort_start
-          tests:
-              - not_null
-        - name: quarters_since_sfdc_account_cohort_start
-          tests:
-              - not_null
-        - name: churn_type
-          tests:
-              - not_null
-              - accepted_values:
-                      values: ['Maintained', 'Upgraded', 'Downgraded', 'Cancelled']
-
-        - name: arr_segmentation
-          tests:
-              - not_null
-              - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
-
-  - name: parent_account_retention
-    description: '{{ doc("parent_account_retention") }}'
+  - name: retention_parent_account_
+    description: '{{ doc("retention_parent_account_") }}'
     columns:
         - name: parent_account_id
           tests:
@@ -247,7 +164,102 @@ models:
               - not_null
               - accepted_values:
                       values: ['Maintained', 'Upgraded', 'Downgraded', 'Cancelled']
+        - name: arr_segmentation
+          tests:
+              - not_null
+              - accepted_values:
+                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
 
+  - name: retention_sfdc_account_
+    description: '{{ doc("retention_sfdc_account_") }}'
+    columns: 
+        - name: sfdc_account_id
+          tests:
+              - not_null
+        - name: sfdc_account_name
+          tests:
+              - not_null
+        - name: salesforce_account_id
+          description: 'Used only for joining to SFDC in Looker'
+          tests:
+              - not_null
+        - name: retention_month
+          tests:
+              - not_null
+        - name: original_mrr
+          tests:
+              - not_null
+        - name: net_retention_mrr
+          tests:
+              - not_null
+        - name: gross_retention_mrr
+          tests:
+              - not_null
+        - name: sfdc_account_cohort_month
+          tests:
+              - not_null
+        - name: sfdc_account_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_sfdc_account_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_sfdc_account_cohort_start
+          tests:
+              - not_null
+        - name: churn_type
+          tests:
+              - not_null
+              - accepted_values:
+                      values: ['Maintained', 'Upgraded', 'Downgraded', 'Cancelled']
+        - name: arr_segmentation
+          tests:
+              - not_null
+              - accepted_values:
+                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+
+  - name: retention_zuora_subscription_
+    description: '{{ doc("retention_zuora_subscription_") }}'
+    columns: 
+        - name: zuora_subscription_name
+          tests:
+              - not_null
+        - name: zuora_subscription_id
+          tests:
+              - not_null
+        - name: salesforce_account_id
+          description: 'Used only for joining to SFDC in Looker'
+          tests:
+              - not_null
+        - name: retention_month
+          tests:
+              - not_null
+        - name: original_mrr
+          tests:
+              - not_null
+        - name: net_retention_mrr
+          tests:
+              - not_null
+        - name: gross_retention_mrr
+          tests:
+              - not_null
+        - name: zuora_subscription_cohort_month
+          tests:
+              - not_null
+        - name: zuora_subscription_cohort_quarter
+          tests:
+              - not_null
+        - name: months_since_zuora_subscription_cohort_start
+          tests:
+              - not_null
+        - name: quarters_since_zuora_subscription_cohort_start
+          tests:
+              - not_null
+        - name: churn_type
+          tests:
+              - not_null
+              - accepted_values:
+                      values: ['Maintained', 'Upgraded', 'Downgraded', 'Cancelled']
         - name: arr_segmentation
           tests:
               - not_null
