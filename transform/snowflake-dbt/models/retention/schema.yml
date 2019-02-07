@@ -13,7 +13,7 @@ models:
           tests:
               - not_null
               - accepted_values:
-                      values: ['100K and above', '5K to 50K', 'Under 5K', '50K to 100K']
+                      values: ['5K to 50K', 'Under 5K', '50K to 100K','100K to 500K', '500K to 1M','1M and above']
 
   - name: mrr_totals_levelled
     description: '{{ doc("mrr_totals_levelled") }}'
