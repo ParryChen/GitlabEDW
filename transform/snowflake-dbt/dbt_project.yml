@@ -46,7 +46,7 @@ on-run-end:
 
 models:
     vars: 
-        database: "raw"
+        database: 'raw'
         warehouse_name: 'transforming'
 
     logging:
