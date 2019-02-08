@@ -189,7 +189,7 @@ roles:
             - reporting
         owns:
             schemas:
-                - analytics.eburke_scratch
+                - analytics.emilie_scratch
 
     - eeastwood:
         warehouses:
