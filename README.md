@@ -283,7 +283,7 @@ Since we don't have a linter, it is *our collective responsibility* to enforce t
 - CTEs should be formatted as follows:
 
 ``` sql
-WITH events AS (
+WITH events AS ( -- think of these select statements as your import statements.
 
   ...
 
@@ -293,7 +293,7 @@ WITH events AS (
 
 )
 
-SELECT * 
+SELECT * -- you should always aim to "select * from final" for your last model
 FROM filtered_events
 ```
 
