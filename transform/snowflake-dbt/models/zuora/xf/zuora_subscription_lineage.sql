@@ -19,7 +19,7 @@ WITH RECURSIVE zuora_sub (base_slug, renewal_slug, parent_slug, lineage, childre
     rec.lineage || ',' || sub.zuora_renewal_subscription_name_slugify                   AS lineage,
     iff(sub.zuora_renewal_subscription_name_slugify IS NULL, 0, rec.children_count + 1) AS children_count
   FROM zuora_sub rec
-    JOIN {{ref('zuora_subscription_intermediate')}}
+    JOIN {{ref('zuora_subscription_intermediate')}} sub
       ON rec.renewal_slug = sub.subscription_name_slugify
 ),
 
