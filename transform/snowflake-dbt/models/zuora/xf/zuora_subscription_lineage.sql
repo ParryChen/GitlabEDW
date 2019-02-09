@@ -23,7 +23,7 @@ WITH RECURSIVE zuora_sub (base_slug, renewal_slug, parent_slug, lineage, childre
       ON rec.renewal_slug = sub.subscription_name_slugify
 ),
 
-cleanup AS (
+pull_full_lineage AS (
 
   SELECT
 	parent_slug,
@@ -33,7 +33,7 @@ cleanup AS (
 		OVER (
 		  PARTITION BY parent_slug
 		  ORDER BY children_count DESC
-			) 							AS lineage,
+			) 			AS lineage,
 	children_count
   FROM zuora_sub
 
@@ -42,9 +42,9 @@ cleanup AS (
 deduped AS (
 
     SELECT
-      parent_slug,
+      parent_slug AS subscription_name_slugify,
       lineage
-    FROM cleanup
+    FROM pull_full_lineage
     GROUP BY 1, 2
 
 )
