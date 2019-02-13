@@ -13,14 +13,14 @@ WITH RECURSIVE zuora_sub (base_slug, renewal_slug, parent_slug, lineage, childre
   UNION ALL
 
   SELECT
-    sub.subscription_name_slugify                                                       AS base_slug,
-    sub.zuora_renewal_subscription_name_slugify                                         AS renewal_slug,
-    rec.parent_slug                                                                     AS parent_slug,
-    rec.lineage || ',' || sub.zuora_renewal_subscription_name_slugify                   AS lineage,
-    iff(sub.zuora_renewal_subscription_name_slugify IS NULL, 0, rec.children_count + 1) AS children_count
-  FROM zuora_sub rec
-    JOIN {{ref('zuora_subscription_intermediate')}} sub
-      ON rec.renewal_slug = sub.subscription_name_slugify
+    iter.subscription_name_slugify                                                       AS base_slug,
+    iter.zuora_renewal_subscription_name_slugify                                         AS renewal_slug,
+    anchor.parent_slug                                                                     AS parent_slug,
+    anchor.lineage || ',' || iter.zuora_renewal_subscription_name_slugify                   AS lineage,
+    iff(iter.zuora_renewal_subscription_name_slugify IS NULL, 0, anchor.children_count + 1) AS children_count
+  FROM zuora_sub anchor
+    JOIN {{ref('zuora_subscription_intermediate')}} iter
+      ON anchor.renewal_slug = iter.subscription_name_slugify
 ),
 
 pull_full_lineage AS (
