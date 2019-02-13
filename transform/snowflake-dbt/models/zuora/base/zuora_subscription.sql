@@ -3,6 +3,13 @@ WITH source AS (
 	SELECT *
 	FROM {{ var("database") }}.zuora_stitch.subscription
 
+), flattened as (
+	
+	SELECT *,
+			trim(c.value::string) as renewal_subscription
+	FROM source,
+	lateral flatten(input=>split(renewal_subscription__c__c, '||')) C
+
 ), renamed AS (
 
 	SELECT
@@ -56,8 +63,8 @@ WITH source AS (
 
 		--renewal info
 		renewalsetting                      		as renewal_setting,
-		renewal_subscription__c__c          		as zuora_renewal_subscription_name,
-	  	nullif({{zuora_slugify("renewal_subscription__c__c")}}, '')	as zuora_renewal_subscription_name_slugify,
+		renewal_subscription          				as zuora_renewal_subscription_name,
+	  	nullif({{zuora_slugify("renewal_subscription")}}, '')	as zuora_renewal_subscription_name_slugify,
 		renewalterm                         		as renewal_term,
 		renewaltermperiodtype               		as renewal_term_period_type,
 		exclude_from_renewal_report__c__c   		as exclude_from_renewal_report,
@@ -69,7 +76,7 @@ WITH source AS (
 		createddate                         		as created_date
 
 
-	FROM source
+	FROM flattened
 	WHERE
 		deleted = FALSE
 		AND
