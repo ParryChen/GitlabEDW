@@ -58,7 +58,7 @@ The subscription_end_month calculation is taken as the previous month for a few 
 
 {% docs zuora_subscription_pre_lineage %}
 
-This model flattens the intermediate model based on the array in the renewal slug field set in the base subscription model. Lineage is initially set here as the values in the renewal slug field 
+This model flattens the intermediate model based on the array in the renewal slug field set in the base subscription model. Lineage is initially set here as the values in the parent slug and any renewal slugs. The OUTER => TRUE setting is like doing an outer join and will return rows even if the renewal slug is null.  
 {% enddocs %}
 
 {% docs zuora_subscription_lineage %}
