@@ -12,7 +12,7 @@ with zuora_subscription as (
       an example.
      */
 
-), zuora_subs_fixed AS (
+), zuora_subs_filtered AS (
 
   SELECT *  
   FROM zuora_subscription
@@ -21,15 +21,15 @@ with zuora_subscription as (
 )
 
 SELECT
-  zuora_subs_fixed.*,
+  zuora_subs_filtered.*,
   -- Dates
-  date_trunc('month', zuora_subs_fixed.subscription_start_date) :: DATE AS subscription_start_month,
-  date_trunc('month', dateadd('day', -1, zuora_subs_fixed.subscription_end_date))::DATE AS subscription_end_month,
-  date_trunc('month', zuora_subs_fixed.contract_effective_date)::date AS subscription_month,
-  date_trunc('quarter', zuora_subs_fixed.contract_effective_date)::date AS subscription_quarter,
-  date_trunc('year', zuora_subs_fixed.contract_effective_date)::date AS subscription_year
+  date_trunc('month', zuora_subs_filtered.subscription_start_date)::DATE                    AS subscription_start_month,
+  date_trunc('month', dateadd('day', -1, zuora_subs_filtered.subscription_end_date))::DATE  AS subscription_end_month,
+  date_trunc('month', zuora_subs_filtered.contract_effective_date)::DATE                    AS subscription_month,
+  date_trunc('quarter', zuora_subs_filtered.contract_effective_date)::DATE                  AS subscription_quarter,
+  date_trunc('year', zuora_subs_filtered.contract_effective_date)::DATE                     AS subscription_year
 
-FROM zuora_subs_fixed
+FROM zuora_subs_filtered
   WHERE 
-    zuora_subs_fixed.sub_row = 1 
+    zuora_subs_filtered.sub_row = 1
 
