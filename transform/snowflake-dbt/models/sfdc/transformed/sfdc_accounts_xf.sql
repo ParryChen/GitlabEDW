@@ -37,6 +37,7 @@ with sfdc_account as (
         sfdc_record_type.record_type_label,
         sfdc_record_type.record_type_description,
         sfdc_record_type.record_type_modifying_object_type,
+        sfdc_account_deal_size_segmentation.deal_size,
         CASE WHEN ultimate_parent_account_segment IN('Large', 'Strategic')
                 OR account_segment IN('Large', 'Strategic') THEN TRUE
            ELSE FALSE END AS is_large_and_up
