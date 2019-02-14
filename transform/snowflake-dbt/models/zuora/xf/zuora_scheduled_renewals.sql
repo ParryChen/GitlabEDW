@@ -1,66 +1,75 @@
+WITH zuora_accts AS (
 
-WITH zuora_subs AS (
-
-    SELECT *
-    FROM {{ ref('zuora_subscription') }}
-    WHERE
-        subscription_status = 'Active'
-    AND (lower(exclude_from_renewal_report) != 'yes' OR exclude_from_renewal_report IS NULL)
+SELECT *
+FROM {{ref('zuora_account')}}
 
 ),
 
-    zuora_accts AS (
+zuora_subscriptions_xf AS (
 
-      SELECT *
-      FROM {{ ref('zuora_account') }}
+SELECT *
+FROM {{ref('zuora_subscription_xf')}}
 
-  ),
+),
 
-    zuora_rateplan AS (
+zuora_rp AS (
 
-      SELECT *
-      FROM {{ ref('zuora_rate_plan') }}
+SELECT *
+FROM {{ref('zuora_rate_plan')}}
 
-  ),
+),
 
-    zuora_rateplancharge AS (
+zuora_rpc AS (
 
-      SELECT *
-      FROM {{ ref('zuora_rate_plan_charge') }}
-      WHERE
-        is_last_segment = TRUE
+SELECT *
+FROM {{ref('zuora_rate_plan_charge')}}
 
-  ),
+),
 
-     combined AS (
-        SELECT
-          a.account_name,
-          a.account_number,
-          a.crm_id,
-          s.*,
-          r.rate_plan_name,
-          rp.mrr,
-          CASE
-          WHEN s.initial_term < 12
-            THEN ROW_NUMBER()
-            OVER (
-              PARTITION BY a.account_name
-              ORDER BY s.subscription_end_date ASC )
-          ELSE 1
-          END     AS row_multiplier
-        FROM zuora_accts a
-          JOIN zuora_subs s ON s.account_id = a.account_id
-          JOIN zuora_rateplan r ON r.subscription_id = s.subscription_id
-          JOIN zuora_rateplancharge rp ON r.rate_plan_id = rp.rate_plan_id
-    )
+date_table AS (
 
 SELECT
-  account_name,
-  account_number,
-  crm_id,
-  subscription_name,
-  subscription_end_date,
-  rate_plan_name,
-  mrr,
-  row_multiplier * initial_term AS term
-FROM combined
+last_day_of_month
+FROM {{ref('date_details')}}
+
+), base_mrr AS (
+
+      SELECT zuora_accts.account_number,
+              zuora_accts.account_name,
+              zuora_accts.currency,
+              zuora_subscriptions_xf.subscription_name,
+              zuora_subscriptions_xf.subscription_status,
+              zuora_subscriptions_xf.EXCLUDE_FROM_RENEWAL_REPORT,
+              zuora_rp.rate_plan_name,
+              zuora_rpc.rate_plan_charge_name,
+              zuora_rpc.CHARGE_NUMBER,
+              zuora_rpc.mrr,
+              zuora_subscriptions_xf.subscription_start_date,
+              zuora_rpc.effective_start_date,
+              zuora_rpc.effective_end_date,
+              date_trunc('month', zuora_rpc.effective_start_date :: DATE)                                      AS effective_start_month,
+              date_trunc('month', dateadd('month', -1, zuora_rpc.effective_end_date :: DATE))                  AS effective_end_month
+      FROM zuora_accts
+      LEFT JOIN zuora_subscriptions_xf ON zuora_accts.account_id = zuora_subscriptions_xf.account_id
+      LEFT JOIN zuora_rp ON zuora_rp.subscription_id = zuora_subscriptions_xf.subscription_id
+      LEFT JOIN zuora_rpc ON zuora_rpc.rate_plan_id = zuora_rp.rate_plan_id
+      WHERE zuora_rpc.mrr > 0
+      AND zuora_rpc.tcv > 0
+)
+
+SELECT account_number,
+account_name,
+rate_plan_charge_name,
+charge_number,
+currency,
+effective_start_date,
+effective_end_date,
+subscription_start_date,
+EXCLUDE_FROM_RENEWAL_REPORT,
+mrr,
+mrr * 12 as arr
+FROM base_mrr
+WHERE effective_end_month >= effective_start_month
+AND subscription_status = 'Active'
+AND date_trunc('year', effective_end_date)::DATE = date_trunc('year', CURRENT_DATE)::Date
+AND EXCLUDE_FROM_RENEWAL_REPORT != 'Yes'
