@@ -55,6 +55,10 @@ WITH source AS (
 		lead_source_type__c as lead_source_type,
 		outreach_stage__c as outreach_stage,
 		account_type__c as account_type,
+		mql_timestamp__c as mql_timestamp,
+		mkto_si__last_interesting_moment__c as last_interesting_moment,
+		mkto_si__last_interesting_moment_date__c as last_interesting_moment_date,
+
 
 		--gl info
 		account_owner__c as account_owner,
@@ -105,8 +109,6 @@ FROM renamed
 ----marketo
 --mkto_si__add_to_marketo_campaign__c as ,
 --mkto_si__hidedate__c as ,
---mkto_si__last_interesting_moment__c as ,
---mkto_si__last_interesting_moment_date__c as ,
 --mkto_si__last_interesting_moment_desc__c as ,
 --mkto_si__last_interesting_moment_source__c as ,
 --mkto_si__last_interesting_moment_type__c as ,
