@@ -4,11 +4,11 @@ WITH RECURSIVE zuora_sub (base_slug, renewal_slug, parent_slug, lineage, childre
     subscription_name_slugify                                                        AS base_slug,
     zuora_renewal_subscription_name_slugify                                          AS renewal_slug,
     subscription_name_slugify                                                        AS parent_slug,
-    IFF(zuora_renewal_subscription_name_slugify IS NULL,
+    IFF(lineage IS NULL,
         subscription_name_slugify,
-        subscription_name_slugify || ',' || zuora_renewal_subscription_name_slugify) AS lineage,
+        subscription_name_slugify || ',' || lineage) 								 AS lineage,
     2                                                                                AS children_count
-  FROM {{ref('zuora_subscription_intermediate')}}
+  FROM {{ref('zuora_subscription_pre_lineage')}}
 
   UNION ALL
 
@@ -19,7 +19,7 @@ WITH RECURSIVE zuora_sub (base_slug, renewal_slug, parent_slug, lineage, childre
     anchor.lineage || ',' || iter.zuora_renewal_subscription_name_slugify                   AS lineage,
     iff(iter.zuora_renewal_subscription_name_slugify IS NULL, 0, anchor.children_count + 1) AS children_count
   FROM zuora_sub anchor
-    JOIN {{ref('zuora_subscription_intermediate')}} iter
+    JOIN {{ref('zuora_subscription_pre_lineage')}} iter
       ON anchor.renewal_slug = iter.subscription_name_slugify
 ),
 
