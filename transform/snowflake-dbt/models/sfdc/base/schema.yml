@@ -6,6 +6,14 @@ sfdc_account:
         unique:
             - account_id
 
+sfdc_activity:
+    constraints:
+        not_null:
+            - activity_id
+            - activity_owner
+        unique:
+            - activity_id
+
 sfdc_bizible_attribution_touchpoint:
     constraints:
         not_null:
@@ -20,6 +28,13 @@ sfdc_campaign:
             - campaign_name
         unique:
             - campaign_id
+
+sfdc_campaignmember:
+	constraints:
+		not_null:
+			- campaignmember_id
+		unique:
+			- campaignmember_id
 
 sfdc_contact:
     constraints:
