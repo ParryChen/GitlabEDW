@@ -26,11 +26,7 @@ with sfdc_opportunity  as (
 ), final as (
 
 		SELECT *, 
-			CASE WHEN incremental_acv < 5000 THEN '1 - Small (<5k)'
-        		WHEN incremental_acv < 25000 THEN '2 - Medium (5k - 25k)'
-        		WHEN incremental_acv < 100000 THEN '3 - Big (25k - 100k)'
-        		WHEN incremental_acv >= 100000 THEN '4 - Jumbo (>100k)'
-        	ELSE '5 - Unknown' END AS deal_size
+		        {{sfdc_deal_size('incremental_acv', 'deal_size')}}
 		FROM xf
 
 )
