@@ -6,12 +6,12 @@ WITH source AS (
 ), renamed AS(
 
 	SELECT
-		id as activity_id,
-		subject as activity_subject
-		activitydate as activity_date
-		owner as activity_owner 
-		email as activity_email
-		what as activity_related_to
+		      id as activity_id,
+		 subject as activity_subject
+	activitydate as activity_date
+		   owner as activity_owner 
+		   email as activity_email
+		    what as activity_related_to
 
 		--keys
 		--info
