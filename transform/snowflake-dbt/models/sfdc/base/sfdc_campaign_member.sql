@@ -6,15 +6,16 @@ WITH source AS (
 ), renamed AS(
 
 	SELECT
-                 id as campaign_member_id,
-         campaignid as campaign_member_campaign_id
-          contactid as campaign_member_contact_id
-             leadid as campaign_member_lead_id
-    leadorcontactid as campaign_member_lead_or_contact_id
-               type as campaign_member_type
+      id              AS campaign_member_id,
+     
+	 	--keys
+      campaignid      AS campaign_member_campaign_id
+      contactid       AS campaign_member_contact_id
+      leadid          AS campaign_member_lead_id
 
-		--keys
 		--info
+      type            AS campaign_member_type
+
 		--data_quality_description__c as data_quality_description,
 		--data_quality_score__c as data_quality_score,
 		--projections
