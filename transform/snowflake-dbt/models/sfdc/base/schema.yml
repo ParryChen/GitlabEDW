@@ -6,14 +6,6 @@ sfdc_account:
         unique:
             - account_id
 
-sfdc_activity:
-    constraints:
-        not_null:
-            - activity_id
-            - activity_owner
-        unique:
-            - activity_id
-
 sfdc_bizible_attribution_touchpoint:
     constraints:
         not_null:
@@ -122,6 +114,14 @@ sfdc_statement_of_work:
             - statement_of_work_id
         unique:
             - statement_of_work_id
+
+sfdc_task:
+    constraints:
+        not_null:
+            - task_id
+            - task_owner
+        unique:
+            - task_id
 
 sfdc_user_roles:
     constraints:
