@@ -55,9 +55,9 @@ WITH source AS (
 		lead_source_type__c as lead_source_type,
 		outreach_stage__c as outreach_stage,
 		account_type__c as account_type,
-		mql_timestamp__c as mql_timestamp,
-		mkto_si__last_interesting_moment__c as last_interesting_moment,
-		mkto_si__last_interesting_moment_date__c as last_interesting_moment_date,
+		mql_timestamp__c as marketo_qualified_lead_timestamp,
+		mkto_si__last_interesting_moment__c as marketo_last_interesting_moment,
+		mkto_si__last_interesting_moment_date__c as marketo_last_interesting_moment_date,
 
 
 		--gl info
