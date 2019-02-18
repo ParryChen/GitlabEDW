@@ -32,9 +32,9 @@ sfdc_campaign:
 sfdc_campaign_member:
     constraints:
 	    not_null:
-		    - campaign_member_id
-	    unique:
-		    - campaign_member_id
+            - campaign_member_id
+        unique:
+            - campaign_member_id
 
 sfdc_contact:
     constraints:
