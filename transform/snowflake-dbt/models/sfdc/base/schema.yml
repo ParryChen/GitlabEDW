@@ -23,7 +23,7 @@ sfdc_campaign:
 
 sfdc_campaign_member:
     constraints:
-	    not_null:
+        not_null:
             - campaign_member_id
         unique:
             - campaign_member_id
@@ -119,7 +119,6 @@ sfdc_task:
     constraints:
         not_null:
             - task_id
-            - task_owner
         unique:
             - task_id
 
