@@ -130,7 +130,8 @@ This data comes from our GitLab.com SaaS product.
 - [ ] Become familiar with the [API docs](https://gitlab.com/gitlab-org/gitlab-ee/tree/master/doc/api).
 
 ## Marketo
-- [ ] For access to Netsuite, you will need to create an [Access Request](https://gitlab.com/gitlab-com/access-requests/issues/new?issuable_template=New%20Access%20Request).
+- [ ] [Coming soon]
+- [ ] For access to Marketo, you will need to create an [Access Request](https://gitlab.com/gitlab-com/access-requests/issues/new?issuable_template=New%20Access%20Request).
 
 ## Netsuite (Accounting)
 - [ ] [Coming soon]
