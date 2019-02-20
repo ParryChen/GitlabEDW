@@ -61,6 +61,7 @@ models:
         - "grant select on {{this}} to role reporter"
 
     snowplow:
+        schema: analytics
         post-hook: "grant select on {{this}} to role reporter"
         vars:
           'snowplow:use_fivetran_interface': false
