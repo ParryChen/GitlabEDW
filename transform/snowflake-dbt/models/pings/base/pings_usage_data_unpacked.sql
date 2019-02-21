@@ -110,7 +110,8 @@ SELECT
   (stats_used['snippets']::numeric)                                  AS snippets,
   (stats_used['todos']::numeric)                                     AS todos,
   (stats_used['uploads']::numeric)                                   AS uploads,
-  (stats_used['web_hooks']::numeric)                                 AS web_hooks
+  (stats_used['web_hooks']::numeric)                                 AS web_hooks,
+  (stats_used['web_ide_commits']::numeric)                           AS web_ide_commits
 FROM usage_data
 {% if is_incremental() %}
     WHERE created_at > (SELECT max(created_at) FROM {{ this }})

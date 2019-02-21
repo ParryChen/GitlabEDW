@@ -90,7 +90,8 @@ WITH usage_data AS (
       max(snippets)                                                               AS snippets,
       max(todos)                                                                  AS todos,
       max(uploads)                                                                AS uploads,
-      max(web_hooks)                                                              AS web_hooks
+      max(web_hooks)                                                              AS web_hooks,
+      max(web_ide_commits)                                                        AS web_ide_commits
     FROM usage_data
     GROUP BY 1, 2, 3, 4
 )
