@@ -195,7 +195,6 @@ account:
   ultimate_parent_account__c: character varying
   ultimate_parent_account_id__c: character varying
   ultimate_parent_is_current_account__c: boolean
-  ultimate_parent_old__c: character varying
   ultimate_parent_sales_segment_emp_text__c: character varying
   ultimate_parent_sales_segment_employees__c: character varying
   using_ce__c: boolean
