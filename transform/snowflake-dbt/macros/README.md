@@ -2,7 +2,7 @@
 This macro turns on or off a Snowflake warehouse. 
 Usage:
 ```
-"{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"`
+{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}
 ```
 Used in:
 - dbt_project.yml
