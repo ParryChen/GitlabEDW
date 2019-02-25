@@ -35,6 +35,14 @@ Usage:
 Used in:
 - dbt_project.yml
 
+## Get Custom Schema ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/get_custom_schema.sql))
+This macro is used for implementing custom schemas for each model. For untagged models, the output is to the target schema suffixed with `_staging` (e.g. `emilie_scratch_staging` and `analytics_staging`). For tagged models, the output is dependent on the target. It is `emilie_scratch_analytics` on dev and `analytics` on prod. 
+Usage: 
+```
+{{ config(schema='analytics') }}
+```
+Used in: 
+- all models surfaced in Looker
 
 ## Monthly Change ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/monthly_change.sql))
 This macro calculates differences for each consecutive usage ping by uuid.
