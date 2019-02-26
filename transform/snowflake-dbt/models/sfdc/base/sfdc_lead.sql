@@ -58,6 +58,7 @@ WITH source AS (
 
 		matched_account_top_list__c as matched_account_top_list,
 		mql_date__c as mql_date,
+		mql_datetime__c as marketo_qualified_lead_datetime,
 
 		--gitlab internal
 
