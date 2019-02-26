@@ -41,7 +41,7 @@ on-run-start:
     - "{{create_udfs()}}"
 
 on-run-end:
-    - "grant_usage_to_schemas(schema_name, rolename)"
+    - "{{grant_usage_to_schemas(schema_name, rolename)}}"
     - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
 
 models:

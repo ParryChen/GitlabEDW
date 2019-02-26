@@ -44,6 +44,16 @@ Usage:
 Used in: 
 - all models surfaced in Looker
 
+## Grants ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/grants.sql))
+This macro...
+Usage:
+```
+on-run-end:
+ - "{{ grant_usage_to_schemas(schemas, user) }}"
+```
+Used in:
+- dbt_project.yml
+
 ## Monthly Change ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/monthly_change.sql))
 This macro calculates differences for each consecutive usage ping by uuid.
 Usage:
