@@ -50,10 +50,11 @@ models:
         warehouse_name: 'transforming'
 
     logging:
+      schema: analytics
       pre-hook: "{{ logging.log_model_start_event() }}"
       post-hook: 
         - "{{ logging.log_model_end_event() }}"
-        - "grant select on {{this}} to role reporter"
+        - "grant select on {{this}} to role bi_reporter"
 
     snowplow:
         schema: analytics
