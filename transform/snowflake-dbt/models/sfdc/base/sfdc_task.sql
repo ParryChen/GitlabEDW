@@ -9,13 +9,14 @@ WITH source AS (
 	id             AS task_id,
 		
 		--keys
-	email          AS task_email
-	accountid      AS account_id
-	ownerid        AS task_owner_id 
+	email          AS email,
+	accountid      AS account_id,
+	ownerid        AS owner_id,
+	who            AS name,
 		
 		--info		
-	subject        AS task_subject
-    activitydate   AS task_date
+	subject        AS task_subject,
+    activitydate   AS task_date,
 		
 		--data_quality_description__c as data_quality_description,
 		--data_quality_score__c as data_quality_score,

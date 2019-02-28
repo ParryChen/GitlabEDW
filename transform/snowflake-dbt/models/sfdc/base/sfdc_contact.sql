@@ -9,6 +9,7 @@ WITH source AS (
 		-- id
 		id as contact_id,
 		name as contact_name,
+		email AS email,
 
 		-- keys
 		accountid as account_id,
