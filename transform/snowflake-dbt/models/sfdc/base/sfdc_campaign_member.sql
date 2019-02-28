@@ -9,9 +9,9 @@ WITH source AS (
       id              AS campaign_member_id,
      
 	 	--keys
-      campaignid      AS campaign_member_campaign_id
-      contactid       AS campaign_member_contact_id
-      leadid          AS campaign_member_lead_id
+      campaignid      AS campaign_id
+      contactid       AS contact_id
+      leadid          AS lead_id
 
 		--info
       type            AS campaign_member_type
@@ -21,8 +21,8 @@ WITH source AS (
 		--projections
 		--results
 		--metadata
-       createddate as campaign_member_created_date,
-       createdbyid as campaign_member_created_by_id,
+       createddate    AS campaign_member_created_date,
+       createdbyid    AS campaign_member_created_by_id,
 		systemmodstamp
 
 	FROM source

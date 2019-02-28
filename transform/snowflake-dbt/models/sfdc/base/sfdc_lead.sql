@@ -9,6 +9,7 @@ WITH source AS (
 		--id
 		id as lead_id,
 		name as lead_name,
+		email AS email,
 
 		--keys
 		masterrecordid as master_record_id,
@@ -57,7 +58,7 @@ WITH source AS (
 		interested_in_hosted_solution__c as is_interested_in_hosted,
 
 		matched_account_top_list__c as matched_account_top_list,
-		mql_date__c as mql_date,
+		mql_date__c as marketo_qualified_lead_date,
 		mql_datetime__c as marketo_qualified_lead_datetime,
 
 		--gitlab internal
