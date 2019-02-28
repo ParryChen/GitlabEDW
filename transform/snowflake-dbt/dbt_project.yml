@@ -45,17 +45,19 @@ on-run-end:
     - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
 
 models:
+    pre-hook: "{{ logging.log_model_start_event() }}"
+    post-hook: "{{ logging.log_model_end_event() }}"
     vars: 
         database: 'raw'
         warehouse_name: 'transforming'
 
     logging:
-      pre-hook: "{{ logging.log_model_start_event() }}"
+      schema: analytics_meta
       post-hook: 
-        - "{{ logging.log_model_end_event() }}"
         - "grant select on {{this}} to role bi_reporter"
 
     snowplow:
+        schema: analytics
         post-hook: "grant select on {{this}} to role reporter"
         vars:
           'snowplow:use_fivetran_interface': false
