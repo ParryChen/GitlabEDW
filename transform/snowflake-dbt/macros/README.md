@@ -42,7 +42,7 @@ Usage:
 {{ config(schema='analytics') }}
 ```
 Used in: 
-- all models surfaced in Looker
+- all models surfaced in our BI tool.
 
 ## Grants ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/grant_usage_to_schema.sql))
 This macro...
