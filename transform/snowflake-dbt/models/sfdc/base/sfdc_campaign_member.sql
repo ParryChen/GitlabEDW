@@ -9,12 +9,11 @@ WITH source AS (
       id              AS campaign_member_id,
      
 	 	--keys
-      campaignid      AS campaign_id
-      contactid       AS contact_id
-      leadid          AS lead_id
+      campaignid      AS campaign_id,
+      leadorcontactid AS lead_or_contact_id,
 
 		--info
-      type            AS campaign_member_type
+      type            AS campaign_member_type,
 
 		--data_quality_description__c as data_quality_description,
 		--data_quality_score__c as data_quality_score,
@@ -22,7 +21,6 @@ WITH source AS (
 		--results
 		--metadata
       createddate    AS campaign_member_created_date,
-      createdbyid    AS campaign_member_created_by_id,
 	  systemmodstamp
 
 	FROM source
