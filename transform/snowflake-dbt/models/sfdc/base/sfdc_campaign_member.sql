@@ -21,9 +21,9 @@ WITH source AS (
 		--projections
 		--results
 		--metadata
-       createddate    AS campaign_member_created_date,
-       createdbyid    AS campaign_member_created_by_id,
-		systemmodstamp
+      createddate    AS campaign_member_created_date,
+      createdbyid    AS campaign_member_created_by_id,
+	  systemmodstamp
 
 	FROM source
 	WHERE isdeleted = FALSE
