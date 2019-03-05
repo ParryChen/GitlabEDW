@@ -11,12 +11,11 @@ WITH source AS (
 		--keys
 	accountid      AS account_id,
 	ownerid        AS owner_id,
-	who            AS name,
+	whoid          AS lead_or_contact_id,
 		
 		--info		
 	subject        AS task_subject,
-	email          AS email,
-    activitydate   AS task_date
+    activitydate   AS task_date,
 		
 		--data_quality_description__c as data_quality_description,
 		--data_quality_score__c as data_quality_score,
