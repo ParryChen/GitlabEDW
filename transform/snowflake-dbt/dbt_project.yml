@@ -124,11 +124,6 @@ models:
           enabled: true
           materialized: table
 
-      snapshots:
-        xf:
-          enabled: true
-          materialized: table
-
       zuora:
         enabled: true
         materialized: table
