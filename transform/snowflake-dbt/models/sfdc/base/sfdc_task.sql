@@ -16,7 +16,7 @@ WITH source AS (
 		--info		
 	subject        AS task_subject,
 	email          AS email,
-    activitydate   AS task_date,
+    activitydate   AS task_date
 		
 		--data_quality_description__c as data_quality_description,
 		--data_quality_score__c as data_quality_score,
