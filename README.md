@@ -343,6 +343,13 @@ HAVING count(*) > 1
  
 ``` 
 
+##### Testing
+
+- Every model should be tested in a `schema.yml` file
+- At minimum, unique, not nullable fields, and foreign key constraints should be tested (if applicable)
+- The output of dbt test should be pasted into MRs
+- Any failing tests should be fixed or explained prior to requesting a review
+
 ##### Data Grip Configuration
 
 You can change your formatting preferences in Data Grip by going to Preferences > Editor > Code Style > HTML.
@@ -355,13 +362,6 @@ You should have:
 * Keep indents on empty lines: unchecked
 
 You can use `Command + Option + L` to format your file.
-
-##### Testing
-
-- Every model should be tested in a `schema.yml` file
-- At minimum, unique, not nullable fields, and foreign key constraints should be tested (if applicable)
-- The output of dbt test should be pasted into MRs
-- Any failing tests should be fixed or explained prior to requesting a review
 
 ### Analysis
 
