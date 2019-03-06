@@ -230,7 +230,7 @@ roles:
         warehouses:
             - reporting
 
-    - looker_reporter:
+    - bi_reporter:
         warehouses:
             - reporting
 
@@ -367,12 +367,6 @@ users:
         member_of:
             - reporter
             - looker
-
-    - bi_reporter:
-        can_login: yes
-        member_of:
-            - reporter
-            - bi_reporter
 
     - iroussos:
         can_login: yes
