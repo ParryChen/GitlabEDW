@@ -44,5 +44,5 @@ Paste the results of dbt test here, including the command.
 ## Reviewer
 * [ ]  Check before setting to merge
 
-## Futher changes requested
+## Further changes requested
 * [ ]  AUTHOR: Uncheck all boxes before taking further action. 
