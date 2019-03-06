@@ -349,7 +349,11 @@ HAVING count(*) > 1
 - The output of dbt test should be pasted into MRs
 - Any failing tests should be fixed or explained prior to requesting a review
 
+##### Commenting
+
 ## Python Style Guide
+
+[more to come]
 
 ##### Data Grip Configuration
 
