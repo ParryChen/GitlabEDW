@@ -174,3 +174,7 @@ sfdc_update = KubernetesPodOperator(
     in_cluster=False if env["IN_CLUSTER"] == "False" else True,
     dag=dag,
 )
+
+# Set dependencies
+
+snowplow_load >> dbt_run >> dbt_test >> sfdc_update
