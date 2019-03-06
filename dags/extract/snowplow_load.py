@@ -37,10 +37,10 @@ dag = DAG(
 )
 
 # Task 1
-snowflake_load = KubernetesPodOperator(
+snowplow_load = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="snowflake-load",
-    name="snowflake-load",
+    task_id="snowplow-load",
+    name="snowplow-load",
     secrets=[SNOWFLAKE_LOAD_USER, SNOWFLAKE_LOAD_PASSWORD, SNOWFLAKE_ACCOUNT],
     cmds=["/bin/bash", "-c"],
     arguments=[container_cmd],
