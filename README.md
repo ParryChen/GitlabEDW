@@ -295,7 +295,7 @@ FROM filtered_events
  
 ##### Style Guide 
  
-- Indents should be four spaces (except for predicates, which should line up with the `where` keyword). 
+- Indents should be four spaces (except for predicates, which should line up with the `WHERE` keyword). 
 - Lines of SQL should be no longer than 80 characters. 
 - Field names should all be lowercased. 
 - Function names should all be capitalized. 
