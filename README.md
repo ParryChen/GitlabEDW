@@ -228,70 +228,68 @@ Finally, we use Python to generate SFDC accounts and to upload the host records 
 
 ## SQL Style Guide 
 
-Since we don't have a linter, it is *our collective responsibility* to enforce this Style Guide.  Some of the below comments apply to dbt which is the bulk of the SQL we write. 
+**Since we don't have a linter, it is *our collective responsibility* to enforce this Style Guide.))  Some of the below comments apply to dbt which is the bulk of the SQL we write. 
 
 #### dbt
-At Gitlab, we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)* 
+At Gitlab, we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)*
 - Watch [this video (GitLab internal)](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) on how to use dbt 
-- Use dbt for as much modeling as possible - see this [blog post](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) from Fishtown Analytics 
+- Use dbt for as much modeling as possible - see this [blog post](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) from Fishtown Analytics
 
-##### Model Configuration 
- 
-- Model-specific attributes (like sort/dist keys) should be specified in the model. 
-- If a particular configuration applies to all models in a directory, it should be specified in the project. 
-- In-model configurations should be specified like this: 
- 
-``` 
-{{ 
-  config( 
-    materialized = ’table’, 
-    sort = ’id’, 
-    dist = ’id’ 
-  ) 
-}} 
-``` 
- 
-##### Base Models 
+##### Model Configuration
 
-- Only base models should select from source tables. 
-- Base models should not select from the `raw` database directly. Instead, they should reference `{{ var("database") }}`. 
-- Only a single base model should be able to select from a given source table. 
-- Base models should be placed in a `base/` directory. 
-- Base models should perform all necessary data type casting, using the `::` sytax when casting (You accomplish the same thing with fewer characters, and it presents as cleaner). 
-- Base models should perform all field naming to force field names to conform to standard field naming conventions. 
-- Source fields that use reserved words must be renamed in base models. 
+- Model-specific attributes (like materializations) should be specified in the model.
+- If a particular configuration applies to all models in a directory, it should be specified in the project.
+- In-model configurations should be specified like this:
+
+```
+{{
+  config(
+    materialized = ’table’
+  )
+}}
+```
+
+##### Base Models
+
+- Only base models should select from source tables.
+- Base models should not select from the `raw` database directly. Instead, they should reference `{{ var("database") }}`.
+- Only a single base model should be able to select from a given source table.
+- Base models should be placed in a `base/` directory.
+- Base models should perform all necessary data type casting, using the `::` sytax when casting (You accomplish the same thing with fewer characters, and it presents as cleaner).
+- Base models should perform all field naming to force field names to conform to standard field naming conventions.
+- Source fields that use reserved words must be renamed in base models.
+
+##### Field Naming Conventions
+
+- An `id` or `name` value should always be prefixed by what it is identifying or naming, e.g. `account_id` and `account_name`. When joining to any data from a different source, it should also be prefixed with the data source, e.g. `sfdc_account_id`, to avoid ambiguity.
+- All field names should be [snake-cased](https://en.wikipedia.org/wiki/Snake_case).
+- Boolean field names should start with `has_`, `is_`, or `does_`.
  
-##### Field Naming Conventions 
- 
-- An `id` or `name` value should always be prefixed by what it is identifying or naming, e.g. `account_id` and `account_name`. When joining to any data from a different source, it should also be prefixed with the data source, e.g. `sfdc_account_id`, to avoid ambiguity.  
-- All field names should be [snake-cased](https://en.wikipedia.org/wiki/Snake_case).  
-- Boolean field names should start with `has_`, `is_`, or `does_`. 
- 
-##### CTEs (Common Table Expressions) 
- 
-- All `{{ ref('...') }}` statements should be placed in CTEs at the top of the file. (Think of these as import statements.) 
-- Where performance permits, CTEs should perform a single, logical unit of work. 
-- CTE names should be as verbose as needed to convey what they do. 
-- CTEs with confusing or noteable logic should be commented in file and documented in dbt docs.  
-- CTEs that are duplicated across models should be pulled out into their own models. 
-- CTEs should be formatted as follows: 
- 
+##### CTEs (Common Table Expressions)
+
+- All `{{ ref('...') }}` statements should be placed in CTEs at the top of the file. (Think of these as import statements.)
+- Where performance permits, CTEs should perform a single, logical unit of work.
+- CTE names should be as verbose as needed to convey what they do.
+- CTEs with confusing or noteable logic should be commented in file and documented in dbt docs.
+- CTEs that are duplicated across models should be pulled out into their own models.
+- CTEs should be formatted as follows:
+
 ``` sql
-WITH events AS ( -- think of these select statements as your import statements. 
+WITH events AS ( -- think of these select statements as your import statements.
 
-  ... 
- 
-), filtered_events AS ( -- CTE comments go here 
- 
-  ... 
+  ...
+
+), filtered_events AS ( -- CTE comments go here
+
+  ...
 
 ) 
- 
-SELECT * -- you should always aim to "select * from final" for your last model 
-FROM filtered_events 
-``` 
- 
-##### Style Guide 
+
+SELECT * -- you should always aim to "select * from final" for your last model
+FROM filtered_events
+```
+
+##### Style Guide
  
 - Indents should be four spaces (except for predicates, which should line up with the `WHERE` keyword). 
 - Lines of SQL should be no longer than 80 characters. 
