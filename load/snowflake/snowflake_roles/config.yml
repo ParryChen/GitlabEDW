@@ -230,7 +230,7 @@ roles:
         warehouses:
             - reporting
 
-    - bi_reporter:
+    - looker_reporter:
         warehouses:
             - reporting
 
