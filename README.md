@@ -307,6 +307,7 @@ FROM filtered_events
 - **Never** use `USING` in joins. It will produce inaccurate results.  
 - Prefer `UNION ALL` to `UNION`. 
 - Prefer `NULLIF` TO `NVL`.  
+- Prefer `IFF` to a single line `CASE WHEN` statement.
 - Consider performance. Understand the difference between `LIKE` vs `ILIKE`, `IS` vs `=`, and `NOT` vs `!` vs `<>`. Use appropriately. 
 - Familiarize yourself with [the DRY Principal](https://docs.getdbt.com/docs/design-patterns). Leverage jinja and macros. If you type the same line twice, it needs to be maintained in two places.  
 - *DO NOT OPTIMIZE FOR A SMALLER NUMBER OF LINES OF CODE. NEWLINES ARE CHEAP. BRAIN TIME IS EXPENSIVE.* 
