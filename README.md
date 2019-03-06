@@ -349,6 +349,8 @@ HAVING count(*) > 1
 - The output of dbt test should be pasted into MRs
 - Any failing tests should be fixed or explained prior to requesting a review
 
+## Python Style Guide
+
 ##### Data Grip Configuration
 
 You can change your formatting preferences in Data Grip by going to Preferences > Editor > Code Style > HTML.
