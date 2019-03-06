@@ -309,7 +309,7 @@ FROM filtered_events
 - Prefer `NULLIF` TO `NVL`.  
 - Prefer `IFF` to a single line `CASE WHEN` statement.
 - Consider performance. Understand the difference between `LIKE` vs `ILIKE`, `IS` vs `=`, and `NOT` vs `!` vs `<>`. Use appropriately. 
-- Familiarize yourself with [the DRY Principal](https://docs.getdbt.com/docs/design-patterns). Leverage jinja and macros. If you type the same line twice, it needs to be maintained in two places.  
+- Familiarize yourself with [the DRY Principal](https://docs.getdbt.com/docs/design-patterns). Leverage jinja, macros, and CTEs. If you type the same line twice, it needs to be maintained in two places. 
 - *DO NOT OPTIMIZE FOR A SMALLER NUMBER OF LINES OF CODE. NEWLINES ARE CHEAP. BRAIN TIME IS EXPENSIVE.* 
  
 ##### Example Code 
