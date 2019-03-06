@@ -221,22 +221,20 @@ We then take all of the cleaned records and use dbt to make multiple transformat
 
 Finally, we use Python to generate SFDC accounts and to upload the host records to the appropriate SFDC account. We also generate any accounts necessary and update any SFDC accounts with DiscoverOrg, Clearbit, and WHOIS data if any of the relevant fields are not already present in SFDC.
 
-#### dbt (and SQL) Style Guide 
- 
-At Gitlab, we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)* 
- 
-Since we don't have a linter, it is *our collective responsibility* to enforce this Style Guide.  
- 
-#### Useful Links 
-- Watch [this video (GitLab internal)](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) on how to use dbt 
-- Use dbt for as much modeling as possible - see this [blog post](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) from Fishtown Analytics 
- 
- 
 ##### Policy & Procedure 
  
 - Reviewers should have 48 hours to complete a review, so plan ahead with the end of the milestone. 
 - When possible, questions/problems should be discussed with your reviewer before MR time. MR time is by definition the worst possible time to have to make meaningful changes to your models, because you’ve already done all of the work! 
- 
+
+## SQL Style Guide 
+
+Since we don't have a linter, it is *our collective responsibility* to enforce this Style Guide.  Some of the below comments apply to dbt which is the bulk of the SQL we write. 
+
+#### dbt
+At Gitlab, we use dbt (data build tool) for data transformation. What follows are the conventions we use internally. *Inspired by [Fishtown Analytics](https://github.com/fishtown-analytics/corp/blob/master/dbt_coding_conventions.md)* 
+- Watch [this video (GitLab internal)](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) on how to use dbt 
+- Use dbt for as much modeling as possible - see this [blog post](https://blog.fishtownanalytics.com/how-do-you-decide-what-to-model-in-dbt-vs-lookml-dca4c79e2304) from Fishtown Analytics 
+
 ##### Model Configuration 
  
 - Model-specific attributes (like sort/dist keys) should be specified in the model. 
