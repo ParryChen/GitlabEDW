@@ -7,41 +7,62 @@ from airflow.contrib.kubernetes.secret import Secret
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
-SNOWFLAKE_LOAD_USER = Secret(
-    "env", "SNOWFLAKE_LOAD_USER", "airflow", "SNOWFLAKE_LOAD_USER"
+pod_env_vars = {"DRY": "--dry"}
+
+PERMISSION_BOT_USER = Secret(
+    "env", "PERMISSION_BOT_USER", "airflow", "SNOWFLAKE_PERMISSION_USER"
 )
-SNOWFLAKE_LOAD_PASSWORD = Secret(
-    "env", "SNOWFLAKE_LOAD_PASSWORD", "airflow", "SNOWFLAKE_LOAD_PASSWORD"
+PERMISSION_BOT_PASSWORD = Secret(
+    "env", "PERMISSION_BOT_PASSWORD", "airflow", "SNOWFLAKE_PERMISSION_PASSWORD"
 )
-SNOWFLAKE_ACCOUNT = Secret("env", "SNOWFLAKE_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT")
+PERMISSION_BOT_ACCOUNT = Secret(
+    "env", "PERMISSION_BOT_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
+)
+PERMISSION_BOT_DATABASE = Secret(
+    "env", "PERMISSION_BOT_DATABASE", "airflow", "SNOWFLAKE_PERMISSION_DATABASE"
+)
+PERMISSION_BOT_ROLE = Secret(
+    "env", "PERMISSION_BOT_ROLE", "airflow", "SNOWFLAKE_PERMISSION_ROLE"
+)
+PERMISSION_BOT_WAREHOUSE = Secret(
+    "env", "PERMISSION_BOT_WAREHOUSE", "airflow", "SNOWFLAKE_PERMISSION_WAREHOUSE"
+)
 
 # Default arguments for the DAG
 default_args = {
     "owner": "airflow",
     "depends_on_past": False,
     "start_date": datetime(2019, 1, 1),
-    "retries": 1,
+    "retries": 0,
     "catchup": False,
-    "retry_delay": timedelta(minutes=5),
+    "retry_delay": timedelta(minutes=1),
 }
 
 # Set the command for the container
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
-    meltano permissions grant load/snowflake/snowflake_roles/config.yml --db snowflake $DRY
+    meltano permissions grant analytics/load/snowflake/snowflake_roles/config.yml --db snowflake $DRY
 """
 
 # Create the DAG
 dag = DAG(
-    "snowflake_load", default_args=default_args, schedule_interval=timedelta(days=1)
+    "snowflake_permissions", default_args=default_args, schedule_interval=timedelta(days=1)
 )
 
 # Task 1
 snowflake_load = KubernetesPodOperator(
-    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="snowflake-load",
-    name="snowflake-load",
-    secrets=[SNOWFLAKE_LOAD_USER, SNOWFLAKE_LOAD_PASSWORD, SNOWFLAKE_ACCOUNT],
+    image="registry.gitlab.com/meltano/meltano/runner:v0.3.0",
+    task_id="snowflake-permissions",
+    name="snowflake-permissions",
+    secrets=[
+        PERMISSION_BOT_USER,
+        PERMISSION_BOT_PASSWORD,
+        PERMISSION_BOT_ACCOUNT,
+        PERMISSION_BOT_ROLE,
+        PERMISSION_BOT_DATABASE,
+        PERMISSION_BOT_WAREHOUSE,
+    ],
+    env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
     arguments=[container_cmd],
     namespace=env["NAMESPACE"],
