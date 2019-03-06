@@ -229,11 +229,8 @@ roles:
     - looker:
         warehouses:
             - reporting
-        owns:
-            schemas:
-                - analytics.looker_scratch
 
-    - looker_reporter:
+    - bi_reporter:
         warehouses:
             - reporting
 
@@ -371,11 +368,11 @@ users:
             - reporter
             - looker
 
-    - looker_reporter:
+    - bi_reporter:
         can_login: yes
         member_of:
             - reporter
-            - looker_reporter
+            - bi_reporter
 
     - iroussos:
         can_login: yes
