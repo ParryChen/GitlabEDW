@@ -45,6 +45,20 @@ CUSTOMER_DB_NAME = Secret(
         "env", "CUSTOMER_DB_NAME", "airflow", "CUSTOMER_DB_NAME"
 )
 
+# License DB
+LICENSE_DB_USER = Secret(
+        "env", "LICENSE_DB_USER", "airflow", "LICENSE_DB_USER"
+)
+LICENSE_DB_PASS = Secret(
+        "env", "LICENSE_DB_PASS", "airflow", "LICENSE_DB_PASS"
+)
+LICENSE_DB_HOST = Secret(
+        "env", "LICENSE_DB_HOST", "airflow", "LICENSE_DB_HOST"
+)
+LICENSE_DB_NAME = Secret(
+        "env", "LICENSE_DB_NAME", "airflow", "LICENSE_DB_NAME"
+)
+
 # SFDC
 SFDC_PASSWORD = Secret(
         "env", "SFDC_PASSWORD", "airflow", "SFDC_PASSWORD"
