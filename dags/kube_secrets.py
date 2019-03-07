@@ -13,6 +13,24 @@ PG_PASSWORD = Secret(
 PG_DATABASE = Secret(
         "env", "PG_DATABASE", "airflow", "PG_DATABASE"
 )
+PG_PORT = Secret(
+        "env", "PG_PORT", "airflow", "PG_PORT"
+)
+
+# Version DB
+VERSION_DB_USER = Secret(
+        "env", "VERSION_DB_USER", "airflow", "VERSION_DB_USER"
+)
+VERSION_DB_PASS = Secret(
+        "env", "VERSION_DB_PASS", "airflow", "VERSION_DB_PASS"
+)
+VERSION_DB_HOST = Secret(
+        "env", "VERSION_DB_HOST", "airflow", "VERSION_DB_HOST"
+)
+VERSION_DB_NAME = Secret(
+        "env", "VERSION_DB_NAME", "airflow", "VERSION_DB_NAME"
+)
+
 
 # SFDC
 SFDC_PASSWORD = Secret(
@@ -25,9 +43,20 @@ SFDC_USERNAME = Secret(
         "env", "SFDC_USERNAME", "airflow", "SFDC_USERNAME"
 )
 
-# Snowflake
+# Snowflake Generic
 SNOWFLAKE_ACCOUNT = Secret(
         "env", "SNOWFLAKE_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
+)
+SNOWFLAKE_PASSWORD = Secret(
+    "env", "SNOWFLAKE_PASSWORD", "airflow", "SNOWFLAKE_PASSWORD"
+)
+
+# Snowflake Load
+SNOWFLAKE_LOAD_DATABASE = Secret(
+    "env", "SNOWFLAKE_LOAD_DATABASE", "airflow", "SNOWFLAKE_LOAD_DATABASE"
+)
+SNOWFLAKE_LOAD_ROLE = Secret(
+    "env", "SNOWFLAKE_LOAD_ROLE", "airflow", "SNOWFLAKE_LOAD_ROLE"
 )
 SNOWFLAKE_LOAD_PASSWORD = Secret(
     "env", "SNOWFLAKE_LOAD_PASSWORD", "airflow", "SNOWFLAKE_LOAD_PASSWORD"
@@ -35,9 +64,11 @@ SNOWFLAKE_LOAD_PASSWORD = Secret(
 SNOWFLAKE_LOAD_USER = Secret(
     "env", "SNOWFLAKE_LOAD_USER", "airflow", "SNOWFLAKE_LOAD_USER"
 )
-SNOWFLAKE_PASSWORD = Secret(
-    "env", "SNOWFLAKE_PASSWORD", "airflow", "SNOWFLAKE_PASSWORD"
+SNOWFLAKE_LOAD_WAREHOUSE = Secret(
+    "env", "SNOWFLAKE_LOAD_WAREHOUSE", "airflow", "SNOWFLAKE_LOAD_WAREHOUSE"
 )
+
+# Snowflake Transform
 SNOWFLAKE_TRANSFORM_ROLE = Secret(
     "env", "SNOWFLAKE_TRANSFORM_ROLE", "airflow", "SNOWFLAKE_TRANSFORM_ROLE"
 )
