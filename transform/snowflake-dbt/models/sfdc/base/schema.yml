@@ -114,7 +114,7 @@ models:
                     to: ref('sfdc_opportunitystage')
                     field: primary_label
   - name: sfdc_opportunity_archived
-    description: "This is the base dbt model for the archived version of SFDC opportunities. It is deduped."
+    description: "This is the base model for the archived version of SFDC opportunities. It is deduped."
     columns:
       - name: unique_identifier
         tests:
