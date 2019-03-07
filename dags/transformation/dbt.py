@@ -48,7 +48,7 @@ def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
     dag_interval = dag.schedule_interval.total_seconds()
 
     # run a full-refresh once per week (on sunday early AM)
-    if weekday == 7 and dag_interval >= seconds:
+    if current_weekday == 7 and dag_interval >= current_seconds:
         return "dbt-full-refresh"
     else:
         return "dbt-run"
@@ -73,7 +73,7 @@ git_cmd = f"git clone -b {GIT_BRANCH} --single-branch https://gitlab.com/gitlab-
 
 branching_dbt_run = BranchPythonOperator(
         task_id="branching-dbt-run",
-        python_callable=lambda: dbt_run_or_refresh(datetime.now()),
+        python_callable=lambda: dbt_run_or_refresh(datetime.now(), dag),
         dag=dag,
 )
 
@@ -151,6 +151,7 @@ dbt_full_refresh = KubernetesPodOperator(
 dbt_archive_cmd = f"""
     {git_cmd};
     cd analytics/transform/snowflake-dbt/;
+    dbt deps --profiles-dir profile # install packages;
     dbt archive --profiles-dir profile --target prod # archive tables that snapshot models need
     dbt run --profiles-dir profile --target prod --models snapshots # update models that rely on archives
 """
@@ -180,6 +181,7 @@ dbt_archive = KubernetesPodOperator(
 dbt_test_cmd = f"""
     {git_cmd};
     cd analytics/transform/snowflake-dbt/;
+    dbt deps --profiles-dir profile # install packages;
     dbt test --profiles-dir profile --target prod;
 """
 dbt_test = KubernetesPodOperator(
