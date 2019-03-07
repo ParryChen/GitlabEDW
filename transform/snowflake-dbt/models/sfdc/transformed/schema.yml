@@ -118,7 +118,7 @@ models:
           tests:
               - not_null
         - name: snapshot_date
-          description: "The date this  occurred in America/Los_Angeles time (eg. 2018-01-01)"
+          description: "The date the snapshot occurred in America/Los_Angeles time (eg. 2018-01-01)"
           tests:
               - not_null
         - name: owner_id
