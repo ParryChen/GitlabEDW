@@ -114,7 +114,7 @@ models:
     description: A table containing snapshotted historical data of the sfdc_opportunity table. There should be a single snapshot of the entire table for every day.
     columns:
         - name: sfdc_opportunity_id
-          description: This is a unique identifier for the event
+          description: The ID of the SFDC opportunity. Unique within a given day.
           tests:
               - not_null
         - name: snapshot_date
