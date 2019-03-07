@@ -5,51 +5,17 @@ from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.contrib.kubernetes.secret import Secret
 
+from ..secrets import *
+
+
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
-
 pod_env_vars = {
         "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
         "SNOWFLAKE_TRANSFORM_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_ANALYTICS",
 }
 
-SFDC_PASSWORD = Secret(
-        "env", "SFDC_PASSWORD", "airflow", "SFDC_PASSWORD"
-)
-SFDC_SECURITY_TOKEN = Secret(
-        "env", "SFDC_SECURITY_TOKEN", "airflow", "SFDC_SECURITY_TOKEN"
-)
-SFDC_USERNAME = Secret(
-        "env", "SFDC_USERNAME", "airflow", "SFDC_USERNAME"
-)
-SNOWFLAKE_ACCOUNT = Secret(
-        "env", "SNOWFLAKE_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
-)
-SNOWFLAKE_LOAD_PASSWORD = Secret(
-    "env", "SNOWFLAKE_LOAD_PASSWORD", "airflow", "SNOWFLAKE_LOAD_PASSWORD"
-)
-SNOWFLAKE_LOAD_USER = Secret(
-    "env", "SNOWFLAKE_LOAD_USER", "airflow", "SNOWFLAKE_LOAD_USER"
-)
-SNOWFLAKE_PASSWORD = Secret(
-    "env", "SNOWFLAKE_PASSWORD", "airflow", "SNOWFLAKE_PASSWORD"
-)
-SNOWFLAKE_TRANSFORM_ROLE = Secret(
-    "env", "SNOWFLAKE_TRANSFORM_ROLE", "airflow", "SNOWFLAKE_TRANSFORM_ROLE"
-)
-SNOWFLAKE_TRANSFORM_SCHEMA = Secret(
-    "env", "SNOWFLAKE_TRANSFORM_SCHEMA", "airflow", "SNOWFLAKE_TRANSFORM_SCHEMA"
-)
-SNOWFLAKE_TRANSFORM_USER = Secret(
-    "env", "SNOWFLAKE_TRANSFORM_USER", "airflow", "SNOWFLAKE_TRANSFORM_USER"
-)
-SNOWFLAKE_TRANSFORM_WAREHOUSE = Secret(
-    "env", "SNOWFLAKE_TRANSFORM_WAREHOUSE", "airflow", "SNOWFLAKE_TRANSFORM_WAREHOUSE"
-)
-SNOWFLAKE_USER = Secret(
-        "env", "SNOWFLAKE_USER", "airflow", "SNOWFLAKE_USER"
-)
 
 # Default arguments for the DAG
 default_args = {
@@ -58,7 +24,7 @@ default_args = {
     "start_date": datetime(2019, 1, 1),
     "retries": 1,
     "catchup": False,
-    "retry_delay": timedelta(minutes=5),
+    "retry_delay": timedelta(minutes=1),
 }
 
 # Create the DAG
@@ -91,6 +57,7 @@ snowplow_load = KubernetesPodOperator(
 # Task 2
 dbt_run_cmd = f"""
     {git_cmd};
+    cd analytics/transform/snowflake-dbt/;
     dbt deps --profiles-dir profile # install packages;
     dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models;
 """
@@ -119,6 +86,7 @@ dbt_run = KubernetesPodOperator(
 # Task 3
 dbt_test_cmd = f"""
     {git_cmd};
+    cd analytics/transform/snowflake-dbt/;
     dbt test --profiles-dir profile --target prod;
 """
 dbt_test = KubernetesPodOperator(
@@ -146,9 +114,9 @@ dbt_test = KubernetesPodOperator(
 # Task 4
 sfdc_update_cmd = f"""
     {git_cmd};
-    python3 transform/sfdc_processor.py upload_hosts;
-    python3 transform/sfdc_processor.py generate_accounts;
-    python3 transform/sfdc_processor.py update_accounts;
+    python3 analytics/transform/sfdc_processor.py upload_hosts;
+    python3 analytics/transform/sfdc_processor.py generate_accounts;
+    python3 analytics/transform/sfdc_processor.py update_accounts;
 """
 sfdc_update = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -176,5 +144,4 @@ sfdc_update = KubernetesPodOperator(
 )
 
 # Set dependencies
-
 snowplow_load >> dbt_run >> dbt_test >> sfdc_update
