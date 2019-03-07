@@ -39,7 +39,7 @@ dag = DAG(
 
 # Task 1
 snowflake_load = KubernetesPodOperator(
-    image="registry.gitlab.com/meltano/meltano/runner:v0.3.0",
+    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
     task_id="version_db_extract",
     name="version_db_extract",
     secrets=[
