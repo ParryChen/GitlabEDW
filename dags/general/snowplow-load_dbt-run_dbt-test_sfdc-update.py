@@ -3,9 +3,8 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
-from airflow.contrib.kubernetes.secret import Secret
 
-from ..secrets import *
+from kube_secrets import *
 
 
 # Load the env vars into a dict and set Secrets

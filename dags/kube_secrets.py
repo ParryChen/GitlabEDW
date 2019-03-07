@@ -1,3 +1,5 @@
+from airflow.contrib.kubernetes.secret import Secret
+
 # Postgres
 PG_USERNAME = Secret(
         "env", "PG_USERNAME", "airflow", "PG_USERNAME"
