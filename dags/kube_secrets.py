@@ -59,6 +59,20 @@ LICENSE_DB_NAME = Secret(
         "env", "LICENSE_DB_NAME", "airflow", "LICENSE_DB_NAME"
 )
 
+# GitLab Profiler DB
+GITLAB_PROFILER_DB_USER = Secret(
+        "env", "GITLAB_PROFILER_DB_USER", "airflow", "GITLAB_PROFILER_DB_USER"
+)
+GITLAB_PROFILER_DB_PASS = Secret(
+        "env", "GITLAB_PROFILER_DB_PASS", "airflow", "GITLAB_PROFILER_DB_PASS"
+)
+GITLAB_PROFILER_DB_HOST = Secret(
+        "env", "GITLAB_PROFILER_DB_HOST", "airflow", "GITLAB_PROFILER_DB_HOST"
+)
+GITLAB_PROFILER_DB_NAME = Secret(
+        "env", "GITLAB_PROFILER_DB_NAME", "airflow", "GITLAB_PROFILER_DB_NAME"
+)
+
 # CI Stats DB
 CI_STATS_DB_USER = Secret(
         "env", "CI_STATS_DB_USER", "airflow", "CI_STATS_DB_USER"
