@@ -159,7 +159,6 @@ dbt_archive = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
     task_id="dbt-archive",
     name="dbt-archive",
-    trigger_rule="one_success",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_USER,
@@ -189,6 +188,7 @@ dbt_test = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
     task_id="dbt-test",
     name="dbt-test",
+    trigger_rule="one_success",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_USER,
