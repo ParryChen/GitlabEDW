@@ -59,6 +59,20 @@ LICENSE_DB_NAME = Secret(
         "env", "LICENSE_DB_NAME", "airflow", "LICENSE_DB_NAME"
 )
 
+# CI Stats DB
+CI_STATS_DB_USER = Secret(
+        "env", "CI_STATS_DB_USER", "airflow", "CI_STATS_DB_USER"
+)
+CI_STATS_DB_PASS = Secret(
+        "env", "CI_STATS_DB_PASS", "airflow", "CI_STATS_DB_PASS"
+)
+CI_STATS_DB_HOST = Secret(
+        "env", "CI_STATS_DB_HOST", "airflow", "CI_STATS_DB_HOST"
+)
+CI_STATS_DB_NAME = Secret(
+        "env", "CI_STATS_DB_NAME", "airflow", "CI_STATS_DB_NAME"
+)
+
 # SFDC
 SFDC_PASSWORD = Secret(
         "env", "SFDC_PASSWORD", "airflow", "SFDC_PASSWORD"
