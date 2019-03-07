@@ -76,10 +76,10 @@ models:
         tests:
           - not_null
           - unique
-        - name: owner_id
-          description: The SFDC ID of opportunity owner.
-          tests:
-              - not_null
+      - name: owner_id
+        description: The SFDC ID of opportunity owner.
+        tests:
+            - not_null
   - name: sfdc_pipeline
     columns:
       - name: owner
