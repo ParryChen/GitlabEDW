@@ -217,7 +217,7 @@ models:
               - not_null
               - unique
   - name: sfdc_users_archived
-    description: "This is the base dbt model for the archived version of SFDC users. It is deduped."
+    description: "This is the base model for the archived version of SFDC users. It is deduped."
     columns:
       - name: unique_identifier
         tests:
