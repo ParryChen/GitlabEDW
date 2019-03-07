@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timedelta
 
 from airflow import DAG
+from airflow.operators.python_operator import BranchPythonOperator
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 
 from kube_secrets import *
@@ -34,7 +35,7 @@ dag = DAG(
 # Set the git command for the containers
 git_cmd = f"git clone -b {GIT_BRANCH} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1"
 
-# Task 1
+# snowplow-load
 snowplow_load_cmd = f"""
     {git_cmd};
     python analytics/transform/util/execute_copy.py;
@@ -53,7 +54,7 @@ snowplow_load = KubernetesPodOperator(
     dag=dag,
 )
 
-# Task 2
+# dbt-run
 dbt_run_cmd = f"""
     {git_cmd};
     cd analytics/transform/snowflake-dbt/;
@@ -82,7 +83,65 @@ dbt_run = KubernetesPodOperator(
     dag=dag,
 )
 
-# Task 3
+# dbt-full-refresh
+dbt_full_refresh_cmd = f"""
+    {git_cmd};
+    cd analytics/transform/snowflake-dbt/;
+    dbt deps --profiles-dir profile;
+    dbt run --profiles-dir profile --target prod --full-refresh;
+"""
+dbt_full_refresh = KubernetesPodOperator(
+    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
+    task_id="dbt-full-refresh",
+    name="dbt-full-refresh",
+    secrets=[
+        SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_USER,
+        SNOWFLAKE_PASSWORD,
+        SNOWFLAKE_TRANSFORM_ROLE,
+        SNOWFLAKE_TRANSFORM_WAREHOUSE,
+        SNOWFLAKE_TRANSFORM_SCHEMA,
+    ],
+    env_vars=pod_env_vars,
+    cmds=["/bin/bash", "-c"],
+    arguments=[dbt_full_refresh_cmd],
+    namespace=env["NAMESPACE"],
+    get_logs=True,
+    is_delete_operator_pod=True,
+    in_cluster=False if env["IN_CLUSTER"] == "False" else True,
+    dag=dag,
+)
+
+# dbt-archive
+dbt_archive_cmd = f"""
+    {git_cmd};
+    cd analytics/transform/snowflake-dbt/;
+    dbt archive --profiles-dir profile --target prod # archive tables that snapshot models need
+    dbt run --profiles-dir profile --target prod --models snapshots # update models that rely on archives
+"""
+dbt_archive = KubernetesPodOperator(
+    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
+    task_id="dbt-archive",
+    name="dbt-archive",
+    secrets=[
+        SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_USER,
+        SNOWFLAKE_PASSWORD,
+        SNOWFLAKE_TRANSFORM_ROLE,
+        SNOWFLAKE_TRANSFORM_WAREHOUSE,
+        SNOWFLAKE_TRANSFORM_SCHEMA,
+    ],
+    env_vars=pod_env_vars,
+    cmds=["/bin/bash", "-c"],
+    arguments=[dbt_archive_cmd],
+    namespace=env["NAMESPACE"],
+    get_logs=True,
+    is_delete_operator_pod=True,
+    in_cluster=False if env["IN_CLUSTER"] == "False" else True,
+    dag=dag,
+)
+
+# dbt-test
 dbt_test_cmd = f"""
     {git_cmd};
     cd analytics/transform/snowflake-dbt/;
@@ -110,7 +169,7 @@ dbt_test = KubernetesPodOperator(
     dag=dag,
 )
 
-# Task 4
+# sfdc-update
 sfdc_update_cmd = f"""
     {git_cmd};
     python3 analytics/transform/sfdc_processor.py upload_hosts;
@@ -122,6 +181,10 @@ sfdc_update = KubernetesPodOperator(
     task_id="sfdc-update",
     name="sfdc-update",
     secrets=[
+        PG_USERNAME,
+        PG_ADDRESS,
+        PG_PASSWORD,
+        PG_DATABASE,
         SFDC_USERNAME,
         SFDC_PASSWORD,
         SFDC_SECURITY_TOKEN,
@@ -142,5 +205,5 @@ sfdc_update = KubernetesPodOperator(
     dag=dag,
 )
 
-# Set dependencies
-snowplow_load >> dbt_run >> dbt_test >> sfdc_update
+# Set up the DAG dependencies
+snowplow_load >> branching_dbt_run >> dbt_test >> sfdc_update >> branching_dbt_archive
