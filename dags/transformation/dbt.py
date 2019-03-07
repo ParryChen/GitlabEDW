@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timedelta
 
 from airflow import DAG
+from airflow.operators.dummy_operator import DummyOperator
 from airflow.operators.python_operator import BranchPythonOperator
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 
@@ -32,26 +33,60 @@ dag = DAG(
     "dbt", default_args=default_args, schedule_interval=timedelta(hours=6)
 )
 
+# BranchPythonOperator functions
+def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
+    """
+    Use the current date to determine whether to do a full-refresh or a
+    normal run.
+
+    If it is a Sunday and the current hour is less than the schedule_interval
+    for the DAG, then run a full_refresh. This ensures only one full_refresh is
+    run every week.
+    """
+    current_weekday = timestamp.isoweekday()
+    current_seconds = timestamp.hour * 3600
+    dag_interval = dag.schedule_interval.total_seconds()
+
+    # run a full-refresh once per week (on sunday early AM)
+    if weekday == 7 and dag_interval >= seconds:
+        return "dbt-full-refresh"
+    else:
+        return "dbt-run"
+
+
+def dbt_archive_or_none(timestamp: datetime) -> str:
+    """
+    Use the current timestamp to determine whether to do a full-refresh or
+    not run anything.
+
+    It is set to run every 6th hour.
+    """
+    if timestamp.hour % 6 == 0:
+        return "dbt_archive"
+    else:
+        return "dummy"
+
+
 # Set the git command for the containers
 git_cmd = f"git clone -b {GIT_BRANCH} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1"
 
-# snowplow-load
-snowplow_load_cmd = f"""
-    {git_cmd};
-    python analytics/transform/util/execute_copy.py;
-"""
-snowplow_load = KubernetesPodOperator(
-    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="snowplow-load",
-    name="snowplow-load",
-    secrets=[SNOWFLAKE_LOAD_USER, SNOWFLAKE_LOAD_PASSWORD, SNOWFLAKE_ACCOUNT],
-    cmds=["/bin/bash", "-c"],
-    arguments=[snowplow_load_cmd],
-    namespace=env["NAMESPACE"],
-    get_logs=True,
-    is_delete_operator_pod=True,
-    in_cluster=False if env["IN_CLUSTER"] == "False" else True,
-    dag=dag,
+
+branching_dbt_run = BranchPythonOperator(
+        task_id="branching-dbt-run",
+        python_callable=lambda: dbt_run_or_refresh(datetime.now()),
+        dag=dag,
+)
+
+branching_dbt_archive = BranchPythonOperator(
+        task_id="branching-dbt-archive",
+        python_callable=lambda: dbt_archive_or_none(datetime.now()),
+        dag=dag,
+)
+
+# Dummy task for dbt-archive
+skip_dbt_archive = DummyOperator(
+        task_id="skip-dbt-archive",
+        dag=dag,
 )
 
 # dbt-run
@@ -205,5 +240,34 @@ sfdc_update = KubernetesPodOperator(
     dag=dag,
 )
 
+# snowplow-load
+snowplow_load_cmd = f"""
+    {git_cmd};
+    python analytics/transform/util/execute_copy.py;
+"""
+snowplow_load = KubernetesPodOperator(
+    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
+    task_id="snowplow-load",
+    name="snowplow-load",
+    secrets=[SNOWFLAKE_LOAD_USER, SNOWFLAKE_LOAD_PASSWORD, SNOWFLAKE_ACCOUNT],
+    cmds=["/bin/bash", "-c"],
+    arguments=[snowplow_load_cmd],
+    namespace=env["NAMESPACE"],
+    get_logs=True,
+    is_delete_operator_pod=True,
+    in_cluster=False if env["IN_CLUSTER"] == "False" else True,
+    dag=dag,
+)
+
 # Set up the DAG dependencies
-snowplow_load >> branching_dbt_run >> dbt_test >> sfdc_update >> branching_dbt_archive
+snowplow_load >> branching_dbt_run
+# Branching for run/archive
+branching_dbt_run >> dbt_run
+branching_dbt_run >> dbt_full_refresh
+dbt_run >> dbt_test
+dbt_full_refresh >> dbt_test
+#
+dbt_test >> sfdc_update >> branching_dbt_archive
+# Branching for dbt_archive
+branching_dbt_archive >> dbt_archive
+branching_dbt_archive >> skip_dbt_archive
