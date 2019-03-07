@@ -111,7 +111,7 @@ models:
         tests:
           - not_null
   - name: sfdc_snapshot_opportunity
-    description: A table containing snapshotted historical data of the sfdc_opportunity table
+    description: A table containing snapshotted historical data of the sfdc_opportunity table. There should be a single snapshot of the entire table for every day.
     columns:
         - name: sfdc_opportunity_id
           description: This is a unique identifier for the event
