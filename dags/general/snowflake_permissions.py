@@ -5,28 +5,11 @@ from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.contrib.kubernetes.secret import Secret
 
+from ..secrets import *
+
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 pod_env_vars = {"DRY": "--dry"}
-
-PERMISSION_BOT_USER = Secret(
-    "env", "PERMISSION_BOT_USER", "airflow", "SNOWFLAKE_PERMISSION_USER"
-)
-PERMISSION_BOT_PASSWORD = Secret(
-    "env", "PERMISSION_BOT_PASSWORD", "airflow", "SNOWFLAKE_PERMISSION_PASSWORD"
-)
-PERMISSION_BOT_ACCOUNT = Secret(
-    "env", "PERMISSION_BOT_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
-)
-PERMISSION_BOT_DATABASE = Secret(
-    "env", "PERMISSION_BOT_DATABASE", "airflow", "SNOWFLAKE_PERMISSION_DATABASE"
-)
-PERMISSION_BOT_ROLE = Secret(
-    "env", "PERMISSION_BOT_ROLE", "airflow", "SNOWFLAKE_PERMISSION_ROLE"
-)
-PERMISSION_BOT_WAREHOUSE = Secret(
-    "env", "PERMISSION_BOT_WAREHOUSE", "airflow", "SNOWFLAKE_PERMISSION_WAREHOUSE"
-)
 
 # Default arguments for the DAG
 default_args = {

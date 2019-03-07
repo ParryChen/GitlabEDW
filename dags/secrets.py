@@ -1,4 +1,4 @@
-# Postgres Secrets
+# Postgres
 PG_USERNAME = Secret(
         "env", "PG_USERNAME", "airflow", "PG_USERNAME"
 )
@@ -12,7 +12,7 @@ PG_DATABASE = Secret(
         "env", "PG_DATABASE", "airflow", "PG_DATABASE"
 )
 
-# SFDC Secrets
+# SFDC
 SFDC_PASSWORD = Secret(
         "env", "SFDC_PASSWORD", "airflow", "SFDC_PASSWORD"
 )
@@ -23,7 +23,7 @@ SFDC_USERNAME = Secret(
         "env", "SFDC_USERNAME", "airflow", "SFDC_USERNAME"
 )
 
-# Snowflake Secrets
+# Snowflake
 SNOWFLAKE_ACCOUNT = Secret(
         "env", "SNOWFLAKE_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
 )
@@ -50,4 +50,24 @@ SNOWFLAKE_TRANSFORM_WAREHOUSE = Secret(
 )
 SNOWFLAKE_USER = Secret(
         "env", "SNOWFLAKE_USER", "airflow", "SNOWFLAKE_USER"
+)
+
+# Permission Bot
+PERMISSION_BOT_USER = Secret(
+    "env", "PERMISSION_BOT_USER", "airflow", "SNOWFLAKE_PERMISSION_USER"
+)
+PERMISSION_BOT_PASSWORD = Secret(
+    "env", "PERMISSION_BOT_PASSWORD", "airflow", "SNOWFLAKE_PERMISSION_PASSWORD"
+)
+PERMISSION_BOT_ACCOUNT = Secret(
+    "env", "PERMISSION_BOT_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT"
+)
+PERMISSION_BOT_DATABASE = Secret(
+    "env", "PERMISSION_BOT_DATABASE", "airflow", "SNOWFLAKE_PERMISSION_DATABASE"
+)
+PERMISSION_BOT_ROLE = Secret(
+    "env", "PERMISSION_BOT_ROLE", "airflow", "SNOWFLAKE_PERMISSION_ROLE"
+)
+PERMISSION_BOT_WAREHOUSE = Secret(
+    "env", "PERMISSION_BOT_WAREHOUSE", "airflow", "SNOWFLAKE_PERMISSION_WAREHOUSE"
 )
