@@ -61,7 +61,8 @@ def dbt_archive_or_none(timestamp: datetime) -> str:
 
     It is set to run every 6th hour.
     """
-    if timestamp.hour % 6 == 0:
+    print(timestamp.hour)
+    if timestamp.hour % 6 == 0 or timestamp.hour == 0:
         return "dbt_archive"
     else:
         return "dummy"

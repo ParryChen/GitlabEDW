@@ -13,6 +13,7 @@ GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
         "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
         "SNOWFLAKE_TRANSFORM_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_ANALYTICS",
+        "DAYS": "1",
 }
 
 # Default arguments for the DAG
@@ -38,10 +39,10 @@ dag = DAG(
 )
 
 # Task 1
-snowflake_load = KubernetesPodOperator(
+customers_db_extract = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="customers_db_extract",
-    name="customers_db_extract",
+    task_id="customers-db-extract",
+    name="customers-db-extract",
     secrets=[
         CUSTOMER_DB_USER,
         CUSTOMER_DB_PASS,
