@@ -29,7 +29,7 @@ default_args = {
 
 # Create the DAG
 dag = DAG(
-    "snowplow-load_dbt-run_dbt-test_sfdc-update", default_args=default_args, schedule_interval=timedelta(hours=6)
+    "dbt", default_args=default_args, schedule_interval=timedelta(hours=6)
 )
 
 # Set the git command for the containers
