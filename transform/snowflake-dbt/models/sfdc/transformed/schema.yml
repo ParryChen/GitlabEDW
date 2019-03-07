@@ -122,7 +122,7 @@ models:
           tests:
               - not_null
         - name: owner_id
-          description: The ID of the user who recorded the event
+          description: The SFDC ID of opportunity owner.
           tests:
               - not_null
   - name: sfdc_snapshot_opportunity_xf
