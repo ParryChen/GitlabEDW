@@ -13,8 +13,10 @@ from kube_secrets import *
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-        "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
-        "SNOWFLAKE_TRANSFORM_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_ANALYTICS",
+    "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
+    "SNOWFLAKE_TRANSFORM_DATABASE": RAW
+    if GIT_BRANCH == "master"
+    else f"{GIT_BRANCH}_ANALYTICS",
 }
 
 
@@ -29,9 +31,7 @@ default_args = {
 }
 
 # Create the DAG
-dag = DAG(
-    "dbt", default_args=default_args, schedule_interval=timedelta(hours=6)
-)
+dag = DAG("dbt", default_args=default_args, schedule_interval=timedelta(hours=6))
 
 # BranchPythonOperator functions
 def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
@@ -73,22 +73,19 @@ git_cmd = f"git clone -b {GIT_BRANCH} --single-branch https://gitlab.com/gitlab-
 
 
 branching_dbt_run = BranchPythonOperator(
-        task_id="branching-dbt-run",
-        python_callable=lambda: dbt_run_or_refresh(datetime.now(), dag),
-        dag=dag,
+    task_id="branching-dbt-run",
+    python_callable=lambda: dbt_run_or_refresh(datetime.now(), dag),
+    dag=dag,
 )
 
 branching_dbt_archive = BranchPythonOperator(
-        task_id="branching-dbt-archive",
-        python_callable=lambda: dbt_archive_or_none(datetime.now()),
-        dag=dag,
+    task_id="branching-dbt-archive",
+    python_callable=lambda: dbt_archive_or_none(datetime.now()),
+    dag=dag,
 )
 
 # Dummy task for dbt-archive
-skip_dbt_archive = DummyOperator(
-        task_id="skip-dbt-archive",
-        dag=dag,
-)
+skip_dbt_archive = DummyOperator(task_id="skip-dbt-archive", dag=dag)
 
 # dbt-run
 dbt_run_cmd = f"""

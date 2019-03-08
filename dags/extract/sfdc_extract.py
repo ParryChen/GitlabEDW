@@ -10,12 +10,12 @@ from kube_secrets import *
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 pod_env_vars = {
-        "CI_COMMIT_REF_NAME": "master",
-        "CI_COMMIT_REF_SLUG": "dummyvar",
-        "CI_PROJECT_NAME": "analytics",
-        "CI_PROJECT_ID": "4409640",
-        "CI_JOB_ID": "12345",
-        "CI_PROJECT_DIR": "/analytics",
+    "CI_COMMIT_REF_NAME": "master",
+    "CI_COMMIT_REF_SLUG": "dummyvar",
+    "CI_PROJECT_NAME": "analytics",
+    "CI_PROJECT_ID": "4409640",
+    "CI_JOB_ID": "12345",
+    "CI_PROJECT_DIR": "/analytics",
 }
 
 # Default arguments for the DAG

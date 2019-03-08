@@ -11,9 +11,11 @@ from kube_secrets import *
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-        "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
-        "SNOWFLAKE_TRANSFORM_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_ANALYTICS",
-        "DAYS": "1",
+    "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
+    "SNOWFLAKE_TRANSFORM_DATABASE": RAW
+    if GIT_BRANCH == "master"
+    else f"{GIT_BRANCH}_ANALYTICS",
+    "DAYS": "1",
 }
 
 # Default arguments for the DAG
@@ -35,7 +37,9 @@ container_cmd = f"""
 
 # Create the DAG
 dag = DAG(
-    "customers_db_extract", default_args=default_args, schedule_interval=timedelta(hours=3)
+    "customers_db_extract",
+    default_args=default_args,
+    schedule_interval=timedelta(hours=3),
 )
 
 # Task 1

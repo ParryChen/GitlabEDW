@@ -9,10 +9,12 @@ from kube_secrets import *
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
-GIT_BRANCH = env['GIT_BRANCH']
+GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-        "CI_PROJECT_DIR": "/analytics",
-        "SNOWFLAKE_TRANSFORM_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_ANALYTICS",
+    "CI_PROJECT_DIR": "/analytics",
+    "SNOWFLAKE_TRANSFORM_DATABASE": RAW
+    if GIT_BRANCH == "master"
+    else f"{GIT_BRANCH}_ANALYTICS",
 }
 
 # Default arguments for the DAG
@@ -32,9 +34,7 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG(
-    "dbt_pages", default_args=default_args, schedule_interval=timedelta(days=1)
-)
+dag = DAG("dbt_pages", default_args=default_args, schedule_interval=timedelta(days=1))
 
 # Task 1
 snowflake_load = KubernetesPodOperator(

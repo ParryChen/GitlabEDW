@@ -11,7 +11,7 @@ from kube_secrets import *
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-        "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
+    "SNOWFLAKE_LOAD_DATABASE": RAW if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW"
 }
 
 # Default arguments for the DAG
@@ -32,9 +32,7 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG(
-    "sheetload", default_args=default_args, schedule_interval=timedelta(hours=3)
-)
+dag = DAG("sheetload", default_args=default_args, schedule_interval=timedelta(hours=3))
 
 # Task 1
 version_db_extract = KubernetesPodOperator(
