@@ -15,7 +15,7 @@ pod_env_vars = {
         "CI_PROJECT_NAME": "analytics",
         "CI_PROJECT_ID": "4409640",
         "CI_JOB_ID": "12345",
-        "CI_PROJECT_DIR": "/usr/local/airflow/analytics/",
+        "CI_PROJECT_DIR": "/analytics",
 }
 
 # Default arguments for the DAG
@@ -36,9 +36,11 @@ dag = DAG(
 # SFDC Extract
 sfdc_extract_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+    export PATH="$CI_PROJECT_DIR/orchestration/:$PATH" &&
+    export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
     cd analytics/ &&
-    python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema" &&
-    python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export";
+    ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema" &&
+    ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export";
 """
 sfdc_extract = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
