@@ -12,9 +12,9 @@ WITH users AS (
 
 SELECT DATE_TRUNC('MONTH', cohorting.cohort_date) as cohort_date,
        cohorting.period,
-       COUNT(DISTINCT cohorting.user_id) AS active_in_period,
-       COUNT(DISTINCT base_cohort.user_id) AS base_cohort,
-       active_in_period/base_cohort :: FLOAT AS retention
+       COUNT(DISTINCT cohorting.user_id) AS active_in_period_distinct_count,
+       COUNT(DISTINCT base_cohort.user_id) AS base_cohort_count,
+       active_in_period_distinct_count/base_cohort_count :: FLOAT AS retention
 
 FROM cohorting
 JOIN cohorting AS base_cohort

@@ -35,3 +35,16 @@ models:
         description: days between user creation and last activity
       - name: account_age_cohort
         description: cohorting of time between last dbt run and user creation date.
+  - name: gitlab_dotcom_retention_cohorts
+    description: '{{ doc("gitlab_dotcom_retention_cohorts") }}'
+    columns:
+        - name: cohort_date
+          description: the moth in which users for this cohort joined.
+        - name: period
+          description: the length of period of activity in months, using the difference between `created_at` and `last_activity_on`
+        - name: active_in_period_distinct_count
+          description: count of distinct users active on this period
+        - name: base_cohort_count
+          description: size of the original cohort
+        - name: retention
+          description: active_in_period_distinct_count/base_cohort_count
