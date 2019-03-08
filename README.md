@@ -261,7 +261,8 @@ At Gitlab, we use dbt (data build tool) for data transformation. What follows ar
 
 ##### Field Naming Conventions
 
-- An `id` or `name` value should always be prefixed by what it is identifying or naming, e.g. `account_id` and `account_name`. When joining to any data from a different source, it should also be prefixed with the data source, e.g. `sfdc_account_id`, to avoid ambiguity.
+- An `id` or `name` value should always be prefixed by what it is identifying or naming, e.g. `account_id` and `account_name`, when represenating the primary value. Only in the `JOIN`s is it essential to be more explicit.
+- When joining to any data from a different source, a field should be prefixed with the data source, e.g. `sfdc_account_id`, to avoid ambiguity. An example: In the `sfdc_account` model, you may have `account_id` and `account_
 - All field names should be [snake-cased](https://en.wikipedia.org/wiki/Snake_case).
 - Boolean field names should start with `has_`, `is_`, or `does_`.
  
@@ -300,6 +301,16 @@ FROM filtered_events
 - Ordering and grouping by a number (eg. group by 1, 2) is preferred. 
 - Prefer `WHERE` to `HAVING` when either would suffice. 
 - Be explicit when joining, e.g. use `LEFT JOIN` instead of `JOIN`. (Default joins are `INNER`) 
+- Follow the following convention for `JOIN`s
+```
+FROM source
+  LEFT JOIN other_source on source.id = other_source.id
+```
+not
+```  
+FROM source
+  LEFT JOIN other_source on other_source.id = source.id
+```
 - **Never** use `USING` in joins. It will produce inaccurate results.  
 - Prefer `UNION ALL` to `UNION`. 
 - Prefer `NULLIF` TO `NVL`.  
