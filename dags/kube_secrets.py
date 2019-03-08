@@ -10,6 +10,9 @@ GCP_PRODUCTION_INSTANCE_NAME = Secret(
     "env", "GCP_PRODUCTION_INSTANCE_NAME", "airflow", "GCP_PRODUCTION_INSTANCE"
 )
 
+# Stitch
+STITCH_CONFIG = Secret("volume", "/secrets", "airflow", "STITCH_CONFIG")
+
 # Postgres
 PG_USERNAME = Secret("env", "PG_USERNAME", "airflow", "PG_USERNAME")
 PG_ADDRESS = Secret("env", "PG_ADDRESS", "airflow", "PG_ADDRESS")
@@ -19,7 +22,7 @@ PG_PORT = Secret("env", "PG_PORT", "airflow", "PG_PORT")
 
 # Netsuite
 NETSUITE_ACCOUNT = Secret("env", "NETSUITE_ACCOUNT", "airflow", "NETSUITE_ACCOUNT")
-NETSUITE_APPID = Secret("env", "NETSUITE_APPID", "airflow", "NETSUITE_APPID")
+NETSUITE_APPID = Secret("env", "NETSUITE_APPID", "airflow", "NETSUITE_APP_ID")
 NETSUITE_EARLIEST_DATE = Secret(
     "env", "NETSUITE_EARLIEST_DATE", "airflow", "NETSUITE_EARLIEST_DATE"
 )
