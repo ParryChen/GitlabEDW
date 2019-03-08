@@ -31,6 +31,32 @@ PG_PORT = Secret(
         "env", "PG_PORT", "airflow", "PG_PORT"
 )
 
+# Netsuite
+NETSUITE_ACCOUNT = Secret(
+        "env", "NETSUITE_ACCOUNT", "airflow", "NETSUITE_ACCOUNT"
+)
+NETSUITE_APPID = Secret(
+        "env", "NETSUITE_APPID", "airflow", "NETSUITE_APPID"
+)
+NETSUITE_EARLIEST_DATE = Secret(
+        "env", "NETSUITE_EARLIEST_DATE", "airflow", "NETSUITE_EARLIEST_DATE"
+)
+NETSUITE_EMAIL = Secret(
+        "env", "NETSUITE_EMAIL", "airflow", "NETSUITE_EMAIL"
+)
+NETSUITE_ENDPOINT = Secret(
+        "env", "NETSUITE_ENDPOINT", "airflow", "NETSUITE_ENDPOINT"
+)
+NETSUITE_HOST = Secret(
+        "env", "NETSUITE_HOST", "airflow", "NETSUITE_HOST"
+)
+NETSUITE_PASSWORD = Secret(
+        "env", "NETSUITE_PASSWORD", "airflow", "NETSUITE_PASSWORD"
+)
+NETSUITE_ROLE = Secret(
+        "env", "NETSUITE_ROLE", "airflow", "NETSUITE_ROLE"
+)
+
 # Version DB
 VERSION_DB_USER = Secret(
         "env", "VERSION_DB_USER", "airflow", "VERSION_DB_USER"
@@ -175,4 +201,21 @@ PERMISSION_BOT_ROLE = Secret(
 )
 PERMISSION_BOT_WAREHOUSE = Secret(
     "env", "PERMISSION_BOT_WAREHOUSE", "airflow", "SNOWFLAKE_PERMISSION_WAREHOUSE"
+)
+
+# Domains
+DORG_API_KEY = Secret(
+        "env", "DORG_API_KEY", "airflow", "DORG_API_KEY"
+)
+DORG_USERNAME = Secret(
+        "env", "DORG_USERNAME", "airflow", "DORG_USERNAME"
+)
+DORG_PASSWORD = Secret(
+        "env", "DORG_PASSWORD", "airflow", "DORG_PASSWORD"
+)
+GMAPS_API_KEY = Secret(
+        "env", "GMAPS_API_KEY", "airflow", "GMAPS_API_KEY"
+)
+CLEARBIT_API_KEY = Secret(
+        "env", "CLEARBIT_API_KEY", "airflow", "CLEARBIT_API_KEY"
 )
