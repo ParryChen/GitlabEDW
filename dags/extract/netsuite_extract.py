@@ -64,7 +64,7 @@ netsuite_extract = KubernetesPodOperator(
     arguments=[netsuite_extract_cmd],
     namespace=env["NAMESPACE"],
     get_logs=True,
-    is_delete_operator_pod=False,
+    is_delete_operator_pod=True,
     in_cluster=False if env["IN_CLUSTER"] == "False" else True,
     dag=dag,
 )
