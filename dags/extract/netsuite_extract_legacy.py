@@ -39,7 +39,7 @@ netsuite_extract_legacy_cmd = f"""
     export PATH="$CI_PROJECT_DIR/orchestration/:$PATH" &&
     export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
     cd analytics/ &&
-    ci_helpers.py use_proxy "python3 extract/netsuite_legacy/src/ --schema netsuite export --days 3"
+    ci_helpers.py use_proxy "python3 extract/netsuite_legacy/src/ --schema netsuite export --days 3" &&
     ci_helpers.py use_proxy "python3 extract/netsuite_legacy/src/ --schema netsuite backlog --days 15"
 """
 netsuite_extract_legacy = KubernetesPodOperator(

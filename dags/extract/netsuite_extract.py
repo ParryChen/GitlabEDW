@@ -35,7 +35,7 @@ netsuite_extract_cmd = f"""
     export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
     cd analytics/ &&
     python extract/netsuite/src/ --schema netsuite export --days 1 | target-stitch -c /secrets/STITCH_CONFIG &&
-    python extract/netsuite/src/ --schema netsuite backlog --days 15 | target-stitch -c /secrets/STITCH_CONFIG;
+    python extract/netsuite/src/ --schema netsuite backlog --days 15 | target-stitch -c /secrets/STITCH_CONFIG
 """
 netsuite_extract = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
