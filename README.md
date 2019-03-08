@@ -335,10 +335,12 @@ SELECT [distinct]
       field_1, 
       field_2, 
       field_3, 
-      CASE WHEN cancellation_date IS NULL AND expiration_date IS NOT NULL THEN expiration_date 
-          WHEN cancellation_date IS NULL THEN start_date+7 
+      CASE WHEN cancellation_date IS NULL AND expiration_date IS NOT NULL 
+            THEN expiration_date 
+          WHEN cancellation_date IS NULL 
+            THEN start_date+7 
           ELSE cancellation_date 
-      END AS cancellation_date 
+          END AS cancellation_date 
       SUM(field_4), 
       MAX(field_5) 
 FROM my_data 
