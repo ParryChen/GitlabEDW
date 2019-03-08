@@ -111,6 +111,9 @@ SFDC_SECURITY_TOKEN = Secret(
 SFDC_USERNAME = Secret(
         "env", "SFDC_USERNAME", "airflow", "SFDC_USERNAME"
 )
+SFDC_THREADS = Secret(
+        "env", "SFDC_THREADS", "airflow", "SFDC_THREADS"
+)
 
 # Snowflake Generic
 SNOWFLAKE_ACCOUNT = Secret(

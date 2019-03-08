@@ -35,9 +35,7 @@ dag = DAG(
 
 # SFDC Extract
 sfdc_extract_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
-    export PATH="$CI_PROJECT_DIR/orchestration/:$PATH" &&
-    export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
+    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     cd analytics/ &&
     python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema" &&
     python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export";
@@ -51,6 +49,14 @@ sfdc_extract = KubernetesPodOperator(
         GCP_PROJECT,
         GCP_REGION,
         GCP_PRODUCTION_INSTANCE_NAME,
+        PG_DATABASE,
+        PG_ADDRESS,
+        PG_PASSWORD,
+        PG_USERNAME,
+        SFDC_USERNAME,
+        SFDC_PASSWORD,
+        SFDC_SECURITY_TOKEN,
+        SFDC_THREADS,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
@@ -64,9 +70,9 @@ sfdc_extract = KubernetesPodOperator(
 
 # SFDC Snapshot
 sfdc_snapshot_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
-    cd analytics/;
-    python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_opportunity.py";
+    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+    cd analytics/ &&
+    python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_opportunity.py" &&
     python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_account.py";
 """
 sfdc_snapshot = KubernetesPodOperator(
@@ -78,6 +84,10 @@ sfdc_snapshot = KubernetesPodOperator(
         GCP_PROJECT,
         GCP_REGION,
         GCP_PRODUCTION_INSTANCE_NAME,
+        PG_DATABASE,
+        PG_ADDRESS,
+        PG_PASSWORD,
+        PG_USERNAME,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
