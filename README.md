@@ -349,6 +349,12 @@ HAVING count(*) > 1
 
 ##### Commenting
 
+* When making single line comments in a model use the `--` syntax.
+* When making multi-line comments in a model us the `/*  */` syntax.
+* dbt model comments should live in the model documentation.
+* Calculations made in SQL should have a brief description of what's going on and a link to the handbook defining the metric (and how it's calculated)
+* Instead of leaving `TODO` comments, create new issues for improvement.
+
 ## Python Style Guide
 
 [more to come]
