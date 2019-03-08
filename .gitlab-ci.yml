@@ -90,6 +90,7 @@ snowflake_review: &snowflake_review
       - README.md
       - LICENSE
       - CODEOWNERS
+      - .gitlab/*
     refs:
       - master
     variables:
@@ -102,6 +103,8 @@ snowflake_review_refresh:
   <<: *snowflake_review
   script:
     - manage_snowflake.py manage_clones --force
+  only:
+    - branches
   when: manual
 
 # Stage: setup
@@ -301,5 +304,5 @@ review_stop:
 # Global variables
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-  SNOWFLAKE_DATABASE: $CI_COMMIT_REF_NAME
+  SNOWFLAKE_DATABASE: "$CI_COMMIT_REF_NAME"
 

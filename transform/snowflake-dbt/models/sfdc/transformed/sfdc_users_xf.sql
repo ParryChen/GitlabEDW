@@ -1,3 +1,5 @@
+{{ config(schema='analytics') }}
+
 with users as (
 
     SELECT * FROM {{ref('sfdc_users')}}
@@ -101,5 +103,7 @@ SELECT
      ELSE NULL END AS employee_tags
 
 FROM users
-LEFT OUTER JOIN user_role ON users.userroleid = user_role.id
-LEFT OUTER JOIN users as manager ON manager.id = users.managerid
+LEFT OUTER JOIN user_role 
+ON users.userroleid = user_role.id
+LEFT OUTER JOIN users as manager 
+ON manager.id = users.managerid
