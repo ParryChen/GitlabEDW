@@ -1,5 +1,19 @@
 from airflow.contrib.kubernetes.secret import Secret
 
+# GCP Related
+GCP_SERVICE_CREDS = Secret(
+        "env", "GCP_SERVICE_CREDS", "airflow", "cloudsql-credentials"
+)
+GCP_PROJECT = Secret(
+        "env", "GCP_PROJECT", "airflow", "GCP_PROJECT"
+)
+GCP_REGION = Secret(
+        "env", "GCP_REGION", "airflow", "GCP_REGION"
+)
+GCP_PRODUCTION_INSTANCE_NAME = Secret(
+        "env", "GCP_PRODUCTION_INSTANCE_NAME", "airflow", "GCP_PRODUCTION_INSTANCE"
+)
+
 # Postgres
 PG_USERNAME = Secret(
         "env", "PG_USERNAME", "airflow", "PG_USERNAME"

@@ -10,6 +10,12 @@ from kube_secrets import *
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 pod_env_vars = {
+        "CI_COMMIT_REF_NAME": "master",
+        "CI_COMMIT_REF_SLUG": "dummyvar",
+        "CI_PROJECT_NAME": "analytics",
+        "CI_PROJECT_ID": "4409640",
+        "CI_JOB_ID": "12345",
+        "CI_PROJECT_DIR": "/usr/local/airflow/analytics/",
 }
 
 # Default arguments for the DAG
@@ -30,8 +36,10 @@ dag = DAG(
 # SFDC Extract
 sfdc_extract_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
-    cd analytics/;
-    python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema";
+    export PATH="$CI_PROJECT_DIR/orchestration/:$PATH" &&
+    export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
+    cd analytics/ &&
+    python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema" &&
     python orchestration/ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export";
 """
 sfdc_extract = KubernetesPodOperator(
@@ -39,10 +47,10 @@ sfdc_extract = KubernetesPodOperator(
     task_id="sfdc-extract",
     name="sfdc-db-extract",
     secrets=[
-        PG_DATABASE,
-        PG_USERNAME,
-        PG_ADDRESS,
-        PG_PASSWORD,
+        GCP_SERVICE_CREDS,
+        GCP_PROJECT,
+        GCP_REGION,
+        GCP_PRODUCTION_INSTANCE_NAME,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
@@ -66,10 +74,10 @@ sfdc_snapshot = KubernetesPodOperator(
     task_id="sfdc-snapshot",
     name="sfdc-snapshot",
     secrets=[
-        PG_DATABASE,
-        PG_USERNAME,
-        PG_ADDRESS,
-        PG_PASSWORD,
+        GCP_SERVICE_CREDS,
+        GCP_PROJECT,
+        GCP_REGION,
+        GCP_PRODUCTION_INSTANCE_NAME,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
