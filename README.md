@@ -392,11 +392,14 @@ HAVING count(*) > 1
  
 ``` 
 
-#### Testing
+##### Testing
 - Every model should be tested in a `schema.yml` file
 - At minimum, unique, not nullable fields, and foreign key constraints should be tested (if applicable)
 - The output of dbt test should be pasted into MRs
 - Any failing tests should be fixed or explained prior to requesting a review
+
+##### Query Naming Convention
+Follow the naming convention of `analysis type, data source (in alpha order, if multiple), thing, aggregation` (e.g. `retention_sfdc_zuora_customer_count.sql`)
 
 ##### Commenting
 
