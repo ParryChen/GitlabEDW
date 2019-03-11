@@ -30,7 +30,9 @@ default_args = {
 
 # Create the DAG
 dag = DAG(
-    "netsuite_extract_legacy", default_args=default_args, schedule_interval=timedelta(hours=2)
+    "netsuite_extract_legacy",
+    default_args=default_args,
+    schedule_interval=timedelta(hours=2),
 )
 
 # SFDC Extract
