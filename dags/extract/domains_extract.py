@@ -37,7 +37,7 @@ dag = DAG(
 domains_extract_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     cd analytics/ &&
-    orchestration/ci_helpers.py use_proxy "bash transform/hosts_to_sfdc/python_timecheck.sh";
+    orchestration/ci_helpers.py use_proxy "bash transform/hosts_to_sfdc/python_timecheck.sh"
 """
 domains_extract = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",

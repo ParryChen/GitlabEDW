@@ -31,8 +31,8 @@ default_args = {
 
 # Set the command for the container
 container_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
-    cd analytics/extract/postgres/
+    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+    cd analytics/extract/postgres/ &&
     python tap_postgres/tap_postgres.py tap manifests/version_db_manifest.yaml
 """
 

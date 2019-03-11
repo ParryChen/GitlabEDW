@@ -26,9 +26,9 @@ default_args = {
 
 # Set the command for the container
 container_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1;
+    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     cd analytics/extract/sheetload/ &&
-    python3 sheetload.py sheets sheets.txt snowflake;
+    python3 sheetload.py sheets sheets.txt snowflake
 """
 
 # Create the DAG

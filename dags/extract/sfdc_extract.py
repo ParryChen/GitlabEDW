@@ -40,7 +40,7 @@ sfdc_extract_cmd = f"""
     export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
     cd analytics/ &&
     ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema" &&
-    ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export";
+    ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export"
 """
 sfdc_extract = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -75,7 +75,7 @@ sfdc_snapshot_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     cd analytics/ &&
     python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_opportunity.py" &&
-    python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_account.py";
+    python orchestration/ci_helpers.py use_proxy "python3 extract/util/snapshot_account.py"
 """
 sfdc_snapshot = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",

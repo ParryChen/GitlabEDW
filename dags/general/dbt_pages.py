@@ -30,7 +30,7 @@ default_args = {
 # Set the command for the container
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    analytics/orchestration/generate_dbt_docs.sh;
+    analytics/orchestration/generate_dbt_docs.sh
 """
 
 # Create the DAG

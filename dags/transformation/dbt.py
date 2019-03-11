@@ -19,7 +19,6 @@ pod_env_vars = {
     else f"{GIT_BRANCH}_ANALYTICS",
 }
 
-
 # Default arguments for the DAG
 default_args = {
     "owner": "airflow",
@@ -89,10 +88,10 @@ skip_dbt_archive = DummyOperator(task_id="skip-dbt-archive", dag=dag)
 
 # dbt-run
 dbt_run_cmd = f"""
-    {git_cmd};
-    cd analytics/transform/snowflake-dbt/;
-    dbt deps --profiles-dir profile # install packages;
-    dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models;
+    {git_cmd} &&
+    cd analytics/transform/snowflake-dbt/ &&
+    dbt deps --profiles-dir profile # install packages &&
+    dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models
 """
 dbt_run = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -118,10 +117,10 @@ dbt_run = KubernetesPodOperator(
 
 # dbt-full-refresh
 dbt_full_refresh_cmd = f"""
-    {git_cmd};
-    cd analytics/transform/snowflake-dbt/;
-    dbt deps --profiles-dir profile;
-    dbt run --profiles-dir profile --target prod --full-refresh;
+    {git_cmd} &&
+    cd analytics/transform/snowflake-dbt/ &&
+    dbt deps --profiles-dir profile &&
+    dbt run --profiles-dir profile --target prod --full-refresh
 """
 dbt_full_refresh = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -147,11 +146,11 @@ dbt_full_refresh = KubernetesPodOperator(
 
 # dbt-archive
 dbt_archive_cmd = f"""
-    {git_cmd};
-    cd analytics/transform/snowflake-dbt/;
-    dbt deps --profiles-dir profile # install packages;
-    dbt archive --profiles-dir profile --target prod # archive tables that snapshot models need
-    dbt run --profiles-dir profile --target prod --models snapshots # update models that rely on archives
+    {git_cmd} &&
+    cd analytics/transform/snowflake-dbt/ &&
+    dbt deps --profiles-dir profile &&
+    dbt archive --profiles-dir profile --target prod &&
+    dbt run --profiles-dir profile --target prod --models snapshots
 """
 dbt_archive = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -177,10 +176,10 @@ dbt_archive = KubernetesPodOperator(
 
 # dbt-test
 dbt_test_cmd = f"""
-    {git_cmd};
-    cd analytics/transform/snowflake-dbt/;
-    dbt deps --profiles-dir profile # install packages;
-    dbt test --profiles-dir profile --target prod;
+    {git_cmd} &&
+    cd analytics/transform/snowflake-dbt/ &&
+    dbt deps --profiles-dir profile # install packages &&
+    dbt test --profiles-dir profile --target prod
 """
 dbt_test = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -207,10 +206,10 @@ dbt_test = KubernetesPodOperator(
 
 # sfdc-update
 sfdc_update_cmd = f"""
-    {git_cmd};
-    python3 analytics/transform/sfdc_processor.py upload_hosts;
-    python3 analytics/transform/sfdc_processor.py generate_accounts;
-    python3 analytics/transform/sfdc_processor.py update_accounts;
+    {git_cmd} &&
+    python3 analytics/transform/sfdc_processor.py upload_hosts &&
+    python3 analytics/transform/sfdc_processor.py generate_accounts &&
+    python3 analytics/transform/sfdc_processor.py update_accounts
 """
 sfdc_update = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
@@ -243,8 +242,8 @@ sfdc_update = KubernetesPodOperator(
 
 # snowplow-load
 snowplow_load_cmd = f"""
-    {git_cmd};
-    python analytics/transform/util/execute_copy.py;
+    {git_cmd} &&
+    python analytics/transform/util/execute_copy.py
 """
 snowplow_load = KubernetesPodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
