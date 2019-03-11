@@ -32,7 +32,7 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("sheetload", default_args=default_args, schedule_interval=timedelta(hours=3))
+dag = DAG("sheetload", default_args=default_args, schedule_interval=timedelta(days=1))
 
 # Task 1
 version_db_extract = KubernetesPodOperator(

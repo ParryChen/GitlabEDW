@@ -25,7 +25,7 @@ default_args = {
     "start_date": datetime(2019, 1, 1),
     "retries": 1,
     "catchup": False,
-    "retry_delay": timedelta(minutes=1),
+    "retry_delay": timedelta(minutes=5),
 }
 
 # Create the DAG
