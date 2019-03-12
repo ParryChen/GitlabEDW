@@ -95,8 +95,7 @@
   stage: extract
   <<: *extract_definition
   script:
-    - pip install -U snowflake-connector-python
-    - pip install -U sqlalchemy
+    - pip install -U snowflake-sqlalchemy
     - cd extract/sheetload/
     - python3 sheetload.py sheets sheets.txt snowflake
 
