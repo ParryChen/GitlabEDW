@@ -38,7 +38,7 @@ Failure in test zuora_renewal_subscription_date_range (tests/data_test/zuora_ren
 Steps to Resolve:
 
 * Step 1: Follow the general checklist
-* Step 2: Create an issue in finance asking the account be updated (in this case it's a reversed linkage). Cross link this to the analytics issue
+* Step 2: Create an issue in finance informing of the error and asking the account be updated. Cross link this to the analytics issue
 * Step 3: Create an issue to remove the filter and assign it to the next milestone, cross-link it to the original issue
 * Step 4: Filter out the zuora account in the base `zuora_account` model and submit your MR for review
 * Step 5: Once finance has confirmed that the account has been updated, create a MR to remove the filter
