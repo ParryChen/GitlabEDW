@@ -157,17 +157,6 @@ GOOGLE_APPLICATION_CREDENTIALS=
 
 As long as those are set, the docker-compose file will correctly configure all permissions.
 
-### Extractors
-
-#### Stitch
-
-We are loading multiple data sources through Stitch:
-*  Marketo - 12 hour intervals - Backfilled from January 1, 2013
-*  Netsuite - 30 minute intervals - Backfilled from January 1, 2013
-*  SFDC - 1 hour intervals - Backfilled from January 1, 2013
-*  Zendesk - 1 hour intervals - Backfilled from January 1, 2013
-*  Zuora - 30 minute intervals - Backfilled from January 1, 2013
-
 ### Storage
 
 #### Snowflake
