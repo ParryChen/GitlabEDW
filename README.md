@@ -116,22 +116,6 @@ Planned:
 * GCP Billing
 * Greenhouse
 
-
-### Data Team Architecture
-
-#### Our Stack
-
-We use GitLab to operate and manage the analytics function. Everything starts with an issue. Changes are implemented via merge requests, including changes to our pipelines, extraction, loading, transformations, and parts of our analytics.
-
-|Stage|Tool|
-|:-|:-:|
-|Extraction|Stitch and Custom|
-|Loading|Stitch and Custom|
-|Orchestration|Airflow and GitLab CI|
-|Storage|Cloud SQL (PostgreSQL) and Snowflake|
-|Transformations|dbt and Python scripts|
-|Analysis| TBD |
-
 ## Documentation
 
 ### Airflow
