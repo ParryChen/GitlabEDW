@@ -20,7 +20,7 @@ If it's `models/*` this is a `schema test` and is defined in the `schema.yml` fi
 1. Make sure you are running the compiled code behind the test against `analytics` instead of your development schema
 2. Verify that the error is valid by reviewing the data that is surfacing the error in the following order of priorities: test-failure --> model that was built powering test --> base model --> raw data
 3. Go to the front-end of the data source and validate that it is not a data pipeline error
-4. Create an issue in the Primary Data Project, if the issue needs to contain Customer Names or other private information ensure the issue is confidential
+4. Create an issue in the Primary Data Project. If the issue needs to contain customer names or other private information ensure the issue is confidential
 
 ## Custom Data Tests
 
