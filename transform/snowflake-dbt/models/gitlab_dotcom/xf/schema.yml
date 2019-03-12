@@ -38,6 +38,11 @@ models:
   - name: gitlab_dotcom_retention_cohorts
     description: '{{ doc("gitlab_dotcom_retention_cohorts") }}'
     columns:
+        - name: cohort_key
+          description: md5 of cohort date and cohort period in other to provide a unique key
+          tests:
+            - not_null
+            - unique
         - name: cohort_date
           description: Users are cohorted based on the month their account was created on gitlab.com.
           tests:
