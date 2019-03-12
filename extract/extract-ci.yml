@@ -96,6 +96,7 @@
   <<: *extract_definition
   script:
     - pip install snowflake-connector-python==1.7.6
+    - pip install sqlalchemy==1.3.0
     - cd extract/sheetload/
     - python3 sheetload.py sheets sheets.txt snowflake
 
