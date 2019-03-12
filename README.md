@@ -89,33 +89,6 @@ Like the rest of the company, we set quarterly objectives and key results. These
 * [Does my Startup Data Team Need a Data Engineer](https://blog.fishtownanalytics.com/does-my-startup-data-team-need-a-data-engineer-b6f4d68d7da9)
 * [Data Science is different now](https://veekaybee.github.io/2019/02/13/data-science-is-different/) (Note: this is why GitLab doesn't have a Data Scientist yet.)
 
-
-## Data sources
-
-Current as of 2018-Q3:
-
-* Clearbit
-* DiscoverOrg
-* GitLab.com Database
-* Internal Google Sheets
-* Lever
-* Marketo
-* Netsuite
-* Salesforce
-* Snowplow Events
-* Stripe
-* Usage/Version Pings
-* Zendesk
-* Zuora
-
-Planned:
-
-* AWS Billing
-* BambooHR
-* Fastly Billing
-* GCP Billing
-* Greenhouse
-
 ## Documentation
 
 ### Airflow
