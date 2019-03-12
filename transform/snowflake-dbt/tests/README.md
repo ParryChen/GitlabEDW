@@ -70,7 +70,7 @@ Steps to Resolve:
 
 Most snowplow errors can be resolved by triggering a full dbt refresh as the models are incremental, but sometimes have late-arriving events. Request a full refresh to @tmurphy in the #analytics-pipelines Slack channel.
 
-Snowplow contains models and tests that are baked in from a Package (docs here: https://github.com/fishtown-analytics/snowplow) so make sure 
+Snowplow contains models and tests that are baked in from a Package (docs [can be found here](https://github.com/fishtown-analytics/snowplow)), so make sure 
 to check the compiled test (path found in the `compiled SQL` section of the error message) for test evaluation. 
 
 Error Example:
