@@ -1,4 +1,5 @@
 WITH users AS (
+
   SELECT *
   FROM {{ ref('gitlab_dotcom_users') }}
 
