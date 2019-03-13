@@ -20,7 +20,7 @@ WITH users AS (
 
   FROM cohorting
   JOIN cohorting                                                        AS base_cohort
-  ON cohorting.cohort_date = base_cohort.cohort_date
+    ON cohorting.cohort_date = base_cohort.cohort_date
   AND base_cohort.period = 0
   WHERE cohorting.period IS NOT NULL
     AND cohorting.period >= 0
