@@ -29,8 +29,8 @@ WITH sfdc_opportunity AS (
         md5((date_trunc('month', sfdc_opportunity.close_date)::date)||UPPER(sfdc_users_xf.name))    AS sales_quota_id,
         md5((date_trunc('month', sfdc_opportunity.close_date)::date)||UPPER(sfdc_users_xf.team))    AS region_quota_id,
         sfdc_lead_source.lead_source_id                                                             AS lead_source_id,
-        sfdc_lead_source.initial_source                                                             AS lead_source_name,
-        sfdc_lead_source.initial_source_type                                                        AS lead_source_type,
+        COALESCE(sfdc_lead_source.initial_source, 'Unknown')                                        AS lead_source_name,
+        COALESCE(sfdc_lead_source.initial_source_type, 'Unknown')                                   AS lead_source_type,
         sfdc_opportunitystage.is_won                                                                AS is_won,
         sfdc_opportunitystage.default_probability                                                   AS stage_default_probability,
         sfdc_opportunitystage.is_active                                                             AS stage_is_active,
@@ -58,7 +58,7 @@ WITH sfdc_opportunity AS (
     FROM sfdc_opportunity
     INNER JOIN sfdc_opportunitystage 
         ON sfdc_opportunity.stage_name = sfdc_opportunitystage.primary_label
-    INNER JOIN sfdc_lead_source 
+    LEFT JOIN sfdc_lead_source 
         ON sfdc_opportunity.lead_source = sfdc_lead_source.initial_source
     LEFT JOIN sfdc_users_xf 
         ON sfdc_opportunity.owner_id = sfdc_users_xf.id

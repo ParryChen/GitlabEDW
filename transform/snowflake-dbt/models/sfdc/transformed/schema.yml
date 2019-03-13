@@ -54,18 +54,18 @@ models:
       - name: owner_id
         tests:
           - not_null
-- name: sfdc_lead_source
-  columns:
-    - name: lead_source_id
-      tests:
-        - not_null
-        - unique
-    - name: initial_source
-      tests:
-        - not_null
-    - name: initial_source_type
-      tests:
-        - not_null
+  - name: sfdc_lead_source
+    columns:
+      - name: lead_source_id
+        tests:
+          - not_null
+          - unique
+      - name: initial_source
+        tests:
+          - not_null
+      - name: initial_source_type
+        tests:
+          - not_null
   - name: sfdc_lead_xf
     columns:
       - name: lead_id
