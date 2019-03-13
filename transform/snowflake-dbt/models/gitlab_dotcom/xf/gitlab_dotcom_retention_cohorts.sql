@@ -26,6 +26,7 @@ WITH users AS (
     AND cohorting.period >= 0
   GROUP BY 1, 2
   ORDER BY cohort_date DESC
+
 )
 
 SELECT md5(cohort_date || period)                                       AS cohort_key,
