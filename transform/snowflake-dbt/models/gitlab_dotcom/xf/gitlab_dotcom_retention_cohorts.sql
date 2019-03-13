@@ -9,6 +9,7 @@ WITH users AS (
          user_created_at :: date                                        AS cohort_date,
          TIMESTAMPDIFF(MONTHS,user_created_at,last_activity_on)         AS period
   FROM users
+
 ), joined AS (
 
   SELECT DATE_TRUNC('month', cohorting.cohort_date)                     AS cohort_date,
