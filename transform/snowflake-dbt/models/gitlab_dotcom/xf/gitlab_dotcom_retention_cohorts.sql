@@ -19,7 +19,7 @@ WITH users AS (
          active_in_period_distinct_count/base_cohort_count :: FLOAT     AS retention
 
   FROM cohorting
-  JOIN cohorting                                                        AS base_cohort
+  JOIN cohorting AS base_cohort
     ON cohorting.cohort_date = base_cohort.cohort_date
   AND base_cohort.period = 0
   WHERE cohorting.period IS NOT NULL
