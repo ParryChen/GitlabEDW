@@ -1,5 +1,5 @@
 with version60 as (
-  SELECT * FROM {{ ref('pings_last_60_version_pings') }}
+  SELECT * FROM {{ ref('pings_version_checks') }}
 )
 
 SELECT
