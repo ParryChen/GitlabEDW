@@ -28,3 +28,4 @@ SELECT active_user_count,
 		parse_json(stats) as stats_used
 FROM source
 WHERE uuid IS NOT NULL
+AND created_at < '2019-01-20'

@@ -1,5 +1,3 @@
-{{ config(schema='analytics') }}
-
 {% set names = ['pings_avg_cycle_analytics_version', 'pings_avg_cycle_analytics_tappg'] %}
 
 with {% for name in names %} {{name}} as (

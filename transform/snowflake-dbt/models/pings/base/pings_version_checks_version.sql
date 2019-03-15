@@ -17,3 +17,4 @@ with source as (
 
 SELECT * 
 FROM renamed
+WHERE created_at < '2019-01-20'
