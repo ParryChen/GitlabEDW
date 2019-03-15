@@ -1,5 +1,6 @@
 with version60 as (
   SELECT * FROM {{ ref('pings_version_checks') }}
+  WHERE updated_at::DATE >= dateadd(day, -60, CURRENT_DATE)
 )
 
 SELECT

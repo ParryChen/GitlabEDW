@@ -1,5 +1,6 @@
 with usage60 as (
   SELECT * FROM {{ ref('pings_usage_data') }}
+  WHERE updated_at::DATE >= dateadd(day, -60, CURRENT_DATE)
 )
 
 SELECT
