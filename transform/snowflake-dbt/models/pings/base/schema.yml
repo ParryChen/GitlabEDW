@@ -17,6 +17,3 @@ models:
     - name: pings_version_checks_version
       description: '{{ doc("version_model") }}'
     - name: whois_cache
-      columns:
-          - name: uuid
-            tests:
