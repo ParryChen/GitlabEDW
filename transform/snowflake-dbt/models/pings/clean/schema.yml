@@ -33,7 +33,6 @@ models:
           - name: unique_key
             tests:
                 - not_null
-                - unique
           - name: uuid
             tests:
                 - not_null
@@ -45,7 +44,6 @@ models:
           - name: unique_key
             tests:
                 - not_null
-                - unique
           - name: uuid
             tests:
                 - not_null
