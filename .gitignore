@@ -10,7 +10,6 @@
 *.csv
 *.csv.gz
 tmp_log.txt
-.env
 *.env
 .vscode/
 gapi_keyfile.json
