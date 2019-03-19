@@ -39,3 +39,12 @@ models:
             - unique
             - not_null
             
+
+sources:
+  - name: zendesk_stitch
+    database: raw
+    tables: 
+      -name: organizations
+      -name: ticket_metrics
+      -name: tickets
+      -name: users
