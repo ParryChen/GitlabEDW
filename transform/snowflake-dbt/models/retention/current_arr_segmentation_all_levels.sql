@@ -40,7 +40,15 @@ SELECT id,
           WHEN (mrr*12) < 500000 THEN '100K to 500K'
           WHEN (mrr*12) < 1000000 THEN '500K to 1M'
           ELSE '1M and above'
-      END AS arr_segmentation
+      END AS arr_segmentation,
+      CASE WHEN arr_rank < 26 THEN 'First 25 Customer'
+          WHEN arr_rank < 51 THEN '26 - 50 Customer'
+          WHEN arr_rank < 101 THEN '51 - 100 Customer'
+          WHEN arr_rank < 501 THEN '101 - 500 Customer'
+          WHEN arr_rank < 1001 THEN '501 - 1000 Customer'
+          WHEN arr_rank < 5001 THEN '1001 - 5000 Customer'
+          ELSE '5000+ Customer'
+      END AS rank_segmentation
 FROM {{level}}_get_mrr
 GROUP BY 1, 2, 3
 
@@ -55,4 +63,4 @@ SELECT * FROM {{level}}_get_segmentation
 {% endfor -%}
 )
 SELECT * FROM unioned
-GROUP BY 1, 2, 3, 4, 5
+GROUP BY 1, 2, 3, 4, 5, 6
