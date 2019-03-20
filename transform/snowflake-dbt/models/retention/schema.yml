@@ -18,8 +18,6 @@ models:
           description: "Annual Recurring Revenue (MRR * 12) for most recent month for which this is MRR that is not in the future."
           tests:
               - not_null
-              - accepted_values:
-                      values: ['zuora_subscription_id', 'sfdc_account_id', 'parent_account_id']
         - name: arr_segmentation
           description: "ARR Segmentation"
           tests:
