@@ -15,7 +15,7 @@ with base as (
 				value::string as solutions_to_be_replaced_unpacked
 		FROM base
 
-), 
+)
 
 SELECT * 
 FROM solutions_unpacked
