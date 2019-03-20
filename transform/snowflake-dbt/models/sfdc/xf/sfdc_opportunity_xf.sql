@@ -6,7 +6,7 @@ WITH sfdc_opportunity AS (
 
 ), sfdc_opportunitystage AS (
 
-    SELECT * FROM {{ref('sfdc_opportunitystage')}}
+    SELECT * FROM {{ref('sfdc_opportunity_stage')}}
 
 ), sfdc_lead_source AS (
 

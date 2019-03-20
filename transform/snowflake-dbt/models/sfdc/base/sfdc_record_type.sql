@@ -3,7 +3,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("databASe") }}.salesforce_stitch.recordtype
+	FROM {{ var("database") }}.salesforce_stitch.recordtype
 
 ), renamed AS (
 
