@@ -54,8 +54,6 @@ WITH source AS (
 		region__c 					AS region,
 		largeaccount__c 			AS is_large_account,
 		outreach_stage__c 			AS outreach_stage,
-		--data_quality_score__c AS data_quality_score,
-		--data_quality_description__c AS data_quality_score_description,
 		interested_in_gitlab_ee__c 	AS is_interested_gitlab_ee,
 		interested_in_hosted_solution__c 
 									AS is_interested_in_hosted,

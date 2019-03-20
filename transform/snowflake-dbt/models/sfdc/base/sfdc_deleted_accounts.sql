@@ -5,8 +5,8 @@ with source as (
 
 ), renamed as (
 
-	SELECT id as sfdc_account_id, 
-			MASTERRECORDID as sfdc_master_record_id
+	SELECT id 				AS sfdc_account_id, 
+		   MASTERRECORDID 	AS sfdc_master_record_id
 	FROM source
 	WHERE id IS NOT NULL
 	AND isdeleted = TRUE
