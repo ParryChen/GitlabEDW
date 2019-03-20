@@ -55,7 +55,7 @@ WITH opps AS (
       opps.lead_source,
       opps.record_type_label
     FROM opps
-    JOIN touches 
+    LEFT JOIN touches 
     ON touches.opportunity_id = opps.opportunity_id
 
 )

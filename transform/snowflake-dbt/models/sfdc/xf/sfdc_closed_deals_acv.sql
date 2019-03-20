@@ -19,7 +19,7 @@ WITH sfdc_opportunity as (
            sfdc_account.account_segment,
            sfdc_opportunity.closed_deals
     FROM sfdc_opportunity 
-      INNER JOIN sfdc_account  
+    INNER JOIN sfdc_account  
       ON sfdc_account.account_id = sfdc_opportunity.account_id
     WHERE sfdc_opportunity.sales_type!= 'Reseller'
     AND   sfdc_opportunity.stage_name IN ('Closed Won')
