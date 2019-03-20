@@ -20,8 +20,6 @@ WITH source AS (
 		parentid as campaign_parent_id,
 
 		--info
-		--data_quality_description__c as data_quality_description,
-		--data_quality_score__c as data_quality_score,
 		description as description,
 
 		--projections

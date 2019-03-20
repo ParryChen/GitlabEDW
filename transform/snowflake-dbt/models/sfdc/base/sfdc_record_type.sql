@@ -3,19 +3,19 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.salesforce_stitch.recordtype
+	FROM {{ var("databASe") }}.salesforce_stitch.recordtype
 
-), renamed AS(
+), renamed AS (
 
 	SELECT
-		 id                as record_type_id,
-		 developername     as record_type_name,
+		 id                AS record_type_id,
+		 developername     AS record_type_name,
 		--keys
-		 businessprocessid as business_process_id,
+		 businessprocessid AS business_process_id,
 		--info
-		 name              as record_type_label,
-		 description	   as record_type_description,
-		 sobjecttype       as record_type_modifying_object_type
+		 name              AS record_type_label,
+		 description	   AS record_type_description,
+		 sobjecttype       AS record_type_modifying_object_type
 
 	FROM source
 

@@ -15,10 +15,6 @@ WITH source AS (
 		--info
       type            AS campaign_member_type,
 
-		--data_quality_description__c as data_quality_description,
-		--data_quality_score__c as data_quality_score,
-		--projections
-		--results
 		--metadata
       createddate    AS campaign_member_created_date,
 	  systemmodstamp

@@ -15,13 +15,7 @@ WITH source AS (
 		
 		--info		
 	subject        AS task_subject,
-        activitydate   AS task_date
-		
-		--data_quality_description__c as data_quality_description,
-		--data_quality_score__c as data_quality_score,
-		--projections
-		--results
-		--metadata
+    activitydate   AS task_date
 
 	FROM source
 	WHERE isdeleted = FALSE
@@ -30,6 +24,3 @@ WITH source AS (
 
 SELECT *
 FROM renamed
-
-
---- excluded columns

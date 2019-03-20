@@ -35,9 +35,6 @@ WITH source AS (
 		emailbounceddate 			AS email_bounced_date,
 		emailbouncedreason 			AS email_bounced_reason,
 
-		--data_quality_score__c AS data_quality_score,
-		--data_quality_description__c AS data_quality_description,
-
 		mailingstreet 				AS mailing_address,
 		mailingcity 				AS mailing_city,
 		mailingstate 				AS mailing_state,
@@ -88,57 +85,3 @@ WITH source AS (
 
 SELECT *
 FROM renamed
-
-
-
-
-
-------excluded
-
----- infer
---infer__infer_band__c AS ,
---infer__infer_hash__c AS ,
---infer__infer_last_modified__c AS ,
---infer__infer_rating__c AS ,
---infer__infer_score__c AS ,
-
----- lean data
---leandata__ld_segment__c AS ,
---leandata__matched_buyer_persona__c AS ,
---leandata__modified_score__c AS ,
---leandata__routing_action__c AS ,
---leandata__tag__c AS ,
-
-----marketo
---mkto_si__add_to_marketo_campaign__c AS ,
---mkto_si__hidedate__c AS ,
---mkto_si__last_interesting_moment_desc__c AS ,
---mkto_si__last_interesting_moment_source__c AS ,
---mkto_si__last_interesting_moment_type__c AS ,
---mkto_si__mkto_lead_score__c AS ,
---mkto_si__priority__c AS ,
---mkto_si__relative_score__c AS ,
---mkto_si__relative_score_value__c AS ,
---mkto_si__sales_insight__c AS ,
---mkto_si__urgency__c AS ,
---mkto_si__urgency_value__c AS ,
---mkto_si__view_in_marketo__c AS ,
---mkto71_acquisition_date__c AS ,
---mkto71_acquisition_program__c AS ,
---mkto71_acquisition_program_id__c AS ,
---mkto71_inferred_city__c AS ,
---mkto71_inferred_company__c AS ,
---mkto71_inferred_country__c AS ,
---mkto71_inferred_metropolitan_area__c AS ,
---mkto71_inferred_phone_area_code__c AS ,
---mkto71_inferred_postal_code__c AS ,
---mkto71_inferred_state_region__c AS ,
---mkto71_lead_score__c AS ,
---mkto71_original_referrer__c AS ,
---mkto71_original_search_engine__c AS ,
---mkto71_original_search_phrase__c AS ,
---mkto71_original_source_info__c AS ,
---mkto71_original_source_type__c AS ,
-
-----zendesk
---zendesk__create_in_zendesk__c AS ,
