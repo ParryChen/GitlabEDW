@@ -33,7 +33,7 @@ default_args = {
 }
 
 # Create the DAG
-dag = DAG("dbt", default_args=default_args, schedule_interval=timedelta(hours=6))
+dag = DAG("dbt", default_args=default_args, schedule_interval="0 */6 * * *")
 
 # BranchPythonOperator functions
 def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
