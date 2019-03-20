@@ -32,6 +32,8 @@ with base as (
 
 SELECT id,
       '{{level}}'::varchar as level_,
+      mrr*12 as arr,
+      RANK() OVER ( PARTITION BY level_ ORDER BY arr DESC) as arr_rank,
       CASE WHEN (mrr*12) < 5000 THEN 'Under 5K'
           WHEN (mrr*12) < 50000 THEN '5K to 50K'
           WHEN (mrr*12) < 100000 THEN '50K to 100K'
@@ -53,4 +55,4 @@ SELECT * FROM {{level}}_get_segmentation
 {% endfor -%}
 )
 SELECT * FROM unioned
-GROUP BY 1, 2, 3
+GROUP BY 1, 2, 3, 4, 5
