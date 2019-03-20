@@ -8,7 +8,7 @@ models:
           description: "Subcription Slug, SFDC Account ID, or SFDC Ultimate Parent Account ID"
           tests:
               - not_null
-        - name: level
+        - name: level_
           description: "Subcription, SFDC Account, or SFDC Ultimate Parent Account"
           tests:
               - not_null
