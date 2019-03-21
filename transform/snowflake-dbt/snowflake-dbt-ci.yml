@@ -73,7 +73,6 @@ snowplow_load_manual:
 
 .dbt_snowflake_archive: &dbt_snowflake_archive
   <<: *dbt_snowflake_archive_script
-
   only:
     refs:
       - master
@@ -86,7 +85,7 @@ dbt_snowflake_archive_manual: &dbt_snowflake_archive_manual
     - branches
   when: manual
 
-dbt_snowflake_manual: &dbt_snowflake_manual
+mr_dbt_manual_not_full_refresh: &dbt_snowflake_manual
   <<: *dbt_snowflake
   script:
     - dbt deps --profiles-dir profile # install packages
@@ -106,7 +105,7 @@ dbt_snowflake_manual: &dbt_snowflake_manual
     - dbt run --profiles-dir profile --target prod --full-refresh
   when: manual
 
-snowflake_mr_dbt_all: &snowflake_mr_dbt_all
+mr_dbt_all: &mr_dbt_all
   <<: *snowflake_dbt_jobs
   script:
     - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
@@ -121,7 +120,7 @@ snowflake_mr_dbt_all: &snowflake_mr_dbt_all
     - branches
   when: manual
 
-snowflake_mr_dbt_exclude_product: &snowflake_mr_dbt_exclude_product
+mr_dbt_exclude_product: &mr_dbt_exclude_product
   <<: *snowflake_dbt_jobs
   script:
     - python3 macro_name_check.py
@@ -134,7 +133,7 @@ snowflake_mr_dbt_exclude_product: &snowflake_mr_dbt_exclude_product
     - branches
   when: manual
 
-snowflake_mr_dbt_snowplow: &snowflake_mr_dbt_snowplow
+mr_dbt_snowplow: &mr_dbt_snowplow
   <<: *snowflake_dbt_jobs
   script:
     - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
@@ -149,7 +148,7 @@ snowflake_mr_dbt_snowplow: &snowflake_mr_dbt_snowplow
     - branches
   when: manual
 
-snowflake_mr_dbt_gitlab_dotcom: &snowflake_mr_dbt_gitlab_dotcom
+mr_dbt_gitlab_dotcom: &mr_dbt_gitlab_dotcom
   <<: *snowflake_dbt_jobs
   script:
     - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
@@ -165,7 +164,7 @@ snowflake_mr_dbt_gitlab_dotcom: &snowflake_mr_dbt_gitlab_dotcom
   when: manual
 
 
-snowflake_mr_dbt_pings: &snowflake_mr_dbt_pings
+mr_dbt_pings: &mr_dbt_pings
   <<: *snowflake_dbt_jobs
   script:
     - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
@@ -181,7 +180,7 @@ snowflake_mr_dbt_pings: &snowflake_mr_dbt_pings
   when: manual
 
 # Model tests
-dbt_snowflake_tests_manual:
+mr_dbt_tests_manual:
   <<: *dbt_snowflake_manual
   stage: model_tests
   script:
