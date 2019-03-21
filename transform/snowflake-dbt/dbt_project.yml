@@ -49,7 +49,7 @@ models:
     post-hook: "{{ logging.log_model_end_event() }}"
     vars:
       database: 'raw'
-      warehouse_name: "{{ env_var('CURRENT_DBT_WAREHOUSE') }}"
+      warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
 
     logging:
       schema: analytics_meta
