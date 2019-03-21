@@ -79,19 +79,8 @@ snowplow_load_manual:
     variables:
       - $SNOWFLAKE_DBT_ARCHIVE
 
-dbt_snowflake_archive_manual: &dbt_snowflake_archive_manual
+mr_dbt_archive_manual: &mr_dbt_archive_manual
   <<: *dbt_snowflake_archive_script
-  only:
-    - branches
-  when: manual
-
-mr_dbt_manual_not_full_refresh: &dbt_snowflake_manual
-  <<: *dbt_snowflake
-  script:
-    - dbt deps --profiles-dir profile # install packages
-    - dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models
-    - dbt archive --profiles-dir profile --target prod # archive tables that snapshot models need
-    - dbt run --profiles-dir profile --target prod --models snapshots # update models that rely on archives
   only:
     - branches
   when: manual
