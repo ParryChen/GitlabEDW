@@ -1,4 +1,4 @@
--- This asserts that a Zuora subscription only has a single ultimate parent account in Salesforce
+-- This asserts that a Zuora subscription lineage only has a single ultimate parent account in Salesforce
 
 WITH parentage AS (
 
