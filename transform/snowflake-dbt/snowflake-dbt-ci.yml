@@ -15,7 +15,7 @@
     - echo $SNOWFLAKE_DATABASE
     - if [ $SNOWFLAKE_DATABASE = "master" ]; then export SNOWFLAKE_TRANSFORM_DATABASE="ANALYTICS"; else export SNOWFLAKE_TRANSFORM_DATABASE="${CI_COMMIT_REF_NAME^^}_ANALYTICS"; fi
     - echo $SNOWFLAKE_TRANSFORM_DATABASE
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XS_WAREHOUSE
+    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XS_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
   tags:
     - analytics
@@ -55,7 +55,7 @@ snowplow_load_manual:
 .dbt_snowflake_full_refresh: &dbt_snowflake
   <<: *snowflake_dbt_jobs
   script:
-    - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
+    - export CURRENT_DBT_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
     - dbt deps --profiles-dir profile # install packages
     - dbt run --profiles-dir profile --target prod --full-refresh
   only:
@@ -88,7 +88,7 @@ mr_dbt_archive_manual: &mr_dbt_archive_manual
 .dbt_snowflake_full_refresh: &dbt_snowflake_full_refresh
   <<: *snowflake_dbt_jobs
   script:
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
+    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
     - dbt deps --profiles-dir profile
     - dbt run --profiles-dir profile --target prod --full-refresh
@@ -97,7 +97,7 @@ mr_dbt_archive_manual: &mr_dbt_archive_manual
 mr_dbt_all: &mr_dbt_all
   <<: *snowflake_dbt_jobs
   script:
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
+    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
     - python3 macro_name_check.py
     - dbt deps --profiles-dir profile
@@ -140,7 +140,7 @@ mr_dbt_snowplow: &mr_dbt_snowplow
 mr_dbt_gitlab_dotcom: &mr_dbt_gitlab_dotcom
   <<: *snowflake_dbt_jobs
   script:
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
+    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
     - python3 macro_name_check.py
     - dbt deps --profiles-dir profile
@@ -156,7 +156,7 @@ mr_dbt_gitlab_dotcom: &mr_dbt_gitlab_dotcom
 mr_dbt_pings: &mr_dbt_pings
   <<: *snowflake_dbt_jobs
   script:
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_TRANSFORM_XL_WAREHOUSE
+    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
     - python3 macro_name_check.py
     - dbt deps --profiles-dir profile
