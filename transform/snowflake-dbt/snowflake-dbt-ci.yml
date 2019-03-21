@@ -170,7 +170,7 @@ mr_dbt_pings: &mr_dbt_pings
 
 # Model tests
 mr_dbt_tests_manual:
-  <<: *dbt_snowflake_manual
+  <<: *snowflake_dbt_jobs
   stage: model_tests
   script:
     - dbt deps --profiles-dir profile
