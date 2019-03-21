@@ -37,38 +37,28 @@ archive:
           unique_key: user_id_18__c
 
 on-run-start:
-    - "{{resume_warehouse(var('resume_warehouse', false), var('xs_warehouse_name'))}}"
+    - "{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"
     - "{{create_udfs()}}"
-    - "{{suspend_warehouse(var('suspend_warehouse', false), var('xs_warehouse_name'))}}"
 
 on-run-end:
-    - "{{resume_warehouse(var('resume_warehouse', false), var('xs_warehouse_name'))}}"
     - "{{grant_usage_to_schemas(schema_name, rolename)}}"
-    - "{{suspend_warehouse(var('suspend_warehouse', false), var('xs_warehouse_name'))}}"
+    - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
 
 models:
+    pre-hook: "{{ logging.log_model_start_event() }}"
+    post-hook: "{{ logging.log_model_end_event() }}"
     vars:
       database: 'raw'
-      xs_warehouse_name: 'transforming_xs'
-      xl_warehouse_name: 'transforming_xl'
+      warehouse_name: "{{ env_var('CURRENT_DBT_WAREHOUSE') }}"
 
     logging:
       schema: analytics_meta
-      pre-hook:
-        - "{{resume_warehouse(var('resume_warehouse', false), var('xl_warehouse_name'))}}"
-      post-hook: 
+      post-hook:
         - "grant select on {{this}} to role bi_reporter"
-        - "{{suspend_warehouse(var('suspend_warehouse', false), var('xl_warehouse_name'))}}"
 
     snowplow:
       schema: analytics
-      pre-hook:
-        - "{{resume_warehouse(var('resume_warehouse', false), var('xl_warehouse_name'))}}"
-        - "{{ logging.log_model_start_event() }}"
-      post-hook:
-        - "grant select on {{this}} to role reporter"
-        - "{{ logging.log_model_end_event() }}"
-        - "{{suspend_warehouse(var('suspend_warehouse', false), var('xl_warehouse_name'))}}"
+      post-hook: "grant select on {{this}} to role reporter"
       vars:
         'snowplow:use_fivetran_interface': false
         'snowplow:events': "{{ref('unnested_events')}}"
@@ -86,35 +76,8 @@ models:
         optional:
           enabled: false
 
-    product_data:
-      pre-hook:
-        - "{{resume_warehouse(var('resume_warehouse', false), var('xl_warehouse_name'))}}"
-        - "{{ logging.log_model_start_event() }}"
-      post-hook:
-        - "grant select on {{this}} to role reporter"
-        - "{{ logging.log_model_end_event() }}"
-        - "{{suspend_warehouse(var('suspend_warehouse', false), var('xl_warehouse_name'))}}"
-      enabled: true
-      materialized: view
-
-      gitlab_dotcom:
-        xf:
-          enabled: true
-          materialized: table
-
-      pings:
-        clean:
-          enabled: true
-          materialized: table
-
-    other_data:
-      pre-hook:
-        - "{{resume_warehouse(var('resume_warehouse', false), var('xs_warehouse_name'))}}"
-        - "{{ logging.log_model_start_event() }}"
-      post-hook:
-        - "grant select on {{this}} to role reporter"
-        - "{{ logging.log_model_end_event() }}"
-        - "{{suspend_warehouse(var('suspend_warehouse', false), var('xs_warehouse_name'))}}"
+    gitlab_snowflake:
+      post-hook: "grant select on {{this}} to role reporter"
       enabled: true
       materialized: view
 
@@ -128,6 +91,11 @@ models:
           enabled: true
           materialized: table
 
+      gitlab_dotcom:
+        xf:
+          enabled: true
+          materialized: table
+
       sheetload:
         xf:
           enabled: true
@@ -135,6 +103,11 @@ models:
 
       netsuite:
         xf:
+          enabled: true
+          materialized: table
+
+      pings:
+        clean:
           enabled: true
           materialized: table
 
