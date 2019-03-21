@@ -4,7 +4,7 @@ config:
 
 gitlab-snowflake:
   outputs:
-    prod:
+    prod_xs:
       type: snowflake
       threads: 16
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
@@ -12,6 +12,16 @@ gitlab-snowflake:
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
       database: "{{ env_var('SNOWFLAKE_TRANSFORM_DATABASE') }}"
       role: "{{ env_var('SNOWFLAKE_TRANSFORM_ROLE') }}"
-      warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_XS_WAREHOUSE') }}"
       schema: "{{ env_var('SNOWFLAKE_TRANSFORM_SCHEMA') }}"
-  target: prod
+    prod_xl:
+      type: snowflake
+      threads: 16
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      database: "{{ env_var('SNOWFLAKE_TRANSFORM_DATABASE') }}"
+      role: "{{ env_var('SNOWFLAKE_TRANSFORM_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_XL_WAREHOUSE') }}"
+      schema: "{{ env_var('SNOWFLAKE_TRANSFORM_SCHEMA') }}"
+  target: prod_xs
