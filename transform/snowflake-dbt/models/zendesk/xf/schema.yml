@@ -1,0 +1,13 @@
+version: 2
+
+models:
+    - name: zendesk_ticket_status
+      description: 
+      columns:
+          - name: priority
+            tests:
+                - not_null
+
+models:
+    - name: zendesk_ticket_ttr
+      description: This is the model for Zendesk ticket time to resolution.
