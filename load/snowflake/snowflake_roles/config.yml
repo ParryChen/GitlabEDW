@@ -146,12 +146,12 @@ roles:
                     - snowflake
             schemas:
                 read:
-                    - analytics.* ## will need to add sensitive schema
+                    - analytics.analytics ##TODO:add sensitive schema
                     - snowflake.account_usage
 
             tables:
                 read:
-                    - analytics.*.*
+                    - analytics.analytics.*
                     - snowflake.account_usage.*
 
     - transformer:
@@ -373,10 +373,10 @@ users:
             - reporter
             - periscope
 
-    - periscope:
+    - periscope_sensitive:
         can_login: yes
         member_of:
-            - reporter
+            - reporter_sensitive
             - periscope_sensitive
 
     - iroussos:
