@@ -475,6 +475,6 @@ warehouses:
     - transforming_xl:
         size: x-large
     
-    - analyst_xs:
+    - transforming_xs:
         size: x-small
         
