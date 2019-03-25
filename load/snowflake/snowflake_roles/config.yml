@@ -251,10 +251,6 @@ roles:
         warehouses:
             - reporting
 
-    - periscope:
-        warehouses:
-            - reporting
-
     - periscope_sensitive:
         warehouses:
             - reporting
@@ -371,7 +367,6 @@ users:
         can_login: yes
         member_of:
             - reporter
-            - periscope
 
     - periscope_sensitive:
         can_login: yes
