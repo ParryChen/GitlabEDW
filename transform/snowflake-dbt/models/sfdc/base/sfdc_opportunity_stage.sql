@@ -1,7 +1,7 @@
 WITH source AS ( 
 
-	SELECT *
-	FROM {{ var("database") }}.salesforce_stitch.opportunitystage
+  SELECT *
+  FROM {{ var("database") }}.salesforce_stitch.opportunitystage
 
 ), mapped_stages AS (
 
@@ -71,7 +71,7 @@ WITH source AS (
 
 ), renamed AS(
 
-	SELECT
+  SELECT
         row_number() OVER (ORDER BY lower(source.id)) AS stage_id,
 
         -- keys
@@ -108,8 +108,8 @@ WITH source AS (
             'Unknown'
         END                             AS stage_state
 
-	FROM source
-	JOIN mapped_stages m 
+  FROM source
+  JOIN mapped_stages m 
   ON m.id = source.id
 
 )
