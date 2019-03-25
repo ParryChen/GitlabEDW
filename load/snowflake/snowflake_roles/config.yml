@@ -372,7 +372,6 @@ users:
         can_login: yes
         member_of:
             - reporter_sensitive
-            - periscope_sensitive
 
     - iroussos:
         can_login: yes
