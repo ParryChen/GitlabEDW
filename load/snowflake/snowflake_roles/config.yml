@@ -156,7 +156,14 @@ roles:
 
     - transformer:
         warehouses:
+            - analyst_xl
+            - analyst_xs
+            - merge_request_xl
+            - merge_request_xs
             - transforming
+            - transforming_s
+            - transforming_xl
+            - transforming_xs
         owns:
             schemas:
                 - analytics.*
