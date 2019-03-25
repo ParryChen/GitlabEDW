@@ -128,12 +128,12 @@ roles:
                     - snowflake
             schemas:
                 read:
-                    - analytics.*
+                    - analytics.analytics
                     - snowflake.account_usage
 
             tables:
                 read:
-                    - analytics.*.*
+                    - analytics.analytics.*
                     - snowflake.account_usage.*
 
     - reporter_sensitive:
