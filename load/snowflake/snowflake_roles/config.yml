@@ -371,16 +371,6 @@ users:
             - transformer
             - gitlab-ci
 
-    - periscope:
-        can_login: yes
-        member_of:
-            - reporter
-
-    - periscope_sensitive:
-        can_login: yes
-        member_of:
-            - reporter_sensitive
-
     - iroussos:
         can_login: yes
         member_of:
@@ -403,6 +393,18 @@ users:
             - securityadmin
             - sysadmin
             - jurbanc
+            
+    - periscope:
+        can_login: yes
+        member_of:
+            - reporter
+            - periscope
+
+    - periscope_sensitive:
+        can_login: yes
+        member_of:
+            - reporter_sensitive
+            - periscope_sensitive            
 
     - ssichak:
         can_login: yes
