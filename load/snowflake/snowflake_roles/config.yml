@@ -136,6 +136,24 @@ roles:
                     - analytics.*.*
                     - snowflake.account_usage.*
 
+    - reporter_sensitive:
+        warehouses:
+            - reporting
+        privileges:
+            databases:
+                read:
+                    - analytics
+                    - snowflake
+            schemas:
+                read:
+                    - analytics.* ## will need to add sensitive schema
+                    - snowflake.account_usage
+
+            tables:
+                read:
+                    - analytics.*.*
+                    - snowflake.account_usage.*
+
     - transformer:
         warehouses:
             - transforming
@@ -226,11 +244,11 @@ roles:
         warehouses:
             - reporting
 
-    - looker:
+    - periscope:
         warehouses:
             - reporting
 
-    - bi_reporter:
+    - periscope_sensitive:
         warehouses:
             - reporting
 
@@ -342,11 +360,17 @@ users:
             - transformer
             - gitlab-ci
 
-    - looker:
+    - periscope:
         can_login: yes
         member_of:
             - reporter
-            - looker
+            - periscope
+
+    - periscope:
+        can_login: yes
+        member_of:
+            - reporter
+            - periscope_sensitive
 
     - iroussos:
         can_login: yes
