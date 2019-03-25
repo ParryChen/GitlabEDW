@@ -10,18 +10,18 @@ WITH sfdc_poc AS (
 
 ), joined AS (
 
-	SELECT
-	    sfdc_poc.*,
-	    owner.name    AS poc_owner_name,
-	    solarch.name  AS solution_architect_name,
-	    tam.name      AS technical_account_manager_name
-	FROM sfdc_poc
-	LEFT JOIN sfdc_users AS owner 
-	ON sfdc_poc.poc_owner_id = owner.id
-	LEFT JOIN sfdc_users AS solarch 
-	ON sfdc_poc.solutions_architect_id = solarch.id
-	LEFT JOIN sfdc_users AS tam 
-	ON sfdc_poc.technical_account_manager_id = tam.id
+    SELECT
+        sfdc_poc.*,
+        owner.name    AS poc_owner_name,
+        solarch.name  AS solution_architect_name,
+        tam.name      AS technical_account_manager_name
+    FROM sfdc_poc
+    LEFT JOIN sfdc_users AS owner 
+    ON sfdc_poc.poc_owner_id = owner.id
+    LEFT JOIN sfdc_users AS solarch 
+    ON sfdc_poc.solutions_architect_id = solarch.id
+    LEFT JOIN sfdc_users AS tam 
+    ON sfdc_poc.technical_account_manager_id = tam.id
 
 )
 

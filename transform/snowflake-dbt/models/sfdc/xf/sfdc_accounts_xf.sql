@@ -32,8 +32,8 @@ with sfdc_account AS (
     SELECT
         sfdc_account.*,
         sfdc_users.name AS technical_account_manager,
-    		parent_account.ultimate_parent_account_name, 
-    		parent_account.ultimate_parent_account_segment,
+            parent_account.ultimate_parent_account_name, 
+            parent_account.ultimate_parent_account_segment,
         sfdc_record_type.record_type_name,
         sfdc_record_type.business_process_id,
         sfdc_record_type.record_type_label,
@@ -44,7 +44,7 @@ with sfdc_account AS (
                 OR account_segment IN('Large', 'Strategic') THEN TRUE
            ELSE FALSE END AS is_large_and_up
     FROM sfdc_account
-	LEFT JOIN parent_account
+    LEFT JOIN parent_account
     ON sfdc_account.ultimate_parent_account_id = parent_account.ultimate_parent_account_id
     LEFT OUTER JOIN sfdc_users
     ON sfdc_account.technical_account_manager_id = sfdc_users.id
