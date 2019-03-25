@@ -435,7 +435,25 @@ users:
 
 # Warehouses
 warehouses:
+    - analyst_xl:
+        size: x-large
+    
+    - analyst_xs:
+        size: x-small
+
+    - engineer_xl:
+        size: x-large
+    
+    - engineer_xs:
+        size: x-small
+
     - loading:
+        size: x-small
+
+    - merge_request_xl:
+        size: x-large
+    
+    - merge_request_xs:
         size: x-small
 
     - reporting:
@@ -443,4 +461,13 @@ warehouses:
 
     - transforming:
         size: x-large
+
+    - transforming_s:
+        size: small
+
+    - transforming_xl:
+        size: x-large
+    
+    - analyst_xs:
+        size: x-small
         
