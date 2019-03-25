@@ -129,14 +129,16 @@ roles:
             schemas:
                 read:
                     - analytics.analytics
+                    - analytics.analytics_meta
                     - snowflake.account_usage
 
             tables:
                 read:
                     - analytics.analytics.*
+                    - analytics.analytics_meta.*
                     - snowflake.account_usage.*
 
-    - reporter_sensitive:
+    - reporter_sensitive: #Right now this matches the reporter role, until we roll out the sensitive schema 
         warehouses:
             - reporting
         privileges:
@@ -147,11 +149,13 @@ roles:
             schemas:
                 read:
                     - analytics.analytics ##TODO:add sensitive schema
+                    - analytics.analytics_meta
                     - snowflake.account_usage
 
             tables:
                 read:
                     - analytics.analytics.*
+                    - analytics.analytics_meta.*
                     - snowflake.account_usage.*
 
     - transformer:
@@ -248,10 +252,6 @@ roles:
                     - raw.gitter.*
 
     - gitlab-ci:
-        warehouses:
-            - reporting
-
-    - periscope_sensitive:
         warehouses:
             - reporting
 
