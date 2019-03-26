@@ -275,7 +275,11 @@ roles:
         owns:
             schemas:
                 - analytics.jurbanc_scratch
-                
+
+    - redash:
+        warehouses: 
+            - reporting                
+
     - periscope:
         warehouses: 
             - reporting
