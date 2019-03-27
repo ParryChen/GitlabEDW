@@ -28,11 +28,12 @@ default_args = {
     "owner": "airflow",
     "retries": 1,
     "retry_delay": timedelta(minutes=1),
-    "start_date": datetime(2019, 1, 1),
+    "start_date": datetime(2019, 1, 1, 0, 0, 0),
+    "trigger_rule": "all_done",
 }
 
 # Create the DAG
-dag = DAG("dbt", default_args=default_args, schedule_interval=timedelta(hours=6))
+dag = DAG("dbt", default_args=default_args, schedule_interval="0 */6 * * *")
 
 # BranchPythonOperator functions
 def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
@@ -44,9 +45,12 @@ def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
     for the DAG, then run a full_refresh. This ensures only one full_refresh is
     run every week.
     """
+
+    ## TODO: make this not hardcoded
+    SCHEDULE_INTERVAL_HOURS = 6
     current_weekday = timestamp.isoweekday()
     current_seconds = timestamp.hour * 3600
-    dag_interval = dag.schedule_interval.total_seconds()
+    dag_interval = SCHEDULE_INTERVAL_HOURS * 3600
 
     # run a full-refresh once per week (on sunday early AM)
     if current_weekday == 7 and dag_interval >= current_seconds:
@@ -64,9 +68,9 @@ def dbt_archive_or_none(timestamp: datetime) -> str:
     """
     print(timestamp.hour)
     if timestamp.hour % 6 == 0 or timestamp.hour == 0:
-        return "dbt_archive"
+        return "dbt-archive"
     else:
-        return "dummy"
+        return "skip-dbt-archive"
 
 
 # Set the git command for the containers
