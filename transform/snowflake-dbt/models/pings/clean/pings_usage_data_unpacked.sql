@@ -8,18 +8,13 @@
 
 
 {%- call statement('stats_used', fetch_result=True) -%}
-    SELECT DISTINCT f.key
-      FROM {{ ref('pings_usage_data') }},
+ SELECT DISTINCT f.key
+ FROM AMRVALJEVICH_SCRATCH_analytics.pings_usage_data,
         lateral flatten(input => pings_usage_data.stats_used) f
 {%- endcall -%}
 
 {%- set stats = load_result('stats_used') -%}
 {%- set stats_data = stats['data'] -%}
-{%- set data_labels = [] -%}
-{%- for row in stats_data -%}
-    {{ data_labels.append(row[0]) }}
-{% endfor %}
-
 
 WITH usage_data AS (
     SELECT * FROM {{ ref('pings_usage_data') }}
@@ -56,9 +51,11 @@ SELECT
     ELSE null END             AS edition_type,
   hostname,
   host_id,
-  {%- for field in data_labels -%}
-  (stats_used[{{field}}]::numeric)                            AS {{field}},
+
+  {%- for row in stats_data -%}
+  stats_used['{{row[0]}}']::numeric                            AS {{row[0]}},
   {%- endfor -%}
+
   concat(concat(SPLIT_PART(version, '.', 1), '.'), SPLIT_PART(version, '.', 2)) AS major_version
 FROM usage_data
 {% if is_incremental() %}
