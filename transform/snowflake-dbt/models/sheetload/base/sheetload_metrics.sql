@@ -38,7 +38,7 @@ WITH source AS (
 			nullif(csat::float, '')							as csat,
 			nullif(on_prem_sla::float, '')					as on_prem_sla,
 			nullif(sub_sla::float, '')						as sub_sla
-, '')
+
 	FROM source
 
 )
