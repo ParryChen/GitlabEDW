@@ -1,4 +1,3 @@
---What is the breakdown for ticket severity?
 WITH zendesk_tickets AS (
 
   SELECT *
@@ -11,7 +10,8 @@ WITH zendesk_tickets AS (
 
 )
 
-SELECT  zendesk_tickets.priority                          AS priority,
+SELECT  zendesk_org.organization_id                       AS organization_id,
+        zendesk_tickets.priority                          AS priority,
         zendesk_tickets.recipient                         AS recipient,
         zendesk_org.market_segment                        AS market_segment,
         zendesk_tickets.status                            AS ticket_status,

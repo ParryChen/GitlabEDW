@@ -20,6 +20,3 @@ SELECT  zendesk_tickets.status                                                  
 FROM zendesk_ticket_metrics
 JOIN zendesk_tickets
   ON zendesk_ticket_metrics.ticket_id = zendesk_tickets.ticket_id
-WHERE zendesk_tickets.status = 'closed'
-
-first_resolution_time_in_minutes_business

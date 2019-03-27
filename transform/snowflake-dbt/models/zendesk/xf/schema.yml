@@ -2,12 +2,93 @@ version: 2
 
 models:
     - name: zendesk_ticket_status
-      description: 
+      description: Zendesk ticket severity
       columns:
-          - name: priority
+          - name: organization_id
+            description: 
             tests:
-                - not_null
+              - not_null
+          - name: priority
+            description: Zendesk ticket priority status
+            tests:
+              - not_null
+          - name: recipient
+            description: Zendesk ticket recipient email address
+            tests:
+          - name: market_segment
+            description: Zendesk ticket market segment
+              - not_null
+            tests:
+          - name: ticket_status
+            description: Zendesk ticket status
+            tests:
+              - not_null
+          - name: satisfaction_rating
+            description: Zendesk ticket satisfaction rating status
+            tests:
+              - not_null
+          - name: date_submitted
+            description: Zendesk ticket date submitted time stamp
+            tests:
+              - not_null
+          - name: month_submitted
+            description: Zendesk ticket month submitted
+            tests:
+              - not_null
+          - name: dayofweek_submitted
+            description: Zendesk ticket day of week submitted
+            tests:
+              - not_null
+          - name: hour_submitted
+            description: Zendesk ticket time of day submitted
+            tests:
+              - not_null
 
-models:
     - name: zendesk_ticket_ttr
       description: This is the model for Zendesk ticket time to resolution.
+      columns:
+          - name: status
+            description: Zendesk ticket status
+            tests:
+              - not_null
+          - name: creation_date
+            description: Zendesk ticket creation date
+            tests:
+              - not_null
+          - name: solved_date
+            description: Zendesk ticket solved date
+            tests:
+              - not_null
+          - name: total_replies
+            description: Zendesk ticket total number of replies
+            tests:
+              - not_null
+          - name: first_resolution_bus_hours
+            description: Zendesk ticket first resolution time in business hour minutes.
+            tests:
+              - not_null
+          - name: final_resolution_bus_hours,
+            description: Zendesk ticket final resolution time in business hour minutes.
+            tests:
+              - not_null
+          - name: time_between_res_bus_hours,
+            description: Zendesk ticket time between first and final resolution in business hour minutes.
+            tests:
+              - not_null
+          - name: first_resolution_cal_hours
+            description: Zendesk ticket first resolution time in calendar hour minutes.
+            tests:
+              - not_null
+          - name: final_resolution_cal_hours
+            description: Zendesk ticket final resolution time in calendar hour minutes.
+            tests:
+              - not_null
+          - name: time_between_res_cal_hours
+            description: Zendesk ticket time between first and final resolution time in calendar minutes.
+            tests:
+              - not_null
+
+
+
+
+  
