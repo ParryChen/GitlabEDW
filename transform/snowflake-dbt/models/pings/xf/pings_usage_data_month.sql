@@ -22,12 +22,11 @@ WITH usage_data as (
     SELECT  md5(usage_data.uuid || date_trunc('month', usage_data.created_at)::date)                         AS unique_key,
             md5(usage_data.uuid || (date_trunc('month', usage_data.created_at) + INTERVAL '1 month') ::date) AS next_unique_key,
             uuid                                                                                             AS uuid,
+            DATE_TRUNC('month', created_at)                                                                  AS created_at,
 
             {%- for row in load_result('stats_used')['data'] -%}
-            max({{row[1]}})                                                                                  AS {{row[1]}},
+            max({{row[1]}})                                                                                  AS {{row[1]}} {{ "," if not loop.last }}
             {%- endfor -%}
-
-            DATE_TRUNC('month', created_at)                                                                  AS created_at
 
     FROM usage_data
     GROUP BY 1, 2, 3, 4
