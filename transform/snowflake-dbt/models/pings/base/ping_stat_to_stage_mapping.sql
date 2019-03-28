@@ -3,8 +3,7 @@
 
 WITH source as (
 
-    SELECT *
-    FROM {{ this.schema }}.ping_metrics_to_stage_mapping_data
+    SELECT * FROM {{ this.schema }}.ping_metrics_to_stage_mapping_data
 )
 
-select * from source
+SELECT * FROM source
