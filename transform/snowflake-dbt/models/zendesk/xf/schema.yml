@@ -1,10 +1,84 @@
 version: 2
 
 models:
-    - name: zendesk_ticket_status
+    - name: zendesk_ticket_csat
       description: Zendesk ticket severity
+      columns:
+          - name: organization_id
+            description: This is the Zendesk organization id.
+            tests:
+              - not_null
+          - name: market_segment
+            description: This is the Zendesk ticket market segment.
+            tests:
+              - not_null
+          - name: ticket_status
+            description: This is the Zendesk ticket open/close status.
+            tests:
+              - not_null
+          - name: satisfaction_rating
+            description: This is the Zendesk ticket satisfaction rating status.
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['offered', 'good', 'bad']
+          - name: date_submitted
+            description: This is the Zendesk ticket date submitted time stamp.
+            tests:
+              - not_null
+          - name: month_submitted
+            description: This is the Zendesk ticket month submitted.
+            tests:
+              - not_null
+          - name: dayofweek_submitted
+            description: This is the Zendesk ticket day of week submitted.
+            tests:
+              - not_null
+          - name: hour_submitted
+            description: This is the Zendesk ticket time of day submitted.
+            tests:
+              - not_null
 
-
-    - name: zendesk_ticket_ttr
+    - name: zendesk_ticket_time_sla
       description: This is the model for Zendesk ticket time to resolution.
-      
+      columns:
+          - name: organization_id
+            description: Zendesk ticket organization id.
+            tests:
+              - not_null
+          - name: sfdc_id
+            description: This is the Zendesk ticket corresponding Salesforce ID.
+            tests:
+              - not_null
+          - name: status
+            description: This is the Zendesk ticket status.
+            tests:
+              - not_null
+          - name: creation_date
+            description: This is the Zendesk ticket creation date.
+            tests:
+              - not_null
+          - name: solved_date
+            description: This is the Zendesk ticket solved date.
+            tests:
+              - not_null
+          - name: total_replies
+            description: This is the Zendesk ticket total number of replies.
+            tests:
+              - not_null
+          - name: first_resolution_bus_hours
+            description: This is the Zendesk ticket first resolution time in business hour minutes.
+            tests:
+              - not_null
+          - name: final_resolution_bus_hours
+            description: This is the Zendesk ticket final resolution time in business hour minutes.
+            tests:
+              - not_null
+          - name: first_resolution_cal_hours
+            description: This is the Zendesk ticket first resolution time in calendar hour minutes.
+            tests:
+              - not_null
+          - name: final_resolution_cal_hours
+            description: This is the Zendesk ticket final resolution time in calendar hour minutes.
+            tests:
+              - not_null
