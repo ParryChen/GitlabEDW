@@ -1,3 +1,4 @@
+  -- depends_on: {{ ref('pings_usage_data') }}
 {{
   config(
     materialized='incremental',

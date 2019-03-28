@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('pings_usage_data') }}
 {%- call statement('stats_used', fetch_result=True) -%}
  SELECT DISTINCT f.key
  FROM {{ ref('pings_usage_data') }},
