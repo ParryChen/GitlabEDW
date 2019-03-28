@@ -1,10 +1,6 @@
 -- depends_on: {{ ref('pings_usage_data') }}
 
-{%- call statement('stats_used', fetch_result=True) -%}
- SELECT DISTINCT f.key
- FROM {{ ref('pings_usage_data') }},
-        lateral flatten(input => {{ ref('pings_usage_data') }}.stats_used) f
-{%- endcall -%}
+{{get_pings_json_keys()}}
 
 WITH usage_month as (
 
@@ -14,7 +10,7 @@ WITH usage_month as (
 
 SELECT  DISTINCT *,
         {%- for row in load_result('stats_used')['data'] -%}
-        {{ case_when_boolean_int("row[0]") }}                                       AS {{row[0]}}_active,
+        {{ case_when_boolean_int("row[1]") }}                                       AS {{row[0]}}_active,
         {%- endfor -%}
         *
 FROM usage_month

@@ -1,4 +1,4 @@
-  -- depends_on: {{ ref('pings_usage_data') }}
+-- depends_on: {{ ref('pings_usage_data') }}
 {{
   config(
     materialized='incremental',
@@ -7,11 +7,7 @@
   )
 }}
 
-{%- call statement('stats_used', fetch_result=True) -%}
- SELECT DISTINCT f.key
- FROM {{ ref('pings_usage_data') }},
-        lateral flatten(input => {{ ref('pings_usage_data') }}.stats_used) f
-{%- endcall -%}
+{{get_pings_json_keys()}}
 
 WITH usage_data as (
 
@@ -51,7 +47,7 @@ SELECT  id,
         host_id,
 
         {%- for row in load_result('stats_used')['data'] -%}
-        stats_used['{{row[0]}}']::numeric                                               AS {{row[0]}},
+        stats_used:{{row[0]}}::numeric                                                  AS {{row[1]}},
         {%- endfor -%}
 
         concat(concat(SPLIT_PART(version, '.', 1), '.'), SPLIT_PART(version, '.', 2))   AS major_version

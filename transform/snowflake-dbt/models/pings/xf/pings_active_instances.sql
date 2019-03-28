@@ -19,11 +19,9 @@ with version_checks as (
 
 ), active_instances as (
 
-    SELECT *
-    FROM
-    version_checks
+    SELECT * FROM version_checks
     UNION ALL
-    usage_data
+    SELECT * FROM usage_data
 
 ), active_instances_w_first_ping as (
 

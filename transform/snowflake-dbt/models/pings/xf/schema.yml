@@ -7,7 +7,9 @@ models:
           - name: host_id
           - name: ping_type
             description: an instance checked for new version or send a usage ping
+
     - name: pings_usage_data_boolean
+      description: converts all ping values to either 0 or 1 in order to determine if a given metric was used or not.
       columns:
           - name: created_at
             tests:
@@ -15,10 +17,13 @@ models:
           - name: unique_key
             tests:
                 - not_null
+                - unique
           - name: uuid
             tests:
                 - not_null
+
     - name: pings_usage_data_month
+      description: pings data values for this month and the next.
       columns:
           - name: created_at
             tests:
@@ -26,9 +31,25 @@ models:
           - name: unique_key
             tests:
                 - not_null
+                - unique
           - name: uuid
             tests:
                 - not_null
+
+    - name: pings_usage_data_monthly_change
+      description: '{{ doc("pings_usage_data_mom_change") }}'
+      columns:
+          - name: unique_key
+            tests:
+              - not_null
+              - unique
+          - name: main_edition
+            description: Comes from [this section of the code](https://gitlab.com/gitlab-org/gitlab-ee/blob/2dae25c3b780205f072833cd290e481dae436f3b/lib/gitlab/usage_data.rb#L154)
+            tests:
+                - accepted_values:
+                    values:
+                        - EE
+                        - CE
     - name: pings_usage_data_unpacked
       columns:
           - name: main_edition
@@ -41,5 +62,4 @@ models:
           - name: uuid
             tests:
                 - not_null
-    - name: pings_usage_data_mom_change
-      description: '{{ doc("pings_usage_data_mom_change") }}'
+

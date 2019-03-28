@@ -1,4 +1,4 @@
-  -- depends_on: {{ ref('pings_usage_data') }}
+-- depends_on: {{ ref('pings_usage_data') }}
 {{
   config(
     materialized='incremental',
@@ -7,11 +7,7 @@
   )
 }}
 
-{%- call statement('stats_used', fetch_result=True) -%}
- SELECT DISTINCT f.key
- FROM {{ ref('pings_usage_data') }},
-        lateral flatten(input => {{ ref('pings_usage_data') }}.stats_used) f
-{%- endcall -%}
+{{get_pings_json_keys()}}
 
 WITH pings_mom_change as (
 
@@ -22,7 +18,7 @@ WITH pings_mom_change as (
           edition_type                        AS edition_type,
 
           {%- for row in load_result('stats_used')['data'] -%}
-          {{ monthly_change(row[0]) }},
+          {{ monthly_change(row[1]) }},
           {%- endfor -%}
 
           created_at                          AS created_at

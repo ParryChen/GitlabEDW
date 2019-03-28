@@ -7,11 +7,7 @@
   )
 }}
 
-{%- call statement('stats_used', fetch_result=True) -%}
- SELECT DISTINCT f.key
- FROM {{ ref('pings_usage_data') }},
-        lateral flatten(input => {{ ref('pings_usage_data') }}.stats_used) f
-{%- endcall -%}
+{{get_pings_json_keys()}}
 
 
 WITH usage_data as (
@@ -28,7 +24,7 @@ WITH usage_data as (
             uuid                                                                                             AS uuid,
 
             {%- for row in load_result('stats_used')['data'] -%}
-            max({{row[0]}})                                                                                  AS {{row[0]}},
+            max({{row[1]}})                                                                                  AS {{row[0]}},
             {%- endfor -%}
 
             DATE_TRUNC('month', created_at)                                                                  AS created_at

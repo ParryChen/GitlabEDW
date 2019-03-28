@@ -1,6 +1,8 @@
 version: 2
 
 models:
+    - name: ping_stat_to_stage_mapping
+      description: mapping of metrics in the pings data to a stage, the data for this base model must be populated using `dbt seed`
     - name: pings_avg_cycle_analytics_tappg
       description: '{{ doc("tappg_model") }}'
     - name: pings_avg_cycle_analytics_version
