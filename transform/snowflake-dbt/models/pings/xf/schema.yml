@@ -37,7 +37,7 @@ models:
                 - not_null
 
     - name: pings_usage_data_monthly_change
-      description: '{{ doc("pings_usage_data_mom_change") }}'
+      description: '{{ doc("pings_usage_data_monthly_change") }}'
       columns:
           - name: unique_key
             tests:
