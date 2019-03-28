@@ -27,8 +27,8 @@ SELECT  zendesk_tickets.organization_id                                         
         zendesk_ticket_metrics.first_resolution_time_in_minutes_business_hours  AS first_resolution_bus_hours,
         zendesk_ticket_metrics.full_resolution_time_in_minutes_business_hours   AS final_resolution_bus_hours,
         final_resolution_bus_hours - first_resolution_bus_hours                 AS time_between_res_bus_hours,
-        zendesk_ticket_metrics.FIRST_RESOLUTION_TIME_IN_MINUTES_calendar_hours  AS first_resolution_cal_hours,
-        zendesk_ticket_metrics.FULL_RESOLUTION_TIME_IN_MINUTES_calendar_hours   AS final_resolution_cal_hours,
+        zendesk_ticket_metrics.first_resolution_time_in_minutes_calendar_hours  AS first_resolution_cal_hours,
+        zendesk_ticket_metrics.full_resolution_time_in_minutes_calendar_hours   AS final_resolution_cal_hours,
         final_resolution_cal_hours - first_resolution_cal_hours                 AS time_between_res_cal_hours
 FROM zendesk_tickets
 INNER JOIN zendesk_ticket_metrics
