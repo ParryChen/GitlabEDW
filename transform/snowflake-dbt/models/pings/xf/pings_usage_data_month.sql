@@ -24,7 +24,7 @@ WITH usage_data as (
             uuid                                                                                             AS uuid,
 
             {%- for row in load_result('stats_used')['data'] -%}
-            max({{row[1]}})                                                                                  AS {{row[0]}},
+            max({{row[1]}})                                                                                  AS {{row[1]}},
             {%- endfor -%}
 
             DATE_TRUNC('month', created_at)                                                                  AS created_at

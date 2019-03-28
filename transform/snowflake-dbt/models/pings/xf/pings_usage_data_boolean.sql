@@ -10,7 +10,7 @@ WITH usage_month as (
 
 SELECT  DISTINCT *,
         {%- for row in load_result('stats_used')['data'] -%}
-        {{ case_when_boolean_int("row[1]") }}                                       AS {{row[0]}}_active,
+        {{ case_when_boolean_int("row[1]") }}                                       AS {{row[1]}}_active,
         {%- endfor -%}
         *
 FROM usage_month
