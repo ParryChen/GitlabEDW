@@ -1,7 +1,6 @@
 with source as (
 
     SELECT *
-
     FROM {{ var("database") }}.zendesk_stitch.ticket_metrics
 
 ),
