@@ -1,5 +1,3 @@
--- depends_on: {{ ref('pings_usage_data') }}
-
 {{
   config(
     materialized='incremental',
@@ -27,6 +25,7 @@ WITH usage_data AS (
 
       {%- for row in load_result('stats_used')['data'] -%}
       max({{row[0]}})                                                             AS {{row[0]}},
+
       {%- endfor -%}
 
       DATE_TRUNC('month', created_at)                                             AS created_at

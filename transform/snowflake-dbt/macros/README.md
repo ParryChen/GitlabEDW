@@ -90,21 +90,3 @@ Usage:
 ```
 Used in:
 - zuora_subscription.sql
-
-## Get JSON Keys ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/get_pings_json_keys.sql))
-This macro takes a json column and extracts they name of all the keys
-Usage:
-```
-{{ get_pings_json_keys() }}
-```
-
-Data will be available by calling:
-
-````load_result('stats_used')```
-
-Used in:
-- pings_usage_data_monthly_change.sql
-- pings_usage_data_unpacked.sql
-- pings_usage_data_boolean.sql
-- pings_usage_data_month_sql
-
