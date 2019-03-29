@@ -17,7 +17,6 @@ models:
           - name: unique_key
             tests:
                 - not_null
-                - unique
           - name: uuid
             tests:
                 - not_null
@@ -31,7 +30,6 @@ models:
           - name: unique_key
             tests:
                 - not_null
-                - unique
           - name: uuid
             tests:
                 - not_null
@@ -42,7 +40,6 @@ models:
           - name: unique_key
             tests:
               - not_null
-              - unique
           - name: main_edition
             description: Comes from [this section of the code](https://gitlab.com/gitlab-org/gitlab-ee/blob/2dae25c3b780205f072833cd290e481dae436f3b/lib/gitlab/usage_data.rb#L154)
             tests:
