@@ -14,3 +14,4 @@ with {% for name in names %} {{name}} as (
 SELECT * 
 FROM unioned
 {{ dbt_utils.group_by(n=22) }}
+where hostname != 'staging.gitlab.com'
