@@ -1,11 +1,15 @@
 {% set names = ['pings_avg_cycle_analytics_version', 'pings_avg_cycle_analytics_tappg'] %}
 
 with {% for name in names %} {{name}} as (
-    SELECT * FROM {{ref(name)}}
+    SELECT *
+    FROM {{ref(name)}}
+    WHERE hostname != 'staging.gitlab.com'
+
 ), {%- endfor -%} unioned as (
 
 {%- for name in names -%} 
     SELECT *  FROM {{name}}
+    WHERE hostname != 'staging.gitlab.com'
     {% if not loop.last %} UNION ALL {% endif %}
 {%- endfor -%}
 
@@ -14,4 +18,3 @@ with {% for name in names %} {{name}} as (
 SELECT * 
 FROM unioned
 {{ dbt_utils.group_by(n=24) }}
-where hostname != 'staging.gitlab.com'
