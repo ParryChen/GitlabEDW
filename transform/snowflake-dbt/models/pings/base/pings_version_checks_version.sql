@@ -4,13 +4,15 @@ with source as (
 
 ), renamed as (
 
-	SELECT  created_at,
-          gitlab_version,
+	SELECT  id,
           host_id,
-          id,
+
+	        created_at,
+          updated_at,
+
+          gitlab_version,
           referer_url,
-          request_data,
-          updated_at
+          request_data
 	FROM source
 )
 

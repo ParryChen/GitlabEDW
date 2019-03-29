@@ -3,27 +3,33 @@ WITH source as (
     SELECT * FROM {{ var("database") }}.tap_postgres.version_db_usage_data
 )
 
-SELECT  active_user_count,
+SELECT  id,
+
         created_at,
-        historical_max_users,
-        id,
+        recorded_at,
+        updated_at,
+
         license_expires_at,
         license_id,
         license_starts_at,
         license_user_count,
-        recorded_at,
-        source_ip,
-        stats,
-        updated_at,
-        version,
-        hostname,
-        counts,
-        uuid,
-        edition,
         license_add_ons,
-        mattermost_enabled,
+
+        source_ip,
+        hostname,
         host_id,
+        uuid,
+
+        version,
+        edition,
         installation_type,
+
+        stats,
+        counts,
+        mattermost_enabled,
+        active_user_count,
+        historical_max_users,
+
         parse_json(stats) as stats_used
 FROM source
 WHERE uuid IS NOT NULL
