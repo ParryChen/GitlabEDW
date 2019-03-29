@@ -1,8 +1,10 @@
+{{ config(schema='analytics') }}
+
 WITH zendesk_tickets AS (
 
   SELECT *
   FROM {{ref('zendesk_tickets')}}
-  WHERE zendesk_tickets.status  = 'closed'
+  WHERE zendesk_tickets.ticket_status  = 'closed'
 
 ), zendesk_ticket_metrics AS (
 
@@ -18,18 +20,18 @@ WITH zendesk_tickets AS (
 
 
 
-SELECT  zendesk_tickets.organization_id                                         AS organization_id,
-        zendesk_organizations.sfdc_id                                           AS sfdc_id,
-        zendesk_tickets.ticket_status                                           AS status,
-        zendesk_ticket_metrics.created_at                                       AS creation_date,
-        zendesk_ticket_metrics.solved_at                                        AS solved_date,
-        zendesk_ticket_metrics.replies                                          AS total_replies,
-        zendesk_ticket_metrics.first_resolution_time_in_minutes_business_hours  AS first_resolution_business_hours,
-        zendesk_ticket_metrics.full_resolution_time_in_minutes_business_hours   AS final_resolution_business_hours,
-        final_resolution_business_hours - first_resolution_business_hours       AS time_between_res_business_hours,
-        zendesk_ticket_metrics.first_resolution_time_in_minutes_calendar_hours  AS first_resolution_calendar_hours,
-        zendesk_ticket_metrics.full_resolution_time_in_minutes_calendar_hours   AS final_resolution_calendar_hours,
-        final_resolution_calendar_hours - first_resolution_calendar_hours       AS time_between_res_cal_hours
+SELECT  zendesk_tickets.organization_id,                                                 
+        zendesk_organizations.sfdc_id,                                                  
+        zendesk_tickets.ticket_status,                                                   
+        zendesk_ticket_metrics.creation_date,                                             
+        zendesk_ticket_metrics.solved_date,
+        zendesk_ticket_metrics.total_replies,                                                  
+        zendesk_ticket_metrics.first_resolution_time_in_minutes_during_business_hours,   
+        zendesk_ticket_metrics.full_resolution_time_in_minutes_during_business_hours,    
+        full_resolution_time_in_minutes_during_business_hours - first_resolution_time_in_minutes_during_business_hours   AS time_between_resolutions_during_business_hours,
+        zendesk_ticket_metrics.first_resolution_time_in_minutes_during_calendar_hours,   
+        zendesk_ticket_metrics.full_resolution_time_in_minutes_during_calendar_hours,    
+        full_resolution_time_in_minutes_during_calendar_hours - first_resolution_time_in_minutes_during_calendar_hours    AS time_between_resolutions_during_calendar_hours
 FROM zendesk_tickets
 INNER JOIN zendesk_ticket_metrics
   ON zendesk_ticket_metrics.ticket_id = zendesk_tickets.ticket_id

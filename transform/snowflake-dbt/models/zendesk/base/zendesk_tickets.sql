@@ -18,9 +18,9 @@ renamed as (
         submitter_id,
         
         --fields
-        status,
+        status                      as ticket_status,
         priority                    as ticket_priority,
-        subject,
+        subject                     as ticket_subject,
         recipient                   as ticket_recipient,
         'type'                      as ticket_type,
         url                         as api_url,
@@ -28,8 +28,8 @@ renamed as (
         satisfaction_rating:score   as satisfaction_rating_score, 
         
         --dates
-        created_at,
-        updated_at
+        created_at                  as date_created,
+        updated_at                  as date_updated
         
     FROM source
     
