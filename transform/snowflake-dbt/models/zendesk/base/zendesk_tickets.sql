@@ -19,9 +19,9 @@ renamed as (
         
         --fields
         status,
-        priority,
+        priority                    as ticket_priority,
         subject,
-        recipient,
+        recipient                   as ticket_recipient,
         'type'                      as ticket_type,
         url                         as api_url,
         -- added ':score'

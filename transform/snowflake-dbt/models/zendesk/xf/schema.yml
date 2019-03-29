@@ -9,7 +9,7 @@ models:
             tests:
               - not_null
           - name: market_segment
-            description: This is the Zendesk ticket market segment.
+            description: This is the Zendesk organization market segment.
             tests:
               - not_null
           - name: ticket_status
