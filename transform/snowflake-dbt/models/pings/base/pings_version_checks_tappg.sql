@@ -1,6 +1,7 @@
 with source as (
 
-  SELECT * FROM {{ var("database") }}.tap_postgres.version_db_version_checks
+  SELECT * 
+  FROM {{ var("database") }}.tap_postgres.version_db_version_checks
 
 ), renamed as (
 
