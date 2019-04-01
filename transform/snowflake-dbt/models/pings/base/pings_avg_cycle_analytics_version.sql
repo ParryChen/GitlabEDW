@@ -2,7 +2,8 @@
 
 WITH source AS (
 
-  SELECT * FROM {{ var("database") }}.version_db.avg_cycle_analytics
+  SELECT * 
+  FROM {{ var("database") }}.version_db.avg_cycle_analytics
 
 ), renamed AS (
 
