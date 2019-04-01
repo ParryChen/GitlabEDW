@@ -1,6 +1,7 @@
 with source as (
 
-  SELECT * FROM {{ var("database") }}.gcloud_postgres_stitch.version_version_checks
+  SELECT * 
+  FROM {{ var("database") }}.gcloud_postgres_stitch.version_version_checks
 
 ), renamed as (
 
