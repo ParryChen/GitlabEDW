@@ -1,6 +1,6 @@
 WITH source AS (
 
-	SELECT * FROM {{ var("database") }}.tap_postgres.version_db_avg_cycle_analytics
+  SELECT * FROM {{ var("database") }}.tap_postgres.version_db_avg_cycle_analytics
 
 ), renamed AS (
 

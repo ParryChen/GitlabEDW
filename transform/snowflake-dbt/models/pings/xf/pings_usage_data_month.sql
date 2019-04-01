@@ -1,21 +1,11 @@
 -- depends_on: {{ ref('pings_usage_data') }}
 
-{{
-  config(
-    materialized='incremental',
-    unique_key='unique_key'
-  )
-}}
-
 {{get_pings_json_keys()}}
 
 
 WITH usage_data as (
 
     SELECT * FROM {{ ref('pings_usage_data_unpacked') }}
-    {% if is_incremental() %}
-        WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE) - interval '1 month'
-    {% endif %}
 
 ), usage_data_month_base as (
 
