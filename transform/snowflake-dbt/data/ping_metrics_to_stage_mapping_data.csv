@@ -7,7 +7,7 @@ campaigns,
 keys,
 observations,
 uploads,
-in_review_folder, 
+in_review_folder,
 campaigns_imported_from_github,manage
 web_hooks,create
 projects_slack_notifications_active,configure
