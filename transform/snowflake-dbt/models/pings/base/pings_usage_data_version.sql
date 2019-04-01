@@ -1,6 +1,7 @@
 WITH source as (
 
-    SELECT * FROM {{ var("database") }}.gcloud_postgres_stitch.version_usage_data
+    SELECT * 
+    FROM {{ var("database") }}.gcloud_postgres_stitch.version_usage_data
 )
 
 SELECT  id,
