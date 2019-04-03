@@ -31,6 +31,14 @@ models:
     - name: zendesk_ticket_time_sla
       description: This is the model for ticket time to resolution.
       columns:
+          - name: ticket_id
+            description: ticket id.
+            tests:
+              - unique
+          - name: ticket_priority
+            description: ticket priority
+            tests:
+              - not_null
           - name: organization_id
             description: ticket organization id.
             tests:
