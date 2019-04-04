@@ -17,6 +17,8 @@ WITH zendesk_tickets AS (
 
   SELECT *
   FROM {{ref('zendesk_ticket_metrics')}}
+  WHERE NOT reply_time_in_minutes_during_calendar_hours = 'null'
+
 
 ), zendesk_organizations AS (
 
@@ -57,14 +59,20 @@ SELECT zendesk_tickets.ticket_id,
         AND hour_submitted > 20
         AND reply_time_in_minutes_during_calendar_hours <= ((24 - hour_submitted) * 60) + 2880 + ((4 - (24 - hour_submitted)) * 60)
         THEN 'Met'
+    WHEN ticket_priority = 'high' AND day_of_week_submitted = 6 OR day_of_week_submitted = 7 AND reply_time_in_minutes_during_calendar_hours <= 2880 + (4 * 60)
+        THEN 'Met'
     WHEN reply_time_in_minutes_during_calendar_hours <= 480 
         AND ticket_priority = 'normal' THEN 'Met'
     WHEN ticket_priority = 'normal' AND day_of_week_submitted = 5 AND hour_submitted > 16
         AND reply_time_in_minutes_during_calendar_hours <= ((24 - hour_submitted) * 60) + 2880 + ((8 - (24 - hour_submitted)) * 60)
         THEN 'Met'
+    WHEN ticket_priority = 'normal' AND day_of_week_submitted = 6 OR day_of_week_submitted = 7 AND reply_time_in_minutes_during_calendar_hours <= 2880 + (8 * 60)
+        THEN 'Met'
     WHEN reply_time_in_minutes_during_calendar_hours <= 1440 AND ticket_priority = 'low' THEN 'Met'
     WHEN ticket_priority = 'low' AND day_of_week_submitted = 5 AND hour_submitted > 0
         AND reply_time_in_minutes_during_calendar_hours <= ((24 - hour_submitted)*60) + 2880 + ((24- (24 - hour_submitted))*60)
+        THEN 'Met'
+    WHEN ticket_priority = 'low' AND day_of_week_submitted = 6 OR day_of_week_submitted = 7 AND reply_time_in_minutes_during_calendar_hours <= 2880 + (24 * 60)
         THEN 'Met'
     ELSE NULL
     END                                                                                                           AS sla_status
