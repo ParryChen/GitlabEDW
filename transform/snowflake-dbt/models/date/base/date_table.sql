@@ -72,7 +72,7 @@ SELECT date_day,
 
 		LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year, first_day_of_week ORDER BY date_day) AS last_day_of_week,
 
-		(fiscal_year || '-' || DECODE(extract(quarter,date_day),
+		(year_actual || '-' || DECODE(extract(quarter,date_day),
 		           1, 'Q1',
 		           2, 'Q2',
 		           3, 'Q3',
