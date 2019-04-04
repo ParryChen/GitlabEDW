@@ -1,3 +1,5 @@
+{{ config(schema='analytics') }}
+
 with date_spine AS (
 
 	{{ dbt_utils.date_spine(
