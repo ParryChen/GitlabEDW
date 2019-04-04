@@ -54,13 +54,16 @@ SELECT date_day,
 
 		FIRST_VALUE(date_day) OVER (PARTITION BY year_actual, month_actual ORDER BY date_day) AS first_day_of_month,
 		LAST_VALUE(date_day) OVER (PARTITION BY year_actual, month_actual ORDER BY date_day) AS last_day_of_month,
+
 		FIRST_VALUE(date_day) OVER (PARTITION BY year_actual ORDER BY date_day) AS first_day_of_year,
 		LAST_VALUE(date_day) OVER (PARTITION BY year_actual ORDER BY date_day) AS last_day_of_year,
+		
 		FIRST_VALUE(date_day) OVER (PARTITION BY year_actual, quarter_actual ORDER BY date_day) AS first_day_of_quarter,
 		LAST_VALUE(date_day) OVER (PARTITION BY year_actual, quarter_actual ORDER BY date_day) AS last_day_of_quarter,
 
 		FIRST_VALUE(date_day) OVER (PARTITION BY fiscal_year, fiscal_quarter ORDER BY date_day) AS first_day_of_fiscal_quarter,
 		LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year, fiscal_quarter ORDER BY date_day) AS last_day_of_fiscal_quarter,
+		
 		FIRST_VALUE(date_day) OVER (PARTITION BY fiscal_year ORDER BY date_day) AS first_day_of_fiscal_year,
 		LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year ORDER BY date_day) AS last_day_of_fiscal_year,
 
@@ -69,17 +72,18 @@ SELECT date_day,
 
 		LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year, first_day_of_week ORDER BY date_day) AS last_day_of_week,
 
-		DECODE(extract(quarter,date_day),
+		(fiscal_year || '-' || DECODE(extract(quarter,date_day),
 		           1, 'Q1',
 		           2, 'Q2',
 		           3, 'Q3',
-		           4, 'Q4') AS quarter_name,
+		           4, 'Q4')) AS quarter_name,
 
-		DECODE(fiscal_quarter,
+		(fiscal_year || '-' || DECODE(fiscal_quarter,
 		           1, 'Q1',
 		           2, 'Q2',
 		           3, 'Q3',
-		           4, 'Q4') AS fiscal_quarter_name
+		           4, 'Q4')) AS fiscal_quarter_name
+
 FROM date_spine
 
 	
