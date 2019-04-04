@@ -16,7 +16,6 @@ SELECT date_day,
         DATE_PART(quarter, date_day) as quarter_actual,
        (DATE_PART(dayofweek, date_day)+1) as day_of_week,
         DATE_PART(day, date_day) as day_of_month,
-        DATE_PART(dayofyear, date_day) as day_of_year,
         row_number() OVER (PARTITION BY year_actual, quarter_actual ORDER BY date_day) as day_of_quarter,
         row_number() OVER (PARTITION BY year_actual ORDER BY date_day) as day_of_year,
         CASE WHEN month_actual < 2
@@ -38,3 +37,21 @@ FROM date_spine
 	
 
 
+--week of month
+--week of year
+--fy week of year
+--fy month number
+--fy month name
+--fy quarter
+--quarter actual name
+--fy quarter actual name
+--first day of week
+--last day of week
+--first day of month
+--last day of month
+--fy first day of quarter
+--fy last day of quarter
+--first day of year
+--last day of year
+--fy first day of year
+--fy last day of year
