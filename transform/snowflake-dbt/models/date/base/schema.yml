@@ -1,4 +1,4 @@
-version: 2
+version: 2 
 
 models:
     - name: date_details
@@ -8,3 +8,93 @@ models:
             tests:
                - not_null
                - unique
+          - name: day_name
+            tests:
+               - not_null
+          - name: month_actual
+            tests:
+               - not_null
+          - name: year_actual
+            tests:
+               - not_null
+          - name: quarter_actual
+            tests:
+               - not_null
+          - name: day_of_week
+            tests:
+               - not_null
+          - name: first_day_of_week
+            tests:
+               - not_null
+          - name: week_of_year
+            tests:
+               - not_null
+          - name: day_of_month
+            tests:
+               - not_null
+          - name: day_of_quarter
+            tests:
+               - not_null
+          - name: day_of_year
+            tests:
+               - not_null
+          - name: fiscal_year
+            tests:
+               - not_null
+          - name: fiscal_quarter
+            tests:
+               - not_null
+          - name: day_of_fiscal_quarter
+            tests:
+               - not_null
+          - name: day_of_fiscal_year
+            tests:
+               - not_null
+          - name: month_name
+            tests:
+               - not_null
+          - name: first_day_of_month
+            tests:
+               - not_null
+          - name: last_day_of_month
+            tests:
+               - not_null
+          - name: first_day_of_year
+            tests:
+               - not_null
+          - name: last_day_of_year
+            tests:
+               - not_null
+          - name: first_day_of_quarter
+            tests:
+               - not_null
+          - name: last_day_of_quarter
+            tests:
+               - not_null
+          - name: first_day_of_fiscal_quarter
+            tests:
+               - not_null
+          - name: last_day_of_fiscal_quarter
+            tests:
+               - not_null
+          - name: first_day_of_fiscal_year
+            tests:
+               - not_null
+          - name: last_day_of_fiscal_year
+            tests:
+               - not_null
+          - name: week_of_fiscal_year
+            tests:
+               - not_null
+          - name: fy_month_number
+            tests:
+               - not_null
+          - name: last_day_of_week
+            tests:
+               - not_null
+          - name: quarter_name
+            tests:
+               - not_null
+          - name: fiscal_quarter_name
+            tests:
+               - not_null
