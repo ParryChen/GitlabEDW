@@ -393,7 +393,6 @@ contact:
   title: character varying
   using_ce__c: boolean
   web_form__c: character varying
-  x30_day_opt_out__c: boolean
   zendesk__create_in_zendesk__c: boolean
   mkto71_acquisition_date__c: timestamp without time zone
   mkto71_acquisition_program_id__c: real
