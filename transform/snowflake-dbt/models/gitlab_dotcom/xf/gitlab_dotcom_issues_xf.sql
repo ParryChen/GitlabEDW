@@ -34,7 +34,7 @@ with issues as (
 
     SELECT project_id,
            namespace_id,
-           visbility_level
+           visibility_level
     FROM {{ref('gitlab_dotcom_projects')}}
 
 ), gitlab_org_projects as (
@@ -61,8 +61,8 @@ with issues as (
 
            {% for field in fields_to_mask %}
            CASE
-             WHEN is_confidential = TRUE AND namespace_id != 6543 THEN 'confidential - content masked'
-             WHEN private_projects.visibility != 'public' AND namespace_id != 6543 THEN 'private/internal project - content masked'
+             WHEN is_confidential = TRUE AND namespace_id != 6543 THEN 'confidential - masked'
+             WHEN visibility_level != 'public' AND namespace_id != 6543 THEN 'private/internal - masked'
              ELSE {{field}}
            END                                                         AS issue_{{field}},
            {% endfor %}
