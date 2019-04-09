@@ -5,3 +5,4 @@ This content will be masked for privacy in one of the following conditions:
     * The visibility values can be validated by going to the [project navigation](https://gitlab.com/explore) and using the keyboard shortcut "pb" to show how the front-end queries for visibility.
  * Public projects are defined with a `visibility_level` of 20   
 {% enddocs %}
+ * In all the above cases, if the namespace_id is 6543 (this is gitlab-com) then the content will *not* be masked.
