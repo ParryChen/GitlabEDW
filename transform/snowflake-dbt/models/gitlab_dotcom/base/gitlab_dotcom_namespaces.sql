@@ -31,7 +31,7 @@ with source as (
               WHEN visibility_level = '20' THEN 'public'
               WHEN visibility_level = '10' THEN 'internal'
               ELSE 'private'
-            END                                                             AS visibiity_level,
+            END                                                             AS visibility_level,
             ldap_sync_status,
             ldap_sync_error,
             TRY_CAST(ldap_sync_last_update_at AS timestamp)                 AS ldap_sync_last_update_at,
