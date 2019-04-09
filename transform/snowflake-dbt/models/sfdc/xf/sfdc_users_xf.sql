@@ -21,7 +21,8 @@ SELECT
   manager.id     AS manager_id,
   user_role.name    AS role_name,
   users.isactive AS is_active,
-  CONCAT(users.title, users.team__c) AS employee_tags
+  (users.title || ';' || users.team__c) AS employee_tags
+  
 
 FROM users
 LEFT OUTER JOIN user_role 
