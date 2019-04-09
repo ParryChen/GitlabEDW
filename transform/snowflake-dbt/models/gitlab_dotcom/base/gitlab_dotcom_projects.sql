@@ -17,12 +17,8 @@ WITH source as (
       CASE
         WHEN visibility_level != '20' AND namespace_id::int != 6543
           THEN 'project is private/internal'
-        WHEN visibility_level = '20' AND {{field}} = 'nan'
-          THEN NULL
-        WHEN visibility_level = '20' AND {{field}} != 'nan'
-          THEN {{field}}
-      END
-                                                                                    AS project_{{field}},
+        ELSE {{field}}
+      END                                                                           AS project_{{field}},
       {% endfor %}
 
       created_at :: timestamp                                                       AS project_created_at,
