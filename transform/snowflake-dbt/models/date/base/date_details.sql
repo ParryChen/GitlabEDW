@@ -9,9 +9,10 @@ with date_spine AS (
      )
   }}
 
-)
+), calculated as (
 
-SELECT date_day as date_actual,
+SELECT date_day,
+        date_day as date_actual,
 
         DAYNAME(date_day) AS day_name,
 
@@ -20,9 +21,16 @@ SELECT date_day as date_actual,
         DATE_PART(quarter, date_day) AS quarter_actual,
         
         (DATE_PART(dayofweek, date_day)+1) AS day_of_week,
-        DATE_TRUNC('week', date_day) AS first_day_of_week,
+        CASE WHEN day_name = 'Sun' THEN date_day
+          ELSE dateadd('day', -1, DATE_TRUNC('week', date_day)) END AS first_day_of_week,
+        
+        CASE WHEN day_name = 'Sun' THEN WEEK(date_day) + 1
+            ELSE WEEK(date_day) END as week_of_year_temp, --remove this column
 
-        WEEK(date_day) AS week_of_year,
+        CASE WHEN day_name = 'Sun' AND lead(week_of_year_temp) OVER (ORDER BY date_day) = '1' 
+              THEN '1' 
+              ELSE week_of_year_temp END AS week_of_year,
+
         DATE_PART(day, date_day) AS day_of_month,
 
         ROW_NUMBER() OVER (PARTITION BY year_actual, quarter_actual ORDER BY date_day) AS day_of_quarter,
@@ -90,7 +98,39 @@ SELECT date_day as date_actual,
 FROM date_spine
 
   
+)
 
+SELECT date_day, 
+        date_actual, 
+        day_name, 
+        month_actual,
+        year_actual,
+        quarter_actual,
+        day_of_week,
+        first_day_of_week,
+        week_of_year, 
+        day_of_month, 
+        day_of_quarter,
+        day_of_year,
+        fiscal_year,
+        fiscal_quarter,
+        day_of_fiscal_quarter,
+        day_of_fiscal_year,
+        month_name,
+        first_day_of_month,
+        last_day_of_month,
+        first_day_of_year,
+        last_day_of_year,
+        first_day_of_quarter,
+        last_day_of_quarter,
+        first_day_of_fiscal_quarter,
+        last_day_of_fiscal_quarter,
+        first_day_of_fiscal_year,
+        last_day_of_fiscal_year,
+        week_of_fiscal_year,
+        fy_month_number,
+        last_day_of_week
+FROM calculated 
 
 --week of month
 
