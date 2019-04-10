@@ -77,7 +77,6 @@ models:
           enabled: false
 
     gitlab_snowflake:
-      post-hook: "grant select on {{this}} to role reporter"
       enabled: true
       materialized: view
 

@@ -1,4 +1,9 @@
-{{ config(schema='analytics') }}
+{{ config({
+    "schema"="analytics",
+    "post-hook"="grant select on {{this}} to role reporter"
+    })
+}}
+
 {% set fields_to_mask = ['title', 'description'] %}
 
 with issues as (
