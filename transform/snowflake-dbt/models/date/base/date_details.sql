@@ -43,7 +43,7 @@ SELECT date_day,
             WHEN month_actual < 5 THEN '1'
             WHEN month_actual < 8 THEN '2'
             WHEN month_actual < 11 THEN '3'
-            ELSE '1' END AS fiscal_quarter,
+            ELSE '4' END AS fiscal_quarter,
 
         ROW_NUMBER() OVER (PARTITION BY fiscal_year, fiscal_quarter ORDER BY date_day) AS day_of_fiscal_quarter,
         ROW_NUMBER() OVER (PARTITION BY fiscal_year ORDER BY date_day) AS day_of_fiscal_year,
