@@ -97,7 +97,7 @@ dbt_run_cmd = f"""
     {git_cmd} &&
     cd analytics/transform/snowflake-dbt/ &&
     dbt deps --profiles-dir profile # install packages &&
-    dbt seed --profiles-dir profile --targetd prod # seed data from csv &&
+    dbt seed --profiles-dir profile --target prod # seed data from csv &&
     dbt run --profiles-dir profile --target prod --exclude snapshots # run without snapshot models
 """
 dbt_run = KubernetesPodOperator(
