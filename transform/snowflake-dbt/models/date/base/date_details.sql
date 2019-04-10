@@ -78,10 +78,13 @@ SELECT date_day,
         FIRST_VALUE(date_day) OVER (PARTITION BY fiscal_year ORDER BY date_day) AS first_day_of_fiscal_year,
         LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year ORDER BY date_day) AS last_day_of_fiscal_year,
 
-        ROW_NUMBER() OVER (PARTITION BY fiscal_year, first_day_of_week ORDER BY date_day) AS  week_of_fiscal_year,
-        ROW_NUMBER() OVER (PARTITION BY fiscal_year, month_actual ORDER BY date_day) AS  fy_month_number,
+        DATEDIFF(week, first_day_of_fiscal_year, date_actual) +1 AS  week_of_fiscal_year,
+        
+        CASE WHEN extract('month',date_day) = 1 THEN 12
+              ELSE extract('month',date_day) - 1 END AS month_of_fiscal_year,
 
-        LAST_VALUE(date_day) OVER (PARTITION BY fiscal_year, first_day_of_week ORDER BY date_day) AS last_day_of_week,
+
+        LAST_VALUE(date_day) OVER (PARTITION BY first_day_of_week ORDER BY date_day) AS last_day_of_week,
 
         (year_actual || '-' || DECODE(extract(quarter,date_day),
                    1, 'Q1',
@@ -128,8 +131,10 @@ SELECT date_day,
         first_day_of_fiscal_year,
         last_day_of_fiscal_year,
         week_of_fiscal_year,
-        fy_month_number,
-        last_day_of_week
+        month_of_fiscal_year,
+        last_day_of_week,
+        quarter_name,
+        fiscal_quarter_name
 FROM calculated 
 
 --week of month
