@@ -1,6 +1,6 @@
 {{ config({
-    "schema"="analytics",
-    "post-hook"="grant select on {{this}} to role reporter"
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
 
