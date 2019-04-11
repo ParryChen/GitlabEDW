@@ -10,14 +10,12 @@ WITH zendesk_tickets AS (
          ticket_recipient,
          satisfaction_rating_score
   FROM {{ref('zendesk_tickets')}}
-  WHERE zendesk_tickets.ticket_status  = 'closed'
-  AND zendesk_tickets.ticket_priority IS NOT NULL
+  WHERE zendesk_tickets.ticket_priority IS NOT NULL
 
 ), zendesk_ticket_metrics AS (
 
   SELECT *
   FROM {{ref('zendesk_ticket_metrics')}}
-  --WHERE NOT reply_time_in_minutes_during_calendar_hours = 'null'
 
 
 ), zendesk_organizations AS (
