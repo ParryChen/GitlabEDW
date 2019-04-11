@@ -27,5 +27,73 @@ models:
             tests:
               - not_null
 
-
-   
+models:
+    - name: zendesk_tickets_xf
+      description: This is the transformed tickets model.
+      columns:
+          - name: ticket_id
+            description: This is the ticket id.
+            tests:
+              - not_null
+          - name: organization_id
+            description: This is the organization id.
+            tests:
+              - not_null
+          - name: ticket_priority
+            description: This is the ticket priority.
+            tests:
+              - not_null
+          - name: ticket_recipient
+            description: This is the ticket recipient email
+            tests:
+              - not_null
+          - name: satisfaction_rating_score
+            description: This is the ticket satisfaction rating status.
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['offered', 'good', 'bad']
+          - name: first_resolution_time_in_minutes_during_calendar_hours
+            description: This is the resolution time in minutes for the first resolution. 
+            tests:
+              - not_null
+          - name: full_resolution_time_in_minutes_during_calendar_hours
+            description: This is the resolution time in minutes for the final resolution. 
+            tests:
+              - not_null
+          - name: reopens
+            description: This is the number of times a ticket was reopened.
+            tests:
+              - not_null
+          - name: total_replies
+            description: This is the number of times a ticket was replied to.
+            tests:
+              - not_null  
+          - name: reply_time_in_minutes_during_calendar_hours
+            description: This is the number of minutes elapsed until the first reply.
+            tests:
+              - not_null                      
+          - name: creation_date
+            description: This is the date the ticket was created.
+            tests:
+              - not_null      
+          - name: arr
+            description: This is the ARR for the given ticket.
+            tests:
+              - not_null  
+          - name: sfdc_id
+            description: This is the SFDC ID for the given ticket customer.
+            tests:
+              - not_null 
+          - name: day_of_week_submitted
+            description: This is the day of the week in which the ticket was submitted.
+            tests:
+              - not_null 
+          - name: hour_submitted
+            description: This is the hour of the day when the ticket was submitted.
+            tests:
+              - not_null 
+          - name: sla_status
+            description: This is the SFDC ID for the given ticket customer.
+            tests:
+              - not_null 
