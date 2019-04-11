@@ -17,7 +17,7 @@ WITH zendesk_tickets AS (
 
   SELECT *
   FROM {{ref('zendesk_ticket_metrics')}}
-  WHERE NOT reply_time_in_minutes_during_calendar_hours = 'null'
+  --WHERE NOT reply_time_in_minutes_during_calendar_hours = 'null'
 
 
 ), zendesk_organizations AS (
