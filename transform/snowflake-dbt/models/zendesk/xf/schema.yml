@@ -45,14 +45,10 @@ models:
               - not_null
           - name: ticket_recipient
             description: This is the ticket recipient email
-            tests:
-              - not_null
           - name: satisfaction_rating_score
             description: This is the ticket satisfaction rating status.
             tests:
               - not_null
-              - accepted_values:
-                  values: ['offered', 'good', 'bad']
           - name: first_resolution_time_in_minutes_during_calendar_hours
             description: This is the resolution time in minutes for the first resolution. 
             tests:
@@ -85,6 +81,10 @@ models:
             description: This is the SFDC ID for the given ticket customer.
             tests:
               - not_null 
+          - name: first_reply_time
+            description: This is a record of the first reply time based on first public reply, first resolution or final resolution.
+            tests:
+              - not_null 
           - name: day_of_week_submitted
             description: This is the day of the week in which the ticket was submitted.
             tests:
@@ -93,7 +93,13 @@ models:
             description: This is the hour of the day when the ticket was submitted.
             tests:
               - not_null 
-          - name: sla_status
-            description: This is the SFDC ID for the given ticket customer.
+          - name: day_end
+            description: This is a timestamp for the end of the 24 hour period.
             tests:
               - not_null 
+          - name: minutes_before_day_end
+            description: This is the amount of time that elapsed before the end of the 24 hour period.
+            tests:
+              - not_null 
+          - name: sla_status
+            description: This is the SFDC ID for the given ticket customer.
