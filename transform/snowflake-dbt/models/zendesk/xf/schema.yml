@@ -102,4 +102,5 @@ models:
             tests:
               - not_null 
           - name: sla_status
-            description: This is the SFDC ID for the given ticket customer.
+            description: '{{ doc("zendesk_ticket_sla") }}'
+
