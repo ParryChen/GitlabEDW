@@ -37,12 +37,6 @@ with issues as (
            visibility_level
     FROM {{ref('gitlab_dotcom_projects')}}
 
-), gitlab_org_projects as (
-
-    SELECT project_id
-    FROM projects
-    WHERE namespace_id = 9970
-
 ), joined as (
 
     SELECT issues.issue_id,
@@ -61,14 +55,14 @@ with issues as (
 
            {% for field in fields_to_mask %}
            CASE
-             WHEN is_confidential = TRUE AND namespace_id != 6543 THEN 'confidential - masked'
-             WHEN visibility_level != 'public' AND namespace_id != 6543 THEN 'private/internal - masked'
+             WHEN is_confidential = TRUE AND namespace_id NOT IN (6543,9970,4347861) THEN 'confidential - masked'
+             WHEN visibility_level != 'public' AND namespace_id NOT IN (6543,9970,4347861) THEN 'private/internal - masked'
              ELSE {{field}}
            END                                                         AS issue_{{field}},
            {% endfor %}
 
            CASE
-             WHEN issues.project_id IN (SELECT * FROM gitlab_org_projects)
+             WHEN namespace_id = 9970
                AND ARRAY_CONTAINS('community contribution'::variant, agg_label)
                THEN TRUE
              ELSE FALSE

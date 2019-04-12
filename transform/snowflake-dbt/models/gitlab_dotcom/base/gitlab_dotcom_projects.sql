@@ -15,7 +15,7 @@ WITH source as (
 
       {% for field in sensitive_fields %}
       CASE
-        WHEN visibility_level != '20' AND namespace_id::int != 6543
+        WHEN visibility_level != '20' AND namespace_id::int NOT IN (6543,9970,4347861)
           THEN 'project is private/internal'
         ELSE {{field}}
       END                                                                           AS project_{{field}},

@@ -15,7 +15,7 @@ with labels as (
     SELECT label_id,
 
            CASE
-             WHEN projects.visibility_level != 'public' AND namespace_id != 6543 THEN 'content masked'
+             WHEN projects.visibility_level != 'public' AND namespace_id NOT IN (6543,9970,4347861) THEN 'content masked'
              ELSE label_title
            END                                          AS masked_label_title,
 

@@ -13,9 +13,9 @@ with source as (
 
             {% for field in fields_to_mask %}
             CASE
-              WHEN visibility_level = '20' OR namespace_id::int = 6543 THEN {{field}}
-              WHEN visibility_level = '10' AND namespace_id::int != 6543 THEN 'internal - masked'
-              WHEN visibility_level = '0' AND namespace_id::int != 6543 THEN 'private - masked'
+              WHEN visibility_level = '20' OR namespace_id::int IN (6543,9970,4347861) THEN {{field}}
+              WHEN visibility_level = '10' AND namespace_id::int NOT IN (6543,9970,4347861) THEN 'internal - masked'
+              WHEN visibility_level = '0' AND namespace_id::int NOT IN (6543,9970,4347861) THEN 'private - masked'
             END                                                             AS namespace_{{field}},
             {% endfor %}
 
