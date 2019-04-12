@@ -133,5 +133,6 @@ models:
           materialized: table
 
       zendesk:
-        enabled: true
-        materialized: view
+        xf:
+          enabled: true
+          materialized: table
