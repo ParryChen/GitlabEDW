@@ -35,3 +35,4 @@ SELECT  id,
 FROM source
 WHERE uuid IS NOT NULL
   AND created_at < '2019-01-20'
+  AND hostname != 'staging.gitlab.com'
