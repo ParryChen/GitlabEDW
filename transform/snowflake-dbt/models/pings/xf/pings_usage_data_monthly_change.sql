@@ -1,23 +1,47 @@
--- depends_on: {{ ref('pings_usage_data') }}
+with zuora_mrr_totals as (
 
-{{get_pings_json_keys()}}
+    SELECT * FROM ANALYTICS_STAGING.zuora_mrr_totals
 
-WITH pings_mom_change as (
+), zuora_account as (
 
-  SELECT  md5(uuid || created_at)             AS unique_key,
-          uuid                                AS uuid,
-          edition                             AS edition,
-          main_edition                        AS main_edition,
-          edition_type                        AS edition_type,
+    SELECT * FROM ANALYTICS.zuora_account
 
-          {%- for row in load_result('stats_used')['data'] -%}
-          {{ monthly_change(row[1]) }},
-          {%- endfor -%}
+), sfdc_accounts_xf as (
 
-          {{ monthly_change('active_user_count') }},
-          created_at                          AS created_at
-  FROM {{ ref("pings_usage_data_month") }}
+    SELECT * FROM ANALYTICS.sfdc_accounts_xf
 
+), sfdc_deleted_accounts as (
+
+    SELECT * FROM ANALYTICS_STAGING.sfdc_deleted_accounts
+
+), joined as (
+
+    SELECT zuora_account.account_id     as zuora_account_id,
+           zuora_account.account_name,
+           zuora_account.crm_id,
+           zuora_account.created_date,
+           sfdc_accounts_xf.account_id  as sfdc_account_id,
+           sfdc_accounts_xf.ultimate_parent_account_id
+    FROM zuora_mrr_totals
+    LEFT JOIN zuora_account
+        ON zuora_account.account_number = zuora_mrr_totals.account_number
+    LEFT JOIN sfdc_accounts_xf
+        ON sfdc_accounts_xf.account_id = zuora_account.crm_id
+
+), final as (
+
+    SELECT zuora_account_id,
+            account_name,
+            crm_id,
+            coalesce(joined.sfdc_account_id, sfdc_master_record_id) as sfdc_account_id,
+            created_date
+    FROM joined
+    LEFT JOIN sfdc_deleted_accounts
+    ON crm_id = sfdc_deleted_accounts.sfdc_account_id
 )
 
-SELECT * FROM pings_mom_change
+SELECT *
+FROM final
+WHERE sfdc_account_id IS NULL
+GROUP BY 1, 2, 3, 4,5
+
