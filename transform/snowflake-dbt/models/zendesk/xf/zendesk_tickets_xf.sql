@@ -4,7 +4,6 @@
     })
 }}
 
-
 WITH zendesk_tickets AS (
 
   SELECT ticket_id,
@@ -22,7 +21,6 @@ WITH zendesk_tickets AS (
   SELECT *
   FROM {{ref('zendesk_ticket_metrics')}}
 
-
 ), zendesk_organizations AS (
 
   SELECT organization_id,
@@ -33,8 +31,6 @@ WITH zendesk_tickets AS (
   FROM {{ref('zendesk_organizations')}}
 
 )
-
-
 
 SELECT zendesk_tickets.ticket_id,
        zendesk_tickets.organization_id,
