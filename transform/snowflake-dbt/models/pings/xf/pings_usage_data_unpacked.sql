@@ -28,21 +28,16 @@ SELECT  id,
             THEN 'EE'
           ELSE 'CE'
         END                                                                            AS main_edition,
-        CASE
-          WHEN edition LIKE '%CE%'
-            THEN 'Core'
-          WHEN edition LIKE '%EES%'
-            THEN 'Starter'
-          WHEN edition LIKE '%EEP%'
-            THEN 'Premium'
-          WHEN edition LIKE '%EEU%'
-            THEN 'Ultimate'
-          WHEN edition LIKE '%EE Free%'
-            THEN 'Core'
-          WHEN edition LIKE '%EE%'
-            THEN 'Starter'
-          ELSE null
-        END                                                                             AS edition_type,
+        CASE WHEN edition LIKE '%CE%' THEN 'Core'
+            WHEN edition LIKE '%EES%' THEN 'Starter'
+            WHEN edition LIKE '%EEP%' THEN 'Premium'
+            WHEN edition LIKE '%EEU%' THEN 'Ultimate'
+            WHEN edition LIKE '%EE Free%' THEN 'Core'
+            WHEN edition LIKE '%EE%' THEN 'Starter'
+          ELSE null END                                                                AS edition_type,
+        CASE WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS'
+          ELSE 'Self-Hosted' END                                                       AS ping_source,
+
         hostname,
         host_id,
 
