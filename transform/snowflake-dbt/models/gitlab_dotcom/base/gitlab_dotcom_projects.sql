@@ -1,6 +1,7 @@
 {{ config(schema='analytics') }}
 
 {% set sensitive_fields = ['description', 'import_source','issues_template','build_coverage_regex','name', 'path','import_url','merge_requests_template'] %}
+{% set gitlab_namespaces = (6543,9970,4347861) %}
 
 WITH source as (
 
@@ -15,7 +16,7 @@ WITH source as (
 
       {% for field in sensitive_fields %}
       CASE
-        WHEN visibility_level != '20' AND namespace_id::int NOT IN (6543,9970,4347861)
+        WHEN visibility_level != '20' AND namespace_id::int NOT IN {{gitlab_namespaces}}
           THEN 'project is private/internal'
         ELSE {{field}}
       END                                                                           AS project_{{field}},

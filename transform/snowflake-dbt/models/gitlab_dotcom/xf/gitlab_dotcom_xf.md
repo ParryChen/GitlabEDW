@@ -81,7 +81,7 @@ This content will be masked for privacy in one of the following conditions:
  * Public projects are defined with a `visibility_level` of 20   
  * In all the above cases,  the content will *not* be masked if the namespace_id is in: 
    * 6543: gitlab-com
-   * 9970: gitlab-com
+   * 9970: gitlab-org
    * 4347861: gitlab-data  
      
 {% enddocs %}
