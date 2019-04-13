@@ -46,17 +46,43 @@ models:
                 - accepted_values:
                     values: ['EE', 'CE']
     - name: pings_usage_data_unpacked
+      description: '{{ doc("pings_usage_data_unpacked") }}'
       columns:
-          - name: id
+          - name: unique_id
             tests:
               - not_null
               - unique
-          - name: main_edition
-            description: Comes from [this section of the code](https://gitlab.com/gitlab-org/gitlab-ee/blob/2dae25c3b780205f072833cd290e481dae436f3b/lib/gitlab/usage_data.rb#L154)
+          - name: ping_date
             tests:
-                - accepted_values:
-                    values: ['EE', 'CE']
-          - name: uuid
+              - not_null
+          - name: instance_id
+            tests:
+              - not_null
+          - name: installation_type
+          - name: ping_source
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['SaaS', 'Self-Hosted']
+          - name: version
+              - not_null
+          - name: major_version
+              - not_null
+          - name: is_mattermost_enabled
+              - not_null
+          - name: active_user_count
+              - not_null
+          - name: latest_edition
             tests:
                 - not_null
-
+          - name: main_edition
+            description: "Comes from [this section of the code](https://gitlab.com/gitlab-org/gitlab-ee/blob/2dae25c3b780205f072833cd290e481dae436f3b/lib/gitlab/usage_data.rb#L154)"
+            tests:
+                - not_null
+                - accepted_values:
+                    values: ['EE', 'CE']
+          - name: edition_type 
+            tests:
+              - not_null
+              - accepted_values:
+                    values: ['Core', 'Starter', 'Premium', 'Ultimate']
