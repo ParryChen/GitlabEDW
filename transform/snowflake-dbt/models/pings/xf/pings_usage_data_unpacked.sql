@@ -2,7 +2,7 @@
 {{
   config(
     materialized='incremental',
-    unique_key='id', 
+    unique_key='unique_id', 
     schema='analytics'
   )
 }}
@@ -19,15 +19,13 @@ WITH usage_data AS (
 ), unpacked AS (
 
 SELECT  id,
-        version,
-        installation_type,
-        active_user_count,
-        created_at::date                                                              AS created_at,
-        mattermost_enabled,
-        uuid,
-        edition,
-        hostname                                                                      AS host_name,
-        host_id,
+        {{ dbt_utils.surrogate_key('license_id', 'uuid', 'hostname') }}               AS instance_id,
+        version                                                                       AS version,
+        installation_type                                                             AS installation_type,
+        active_user_count                                                             AS active_user_count,
+        created_at::date                                                              AS ping_date,
+        mattermost_enabled                                                            AS is_mattermost_enabled,
+        edition                                                                       AS edition,
         concat(concat(SPLIT_PART(version, '.', 1), '.'), SPLIT_PART(version, '.', 2)) AS major_version,
         CASE WHEN version LIKE '%ee%' THEN 'EE' 
           ELSE 'CE' END                                                               AS main_edition,
@@ -47,18 +45,19 @@ FROM usage_data
 
 ), deduped AS (
 
-  SELECT  {{ dbt_utils.surrogate_key('created_at', 'uuid', 'host_id') }} as unique_key,
+  SELECT  {{ dbt_utils.surrogate_key('ping_date', 'instance_id') }} as unique_id,
+
+      ping_date,
+      instance_id,
 
       --info 
-      version,
       installation_type,
-      created_at,
-      mattermost_enabled,
-      major_version,
       ping_source,
 
       -- metrics
-      max(id) as id, --ping_id
+      max(version) as version,
+      max(major_version) as major_version,
+      max(is_mattermost_enabled) as is_mattermost_enabled,
       max(active_user_count) as active_user_count,
       max(edition) as latest_edition,
       max(main_edition) as main_edition,
@@ -68,7 +67,7 @@ FROM usage_data
       {%- endfor -%}
 
   FROM unpacked
-  {{ dbt_utils.group_by(n=7) }}
+  {{ dbt_utils.group_by(n=5) }}
 )
 
 SELECT *
