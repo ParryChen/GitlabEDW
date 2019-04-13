@@ -51,8 +51,9 @@ FROM usage_data
       instance_id,
 
       --info 
-      installation_type,
       ping_source,
+      listagg(distinct installation_type, ',') as installation_type,
+      
 
       -- metrics
       max(version) as version,
@@ -67,7 +68,7 @@ FROM usage_data
       {%- endfor -%}
 
   FROM unpacked
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=4) }}
 )
 
 SELECT *
