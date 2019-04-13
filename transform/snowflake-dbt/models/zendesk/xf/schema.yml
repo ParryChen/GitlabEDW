@@ -79,8 +79,6 @@ models:
               - not_null  
           - name: sfdc_id
             description: This is the SFDC ID for the given ticket customer.
-            tests:
-              - not_null 
           - name: first_reply_time
             description: This is a record of the first reply time based on first public reply, first resolution or final resolution.
             tests:
