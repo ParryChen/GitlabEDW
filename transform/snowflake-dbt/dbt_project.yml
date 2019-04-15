@@ -78,7 +78,6 @@ models:
           enabled: false
 
     gitlab_snowflake:
-      post-hook: "grant select on {{this}} to role reporter"
       enabled: true
       materialized: view
 
@@ -125,6 +124,10 @@ models:
         enabled: true
         materialized: table
 
+      snowplow:
+        tags: ["product"]
+        enabled: true
+
       sfdc:
         xf:
           enabled: true
@@ -136,5 +139,6 @@ models:
           materialized: table
 
       zendesk:
-        enabled: true
-        materialized: view
+        xf:
+          enabled: true
+          materialized: table

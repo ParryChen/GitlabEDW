@@ -1,4 +1,8 @@
-{{ config(schema='analytics') }}
+{{ config({
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
+    })
+}}
 
 with sfdc_opportunity as (
 
@@ -10,7 +14,7 @@ with sfdc_opportunity as (
     SELECT sales_type,
            stage_name,
            close_date,
-           owner,
+           opportunity_owner,
            opportunity_name,
            SUM(forecasted_iacv) AS forecasted_iacv,
            COUNT(*) AS opps
