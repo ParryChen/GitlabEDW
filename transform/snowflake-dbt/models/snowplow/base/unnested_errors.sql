@@ -18,6 +18,6 @@ WHERE 1 = 1
 {% if is_incremental() %}
 AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
 {% endif %}
-{% if target.name == "CI" %}
-AND date > dateadd(day, -8, current_date)
+{% if target.name == "ci" %}
+AND arrivalTimestamp > dateadd(day, -8, current_date)
 {% endif  %}
