@@ -161,5 +161,5 @@ SELECT *
 FROM base
 WHERE event_id NOT IN (SELECT * FROM events_to_ignore)
 {% if target.name == "CI" %}
-and date > dateadd(day, -8, current_date)
+and collector_tstamp > dateadd(day, -8, current_date)
 {% endif  %}
