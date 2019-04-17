@@ -80,7 +80,9 @@ with raw_mrr_totals_levelled AS (
              original_quantity,
              quantity,
              original_unit_of_measure,
-             unit_of_measure
+             unit_of_measure,
+             mrr                            AS original_mrr,
+             retention_mrr
       FROM finals
 
 )
