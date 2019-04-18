@@ -49,7 +49,7 @@ with raw_mrr_totals_levelled AS (
        AND subscriptions_in_lineage = subscription_name_slugify
        {{ dbt_utils.group_by(n=5) }}
 
-), finals AS (
+), expansion AS (
 
        SELECT mrr_totals_levelled.*, retention_subs.*,
               CASE WHEN retention_subs.original_product_category = mrr_totals_levelled.product_category AND retention_subs.original_quantity < mrr_totals_levelled.quantity 
@@ -63,19 +63,29 @@ with raw_mrr_totals_levelled AS (
                     THEN 'Product Change/Seat Change Mix'
                    WHEN array_to_string(mrr_totals_levelled.product_category, '') LIKE '%Trueup%' OR array_to_string(retention_subs.original_product_category, '') LIKE '%Trueup%'
                     THEN 'Seat Expansion' 
-                ELSE 'Unknown' END AS expansion_type
+                ELSE 'Unknown' END AS churn_type
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
        ON subscription_name_slugify = original_sub
        AND retention_subs.original_mrr_month = mrr_totals_levelled.mrr_month
        WHERE mrr_totals_levelled.mrr > retention_subs.original_mrr
 
+), churn AS (
+
+       SELECT mrr_totals_levelled.*, retention_subs.*,
+       {{ churn_type(original_mrr, mrr) }}
+       FROM mrr_totals_levelled
+       LEFT JOIN retention_subs
+        ON subscription_name_slugify = original_sub
+            AND retention_subs.original_mrr_month = mrr_totals_levelled.mrr_month
+       WHERE mrr_totals_levelled.mrr < retention_subs.original_mrr
+
 ), joined as (
 
       SELECT subscription_name              AS zuora_subscription_name,
              oldest_subscription_in_cohort  AS zuora_subscription_id,
              dateadd('year', 1, mrr_month)  AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
-             expansion_type,
+             churn_type,
              original_product_category,
              product_category,
              original_quantity,
@@ -84,7 +94,23 @@ with raw_mrr_totals_levelled AS (
              unit_of_measure,
              original_mrr,
              mrr
-      FROM finals
+      FROM expansion
+
+      UNION ALL
+
+      SELECT subscription_name              AS zuora_subscription_name,
+             oldest_subscription_in_cohort  AS zuora_subscription_id,
+             dateadd('year', 1, mrr_month)  AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
+             churn_type,
+             original_product_category,
+             product_category,
+             original_quantity,
+             quantity,
+             original_unit_of_measure,
+             unit_of_measure,
+             original_mrr,
+             mrr
+      FROM churn
 
 )
 
