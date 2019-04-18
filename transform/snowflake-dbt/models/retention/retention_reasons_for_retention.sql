@@ -80,6 +80,7 @@ with raw_mrr_totals_levelled AS (
 
        SELECT mrr_totals_levelled.*,
               retention_subs.*,
+              coalesce(retention_subs.retention_mrr, 0) AS net_retention_mrr,
        {{ churn_type('original_mrr', 'net_retention_mrr') }}
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
@@ -100,7 +101,7 @@ with raw_mrr_totals_levelled AS (
              original_unit_of_measure,
              retention_unit_of_measure,
              original_mrr,
-             retention_mrr
+             net_retention_mrr as retention_mrr
       FROM expansion
 
       UNION ALL
@@ -116,7 +117,7 @@ with raw_mrr_totals_levelled AS (
              original_unit_of_measure,
              retention_unit_of_measure,
              original_mrr,
-             retention_mrr
+             net_retention_mrr as retention_mrr
       FROM churn
 
 )
