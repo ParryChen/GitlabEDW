@@ -17,10 +17,10 @@ with raw_mrr_totals_levelled AS (
               zuora_subscription_cohort_quarter,
               months_since_zuora_subscription_cohort_start,
               quarters_since_zuora_subscription_cohort_start,
-              array_agg(DISTINCT product_category) WITHIN GROUP (ORDER BY product_category ASC) AS product_category,
-              array_agg(DISTINCT UNIT_OF_MEASURE) WITHIN GROUP (ORDER BY unit_of_measure ASC) AS unit_of_measure,
-              sum(quantity) as quantity,
-              sum(mrr) as mrr
+              array_agg(DISTINCT product_category) WITHIN GROUP (ORDER BY product_category ASC) AS original_product_category,
+              array_agg(DISTINCT UNIT_OF_MEASURE) WITHIN GROUP (ORDER BY unit_of_measure ASC) AS original_unit_of_measure,
+              sum(quantity) as original_quantity,
+              sum(mrr) as original_mrr
       FROM raw_mrr_totals_levelled
       {{ dbt_utils.group_by(n=10) }}
 
@@ -36,49 +36,56 @@ with raw_mrr_totals_levelled AS (
 
 ), retention_subs AS ( --find which of those subscriptions are real and group them by their sub you're comparing to.
 
-       SELECT original_sub,
-               product_category   AS original_product_category,
-               retention_month,
-               original_mrr_month,
-               unit_of_measure    AS original_unit_of_measure,
-               sum(quantity)      AS original_quantity,
-               sum(mrr)           AS original_mrr
+       SELECT    list.original_sub,
+                 list.retention_month,
+                 list.original_mrr_month,
+                 mrr_totals_levelled.original_product_category      AS retention_product_category,
+                 mrr_totals_levelled.original_quantity              AS retention_quantity,
+                 mrr_totals_levelled.original_unit_of_measure       AS retention_unit_of_measure,
+                 coalesce(sum(mrr_totals_levelled.original_mrr), 0) AS retention_mrr
        FROM list
        INNER JOIN mrr_totals_levelled 
        ON retention_month = mrr_month
        AND subscriptions_in_lineage = subscription_name_slugify
-       {{ dbt_utils.group_by(n=5) }}
+       {{ dbt_utils.group_by(n=6) }}
 
 ), expansion AS (
 
-       SELECT mrr_totals_levelled.*, retention_subs.*,
-              CASE WHEN retention_subs.original_product_category = mrr_totals_levelled.product_category AND retention_subs.original_quantity < mrr_totals_levelled.quantity 
-                    THEN 'Seat Expansion'
-                   WHEN (retention_subs.original_product_category = mrr_totals_levelled.product_category AND retention_subs.original_quantity = mrr_totals_levelled.quantity 
-                    OR retention_subs.original_product_category = mrr_totals_levelled.product_category AND retention_subs.original_quantity > mrr_totals_levelled.quantity) 
-                   THEN 'Discount/Price Change'
-                   WHEN retention_subs.original_product_category != mrr_totals_levelled.product_category AND retention_subs.original_quantity = mrr_totals_levelled.quantity 
-                    THEN 'Product Change'
-                   WHEN retention_subs.original_product_category != mrr_totals_levelled.product_category AND retention_subs.original_quantity != mrr_totals_levelled.quantity 
-                    THEN 'Product Change/Seat Change Mix'
-                   WHEN array_to_string(mrr_totals_levelled.product_category, '') LIKE '%Trueup%' OR array_to_string(retention_subs.original_product_category, '') LIKE '%Trueup%'
-                    THEN 'Seat Expansion' 
-                ELSE 'Unknown' END AS churn_type
+       SELECT mrr_totals_levelled.*,
+         retention_subs.*,
+         coalesce(retention_subs.retention_mrr, 0) AS net_retention_mrr,
+         CASE
+           WHEN original_product_category = retention_product_category AND
+                original_quantity < retention_quantity
+             THEN 'Seat Expansion'
+           WHEN (original_product_category = retention_product_category AND
+                 original_quantity = retention_quantity
+             OR original_product_category = retention_product_category AND
+                original_quantity > retention_quantity)
+             THEN 'Discount/Price Change'
+           WHEN original_product_category != retention_product_category AND
+                original_quantity = retention_quantity
+             THEN 'Product Change'
+           WHEN original_product_category != retention_product_category AND
+                original_quantity != retention_quantity
+             THEN 'Product Change/Seat Change Mix'
+           ELSE 'Unknown' END                      AS churn_type
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
        ON subscription_name_slugify = original_sub
        AND retention_subs.original_mrr_month = mrr_totals_levelled.mrr_month
-       WHERE mrr_totals_levelled.mrr > retention_subs.original_mrr
+       WHERE retention_mrr > original_mrr
 
 ), churn AS (
 
-       SELECT mrr_totals_levelled.*, retention_subs.*,
-       {{ churn_type('original_mrr', 'mrr') }}
+       SELECT mrr_totals_levelled.*,
+              retention_subs.*,
+       {{ churn_type('original_mrr', 'net_retention_mrr') }}
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
         ON subscription_name_slugify = original_sub
             AND retention_subs.original_mrr_month = mrr_totals_levelled.mrr_month
-       WHERE mrr_totals_levelled.mrr < retention_subs.original_mrr
+       WHERE net_retention_mrr < original_mrr
 
 ), joined as (
 
@@ -87,13 +94,13 @@ with raw_mrr_totals_levelled AS (
              dateadd('year', 1, mrr_month)  AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
              churn_type,
              original_product_category,
-             product_category,
+             retention_product_category,
              original_quantity,
-             quantity,
+             retention_quantity,
              original_unit_of_measure,
-             unit_of_measure,
+             retention_unit_of_measure,
              original_mrr,
-             mrr
+             retention_mrr
       FROM expansion
 
       UNION ALL
@@ -103,13 +110,13 @@ with raw_mrr_totals_levelled AS (
              dateadd('year', 1, mrr_month)  AS retention_month, --THIS IS THE RETENTION MONTH, NOT THE MRR MONTH!!
              churn_type,
              original_product_category,
-             product_category,
+             retention_product_category,
              original_quantity,
-             quantity,
+             retention_quantity,
              original_unit_of_measure,
-             unit_of_measure,
+             retention_unit_of_measure,
              original_mrr,
-             mrr
+             retention_mrr
       FROM churn
 
 )
