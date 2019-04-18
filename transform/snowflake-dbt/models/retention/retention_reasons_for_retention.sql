@@ -73,7 +73,7 @@ with raw_mrr_totals_levelled AS (
 ), churn AS (
 
        SELECT mrr_totals_levelled.*, retention_subs.*,
-       {{ churn_type(original_mrr, mrr) }}
+       {{ churn_type('original_mrr', 'mrr') }}
        FROM mrr_totals_levelled
        LEFT JOIN retention_subs
         ON subscription_name_slugify = original_sub
