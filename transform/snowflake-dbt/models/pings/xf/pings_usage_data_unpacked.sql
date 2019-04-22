@@ -7,7 +7,7 @@
   )
 }}
 
-{{get_pings_json_keys()}}
+{% set ping_list = dbt_utils.get_column_values(table=ref('pings_list'), column='ping_name', max_records=1000) %}
 
 WITH usage_data as (
 
@@ -46,9 +46,9 @@ SELECT  id,
         hostname,
         host_id,
 
-        {%- for row in load_result('stats_used')['data'] -%}
-        stats_used:{{row[0]}}::numeric                                                  AS {{row[1]}},
-        {%- endfor -%}
+        {% for ping_name in ping_list %}
+        stats_used:{{ping_name}} ::numeric                                              AS {{ping_name}},
+        {% endfor %}
 
         concat(concat(SPLIT_PART(version, '.', 1), '.'), SPLIT_PART(version, '.', 2))   AS major_version
 FROM usage_data
