@@ -23,7 +23,7 @@ Usage:
 {{ churn_type(original_mrr, new_mrr) }}
 ```
 Used in:
-- retention_reasons_For_retention
+- retention_reasons_For_retention.sql
 - retention_parent_account_.sql
 - retention_sfdc_account_.sql
 - retention_zuora_subscription_.sql
