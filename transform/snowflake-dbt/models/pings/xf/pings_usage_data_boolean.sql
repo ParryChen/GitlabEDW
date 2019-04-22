@@ -1,5 +1,11 @@
 -- depends_on: {{ ref('pings_usage_data') }}
 
+{{ config({
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
+    })
+}}
+
 {{get_pings_json_keys()}}
 
 WITH usage_month as (
