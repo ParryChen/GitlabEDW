@@ -56,6 +56,7 @@ WITH zuora_accts AS (
       SELECT
              s.subscription_name,
              s.subscription_name_slugify,
+             date_trunc('month', ii.service_start_date) :: DATE as service_month,
              ii.*
       FROM zuora_ii ii
              INNER JOIN zuora_i i ON i.invoice_id = ii.invoice_id
