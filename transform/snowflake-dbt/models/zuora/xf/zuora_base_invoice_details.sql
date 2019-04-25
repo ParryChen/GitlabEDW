@@ -56,7 +56,6 @@ WITH zuora_accts AS (
       SELECT
              s.subscription_name,
              s.subscription_name_slugify,
-             date_trunc('month', ii.service_start_date) :: DATE as service_month,
              ii.*
       FROM zuora_ii ii
              INNER JOIN zuora_i i ON i.invoice_id = ii.invoice_id
@@ -68,6 +67,7 @@ WITH zuora_accts AS (
 SELECT
 
   sub_months.*,
+  charges.service_month,
   {{ dbt_utils.star(from=ref('zuora_invoice_item'), except=["SUBSCRIPTION_NAME", "SUBSCRIPTION_NAME_SLUGIFY"]) }}
 FROM charges
 LEFT JOIN sub_months ON charges.subscription_name_slugify = sub_months.subscription_name_slugify
