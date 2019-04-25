@@ -24,7 +24,6 @@ WITH zuora_accts AS (
 
     SELECT *
     FROM {{ ref('zuora_rate_plan_charge') }}
-    WHERE rate_plan_charge_name LIKE '%Trueup%'
 
 ), zuora_i AS (
 
