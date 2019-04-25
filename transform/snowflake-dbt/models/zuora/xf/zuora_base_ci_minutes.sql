@@ -9,7 +9,7 @@ WITH invoice_details AS (
 
     SELECT *
     FROM {{ ref('zuora_base_invoice_details') }}
-    WHERE charge_name ILIKE '%1,000 CI Minutes%' -- Could switch to SKU
+    WHERE lower(charge_name) LIKE '%1,000 ci minutes%' -- Could switch to SKU
 
 )
 
