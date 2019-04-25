@@ -69,5 +69,6 @@ SELECT
   charges.service_month,
   {{ dbt_utils.star(from=ref('zuora_invoice_item'), except=["SUBSCRIPTION_NAME", "SUBSCRIPTION_NAME_SLUGIFY"]) }}
 FROM charges
-LEFT JOIN sub_months ON charges.subscription_name_slugify = sub_months.subscription_name_slugify
-    WHERE sub_months.cohort_month IS NOT NULL
+LEFT JOIN sub_months
+  ON charges.subscription_name_slugify = sub_months.subscription_name_slugify
+WHERE sub_months.cohort_month IS NOT NULL
