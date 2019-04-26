@@ -1,5 +1,3 @@
-#!/bin/bash
-
 ## install homebrew
 /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
 
@@ -11,7 +9,18 @@ curl https://raw.githubusercontent.com/git/git/master/contrib/completion/git-com
 echo 'source ~/git-completion.bash' >> ~/.bash_profile
 
 ## install iterm2
-brew cask install iterm2
+cd ~/Downloads
+curl $ITERM2_URL > iTerm2.zip
+unzip iTerm2.zip &> /dev/null
+mv iTerm.app/ /Applications/iTerm.app
+spctl --add /Applications/iTerm.app
+rm -rf iTerm2.zip
+cd ~/Downloads
+mkdir -p ${HOME}/iterm2-colors
+cd ${HOME}/iterm2-colors
+curl https://github.com/mbadolato/iTerm2-Color-Schemes/zipball/master > iterm2-colors.zip
+unzip iterm2-colors.zip
+rm iterm2-colors.zip
 
 ## install atom
 brew cask install atom
@@ -29,7 +38,7 @@ echo 'source ~/git-prompt.sh' >> ~/.bash_profile
 
 ## create global gitignore
 git config --global core.excludesfile ~/.gitignore
-touch .gitignore
+touch ~/.gitignore
 echo '.DS_Store' >> ~/.gitignore
 echo '.idea' >> ~/.gitignore
 
@@ -38,14 +47,14 @@ curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/sample_profiles.y
 source ~/.bash_rc
 
 ## install the repo
-mkdir repos
-cd repos
+mkdir ~/repos/
+cd ~/repos/
 git clone git@gitlab.com:gitlab-data/analytics.git
 
 ## install goto
 brew install goto
 echo -e "\$include /etc/inputrc\nset colored-completion-prefix on" >> ~/.inputrc
-cd analytics
+cd ~/repos/analytics
 goto -r analytics .
 ## you can now type "goto analytics" and you're in the right place
 ## gl_open is now an alias to open this on gitlab.com
@@ -55,9 +64,9 @@ brew update
 brew tap fishtown-analytics/dbt
 brew install dbt
 dbt --version
-mkdir .dbt 
-touch .dbt/profiles.yml
-curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/sample_profiles.yml >> ~/profiles.yml
+mkdir ~/.dbt 
+touch ~/.dbt/profiles.yml
+curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/sample_profiles.yml >> ~/.dbt/profiles.yml
 ## you will need to edit this file
 cd ~repos/analytics
 dbt deps
@@ -66,4 +75,6 @@ dbt compile
 ## install the dbt completion script
 curl https://raw.githubusercontent.com/fishtown-analytics/dbt-completion.bash/master/dbt-completion.bash > ~/.dbt-completion.bash
 echo 'source ~/.dbt-completion.bash' >> ~/.bash_profile
+
+echo 'source ~/.bashrc' >> ~/.bash_profile
 
