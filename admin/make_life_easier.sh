@@ -10,10 +10,7 @@ function cycle_logs() {
   mv -v logs/dbt.log logs/dbt.log.${suffix}
 }
 
-function open_dbt_docs() {
-  dbt docs generate && dbt docs serve
-}
-
+alias open_dbt_docs='dbt docs generate && dbt docs serve'
 alias gl_open="open `git remote -v | awk '/fetch/{print $2}' | sed -Ee 's#(git@|git://)#http://#' -e 's@com:@com/@'`| head -n1"
 alias ls='ls -G'
 alias grep='grep --color=auto'
@@ -24,8 +21,10 @@ TERM=xterm-256color
 
 GIT_PS1_SHOWDIRTYSTATE=1
 GIT_PS1_SHOWUNTRACKEDFILES=1
+
 source $HOME/.git-prompt.sh
 source $HOME/.git-completion.bash
+source $HOME/.dbt-completion.bash
 
 export BLACK="\033[0;30m"
 export RED="\033[0;31m"
