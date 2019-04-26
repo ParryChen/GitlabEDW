@@ -24,6 +24,7 @@ rm iterm2-colors.zip
 
 ## install atom
 brew cask install atom
+## this might ask you for your password
 atom --version
 echo 'export EDITOR="atom --wait"' >> ~/.bash_profile
 
@@ -69,8 +70,6 @@ touch ~/.dbt/profiles.yml
 curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/sample_profiles.yml >> ~/.dbt/profiles.yml
 ## you will need to edit this file
 cd ~repos/analytics
-dbt deps
-dbt compile
 
 ## install the dbt completion script
 curl https://raw.githubusercontent.com/fishtown-analytics/dbt-completion.bash/master/dbt-completion.bash > ~/.dbt-completion.bash

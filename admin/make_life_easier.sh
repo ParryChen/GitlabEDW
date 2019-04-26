@@ -10,4 +10,8 @@ function cycle_logs() {
   mv -v logs/dbt.log logs/dbt.log.${suffix}
 }
 
+function open_dbt_docs() {
+  dbt docs generate && dbt docs serve
+}
+
 alias gl_open="open `git remote -v | awk '/fetch/{print $2}' | sed -Ee 's#(git@|git://)#http://#' -e 's@com:@com/@'`| head -n1"
