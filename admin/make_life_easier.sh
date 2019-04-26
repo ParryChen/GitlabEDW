@@ -9,3 +9,5 @@ function cycle_logs() {
   suffix=$(date '+%Y-%m-%dT%H:%M:%S')
   mv -v logs/dbt.log logs/dbt.log.${suffix}
 }
+
+alias gl_open="open `git remote -v | awk '/fetch/{print $2}' | sed -Ee 's#(git@|git://)#http://#' -e 's@com:@com/@'`| head -n1"
