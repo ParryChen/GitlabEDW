@@ -10,7 +10,7 @@ echo 'source ~/git-completion.bash' >> ~/.bash_profile
 
 ## install iterm2
 cd ~/Downloads
-curl $ITERM2_URL > iTerm2.zip
+curl https://iterm2.com/downloads/stable/iTerm2-3_1_7.zip > iTerm2.zip
 unzip iTerm2.zip &> /dev/null
 mv iTerm.app/ /Applications/iTerm.app
 spctl --add /Applications/iTerm.app
@@ -77,3 +77,4 @@ echo 'source ~/.dbt-completion.bash' >> ~/.bash_profile
 
 echo 'source ~/.bashrc' >> ~/.bash_profile
 
+source ~/.bash_profile

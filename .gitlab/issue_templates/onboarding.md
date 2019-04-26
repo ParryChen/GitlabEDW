@@ -20,13 +20,6 @@ Goal: To help bring you, our new data analyst, up to speed in the GitLab Data Te
 WELCOME TO THE TEAM! WE'RE SO EXCITED TO HAVE YOU!!!
 
 - [ ] Read (skim) through this full issue, just so you have a sense of what's coming. 
-- [ ] Open your computer's built-in terminal app. Run the following:
-```
-curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/onboarding_script.sh > ~/onboarding_script.sh
-bash onboarding_script.sh
-rm onboarding_script.sh
-```
-This may take a while, and it might ask you for your password (multiple times) before it's done. 
 - [ ] Join the following channels on Slack: `data`, `data-lounge`, `analytics-pipelines`, and `business-operations`.
 - [ ] Schedule a recurring monthly skip level meeting with the Director of Business Operations.
 - [ ] Schedule a coffee chat with each member of the team. These should be in addition to the ones you do with other GitLab team members.
@@ -38,6 +31,18 @@ This may take a while, and it might ask you for your password (multiple times) b
 - [ ] Watch @tlapiana's [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team works.
 - [ ] Watch [this great talk](https://www.youtube.com/watch?v=prcz0ubTAAg) on what Analytics is 
 - [ ] Create a new issue in the Analytics project (this project). As you proceed and things are unclear, document it in the issue. Don't worry about organizing it; just brain dump it into the issue! This will help us iterate on the onboarding process.
+
+**Getting your computer set up locally**
+- [ ] Open your computer's built-in terminal app. Run the following:
+```
+curl https://gitlab.com/gitlab-data/analytics/raw/master/admin/onboarding_script.sh > ~/onboarding_script.sh
+bash ~/onboarding_script.sh
+rm ~/onboarding_script.sh
+```
+   * This may take a while, and it might ask you for your password (multiple times) before it's done. 
+   * This will download iTerm2 and set up atom as your text editor. 
+   * You will be able to `goto analytics` from anywhere to go to the analytics repo locally. 
+   * You will be able to `gl_open` from anywhere within analytics to open the repo in the UI.
 - [ ] Get setup with Python locally. We suggest using the [Anaconda distribution](https://www.anaconda.com/download/#macos) as it will come pre-packaged with most everything we use.
 
 
