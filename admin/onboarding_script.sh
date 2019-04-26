@@ -9,7 +9,7 @@ brew install git
 echo "git successfully installed"
 
 ## install git completion
-echo "Installing git competion.."
+echo "Installing git completion.."
 curl https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash > ~/git-completion.bash
 echo 'source ~/git-completion.bash' >> ~/.bash_profile
 echo "git completion successfully installed"
