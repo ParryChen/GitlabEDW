@@ -57,7 +57,7 @@ SELECT
        sum(quantity)  AS quantity
 FROM amortized_mrr
 WHERE mrr_month IS NOT NULL
-{{ dbt_utils.group_by(n=11) }}
+{{ dbt_utils.group_by(n=12) }}
 
 )
 
