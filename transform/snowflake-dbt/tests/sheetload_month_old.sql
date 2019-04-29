@@ -11,7 +11,7 @@
                       ('sales_rep_productivity_sal', 'raw.sheetload.sales_rep_productivity_sal'),
                       ('sales_rep_productivity_mm_ae', 'raw.sheetload.sales_rep_productivity_mm_ae'),
                       ('sales_rep_productivity_smb_ae', 'raw.sheetload.sales_rep_productivity_smb_ae')
-                      ]
+                      ] %}
 
 with base as (
 {% for table_name in table_names -%}
