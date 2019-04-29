@@ -5,20 +5,20 @@
 }}
 
 
-WITH opps AS (
+WITH opportunities AS (
 
 	SELECT *
 	FROM {{ref('sfdc_opportunity_xf')}}
 
-)
+),
 
-with flatten as (
+flatten AS (
 
-		SELECT 	opps.*,
-				reason_for_loss,
-				reasons.value :: STRING AS reason_for_loss_unpacked
-		FROM opps,
-		LATERAL flatten(input =>split(reason_for_loss, ';'), OUTER => TRUE) reasons
+	SELECT 	opportunities.*,
+			reason_for_loss,
+			reasons.value :: STRING AS reason_for_loss_unpacked
+	FROM opportunities,
+	LATERAL flatten(input =>split(reason_for_loss, ';'), OUTER => TRUE) reasons
 
 )
 
