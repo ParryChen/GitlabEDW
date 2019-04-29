@@ -10,12 +10,7 @@ crodashboard.crodashboard_actuals
 crodashboard.crodashboard_goals
 google_referrals.google_referrals
 headcount.headcount
-iacv_monthly_goals.iacv_monthly_goals
 marketing_pipe_to_spend_headcount.marketing_pipe_to_spend_headcount
 metrics.metrics
-regional_quotas.transposed
-sales_quota.sales_quota
-sales_weekly_forecast.sales_weekly_forecast
-sfdc_agent_mapping.sfdc_agent_mapping
 vpedashboard.vpedashboard_actuals
 vpedashboard.vpedashboard_goals
