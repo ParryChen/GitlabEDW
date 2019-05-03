@@ -1,10 +1,10 @@
-clusters_platforms_user,
-services,
-campaigns,
-keys,
-observations,
-uploads,
-in_review_folder,
+clusters_platforms_user,unassigned
+services,unassigned
+campaigns,unassigned
+keys,unassigned
+observations,unassigned
+uploads,unassigned
+in_review_folder,unassigned
 assignee_lists,plan
 auto_devops_disabled,configure
 auto_devops_enabled,configure
