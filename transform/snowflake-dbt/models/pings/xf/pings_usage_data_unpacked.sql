@@ -21,7 +21,7 @@ SELECT  id,
         created_at,
         mattermost_enabled,
         uuid,
-        CASE WHEN this_month.uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+        CASE WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
                 THEN 'SaaS'
              ELSE 'Self-Hosted'
         END AS ping_source,
