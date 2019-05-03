@@ -1,3 +1,4 @@
+stats_used_key_name,stage
 clusters_platforms_user,unassigned
 services,unassigned
 campaigns,unassigned
@@ -84,7 +85,6 @@ sast_jobs,secure
 service_desk_enabled_projects,plan
 service_desk_issues,plan
 snippets,create
-stats_used_key_name,stage
 suggestions,create
 todos,plan
 web_hooks,create
