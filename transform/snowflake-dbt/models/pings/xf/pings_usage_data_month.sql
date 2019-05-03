@@ -23,7 +23,7 @@ WITH usage_data as (
             {%- endfor -%}
 
     FROM usage_data
-    GROUP BY 1, 2, 3, 4
+    {{ dbt_utils.group_by(n=5) }}
 )
 
 SELECT  this_month.*,
