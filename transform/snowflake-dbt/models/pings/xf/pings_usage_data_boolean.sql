@@ -14,11 +14,6 @@ WITH usage_month as (
 
 SELECT  DISTINCT *,
 
-        CASE WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
-                THEN 'SaaS'
-             ELSE 'Self-Hosted'
-        END AS ping_source,
-
         {% for ping_name in ping_list %}
         {{ case_when_boolean_int( ping_name ) }}                                       AS {{ping_name}}_active {{ "," if not loop.last }}
         {% endfor %} 
