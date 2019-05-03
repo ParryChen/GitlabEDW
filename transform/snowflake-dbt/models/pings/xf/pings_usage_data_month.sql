@@ -10,7 +10,7 @@ WITH usage_data as (
     SELECT  md5(usage_data.uuid || date_trunc('month', usage_data.created_at)::date)                         AS unique_key,
             md5(usage_data.uuid || (date_trunc('month', usage_data.created_at) + INTERVAL '1 month') ::date) AS next_unique_key,
             uuid                                                                                             AS uuid,
-            DATE_TRUNC('month', created_at)                                                                  AS created_at,
+            DATE_TRUNC('month', created_at)::date                                                            AS created_at,
             max(id)                                                                                          AS ping_id,
             max(active_user_count)                                                                           AS active_user_count,
             max(edition)                                                                                     AS edition,
