@@ -18,23 +18,16 @@ def slack_failed_task(context):
     with open(most_recent_log, 'r') as task_log:
         logs = task_log.read()
 
+    dag_name = context['dag'].dag_id
+    task_name = context['task'].task_id
+
     attachment=[
         {
             "color": "#FF0000",
-            "fallback": "An Airflow DAG has failed.",
+            "fallback": "An Airflow DAG has failed!",
             "text": logs,
             "title": "Logs:",
             "fields": [
-                {
-                    "title": "DAG",
-                    "value": context['dag'].dag_id,
-                    "short": True
-                },
-                {
-                    "title": "Task",
-                    "value": context['task'].task_id,
-                    "short": True
-                },
                 {
                     "title": "Timestamp",
                     "value": str(context['execution_date']),
@@ -54,7 +47,7 @@ def slack_failed_task(context):
         attachments=attachment,
         channel="#analytics-pipelines",
         task_id="slack_failed",
-        text="DAG Failed!",
+        text=f"**{dag_name}** Failed on task **{task_name}**!",
         token=os.environ["SLACK_API_TOKEN"],
         username="Airflow",
     )
