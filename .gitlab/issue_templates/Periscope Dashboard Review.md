@@ -39,7 +39,7 @@ If urgent, please detail why.
    * [ ] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
    * [ ] Chart description for each chart, linking to Metrics definitions where possible
    * [ ] Legend is clear
-   * [ ] Text Tile for "What am I looking at?" and more detailed information
+   * [ ] Text Tile for "What am I looking at?" and more detailed information, leveraging hyperlinks instead of URLs
    * [ ] MR created to add to Periscope Directory
 
 ### Reviewer Checklist
