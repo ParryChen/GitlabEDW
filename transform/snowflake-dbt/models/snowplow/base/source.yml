@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: snowplow
+    database: {{ var("database") }}
+    schema: snowplow
+    loader: copy_funcion # informational only (free text)
+    loaded_at_field: uploaded_at # configure for all sources
+
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+
+    tables:
+      - name: events
+        identifier: events
+        columns:
+          - name: json_text
+            tests:
+              - not_null
+
+          - name: uploaded_at
+            tests:
+              - not_null
