@@ -34,7 +34,7 @@ If urgent, please detail why.
    * [ ] Section Label before more granular metrics
    * [ ] Topics added
    * [ ] Permissions reviewed
-   * [ ] Viz Titles changed to Autofit
+   * [ ] Viz Titles changed to Autofit, if relevant
    * [ ] Axes labeled, if relevant
    * [ ] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
    * [ ] Chart description for each chart, linking to Metrics definitions where possible
