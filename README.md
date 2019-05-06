@@ -193,6 +193,8 @@ You can use `Command + Option + L` to format your file.
 - [SF Data](http://weekly.sfdata.io/)
 - [Data is Plural](https://tinyletter.com/data-is-plural)
 - [DataEng Weekly](http://dataengweekly.com/)
+- [Data Elixir](https://dataelixir.com/)
+- [Data Science Weekly](https://www.datascienceweekly.org/)
 
 #### Data Visualization Resources
 - [Storytelling with Data](http://storytellingwithdata.com/)
