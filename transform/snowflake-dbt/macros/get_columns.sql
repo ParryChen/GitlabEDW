@@ -11,20 +11,29 @@ Returns:
 #}
 
 {% macro get_column_values() -%}
+{#-- Prevent querying of db in parsing mode. This works because this macro does not create any new refs. #}
+    {%- if not execute -%}
+        {{ return('') }}
+    {% endif %}
+
 
     {%- call statement('get_column_values', fetch_result=True) %}
-    {{ log("Start sql execution..", info=True) }}
-        select
-            sales_type as value
+    {%- if not run -%}
+        {{ log("Start sql execution..", info=True) }}
+            select
+                sales_type as value
 
-        from {{ref('sfdc_opportunity_xf')}}
-        group by 1
-        order by count(*) desc
+            from {{ref('sfdc_opportunity_xf')}}
+            group by 1
+            order by count(*) desc
 
-        {% if max_records is not none %}
-        limit 10
-        {% endif %}
-    {{ log("End sql execution..", info=True) }}
+            {% if max_records is not none %}
+            limit 10
+            {% endif %}
+        {{ log("End sql execution..", info=True) }}
+    {% else %}
+    {{ log("Not run", info=True) }}
+    {% endif %}
     {%- endcall -%}
 
     {%- set value_list = load_result('get_column_values') -%}
