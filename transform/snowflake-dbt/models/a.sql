@@ -1,3 +1,7 @@
 -- depends_on: {{ ref('sfdc_opportunity_xf') }}
 
-{{get_column_values()}}
+{%- set values = get_column_values() -%}
+
+{% for i in values %}
+i
+{% endfor %}
