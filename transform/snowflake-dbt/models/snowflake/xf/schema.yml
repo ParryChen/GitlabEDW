@@ -2,7 +2,7 @@ version: 2
 
 models:
     - name: snowflake_warehouse_metering_xf
-      description: This is the transformed model for the Snowflake Warehouse Metering History table.
+      description: This is the transformed model for the Snowflake Warehouse Metering History table https://docs.snowflake.net/manuals/sql-reference/account-usage/warehouse_metering_history.html.
       columns:
       - name: warehouse_id
       - name: warehouse_name
