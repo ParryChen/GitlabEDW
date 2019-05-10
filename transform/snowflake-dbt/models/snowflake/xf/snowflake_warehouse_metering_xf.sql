@@ -15,6 +15,9 @@ WITH base AS (
 
         SELECT warehouse_id,
                warehouse_name,
+
+               start_time,
+               end_time,
                date_trunc('month', end_time)::date   AS usage_month,
                datediff(hour, start_time, end_time)  AS usage_length,
                credits_used,
