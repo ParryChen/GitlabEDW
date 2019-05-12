@@ -12,7 +12,8 @@ from common_utils import snowflake_engine_factory
 
 def get_list_of_clones():
     """
-    description
+    Get a list of all databases besides analytics and raw.
+    This will delete clones for open MRs, so users may need to rerun the review job.
     """
 
     query = """
@@ -28,7 +29,7 @@ def get_list_of_clones():
 
 def main(engine: Engine):
     """
-    description
+    Drop each of the databases for the clonses that exist. 
     """
 
     logging.info('Creating list of clones...')
@@ -37,7 +38,7 @@ def main(engine: Engine):
 
     for i in databases:
         drop_query = "DROP DATABASE {};".format(i)
-        pd.read_sql_query(query, engine)
+        pd.read_sql_query(drop_query, engine)
 
 
 if __name__ == '__main__':
