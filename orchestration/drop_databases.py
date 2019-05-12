@@ -2,16 +2,19 @@
 
 import logging
 from os import environ as env
+from typing import Dict, List
 
 import pandas as pd
 from sqlalchemy.engine import Engine
-from typing import Dict, List
+
 from common_utils import snowflake_engine_factory
+
 
 def get_list_of_clones():
     """
     description
     """
+
     query = """
     SELECT DATABASE_NAME as database_name
     FROM INFORMATION_SCHEMA.DATABASES
@@ -22,10 +25,12 @@ def get_list_of_clones():
     databases = list(databases_df['database_name'])
     return(databases)
 
+
 def main(engine: Engine):
     """
     description
     """
+
     logging.info('Creating list of clones...')
     databases = get_list_of_clones()
     logging.info('Prepping to drop...')
@@ -33,6 +38,7 @@ def main(engine: Engine):
     for i in databases:
         drop_query = "DROP DATABASE {};".format(i)
         pd.read_sql_query(query, engine)
+
 
 if __name__ == '__main__':
     logging.basicConfig(level=20)
