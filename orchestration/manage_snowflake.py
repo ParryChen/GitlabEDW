@@ -30,7 +30,7 @@ class SnowflakeManager(object):
         self.analytics_database = "{}_ANALYTICS".format(
             config_vars["SNOWFLAKE_DATABASE"].upper()
         )
-        # self.raw_database = "{}_RAW".format(config_vars['SNOWFLAKE_DATABASE'].upper())
+        self.raw_database = "{}_RAW".format(config_vars['SNOWFLAKE_DATABASE'].upper())
 
     def generate_db_queries(self, database_name) -> List[str]:
         """
@@ -65,7 +65,7 @@ class SnowflakeManager(object):
         """
 
         clone_db = {"analytics": self.analytics_database, "raw": self.raw_database}
-        queries = generate_db_queries(clone_db[database])
+        queries = self.generate_db_queries(clone_db[database])
 
         # if force is false, check if the database exists
         if force:
@@ -75,7 +75,7 @@ class SnowflakeManager(object):
             try:
                 logging.info("Checking if DB exists...")
                 connection = self.engine.connect()
-                connection.execute(queries[0]))
+                connection.execute(queries[0])
                 logging.info("DBs exist...")
                 db_exists = True
             except:
@@ -104,7 +104,7 @@ class SnowflakeManager(object):
         """
         db_list = [
             self.analytics_database,
-            # self.raw_database
+            self.raw_database
         ]
 
         for db in db_list:
