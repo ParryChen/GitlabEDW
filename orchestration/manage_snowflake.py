@@ -50,7 +50,7 @@ class SnowflakeManager(object):
 
         # The order of the queries matters!
         queries = [
-            check_db_exists_query.format(database_name)
+            check_db_exists_query.format(database_name),
             create_query.format(database_name),
             grant_query.format(database_name),
             grant_roles_transformer.format(database_name),
