@@ -56,27 +56,6 @@ models:
       post-hook:
         - "grant select on {{this}} to role reporter"
 
-    snowplow:
-      schema: analytics
-      tags: ["product"]
-      post-hook: "grant select on {{this}} to role reporter"
-      vars:
-        'snowplow:use_fivetran_interface': false
-        'snowplow:events': "{{ref('unnested_events')}}"
-        'snowplow:context:web_page': "{{ref('web_page')}}"
-        'snowplow:context:performance_timing': false
-        'snowplow:context:useragent': false
-        'snowplow:timezone': 'America/New_York'
-        'snowplow:page_ping_frequency': 30
-        'snowplow:app_ids': ['gitlab']
-      base:
-        materialized: view
-        optional:
-          enabled: false
-      page_views:
-        optional:
-          enabled: false
-
     gitlab_snowflake:
       enabled: true
       materialized: view
@@ -120,8 +99,25 @@ models:
         materialized: table
 
       snowplow:
+        schema: analytics
         tags: ["product"]
-        enabled: true
+        post-hook: "grant select on {{this}} to role reporter"
+        vars:
+          'snowplow:use_fivetran_interface': false
+          'snowplow:events': "{{ref('unnested_events')}}"
+          'snowplow:context:web_page': "{{ref('web_page')}}"
+          'snowplow:context:performance_timing': false
+          'snowplow:context:useragent': false
+          'snowplow:timezone': 'America/New_York'
+          'snowplow:page_ping_frequency': 30
+          'snowplow:app_ids': ['gitlab']
+        base:
+          materialized: view
+          optional:
+            enabled: false
+        page_views:
+          optional:
+            enabled: false
 
       snowflake:
         base:
