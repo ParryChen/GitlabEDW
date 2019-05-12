@@ -106,7 +106,7 @@ snowflake_review_raw:
 
 # Force re-clone the ANALYTICS and RAW databases in Snowflake for use in MRs
 snowflake_review_refresh:
-  <<: *snowflake_review
+  <<: *snowflake_review_analytics
   script:
     - manage_snowflake.py manage_clones --force --database anaylytics
     - manage_snowflake.py manage_clones --force --database raw
