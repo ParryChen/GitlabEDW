@@ -32,14 +32,14 @@ class SnowflakeManager(object):
         )
         self.raw_database = "{}_RAW".format(config_vars['SNOWFLAKE_DATABASE'].upper())
 
-    def generate_db_queries(self, database_name) -> List[str]:
+    def generate_db_queries(self, database_name: str, cloned_database: str) -> List[str]:
         """
         Generate the queries to clone and provide permissions for databases.
         """
 
         # Queries for database cloning and permissions
         check_db_exists_query = """use database "{0}";"""
-        create_query = """create or replace database "{0}" clone ANALYTICS;"""
+        create_query = """create or replace database "{0}" clone {1};"""
         grant_query = """grant ownership on database "{0}" to TRANSFORMER;"""
         grant_roles_loader = (
             """grant create schema, usage on database "{0}" to LOADER"""
@@ -51,7 +51,7 @@ class SnowflakeManager(object):
         # The order of the queries matters!
         queries = [
             check_db_exists_query.format(database_name),
-            create_query.format(database_name),
+            create_query.format(database_name, cloned_database),
             grant_query.format(database_name),
             grant_roles_transformer.format(database_name),
             grant_roles_loader.format(database_name),
@@ -65,7 +65,7 @@ class SnowflakeManager(object):
         """
 
         clone_db = {"analytics": self.analytics_database, "raw": self.raw_database}
-        queries = self.generate_db_queries(clone_db[database])
+        queries = self.generate_db_queries(clone_db[database], database)
 
         # if force is false, check if the database exists
         if force:
