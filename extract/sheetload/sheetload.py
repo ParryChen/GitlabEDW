@@ -233,5 +233,5 @@ if __name__ == "__main__":
         'sheets': sheet_loader,
         'gcs': gcs_loader,
     })
-    info('Done.')
+    info('Complete.')
 
