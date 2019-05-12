@@ -1,5 +1,6 @@
 from typing import Dict
 
+from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
