@@ -4,27 +4,9 @@ import logging
 from os import environ as env
 
 import pandas as pd
-from snowflake.sqlalchemy import URL
-from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from typing import Dict, List
-
-def engine_factory(config_dict: Dict) -> Engine:
-    """
-    Generate a snowflake engine based on a dict.
-    """
-
-    engine = create_engine(URL(
-        account = config_dict['SNOWFLAKE_ACCOUNT'],
-        user = config_dict['SNOWFLAKE_TRANSFORM_USER'],
-        password = config_dict['SNOWFLAKE_PASSWORD'],
-        database = config_dict['SNOWFLAKE_TRANSFORM_DATABASE'],
-        schema = 'INFORMATION_SCHEMA',
-        warehouse = config_dict['SNOWFLAKE_TRANSFORM_WAREHOUSE'],
-        role = config_dict['SNOWFLAKE_TRANSFORM_ROLE'],
-        timezone = config_dict['SNOWFLAKE_TIMEZONE'],
-    ))
-    return engine
+from common_utils import snowflake_engine_factory
 
 def get_list_of_clones():
     """
@@ -58,7 +40,7 @@ if __name__ == '__main__':
     config_dict = env.copy()
 
     logging.info('Creating engine...')
-    engine = engine_factory(config_dict)
+    engine = snowflake_engine_factory(config_dict)
     logging.info(f'Engine Created: {engine}')
 
     logging.info('Prepping to drop databases...')
