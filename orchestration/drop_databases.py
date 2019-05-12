@@ -2,17 +2,20 @@
 
 import logging
 from os import environ as env
+from typing import Dict, List
 
 import pandas as pd
 from sqlalchemy.engine import Engine
-from typing import Dict, List
+
 from common_utils import snowflake_engine_factory
+
 
 def get_list_of_clones():
     """
     Get a list of all databases besides analytics and raw.
     This will delete clones for open MRs, so users may need to rerun the review job.
     """
+
     query = """
     SELECT DATABASE_NAME as database_name
     FROM INFORMATION_SCHEMA.DATABASES
@@ -23,10 +26,12 @@ def get_list_of_clones():
     databases = list(databases_df['database_name'])
     return(databases)
 
+
 def main(engine: Engine):
     """
     Drop each of the databases for the clonses that exist. 
     """
+
     logging.info('Creating list of clones...')
     databases = get_list_of_clones()
     logging.info('Prepping to drop...')
@@ -34,6 +39,7 @@ def main(engine: Engine):
     for i in databases:
         drop_query = "DROP DATABASE {};".format(i)
         pd.read_sql_query(drop_query, engine)
+
 
 if __name__ == '__main__':
     logging.basicConfig(level=20)
