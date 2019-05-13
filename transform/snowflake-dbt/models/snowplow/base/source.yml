@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: snowplow
-    database: "{{ var('database') }}"
+    database: raw
     schema: snowplow
     loader: copy_function # informational only (free text)
     loaded_at_field: uploaded_at # configure for all sources
