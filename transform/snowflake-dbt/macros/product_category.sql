@@ -1,4 +1,4 @@
-{%- macro product__category(product_column, output_column_name = 'product_category') -%}
+{%- macro product_category(product_column, output_column_name = 'product_category') -%}
 
 CASE  WHEN lower({{product_column}}) LIKE 'githost%' THEN 'GitHost'
       WHEN {{product_column}} IN ('#movingtogitlab', 'File Locking', 'Payment Gateway Test', 'Time Tracking', 'Training Workshop') THEN 'Other'
