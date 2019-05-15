@@ -41,7 +41,7 @@ WITH source AS (
         createddate                 AS created_date,
         stagename                   AS stage_name,
         products_purchased__c       AS product,
-        {{product__category('products_purchased__c')}},
+        {{product_category('products_purchased__c')}},
         datediff(days, current_date, (greatest(
             x0_pending_acceptance_date__c,
             x1_discovery_date__c,

@@ -28,7 +28,7 @@ WITH source AS (
 ), with_product_category as (
 
 			SELECT *,
-			{{product__category('rate_plan_name')}}
+			{{product_category('rate_plan_name')}}
 			FROM renamed
 )
 
