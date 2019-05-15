@@ -43,7 +43,7 @@ WITH sfdc_opportunity AS (
         sfdc_opportunity.created_date,
         sfdc_opportunity.stage_name,
         sfdc_opportunity.product,
-        {{product__category(sfdc_opportunity.product)}},
+        sfdc_opportunity.product_category,
         sfdc_opportunity.days_in_stage,
         sfdc_opportunity.sales_accepted_date,
         sfdc_opportunity.sales_qualified_date,
