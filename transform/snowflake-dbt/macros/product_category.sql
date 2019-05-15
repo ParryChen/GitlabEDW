@@ -1,4 +1,4 @@
-{%- macro product__category(product_column, output_column_name = product_category) -%}
+{%- macro product__category(product_column, output_column_name = 'product_category') -%}
 
 CASE  WHEN lower({{product_column}}) LIKE 'githost%' THEN 'GitHost'
       WHEN {{product_column}} IN ('#movingtogitlab', 'File Locking', 'Payment Gateway Test', 'Time Tracking', 'Training Workshop') THEN 'Other'
@@ -19,6 +19,6 @@ CASE  WHEN lower({{product_column}}) LIKE 'githost%' THEN 'GitHost'
       WHEN lower({{product_column}}) LIKE 'silver%' THEN 'Silver'
       WHEN lower({{product_column}}) LIKE 'standard%' THEN 'Standard'
       WHEN {{product_column}} = 'Trueup' THEN 'Trueup'
-      END as {{output_column_name}}
+      				END as {{output_column_name}}
 
 {%- endmacro -%}
