@@ -1,0 +1,7 @@
+version: 2
+
+models:
+    - name: customers_customers
+      description: This model is this data from tap-postgres for the customers table from customers.gitlab.com.
+    - name: customers_orders
+      description: This model is this data from tap-postgres for the orders table from customers.gitlab.com.
