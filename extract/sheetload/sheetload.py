@@ -175,7 +175,7 @@ def sheet_loader(
 
     if destination == "snowflake":
         try:
-            query = """grant select on all tables in schema {}.{} to role transformer""".format(
+            query = """grant select on all tables in schema "{}".{} to role transformer""".format(
                 env["SNOWFLAKE_LOAD_DATABASE"],
                 SHEETLOAD_SCHEMA,
             )
