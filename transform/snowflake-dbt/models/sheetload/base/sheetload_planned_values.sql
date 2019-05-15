@@ -13,7 +13,7 @@ WITH source AS (
 
 
 	SELECT
-       unique_key::INT as unique_key,
+       unique_key::INT as primary_key,
        plan_month::DATE as plan_month,
 	     planned_new_pipe::INT as planned_new_pipe,
 	     planned_total_iacv::INT as planned_total_iacv,
