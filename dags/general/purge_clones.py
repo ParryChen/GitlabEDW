@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from airflow import DAG
 
 from kube_secrets import *
-from common_utils import slack_failed_task, CustomKubePodOperator
+from airflow_utils import slack_failed_task, CustomKubePodOperator
 
 
 # Load the env vars into a dict and set Secrets
@@ -27,7 +27,8 @@ default_args = {
 
 # Set the command for the container
 drop_cmd = f"""
-    python analytics/orchestration/drop_databases.py
+    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+    analytics/orchestration/drop_databases.py
 """
 
 # Create the DAG
