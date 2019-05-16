@@ -8,6 +8,17 @@ models:
           - name: ping_type
             description: an instance checked for new version or send a usage ping
 
+    - name: pings_latest_per_host_and_month
+      description: includes only the lastest ping for every host and month.
+      columns:
+          - name: ping_id
+            tests:
+                - not_null
+                - unique
+          - name: host_id
+            tests:
+                - not_null
+
     - name: pings_usage_data_boolean
       description: converts all ping values to either 0 or 1 in order to determine if a feature has *ever* been used
       columns:
