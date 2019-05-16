@@ -44,7 +44,7 @@ def main(engine: Engine) -> None:
     databases = get_list_of_clones(engine)
 
     for database in databases:
-        drop_query = f"DROP DATABASE {database};"
+        drop_query = f"""DROP DATABASE "{database}";"""
         try:
             connection = engine.connect()
             connection.execute(drop_query)
