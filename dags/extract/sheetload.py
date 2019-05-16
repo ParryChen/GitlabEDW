@@ -48,7 +48,7 @@ version_db_extract = CustomKubePodOperator(
         SNOWFLAKE_LOAD_ROLE,
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_PASSWORD,
+        SNOWFLAKE_LOAD_PASSWORD,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
