@@ -80,10 +80,11 @@ def csv_loader(*paths: List[str], destination: str,
     """
 
     # Determine what engine gets created
-    engine_dict = {'postgres': postgres_engine_factory,
-                   'snowflake': snowflake_engine_factory}
+    if destination == "postgres":
+        engine = engine_dict[destination](conn_dict or env)
+    if destination == "snowflake":
+        engine = engine_dict[destination](conn_dict or env, "LOADER")
 
-    engine = engine_dict[destination](conn_dict or env)
     compression = compression or 'infer'
     # Extract the schema and the table name from the file name
     for path in paths:
@@ -125,10 +126,11 @@ def sheet_loader(sheet_file: str, destination: str, gapi_keyfile: str = None,
         sheets = file.read().splitlines()
 
     # This dictionary determines what engine gets created
-    engine_dict = {'postgres': postgres_engine_factory,
-                   'snowflake': snowflake_engine_factory}
+    if destination == "postgres":
+        engine = engine_dict[destination](conn_dict or env)
+    if destination == "snowflake":
+        engine = engine_dict[destination](conn_dict or env, "LOADER")
 
-    engine = engine_dict[destination](conn_dict or env)
     info(engine)
     # Get the credentials for sheets and the database engine
     scope = ['https://spreadsheets.google.com/feeds',
@@ -181,9 +183,10 @@ def gcs_loader(*paths: List[str], bucket: str, destination: str,
     chunk_iter = 0
 
     # Determine what engine gets created
-    engine_dict = {'postgres': postgres_engine_factory,
-                   'snowflake': snowflake_engine_factory}
-    engine = engine_dict[destination](conn_dict or env)
+    if destination == "postgres":
+        engine = engine_dict[destination](conn_dict or env)
+    if destination == "snowflake":
+        engine = engine_dict[destination](conn_dict or env, "LOADER")
 
     # Get the gcloud storage client and authenticate
     scope = ['https://www.googleapis.com/auth/cloud-platform']
