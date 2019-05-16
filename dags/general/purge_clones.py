@@ -40,12 +40,10 @@ clean_clones = CustomKubePodOperator(
     task_id="purge-clones",
     name="purge-clones",
     secrets=[
-        SNOWFLAKE_LOAD_USER,
+        SNOWFLAKE_USER,
         SNOWFLAKE_PASSWORD,
         SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_ROLE,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],

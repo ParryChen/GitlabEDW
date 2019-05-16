@@ -23,12 +23,16 @@ def get_list_of_clones(engine: Engine) -> List[str]:
     """
 
     try:
-        databases_df = pd.read_sql_query(query, engine)
-        databases = list(databases_df['database_name'])
+        logging.info("Getting list of databases...")
+        connection = self.engine.connect()
+        databases = connection.execute(query).fetchall()
     except:
-        logging.info("Failed to get list of databases to drop...")
-        engine.dispose()
-    return(databases)
+        logging.info("Failed to get list of databases...")
+    finally:
+        connection.close()
+        self.engine.dispose()
+
+    return databases
 
 
 def main(engine: Engine) -> None:
@@ -42,7 +46,6 @@ def main(engine: Engine) -> None:
     for database in databases:
         drop_query = f"DROP DATABASE {database};"
         try:
-            logging.info(drop_query)
             pd.read_sql_query(drop_query, engine)
         except:
             logging.info(f"Failed to drop database: {database}")
@@ -58,7 +61,7 @@ if __name__ == '__main__':
 
     logging.info('Creating engine...')
     config_dict = env.copy()
-    engine = snowflake_engine_factory(config_dict)
+    engine = snowflake_engine_factory(config_dict, "SYSADMIN")
     logging.info(f'Engine Created: {engine}')
 
     logging.info('Prepping to drop databases...')
