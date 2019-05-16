@@ -30,7 +30,7 @@ def get_list_of_clones(engine: Engine) -> List[str]:
         logging.info("Failed to get list of databases...")
     finally:
         connection.close()
-        self.engine.dispose()
+        engine.dispose()
 
     return databases
 
@@ -46,9 +46,12 @@ def main(engine: Engine) -> None:
     for database in databases:
         drop_query = f"DROP DATABASE {database};"
         try:
-            pd.read_sql_query(drop_query, engine)
+            connection = engine.connect()
+            connection.execute(drop_query)
         except:
             logging.info(f"Failed to drop database: {database}")
+        finally:
+            connection.close()
             engine.dispose()
 
     engine.dispose()
