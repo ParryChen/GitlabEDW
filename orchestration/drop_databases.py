@@ -26,7 +26,7 @@ def get_list_of_clones(engine: Engine) -> List[str]:
         databases_df = pd.read_sql_query(query, engine)
         databases = list(databases_df['database_name'])
     except:
-        logging.info("Failed to get list of databases to drop..."
+        logging.info("Failed to get list of databases to drop...")
         engine.dispose()
     return(databases)
 
