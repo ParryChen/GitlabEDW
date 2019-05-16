@@ -17,6 +17,8 @@ ranked AS (
     gitlab_version,
     referer_url,
     request_data,
+    CASE WHEN version LIKE '%ee%' THEN 'EE'
+      ELSE 'CE' END  AS main_edition,
     ROW_NUMBER() OVER (
       PARTITION BY
         host_id,
@@ -33,6 +35,7 @@ SELECT
   updated_at,
   gitlab_version,
   referer_url,
-  request_data
+  request_data,
+  main_edition
 FROM ranked
 WHERE row_number = 1
