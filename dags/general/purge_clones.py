@@ -2,17 +2,16 @@ import os
 from datetime import datetime, timedelta
 
 from airflow import DAG
-from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 
 from kube_secrets import *
-from common_utils import slack_failed_task
+from common_utils import slack_failed_task, CustomKubePodOperator
 
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 pod_env_vars = {
     "CI_PROJECT_DIR": "/analytics",
-    "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
+    "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS",
 }
 
 # Default arguments for the DAG
@@ -28,17 +27,17 @@ default_args = {
 
 # Set the command for the container
 drop_cmd = f"""
-    python3 analytics/orchestration/drop_databases.py
+    python analytics/orchestration/drop_databases.py
 """
 
 # Create the DAG
-dag = DAG("clean_cones", default_args=default_args, schedule_interval="0 0 * * 0") #Sundays in the middle of the night
+dag = DAG("purge_clones", default_args=default_args, schedule_interval="0 5 * * 0")
 
 # Task 1
-clean_clones = KubernetesPodOperator(
+clean_clones = CustomKubePodOperator(
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="clean_cones",
-    name="clean_cones",
+    task_id="purge-clones",
+    name="purge-clones",
     secrets=[
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_PASSWORD,
@@ -50,7 +49,5 @@ clean_clones = KubernetesPodOperator(
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
     arguments=[drop_cmd],
-    get_logs=True,
-    is_delete_operator_pod=True,
     dag=dag,
 )

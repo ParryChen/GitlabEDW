@@ -29,7 +29,7 @@ def get_list_of_clones():
 
 def main(engine: Engine):
     """
-    Drop each of the databases for the clonses that exist. 
+    Drop each of the databases for the clonses that exist.
     """
 
     logging.info('Creating list of clones...')
@@ -38,7 +38,8 @@ def main(engine: Engine):
 
     for i in databases:
         drop_query = "DROP DATABASE {};".format(i)
-        pd.read_sql_query(drop_query, engine)
+        logging.info(drop_query)
+        #pd.read_sql_query(drop_query, engine)
 
 
 if __name__ == '__main__':
