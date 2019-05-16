@@ -17,7 +17,7 @@ ranked AS (
     gitlab_version,
     referer_url,
     request_data,
-    CASE WHEN version LIKE '%ee%' THEN 'EE'
+    CASE WHEN gitlab_version LIKE '%ee%' THEN 'EE'
       ELSE 'CE' END  AS main_edition,
     ROW_NUMBER() OVER (
       PARTITION BY
