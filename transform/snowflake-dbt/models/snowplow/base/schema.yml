@@ -26,3 +26,13 @@ sources:
           - name: uploaded_at
             tests:
               - not_null
+      - name: events_sample
+        identifier: events_sample
+        columns:
+          - name: json_text
+            tests:
+              - not_null
+          - name: uploaded_at
+            tests:
+              - not_null
+
