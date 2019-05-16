@@ -28,7 +28,3 @@ WHERE 1 = 1
 {%- if is_incremental() %}
   AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
 {% endif -%}
-<<<<<<< HEAD
->>>>>>> updates to sample table
-=======
->>>>>>> 61953fc9716152aac1ee3307d78e76c18898e59b
