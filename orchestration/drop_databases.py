@@ -43,7 +43,7 @@ def main(engine: Engine) -> None:
         drop_query = f"DROP DATABASE {database};"
         try:
             logging.info(drop_query)
-            # pd.read_sql_query(drop_query, engine)
+            pd.read_sql_query(drop_query, engine)
         except:
             logging.info(f"Failed to drop database: {database}")
             engine.dispose()
