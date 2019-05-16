@@ -56,7 +56,7 @@ def snowflake_engine_factory(args: Dict[str, str], role: str) -> Engine:
         account = args[ vars_dict["ACCOUNT"] ],
         database = args[ vars_dict["DATABASE"] ],
         warehouse = args[ vars_dict["WAREHOUSE"] ],
-        role = args[ vars_dict["ROLE"] ],
+        role = vars_dict["ROLE"], # Don't need to do a lookup on this one
     )
 
     return create_engine(conn_string)
