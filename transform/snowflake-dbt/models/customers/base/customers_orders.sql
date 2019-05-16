@@ -3,7 +3,7 @@
 #}
 
 
-WITH source as (
+WITH source AS (
 
     SELECT * FROM {{ var("database") }}.tap_postgres.customers_db_orders
 ),

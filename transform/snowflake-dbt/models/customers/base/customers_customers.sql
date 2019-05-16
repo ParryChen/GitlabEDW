@@ -2,7 +2,7 @@
 -- Schema.rb:  https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb
 #}
 
-WITH source as (
+WITH source AS (
 
     SELECT * FROM {{ var("database") }}.tap_postgres.customers_db_customers
 ),
