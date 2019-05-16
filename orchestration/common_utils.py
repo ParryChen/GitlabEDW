@@ -34,7 +34,7 @@ def snowflake_engine_factory(args: Dict[str, str], role: str) -> Engine:
                 "USER": "SNOWFLAKE_USER",
                 "PASSWORD": "SNOWFLAKE_PASSWORD",
                 "ACCOUNT": "SNOWFLAKE_ACCOUNT",
-                "DATABASE": None,
+                "DATABASE": "SNOWFLAKE_LOAD_DATABASE",
                 "WAREHOUSE": "SNOWFLAKE_LOAD_WAREHOUSE",
                 "ROLE": "SYSADMIN",
             },

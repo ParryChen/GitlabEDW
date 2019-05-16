@@ -43,6 +43,7 @@ clean_clones = CustomKubePodOperator(
         SNOWFLAKE_USER,
         SNOWFLAKE_PASSWORD,
         SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
     ],
     env_vars=pod_env_vars,
