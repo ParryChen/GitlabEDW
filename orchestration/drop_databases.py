@@ -24,7 +24,7 @@ def get_list_of_clones(engine: Engine) -> List[str]:
 
     try:
         logging.info("Getting list of databases...")
-        connection = self.engine.connect()
+        connection = engine.connect()
         databases = connection.execute(query).fetchall()
     except:
         logging.info("Failed to get list of databases...")
