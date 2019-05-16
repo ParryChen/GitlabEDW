@@ -1,7 +1,27 @@
 version: 2
 
 models:
-    - name: customers_customers
-      description: This model is this data from tap-postgres for the customers table from customers.gitlab.com.
-    - name: customers_orders
-      description: This model is this data from tap-postgres for the orders table from customers.gitlab.com.
+  - name: customers_customers
+    description: This model is this data from tap-postgres for the customers table from customers.gitlab.com.
+     columns:
+        - name: customer_id
+        - name: customer_created_at
+        - name: sign_in_count
+        - name: current_sign_in_at
+        - name: last_sign_in_at
+        - name: zuora_account_id
+        - name: salesforce_account_id
+        - name: billable
+  - name: customers_orders
+    description: This model is this data from tap-postgres for the orders table from customers.gitlab.com.
+      columns:
+        - name: order_id
+        - name: customer_id
+        - name: product_rate_plan_id
+        - name: subscription_id
+        - name: subscription_name
+        - name: order_start_date
+        - name: order_end_date
+        - name: order_quanity
+        - name: order_created_at
+        - name: order_updated_at
