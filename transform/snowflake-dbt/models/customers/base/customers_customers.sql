@@ -34,7 +34,11 @@ renamed AS (
     --vat_code,
     --company,
     salesforce_account_id,
-    billable
+    billable,
+    DENSE_RANK() OVER (
+      PARTITION BY customer_id
+      ORDER BY customer_updated_at DESC
+    ) AS row_number
     --access_token,
     --confirmation_token,
     --confirmed_at,
@@ -47,3 +51,4 @@ renamed AS (
 
 SELECT *
 FROM renamed
+WHERE row_number = 1

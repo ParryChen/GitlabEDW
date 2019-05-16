@@ -19,7 +19,11 @@ renamed AS (
     end_date AS order_end_date,
     quantity AS order_quantity,
     created_at AS order_created_at,
-    updated_at AS order_updated_at
+    updated_at AS order_updated_at,
+    DENSE_RANK() OVER (
+        PARTITION BY order_id
+        ORDER BY order_updated_at DESC
+    ) AS row_number
     --gl_namespace_id,
     --gl_namespace_name,
     --amendment_type,
@@ -28,5 +32,16 @@ renamed AS (
  FROM source
 )
 
-SELECT *
+SELECT
+  order_id,
+  customer_id,
+  product_rate_plan_id,
+  subscription_id,
+  subscription_name,
+  order_start_date,
+  order_end_date,
+  order_quantity,
+  order_created_at,
+  order_updated_at
 FROM renamed
+WHERE row_number = 1
