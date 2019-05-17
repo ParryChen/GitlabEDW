@@ -51,7 +51,9 @@ Paste the results of dbt test here, including the command.
 <details>
 <summary> Which job do I run? </summary>
 
-These are scoped to the `ci` target. This target selects a subset of data for the snowplow and pings datasets.
+> As part of a DBT Model Change MR, you need to trigger a pipeline job to test that your changes won't break anything in production. To trigger this job, look for the "Pipelines" tab at the bottom of MR and click on the appropriate stage (model or model_tests).
+
+These jobs are scoped to the `ci` target. This target selects a subset of data for the snowplow and pings datasets.
 
 Stage: model
 * **mr_dbt_archive_manual**: For changes to dbt archive
@@ -63,7 +65,7 @@ Stage: model
 
 Stage: model_tests
 * **mr_dbt_tests_manual**: Runs all of the tests
-  * Note: it is not necessary to to run this job if you've run any of the model stage jobs as tests are included.
+  * Note: it is not necessary to run this job if you've run any of the model stage jobs as tests are included.
 
 </details>
 
