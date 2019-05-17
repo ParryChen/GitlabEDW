@@ -61,7 +61,7 @@ models:
           - not_null
       - name: product_rate_plan_id
       - name: subscription_id
-        - description: This column references a Zuora subscription and can be joined with Zuora tables to get more information about the order.
+        description: This column references a Zuora subscription and can be joined with Zuora tables to get more information about the order.
       - name: subscription_name
       - name: order_start_date
       - name: order_end_date
