@@ -14,7 +14,7 @@ Please include links to any related MRs and/or issues.
 
 ## Submitter Checklist
 
-- [ ] This MR follows the coding conventions laid out in the [style guide](https://gitlab.com/meltano/meltano#dbt-coding-conventions)
+- [ ] This MR follows the coding conventions laid out in the [style guide](https://about.gitlab.com/handbook/business-ops/data-team/sql-style-guide/)
 
 #### Structure
 - [ ] Model-specific attributes (like custom schemas and materializations) should be specified in the model
