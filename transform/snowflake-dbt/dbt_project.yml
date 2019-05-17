@@ -83,7 +83,6 @@ models:
       materialized: view
 
       customers:
-        tags: ["product"]
         base:
           enabled: true
           materialized: table
