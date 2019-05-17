@@ -51,7 +51,7 @@ Paste the results of dbt test here, including the command.
 <details>
 <summary> Which job do I run? </summary>
 
-> As part of a DBT Model Change MR, you need to trigger a pipeline job to test that your changes won't break anything in production. To trigger this job, look for the "Pipelines" tab at the bottom of MR and click on the appropriate stage (model or model_tests).
+> As part of a DBT Model Change MR, you need to trigger a pipeline job to test that your changes won't break anything in production. To trigger these jobs, go to the "Pipelines" tab at the bottom of this MR and click on the appropriate stage (model or model_tests).
 
 These jobs are scoped to the `ci` target. This target selects a subset of data for the snowplow and pings datasets.
 
