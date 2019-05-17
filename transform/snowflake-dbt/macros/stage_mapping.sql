@@ -18,6 +18,7 @@
 
      {%- else -%}
          {{ return(1) }}
+     {% endfor %}
  {%- endif -%}
 
  {% endmacro %}
