@@ -28,15 +28,6 @@ WITH renamed AS (
 )
 
 SELECT
-  order_id,
-  customer_id,
-  product_rate_plan_id,
-  subscription_id,
-  subscription_name,
-  order_start_date,
-  order_end_date,
-  order_quantity,
-  order_created_at,
-  order_updated_at
+  *
 FROM renamed
 WHERE row_number = 1

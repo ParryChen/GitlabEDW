@@ -26,7 +26,7 @@ WITH renamed AS (
     --zip_code,
     --vat_code,
     --company,
-    salesforce_account_id,
+    salesforce_account_id AS sfdc_account_id,
     billable,
     DENSE_RANK() OVER (
       PARTITION BY customer_id
