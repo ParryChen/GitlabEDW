@@ -2,12 +2,7 @@
 -- Schema.rb:  https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb
 #}
 
-WITH source AS (
-
-    SELECT * FROM {{ var("database") }}.tap_postgres.customers_db_customers
-),
-
-renamed AS (
+WITH renamed AS (
   SELECT DISTINCT
     id AS customer_id,
     --first_name,
@@ -46,7 +41,7 @@ renamed AS (
     --unconfirmed_email,
     --address_1,
     --address_2
- FROM source
+ FROM {{ source('customers', 'customers_db_customers') }}
 )
 
 SELECT *

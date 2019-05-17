@@ -3,12 +3,7 @@
 #}
 
 
-WITH source AS (
-
-    SELECT * FROM {{ var("database") }}.tap_postgres.customers_db_orders
-),
-
-renamed AS (
+WITH renamed AS (
   SELECT DISTINCT
     id AS order_id,
     customer_id,
@@ -29,7 +24,7 @@ renamed AS (
     --amendment_type,
     --trial,
     --last_extra_ci_minutes_sync_at,
- FROM source
+ FROM {{ source('customers', 'customers_db_orders') }}
 )
 
 SELECT
