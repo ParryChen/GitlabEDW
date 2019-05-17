@@ -1,8 +1,3 @@
-{#
--- Schema.rb:  https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb
-#}
-
-
 WITH renamed AS (
   SELECT DISTINCT
     id AS order_id,
