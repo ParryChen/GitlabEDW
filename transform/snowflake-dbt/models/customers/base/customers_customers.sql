@@ -10,8 +10,6 @@ WITH renamed AS (
     created_at AS customer_created_at,
     updated_at AS customer_updated_at,
     --email,
-    --encrypted_password,
-    --reset_password_token,
     --reset_password_sent_at,
     --remember_created_at,
     sign_in_count,
@@ -34,13 +32,8 @@ WITH renamed AS (
       PARTITION BY customer_id
       ORDER BY customer_updated_at DESC
     ) AS row_number
-    --access_token,
-    --confirmation_token,
     --confirmed_at,
     --confirmation_sent_at,
-    --unconfirmed_email,
-    --address_1,
-    --address_2
  FROM {{ source('customers', 'customers_db_customers') }}
 )
 
