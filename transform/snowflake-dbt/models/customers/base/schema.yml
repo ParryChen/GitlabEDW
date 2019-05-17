@@ -27,7 +27,7 @@ sources:
 
 
 models:
-  - name: customers_customers
+  - name: customers_db_customers
     description: This model is the data from tap-postgres for the customers table from customers.gitlab.com. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).
     columns:
       - name: customer_id
@@ -48,7 +48,7 @@ models:
       - name: zuora_account_id
       - name: salesforce_account_id
       - name: billable
-  - name: customers_orders
+  - name: customers_db_orders
     description: This model is the data from tap-postgres for the orders table from customers.gitlab.com. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).
     columns:
       - name: order_id
