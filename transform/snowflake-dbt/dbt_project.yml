@@ -63,7 +63,7 @@ models:
       post-hook: "grant select on {{this}} to role reporter"
       vars:
         'snowplow:use_fivetran_interface': false
-        'snowplow:events': "{{ref('unnested_events')}}"
+        'snowplow:events': "{{ref('snowplow_unnested_events')}}"
         'snowplow:context:web_page': "{{ref('web_page')}}"
         'snowplow:context:performance_timing': false
         'snowplow:context:useragent': false
