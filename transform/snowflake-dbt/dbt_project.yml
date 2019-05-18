@@ -64,7 +64,7 @@ models:
       vars:
         'snowplow:use_fivetran_interface': false
         'snowplow:events': "{{ref('snowplow_unnested_events')}}"
-        'snowplow:context:web_page': "{{ref('web_page')}}"
+        'snowplow:context:web_page': "{{ref('snowplow_web_page')}}"
         'snowplow:context:performance_timing': false
         'snowplow:context:useragent': false
         'snowplow:timezone': 'America/New_York'
