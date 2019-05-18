@@ -1,5 +1,3 @@
-
-
 {% macro unpack_unstructured_event(unstruct_columns_list, match_text, field_prefix) -%}
 
     {%- for column in unstruct_columns_list %}
