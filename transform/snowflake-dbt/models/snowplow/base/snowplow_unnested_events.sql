@@ -176,14 +176,12 @@ AND lower(JSONTEXT['page_url']::string) NOT LIKE 'http://localhost:%'
 
 ), unnested_unstruct as (
 
-    SELECT *
-
-    {{ unpack_unstructured_event(change_form, 'change_form', 'cf') }}
-    {{ unpack_unstructured_event(submit_form, 'submit_form', 'sf') }}
-    {{ unpack_unstructured_event(focus_form, 'focus_form', 'ff') }}
-    {{ unpack_unstructured_event(link_click, 'link_click', 'lc') }}
+    SELECT *,
+    {{ unpack_unstructured_event(change_form, 'change_form', 'cf') }},
+    {{ unpack_unstructured_event(submit_form, 'submit_form', 'sf') }},
+    {{ unpack_unstructured_event(focus_form, 'focus_form', 'ff') }},
+    {{ unpack_unstructured_event(link_click, 'link_click', 'lc') }},
     {{ unpack_unstructured_event(track_timing, 'track_timing', 'tt') }}
-
     FROM base
 
 )
