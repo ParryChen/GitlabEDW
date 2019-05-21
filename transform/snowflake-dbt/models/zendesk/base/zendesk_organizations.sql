@@ -1,8 +1,7 @@
 with source as (
     
-    select * 
-    FROM {{ var("database") }}.zendesk_stitch.organizations
-    
+    SELECT * 
+    FROM {{ source('zendesk_stitch', 'organizations') }}
 ),
 
 renamed as (
