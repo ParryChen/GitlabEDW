@@ -29,8 +29,9 @@ renamed as (
         
         --dates
         created_at                                      AS date_created,
-        updated_at                                      AS date_updated
-        
+        updated_at                                      AS date_updated,
+        convert_timezone('America/Los_Angeles',convert_timezone('UTC',current_timestamp())) AS _last_dbt_run
+
     FROM source
     
 )

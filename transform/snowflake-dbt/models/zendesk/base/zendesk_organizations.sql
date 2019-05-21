@@ -16,7 +16,7 @@ renamed as (
         organization_fields:aar                                 AS arr,
         organization_fields:market_segment                      AS organization_market_segment,
         REPLACE(organization_fields:salesforce_id, '"', '')     AS sfdc_id,
-
+        convert_timezone('America/Los_Angeles',convert_timezone('UTC',current_timestamp())) AS _last_dbt_run,
 
         
         --dates

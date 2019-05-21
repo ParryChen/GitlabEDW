@@ -38,7 +38,8 @@ renamed AS (
         latest_comment_added_at,
         solved_at                                           as solved_date,
         updated_at,
-        assignee_updated_at
+        assignee_updated_at,
+        convert_timezone('America/Los_Angeles',convert_timezone('UTC',current_timestamp())) AS _last_dbt_run
 
 FROM source
 
