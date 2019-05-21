@@ -16,7 +16,7 @@ with unioned as (
     ) }}
 )
 SELECT {{ dbt_utils.surrogate_key('pk_id', 'gitlab_group', 'team') }} AS response_id,
-        {{ dbt_utils.surrogate_key('survey_date', 'gitlab_group', 'team') }} as survey_id,
+        {{ dbt_utils.surrogate_key('survey_date', 'gitlab_group', 'team') }} AS survey_id,
         date_trunc('week', survey_date) as survey_week,
         enthusiasm_about_work,
         manager_support,
