@@ -14,6 +14,7 @@ clean-targets:
     - "dbt_modules"
 
 quoting:
+    database: true
     identifier: false
     schema: false
 
@@ -47,17 +48,18 @@ on-run-end:
 models:
     pre-hook: "{{ logging.log_model_start_event() }}"
     post-hook: "{{ logging.log_model_end_event() }}"
-    vars: 
+    vars:
       database: 'raw'
-      warehouse_name: 'transforming'
+      warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
 
     logging:
       schema: analytics_meta
-      post-hook: 
-        - "grant select on {{this}} to role bi_reporter"
+      post-hook:
+        - "grant select on {{this}} to role reporter"
 
     snowplow:
       schema: analytics
+      tags: ["product"]
       post-hook: "grant select on {{this}} to role reporter"
       vars:
         'snowplow:use_fivetran_interface': false
@@ -77,7 +79,6 @@ models:
           enabled: false
 
     gitlab_snowflake:
-      post-hook: "grant select on {{this}} to role reporter"
       enabled: true
       materialized: view
 
@@ -86,19 +87,18 @@ models:
           enabled: true
           materialized: table
 
+      dbt_logging:
+        enabled: false
+
       gitter:
+        enabled: false
         transformed:
-          enabled: true
           materialized: table
 
       gitlab_dotcom:
+        tags: ["product"]
+        enabled: false
         xf:
-          enabled: true
-          materialized: table
-
-      sheetload:
-        xf:
-          enabled: true
           materialized: table
 
       netsuite:
@@ -107,7 +107,8 @@ models:
           materialized: table
 
       pings:
-        clean:
+        tags: ["product"]
+        xf:
           enabled: true
           materialized: table
 
@@ -119,15 +120,29 @@ models:
         enabled: true
         materialized: table
 
+      snowplow:
+        tags: ["product"]
+        enabled: true
+
+      snowflake:
+        base:
+          enabled: true
+          materialized: table
+        xf:
+          enabled: true
+          materialized: table
+
       sfdc:
-        transformed:
+        xf:
           enabled: true
           materialized: table
 
       zuora:
-        enabled: true
-        materialized: table
+        xf:
+          enabled: true
+          materialized: table
 
       zendesk:
-        enabled: true
-        materialized: table
+        xf:
+          enabled: true
+          materialized: table

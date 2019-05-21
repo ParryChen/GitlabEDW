@@ -18,10 +18,6 @@ WITH zuora_accts AS (
     SELECT *
     FROM {{ ref('zuora_rate_plan_charge') }}
 
-), date_table AS (
-
-     SELECT last_day_of_month
-     FROM {{ ref('date_details') }}
 
 ), base_mrr AS (
 
@@ -36,6 +32,7 @@ WITH zuora_accts AS (
            zuora_subscriptions_xf.subscription_status,
            zuora_subscriptions_xf.exclude_from_renewal_report,
            zuora_rp.rate_plan_name,
+           zuora_rp.product_category,
            zuora_rpc.rate_plan_charge_name,
            zuora_rpc.rate_plan_charge_number,
            zuora_rpc.mrr,

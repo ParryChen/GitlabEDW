@@ -11,16 +11,17 @@ WITH zuora_mrr AS (
 
 ), amortized_mrr AS (
 
-    SELECT 
+    SELECT
            account_number,
            subscription_name,
            subscription_name_slugify,
            oldest_subscription_in_cohort,
            lineage,
            rate_plan_name,
+           product_category,
            rate_plan_charge_name,
            mrr,
-           date_actual as mrr_month,
+           date_actual AS mrr_month,
            sub_start_month,
            sub_end_month,
            effective_start_month,
@@ -35,24 +36,30 @@ WITH zuora_mrr AS (
   LEFT JOIN date_table d
   ON d.date_actual >= b.effective_start_month
   AND d.date_actual <= b.effective_end_month
-  
 
-)
 
-SELECT 
+), final as (
+
+SELECT
        account_number,
        subscription_name,
        subscription_name_slugify,
        oldest_subscription_in_cohort,
        lineage,
        rate_plan_name,
+       product_category,
        rate_plan_charge_name,
-       sum(mrr) as mrr,
        mrr_month,
        cohort_month,
        cohort_quarter,
        unit_of_measure,
-       sum(quantity) as quantity
+       sum(mrr)       AS mrr,
+       sum(quantity)  AS quantity
 FROM amortized_mrr
 WHERE mrr_month IS NOT NULL
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12
+{{ dbt_utils.group_by(n=12) }}
+
+)
+
+SELECT *
+FROM final

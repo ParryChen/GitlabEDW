@@ -118,6 +118,32 @@ roles:
                     - raw.*.*
                     - testing_db.*.*
 
+    - product_manager:
+        warehouse:
+            - reporting
+        privileges:
+            databases:
+                read:
+                    - raw
+            schemas:
+                read:
+                    - raw.ci_stats_db
+                    - raw.customers_db
+                    - raw.gitlab_dotcom
+                    - raw.gitlab_profiler_db
+                    - raw.license_db
+                    - raw.snowplow
+                    - raw.version_db
+            tables:
+                read:
+                    - raw.ci_stats_db.*
+                    - raw.customers_db.*
+                    - raw.gitlab_dotcom.*
+                    - raw.gitlab_profiler_db.*
+                    - raw.license_db.*
+                    - raw.snowplow.*
+                    - raw.version_db.*
+
     - reporter:
         warehouses:
             - reporting
@@ -128,17 +154,46 @@ roles:
                     - snowflake
             schemas:
                 read:
-                    - analytics.*
+                    - analytics.analytics
+                    - analytics.analytics_meta
                     - snowflake.account_usage
 
             tables:
                 read:
-                    - analytics.*.*
+                    - analytics.analytics.*
+                    - analytics.analytics_meta.*
+                    - snowflake.account_usage.*
+
+    - reporter_sensitive: #Right now this matches the reporter role, until we roll out the sensitive schema 
+        warehouses:
+            - reporting
+        privileges:
+            databases:
+                read:
+                    - analytics
+                    - snowflake
+            schemas:
+                read:
+                    - analytics.analytics ##TODO:add sensitive schema
+                    - analytics.analytics_meta
+                    - snowflake.account_usage
+
+            tables:
+                read:
+                    - analytics.analytics.*
+                    - analytics.analytics_meta.*
                     - snowflake.account_usage.*
 
     - transformer:
         warehouses:
+            - analyst_xl
+            - analyst_xs
+            - merge_request_xl
+            - merge_request_xs
             - transforming
+            - transforming_s
+            - transforming_xl
+            - transforming_xs
         owns:
             schemas:
                 - analytics.*
@@ -222,15 +277,15 @@ roles:
                 write:
                     - raw.gitter.*
 
+    - ekastelein:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.ekastelein_scratch
+                - analytics.ekastelein_scratch_meta
+
     - gitlab-ci:
-        warehouses:
-            - reporting
-
-    - looker:
-        warehouses:
-            - reporting
-
-    - bi_reporter:
         warehouses:
             - reporting
 
@@ -253,7 +308,19 @@ roles:
             - reporting
         owns:
             schemas:
-                - analytics.jurbanc_scratch
+                - analytics.jurbanc_scratch              
+
+    - periscope:
+        warehouses: 
+            - reporting
+    
+    - periscope_sensitive:
+        warehouses:
+            - reporting
+
+    - redash:
+        warehouses: 
+            - reporting  
 
     - ssichak:
         warehouses:
@@ -283,26 +350,27 @@ roles:
             schemas:
                 - analytics.tmurphy_scratch
                 - analytics.tmurphy_scratch_meta
-
-    - tszuromi:
+    
+    - valexieva:
         warehouses:
             - reporting
         owns:
             schemas:
-                - analytics.tszuromi_scratch
+                - analytics.valexieva_scratch
         privileges:
             databases:
                 read:
                     - raw
             schemas:
                 read:
-                    - raw.gcloud_postgres_stitch
-                    - raw.version_db
+                    - raw.gitlab_dotcom
+                write:
+                    - raw.gitlab_dotcom
             tables:
                 read:
-                    - raw.gcloud_postgres_stitch.version_usage_data
-                    - raw.gcloud_postgres_stitch.version_version_checks
-                    - raw.version_db.*
+                    - raw.gitlab_dotcom.*
+                write:
+                    - raw.gitlab_dotcom.*
 
     - wwright:
         warehouses:
@@ -353,6 +421,13 @@ users:
             - reporter
             - eeastwood
 
+    - ekastelein:
+        can_login: yes
+        member_of:
+            - sysadmin
+            - transformer
+            - eburke
+
     - gitlab-ci:
         can_login: yes
         member_of:
@@ -361,12 +436,6 @@ users:
             - sysadmin
             - transformer
             - gitlab-ci
-
-    - looker:
-        can_login: yes
-        member_of:
-            - reporter
-            - looker
 
     - iroussos:
         can_login: yes
@@ -390,6 +459,24 @@ users:
             - securityadmin
             - sysadmin
             - jurbanc
+            
+    - periscope:
+        can_login: yes
+        member_of:
+            - reporter
+            - periscope
+
+    - periscope_sensitive:
+        can_login: yes
+        member_of:
+            - reporter_sensitive
+            - periscope_sensitive            
+
+    - redash:
+        can_login: yes
+        member_of:
+            - reporter
+            - redash
 
     - ssichak:
         can_login: yes
@@ -422,11 +509,12 @@ users:
             - transformer
             - tmurphy
 
-    - tszuromi:
+    - valexieva:
         can_login: yes
         member_of:
+            - product_manager
             - reporter
-            - tszuromi
+            - valexieva
 
     - wwright:
         can_login: yes
@@ -437,7 +525,25 @@ users:
 
 # Warehouses
 warehouses:
+    - analyst_xl:
+        size: x-large
+    
+    - analyst_xs:
+        size: x-small
+
+    - engineer_xl:
+        size: x-large
+    
+    - engineer_xs:
+        size: x-small
+
     - loading:
+        size: x-small
+
+    - merge_request_xl:
+        size: x-large
+    
+    - merge_request_xs:
         size: x-small
 
     - reporting:
@@ -445,4 +551,16 @@ warehouses:
 
     - transforming:
         size: x-large
+
+    - transforming_s:
+        size: small
+
+    - transforming_l:
+        size: large
+
+    - transforming_xl:
+        size: x-large
+    
+    - transforming_xs:
+        size: x-small
         

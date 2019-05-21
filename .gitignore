@@ -8,6 +8,7 @@
 *.DS_Store
 *.idea
 *.csv
+!ping_metrics_to_stage_mapping_data.csv
 *.csv.gz
 tmp_log.txt
 */*.env
@@ -16,5 +17,6 @@ gapi_keyfile.json
 gcp_credentials.json
 .pytest_cache
 .meltano/
+.mypy*
 *.egg-info
 config.json

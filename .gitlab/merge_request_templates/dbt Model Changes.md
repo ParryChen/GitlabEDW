@@ -1,6 +1,8 @@
 ## Issue
-
+<!---
 Link the Issue this MR closes
+--->
+Closes #
 
 ## Solution
 
@@ -12,7 +14,7 @@ Please include links to any related MRs and/or issues.
 
 ## Submitter Checklist
 
-- [ ] This MR follows the coding conventions laid out in the [style guide](https://gitlab.com/meltano/meltano#dbt-coding-conventions)
+- [ ] This MR follows the coding conventions laid out in the [style guide](https://about.gitlab.com/handbook/business-ops/data-team/sql-style-guide/)
 
 #### Structure
 - [ ] Model-specific attributes (like custom schemas and materializations) should be specified in the model
@@ -45,6 +47,27 @@ Paste the results of dbt test here, including the command.
 * [ ]  Pipelines pass
 * [ ]  This MR is ready for final review and merge.
 * [ ]  Assigned to reviewer
+
+<details>
+<summary> Which job do I run? </summary>
+
+> As part of a DBT Model Change MR, you need to trigger a pipeline job to test that your changes won't break anything in production. To trigger these jobs, go to the "Pipelines" tab at the bottom of this MR and click on the appropriate stage (model or model_tests).
+
+These jobs are scoped to the `ci` target. This target selects a subset of data for the snowplow and pings datasets.
+
+Stage: model
+* **mr_dbt_archive_manual**: For changes to dbt archive
+* **mr_dbt_all**: Runs all models
+* **mr_dbt_exclude_product**: Excludes models with the `product` tag. Use this for every other data source.
+* **mr_dbt_snowplow**: Just runs snowplow data
+* **mr_dbt_gitlab_dotcom**: Just runs GitLab.com data
+* **mr_dbt_pings**: Just runs usage / version ping data
+
+Stage: model_tests
+* **mr_dbt_tests_manual**: Runs all of the tests
+  * Note: it is not necessary to run this job if you've run any of the model stage jobs as tests are included.
+
+</details>
 
 ## Reviewer Checklist
 * [ ]  Check before setting to merge

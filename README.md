@@ -4,7 +4,6 @@
 * Data Team Handbook - https://about.gitlab.com/handbook/business-ops/data-team/#-quick-links
 * dbt Docs - https://gitlab-data.gitlab.io/analytics/dbt/snowflake/#!/overview
 * Epics Roadmap - https://gitlab.com/groups/gitlab-data/-/roadmap?layout=MONTHS&sort=start_date_asc
-* JupyterHub Link - https://hub.gitlab-bizops.com/hub/home
 * Snowflake Web UI - https://gitlab.snowflakecomputing.com
 * [Machine Learning Resources](https://drive.google.com/drive/folders/1sOXWW-FujwKU2T-auG7KPR9h6xqDRx0z?usp=sharing) (GitLab Internal)
 * [Email Address to Share Sheetloaded Doc with](https://docs.google.com/document/d/1m8kky3DPv2yvH63W4NDYFURrhUwRiMKHI-himxn1r7k/edit?usp=sharing) (GitLab Internal)
@@ -27,6 +26,12 @@ Our charter and goals are as follows:
 Like the rest of the company, we set quarterly objectives and key results. These are available on our company OKR page.
 
 ## Media
+* [How Data Teams Do More With Less By Adopting Software Engineering Best Practices - Thomas's talk at the 2018 DataEngConf in NYC](https://www.youtube.com/watch?v=eu623QBwakc)
+
+* [Taylor explains dbt](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) (GitLab internal)
+
+* [dbt docs intro with Drew Banin from Fishtown Analytics](https://www.youtube.com/watch?v=bqIBNvA9xjo)
+
 * [Tom Cooney explains Zendesk](https://drive.google.com/open?id=1oExE1ZM5IkXcq1hJIPouxlXSiafhRRua) (GitLab internal)
 
 * [Luca Williams explains Customer Success Dashboards](https://drive.google.com/open?id=1FsgvELNmQ0ADEC1hFEKhWNA1OnH-INOJ) (GitLab internal)
@@ -35,17 +40,14 @@ Like the rest of the company, we set quarterly objectives and key results. These
 
 * [Courtland Smith explains Marketing Dashboard needs](https://drive.google.com/open?id=1bjKWRdfUgcn0GfyB2rS3qdr_8nbRYAZu) (GitLab internal)
 
-* [Taylor explains dbt](https://drive.google.com/open?id=1ZuieqqejDd2HkvhEZeOPd6f2Vd5JWyUn) (GitLab internal)
-
-* [dbt docs intro with Drew Banin from Fishtown Analytics](https://www.youtube.com/watch?v=bqIBNvA9xjo)
-
 * Taylor's talk at the 2018 Nashville Analytics Summit - Coming Soon
-
-* [How Data Teams Do More With Less By Adopting Software Engineering Best Practices - Thomas's talk at the 2018 DataEngConf in NYC](https://www.youtube.com/watch?v=eu623QBwakc)
 
 * GitLab blog post about Meltano - https://news.ycombinator.com/item?id=17667399
   * Livestream chat with Sid and HN user slap_shot - https://www.youtube.com/watch?v=F8tEDq3K_pE
   * Follow-up blog post to original Meltano post - https://about.gitlab.com/2018/08/07/meltano-follow-up/
+
+* Data Source Overviews:
+   * [Pings](https://drive.google.com/file/d/1S8lNyMdC3oXfCdWhY69Lx-tUVdL9SPFe/view)
 
 ## Recommended Reading, Listening, Watching
 
@@ -64,6 +66,7 @@ Like the rest of the company, we set quarterly objectives and key results. These
 * [Building a Data Practice](https://www.locallyoptimistic.com/post/building-a-data-practice/)
 * [Does my Startup Data Team Need a Data Engineer](https://blog.fishtownanalytics.com/does-my-startup-data-team-need-a-data-engineer-b6f4d68d7da9)
 * [Data Science is different now](https://veekaybee.github.io/2019/02/13/data-science-is-different/) (Note: this is why GitLab doesn't have a Data Scientist yet.)
+* [Resources Written by dbt Community Members](https://discourse.getdbt.com/t/resources-written-by-community-members/276)
 
 ## Documentation
 
@@ -87,11 +90,12 @@ To facilitate the easier use of Airflow locally while still testing properly run
 The flow from code change to testing in Airflow should look like this (this assumes there is already a DAG for that task):
 
 1. Commit and push your code to the remote branch.
-2. Run `make init` to spin up the postgres db container and init the Airflow tables
-2. Run `make attach` to spin up airflow and attach a shell to one of the containers
-3. Open a web browser and navigate to `localhost:8080` to see your own local webserver
-4. In the airflow shell, run a command to trigger the DAG/Task you want to test, for example `airflow run snowflake_load snowflake-load 2019-01-01` (as configured in the docker-compose file, all kube pods will be created in the `testing` namespace)
-5. Once the job is finished, you can navigate to the DAG/Task instance to review the logs.
+2. Run `make set-branch`. This will spit out an environment variable you need to set for your branch. 
+2. Run `make init` to spin up the postgres db container and init the Airflow tables. You will get an error if Docker is not running. 
+3. Run `make attach` to spin up Airflow and attach a shell to one of the containers
+4. Open a web browser and navigate to `localhost:8080` to see your own local webserver
+5. In the airflow shell, run a command to trigger the DAG/Task you want to test, for example `airflow run snowflake_load snowflake-load 2019-01-01` (as configured in the docker-compose file, all kube pods will be created in the `testing` namespace). Or if you want to run an entire DAG (for instance the `dbt` DAG to test the branching logic), the command would be something like `airflow backfill dbt -s 2019-01-01T00:00:00 -e 2019-01-01T00:00:00`.
+6. Once the job is finished, you can navigate to the DAG/Task instance to review the logs.
 
 There is also a `make help` command that describes what commands exist and what they do.
 
@@ -105,6 +109,11 @@ GOOGLE_APPLICATION_CREDENTIALS=
 ```
 
 As long as those are set, the docker-compose file will correctly configure all permissions.
+
+#### Video Walk Throughs
+
+* [Airflow pt 1](https://drive.google.com/open?id=1S03mMINXJFXekeixcJS2tN4T62qYchej)
+* [Airflow pt 2](https://drive.google.com/open?id=1zZGtSZIvSwHvhu2sEgGm4LjvbLim5KME)
 
 ##### Project variables
 
@@ -157,10 +166,6 @@ We then take all of the cleaned records and use dbt to make multiple transformat
 
 Finally, we use Python to generate SFDC accounts and to upload the host records to the appropriate SFDC account. We also generate any accounts necessary and update any SFDC accounts with DiscoverOrg, Clearbit, and WHOIS data if any of the relevant fields are not already present in SFDC.
 
-## Python Style Guide
-
-[more to come]
-
 ##### Data Grip Configuration
 
 You can change your formatting preferences in Data Grip by going to Preferences > Editor > Code Style > HTML.
@@ -176,7 +181,6 @@ You can use `Command + Option + L` to format your file.
 
 #### Data Resources
 - [Fishtown Analytics Blog](https://blog.fishtownanalytics.com)
-- [Data Science Roundup Newsletter](http://roundup.fishtownanalytics.com/)
 - [Silota](http://www.silota.com/docs/recipes/)
 - [Mode Analytics Blog](https://blog.modeanalytics.com/)
 - [Periscope Data Blog](https://www.periscopedata.com/blog)
@@ -184,6 +188,13 @@ You can use `Command + Option + L` to format your file.
 - [Wes McKinney Blog](http://wesmckinney.com/archives.html)
 - [MBA Mondays](https://avc.com/archive/#mba_mondays_archive)
 
+#### Data Newsletters
+- [Data Science Roundup Newsletter](http://roundup.fishtownanalytics.com/)
+- [SF Data](http://weekly.sfdata.io/)
+- [Data is Plural](https://tinyletter.com/data-is-plural)
+- [DataEng Weekly](http://dataengweekly.com/)
+- [Data Elixir](https://dataelixir.com/)
+- [Data Science Weekly](https://www.datascienceweekly.org/)
 
 #### Data Visualization Resources
 - [Storytelling with Data](http://storytellingwithdata.com/)
@@ -198,6 +209,7 @@ You can use `Command + Option + L` to format your file.
 - [VizWiz](http://www.vizwiz.com/)
 - [Visualising Data](http://www.visualisingdata.com/)
 - [WTF Visualizations](http://viz.wtf/)
+- [The Pudding](https://pudding.cool/)
 
 
 ## Contributing to the Data Team project

@@ -24,21 +24,24 @@ WITH source AS (
 
         -- logistical info
 
-        opportunity_owner__c        AS owner,
+        opportunity_owner__c        AS opportunity_owner,
+        owner_team_o__c             AS opportunity_owner_team,
+        account_owner__c            AS opportunity_owner_manager,
+        sales_market__c             AS opportunity_owner_department,
         engagement_type__c          AS sales_path,
         sql_source__c               AS generated_source,
-        COALESCE(
-            initcap(
-                COALESCE(sales_segmentation_employees_o__c, sales_segmentation_o__c)
-                ), 'Unknown')       AS sales_segment,
-        initcap(
-            COALESCE(ultimate_parent_sales_segment_emp_o__c, ultimate_parent_sales_segment_o__c))
+        SDR_LU__c                   AS opportunity_sales_development_representative,
+        BDR_LU__c                   AS opportunity_business_development_representative,
+        COALESCE({{ sales_segment_cleaning('sales_segmentation_employees_o__c') }}, {{ sales_segment_cleaning('sales_segmentation_o__c') }}, 'Unknown' )
+                                    AS sales_segment,
+        COALESCE({{ sales_segment_cleaning('ultimate_parent_sales_segment_emp_o__c') }}, {{ sales_segment_cleaning('ultimate_parent_sales_segment_o__c') }} )
                                     AS parent_segment,
         type                        AS sales_type,
         closedate                   AS close_date,
         createddate                 AS created_date,
         stagename                   AS stage_name,
         products_purchased__c       AS product,
+        {{product_category('products_purchased__c')}},
         datediff(days, current_date, (greatest(
             x0_pending_acceptance_date__c,
             x1_discovery_date__c,
@@ -74,7 +77,7 @@ WITH source AS (
         push_counter__c             AS pushed_count,
         upside_iacv__c              AS upside_iacv,
         upside_swing_deal_iacv__c   AS upside_swing_deal_iacv,
-        --swing_deal__c 							as is_swing_deal,
+        --swing_deal__c                             as is_swing_deal,
         swing_deal__c               AS is_swing_deal,
         {{sfdc_deal_size('incremental_acv_2__c', 'deal_size')}},
         CASE WHEN acv_2__c >= 0

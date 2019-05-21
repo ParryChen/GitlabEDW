@@ -25,7 +25,7 @@ stages:
   - model #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - model_tests #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - update
-  - publish
+  - publish # for dbt docs
   - review_stop
 
 include:
@@ -61,8 +61,8 @@ cloudsql_review_refresh:
     FORCE: "true"
   when: manual
 
-# Clone the ANALYTICS and RAW databases in Snowflake for use in MRs
-snowflake_review: &snowflake_review
+# Clone the ANALYTICS database in Snowflake for use in MRs
+snowflake_review_analytics: &snowflake_review_analytics
   stage: review
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   variables:
@@ -73,7 +73,7 @@ snowflake_review: &snowflake_review
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
-    - manage_snowflake.py manage_clones
+    - manage_snowflake.py manage_clones --database analytics
   environment:
     name: review/$CI_COMMIT_REF_NAME
     on_stop: review_stop
@@ -97,15 +97,19 @@ snowflake_review: &snowflake_review
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
+
+snowflake_review_raw:
+  <<: *snowflake_review_analytics
+  script:
+    - manage_snowflake.py manage_clones --database raw
   when: manual
 
 # Force re-clone the ANALYTICS and RAW databases in Snowflake for use in MRs
 snowflake_review_refresh:
-  <<: *snowflake_review
+  <<: *snowflake_review_analytics
   script:
-    - manage_snowflake.py manage_clones --force
-  only:
-    - branches
+    - manage_snowflake.py manage_clones --force --database analytics
+    - manage_snowflake.py manage_clones --force --database raw
   when: manual
 
 # Stage: setup
@@ -219,15 +223,16 @@ sfdc_snapshot_manual:
 # ======
 
 # Define some variables for use in other Pages jobs
-.variables: &pages_job__variables
-  SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
-  SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
+
 
 # Job template for use in the Pages publishing jobs
 .pages_job_template: &pages_job_template
   stage: publish
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  variables: *pages_job__variables
+  variables:
+    SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
+    SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
+    SNOWFLAKE_DATABASE: $SNOWFLAKE_TRANSFORM_DATABASE
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
@@ -242,23 +247,12 @@ sfdc_snapshot_manual:
 # Run the script to generate the dbt docs and stand them up in gitlab pages
 pages:
   <<: *pages_job_template
-  variables:
-    <<: *pages_job__variables
-    SNOWFLAKE_DATABASE: $SNOWFLAKE_TRANSFORM_DATABASE
   only:
     refs:
       - master
     variables:
       - $DEPLOY_DBT_PAGES
 
-# Manual, dry-run version of the pages job
-test_dbt_pages:
-  <<: *pages_job_template
-  only:
-    - branches
-  except:
-    - master
-  when: manual
 
 
 # Stage: review_stop
