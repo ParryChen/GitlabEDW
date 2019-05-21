@@ -1,7 +1,8 @@
 with source as (
 
     SELECT * 
-    FROM {{ var("database") }}.zendesk_stitch.users
+    FROM {{ source('zendesk_stitch', 'users') }}
+
     
 ),
 
