@@ -6,12 +6,12 @@ with source as (
     
 ),
 
-renamed AS (
+renamed as (
     
     SELECT
         
         --ids
-        id                      as user_id,
+        id                                                                                  AS user_id,
         
         -- removed external_id,
         organization_id,
