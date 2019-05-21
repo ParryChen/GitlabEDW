@@ -1,31 +1,5 @@
 version: 2
 
-sources:
-  - name: customers
-    database: RAW
-    schema: tap_postgres
-    tables:
-      - name: customers_db_customers
-        columns:
-          - name: id
-            tests:
-              - not_null
-          - name: created_at
-            tests:
-              - not_null
-          - name: updated_at
-            tests:
-              - not_null
-          - name: sign_in_count
-            tests:
-              - not_null
-      - name: customers_db_orders
-        columns:
-          - name: id
-            tests:
-              - not_null
-
-
 models:
   - name: customers_db_customers
     description: This model is the data from tap-postgres for the customers table from customers.gitlab.com. The schema of the database is defined in [this ruby code](https://gitlab.com/gitlab-org/customers-gitlab-com/blob/master/db/schema.rb).
