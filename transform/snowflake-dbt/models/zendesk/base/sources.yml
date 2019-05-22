@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: zendesk_stitch
     database: Raw
-
+    loader: Stitch
     freshness:
       warn_after: {count: 8, period: hour}
 
