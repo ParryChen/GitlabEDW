@@ -7,7 +7,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ var("database") }}.salesforce_stitch.account
+    FROM {{ source ('salesforce_stitch', 'account') }}
 
 ), renamed AS (
 

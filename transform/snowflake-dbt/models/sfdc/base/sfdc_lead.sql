@@ -1,7 +1,8 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ var("database") }}.salesforce_stitch.lead
+    FROM {{ source ('salesforce_stitch', 'lead') }}
+
 
 ), renamed AS(
 

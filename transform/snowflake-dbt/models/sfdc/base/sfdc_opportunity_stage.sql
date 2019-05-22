@@ -1,7 +1,8 @@
 WITH source AS ( 
 
   SELECT *
-  FROM {{ var("database") }}.salesforce_stitch.opportunitystage
+  FROM {{ source ('salesforce_stitch', 'opportunitystage') }}
+
 
 ), mapped_stages AS (
 

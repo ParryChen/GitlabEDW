@@ -8,7 +8,8 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ var("database") }}.salesforce_stitch.executive_business_review__c
+    FROM {{ source ('salesforce_stitch', 'executive_business_review__c') }}
+
 
 ), renamed AS (
 

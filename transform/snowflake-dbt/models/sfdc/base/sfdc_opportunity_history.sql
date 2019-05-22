@@ -7,7 +7,8 @@
 WITH base AS (
   
     SELECT *
-    FROM {{ var("database") }}.salesforce_stitch.opportunityhistory
+    FROM {{ source ('salesforce_stitch', 'opportunityhistory') }}
+
 
 ), final AS (
 

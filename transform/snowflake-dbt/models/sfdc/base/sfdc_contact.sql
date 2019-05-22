@@ -1,7 +1,8 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ var("database") }}.salesforce_stitch.contact
+    FROM {{ source ('salesforce_stitch', 'contact') }}
+
 
 ), renamed AS(
 
