@@ -1,23 +1,5 @@
 version: 2
 
-sources:
-  - name: zendesk_stitch
-    database: raw
-
-    freshness:
-      warn_after: {count: 8, period: hour}
-
-    tables: 
-      - name: organizations
-        loaded_at_field: _last_dbt_run
-      - name: ticket_metrics
-        loaded_at_field: _last_dbt_run
-      - name: tickets
-        loaded_at_field: _last_dbt_run
-      - name: users
-        loaded_at_field: _last_dbt_run
-
-
 models:
     - name: zendesk_organizations
       description: This is the base model for Zendesk organizations.
