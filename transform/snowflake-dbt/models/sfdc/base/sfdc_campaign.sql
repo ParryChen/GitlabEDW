@@ -1,8 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source ('salesforce_stitch', 'campaign') }}
-
+    FROM {{ source('salesforce_stitch', 'campaign') }}
 
 ), renamed AS(
 
