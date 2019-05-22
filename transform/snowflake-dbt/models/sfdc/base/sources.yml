@@ -18,3 +18,11 @@ sources:
       - name: opportunityhistory
       - name: opportunitylineitem
       - name: opportunitystage
+      - name: opportunity
+      - name: proof_of_concept__c
+      - name: recordtype
+      - name: statement_of_work__c
+      - name: task
+      - name: userrole
+      - name: users
+
