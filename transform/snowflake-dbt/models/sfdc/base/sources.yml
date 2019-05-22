@@ -2,8 +2,8 @@ version: 2
 
 sources:
   - name: salesforce_stitch
-    database: raw
-
+    database: Raw
+    loader: Stitch
     freshness:
     warn_after: {count: 8, period: hour}
 
