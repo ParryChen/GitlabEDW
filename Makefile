@@ -30,7 +30,7 @@ cleanup:
 	@docker-compose down -v
 	@docker system prune -f
 
-data_image:
+data-image:
 	@echo "Attaching to data-image and mounting repo..."
 	@docker-compose run data_image bash
 
