@@ -1,7 +1,8 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.zuora_stitch.subscription
+    FROM {{ source('zuora_stitch', 'subscription') }}
+
 
 ), renamed AS (
 

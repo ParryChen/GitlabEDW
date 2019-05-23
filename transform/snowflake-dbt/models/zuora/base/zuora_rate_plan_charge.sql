@@ -10,7 +10,8 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.zuora_stitch.rateplancharge
+    FROM {{ source('zuora_stitch', 'rateplancharge') }}
+
 
 ), renamed AS(
 

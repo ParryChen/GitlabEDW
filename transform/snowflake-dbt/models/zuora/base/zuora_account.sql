@@ -8,7 +8,8 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.zuora_stitch.account
+    FROM {{ source('zuora_stitch', 'account') }}
+
 
 
 ), renamed AS(
