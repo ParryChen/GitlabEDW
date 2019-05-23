@@ -1,7 +1,7 @@
 with source as (
     
     SELECT * 
-    FROM {{ source('zendesk_stitch', 'tickets') }}
+    FROM {{ source('zendesk', 'tickets') }}
 ), 
 
 renamed as (
