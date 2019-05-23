@@ -2,7 +2,7 @@ version: 2
 
 models:
     - name: zendesk_organizations
-      description: This is the base model for Zendesk organizations.
+      description: The organizations table contains information about the organizations your end-users belong to. [Documentation](https://www.stitchdata.com/docs/integrations/saas/zendesk#organizations)
       columns:
       - name: organization_id
         tests:
@@ -12,7 +12,7 @@ models:
         description: This is the correction for AAR in organization fields. Field key cannot be changed in Zendesk.
     
     - name: zendesk_tickets
-      description: This is the base model for Zendesk tickets.
+      description: The tickets table contains info about the tickets in your Zendesk Support account. Tickets are the means through which your end users (customers) communicate with your Zendesk Support agents.[Documentation](https://www.stitchdata.com/docs/integrations/saas/zendesk#tickets)
       columns:
       - name: ticket_id
         tests:
@@ -20,7 +20,7 @@ models:
             - not_null
             
     - name: zendesk_users
-      description: This is the base model for Zendesk users.
+      description: The users table contains info about the users associated with your Zendesk Support account. This includes agents, admins, and end-users (customers). [Documentation](https://www.stitchdata.com/docs/integrations/saas/zendesk#users)
       columns:
       - name: user_id
         tests:
@@ -28,7 +28,7 @@ models:
             - not_null
             
     - name: zendesk_ticket_metrics
-      description: This is the base model for Zendesk ticket metrics
+      description: The ticket_metrics table contains info about the metrics associated with Zendesk Support tickets. This table will not include records for deleted tickets. [Documentation](https://www.stitchdata.com/docs/integrations/saas/zendesk#ticket-metrics)
       columns:
       - name: ticket_id
         tests:
