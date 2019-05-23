@@ -112,6 +112,7 @@ The docker-compose file needs to read from a `.env` file when it generates the c
 ```
 KUBECONFIG=/Users/tmurphy/.kube/config
 GOOGLE_APPLICATION_CREDENTIALS=/Users/tmurphy/Projects/GitLab/gcloud_service_creds.json
+GIT_BRANCH
 ```
 
 As long as those are set, the docker-compose file will correctly configure all permissions. These variables are paths to the directory where the credentials are set and should be overriden with the values specific to your system.
