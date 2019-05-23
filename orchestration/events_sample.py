@@ -29,15 +29,22 @@ def main(engine: Engine) -> None:
     GRANT SELECT ON TABLE snowplow.events_sample TO role transformer;
     """
 
-    try:
-        connection = engine.connect()
-        connection.execute(create_query)
-        connection.execute(grant_query)
-    except:
-        logging.info(f"Failed to create table.")
-    finally:
-        connection.close()
-        engine.dispose()
+    query_list = [
+        create_query,
+        grant_query
+    ]
+
+    for query in query_list:
+
+        try:
+            logging.info("Executing Query: {}".format(query))
+            connection = engine.connect()
+            connection.execute(query)
+        except:
+            logging.info(f"Failed to create table.")
+        finally:
+            connection.close()
+            engine.dispose()
 
     engine.dispose()
     return
