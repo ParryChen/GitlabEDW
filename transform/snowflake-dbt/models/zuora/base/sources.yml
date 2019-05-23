@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: zuora_stitch
+    database: RAW
+    schema: zuora_stitch
+    loader: Stitch
+    loaded_at_field: updateddate
+
+    freshness:
+      warn_after: {count: 8, period: hour}
+
+    tables: 
+      - name: account
+      - name: contact
+      - name: invoiceitem
+      - name: invoice
+      - name: rateplancharge
+      - name: rateplan
+      - name: subscription
