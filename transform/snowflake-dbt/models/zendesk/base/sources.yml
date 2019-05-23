@@ -4,9 +4,15 @@ sources:
   - name: zendesk_stitch
     database: Raw
     loader: Stitch
+    freshness:
+      warn_after: {count: 8, period: hour}
 
     tables: 
       - name: organizations
+        loaded_at_field: _last_dbt_run
       - name: ticket_metrics
+        loaded_at_field: _last_dbt_run
       - name: tickets
+        loaded_at_field: _last_dbt_run
       - name: users
+        loaded_at_field: _last_dbt_run
