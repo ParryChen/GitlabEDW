@@ -8,7 +8,7 @@
 WITH source AS (
 
 	SELECT *
-    FROM {{ source('zuora_stitch', 'account') }}
+    FROM {{ source('zuora', 'account') }}
 
 
 

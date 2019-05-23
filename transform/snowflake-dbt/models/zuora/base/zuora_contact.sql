@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ source('zuora_stitch', 'contact') }}
+	FROM {{ source('zuora', 'contact') }}
 
 
 ), renamed AS(
