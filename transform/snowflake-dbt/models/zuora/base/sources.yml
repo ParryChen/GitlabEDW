@@ -1,7 +1,7 @@
 version: 2
 
 sources:
-  - name: zuora_stitch
+  - name: zuora
     database: RAW
     schema: zuora_stitch
     loader: Stitch
