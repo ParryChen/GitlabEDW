@@ -20,6 +20,7 @@ help:
 
 airflow:
 	@echo "Attaching to the Webserver container..."
+	@docker-compose down
 	@docker-compose up -d airflow_webserver
 	@sleep 5
 	@docker exec -ti ${AIRFLOW_IMAGE} /bin/bash
