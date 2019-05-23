@@ -29,7 +29,8 @@ renamed as (
         
         --dates
         created_at                                                                          AS date_created,
-        updated_at                                                                          AS date_updated
+        updated_at                                                                          AS date_updated,
+        _sdc_batched_at                                                                     AS _loaded_at
 
     FROM source
     

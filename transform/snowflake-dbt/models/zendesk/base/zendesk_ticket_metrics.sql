@@ -38,7 +38,8 @@ renamed as (
         latest_comment_added_at,
         solved_at                                                                           AS solved_date,
         updated_at,
-        assignee_updated_at
+        assignee_updated_at,
+        _sdc_batched_at                                                                     AS _loaded_at
 
 FROM source
 
