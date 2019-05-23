@@ -1,7 +1,7 @@
 version: 2
 
 sources:
-  - name: zendesk_stitch
+  - name: zendesk
     database: RAW
     schema: zendesk_stitch
     loader: Stitch
