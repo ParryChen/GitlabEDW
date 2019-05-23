@@ -11,10 +11,11 @@ help:
 	lint-dags: runs a linter against the dags dir. \n \
 	\n \
 	++ dbt Related ++ \n \
-	dbt: attaches to a shell in the data-image and mounts the local dbt repo for testing. \n \
+	data-image: attaches to a shell in the data-image and mounts the local dbt repo for testing. \n \
 	\n \
 	++ Utilities ++ \n \
 	cleanup: WARNING: DELETES DB VOLUME, frees up space and gets rid of old containers/images. \n \
+	lint-orchestration: runs a linter against the orchestration dir. \n \
 	set-branch: prints a command for the user to run that will set their GIT_BRANCH env var. \n \
 	------------------------------ \n"
 
