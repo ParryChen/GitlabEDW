@@ -18,7 +18,7 @@ SELECT
 
   -- For each stage in stage_list, pass it to the `stage_mapping` macro
   {% for stage_name in stage_list %}
-  {{ stage_mapping( stage_name , ref('ping_metrics_to_stage_mapping_data')) }} 
+  {{ stage_mapping( stage_name ) }} 
   {% endfor %}
 FROM pings
 GROUP BY 1,2,3
