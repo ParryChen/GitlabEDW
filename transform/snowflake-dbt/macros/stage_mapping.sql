@@ -1,9 +1,9 @@
-{% macro stage_mapping(stage, map_table) %}  -- Don't need to pass the map_table param
+{% macro stage_mapping(stage) %} 
 
      {%- call statement('get_mappings', fetch_result=True) %}
 
          SELECT stats_used_key_name
-         FROM {{ map_table }} 
+         FROM {{ ref('ping_metrics_to_stage_mapping_data') }} 
          where stage = '{{ stage }}'
 
      {%- endcall -%}
