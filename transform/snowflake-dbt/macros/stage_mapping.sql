@@ -1,10 +1,10 @@
- {% macro stage_mapping(stage, map_table) %}
+{% macro stage_mapping(stage, map_table) %}
 
      {%- call statement('get_mappings', fetch_result=True) %}
 
-         select stats_used_key_name
-         from {{ map_table }} 
-         where stage = {{ stage }}
+         SELECT stats_used_key_name
+         FROM {{ map_table }} 
+         where stage = '{{ stage }}'
 
      {%- endcall -%}
 
@@ -13,12 +13,20 @@
      {%- if value_list and value_list['data'] -%}
          {%- set values = value_list['data'] | map(attribute=0) | list %}
 
-     {% for thing in values %}
-      CASE WHEN {{ thing }}_change
+     CASE WHEN
+       {% for thing in values %} 
+           pings.{{ thing }}_change > 0  -- Should pings table name also be a parameter?
+          {%- if not loop.last %}
+            OR
+          {% else %}
+             THEN
+          {% endif %}
+       {% endfor -%}      
 
      {%- else -%}
-         {{ return(1) }}
-     {% endfor %}
- {%- endif -%}
+         {{ return(1) }} --might not need for list
+     {%- endif -%}
+
+     my_table.active_user_count END as {{ stage }}_sum
 
  {% endmacro %}
