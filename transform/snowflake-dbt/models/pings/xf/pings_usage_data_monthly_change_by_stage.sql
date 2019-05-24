@@ -1,4 +1,4 @@
-{% set stage_list = dbt_utils.get_column_values(table=ref('ping_metrics_to_stage_mapping_data'), column='stage', max_records=1000) %}
+{% set stage_list = dbt_utils.get_column_values(table=ref('ping_metrics_to_stage_mapping_data'), column='stage') %}
 
 WITH pings AS (
   SELECT
@@ -16,9 +16,9 @@ SELECT
   pings.main_edition,
   SUM(user_count)                             AS "Total",
 
-  -- For each stage in stage_list, pass it to the `stage_mapping` macr
+  -- For each stage in stage_list, pass it to the `stage_mapping` macro
   {% for stage_name in stage_list %}
-  {{stage_mapping( {{stage_name}}, ref('ping_metrics_to_stage_mapping_data'))}} 
+  {{ stage_mapping( stage_name , ref('ping_metrics_to_stage_mapping_data')) }} 
   {% endfor %}
 FROM pings
 GROUP BY 1,2,3
