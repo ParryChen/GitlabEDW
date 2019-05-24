@@ -5,7 +5,7 @@ sources:
     database: RAW
     schema: zendesk_stitch
     loader: Stitch
-    loaded_at_field: _loaded_at
+    loaded_at_field: _sdc_batched_at
 
     freshness:
       warn_after: {count: 8, period: hour}

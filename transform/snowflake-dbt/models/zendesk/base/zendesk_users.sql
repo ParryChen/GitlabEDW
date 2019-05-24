@@ -26,8 +26,7 @@ renamed as (
         --dates
         created_at,
         last_login_at,
-        updated_at,
-        _sdc_batched_at                                                                     AS _loaded_at
+        updated_at
 
 
     FROM source
