@@ -5,16 +5,24 @@ sources:
     database: RAW
     schema: zuora_stitch
     loader: Stitch
-    loaded_at_field: _loaded_at
+    loaded_at_field: _sdc_batched_at
 
     freshness:
       warn_after: {count: 8, period: hour}
 
     tables: 
       - name: account
+        description: '{{ doc("zuora_account_desc") }}'
       - name: contact
+        description: '{{ doc("zuora_contact_desc") }}'
       - name: invoiceitem
+        description: '{{ doc("zuora_account_desc") }}'
       - name: invoice
+        description: '{{ doc("zuora_invoice_desc") }}'
       - name: rateplancharge
+        description: '{{ doc("zuora_rateplan_charge_desc") }}'
       - name: rateplan
+        description: '{{ doc("zuora_rateplan_desc") }}'
       - name: subscription
+        description: '{{ doc("zuora_subscription") }}'
+

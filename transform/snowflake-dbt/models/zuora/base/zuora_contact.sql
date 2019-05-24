@@ -39,8 +39,7 @@ WITH source AS (
 		createdbyid 		AS created_by_id,
 		createddate 		AS created_date,
 		updatedbyid 		AS updated_by_id,
-		updateddate 		AS updated_date,
-	    _sdc_batched_at     AS _loaded_at
+		updateddate 		AS updated_date
 
 	FROM source
 	WHERE deleted = FALSE

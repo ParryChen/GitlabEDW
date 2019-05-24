@@ -21,8 +21,7 @@ WITH source AS (
 				updatedbyid         AS updated_by_id,
 				updateddate         AS updated_date,
 				createdbyid         AS created_by_id,
-				createddate         AS created_date,
-		    _sdc_batched_at     AS _loaded_at
+				createddate         AS created_date
 
 			FROM source
 			WHERE deleted = FALSE
