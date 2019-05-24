@@ -7,7 +7,7 @@ It removes all subscriptions that are marked as "Exclude from Analysis". It also
 
 This table also sets the zuora_renewal_subscription_name_slugify field as an array. This is important because we need to do deduplication downstream and can't have a fan out at this stage. Storing the data as an array enables us to still clean it with the slugify UDF while still having a single row.
 
-[Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#subscription)
+[Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#subscription)
 
 
 #### Zuora Slugify UDF
@@ -17,32 +17,32 @@ This function is used to simplify Zuora subscriptions names. Subscription names,
 
 {% docs zuora_account_desc %}
 
-The account table contains information about the customer accounts in your Zuora instance. [Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#account)
+The account table contains information about the customer accounts in your Zuora instance. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#account)
 
 {% enddocs %}
 
 
 {% docs zuora_contact_desc %}
 
-The contact table contains info about an account’s point-of-contact. [Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#contact)
+The contact table contains info about an account’s point-of-contact. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#contact)
 
 {% enddocs %}
 
 
 {% docs zuora_invoice_desc %}
 
-The invoice table contains info about invoices, which are bills to customers. [Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#invoice)
+The invoice table contains info about invoices, which are bills to customers. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#invoice)
 
 {% enddocs %}
 
 {% docs zuora_rateplan_desc %}
 
-The ratePlan table contains info about rate plans, which is a price or collection of prices for services.[Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#rateplan)
+The ratePlan table contains info about rate plans, which is a price or collection of prices for services. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/zuora#rateplan)
 
 {% enddocs %}
 
 {% docs zuora_rateplan_charge_desc %}
 
-Base model for Zuora Rate Plan Charges [Documentation](https://knowledgecenter.zuora.com/DC_Developers/G_SOAP_API/E1_SOAP_API_Object_Reference/RatePlanCharge)
+Base model for Zuora Rate Plan Charges [Link to Documentation](https://knowledgecenter.zuora.com/DC_Developers/G_SOAP_API/E1_SOAP_API_Object_Reference/RatePlanCharge)
 
 {% enddocs %}
