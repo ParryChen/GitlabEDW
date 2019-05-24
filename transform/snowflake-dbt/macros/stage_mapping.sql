@@ -25,7 +25,7 @@
             )
         ,0)
      {%- else -%}
-        {{ return(1) }} --might not need for list
+        {{ return(1) }}
      {%- endif %}
      AS {{ stage }}_sum,
 
