@@ -2,7 +2,7 @@ version: 2
 
 models:
     - name: zendesk_organizations
-      description: '{{ doc("zendesk_org_desc") }}'
+      description: This is the base model for Zendesk organizations.
       columns:
       - name: organization_id
         tests:
@@ -12,7 +12,7 @@ models:
         description: This is the correction for AAR in organization fields. Field key cannot be changed in Zendesk.
     
     - name: zendesk_tickets
-      description: '{{ doc("zendesk_tickets_desc") }}'
+      description: This is the base model for Zendesk tickets.
       columns:
       - name: ticket_id
         tests:
@@ -20,7 +20,7 @@ models:
             - not_null
             
     - name: zendesk_users
-      description: '{{ doc("zendesk_users_desc") }}'
+      description: This is the base model for Zendesk users.
       columns:
       - name: user_id
         tests:
@@ -28,7 +28,7 @@ models:
             - not_null
             
     - name: zendesk_ticket_metrics
-      description: '{{ doc("zendesk_ticket_metrics_desc") }}'
+      description: This is the base model for Zendesk ticket metrics
       columns:
       - name: ticket_id
         tests:

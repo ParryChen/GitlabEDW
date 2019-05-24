@@ -12,6 +12,10 @@ sources:
 
     tables: 
       - name: organizations
+        description: '{{ doc("zendesk_org_desc") }}'
       - name: ticket_metrics
+        description: '{{ doc("zendesk_ticket_metrics_desc") }}'
       - name: tickets
+        description: '{{ doc("zendesk_tickets_desc") }}'
       - name: users
+        description: '{{ doc("zendesk_users_desc") }}'
