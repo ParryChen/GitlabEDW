@@ -1,27 +1,27 @@
 {% macro stage_mapping(stage) %} 
 
-     {%- call statement('get_mappings', fetch_result=True) %}
+    {%- call statement('get_mappings', fetch_result=True) %}
 
-         SELECT stats_used_key_name
-         FROM {{ ref('ping_metrics_to_stage_mapping_data') }} 
-         where stage = '{{ stage }}'
+        SELECT stats_used_key_name
+        FROM {{ ref('ping_metrics_to_stage_mapping_data') }} 
+        where stage = '{{ stage }}'
 
-     {%- endcall -%}
+    {%- endcall -%}
 
-     {%- set value_list = load_result('get_mappings') -%}
+    {%- set value_list = load_result('get_mappings') -%}
 
-     {%- if value_list and value_list['data'] -%}
-         {%- set values = value_list['data'] | map(attribute=0) | list %}
+    {%- if value_list and value_list['data'] -%}
+        {%- set values = value_list['data'] | map(attribute=0) | list %}
 
-     CASE WHEN
-      {% for thing in values -%} 
-          pings.{{ thing }}_change > 0
-        {%- if not loop.last %} OR
-          {% else %} THEN
-        {% endif %}
-       {% endfor -%}      
+        CASE WHEN
+            {% for thing in values -%} 
+                pings.{{ thing }}_change > 0
+                {%- if not loop.last %} OR
+                {% else %} THEN
+                {% endif %}
+            {% endfor -%}      
      {%- else -%}
-         {{ return(1) }} --might not need for list
+        {{ return(1) }} --might not need for list
      {%- endif -%}
 
      pings.active_user_count END AS {{ stage }}_sum
