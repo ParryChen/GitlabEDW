@@ -1,4 +1,4 @@
-{% macro stage_mapping(stage, map_table) %}
+{% macro stage_mapping(stage, map_table) %}  -- Don't need to pass the map_table param
 
      {%- call statement('get_mappings', fetch_result=True) %}
 
@@ -14,15 +14,12 @@
          {%- set values = value_list['data'] | map(attribute=0) | list %}
 
      CASE WHEN
-       {% for thing in values %} 
-           pings.{{ thing }}_change > 0
-          {%- if not loop.last %}
-            OR
-          {% else %}
-             THEN
-          {% endif %}
+      {% for thing in values -%} 
+          pings.{{ thing }}_change > 0
+        {%- if not loop.last %} OR
+          {% else %} THEN
+        {% endif %}
        {% endfor -%}      
-
      {%- else -%}
          {{ return(1) }} --might not need for list
      {%- endif -%}
