@@ -24,6 +24,6 @@
         {{ return(1) }} --might not need for list
      {%- endif -%}
 
-     pings.active_user_count END AS {{ stage }}_sum
+     pings.active_user_count END AS {{ stage }}_sum,
 
  {% endmacro %}
