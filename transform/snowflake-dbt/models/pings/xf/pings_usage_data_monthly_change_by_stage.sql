@@ -1,5 +1,21 @@
+WITH pings AS (
+  SELECT
+    change.*,
+    bool.active_user_count AS user_count
+  FROM analytics.pings_usage_data_monthly_change AS change
+    LEFT JOIN analytics.pings_usage_data_boolean AS bool
+      ON change.uuid = bool.uuid
+      AND DATE_TRUNC('month', change.created_at) = DATE_TRUNC('month', bool.created_at)
+)
+
 SELECT
-  {{stage_mapping('TODO', ref('ping_metrics_to_stage_mapping_data'))}},
-FROM PINGS_USAGE_DATA_MONTHLY_CHANGE
+  DATE_TRUNC('month', pings.created_at)::DATE AS created_at,
+  pings.ping_source,
+  pings.main_edition,
+  SUM(user_count)                             AS "Total",
 
+  {{stage_mapping('secure', ref('ping_metrics_to_stage_mapping_data'))}} --TODO: loop
 
+FROM pings
+GROUP BY 1,2,3
+ORDER BY 1
