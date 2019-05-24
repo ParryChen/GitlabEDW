@@ -15,7 +15,7 @@
 
      CASE WHEN
        {% for thing in values %} 
-           pings.{{ thing }}_change > 0  -- Should pings table name also be a parameter?
+           pings.{{ thing }}_change > 0
           {%- if not loop.last %}
             OR
           {% else %}
@@ -27,6 +27,6 @@
          {{ return(1) }} --might not need for list
      {%- endif -%}
 
-     my_table.active_user_count END as {{ stage }}_sum
+     pings.active_user_count END AS {{ stage }}_sum
 
  {% endmacro %}
