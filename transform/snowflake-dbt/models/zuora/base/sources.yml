@@ -5,7 +5,7 @@ sources:
     database: RAW
     schema: zuora_stitch
     loader: Stitch
-    loaded_at_field: updateddate
+    loaded_at_field: _loaded_at
 
     freshness:
       warn_after: {count: 8, period: hour}
