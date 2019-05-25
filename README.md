@@ -197,6 +197,7 @@ You can use `Command + Option + L` to format your file.
 - [MBA Mondays](https://avc.com/archive/#mba_mondays_archive)
 
 #### SQL Learning Resources
+- [Mode SQL Tutorial](https://mode.com/sql-tutorial/introduction-to-sql/)
 - [Codecademy](https://www.codecademy.com/learn/learn-sql)
 - [DataQuest](https://www.dataquest.io/course/sql-fundamentals/)
 - [Khan Academy](https://www.khanacademy.org/computing/computer-programming/sql)
