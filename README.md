@@ -200,7 +200,7 @@ You can use `Command + Option + L` to format your file.
 - [Codecademy](https://www.codecademy.com/learn/learn-sql)
 - [DataQuest](https://www.dataquest.io/course/sql-fundamentals/)
 - [Khan Academy](https://www.khanacademy.org/computing/computer-programming/sql)
-- [DataCamp](https://www.datacamp.com/)
+
 - [HackerRank (Exercises)](https://www.hackerrank.com/domains/sql?filters%5Bstatus%5D%5B%5D=unsolved&badge_type=sql)
 - [Udacity](https://www.udacity.com/course/intro-to-relational-databases--ud197)
 
