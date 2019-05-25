@@ -1,13 +1,25 @@
 {% set stage_list = dbt_utils.get_column_values(table=ref('ping_metrics_to_stage_mapping_data'), column='stage') %}
 
-WITH pings AS (
+with change as (
+
+  SELECT * FROM {{ref('pings_usage_data_monthly_change')}}
+
+), 
+
+boolean as (
+
+  SELECT * FROM {{ref('pings_usage_data_boolean')}}
+
+),
+
+pings AS (
   SELECT
     change.*,
-    bool.active_user_count AS user_count
-  FROM analytics.pings_usage_data_monthly_change AS change
-    LEFT JOIN analytics.pings_usage_data_boolean AS bool
-      ON change.uuid = bool.uuid
-      AND DATE_TRUNC('month', change.created_at) = DATE_TRUNC('month', bool.created_at)
+    boolean.active_user_count AS user_count
+  FROM change
+    LEFT JOIN boolean
+      ON change.uuid = boolean.uuid
+      AND DATE_TRUNC('month', change.created_at) = DATE_TRUNC('month', boolean.created_at)
 )
 
 SELECT
