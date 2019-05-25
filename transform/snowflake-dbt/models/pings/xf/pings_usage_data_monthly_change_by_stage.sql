@@ -29,7 +29,7 @@ SELECT
 
   -- For each stage in stage_list, pass it to the `stage_mapping` macro
   {% for stage_name in stage_list %}
-  {{ stage_mapping( stage_name ) }} 
+    {{ stage_mapping( stage_name ) }} ,
   {% endfor %}
 
   SUM(user_count) AS "Total"
