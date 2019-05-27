@@ -212,6 +212,28 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_subsidiaries
+      columns:
+        - name: subsidiary_id
+          tests:
+            - not_null
+            - unique
+        - name: subsidiary_full_name
+          tests:
+            - not_null
+            - unique
+        - name: subsidiary_name
+          tests:
+            - not_null
+            - unique
+        - name: base_currency_id
+          tests:
+            - not_null
+        - name: is_subsidiary_inactive
+          tests:
+            - not_null
+        - name: is_elimination_subsidiary
+          tests:
+            - not_null
     - name: netsuite_fivetran_transaction_lines
     - name: netsuite_fivetran_transactions
     - name: netsuite_fivetran_vendors
