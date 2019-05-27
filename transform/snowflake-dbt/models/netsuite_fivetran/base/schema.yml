@@ -259,4 +259,9 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_transactions
+      columns:
+        - name: transaction_id
+          tests:
+            - not_null
+            - unique
     - name: netsuite_fivetran_vendors
