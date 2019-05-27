@@ -294,3 +294,26 @@ models:
             - not_null
 
     - name: netsuite_fivetran_vendors
+      columns:
+        - name: vendor_id
+          tests:
+            - not_null
+            - unique
+        - name: vendor_name
+        - name: currency_id
+          tests:
+            - not_null
+        - name: subsidiary_id
+        - name: vendor_balance
+          tests:
+            - not_null
+        - name: vendor_comments
+        - name: is_1099_eligible
+          tests:
+            - not_null
+        - name: is_inactive
+          tests:
+            - not_null
+        - name: is_person
+          tests:
+            - not_null
