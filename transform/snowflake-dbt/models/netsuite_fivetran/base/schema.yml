@@ -171,6 +171,31 @@ models:
             - not_null
         - name: is_currency_inactive
     - name: netsuite_fivetran_customers
+      columns:
+        - name: customer_id
+          tests:
+            - not_null
+            - unique
+        - name: customer_name
+        - name: customer_alt_name
+          tests:
+            - not_null
+        - name: customer_full_name
+          tests:
+            - not_null
+        - name: subsidiary_id
+          tests:
+            - not_null
+        - name: currency_id
+          tests:
+            - not_null
+        - name: department_id
+        - name: parent_id
+        - name: rev_rec_forecast_rule_id
+        - name: customer_balance
+          tests:
+            - not_null
+        - name: days_overdue
     - name: netsuite_fivetran_departments
     - name: netsuite_fivetran_subsidiaries
     - name: netsuite_fivetran_transaction_lines
