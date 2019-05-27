@@ -2,7 +2,7 @@ version: 2
 
 models:
     - name: zuora_account
-      description: '{{ doc("zuora_account_desc") }}'
+      description: Base model for Zuora Accounts
       columns:
           - name: account_id
             tests:
@@ -13,7 +13,7 @@ models:
                 - not_null
           - name: crm_id
     - name: zuora_contact
-      description: '{{ doc("zuora_contact_desc") }}'
+      description: Base model for Zuora contacts
       columns:
           - name: account_id
             tests:
@@ -23,7 +23,7 @@ models:
                 - not_null
                 - unique
     - name: zuora_invoice
-      description: '{{ doc("zuora_invoice_desc") }}'
+      description: Base model for Zuora invoices
       columns:
           - name: account_id
             tests:
@@ -33,7 +33,7 @@ models:
                 - not_null
                 - unique
     - name: zuora_rate_plan
-      description: '{{ doc("zuora_rateplan_desc") }}'
+      description: Base model for Zuora Rate Plans
       columns:
           - name: product_id
             tests:
@@ -48,7 +48,7 @@ models:
               - accepted_values:
                       values: ['GitHost', 'Other', 'Gold', 'Basic', 'Bronze', 'Premium', 'Starter', 'Ultimate', 'Support', 'Plus', 'Silver', 'Standard', 'Trueup']
     - name: zuora_rate_plan_charge
-      description: '{{ doc("zuora_rateplan_charge_desc") }}'
+      description: Base model for Zuora Rate Plan Charges
       columns:
           - name: original_id
             tests:
@@ -61,7 +61,7 @@ models:
                 - not_null
                 - unique
     - name: zuora_subscription
-      description: '{{ doc("zuora_subscription") }}'
+      description: Base model for Zuora subscriptions.
       columns:
           - name: account_id
             tests:
