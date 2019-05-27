@@ -118,6 +118,41 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_consolidated_exchange_rates
+      columns:
+        - name: consolidated_exchange_rate_id
+          tests:
+            - not_null
+            - unique
+        - name: accounting_book_id
+          tests:
+            - not_null
+        - name: accounting_period_id
+          tests:
+            - not_null
+        - name: average_budget_rate
+          tests:
+            - not_null
+        - name: current_budget_rate
+          tests:
+            - not_null
+        - name: average_rate
+          tests:
+            - not_null
+        - name: current_rate
+          tests:
+            - not_null
+        - name: historical_budget_rate
+          tests:
+            - not_null
+        - name: historical_rate
+          tests:
+            - not_null
+        - name: from_subsidiary_id
+          tests:
+            - not_null
+        - name: to_subsidiary_id
+          tests:
+            - not_null
     - name: netsuite_fivetran_currencies
     - name: netsuite_fivetran_customers
     - name: netsuite_fivetran_departments

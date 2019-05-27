@@ -29,7 +29,7 @@ with source AS (
             is_included_in_reval::boolean AS is_account_included_in_reval,
             is_including_child_subs::boolean AS is_account_including_child_subscriptions,
             is_leftside::boolean       AS is_leftside_account,
-            is_summary::boolean        AS is_summary_acccount,
+            is_summary::boolean        AS is_summary_account,
 
             -- metadata
             date_last_modified
