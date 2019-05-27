@@ -1,0 +1,13 @@
+version: 2
+
+models:
+    - name: netsuite_fivetran_accounting_periods
+    - name: netsuite_fivetran_accounts
+    - name: netsuite_fivetran_consolidated_exchange_rates
+    - name: netsuite_fivetran_currencies
+    - name: netsuite_fivetran_customers
+    - name: netsuite_fivetran_departments
+    - name: netsuite_fivetran_subsidiaries
+    - name: netsuite_fivetran_transaction_lines
+    - name: netsuite_fivetran_transactions
+    - name: netsuite_fivetran_vendors
