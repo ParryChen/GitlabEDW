@@ -82,6 +82,7 @@ models:
         - name: account_name
           tests:
             - not_null
+            - unique
         - name: account_full_name
           tests:
             - not_null
@@ -154,6 +155,21 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_currencies
+      columns:
+        - name: currency_id
+          tests:
+            - not_null
+            - unique
+        - name: currency_name
+          tests:
+            - not_null
+            - unique
+        - name: currency_symbol
+          tests:
+            - not_null
+        - name: decimal_precision
+            - not_null
+        - name: is_currency_inactive
     - name: netsuite_fivetran_customers
     - name: netsuite_fivetran_departments
     - name: netsuite_fivetran_subsidiaries
