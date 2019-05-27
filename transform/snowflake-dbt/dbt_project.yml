@@ -108,8 +108,8 @@ models:
           materialized: table
 
       netsuite:
+        enabled: false
         xf:
-          enabled: true
           materialized: table
 
       pings:
