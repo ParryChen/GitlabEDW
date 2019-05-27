@@ -235,5 +235,28 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_transaction_lines
+      columns:
+        - name: transaction_lines_unique_id
+          tests:
+            - not_null
+            - unique
+        - name: transaction_id
+          tests:
+            - not_null
+        - name: transaction_line_id
+          tests:
+            - not_null
+        - name: account_id
+        - name: department_id
+        - name: subsidiary_id
+          tests:
+            - not_null
+        - name: memo
+        - name: amount
+          tests:
+            - not_null
+        - name: gross_amount
+          tests:
+            - not_null
     - name: netsuite_fivetran_transactions
     - name: netsuite_fivetran_vendors
