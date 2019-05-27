@@ -2,7 +2,83 @@ version: 2
 
 models:
     - name: netsuite_fivetran_accounting_periods
+      columns:
+        - name: accounting_period_unique_id
+          description: This is a surrogate key, as some accounting periods map to multiple names, thus the accounting period id is not a unique value.
+          tests:
+            - unique
+            - not_null
+        - name: accounting_period_id
+          tests:
+            - not_null
+        - name: account_period_name
+          tests:
+            - not_null
+        - name: accounting_period_full_name
+          tests:
+            - not_null
+        - name: fiscal_calendar_id
+          tests:
+            - not_null
+        - name: parent_id
+        - name: year_id
+          tests:
+            - not_null
+        - name: accounting_period_close_date
+        - name: accounting_period_end_date
+          tests:
+            - not_null
+        - name: accounting_period_starting_date
+          tests:
+            - not_null
+        - name: is_accounts_payable_locked
+          tests:
+            - not_null
+        - name: is_accounts_receivables_locked
+          tests:
+            - not_null
+        - name: is_all_locked
+          tests:
+            - not_null
+        - name: is_payroll_locked
+          tests:
+            - not_null
+        - name: is_accouting_period_closed
+          tests:
+            - not_null
+        - name: is_accounts_payable_closed
+          tests:
+            - not_null
+        - name: is_accounts_receivables_closed
+          tests:
+            - not_null
+        - name: is_all_closed
+          tests:
+            - not_null
+        - name: is_payroll_closed
+          tests:
+            - not_null
+        - name: is_accounting_period_inactive
+          tests:
+            - not_null
+        - name: is_accounting_period_adjustment
+          tests:
+            - not_null
+        - name: is_quarter
+          tests:
+            - not_null
+        - name: is_year
+          tests:
+            - not_null
+        - name: date_last_modified
+          tests:
+            - not_null
     - name: netsuite_fivetran_accounts
+      columns:
+        - name: account_id
+          tests:
+            - not_null
+            - unique
     - name: netsuite_fivetran_consolidated_exchange_rates
     - name: netsuite_fivetran_currencies
     - name: netsuite_fivetran_customers
