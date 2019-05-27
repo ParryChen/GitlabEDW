@@ -108,7 +108,7 @@ models:
           materialized: table
 
       netsuite:
-        enabled: false
+        enabled: true
         xf:
           materialized: table
 
