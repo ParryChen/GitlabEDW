@@ -197,6 +197,20 @@ models:
             - not_null
         - name: days_overdue
     - name: netsuite_fivetran_departments
+      columns:
+        - name: department_id
+          tests:
+            - not_null
+            - unique
+        - name: department_name
+        - name: department_full_name
+          tests:
+            - not_null
+            - unique
+        - name: parent_department_id
+        - name: is_department_inactive
+          tests:
+            - not_null
     - name: netsuite_fivetran_subsidiaries
     - name: netsuite_fivetran_transaction_lines
     - name: netsuite_fivetran_transactions
