@@ -11,17 +11,17 @@ with source AS (
           currency_id,
 
           transaction_type,
-          external_ref_number AS external_transaction_id,
+          external_ref_number         AS external_transaction_id,
           transaction_number,
           memo,
-          opening_balance_transaction as balance,
+          opening_balance_transaction AS balance,
           exchange_rate,
-          weighted_total AS total,
+          weighted_total              AS total,
           status,
 
-          duedate::date     AS due_date,
-          trandate::date    AS transaction_date,
-          sales_effective_date::date AS sales_effective_date
+          due_date::date              AS due_date,
+          trandate::date              AS transaction_date,
+          sales_effective_date::date  AS sales_effective_date
     FROM source
 
 )

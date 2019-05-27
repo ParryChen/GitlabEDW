@@ -264,4 +264,33 @@ models:
           tests:
             - not_null
             - unique
+        - name: entity_id
+        - name: accounting_period_id
+        - name: currency_id
+          tests:
+            - not_null
+        - name: transaction_type
+          tests:
+            - not_null
+        - name: external_transaction_id
+        - name: transaction_number
+        - name: memo
+        - name: balance
+          tests:
+            - not_null
+        - name: exchange_rate
+          tests:
+            - not_null
+        - name: total
+        - name: status
+          tests:
+            - not_null
+        - name: due_date
+        - name: transaction_date
+          tests:
+            - not_null
+        - name: sales_effective_date
+          tests:
+            - not_null
+
     - name: netsuite_fivetran_vendors
