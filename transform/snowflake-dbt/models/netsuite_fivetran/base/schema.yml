@@ -79,6 +79,44 @@ models:
           tests:
             - not_null
             - unique
+        - name: account_name
+          tests:
+            - not_null
+        - name: account_full_name
+          tests:
+            - not_null
+            - unique
+        - name: account_full_description
+        - name: account_number
+        - name: currency_id
+          tests:
+            - not_null
+        - name: department_id
+        - name: expense_type_id
+        - name: parent_account_id
+        - name: account_type
+          tests:
+            - not_null
+        - name: account_type_sequence
+        - name: current_account_balance
+          tests:
+            - not_null
+        - name: cashflow_rate_type
+          tests:
+            - not_null
+        - name: general_rate_type
+          tests:
+            - not_null
+        - name: is_account_inactive
+        - name: is_balancesheet_account
+        - name: is_account_included_in_elimination
+        - name: is_account_included_in_reval
+        - name: is_account_including_child_subscriptions
+        - name: is_leftside_account
+        - name: is_summary_account
+        - name: date_last_modified
+          tests:
+            - not_null
     - name: netsuite_fivetran_consolidated_exchange_rates
     - name: netsuite_fivetran_currencies
     - name: netsuite_fivetran_customers

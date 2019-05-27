@@ -5,7 +5,7 @@ with source AS (
 ), renamed AS (
 
     SELECT  account_id,
-            name              AS account_name,w
+            name              AS account_name,
             full_name         AS account_full_name,
             full_description  AS account_full_description,
 
@@ -22,7 +22,7 @@ with source AS (
 
             cashflow_rate_type,
             general_rate_type,
-            
+
             isinactive::boolean        AS is_account_inactive,
             is_balancesheet::boolean   AS is_balancesheet_account,
             is_included_in_elimination::boolean AS is_account_included_in_elimination,
