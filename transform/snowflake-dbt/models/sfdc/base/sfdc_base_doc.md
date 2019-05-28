@@ -1,0 +1,101 @@
+{% docs sfdc_account_desc %}
+
+The account table contains info about the individual accounts (organizations and persons) involved with your business. This could be a customer, a competitor, a partner, and so on. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#account)
+
+{% enddocs %}
+
+{% docs sfdc_bizible_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_campaignmember_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_campaign_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_contact_desc %}
+
+The contact table contains info about your contacts, who are individuals associated with accounts in your Salesforce instance. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#contact)
+
+{% enddocs %}
+
+{% docs sfdc_execbus_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_lead_desc %}
+
+The lead table contains info about your leads, who are prospects or potential Opportunities. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#lead)
+
+{% enddocs %}
+
+{% docs sfdc_opphistory_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_oppline_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_oppstage_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_opp_desc %}
+
+The opportunity table contains info about your opportunities, which are sales or pending deals. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#opportunity)
+
+{% enddocs %}
+
+{% docs sfdc_poc_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_recordtype_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_sow_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_task_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_userrole_desc %}
+
+ [Link to Documentation]()
+
+{% enddocs %}
+
+{% docs sfdc_user_desc %}
+
+ The user table contains info about the users in your organization. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#user)
+
+{% enddocs %}
