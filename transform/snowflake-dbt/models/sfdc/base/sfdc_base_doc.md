@@ -6,19 +6,19 @@ The account table contains info about the individual accounts (organizations and
 
 {% docs sfdc_bizible_desc %}
 
- [Link to Documentation]()
+Custom table: [Link to Documentation]()
 
 {% enddocs %}
 
 {% docs sfdc_campaignmember_desc %}
 
- [Link to Documentation]()
+Represents the association between a campaign and either a lead or a contact. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_campaignmember.htm)
 
 {% enddocs %}
 
 {% docs sfdc_campaign_desc %}
 
- [Link to Documentation]()
+Represents and tracks a marketing campaign, such as a direct mail promotion, webinar, or trade show. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_campaign.htm)
 
 {% enddocs %}
 
@@ -30,7 +30,7 @@ The contact table contains info about your contacts, who are individuals associa
 
 {% docs sfdc_execbus_desc %}
 
- [Link to Documentation]()
+Custom table: [Link to Documentation]()
 
 {% enddocs %}
 
@@ -42,19 +42,19 @@ The lead table contains info about your leads, who are prospects or potential Op
 
 {% docs sfdc_opphistory_desc %}
 
- [Link to Documentation]()
+Represents the stage history of an Opportunity. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunityhistory.htm)
 
 {% enddocs %}
 
 {% docs sfdc_oppline_desc %}
 
- [Link to Documentation]()
+Represents an opportunity line item, which is a member of the list of Product2 products associated with an Opportunity. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunitylineitem.htm)
 
 {% enddocs %}
 
 {% docs sfdc_oppstage_desc %}
 
- [Link to Documentation]()
+Represents the stage of an Opportunity in the sales pipeline, such as New Lead, Negotiating, Pending, Closed, and so on. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunitystage.htm)
 
 {% enddocs %}
 
@@ -66,36 +66,36 @@ The opportunity table contains info about your opportunities, which are sales or
 
 {% docs sfdc_poc_desc %}
 
- [Link to Documentation]()
+Custom table: [Link to Documentation]()
 
 {% enddocs %}
 
 {% docs sfdc_recordtype_desc %}
 
- [Link to Documentation]()
+Represents a record type. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_recordtype.htm)
 
 {% enddocs %}
 
 {% docs sfdc_sow_desc %}
 
- [Link to Documentation]()
+Custom table: [Link to Documentation]()
 
 {% enddocs %}
 
 {% docs sfdc_task_desc %}
 
- [Link to Documentation]()
+Represents a business activity such as making a phone call or other to-do items. In the user interface, Task and Event records are collectively referred to as activities. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_task.htm)
 
 {% enddocs %}
 
 {% docs sfdc_userrole_desc %}
 
- [Link to Documentation]()
+Represents a user role in your organization. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_role.htm)
 
 {% enddocs %}
 
 {% docs sfdc_user_desc %}
 
- The user table contains info about the users in your organization. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#user)
+The user table contains info about the users in your organization. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#user)
 
 {% enddocs %}

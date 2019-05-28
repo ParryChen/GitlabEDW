@@ -27,5 +27,5 @@ sources:
       - name: statement_of_work__c
       - name: task
       - name: userrole
-      - name: users
+      - name: user
 
