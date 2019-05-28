@@ -1,4 +1,4 @@
-account: 
+account:
   absd_campaign__c: character varying
   ae_comments__c: character varying
   account_id_18__c: character varying
