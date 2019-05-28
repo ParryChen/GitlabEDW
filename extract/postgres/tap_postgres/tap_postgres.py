@@ -83,6 +83,8 @@ def main(*file_paths: List[str]) -> None:
             # Format the query
             raw_query = table_dict["import_query"]
             query = raw_query.format(**env)
+            logging.info(query)
+            sys.exit()
 
             results_chunker = query_results_generator(
                 query=query, engine=postgres_engine
