@@ -6,7 +6,7 @@ The account table contains info about the individual accounts (organizations and
 
 {% docs sfdc_bizible_desc %}
 
-Custom table: Bizable data pulled via Salesforce.
+Custom table: Bizible data pulled via Salesforce.
 
 {% enddocs %}
 

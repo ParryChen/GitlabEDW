@@ -12,20 +12,38 @@ sources:
 
     tables: 
       - name: account
+        description: '{{ doc("sfdc_account_desc") }}'
       - name: bizible2__bizible_attribution_touchpoint__c
+        description: '{{ doc("sfdc_bizible_desc") }}'
       - name: campaignmember
-      - name: campaign
-      - name: contact
-      - name: executive_business_review__c
-      - name: lead
-      - name: opportunityhistory
-      - name: opportunitylineitem
-      - name: opportunitystage
-      - name: opportunity
-      - name: proof_of_concept__c
-      - name: recordtype
-      - name: statement_of_work__c
-      - name: task
-      - name: userrole
-      - name: user
+        description: '{{ doc("sfdc_campaignmember_desc") }}'
+      - name: campaign        
+        description: '{{ doc("sfdc_campaign_desc") }}'
+      - name: contact         
+        description: '{{ doc("sfdc_contact_desc") }}'
+      - name: executive_business_review__c         
+        description: '{{ doc("sfdc_execbus_desc") }}'
+      - name: lead         
+        description: '{{ doc("sfdc_lead_desc") }}'
+      - name: opportunityhistory         
+        description: '{{ doc("sfdc_opphistory_desc") }}'
+      - name: opportunitylineitem         
+        description: '{{ doc("sfdc_oppline_desc") }}'
+      - name: opportunitystage         
+        description: '{{ doc("sfdc_oppstage_desc") }}'
+      - name: opportunity         
+        description: '{{ doc("sfdc_opp_desc") }}'
+      - name: proof_of_concept__c         
+        description: '{{ doc("sfdc_poc_desc") }}'
+      - name: recordtype         
+        description: '{{ doc("sfdc_recordtype_desc") }}'
+      - name: statement_of_work__c         
+        description: '{{ doc("sfdc_sow_desc") }}'
+      - name: task         
+        description: '{{ doc("sfdc_task_desc") }}'
+      - name: userrole         
+        description: '{{ doc("sfdc_userrole_desc") }}'
+      - name: user         
+        description: '{{ doc("sfdc_user_desc") }}'
+
 
