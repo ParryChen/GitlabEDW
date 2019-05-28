@@ -14,6 +14,7 @@ tables:
       , created_at
       , updated_at
       FROM approvals
+      WHERE updated_at >= {EXECUTION_DATE} - interval '{HOURS} hour'
     export_schema: 'gitlab_com'
     export_table: 'approvals'
     export_table_primary_key: id
