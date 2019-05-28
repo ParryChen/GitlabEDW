@@ -36,7 +36,6 @@ default_args = {
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
-    export EXECUTION_DATE={{ execution_date }}
     cd analytics/extract/postgres/ &&
     python tap_postgres/tap_postgres.py tap manifests/gitlab_com_manifest.yaml
 """
