@@ -1,9 +1,12 @@
 version: 2
 
 sources:
-  - name: salesforce_stitch
-    database: Raw
+  - name: salesforce
+    database: RAW
+    schema: salesforce_stitch
     loader: Stitch
+    loaded_at_field: _sdc_batched_at
+
     freshness:
     warn_after: {count: 8, period: hour}
 
