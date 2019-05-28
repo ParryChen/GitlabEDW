@@ -11,14 +11,14 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
-EXECUTION_DATE = env.get("execution_date")
 pod_env_vars = {
+    "CI_PROJECT_DIR": "/analytics",
+    "EXECUTION_DATE": "{{ execution_date }}",
+    "HOURS": "7",
     "SNOWFLAKE_LOAD_DATABASE": "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
     "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
     if GIT_BRANCH == "master"
     else f"{GIT_BRANCH}_ANALYTICS",
-    "HOURS": "7",
-    "EXECUTION_DATE": EXECUTION_DATE,
 }
 
 # Default arguments for the DAG
@@ -35,6 +35,8 @@ default_args = {
 # Set the command for the container
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+    export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
+    export EXECUTION_DATE={{ execution_date }}
     cd analytics/extract/postgres/ &&
     python tap_postgres/tap_postgres.py tap manifests/gitlab_com_manifest.yaml
 """
@@ -45,7 +47,7 @@ dag = DAG(
 )
 
 # Task 1
-gitlab_profiler_db_extract = KubernetesPodOperator(
+gitlab_com_db_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
     task_id="gitlab-com-db-extract",
@@ -57,7 +59,7 @@ gitlab_profiler_db_extract = KubernetesPodOperator(
         GITLAB_COM_DB_NAME,
         PG_PORT,
         SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_PASSWORD,
+        SNOWFLAKE_LOAD_PASSWORD,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
