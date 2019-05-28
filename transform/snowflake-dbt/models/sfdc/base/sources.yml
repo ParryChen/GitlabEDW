@@ -8,7 +8,7 @@ sources:
     loaded_at_field: _sdc_batched_at
 
     freshness:
-    warn_after: {count: 8, period: hour}
+        warn_after: {count: 8, period: hour}
 
     tables: 
       - name: account
