@@ -6,7 +6,7 @@ The account table contains info about the individual accounts (organizations and
 
 {% docs sfdc_bizible_desc %}
 
-Custom table: [Link to Documentation]()
+Custom table: Bizable data pulled via Salesforce.
 
 {% enddocs %}
 
@@ -30,7 +30,7 @@ The contact table contains info about your contacts, who are individuals associa
 
 {% docs sfdc_execbus_desc %}
 
-Custom table: [Link to Documentation]()
+Custom table: This table contains executive business review data.
 
 {% enddocs %}
 
@@ -66,7 +66,7 @@ The opportunity table contains info about your opportunities, which are sales or
 
 {% docs sfdc_poc_desc %}
 
-Custom table: [Link to Documentation]()
+Custom table: This table contains data on the statement of work. 
 
 {% enddocs %}
 
