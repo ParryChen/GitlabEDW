@@ -7,9 +7,10 @@ from typing import Dict, List
 
 import pandas as pd
 from fire import Fire
-from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
+
+from common_utils import snowflake_engine_factory
 
 
 def manifest_reader(file_path: str) -> Dict[str, Dict]:
@@ -31,24 +32,6 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
 
     query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=15000)
     return query_df_iterator
-
-
-def snowflake_engine_factory(args: Dict[str, str]) -> Engine:
-    """
-    Create a database engine from a dictionary of database info.
-    """
-
-    # Use snowflake_URL to assist in generating the string
-    conn_string = snowflake_URL(
-        user=args["SNOWFLAKE_LOAD_USER"],
-        password=args["SNOWFLAKE_PASSWORD"],
-        account=args["SNOWFLAKE_ACCOUNT"],
-        database=args["SNOWFLAKE_LOAD_DATABASE"],
-        warehouse=args["SNOWFLAKE_LOAD_WAREHOUSE"],
-        role=args["SNOWFLAKE_LOAD_ROLE"],
-    )
-
-    return create_engine(conn_string)
 
 
 def postgres_engine_factory(
@@ -90,7 +73,7 @@ def main(*file_paths: List[str]) -> None:
         logging.info("Creating database engines...")
         connection_dict = manifest_dict["connection_info"]
         postgres_engine = postgres_engine_factory(connection_dict, env)
-        snowflake_engine = snowflake_engine_factory(env)
+        snowflake_engine = snowflake_engine_factory(env, "LOADER")
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
