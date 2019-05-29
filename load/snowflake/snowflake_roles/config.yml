@@ -85,6 +85,27 @@ roles:
                     - raw.*.*
                     - analytics.*.*
 
+    - intern:
+        warehouses:
+            - analyst_xs
+            - analyst_xl
+        privileges:
+            databases:
+                read:
+                    - analytics
+                write:
+                    - analytics
+            schemas:
+                read:
+                    - analytics.*
+                write:
+                    - analytics.*
+            tables:
+                read:
+                    - analytics.*.*
+                write:
+                    - analytics.*.*
+
     - loader:
         warehouses:
             - loading
@@ -230,6 +251,13 @@ roles:
             schemas:
                 - analytics.acarella_scratch
 
+    - agroleau:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.agroleau_scratch
+
     - amrvaljevich:
         warehouses:
             - reporting
@@ -260,6 +288,14 @@ roles:
             schemas:
                 - analytics.emilie_scratch
                 - analytics.emilie_scratch_meta
+
+    - ehannon:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.ehannon_scratch
+                - analytics.ehannon_scratch_meta
 
     - eeastwood:
         warehouses:
@@ -321,6 +357,13 @@ roles:
         owns:
             schemas:
                 - analytics.jwatson_scratch
+
+    - mrodriguez:
+        warehouses:
+            - reporting
+        owns:
+            schemas:
+                - analytics.mrodriguez_scratch
 
     - periscope:
         warehouses: 
@@ -386,6 +429,12 @@ users:
             - sysadmin
             - acarella
 
+    - agroleau:
+        can_login: yes
+        member_of:
+            - reporter
+            - agroleau
+
     - amrvaljevich:
         can_login: yes
         member_of:
@@ -418,6 +467,13 @@ users:
         member_of:
             - reporter
             - eeastwood
+
+    - ehannon:
+        can_login: yes
+        member_of:
+            - reporter
+            - intern
+            - ehannon
 
     - ekastelein:
         can_login: yes
@@ -464,6 +520,12 @@ users:
             - product_manager
             - reporter
             - jwatson      
+
+    - mrodriguez:
+        can_login: yes
+        member_of:
+            - reporter
+            - mrodriguez  
     
     - periscope:
         can_login: yes
