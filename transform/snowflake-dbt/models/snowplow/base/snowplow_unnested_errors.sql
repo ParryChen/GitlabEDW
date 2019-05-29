@@ -1,6 +1,6 @@
 {{
   config(
-    materialized='incremental'
+    "materialized"="incremental"
   )
 }}
 
@@ -19,6 +19,9 @@ WITH base as (
 
   WHERE length(JSONTEXT['errorCode']) > 0
 
+  {%- if is_incremental() %}
+    AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
+  {% endif -%}
 
 )
 
@@ -32,7 +35,3 @@ SELECT
   JSONTEXT['rawData'::string]                 AS rawData,
   uploaded_at
 FROM base
-
-{%- if is_incremental() %}
-  AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
-{% endif -%}
