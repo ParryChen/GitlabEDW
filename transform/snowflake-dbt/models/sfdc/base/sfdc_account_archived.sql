@@ -1,6 +1,7 @@
 with source as (
 
-    SELECT * FROM dbt_archive.sfdc_account_archived
+    SELECT * 
+    FROM {{ source('salesforce_archive', 'sfdc_account_archived') }}
 
 ), enriched as (
 

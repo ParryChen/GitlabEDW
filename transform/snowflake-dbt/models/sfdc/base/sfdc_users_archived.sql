@@ -1,7 +1,8 @@
 with source as (
 
     SELECT * 
-    FROM dbt_archive.sfdc_users_archived
+    FROM {{ source('salesforce_archive', 'sfdc_users_archived') }}
+
 
 ), final as (
 
