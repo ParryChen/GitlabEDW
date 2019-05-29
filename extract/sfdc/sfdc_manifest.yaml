@@ -172,7 +172,6 @@ account:
   subscription_amount__c: real
   sum_of_open_renewal_opportunities__c: real
   support_level_new__c: character varying
-  support_level_numeric__c: real
   support_level__c: character varying
   systemmodstamp: timestamp without time zone
   tedd_employees__c: real
@@ -186,7 +185,6 @@ account:
   type: character varying
   type_amount_close_date__c: character varying
   ultimateparentpotentialeeusers__c: real
-  ultimateparentsalessegmentation__c: character varying
   ultimate_parent_account_id__c: character varying
   ultimate_parent_account__c: character varying
   ultimate_parent_account_id__c: character varying
@@ -570,10 +568,6 @@ lead:
   technology_stack__c: character varying
   title: character varying
   trigger_workflow__c: boolean
-  unbouncepageid__c: character varying
-  unbouncepagevariant__c: character varying
-  unbouncesubmissiondate__c: date
-  unbouncesubmissiontime__c: character varying
   using_ce__c: boolean
   web_form__c: character varying
   what_vcs_are_you_using_now__c: character varying
@@ -585,7 +579,6 @@ lead:
   what_would_constitute_a_successful_trial__c: character varying
   where_are_you_in_your__c: character varying
   where_is_the_budget_for_this_coming_from__c: character varying
-  who_is_the_decision_maker_for_gitlab__c: character varying
   if_svn_why_looking_to_move_to_git__c: character varying
   mkto71_acquisition_date__c: timestamp without time zone
   mkto71_acquisition_program_id__c: real
