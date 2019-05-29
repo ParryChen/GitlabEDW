@@ -2,6 +2,7 @@ version: 2
 
 models:
     - name: netsuite_fivetran_accounting_periods
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/accountingperiod.html)
       columns:
         - name: accounting_period_unique_id
           description: This is a surrogate key, as some accounting periods map to multiple names, thus the accounting period id is not a unique value.
@@ -74,6 +75,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_accounts
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/account.html)
       columns:
         - name: account_id
           tests:
@@ -119,6 +121,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_consolidated_exchange_rates
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/consolidatedexchangerate.html)
       columns:
         - name: consolidated_exchange_rate_id
           tests:
@@ -155,6 +158,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_currencies
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/currencies.html)
       columns:
         - name: currency_id
           tests:
@@ -171,6 +175,7 @@ models:
             - not_null
         - name: is_currency_inactive
     - name: netsuite_fivetran_customers
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/customer.html)
       columns:
         - name: customer_id
           tests:
@@ -197,6 +202,7 @@ models:
             - not_null
         - name: days_overdue
     - name: netsuite_fivetran_departments
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/department.html)
       columns:
         - name: department_id
           tests:
@@ -212,6 +218,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_subsidiaries
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/subsidiaries.html)
       columns:
         - name: subsidiary_id
           tests:
@@ -235,6 +242,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_transaction_lines
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/transaction_lines.html)
       columns:
         - name: transaction_lines_unique_id
           tests:
@@ -259,6 +267,7 @@ models:
           tests:
             - not_null
     - name: netsuite_fivetran_transactions
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/transaction.html)
       columns:
         - name: transaction_id
           tests:
@@ -292,8 +301,8 @@ models:
         - name: sales_effective_date
           tests:
             - not_null
-
     - name: netsuite_fivetran_vendors
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/vendor.html)
       columns:
         - name: vendor_id
           tests:
