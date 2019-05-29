@@ -1,6 +1,5 @@
 version: 2
-
-models: 
+models:
   - name: sfdc_account
     description: base model for SFDC Accounts
     columns:
@@ -18,13 +17,13 @@ models:
         tests:
           - not_null
           - unique
-    tests:  
+    tests:
       - dbt_utils.recency:
           datepart: day
           field: dbt_last_updated_timestamp
           interval: 1
   - name: sfdc_bizible_attribution_touchpoint
-    description: base model for Bizible attribution touch points that are pushed into SFDC
+    description: Attribution touchpoints are on opportunities.
     columns:
         - name: touchpoint_id
           tests:
@@ -36,6 +35,13 @@ models:
               - relationships:
                     to: ref('sfdc_campaign')
                     field: campaign_id
+  - name: sfdc_bizible_touchpoint
+    description: Touch points are on leads and contacts. 
+    columns: 
+        - name: bizible_touchpoint_id
+          tests:
+              - unique
+              - not_null
   - name: sfdc_campaign
     description: base model for SFDC Campaigns
     columns:
@@ -95,6 +101,8 @@ models:
         - name: lead_name
           tests:
               - not_null
+        - name: sales_segmentation
+          description: "Company size of the lead"
   - name: sfdc_opportunity
     description: base model for SFDC Opportunities
     columns:
@@ -121,7 +129,7 @@ models:
         tests:
           - not_null
           - unique
-    tests:  
+    tests:
       - dbt_utils.recency:
           datepart: day
           field: dbt_last_updated_timestamp
@@ -224,7 +232,7 @@ models:
         tests:
           - not_null
           - unique
-    tests:  
+    tests:
       - dbt_utils.recency:
           datepart: day
           field: dbt_last_updated_timestamp
