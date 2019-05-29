@@ -29,7 +29,8 @@ default_args = {
 # Set the command for the container
 drop_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    analytics/orchestration/drop_databases.py
+    analytics/orchestration/drop_databases.py &&
+    analytics/orchestration/drop_dev_schemas.py
 """
 
 # Create the DAG
