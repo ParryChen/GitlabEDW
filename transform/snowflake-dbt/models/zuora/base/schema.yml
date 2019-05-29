@@ -61,7 +61,7 @@ models:
                 - not_null
                 - unique
     - name: zuora_subscription
-      description: Base model for Zuora subscriptions.
+      description: '{{ doc("zuora_subscription") }}'
       columns:
           - name: account_id
             tests:

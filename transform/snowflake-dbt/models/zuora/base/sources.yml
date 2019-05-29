@@ -12,17 +12,17 @@ sources:
 
     tables: 
       - name: account
-        description: '{{ doc("zuora_account_desc") }}'
+        description: '{{ doc("zuora_account_source") }}'
       - name: contact
-        description: '{{ doc("zuora_contact_desc") }}'
+        description: '{{ doc("zuora_contact_source") }}'
       - name: invoiceitem
-        description: '{{ doc("zuora_account_desc") }}'
+        description: '{{ doc("zuora_invoice_item_source") }}'
       - name: invoice
-        description: '{{ doc("zuora_invoice_desc") }}'
+        description: '{{ doc("zuora_invoice_source") }}'
       - name: rateplancharge
-        description: '{{ doc("zuora_rateplan_charge_desc") }}'
+        description: '{{ doc("zuora_rateplan_charge_source") }}'
       - name: rateplan
-        description: '{{ doc("zuora_rateplan_desc") }}'
+        description: '{{ doc("zuora_rateplan_source") }}'
       - name: subscription
-        description: '{{ doc("zuora_subscription") }}'
+        description: '{{ doc("zuora_subscription_source") }}'
 
