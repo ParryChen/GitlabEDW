@@ -1,7 +1,9 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('salesforce_stitch', 'proof_of_concept__c') }}
+  FROM {{ source('salesforce', 'proof_of_concept__c') }}
+
+
 
 
 ), renamed AS (

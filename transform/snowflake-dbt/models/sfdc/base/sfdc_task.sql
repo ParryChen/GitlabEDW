@@ -1,7 +1,9 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce_stitch', 'task') }}
+    FROM {{ source('salesforce', 'task') }}
+
+
 
 
 ), renamed AS(

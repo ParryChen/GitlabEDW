@@ -1,8 +1,7 @@
 with base as (
 
     SELECT * 
-    FROM {{ source('salesforce_stitch', 'userrole') }}
-
+    FROM {{ source('salesforce', 'userrole') }}
 
 )
 

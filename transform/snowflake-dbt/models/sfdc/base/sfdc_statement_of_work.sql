@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce_stitch', 'statement_of_work__c') }}
+    FROM {{ source('salesforce', 'statement_of_work__c') }}
 
 
 ), renamed AS (

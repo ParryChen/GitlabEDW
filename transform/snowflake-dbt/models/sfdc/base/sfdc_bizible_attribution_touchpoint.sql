@@ -1,7 +1,9 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('salesforce_stitch', 'bizible2__bizible_attribution_touchpoint__c') }}
+  FROM {{ source('salesforce', 'bizible2__bizible_attribution_touchpoint__c') }}
+
+
 
 ), renamed AS (
 

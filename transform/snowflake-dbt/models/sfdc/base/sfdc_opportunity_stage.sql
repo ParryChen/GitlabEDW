@@ -1,7 +1,9 @@
 WITH source AS ( 
 
   SELECT *
-  FROM {{ source('salesforce_stitch', 'opportunitystage') }}
+  FROM {{ source('salesforce', 'opportunitystage') }}
+
+
 
 ), mapped_stages AS (
 

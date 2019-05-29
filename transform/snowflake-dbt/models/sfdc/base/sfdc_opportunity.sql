@@ -7,7 +7,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce_stitch', 'opportunity') }}
+    FROM {{ source('salesforce', 'opportunity') }}
 
 
 ),
