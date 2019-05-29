@@ -33,10 +33,8 @@ with source AS (
           is_adjustment::boolean               AS is_accounting_period_adjustment,
 
           quarter::boolean                     AS is_quarter,
-          year_0::boolean                      AS is_year,
+          year_0::boolean                      AS is_year
 
-          --meta
-          date_last_modified::date    AS date_last_modified
     FROM source
 
 )

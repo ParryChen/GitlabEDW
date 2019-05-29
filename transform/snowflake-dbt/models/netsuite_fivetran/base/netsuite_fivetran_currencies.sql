@@ -9,6 +9,7 @@ with source AS (
           precision_0           AS decimal_precision,
           symbol                AS currency_symbol,
           is_inactive::boolean  AS is_currency_inactive
+          
     FROM source
     WHERE _fivetran_deleted = 'False'
 

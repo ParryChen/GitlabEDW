@@ -15,6 +15,7 @@ with source AS (
           is1099eligible::boolean AS is_1099_eligible,
           isinactive::boolean     AS is_inactive,
           is_person::boolean      AS is_person
+          
     FROM source
 
 )

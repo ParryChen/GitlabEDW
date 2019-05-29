@@ -12,6 +12,7 @@ with source AS (
 
           isinactive::boolean as is_subsidiary_inactive,
           is_elimination::boolean AS is_elimination_subsidiary
+          
     FROM source
 
 )

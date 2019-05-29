@@ -23,12 +23,3 @@ with source AS (
 
 SELECT *
 FROM renamed
-
---CASE
---  WHEN account_name ILIKE '%Contract%'
---  THEN substring(md5(entity_name),16)
---  ELSE entity_name END AS entity_name,
---CASE
---  WHEN account_name ILIKE '%Contract%'
---  THEN substring(md5(memo),16)
---  ELSE memo END AS memo,

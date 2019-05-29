@@ -10,6 +10,7 @@ with source AS (
 
             parent_id           AS parent_department_id,
             isinactive::boolean AS is_department_inactive
+            
     FROM source
 
 )

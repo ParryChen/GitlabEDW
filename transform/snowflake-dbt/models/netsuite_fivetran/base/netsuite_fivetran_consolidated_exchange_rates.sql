@@ -20,6 +20,7 @@ with source AS (
 
           from_subsidiary_id,
           to_subsidiary_id
+          
     FROM source
     WHERE _fivetran_deleted = 'False'
 )

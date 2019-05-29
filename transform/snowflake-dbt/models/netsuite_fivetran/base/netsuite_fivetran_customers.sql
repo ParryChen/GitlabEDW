@@ -19,8 +19,6 @@ with source AS (
            openbalance  AS customer_balance,
            days_overdue AS days_overdue
 
-
-
     FROM source
     WHERE _fivetran_deleted = 'False'
 )
