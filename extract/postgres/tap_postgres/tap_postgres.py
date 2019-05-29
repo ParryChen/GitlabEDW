@@ -74,6 +74,7 @@ def main(*file_paths: List[str])  -> None:
         connection_dict = manifest_dict["connection_info"]
         postgres_engine = postgres_engine_factory(connection_dict, env)
         snowflake_engine = snowflake_engine_factory(env, "LOADER")
+        logging.info(snowflake_engine)
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
