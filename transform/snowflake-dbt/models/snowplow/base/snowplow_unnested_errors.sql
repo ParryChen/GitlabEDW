@@ -23,7 +23,7 @@ FROM {{ source('snowplow', 'events') }}
 
 {%- endif %}
 
-WHERE 1 = 1
+WHERE length(JSONTEXT['errorCode']) > 0
 
 {%- if is_incremental() %}
   AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
