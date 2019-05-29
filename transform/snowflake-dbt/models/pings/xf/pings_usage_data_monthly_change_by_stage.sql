@@ -34,5 +34,5 @@ SELECT
 
   SUM(user_count) AS "Total"
 FROM pings
-GROUP BY 1,2,3
+GROUP BY 1, 2, 3
 ORDER BY 1
