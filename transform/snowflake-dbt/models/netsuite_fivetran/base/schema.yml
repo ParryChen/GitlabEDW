@@ -94,9 +94,20 @@ models:
         - name: currency_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_currencies')
+              field: currency_id
         - name: department_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_transaction_lines')
+              field: transaction_line_id
         - name: expense_type_id
         - name: parent_account_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_accounts')
+              field: account_id
         - name: account_type
           tests:
             - not_null
@@ -133,6 +144,9 @@ models:
         - name: accounting_period_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_accounting_periods')
+              field: accounting_period_id
         - name: average_budget_rate
           tests:
             - not_null
@@ -154,9 +168,15 @@ models:
         - name: from_subsidiary_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_subsidiaries')
+              field: subsidiary_id
         - name: to_subsidiary_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_subsidiaries')
+              field: subsidiary_id
     - name: netsuite_fivetran_currencies
       description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/currencies.html)
       columns:
@@ -191,11 +211,25 @@ models:
         - name: subsidiary_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_subsidiaries')
+              field: subsidiary_id
         - name: currency_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_currencies')
+              field: currency_id
         - name: department_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_departments')
+              field: department_id
         - name: parent_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_customers')
+              field: customer_id
         - name: rev_rec_forecast_rule_id
         - name: customer_balance
           tests:
@@ -214,6 +248,10 @@ models:
             - not_null
             - unique
         - name: parent_department_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_departments')
+              field: department_id
         - name: is_department_inactive
           tests:
             - not_null
@@ -251,14 +289,28 @@ models:
         - name: transaction_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_transactions')
+              field: transaction_id
         - name: transaction_line_id
           tests:
             - not_null
         - name: account_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_accounts')
+              field: account_id
         - name: department_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_departments')
+              field: department_id
         - name: subsidiary_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_subsidiaries')
+              field: subsidiary_id
         - name: memo
         - name: amount
           tests:
@@ -275,9 +327,16 @@ models:
             - unique
         - name: entity_id
         - name: accounting_period_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_accounting_periods')
+              field: accounting_period_id
         - name: currency_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_currencies')
+              field: currency_id
         - name: transaction_type
           tests:
             - not_null
@@ -312,7 +371,14 @@ models:
         - name: currency_id
           tests:
             - not_null
+            - relationships:
+              to: ref('netsuite_fivetran_currencies')
+              field: currency_id
         - name: subsidiary_id
+          tests:
+            - relationships:
+              to: ref('netsuite_fivetran_subsidiaries')
+              field: subsidiary_id
         - name: vendor_balance
           tests:
             - not_null
