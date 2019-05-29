@@ -194,103 +194,103 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'issue_metrics'
 #    export_table_primary_key: id
-  issues:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , title
-      , author_id
-      , project_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , confidential
-      , description
-      , milestone_id
-      , state
-      , updated_by_id
-      , weight
-      , due_date
-      , moved_to_id
-      , lock_version
-      , time_estimate
-      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
-      , last_edited_by_id
-      , discussion_locked
-      , TO_CHAR(closed_at, 'YYYY-MM-DD HH:MI:SS') AS closed_at
-      FROM issues
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'issues'
-    export_table_primary_key: id
-  label_links:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , label_id
-      , target_id
-      , target_type
-      , created_at
-      , updated_at
-      FROM label_links
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'label_links'
-    export_table_primary_key: id
-  label_priorities:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , project_id
-      , label_id
-      , priority
-      , created_at
-      , updated_at
-      FROM label_priorities
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'label_priorities'
-    export_table_primary_key: id
-  labels:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , title
-      , color
-      , project_id
-      , created_at
-      , updated_at
-      , template
-      , type
-      , group_id
-      FROM labels
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'labels'
-    export_table_primary_key: id
-  licenses:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , created_at
-      , updated_at
-      FROM licenses
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'licenses'
-    export_table_primary_key: id
+#  issues:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , title
+#      , author_id
+#      , project_id
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , confidential
+#      , description
+#      , milestone_id
+#      , state
+#      , updated_by_id
+#      , weight
+#      , due_date
+#      , moved_to_id
+#      , lock_version
+#      , time_estimate
+#      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
+#      , last_edited_by_id
+#      , discussion_locked
+#      , TO_CHAR(closed_at, 'YYYY-MM-DD HH:MI:SS') AS closed_at
+#      FROM issues
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'issues'
+#    export_table_primary_key: id
+#  label_links:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , label_id
+#      , target_id
+#      , target_type
+#      , created_at
+#      , updated_at
+#      FROM label_links
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'label_links'
+#    export_table_primary_key: id
+#  label_priorities:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , project_id
+#      , label_id
+#      , priority
+#      , created_at
+#      , updated_at
+#      FROM label_priorities
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'label_priorities'
+#    export_table_primary_key: id
+#  labels:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , title
+#      , color
+#      , project_id
+#      , created_at
+#      , updated_at
+#      , template
+#      , type
+#      , group_id
+#      FROM labels
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'labels'
+#    export_table_primary_key: id
+#  licenses:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , created_at
+#      , updated_at
+#      FROM licenses
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'licenses'
+#    export_table_primary_key: id
   merge_request_diffs:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
       , state
       , merge_request_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , base_commit_sha
       , real_size
       , head_commit_sha
@@ -311,8 +311,8 @@ tables:
       , latest_build_finished_at
       , first_deployed_to_production_at
       , merged_at
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , pipeline_id
       , merged_by_id
       , latest_closed_by_id
@@ -332,8 +332,8 @@ tables:
       , source_project_id
       , author_id
       , assignee_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , milestone_id
       , state
       , merge_status
@@ -365,8 +365,8 @@ tables:
       SELECT id
       , merge_request_id
       , issue_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       FROM merge_requests_closing_issues
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -379,8 +379,8 @@ tables:
       SELECT id
       , project_id
       , due_date
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , state
       , start_date
       , group_id
@@ -408,8 +408,8 @@ tables:
       , name
       , path
       , owner_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , type
       , avatar
       , membership_lock
@@ -464,8 +464,8 @@ tables:
       , source_id
       , source_type
       , level
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , new_note
       , new_issue
       , reopen_issue
@@ -499,8 +499,8 @@ tables:
     import_query: >
       SELECT id
       , project_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , enabled
       , domain
       FROM project_auto_devops
@@ -513,8 +513,8 @@ tables:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , project_id
       , key
       , value
@@ -534,8 +534,8 @@ tables:
       , wiki_access_level
       , snippets_access_level
       , builds_access_level
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , repository_access_level
       FROM project_features
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
@@ -549,8 +549,8 @@ tables:
       SELECT id
       , project_id
       , group_id
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , group_access
       , expires_at
       FROM project_group_links
@@ -618,8 +618,8 @@ tables:
       , name
       , path
       , description
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , creator_id
       , namespace_id
       , last_activity_at
@@ -687,8 +687,8 @@ tables:
       , subscribable_id
       , subscribable_type
       , subscribed
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , project_id
       FROM subscriptions
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
@@ -706,8 +706,8 @@ tables:
       , last_sign_in_at
       , current_sign_in_ip
       , last_sign_in_ip
-      , created_at
-      , updated_at
+      , TO_CHAT(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAT(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , admin
       , projects_limit
       , failed_attempts
