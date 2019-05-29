@@ -213,10 +213,9 @@ tables:
       , moved_to_id
       , lock_version
       , time_estimate
-      , last_edited_at
+      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
       , last_edited_by_id
       , discussion_locked
-      , closed_at
       , TO_CHAR(closed_at, 'YYYY-MM-DD HH:MI:SS') AS closed_at
       FROM issues
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
