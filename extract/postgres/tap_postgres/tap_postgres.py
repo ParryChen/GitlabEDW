@@ -54,7 +54,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     return query_df_iterator
 
 
-def main(*file_paths: List[str]) -> None:
+def main(*file_paths: List[str], table: str=None)  -> None:
     """
     Read data from a postgres DB and write it to stdout following the
     Singer spec.
@@ -74,6 +74,9 @@ def main(*file_paths: List[str]) -> None:
         connection_dict = manifest_dict["connection_info"]
         postgres_engine = postgres_engine_factory(connection_dict, env)
         snowflake_engine = snowflake_engine_factory(env, "LOADER")
+
+        if table is not None:
+            manifest_dict["tables"] = [table]
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
