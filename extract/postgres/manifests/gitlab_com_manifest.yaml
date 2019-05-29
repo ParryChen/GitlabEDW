@@ -5,31 +5,6 @@ connection_info:
   database: GITLAB_COM_DB_NAME
   port: PG_PORT
 tables:
-  epics:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , milestone_id
-      , group_id
-      , author_id
-      , assignee_id
-      , iid
-      , updated_by_id
-      , last_edited_by_id
-      , lock_version
-      , start_date
-      , end_date
-      , last_edited_at
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
-      , title
-      , description
-      FROM epics
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'epics'
-    export_table_primary_key: id
   approvals:
     import_db: GITLAB_DB
     import_query: >
@@ -134,6 +109,31 @@ tables:
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
     export_schema: 'gitlab_com'
     export_table: 'epic_metrics'
+    export_table_primary_key: id
+  epics:
+    import_db: GITLAB_DB
+    import_query: >
+      SELECT id
+      , milestone_id
+      , group_id
+      , author_id
+      , assignee_id
+      , iid
+      , updated_by_id
+      , last_edited_by_id
+      , lock_version
+      , start_date
+      , end_date
+      , last_edited_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
+      , title
+      , description
+      FROM epics
+      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+    export_schema: 'gitlab_com'
+    export_table: 'epics'
     export_table_primary_key: id
   gitlab_subscriptions:
     import_db: GITLAB_DB
