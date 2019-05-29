@@ -1,3 +1,9 @@
+{{
+    config({ "schema": "sensitive_analysis",
+            "post-hook": "grant select on {{this}} to role reporter_sensitive"
+            })
+}}
+
 with base as  (
 
   SELECT * FROM {{ref('netsuite_fivetran_transaction_lines')}}

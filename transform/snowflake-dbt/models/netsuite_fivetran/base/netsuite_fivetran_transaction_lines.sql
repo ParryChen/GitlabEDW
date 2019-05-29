@@ -1,3 +1,7 @@
+{{
+    config({ "schema": "sensitive" })
+}}
+
 with source AS (
     SELECT *
     FROM {{ source('netsuite_fivetran', 'transaction_lines') }}

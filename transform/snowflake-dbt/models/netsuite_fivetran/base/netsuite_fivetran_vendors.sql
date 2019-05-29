@@ -1,3 +1,7 @@
+{{
+    config({ "schema": "sensitive" }) 
+}}
+
 with source AS (
     SELECT *
     FROM {{ source('netsuite_fivetran', 'vendors') }}
@@ -6,6 +10,7 @@ with source AS (
 
     SELECT vendor_id,
           companyname             AS vendor_name,
+
           currency_id,
           represents_subsidiary_id AS subsidiary_id,
 
@@ -15,7 +20,7 @@ with source AS (
           is1099eligible::boolean AS is_1099_eligible,
           isinactive::boolean     AS is_inactive,
           is_person::boolean      AS is_person
-          
+
     FROM source
 
 )
@@ -23,7 +28,4 @@ with source AS (
 SELECT *
 FROM renamed
 
---CASE WHEN lower(legal_name) LIKE '%gitlab.com%'
---									THEN (first_name || ' ' || last_name)
---							 ELSE legal_name
---							 END AS legal_name
+--We no longer have first and last names for folks who are paid by contracts.
