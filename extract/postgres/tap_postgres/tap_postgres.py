@@ -76,7 +76,7 @@ def main(*file_paths: List[str], table: str=None)  -> None:
         snowflake_engine = snowflake_engine_factory(env, "LOADER")
 
         if table is not None:
-            manifest_dict["tables"] = [table]
+            manifest_dict["tables"] = manifest_dict["tables"][table]
 
         for table in manifest_dict["tables"]:
             logging.info(f"Querying for table: {table}")
