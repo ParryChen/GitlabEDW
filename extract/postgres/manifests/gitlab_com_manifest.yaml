@@ -9,8 +9,8 @@ tables:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DDTHH:MI:SS')
+      , TO_CHAR(updated_at, 'YYYY-MM-DDTHH:MI:SS')
       , TO_CHAR(start_date, 'YYYY-MM-DDTHH:MI:SS')
       , TO_CHAR(end_date, 'YYYY-MM-DDTHH:MI:SS')
       , TO_CHAR(trial_ends_on, 'YYYY-MM-DDTHH:MI:SS')
