@@ -302,105 +302,105 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'merge_request_diffs'
 #    export_table_primary_key: id
-  merge_request_metrics:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , merge_request_id
-      , TO_CHAR(latest_build_started_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_started_at
-      , TO_CHAR(latest_build_finished_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_finished_at
-      , first_deployed_to_production_at
-      , TO_CHAR(merged_at, 'YYYY-MM-DD HH:MI:SS') AS merged_at
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , pipeline_id
-      , merged_by_id
-      , latest_closed_by_id
-      , TO_CHAR(latest_closed_at, 'YYYY-MM-DD HH:MI:SS') AS latest_closed_at
-      FROM merge_request_metrics
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'merge_request_metrics'
-    export_table_primary_key: id
-  merge_requests:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , target_branch
-      , source_branch
-      , source_project_id
-      , author_id
-      , assignee_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , milestone_id
-      , state
-      , merge_status
-      , target_project_id
-      , updated_by_id
-      , merge_error
-      , merge_params
-      , merge_when_pipeline_succeeds
-      , merge_user_id
-      , approvals_before_merge
-      , lock_version
-      , time_estimate
-      , squash
-      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
-      , last_edited_by_id
-      , head_pipeline_id
-      , discussion_locked
-      , latest_merge_request_diff_id
-      , allow_maintainer_to_push
-      FROM merge_requests
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'merge_requests'
-    export_table_primary_key: id
-  merge_requests_closing_issues:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , merge_request_id
-      , issue_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      FROM merge_requests_closing_issues
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'merge_requests_closing_issues'
-    export_table_primary_key: id
-  milestones:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , project_id
-      , due_date
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , state
-      , start_date
-      , group_id
-      FROM milestones
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'milestones'
-    export_table_primary_key: id
-  namespace_statistics:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , namespace_id
-      , shared_runners_seconds
-      , shared_runners_seconds_last_reset
-      FROM namespace_statistics
-    export_schema: 'gitlab_com'
-    export_table: 'namespace_statistics'
-    export_table_primary_key: id
+#  merge_request_metrics:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , merge_request_id
+#      , TO_CHAR(latest_build_started_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_started_at
+#      , TO_CHAR(latest_build_finished_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_finished_at
+#      , first_deployed_to_production_at
+#      , TO_CHAR(merged_at, 'YYYY-MM-DD HH:MI:SS') AS merged_at
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , pipeline_id
+#      , merged_by_id
+#      , latest_closed_by_id
+#      , TO_CHAR(latest_closed_at, 'YYYY-MM-DD HH:MI:SS') AS latest_closed_at
+#      FROM merge_request_metrics
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'merge_request_metrics'
+#    export_table_primary_key: id
+#  merge_requests:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , target_branch
+#      , source_branch
+#      , source_project_id
+#      , author_id
+#      , assignee_id
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , milestone_id
+#      , state
+#      , merge_status
+#      , target_project_id
+#      , updated_by_id
+#      , merge_error
+#      , merge_params
+#      , merge_when_pipeline_succeeds
+#      , merge_user_id
+#      , approvals_before_merge
+#      , lock_version
+#      , time_estimate
+#      , squash
+#      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
+#      , last_edited_by_id
+#      , head_pipeline_id
+#      , discussion_locked
+#      , latest_merge_request_diff_id
+#      , allow_maintainer_to_push
+#      FROM merge_requests
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'merge_requests'
+#    export_table_primary_key: id
+#  merge_requests_closing_issues:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , merge_request_id
+#      , issue_id
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      FROM merge_requests_closing_issues
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'merge_requests_closing_issues'
+#    export_table_primary_key: id
+#  milestones:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , project_id
+#      , due_date
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , state
+#      , start_date
+#      , group_id
+#      FROM milestones
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'milestones'
+#    export_table_primary_key: id
+#  namespace_statistics:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , namespace_id
+#      , shared_runners_seconds
+#      , shared_runners_seconds_last_reset
+#      FROM namespace_statistics
+#    export_schema: 'gitlab_com'
+#    export_table: 'namespace_statistics'
+#    export_table_primary_key: id
   namespaces:
     import_db: GITLAB_DB
     import_query: >
@@ -418,9 +418,9 @@ tables:
       , request_access_enabled
       , ldap_sync_status
       , ldap_sync_error
-      , ldap_sync_last_update_at
-      , ldap_sync_last_successful_update_at
-      , ldap_sync_last_sync_at
+      , TO_CHAR(ldap_sync_last_update_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_update_at
+      , TO_CHAR(ldap_sync_last_successful_update_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_successful_update_at
+      , TO_CHAR(ldap_sync_last_sync_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_sync_at
       , lfs_enabled
       , parent_id
       , shared_runners_minutes_limit
@@ -552,7 +552,7 @@ tables:
       , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
       , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , group_access
-      , expires_at
+      , TO_CHAR(expires_at, 'YYYY-MM-DD HH:MI:SS') AS expires_at
       FROM project_group_links
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
