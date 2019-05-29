@@ -13,6 +13,7 @@ boolean as (
 ),
 
 pings AS (
+
   SELECT
     change.*,
     boolean.active_user_count AS user_count
