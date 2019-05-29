@@ -283,40 +283,40 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'licenses'
 #    export_table_primary_key: id
-  merge_request_diffs:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , state
-      , merge_request_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , base_commit_sha
-      , real_size
-      , head_commit_sha
-      , start_commit_sha
-      , commits_count
-      FROM merge_request_diffs
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'merge_request_diffs'
-    export_table_primary_key: id
+#  merge_request_diffs:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , state
+#      , merge_request_id
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , base_commit_sha
+#      , real_size
+#      , head_commit_sha
+#      , start_commit_sha
+#      , commits_count
+#      FROM merge_request_diffs
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'merge_request_diffs'
+#    export_table_primary_key: id
   merge_request_metrics:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
       , merge_request_id
-      , latest_build_started_at
-      , latest_build_finished_at
+      , TO_CHAR(latest_build_started_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_started_at
+      , TO_CHAR(latest_build_finished_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_finished_at
       , first_deployed_to_production_at
-      , merged_at
+      , TO_CHAR(merged_at, 'YYYY-MM-DD HH:MI:SS') AS merged_at
       , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
       , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , pipeline_id
       , merged_by_id
       , latest_closed_by_id
-      , latest_closed_at
+      , TO_CHAR(latest_closed_at, 'YYYY-MM-DD HH:MI:SS') AS latest_closed_at
       FROM merge_request_metrics
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -347,7 +347,7 @@ tables:
       , lock_version
       , time_estimate
       , squash
-      , last_edited_at
+      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
       , last_edited_by_id
       , head_pipeline_id
       , discussion_locked
