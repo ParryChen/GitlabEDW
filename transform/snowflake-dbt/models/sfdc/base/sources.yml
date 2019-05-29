@@ -11,13 +11,16 @@ sources:
         warn_after: {count: 8, period: hour}
 
     tables: 
-      - name: campaignmember
       - name: account
         description: '{{ doc("sfdc_account_source") }}'
       - name: bizible2__bizible_attribution_touchpoint__c
         description: '{{ doc("sfdc_bizible_source") }}'
+      - name: bizible2__bizible_touchpoint__c
+        description: '{{ doc("sfdc_bizible_source") }}'
       - name: campaign        
         description: '{{ doc("sfdc_campaign_source") }}'
+      - name: campaignmember
+        description: '{{ doc("sfdc_campaignmember_source") }}'
       - name: contact         
         description: '{{ doc("sfdc_contact_source") }}'
       - name: executive_business_review__c         
@@ -44,5 +47,6 @@ sources:
         description: '{{ doc("sfdc_userrole_source") }}'
       - name: user         
         description: '{{ doc("sfdc_user_source") }}'
+
 
 
