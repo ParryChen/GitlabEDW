@@ -11,39 +11,38 @@ sources:
         warn_after: {count: 8, period: hour}
 
     tables: 
-      - name: account
-        description: '{{ doc("sfdc_account_desc") }}'
-      - name: bizible2__bizible_attribution_touchpoint__c
-        description: '{{ doc("sfdc_bizible_desc") }}'
       - name: campaignmember
-        description: '{{ doc("sfdc_campaignmember_desc") }}'
+      - name: account
+        description: '{{ doc("sfdc_account_source") }}'
+      - name: bizible2__bizible_attribution_touchpoint__c
+        description: '{{ doc("sfdc_bizible_source") }}'
       - name: campaign        
-        description: '{{ doc("sfdc_campaign_desc") }}'
+        description: '{{ doc("sfdc_campaign_source") }}'
       - name: contact         
-        description: '{{ doc("sfdc_contact_desc") }}'
+        description: '{{ doc("sfdc_contact_source") }}'
       - name: executive_business_review__c         
-        description: '{{ doc("sfdc_execbus_desc") }}'
+        description: '{{ doc("sfdc_execbus_source") }}'
       - name: lead         
-        description: '{{ doc("sfdc_lead_desc") }}'
+        description: '{{ doc("sfdc_lead_source") }}'
       - name: opportunityhistory         
-        description: '{{ doc("sfdc_opphistory_desc") }}'
+        description: '{{ doc("sfdc_opphistory_source") }}'
       - name: opportunitylineitem         
-        description: '{{ doc("sfdc_oppline_desc") }}'
+        description: '{{ doc("sfdc_oppline_source") }}'
       - name: opportunitystage         
-        description: '{{ doc("sfdc_oppstage_desc") }}'
+        description: '{{ doc("sfdc_oppstage_source") }}'
       - name: opportunity         
-        description: '{{ doc("sfdc_opp_desc") }}'
+        description: '{{ doc("sfdc_opp_source") }}'
       - name: proof_of_concept__c         
-        description: '{{ doc("sfdc_poc_desc") }}'
+        description: '{{ doc("sfdc_poc_source") }}'
       - name: recordtype         
-        description: '{{ doc("sfdc_recordtype_desc") }}'
+        description: '{{ doc("sfdc_recordtype_source") }}'
       - name: statement_of_work__c         
-        description: '{{ doc("sfdc_sow_desc") }}'
+        description: '{{ doc("sfdc_sow_source") }}'
       - name: task         
-        description: '{{ doc("sfdc_task_desc") }}'
+        description: '{{ doc("sfdc_task_source") }}'
       - name: userrole         
-        description: '{{ doc("sfdc_userrole_desc") }}'
+        description: '{{ doc("sfdc_userrole_source") }}'
       - name: user         
-        description: '{{ doc("sfdc_user_desc") }}'
+        description: '{{ doc("sfdc_user_source") }}'
 
 
