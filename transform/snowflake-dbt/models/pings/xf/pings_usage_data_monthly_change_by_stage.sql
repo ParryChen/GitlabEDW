@@ -20,6 +20,7 @@ pings AS (
     LEFT JOIN boolean
       ON change.uuid = boolean.uuid
       AND DATE_TRUNC('month', change.created_at) = DATE_TRUNC('month', boolean.created_at)
+
 )
 
 SELECT
