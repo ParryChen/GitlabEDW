@@ -13,6 +13,26 @@ from sqlalchemy.engine.base import Engine
 from common_utils import snowflake_engine_factory
 
 
+def postgres_engine_factory(
+    connection_dict: Dict[str, str], env: Dict[str, str]
+) -> Engine:
+    """
+    Create a postgres engine to be used by pandas.
+    """
+
+    # Set the Vars
+    user = env[connection_dict["user"]]
+    password = env[connection_dict["pass"]]
+    host = env[connection_dict["host"]]
+    database = env[connection_dict["database"]]
+    port = env[connection_dict["port"]]
+
+    # Inject the values to create the engine
+    engine = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
+    logging.info(engine)
+    return engine
+
+
 def manifest_reader(file_path: str) -> Dict[str, Dict]:
     """
     Read a manifest file into a dictionary and pass it back.
@@ -32,26 +52,6 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
 
     query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=15000)
     return query_df_iterator
-
-
-def postgres_engine_factory(
-    connection_dict: Dict[str, str], env: Dict[str, str]
-) -> Engine:
-    """
-    Create a postgres engine to be used by pandas.
-    """
-
-    # Set the Vars
-    user = env[connection_dict["user"]]
-    password = env[connection_dict["pass"]]
-    host = env[connection_dict["host"]]
-    database = env[connection_dict["database"]]
-    port = env[connection_dict["port"]]
-
-    # Inject the values to create the engine
-    engine = create_engine(f"postgresql://{user}:{password}@{host}:{port}/{database}")
-    logging.info(engine)
-    return engine
 
 
 def main(*file_paths: List[str]) -> None:

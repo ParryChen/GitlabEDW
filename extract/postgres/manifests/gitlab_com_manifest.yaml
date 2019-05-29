@@ -143,7 +143,7 @@ tables:
       , updated_at
       , start_date
       , end_date
-      , trial_ends_on
+      , TO_CHAR(trial_ends_on, 'YYYY-MM-DDTHH:MI:SS')
       , namespace_id
       , hosted_plan_id
       , max_seats_used
