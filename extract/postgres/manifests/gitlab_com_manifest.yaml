@@ -201,8 +201,8 @@ tables:
       , title
       , author_id
       , project_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , confidential
       , description
       , milestone_id
