@@ -1,0 +1,34 @@
+version: 2
+
+models:
+    - name: netsuite_fivetran_transaction_lines
+      description: [Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/transaction_lines.html)
+      columns:
+        - name: transaction_lines_unique_id
+          tests:
+            - not_null
+            - unique
+        - name: transaction_id
+          tests:
+            - not_null
+        - name: transaction_line_id
+          tests:
+            - not_null
+        - name: account_id
+        - name: department_id
+        - name: subsidiary_id
+          tests:
+            - not_null
+        - name: amount
+          tests:
+            - not_null
+        - name: gross_amount
+          tests:
+            - not_null
+        - name: account_name
+        - name: account_full_name
+        - name: account_full_description
+        - name: account_number
+        - name: account_type
+        - name: subsidiary_name
+        - name: memo
