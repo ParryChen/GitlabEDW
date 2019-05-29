@@ -66,7 +66,7 @@ The opportunity source table contains info about your opportunities, which are s
 
 {% docs sfdc_poc_source %}
 
-Custom source table: This table contains data on the statement of work. 
+Custom source table: This table contains data on the proof of concept.
 
 {% enddocs %}
 
@@ -78,7 +78,7 @@ The record type source table represents a record type. [Link to Documentation](h
 
 {% docs sfdc_sow_source %}
 
-Custom source table: [Link to Documentation]()
+Custom source table: This table contains data on the statement of work.
 
 {% enddocs %}
 
@@ -97,5 +97,23 @@ The user role source table represents a user role in your organization. [Link to
 {% docs sfdc_user_source %}
 
 The user source table contains info about the users in your organization. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#user)
+
+{% enddocs %}
+
+{% docs sfdc_acct_arch_source %}
+
+This is the source table for the archived Salesforce accounts.
+
+{% enddocs %}
+
+{% docs sfdc_opp_arch_source %}
+
+This is the source table for the archived Salesforce opportunities.
+
+{% enddocs %}
+
+{% docs sfdc_users_arch_source %}
+
+This is the source table for the archived Salesforce users.
 
 {% enddocs %}
