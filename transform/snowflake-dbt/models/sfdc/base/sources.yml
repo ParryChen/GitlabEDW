@@ -48,5 +48,17 @@ sources:
       - name: user         
         description: '{{ doc("sfdc_user_source") }}'
 
+  - name: salesforce_archive
+    database: ANALYTICS
+    schema: dbt_archive
+    loader: Stitch
+    loaded_at_field: _last_dbt_run
 
+    freshness:
+        warn_after: {count: 8, period: hour}
+
+    tables: 
+      - name: sfdc_account_archived
+      - name: sfdc_opportunity_archived
+      - name: sfdc_users_archived
 
