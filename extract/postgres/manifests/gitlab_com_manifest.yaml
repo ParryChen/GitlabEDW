@@ -5,6 +5,26 @@ connection_info:
   database: GITLAB_COM_DB_NAME
   port: PG_PORT
 tables:
+  gitlab_subscriptions:
+    import_db: GITLAB_DB
+    import_query: >
+      SELECT id
+      , created_at
+      , updated_at
+      , TO_CHAR(start_date, 'YYYY-MM-DDTHH:MI:SS')
+      , TO_CHAR(end_date, 'YYYY-MM-DDTHH:MI:SS')
+      , TO_CHAR(trial_ends_on, 'YYYY-MM-DDTHH:MI:SS')
+      , namespace_id
+      , hosted_plan_id
+      , max_seats_used
+      , seats
+      , trial
+      FROM gitlab_subscriptions
+      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+    export_schema: 'gitlab_com'
+    export_table: 'gitlab_subscriptions'
+    export_table_primary_key: id
   approvals:
     import_db: GITLAB_DB
     import_query: >
@@ -134,26 +154,6 @@ tables:
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
     export_schema: 'gitlab_com'
     export_table: 'epics'
-    export_table_primary_key: id
-  gitlab_subscriptions:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , created_at
-      , updated_at
-      , start_date
-      , end_date
-      , TO_CHAR(trial_ends_on, 'YYYY-MM-DDTHH:MI:SS')
-      , namespace_id
-      , hosted_plan_id
-      , max_seats_used
-      , seats
-      , trial
-      FROM gitlab_subscriptions
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'gitlab_subscriptions'
     export_table_primary_key: id
   issue_assignees:
     import_db: GITLAB_DB
