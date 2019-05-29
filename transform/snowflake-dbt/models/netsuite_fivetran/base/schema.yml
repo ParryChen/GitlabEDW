@@ -71,9 +71,6 @@ models:
         - name: is_year
           tests:
             - not_null
-        - name: date_last_modified
-          tests:
-            - not_null
     - name: netsuite_fivetran_accounts
       description: "[Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/account.html)"
       columns:
@@ -84,11 +81,9 @@ models:
         - name: account_name
           tests:
             - not_null
-            - unique
         - name: account_full_name
           tests:
             - not_null
-            - unique
         - name: account_full_description
         - name: account_number
         - name: currency_id
@@ -128,9 +123,6 @@ models:
         - name: is_account_including_child_subscriptions
         - name: is_leftside_account
         - name: is_summary_account
-        - name: date_last_modified
-          tests:
-            - not_null
     - name: netsuite_fivetran_consolidated_exchange_rates
       description: "[Schema docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2018_2/odbc/record/consolidatedexchangerate.html)"
       columns:
