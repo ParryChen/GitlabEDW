@@ -14,17 +14,17 @@ WITH source AS (
 ), renamed AS(
 
     SELECT
-      id              AS campaign_member_id,
+      id                AS campaign_member_id,
      
         --keys
-      campaignid      AS campaign_id,
-      leadorcontactid AS lead_or_contact_id,
+      campaignid        AS campaign_id,
+      leadorcontactid   AS lead_or_contact_id,
 
         --info
-      type            AS campaign_member_type,
+      type              AS campaign_member_type,
 
         --metadata
-      createddate    AS campaign_member_created_date,
+      createddate       AS campaign_member_created_date,
       systemmodstamp
 
     FROM source
