@@ -23,13 +23,13 @@ pod_env_vars = {
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
+    "catchup": True,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "retries": 1,
     "retry_delay": timedelta(minutes=1),
-    "start_date": datetime(2019, 1, 1),
+    "start_date": datetime(2019, 5, 30),
 }
 
 # Set the command for the container

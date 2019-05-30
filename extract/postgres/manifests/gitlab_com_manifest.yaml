@@ -609,98 +609,98 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'project_statistics'
 #    export_table_primary_key: id
-  projects:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , name
-      , path
-      , description
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , creator_id
-      , namespace_id
-      , TO_CHAR(last_activity_at, 'YYYY-MM-DD HH:MI:SS') AS last_activity_at
-      , import_url
-      , visibility_level
-      , archived
-      , avatar
-      , import_status
-      , merge_requests_template
-      , star_count
-      , merge_requests_rebase_enabled
-      , import_type
-      , import_source
-      , approvals_before_merge
-      , reset_approvals_on_push
-      , merge_requests_ff_only_enabled
-      , issues_template
-      , mirror
-      , mirror_user_id
-      , shared_runners_enabled
-      , build_coverage_regex
-      , build_allow_git_fetch
-      , build_timeout
-      , mirror_trigger_builds
-      , pending_delete
-      , public_builds
-      , last_repository_check_failed
-      , TO_CHAR(last_repository_check_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_check_at
-      , container_registry_enabled
-      , only_allow_merge_if_pipeline_succeeds
-      , has_external_issue_tracker
-      , repository_storage
-      , repository_read_only
-      , request_access_enabled
-      , has_external_wiki
-      , ci_config_path
-      , lfs_enabled
-      , only_allow_merge_if_all_discussions_are_resolved
-      , repository_size_limit
-      , printing_merge_request_link_enabled
-      , auto_cancel_pending_pipelines
-      , service_desk_enabled
-      , delete_error
-      , TO_CHAR(last_repository_updated_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_updated_at
-      , disable_overriding_approvers_per_merge_request
-      , storage_version
-      , resolve_outdated_diff_discussions
-      , remote_mirror_available_overridden
-      , only_mirror_protected_branches
-      , pull_mirror_available_overridden
-      , mirror_overwrites_diverged_branches
-      , external_authorization_classification_label
-      FROM projects
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'projects'
-    export_table_primary_key: id
-  subscriptions:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , user_id
-      , subscribable_id
-      , subscribable_type
-      , subscribed
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
-      , project_id
-      FROM subscriptions
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'subscriptions'
-    export_table_primary_key: id
+#  projects:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , name
+#      , path
+#      , description
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , creator_id
+#      , namespace_id
+#      , TO_CHAR(last_activity_at, 'YYYY-MM-DD HH:MI:SS') AS last_activity_at
+#      , import_url
+#      , visibility_level
+#      , archived
+#      , avatar
+#      , import_status
+#      , merge_requests_template
+#      , star_count
+#      , merge_requests_rebase_enabled
+#      , import_type
+#      , import_source
+#      , approvals_before_merge
+#      , reset_approvals_on_push
+#      , merge_requests_ff_only_enabled
+#      , issues_template
+#      , mirror
+#      , mirror_user_id
+#      , shared_runners_enabled
+#      , build_coverage_regex
+#      , build_allow_git_fetch
+#      , build_timeout
+#      , mirror_trigger_builds
+#      , pending_delete
+#      , public_builds
+#      , last_repository_check_failed
+#      , TO_CHAR(last_repository_check_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_check_at
+#      , container_registry_enabled
+#      , only_allow_merge_if_pipeline_succeeds
+#      , has_external_issue_tracker
+#      , repository_storage
+#      , repository_read_only
+#      , request_access_enabled
+#      , has_external_wiki
+#      , ci_config_path
+#      , lfs_enabled
+#      , only_allow_merge_if_all_discussions_are_resolved
+#      , repository_size_limit
+#      , printing_merge_request_link_enabled
+#      , auto_cancel_pending_pipelines
+#      , service_desk_enabled
+#      , delete_error
+#      , TO_CHAR(last_repository_updated_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_updated_at
+#      , disable_overriding_approvers_per_merge_request
+#      , storage_version
+#      , resolve_outdated_diff_discussions
+#      , remote_mirror_available_overridden
+#      , only_mirror_protected_branches
+#      , pull_mirror_available_overridden
+#      , mirror_overwrites_diverged_branches
+#      , external_authorization_classification_label
+#      FROM projects
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'projects'
+#    export_table_primary_key: id
+#  subscriptions:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , user_id
+#      , subscribable_id
+#      , subscribable_type
+#      , subscribed
+#      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
+#      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+#      , project_id
+#      FROM subscriptions
+#      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+#        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+#    export_schema: 'gitlab_com'
+#    export_table: 'subscriptions'
+#    export_table_primary_key: id
   users:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
-      , remember_created_at
+      , TO_CHAR(remember_created_at, 'YYYY-MM-DD HH:MI:SS') AS remember_created_at
       , sign_in_count
-      , current_sign_in_at
-      , last_sign_in_at
+      , TO_CHAR(current_sign_in_at, 'YYYY-MM-DD HH:MI:SS') AS current_sign_in_at
+      , TO_CHAR(last_sign_in_at, 'YYYY-MM-DD HH:MI:SS') AS last_sign_in_at
       , current_sign_in_ip
       , last_sign_in_ip
       , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
@@ -708,17 +708,17 @@ tables:
       , admin
       , projects_limit
       , failed_attempts
-      , locked_at
+      , TO_CHAR(locked_at, 'YYYY-MM-DD HH:MI:SS') AS locked_at
       , can_create_group
       , can_create_team
       , state
       , color_scheme_id
-      , password_expires_at
+      , TO_CHAR(password_expires_at, 'YYYY-MM-DD HH:MI:SS') AS password_expires_at
       , created_by_id
-      , last_credential_check_at
+      , TO_CHAR(last_credential_check_at, 'YYYY-MM-DD HH:MI:SS') AS last_credential_check_at
       , avatar
-      , confirmed_at
-      , confirmation_sent_at
+      , TO_CHAR(confirmed_at, 'YYYY-MM-DD HH:MI:SS') AS confirmed_at
+      , TO_CHAR(confirmation_sent_at, 'YYYY-MM-DD HH:MI:SS') AS confirmation_sent_at
       , unconfirmed_email
       , hide_no_ssh_key
       , website_url
@@ -735,6 +735,9 @@ tables:
       , hide_project_limit
       , note
       , otp_grace_period_started_at
+      , TO_CHAR(otp_grace_period_started_at, 'YYYY-MM-DD HH:MI:SS') AS otp_grace_period_started_at
+      , notification_email
+      , hide_no_password
       , external
       , organization
       , auditor
