@@ -59,7 +59,7 @@ gitlab_profiler_db_extract = KubernetesPodOperator(
         GITLAB_PROFILER_DB_NAME,
         PG_PORT,
         SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_PASSWORD,
+        SNOWFLAKE_LOAD_PASSWORD,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_ROLE,
