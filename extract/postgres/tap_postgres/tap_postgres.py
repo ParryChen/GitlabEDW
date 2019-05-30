@@ -54,7 +54,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     return query_df_iterator
 
 
-def main(*file_paths: List[str])  -> None:
+def main(*file_paths: List[str], incremental_only: bool=False)  -> None:
     """
     Read data from a postgres DB and write it to stdout following the
     Singer spec.
@@ -86,9 +86,13 @@ def main(*file_paths: List[str])  -> None:
             query = raw_query.format(**env)
             logging.info(query)
 
-            results_chunker = query_results_generator(
-                query=query, engine=postgres_engine
-            )
+            # Check for incremental mode and skip queries that don't use execution date (non-incremental)
+            if incremental_only:
+                if "{EXECUTION_DATE"} in query:
+                    results_chunker = query_results_generator(
+                        query=query, engine=postgres_engine
+                    )
+                else: results_chunker = []
 
             chunk_counter = 0
             for chunk_df in results_chunker:
