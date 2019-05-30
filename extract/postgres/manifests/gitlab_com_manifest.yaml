@@ -586,8 +586,6 @@ tables:
     import_query: >
       SELECT id
       , project_id
-      , repository_verification_checksum
-      , wiki_verification_checksum
       , last_repository_verification_failure
       , last_wiki_verification_failure
       FROM project_repository_states
