@@ -6,7 +6,7 @@ The account source table contains info about the individual accounts (organizati
 
 {% docs sfdc_bizible_source %}
 
-Custom source table: Bizible data pulled via Salesforce.
+Bizible generated table pulled via Salesforce. Source of truth for Bizible data.
 
 {% enddocs %}
 
