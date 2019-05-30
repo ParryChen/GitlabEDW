@@ -581,34 +581,34 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'project_mirror_data'
 #    export_table_primary_key: id
-  project_repository_states:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , project_id
-      , last_repository_verification_failure
-      , last_wiki_verification_failure
-      FROM project_repository_states
-    export_schema: 'gitlab_com'
-    export_table: 'project_repository_states'
-    export_table_primary_key: id
-  project_statistics:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , project_id
-      , namespace_id
-      , commit_count
-      , storage_size
-      , repository_size
-      , lfs_objects_size
-      , build_artifacts_size
-      , shared_runners_seconds
-      , shared_runners_seconds_last_reset
-      FROM project_statistics
-    export_schema: 'gitlab_com'
-    export_table: 'project_statistics'
-    export_table_primary_key: id
+#  project_repository_states:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , project_id
+#      , last_repository_verification_failure
+#      , last_wiki_verification_failure
+#      FROM project_repository_states
+#    export_schema: 'gitlab_com'
+#    export_table: 'project_repository_states'
+#    export_table_primary_key: id
+#  project_statistics:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , project_id
+#      , namespace_id
+#      , commit_count
+#      , storage_size
+#      , repository_size
+#      , lfs_objects_size
+#      , build_artifacts_size
+#      , shared_runners_seconds
+#      , shared_runners_seconds_last_reset
+#      FROM project_statistics
+#    export_schema: 'gitlab_com'
+#    export_table: 'project_statistics'
+#    export_table_primary_key: id
   projects:
     import_db: GITLAB_DB
     import_query: >
