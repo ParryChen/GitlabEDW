@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: salesforce
-    database: RAW
+    database: raw
     schema: salesforce_stitch
     loader: Stitch
     loaded_at_field: _sdc_batched_at
@@ -60,7 +60,7 @@ sources:
         description: '{{ doc("sfdc_user_source") }}'
 
   - name: salesforce_archive
-    database: ANALYTICS
+    database: analytics
     schema: dbt_archive
     loader: Stitch
     loaded_at_field: _last_dbt_run
