@@ -88,7 +88,7 @@ def main(*file_paths: List[str], incremental_only: bool=False)  -> None:
 
             # Check for incremental mode and skip queries that don't use execution date (non-incremental)
             if incremental_only:
-                if "{EXECUTION_DATE"} in query:
+                if "{EXECUTION_DATE}" in query:
                     results_chunker = query_results_generator(
                         query=query, engine=postgres_engine
                     )
