@@ -1,4 +1,5 @@
 with source AS (
+
     SELECT *
     FROM {{ source('netsuite_fivetran', 'consolidated_exchange_rates') }}
 

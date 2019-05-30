@@ -1,4 +1,5 @@
-with source AS (
+WITH source AS (
+
     SELECT *
     FROM {{ source('netsuite_fivetran', 'currencies') }}
 

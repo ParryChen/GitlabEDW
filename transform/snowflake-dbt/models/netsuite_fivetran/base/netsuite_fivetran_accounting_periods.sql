@@ -1,4 +1,5 @@
 with source AS (
+
     SELECT *
     FROM {{ source('netsuite_fivetran', 'accounting_periods') }}
 
@@ -6,8 +7,8 @@ with source AS (
 
     SELECT {{ dbt_utils.surrogate_key('accounting_period_id', 'full_name') }} AS accounting_period_unique_id,
            accounting_period_id,
-           name                     AS account_period_name,
-           full_name                AS accounting_period_full_name,
+           name                                AS account_period_name,
+           full_name                           AS accounting_period_full_name,
           --keys
           fiscal_calendar_id,
           parent_id,
