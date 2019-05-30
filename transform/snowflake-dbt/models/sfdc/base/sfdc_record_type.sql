@@ -8,7 +8,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce', 'recordtype') }}
+    FROM {{ source('salesforce', 'record_type') }}
 
 
 ), renamed AS (

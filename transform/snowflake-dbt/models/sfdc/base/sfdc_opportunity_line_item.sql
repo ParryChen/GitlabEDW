@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce', 'opportunitylineitem') }}
+    FROM {{ source('salesforce', 'opportunity_line_item') }}
 
 
 

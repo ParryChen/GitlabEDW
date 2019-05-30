@@ -6,8 +6,6 @@ sources:
     schema: salesforce_stitch
     loader: Stitch
     loaded_at_field: _sdc_batched_at
-    quoting:
-      identifier: true
 
     freshness:
         warn_after: {count: 8, period: hour}

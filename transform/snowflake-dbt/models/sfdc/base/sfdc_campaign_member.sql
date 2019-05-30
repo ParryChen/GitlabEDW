@@ -8,7 +8,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce', 'campaignmember') }}
+    FROM {{ source('salesforce', 'campaign_member') }}
 
 
 ), renamed AS(

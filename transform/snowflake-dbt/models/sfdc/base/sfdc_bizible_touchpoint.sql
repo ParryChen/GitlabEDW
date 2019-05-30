@@ -7,7 +7,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('salesforce', 'bizible2__bizible_touchpoint__c') }}
+  FROM {{ source('salesforce', 'bizible_touchpoint') }}
 
 
 ), renamed AS (

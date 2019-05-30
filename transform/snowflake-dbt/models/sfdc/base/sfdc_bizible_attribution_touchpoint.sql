@@ -1,7 +1,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('salesforce', 'bizible2__bizible_attribution_touchpoint__c') }}
+  FROM {{ source('salesforce', 'bizible_attribution_touchpoint') }}
 
 
 

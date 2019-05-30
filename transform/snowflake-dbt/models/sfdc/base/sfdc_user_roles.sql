@@ -1,7 +1,7 @@
 with base as (
 
     SELECT * 
-    FROM {{ source('salesforce', 'userrole') }}
+    FROM {{ source('salesforce', 'user_role') }}
 
 )
 
