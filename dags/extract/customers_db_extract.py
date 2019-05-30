@@ -59,7 +59,6 @@ customers_db_extract = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_PASSWORD,
         SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_ROLE,
     ],
