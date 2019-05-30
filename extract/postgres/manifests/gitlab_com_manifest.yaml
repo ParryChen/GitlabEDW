@@ -620,7 +620,7 @@ tables:
       , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
       , creator_id
       , namespace_id
-      , last_activity_at
+      , TO_CHAR(last_activity_at, 'YYYY-MM-DD HH:MI:SS') AS last_activity_at
       , import_url
       , visibility_level
       , archived
@@ -645,7 +645,7 @@ tables:
       , pending_delete
       , public_builds
       , last_repository_check_failed
-      , last_repository_check_at
+      , TO_CHAR(last_repository_check_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_check_at
       , container_registry_enabled
       , only_allow_merge_if_pipeline_succeeds
       , has_external_issue_tracker
@@ -661,7 +661,7 @@ tables:
       , auto_cancel_pending_pipelines
       , service_desk_enabled
       , delete_error
-      , last_repository_updated_at
+      , TO_CHAR(last_repository_updated_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_updated_at
       , disable_overriding_approvers_per_merge_request
       , storage_version
       , resolve_outdated_diff_discussions
