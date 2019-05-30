@@ -568,19 +568,19 @@ tables:
 #    export_schema: 'gitlab_com'
 #    export_table: 'project_import_data'
 #    export_table_primary_key: id
-  project_mirror_data:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , project_id
-      , retry_count
-      , TO_CHAR(last_update_started_at, 'YYYY-MM-DD HH:MI:SS') AS last_update_started_at
-      , TO_CHAR(last_update_scheduled_at, 'YYYY-MM-DD HH:MI:SS') AS last_update_scheduled_at
-      , TO_CHAR(next_execution_timestamp, 'YYYY-MM-DD HH:MI:SS') AS next_execution_timestamp
-      FROM project_mirror_data
-    export_schema: 'gitlab_com'
-    export_table: 'project_mirror_data'
-    export_table_primary_key: id
+#  project_mirror_data:
+#    import_db: GITLAB_DB
+#    import_query: >
+#      SELECT id
+#      , project_id
+#      , retry_count
+#      , TO_CHAR(last_update_started_at, 'YYYY-MM-DD HH:MI:SS') AS last_update_started_at
+#      , TO_CHAR(last_update_scheduled_at, 'YYYY-MM-DD HH:MI:SS') AS last_update_scheduled_at
+#      , TO_CHAR(next_execution_timestamp, 'YYYY-MM-DD HH:MI:SS') AS next_execution_timestamp
+#      FROM project_mirror_data
+#    export_schema: 'gitlab_com'
+#    export_table: 'project_mirror_data'
+#    export_table_primary_key: id
   project_repository_states:
     import_db: GITLAB_DB
     import_query: >
