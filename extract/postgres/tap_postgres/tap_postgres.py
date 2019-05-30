@@ -87,7 +87,7 @@ def main(*file_paths: List[str], incremental_only: bool=False)  -> None:
             logging.info(query)
 
             # Check for incremental mode and skip queries that don't use execution date (non-incremental)
-            if incremental_only and "{EXECUTION_DATE}" not in query:
+            if incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker = []
             else:
                 results_chunker = query_results_generator(
