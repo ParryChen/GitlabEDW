@@ -42,15 +42,15 @@ container_cmd = f"""
 
 # Create the DAG
 dag = DAG(
-    "gitlab_com_db_extract", default_args=default_args, schedule_interval="0 */6 * * *"
+    "gitlab_com_db_incremental_extract", default_args=default_args, schedule_interval="0 */6 * * *"
 )
 
 # Task 1
-gitlab_com_db_extract = KubernetesPodOperator(
+gitlab_com_db_incremental_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-extract",
-    name="gitlab-com-db-extract",
+    task_id="gitlab-com-db-incremental-extract",
+    name="gitlab-com-db-incremental-extract",
     secrets=[
         GITLAB_COM_DB_USER,
         GITLAB_COM_DB_PASS,
