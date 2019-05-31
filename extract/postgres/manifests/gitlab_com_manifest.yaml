@@ -122,9 +122,9 @@ tables:
       , updated_by_id
       , last_edited_by_id
       , lock_version
-      , start_date
-      , end_date
-      , last_edited_at
+      , TO_CHAR(start_date, 'YYYY-MM-DD HH:MI:SS') as start_date
+      , TO_CHAR(end_date, 'YYYY-MM-DD HH:MI:SS') as end_date
+      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') as last_edited_at
       , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
       , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       , title
