@@ -96,6 +96,8 @@ def main(
             # Check for incremental mode and skip queries that don't use execution date (non-incremental)
             if incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker = []
+            elif scd_only and "{EXECUTION_DATE}" in raw_query:
+                results_chunker = []
             else:
                 results_chunker = query_results_generator(
                     query=query, engine=postgres_engine
