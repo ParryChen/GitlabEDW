@@ -54,8 +54,30 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     return query_df_iterator
 
 
+def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
+        schema: str, chunksize: int=15000) -> None:
+    """
+    Upload a dataframe, adding in some metadata and cleaning up along the way.
+    """
+
+    dataframe["_uploaded_at"] = time()  # Add an uploaded_at column
+    dataframe = dataframe.applymap(
+        lambda x: x if not isinstance(x, dict) else str(x)
+    )  # convert dict to str to avoid snowflake errors
+    dataframe.to_sql(
+        name=table_name,
+        con=engine,
+        schema=schema,
+        if_exists="append",
+        index=False,
+        chunksize=chunksize,
+    )
+    return
+
+
 def main(
-    *file_paths: List[str], incremental_only: bool = False, scd_only: bool = False
+    *file_paths: List[str], incremental_only: bool = False,
+    scd_only: bool = False, sync: bool=False
 ) -> None:
     """
     Read data from a postgres DB and write it to stdout following the
@@ -63,13 +85,12 @@ def main(
     """
 
     # Make sure that only one of the flags is set
-    if incremental_only and scd_only:
-        logging.info("Only one 'only' flag can be used at a time")
+    if (incremental_only + scd_only + sync) > 1:
+        logging.info("Only one flag can be used at a time")
         sys.exit()
 
     # Set vars
     env = os.environ.copy()
-    chunksize = 15000
     snowflake_schema = "tap_postgres"
 
     # Iterate through the manifests
@@ -107,20 +128,12 @@ def main(
             for chunk_df in results_chunker:
                 row_count = chunk_df.shape[0]
                 logging.info(f"Uploading {row_count} records to snowflake...")
-
-                chunk_df["_uploaded_at"] = time()  # Add an uploaded_at column
-                chunk_df = chunk_df.applymap(
-                    lambda x: x if not isinstance(x, dict) else str(x)
-                )  # convert dict to str to avoid snowflake errors
-                chunk_df.to_sql(
-                    name=table_name,
-                    con=snowflake_engine,
-                    schema=snowflake_schema,
-                    if_exists="append",
-                    index=False,
-                    chunksize=chunksize,
+                dataframe_uploader(
+                        dataframe=chunk_df,
+                        engine=snowflake_engine,
+                        table_name=table_name,
+                        schema=snowflake_schem
                 )
-
                 chunk_counter += row_count
                 logging.info(f"{chunk_counter} total records uploaded...")
             logging.info(f"Finished upload for table: {table}")
