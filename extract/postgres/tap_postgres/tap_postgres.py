@@ -113,7 +113,9 @@ def main(
             raw_query = table_dict["import_query"]
 
             # Check for incremental mode and skip queries that don't use execution date (non-incremental)
-            if incremental_only and "{EXECUTION_DATE}" not in raw_query:
+            if sync:
+                logging.info("Sync mode. Proceeding to sync based on ID.")
+            elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
                 results_chunker = []
