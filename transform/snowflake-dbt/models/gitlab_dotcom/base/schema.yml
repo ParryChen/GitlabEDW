@@ -6,9 +6,6 @@ sources:
     schema: gitlab_dotcom
     loaded_at_field: _updated_at
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-
     quoting:
       database: false
       schema: false
