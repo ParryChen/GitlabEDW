@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.gitlab_dotcom.epic_metrics
+  FROM {{ source('gitlab_dotcom', 'epic_metrics') }}
 
 ), renamed AS (
 

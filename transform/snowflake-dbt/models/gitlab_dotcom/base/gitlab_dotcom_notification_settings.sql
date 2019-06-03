@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.gitlab_dotcom.notification_settings
+  FROM {{ source('gitlab_dotcom', 'notification_settings') }}
 
 ), renamed AS (
 

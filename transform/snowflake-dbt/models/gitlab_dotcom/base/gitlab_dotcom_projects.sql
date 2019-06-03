@@ -10,7 +10,7 @@
 WITH source as (
 
   SELECT *
-  FROM {{ var("database") }}.gitlab_dotcom.projects
+  FROM {{ source('gitlab_dotcom', 'projects') }}
 
 ), renamed as (
 

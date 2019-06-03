@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.gitlab_dotcom.issue_links
+  FROM {{ source('gitlab_dotcom', 'issue_links') }}
 
 ), renamed AS (
 

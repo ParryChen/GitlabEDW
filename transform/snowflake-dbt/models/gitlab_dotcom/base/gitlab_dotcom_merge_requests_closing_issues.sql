@@ -1,7 +1,7 @@
 WITH source AS (
 
 	SELECT *
-	FROM {{ var("database") }}.gitlab_dotcom.merge_requests_closing_issues
+  FROM {{ source('gitlab_dotcom', 'merge_requests_closing_issues') }}
 
 ), renamed AS (
 

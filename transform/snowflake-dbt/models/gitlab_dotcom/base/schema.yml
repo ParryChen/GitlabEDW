@@ -1,5 +1,58 @@
 version: 2
 
+sources:
+  - name: gitlab_dotcom
+    database: raw
+    schema: gitlab_dotcom
+    loaded_at_field: _updated_at
+
+    freshness:
+      warn_after: {count: 8, period: hour}
+
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+
+    tables:
+      - name: avg_cycle_analytics
+      - name: users
+      - name: subscriptions
+      - name: projects
+      - name: project_statistics
+      - name: project_mirror_data
+      - name: project_import_data
+      - name: project_group_links
+      - name: project_features
+      - name: project_auto_devops
+      - name: project_authorizations
+      - name: notification_settings
+      - name: namespaces
+      - name: namespace_statistics
+      - name: milestones
+      - name: merge_requests_closing_issues
+      - name: merge_requests
+      - name: merge_request_metrics
+      - name: merge_request_diffs
+      - name: members
+      - name: licenses
+      - name: labels
+      - name: label_priorities
+      - name: label_links
+      - name: issues
+      - name: issue_metrics
+      - name: issue_links
+      - name: issue_assignees
+      - name: epics
+      - name: epic_metrics
+      - name: epic_issues
+      - name: boards
+      - name: board_labels
+      - name: board_assignees
+      - name: approver_groups
+      - name: approvals
+
+
 models:
   - name: gitlab_dotcom_approvals
     description: Base model for Gitlab.com approvals
