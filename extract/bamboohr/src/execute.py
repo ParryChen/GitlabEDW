@@ -77,6 +77,7 @@ if __name__ == '__main__':
 
     upload_to_snowflake_stage('directory.json', 'raw.bamboohr.bamboohr_load', 'raw.bamboohr.directory')
 
+    # Tabular Data
     for key, value in tabular_data.items():
         logging.info(f'Querying for {value} tabular data...')
         data = bamboo.get_tabular_data(value)
