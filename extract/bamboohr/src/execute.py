@@ -8,7 +8,10 @@ from api import BambooAPI
 from common_utils import snowflake_engine_factory
 
 
-def upload_to_snowflake_stage(file, stage, table_path, type='json'):
+def upload_to_snowflake_stage(file: str, stage: str, table_path: str, type='json') -> None:
+    """
+    Upload file to stage, copy to table, remove file from stage on Snowflake
+    """
 
     put_query = f"put file://{file} @{stage} auto_compress=true;"
 
@@ -48,11 +51,9 @@ def upload_to_snowflake_stage(file, stage, table_path, type='json'):
         connection.close()
         snowflake_engine.dispose()
 
-    return
 
 
 if __name__ == '__main__':
-    """Generate an employees.yml file from BambooHR data."""
 
     logging.basicConfig(stream=sys.stdout, level=20)
 

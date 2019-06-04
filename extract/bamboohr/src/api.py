@@ -5,9 +5,12 @@ import requests
 
 
 
-class BambooAPI():
-
-
+class BambooAPI(object):
+    """
+    Initialized with subdomain and an API key. Currently just allows for fetching from the directory
+    and from tabular data. JSON is the only accepted return data type currently. Borrowed heavily from
+    https://github.com/smeggingsmegger/PyBambooHR/blob/master/PyBambooHR/PyBambooHR.py
+    """
     def __init__(self, subdomain='', api_token=None, datatype='JSON', timeout=120):
         self.subdomain = subdomain
 
@@ -35,7 +38,7 @@ class BambooAPI():
     def get_employee_directory(self):
         """
         API method for returning a globally shared company directory.
-        http://www.bamboohr.com/api/documentation/employees.php#getEmployeeDirectory
+        http://www.bamboohr.com/api/documentation/employees.php
         @return: A list of employee dictionaries which is a list of employees in the directory.
         """
         url = self.base_url + 'employees/directory'
@@ -52,13 +55,13 @@ class BambooAPI():
         """
         API method to retrieve tabular data for an employee, or all employees if employee_id argument is 'all' (the default).
         See http://www.bamboohr.com/api/documentation/tables.php for a list of available tables.
-        @return A dictionary with employee ID as key and a list of dictionaries, each dictionary showing
-        the values of the table's fields for a particular date, which is stored by key 'date' in the dictionary.
+        @return A list of dictionaries with the default return data.
         """
         url = self.base_url + 'employees/{}/tables/{}'.format(employee_id, table_name)
         r = requests.get(url, timeout=self.timeout, headers=self.headers, auth=(self.api_token, '.'))
         r.raise_for_status()
 
         data = r.json()
+
         return data
 
