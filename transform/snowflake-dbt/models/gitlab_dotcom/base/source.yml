@@ -5,11 +5,16 @@ sources:
     database: raw
     schema: tap_postgres
     loaded_at_field: _uploaded_at
+    loader: Original issue https://gitlab.com/gitlab-com/gl-infra/infrastructure/issues/5847
+    description: analytics read replica for Gitlab.com data
 
     quoting:
       database: false
       schema: false
       identifier: false
+
+    freshness:
+      warn_after: {count: 24, period: hour}
 
     tables:
       - name: avg_cycle_analytics
