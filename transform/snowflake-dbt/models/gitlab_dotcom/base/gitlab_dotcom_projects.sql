@@ -90,5 +90,5 @@ WITH source as (
 
 )
 
-SELECT *
+SELECT DISTINCT *
 FROM renamed

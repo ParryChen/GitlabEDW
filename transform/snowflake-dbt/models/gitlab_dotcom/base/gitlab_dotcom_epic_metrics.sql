@@ -22,5 +22,6 @@ WITH source AS (
 
 )
 
-SELECT *
+
+SELECT DISTINCT *
 FROM renamed
