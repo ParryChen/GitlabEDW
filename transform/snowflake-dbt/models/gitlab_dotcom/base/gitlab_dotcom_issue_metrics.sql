@@ -12,7 +12,7 @@ WITH source AS (
       first_mentioned_in_commit_at::date                          as first_mentioned_in_commit_at,
       first_associated_with_milestone_at::date                    as first_associated_with_milestone_at,
       first_added_to_board_at::date                               as first_added_to_board_at,
-      created_at :: timestamp                                     as issue_metrics_created_at,
+      created_at :: timestamp                                     as issue_metric_created_at,
       updated_at :: timestamp                                     as issue_metric_updated_at
 
 
