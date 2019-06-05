@@ -8,13 +8,8 @@ WITH source AS (
     SELECT
 
       id :: integer                                                as merge_request_id,
-
-
-
       IFF(lower(target_branch) = 'master', TRUE, FALSE)            as is_merge_to_master,
       IFF(lower(merge_error) = 'nan', NULL, merge_error)           as merge_error,
-
-
       assignee_id :: integer                                       as assignee_id,
       updated_by_id :: integer                                     as updated_by_id,
       merge_user_id :: integer                                     as merge_user_id,
@@ -28,15 +23,12 @@ WITH source AS (
       source_project_id :: integer                                 as project_id,
       target_project_id :: integer                                 as target_project_id,
       author_id :: integer                                         as author_id,
-
       state                                                        as merge_request_state,
       merge_status                                                 as merge_request_status,
-
       merge_when_pipeline_succeeds :: boolean                      as does_merge_when_pipeline_succeeds,
       squash :: boolean                                            as does_squash,
       discussion_locked :: boolean                                 as is_discussion_locked,
       allow_maintainer_to_push :: boolean                          as does_allow_maintainer_to_push,
-
       created_at :: timestamp                                      as merge_request_created_at,
       updated_at :: timestamp                                      as merge_request_updated_at,
       last_edited_at :: timestamp                                  as merge_request_last_edited_at

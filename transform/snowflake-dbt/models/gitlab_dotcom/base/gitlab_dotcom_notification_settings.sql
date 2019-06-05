@@ -14,7 +14,6 @@ WITH source AS (
       level :: integer                                  as settings_level,
       created_at :: timestamp                           as notification_settings_created_at,
       updated_at :: timestamp                           as notification_settings_updated_at,
-
       new_note :: boolean                               as has_new_note_enabled,
       new_issue :: boolean                              as has_new_issue_enabled,
       reopen_issue :: boolean                           as has_reopen_issue_enabled,

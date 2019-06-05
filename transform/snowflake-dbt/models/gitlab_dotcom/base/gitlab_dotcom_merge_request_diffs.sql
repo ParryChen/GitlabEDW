@@ -9,6 +9,9 @@ WITH source AS (
     SELECT
 
       id :: integer                                 as merge_request_diff_id,
+      base_commit_sha,
+      head_commit_sha,
+      start_commit_sha,
       state                                         as merge_request_diff_status,
       merge_request_id :: integer                   as merge_request_id,
       real_size                                     as merge_request_real_size,
