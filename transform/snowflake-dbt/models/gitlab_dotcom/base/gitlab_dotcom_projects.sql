@@ -84,7 +84,7 @@ WITH source as (
       only_mirror_protected_branches :: boolean                                     AS only_mirror_protected_branches,
       pull_mirror_available_overridden :: boolean                                   AS pull_mirror_available_overridden,
       mirror_overwrites_diverged_branches :: boolean                                AS mirror_overwrites_diverged_branches,
-      external_authorization_classification_label :: boolean                        AS external_authorization_classification_label
+      external_authorization_classification_label
     FROM source
 
 
