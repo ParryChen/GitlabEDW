@@ -12,7 +12,7 @@ WITH source AS (
       state                                         as merge_request_diff_status,
       merge_request_id :: integer                   as merge_request_id,
       real_size                                     as merge_request_real_size,
-      TRY_CAST(commits_count as integer)            as commits_count,
+      commits_count :: integer                      as commits_count,
       created_at :: timestamp                       as merge_request_diff_created_at,
       updated_at :: timestamp                       as merge_request_diff_updated_at
 

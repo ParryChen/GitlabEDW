@@ -13,7 +13,7 @@ WITH source AS (
       group_access :: integer                           as group_access,
       created_at :: timestamp                           as project_features_created_at,
       updated_at :: timestamp                           as project_features_updated_at,
-      TRY_CAST(expires_at as timestamp)                 as expires_at
+      expires_at :: timestamp                           as expires_at
 
     FROM source
 
