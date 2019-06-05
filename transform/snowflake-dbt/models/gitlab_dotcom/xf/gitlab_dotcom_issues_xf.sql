@@ -58,7 +58,7 @@ with issues as (
            last_edited_at,
            closed_at,
            namespace_id,
-           visibility_level
+           visibility_level,
 
            {% for field in fields_to_mask %}
            CASE
@@ -97,7 +97,6 @@ with issues as (
            lock_version,
            time_estimate,
            has_discussion_locked,
-           issues_last_updated_at,
            ARRAY_TO_STRING(agg_label,'|') AS masked_label_title
 
     FROM issues
