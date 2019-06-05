@@ -6,7 +6,7 @@ sources:
     schema: tap_postgres
     loaded_at_field: _uploaded_at
     loader: Airflow, tap_postgres
-    description: analytics read replica for Gitlab.com data
+    description: Analytics read replica for Gitlab.com data. [Original Issue](https://gitlab.com/gitlab-com/gl-infra/infrastructure/issues/5847)
 
     quoting:
       database: false
