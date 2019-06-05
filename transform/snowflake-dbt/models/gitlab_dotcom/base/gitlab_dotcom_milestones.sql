@@ -14,12 +14,10 @@ WITH source AS (
     SELECT
 
       id :: integer                           as milestone_id,
-
-      TRY_CAST(project_id as integer)         as project_id,
-      TRY_CAST(group_id as integer)           as group_id,
-
-      TRY_CAST(start_date as date)            as start_date,
-      TRY_CAST(due_date as date)              as due_date,
+      project_id::integer                     as project_id,
+      group_id::integer                       as group_id,
+      start_date::date                        as start_date,
+      due_date::date                          as due_date,
       state                                   as milestone_status,
 
       created_at :: timestamp                 as milestone_created_at,

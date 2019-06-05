@@ -21,9 +21,7 @@ WITH source AS (
 
       TRY_CAST(pipeline_id as integer)                           as pipeline_id,
       TRY_CAST(merged_by_id as integer)                          as merged_by_id,
-      TRY_CAST(latest_closed_by_id as integer)                   as latest_closed_by_id,
-
-      TO_TIMESTAMP(_updated_at :: integer)                       as merge_request_metrics_last_updated_at
+      TRY_CAST(latest_closed_by_id as integer)                   as latest_closed_by_id
 
     FROM source
 

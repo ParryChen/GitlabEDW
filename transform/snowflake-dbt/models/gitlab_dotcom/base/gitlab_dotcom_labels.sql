@@ -16,8 +16,7 @@ renamed AS (
       template,
       type                                         as label_type,
       created_at :: timestamp                      as label_created_at,
-      updated_at :: timestamp                      as label_updated_at,
-      TO_TIMESTAMP(_updated_at :: integer)         as labels_last_updated_at
+      updated_at :: timestamp                      as label_updated_at
 
     FROM source
 )

@@ -85,8 +85,7 @@ WITH source as (
       TRY_CAST(only_mirror_protected_branches AS boolean)                           AS only_mirror_protected_branches,
       TRY_CAST(pull_mirror_available_overridden AS boolean)                         AS pull_mirror_available_overridden,
       TRY_CAST(mirror_overwrites_diverged_branches AS boolean)                      AS mirror_overwrites_diverged_branches,
-      TRY_CAST(external_authorization_classification_label AS boolean)              AS external_authorization_classification_label,
-      TO_TIMESTAMP(_updated_at::int)                                                AS projects_last_updated_at
+      TRY_CAST(external_authorization_classification_label AS boolean)              AS external_authorization_classification_label
     FROM source
 
 

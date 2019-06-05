@@ -43,8 +43,6 @@ WITH source AS (
 
       --merge_params // hidden for privacy
 
-      TO_TIMESTAMP(_updated_at :: integer)                         as merge_requests_last_updated_at
-
     FROM source
 
 

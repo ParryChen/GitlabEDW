@@ -19,8 +19,7 @@ WITH source AS (
       TRY_CAST(requested_at as timestamp)              as requested_at,
       TRY_CAST(expires_at as timestamp)                as expires_at,
       ldap :: boolean                                  as has_ldap,
-      override :: boolean                              as has_override,
-      TO_TIMESTAMP(_updated_at :: integer)             as members_last_updated_at
+      override :: boolean                              as has_override
 
     FROM source
 

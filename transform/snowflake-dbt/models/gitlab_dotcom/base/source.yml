@@ -4,7 +4,7 @@ sources:
   - name: gitlab_dotcom
     database: raw
     schema: tap_postgres
-    loaded_at_field: _updated_at
+    loaded_at_field: _uploaded_at
 
     quoting:
       database: false

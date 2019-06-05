@@ -26,8 +26,7 @@ WITH source AS (
       TRY_CAST(due_date as date)                                  as due_date,
       TRY_CAST(lock_version as number)                            as lock_version,
       TRY_CAST(time_estimate as number)                           as time_estimate,
-      TRY_CAST(discussion_locked as boolean)                      as has_discussion_locked,
-      TO_TIMESTAMP(_updated_at :: integer)                        as issues_last_updated_at
+      TRY_CAST(discussion_locked as boolean)                      as has_discussion_locked
 
     FROM source
 
