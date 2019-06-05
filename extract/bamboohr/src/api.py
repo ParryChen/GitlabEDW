@@ -4,7 +4,6 @@ from logging import exception, info, basicConfig
 import requests
 
 
-
 class BambooAPI(object):
     """
     Initialized with subdomain and an API key. Currently just allows for fetching from the directory
