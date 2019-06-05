@@ -4,6 +4,14 @@ models:
     - name: zendesk_ticket_csat
       description: This is the model for customer satisfaction.
       columns:
+          - name: organization_id
+            description: This is the organization id.
+            tests:
+              - not_null
+          - name: organization_market_segment
+            description: This is the organization market segment.
+            tests:
+              - not_null
           - name: ticket_status
             description: This is the ticket open/close status.
             tests:
@@ -18,7 +26,6 @@ models:
             description: This is the ticket date created time stamp.
             tests:
               - not_null
-
 
     - name: zendesk_tickets_xf
       description: This model contains meta information on each ticket such as client information, ticket metrics, and whether or not the SLA was met. The operating metric can be found [here](https://about.gitlab.com/handbook/finance/operating-metrics/#service-level-agreement-sla). SLA's can be found [here](https://about.gitlab.com/support/).
