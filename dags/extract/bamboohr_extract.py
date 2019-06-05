@@ -31,8 +31,7 @@ dag = DAG(
 # SFDC Extract
 bamboohr_extract_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    export PATH="$CI_PROJECT_DIR/orchestration/:$PATH" &&
-    export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH" &&
+    export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
     cd analytics/ &&
     python extract/bamboohr/src/execute.py
 """
