@@ -55,7 +55,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
 
 
 def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
-        schema: str, chunksize: int=15000) -> None:
+        schema: str, chunksize: int=15000, if_exists: str) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
     """
@@ -68,10 +68,68 @@ def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
         name=table_name,
         con=engine,
         schema=schema,
-        if_exists="append",
+        if_exists=if_exists,
         index=False,
         chunksize=chunksize,
     )
+    return
+
+
+def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
+        table_name: str, schema: str="tap_postgres", drop_first: bool=False) -> None:
+    """
+    Handle the logic of uploading and logging an iterable DataFrame.
+    """
+
+    chunk_counter = 0
+    for chunk_df in results_chunker:
+        if drop_first and chunk_counter == 0:
+            if_exists = "replace"
+        else:
+            if_exists = "append"
+        row_count = chunk_df.shape[0]
+        logging.info(f"Uploading {row_count} records to snowflake...")
+        dataframe_uploader(
+                dataframe=chunk_df,
+                engine=snowflake_engine,
+                table_name=table_name,
+                schema=snowflake_schema,
+                if_exists=if_exists
+        )
+        chunk_counter += row_count
+        logging.info(f"{chunk_counter} total records uploaded...")
+    return
+
+
+def sync_ids(export_table: str, import_table: str, id_table: str,
+        engine: Engine) -> str:
+    """
+    This function syncs a database with Snowflake based on IDs for each table.
+
+    Gets the diff between the IDs that exist in the DB vs the DW, loads any rows
+    with IDs that are missing from the DW.
+    """
+
+    # Get the list of IDs from DB
+    query = f"SELECT id FROM {table}"
+    results_chunker = query_results_chunker(query, engine)
+
+    # Upload to snowflake in a scratch table of some kind
+    table_name = f"{table}_id_sync"
+    logging.info(f"Starting upload for IDs from table: {table}")
+    upload_orchestrator(
+            results_chunker=results_chunker,
+            engine=engine,
+            table_name=table_name,
+            drop_first=True,
+    )
+    logging.info(f"Finished upload for table: {table_name}")
+
+    # query snowflake for the diff between the two lists
+    diff_query = "some_clever_query"
+
+    # use the diff to generate a queries to load the missing IDs
+
     return
 
 
@@ -91,7 +149,6 @@ def main(
 
     # Set vars
     env = os.environ.copy()
-    snowflake_schema = "tap_postgres"
 
     # Iterate through the manifests
     for file_path in file_paths:
@@ -112,7 +169,7 @@ def main(
             # Format the query
             raw_query = table_dict["import_query"]
 
-            # Check for incremental mode and skip queries that don't use execution date (non-incremental)
+            # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
@@ -126,18 +183,12 @@ def main(
                     query=query, engine=postgres_engine
                 )
 
-            chunk_counter = 0
-            for chunk_df in results_chunker:
-                row_count = chunk_df.shape[0]
-                logging.info(f"Uploading {row_count} records to snowflake...")
-                dataframe_uploader(
-                        dataframe=chunk_df,
-                        engine=snowflake_engine,
-                        table_name=table_name,
-                        schema=snowflake_schem
-                )
-                chunk_counter += row_count
-                logging.info(f"{chunk_counter} total records uploaded...")
+            upload_orchestrator(
+                    results_chunker=results_chunker,
+                    engine=engine,
+                    table_name=table_name,
+                    drop_first=True,
+            )
             logging.info(f"Finished upload for table: {table}")
     return
 
