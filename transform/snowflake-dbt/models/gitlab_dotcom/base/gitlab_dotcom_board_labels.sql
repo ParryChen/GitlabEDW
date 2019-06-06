@@ -1,6 +1,6 @@
 WITH source AS (
 
-	SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'board_labels') }}
 
 ), renamed AS (
@@ -11,10 +11,10 @@ WITH source AS (
       label_id :: integer  as label_id
 
     FROM source
-
+    WHERE rank_in_key = 1
 
 )
 
 
-SELECT DISTINCT *
+SELECT *
 FROM renamed

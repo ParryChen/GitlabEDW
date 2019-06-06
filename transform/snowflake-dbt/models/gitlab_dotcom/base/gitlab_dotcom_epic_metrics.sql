@@ -7,7 +7,7 @@
 
 WITH source AS (
 
-	SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY epic_id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'epic_metrics') }}
 
 ), renamed AS (
@@ -18,10 +18,10 @@ WITH source AS (
       updated_at :: timestamp               as epic_metrics_updated_at
 
     FROM source
-
+    WHERE rank_in_key = 1
 
 )
 
 
-SELECT DISTINCT *
+SELECT *
 FROM renamed

@@ -1,6 +1,6 @@
 WITH source AS (
 
-	SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'project_auto_devops') }}
 
 ), renamed AS (
@@ -14,8 +14,8 @@ WITH source AS (
       domain
 
     FROM source
-
+    WHERE rank_in_key = 1
 )
 
-SELECT DISTINCT *
+SELECT *
 FROM renamed

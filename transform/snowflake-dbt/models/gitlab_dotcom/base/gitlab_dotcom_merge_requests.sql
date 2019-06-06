@@ -1,6 +1,6 @@
 WITH source AS (
 
-	SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'merge_requests') }}
 
 ), renamed AS (
@@ -36,9 +36,9 @@ WITH source AS (
       --merge_params // hidden for privacy
 
     FROM source
-
+    WHERE rank_in_key = 1
 
 )
 
-SELECT DISTINCT *
+SELECT  *
 FROM renamed

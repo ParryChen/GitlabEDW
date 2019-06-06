@@ -9,7 +9,7 @@
 
 with source as (
 
-  SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'namespaces') }}
 
 ), renamed as (
@@ -52,9 +52,9 @@ with source as (
             project_creation_level::integer                                 AS project_creation_level
 
     FROM source
-
+    WHERE rank_in_key = 1
 
 )
 
-SELECT DISTINCT *
+SELECT *
 FROM renamed

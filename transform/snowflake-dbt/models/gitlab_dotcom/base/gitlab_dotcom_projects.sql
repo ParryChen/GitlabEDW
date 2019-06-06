@@ -9,7 +9,7 @@
 
 WITH source as (
 
-  SELECT *
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'projects') }}
 
 ), renamed as (
@@ -86,9 +86,9 @@ WITH source as (
       mirror_overwrites_diverged_branches :: boolean                                AS mirror_overwrites_diverged_branches,
       external_authorization_classification_label
     FROM source
-
+    WHERE rank_in_key = 1
 
 )
 
-SELECT DISTINCT *
+SELECT *
 FROM renamed
