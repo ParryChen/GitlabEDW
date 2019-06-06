@@ -13,7 +13,7 @@ renamed as (
 
         --fields
         name,
-        cast(organization_fields:aar as integer)                                            AS arr,
+        organization_fields:aar :: integer                                            AS arr,
         organization_fields:market_segment                                                  AS organization_market_segment,
         REPLACE(organization_fields:salesforce_id, '"', '')                                 AS sfdc_id,
 
