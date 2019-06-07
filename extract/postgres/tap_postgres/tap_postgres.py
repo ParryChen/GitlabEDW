@@ -2,6 +2,7 @@ import logging
 import os
 import sys
 import yaml
+from functools import reduce
 from time import time
 from typing import Dict, List
 
@@ -54,8 +55,14 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     return query_df_iterator
 
 
-def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
-        schema: str, if_exists: str, chunksize: int=15000) -> None:
+def dataframe_uploader(
+    dataframe: pd.DataFrame,
+    engine: Engine,
+    table_name: str,
+    schema: str,
+    if_exists: str,
+    chunksize: int = 15000,
+) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
     """
@@ -75,8 +82,13 @@ def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
     return
 
 
-def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
-        table_name: str, schema: str="tap_postgres", drop_first: bool=False) -> None:
+def upload_orchestrator(
+    results_chunker: pd.DataFrame,
+    engine: Engine,
+    table_name: str,
+    schema: str = "tap_postgres",
+    drop_first: bool = False,
+) -> None:
     """
     Handle the logic of uploading and logging an iterable DataFrame.
     """
@@ -90,18 +102,23 @@ def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
         row_count = chunk_df.shape[0]
         logging.info(f"Uploading {row_count} records to snowflake...")
         dataframe_uploader(
-                dataframe=chunk_df,
-                engine=engine,
-                table_name=table_name,
-                schema=schema,
-                if_exists=if_exists
+            dataframe=chunk_df,
+            engine=engine,
+            table_name=table_name,
+            schema=schema,
+            if_exists=if_exists,
         )
         chunk_counter += row_count
         logging.info(f"{chunk_counter} total records uploaded...")
     return
 
 
-def sync_ids(table_name, postgres_engine: Engine, snowflake_engine: Engine) -> str:
+def sync_ids(
+    table_name: str,
+    import_table: str,
+    postgres_engine: Engine,
+    snowflake_engine: Engine,
+) -> str:
     """
     This function syncs a database with Snowflake based on IDs for each table.
 
@@ -109,36 +126,47 @@ def sync_ids(table_name, postgres_engine: Engine, snowflake_engine: Engine) -> s
     with IDs that are missing from the DW.
     """
 
-    # Get the list of IDs from DB
-    query = f"SELECT id FROM {table_name}"
-    results_chunker = query_results_generator(query, postgres_engine)
+    # Get the list of IDs from the source DB
+    complete_id_query = f"SELECT id FROM {table_name}"
+    complete_id_chunker = query_results_generator(complete_id_query, postgres_engine)
 
-    # Upload to snowflake in a scratch table of some kind
+    # Upload to snowflake in a scratch table
     id_table = f"{table_name}_id_sync"
     logging.info(f"Starting upload for IDs from table: {table_name}")
     logging.info(f"Sending IDs to table: {id_table}")
     upload_orchestrator(
-            results_chunker=results_chunker,
-            engine=snowflake_engine,
-            table_name=id_table,
-            drop_first=True,
+        results_chunker=complete_id_chunker,
+        engine=snowflake_engine,
+        table_name=id_table,
+        drop_first=True,
     )
     logging.info(f"Finished upload for table: {id_table}")
     sys.exit()
     # query snowflake for the diff between the two lists
-    diff_query = "some_clever_query"
-    id_list = []
+    diff_query = f"""
+        SELECT x.id
+        FROM tap_postgres.{id_table}
+        LEFT JOIN tap_postgres.{import_table} y ON x.id = y.id
+        WHERE y.id IS NULL
+        ORDER BY 1;
+    """
+    id_diff_chunker = query_results_generator(diff_query, snowflake_engine)
+    id_list: List[int] = reduce(
+        lambda x, y: x + [i for i in y["ID"].tolist()], id_diff_chunker, []
+    )
 
     # use the diff to generate a queries to load the missing IDs
-    formatted_id_list = f"[{','.join(id_list)}]"
+    formatted_id_list = f"""[{','.join([f"'{id}'" for id in id_list])}]"""
     id_query = f"SELECT * FROM {table_name} WHERE id in {formatted_id_list}"
 
     return id_query
 
 
 def main(
-    *file_paths: List[str], incremental_only: bool = False,
-    scd_only: bool = False, sync: bool=False
+    *file_paths: List[str],
+    incremental_only: bool = False,
+    scd_only: bool = False,
+    sync: bool = False,
 ) -> None:
     """
     Read data from a postgres DB and write it to stdout following the
@@ -175,7 +203,10 @@ def main(
             # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
-                sync_ids(table, postgres_engine, snowflake_engine)
+                sync_query = sync_ids(
+                    table, table_name, postgres_engine, snowflake_engine
+                )
+                results_chunker = query_results_generator(sync_query, snowflake_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
@@ -183,15 +214,14 @@ def main(
             else:
                 query = raw_query.format(**env)
                 logging.info(query)
-                results_chunker = query_results_generator(
-                    query=query, engine=postgres_engine
-                )
+                results_chunker = query_results_generator(query, postgres_engine)
 
+            # Upload the dataframe generator to the data warehouse
             upload_orchestrator(
-                    results_chunker=results_chunker,
-                    engine=snowflake_engine,
-                    table_name=table_name,
-                    drop_first=True,
+                results_chunker=results_chunker,
+                engine=snowflake_engine,
+                table_name=table_name,
+                drop_first=True,
             )
             logging.info(f"Finished upload for table: {table}")
     return
