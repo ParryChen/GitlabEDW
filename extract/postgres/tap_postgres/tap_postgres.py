@@ -145,7 +145,7 @@ def sync_ids(
     # query snowflake for the diff between the two lists
     diff_query = f"""
         SELECT x.id
-        FROM tap_postgres.{id_table}
+        FROM tap_postgres.{id_table} x
         LEFT JOIN tap_postgres.{import_table} y ON x.id = y.id
         WHERE y.id IS NULL
         ORDER BY 1;
