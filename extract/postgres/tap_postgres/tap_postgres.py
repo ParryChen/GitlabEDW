@@ -224,7 +224,6 @@ def main(
                 results_chunker=results_chunker,
                 engine=snowflake_engine,
                 table_name=table_name,
-                drop_first=True,
             )
             logging.info(f"Finished upload for table: {table}")
     return
