@@ -55,7 +55,7 @@ def query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
 
 
 def dataframe_uploader(dataframe: pd.DataFrame, engine: Engine, table_name: str,
-        schema: str, chunksize: int=15000, if_exists: str) -> None:
+        schema: str, if_exists: str, chunksize: int=15000) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
     """
@@ -91,9 +91,9 @@ def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
         logging.info(f"Uploading {row_count} records to snowflake...")
         dataframe_uploader(
                 dataframe=chunk_df,
-                engine=snowflake_engine,
+                engine=engine,
                 table_name=table_name,
-                schema=snowflake_schema,
+                schema=schema,
                 if_exists=if_exists
         )
         chunk_counter += row_count
@@ -111,7 +111,7 @@ def sync_ids(table_name, engine: Engine) -> str:
 
     # Get the list of IDs from DB
     query = f"SELECT id FROM {table_name}"
-    results_chunker = query_results_chunker(query, engine)
+    results_chunker = query_results_generator(query, engine)
 
     # Upload to snowflake in a scratch table of some kind
     id_table = f"{id_table}_id_sync"
@@ -123,10 +123,11 @@ def sync_ids(table_name, engine: Engine) -> str:
             table_name=id_table,
             drop_first=True,
     )
-    logging.info(f"Finished upload for table: {export_name}")
+    logging.info(f"Finished upload for table: {id_table}")
     sys.exit()
     # query snowflake for the diff between the two lists
     diff_query = "some_clever_query"
+    id_list = []
 
     # use the diff to generate a queries to load the missing IDs
     formatted_id_list = f"[{','.join(id_list)}]"
@@ -176,9 +177,9 @@ def main(
                 logging.info("Sync mode. Proceeding to sync based on ID.")
                 sync_ids(table, snowflake_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
-                results_chunker = []
+                results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
-                results_chunker = []
+                results_chunker: List[None] = []
             else:
                 query = raw_query.format(**env)
                 logging.info(query)
@@ -188,7 +189,7 @@ def main(
 
             upload_orchestrator(
                     results_chunker=results_chunker,
-                    engine=engine,
+                    engine=snowflake_engine,
                     table_name=table_name,
                     drop_first=True,
             )
