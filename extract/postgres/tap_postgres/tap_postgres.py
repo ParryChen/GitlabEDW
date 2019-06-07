@@ -141,7 +141,7 @@ def sync_ids(
         drop_first=True,
     )
     logging.info(f"Finished upload for table: {id_table}")
-    sys.exit()
+
     # query snowflake for the diff between the two lists
     diff_query = f"""
         SELECT x.id
