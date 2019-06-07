@@ -172,6 +172,7 @@ def main(
             # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
+                sync_ids()
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
