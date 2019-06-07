@@ -114,7 +114,7 @@ def sync_ids(table_name, postgres_engine: Engine, snowflake_engine: Engine) -> s
     results_chunker = query_results_generator(query, postgres_engine)
 
     # Upload to snowflake in a scratch table of some kind
-    id_table = f"{id_table}_id_sync"
+    id_table = f"{table_name}_id_sync"
     logging.info(f"Starting upload for IDs from table: {table_name}")
     logging.info(f"Sending IDs to table: {id_table}")
     upload_orchestrator(
