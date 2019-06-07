@@ -156,7 +156,7 @@ def sync_ids(
     )
 
     # use the diff to generate a queries to load the missing IDs
-    formatted_id_list = f"""[{','.join([f"'{id}'" for id in id_list])}]"""
+    formatted_id_list = f"""({','.join([f"{id}" for id in id_list])})"""
     id_query = f"SELECT * FROM {table_name} WHERE id in {formatted_id_list}"
 
     return id_query
