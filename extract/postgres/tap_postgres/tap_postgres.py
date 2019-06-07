@@ -206,7 +206,7 @@ def main(
                 sync_query = sync_ids(
                     table, table_name, postgres_engine, snowflake_engine
                 )
-                results_chunker = query_results_generator(sync_query, snowflake_engine)
+                results_chunker = query_results_generator(sync_query, postgres_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
