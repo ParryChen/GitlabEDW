@@ -101,8 +101,7 @@ def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
     return
 
 
-def sync_ids(export_table: str, import_table: str, id_table: str,
-        engine: Engine) -> str:
+def sync_ids(table_name, engine: Engine) -> str:
     """
     This function syncs a database with Snowflake based on IDs for each table.
 
@@ -111,26 +110,29 @@ def sync_ids(export_table: str, import_table: str, id_table: str,
     """
 
     # Get the list of IDs from DB
-    query = f"SELECT id FROM {table}"
+    query = f"SELECT id FROM {table_name}"
     results_chunker = query_results_chunker(query, engine)
 
     # Upload to snowflake in a scratch table of some kind
-    table_name = f"{table}_id_sync"
-    logging.info(f"Starting upload for IDs from table: {table}")
+    id_table = f"{id_table}_id_sync"
+    logging.info(f"Starting upload for IDs from table: {table_name}")
+    logging.info(f"Sending IDs to table: {id_table}")
     upload_orchestrator(
             results_chunker=results_chunker,
             engine=engine,
-            table_name=table_name,
+            table_name=id_table,
             drop_first=True,
     )
-    logging.info(f"Finished upload for table: {table_name}")
-
+    logging.info(f"Finished upload for table: {export_name}")
+    sys.exit()
     # query snowflake for the diff between the two lists
     diff_query = "some_clever_query"
 
     # use the diff to generate a queries to load the missing IDs
+    formatted_id_list = f"[{','.join(id_list)}]"
+    id_query = f"SELECT * FROM {table_name} WHERE id in {formatted_id_list}"
 
-    return
+    return id_query
 
 
 def main(
@@ -172,7 +174,7 @@ def main(
             # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
-                sync_ids()
+                sync_ids(table, snowflake_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
