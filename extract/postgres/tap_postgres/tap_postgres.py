@@ -209,6 +209,7 @@ def main(
                 )
                 logging.info("Querying DB for missing IDs...")
                 results_chunker = query_results_generator(sync_query, postgres_engine)
+                logging.info("Query for missing IDs complete.")
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
