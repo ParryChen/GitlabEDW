@@ -153,7 +153,7 @@ def sync_ids(
     logging.info("Retrieving ID diff set...")
     id_diff_chunker = query_results_generator(diff_query, snowflake_engine)
     id_list: List[int] = reduce(
-        lambda x, y: x + [i for i in y["id"].tolist()], id_diff_chunker, []
+        lambda x, y: x + [str(i) for i in y["id"].tolist()], id_diff_chunker, []
     )
 
     # use the diff to generate a queries to load the missing IDs
