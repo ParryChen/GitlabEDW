@@ -150,13 +150,14 @@ def sync_ids(
         WHERE y.id IS NULL
         ORDER BY 1;
     """
+    logging.info("Retrieving ID diff set...")
     id_diff_chunker = query_results_generator(diff_query, snowflake_engine)
     id_list: List[int] = reduce(
         lambda x, y: x + [i for i in y["id"].tolist()], id_diff_chunker, []
     )
 
     # use the diff to generate a queries to load the missing IDs
-    formatted_id_list = f"""({','.join([f"{id}" for id in id_list])})"""
+    formatted_id_list = f"""({','.join(id_list)})"""
     id_query = f"SELECT * FROM {table_name} WHERE id in {formatted_id_list}"
 
     return id_query
@@ -206,6 +207,7 @@ def main(
                 sync_query = sync_ids(
                     table, table_name, postgres_engine, snowflake_engine
                 )
+                logging.info("Querying DB for missing IDs...")
                 results_chunker = query_results_generator(sync_query, postgres_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
