@@ -101,7 +101,7 @@ def upload_orchestrator(results_chunker: pd.DataFrame, engine: Engine,
     return
 
 
-def sync_ids(table_name, engine: Engine) -> str:
+def sync_ids(table_name, postgres_engine: Engine, snowflake_engine: Engine) -> str:
     """
     This function syncs a database with Snowflake based on IDs for each table.
 
@@ -111,7 +111,7 @@ def sync_ids(table_name, engine: Engine) -> str:
 
     # Get the list of IDs from DB
     query = f"SELECT id FROM {table_name}"
-    results_chunker = query_results_generator(query, engine)
+    results_chunker = query_results_generator(query, postgres_engine)
 
     # Upload to snowflake in a scratch table of some kind
     id_table = f"{id_table}_id_sync"
@@ -119,7 +119,7 @@ def sync_ids(table_name, engine: Engine) -> str:
     logging.info(f"Sending IDs to table: {id_table}")
     upload_orchestrator(
             results_chunker=results_chunker,
-            engine=engine,
+            engine=snowflake_engine,
             table_name=id_table,
             drop_first=True,
     )
@@ -175,7 +175,7 @@ def main(
             # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
-                sync_ids(table, snowflake_engine)
+                sync_ids(table, postgres_engine, snowflake_engine)
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
