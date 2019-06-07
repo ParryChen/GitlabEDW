@@ -37,8 +37,8 @@ sources:
         identifier: gitlab_db_project_features
       - name: project_auto_devops
         identifier: gitlab_db_project_auto_devops
-      - name: project_authorizations
-        identifier: gitlab_db_project_authorizations
+#      - name: project_authorizations
+#        identifier: gitlab_db_project_authorizations
       - name: notification_settings
         identifier: gitlab_db_notification_settings
       - name: namespaces
