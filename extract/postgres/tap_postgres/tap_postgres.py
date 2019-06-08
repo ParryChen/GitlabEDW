@@ -128,18 +128,18 @@ def sync_ids(
 
     # Get the list of IDs from the source DB
     complete_id_query = f"SELECT id FROM {table_name}"
-#    complete_id_chunker = query_results_generator(complete_id_query, postgres_engine)
+    complete_id_chunker = query_results_generator(complete_id_query, postgres_engine)
 
     # Upload to snowflake in a scratch table
     id_table = f"{table_name}_id_sync"
     logging.info(f"Starting upload for IDs from table: {table_name}")
     logging.info(f"Sending IDs to table: {id_table}")
-#    upload_orchestrator(
-#        results_chunker=complete_id_chunker,
-#        engine=snowflake_engine,
-#        table_name=id_table,
-#        drop_first=True,
-#    )
+    upload_orchestrator(
+        results_chunker=complete_id_chunker,
+        engine=snowflake_engine,
+        table_name=id_table,
+        drop_first=True,
+    )
     logging.info(f"Finished upload for table: {id_table}")
 
     # query snowflake for the diff between the two lists
