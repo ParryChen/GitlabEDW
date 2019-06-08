@@ -47,8 +47,8 @@ dag = DAG(
 gitlab_com_db_sync_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-sync-extract",
-    name="gitlab-com-db-sync-extract",
+    task_id="gitlab-com-db-sync",
+    name="gitlab-com-db-sync",
     secrets=[
         GITLAB_COM_DB_USER,
         GITLAB_COM_DB_PASS,

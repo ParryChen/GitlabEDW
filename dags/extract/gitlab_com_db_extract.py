@@ -48,8 +48,8 @@ incremental_cmd = f"""
 gitlab_com_db_incremental_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-incremental-extract",
-    name="gitlab-com-db-incremental-extract",
+    task_id="gitlab-com-db-incremental",
+    name="gitlab-com-db-incremental",
     secrets=[
         GITLAB_COM_DB_USER,
         GITLAB_COM_DB_PASS,
@@ -79,8 +79,8 @@ scd_cmd = f"""
 gitlab_com_db_scd_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-scd-extract",
-    name="gitlab-com-db-scd-extract",
+    task_id="gitlab-com-db-scd",
+    name="gitlab-com-db-scd",
     secrets=[
         GITLAB_COM_DB_USER,
         GITLAB_COM_DB_PASS,
