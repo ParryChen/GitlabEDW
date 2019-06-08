@@ -155,6 +155,7 @@ def get_id_diff(
     id_list: List[str] = reduce(
         lambda x, y: x + [str(i) for i in y["id"].tolist()], id_diff_chunker, []
     )
+    logging.info(f"Number of missing IDs: {len(id_list)}")
 
     return id_list
 
