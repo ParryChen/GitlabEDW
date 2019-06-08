@@ -242,6 +242,8 @@ def main(
 
 
 if __name__ == "__main__":
-    logger = logging.getLogger("tap_postgres")
+    logger = logging.getLogger(__name__)
     logger.setLevel(level=logging.INFO)
+    handler = logging.StreamHandler()
+    logger.addHandler(handler)
     Fire({"tap": main})
