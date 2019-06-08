@@ -113,12 +113,12 @@ def upload_orchestrator(
     return
 
 
-def sync_ids(
+def get_id_diff(
     table_name: str,
     import_table: str,
     postgres_engine: Engine,
     snowflake_engine: Engine,
-) -> str:
+) -> List[str]:
     """
     This function syncs a database with Snowflake based on IDs for each table.
 
@@ -156,9 +156,17 @@ def sync_ids(
         lambda x, y: x + [str(i) for i in y["id"].tolist()], id_diff_chunker, []
     )
 
-    # use the diff to generate a queries to load the missing IDs
+    return id_list
+
+
+def id_query_formatter(id_list: List[str], raw_query: str) -> str:
+    """
+    Using the list of missing IDs and the dict of table info, generate a query
+    to grab the missing IDs.
+    """
+
     formatted_id_list = f"""({','.join(id_list)})"""
-    id_query = f"SELECT * FROM {table_name} WHERE id in {formatted_id_list}"
+    id_query = ''.join(raw_query.lower().split("where")[0]) + f"WHERE id in {formatted_id_list}"
 
     return id_query
 
@@ -204,12 +212,16 @@ def main(
             # Check for what mode is being used and process accordingly
             if sync:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
-                sync_query = sync_ids(
+
+                id_diff_list: List[str]= get_id_diff(
                     table, table_name, postgres_engine, snowflake_engine
                 )
+                # use the diff to generate a queries to load the missing IDs
+                id_query = id_query_formatter(id_diff_list, raw_query)
                 logging.info("Querying DB for missing IDs...")
-                results_chunker = query_results_generator(sync_query, postgres_engine)
+                results_chunker = query_results_generator(id_query, postgres_engine)
                 logging.info("Query for missing IDs complete.")
+
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
