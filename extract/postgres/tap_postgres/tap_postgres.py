@@ -231,5 +231,5 @@ def main(
 
 if __name__ == "__main__":
     logger = logging.getLogger("tap_postgres")
-    logging.basicConfig(level=logging.INFO)
+    logger.setLevel(level=logging.INFO)
     Fire({"tap": main})
