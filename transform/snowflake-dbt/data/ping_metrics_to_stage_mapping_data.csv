@@ -93,4 +93,4 @@ suggestions,create
 todos,plan
 uploads,plan
 web_hooks,create
-pool_repositories,ignored
+pool_repositories,create
