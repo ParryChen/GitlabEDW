@@ -219,9 +219,13 @@ def main(
                 )
                 # use the diff to generate a queries to load the missing IDs
                 id_query = id_query_formatter(id_diff_list, raw_query)
-                logging.info("Querying DB for missing IDs...")
-                results_chunker = query_results_generator(id_query, postgres_engine)
-                logging.info("Query for missing IDs complete.")
+                if id_diff_list = []:
+                    logging.info("No IDs are missing.")
+                    results_chunker = []
+                else:
+                    logging.info("Querying DB for missing IDs...")
+                    results_chunker = query_results_generator(id_query, postgres_engine)
+                    logging.info("Query for missing IDs complete.")
 
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
