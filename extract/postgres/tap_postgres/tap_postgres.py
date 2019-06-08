@@ -194,6 +194,7 @@ def main(
     for file_path in file_paths:
         logging.info(f"Reading manifest at location: {file_path}")
         manifest_dict = manifest_reader(file_path)
+        sys.exit()
 
         logging.info("Creating database engines...")
         connection_dict = manifest_dict["connection_info"]
@@ -242,8 +243,6 @@ def main(
 
 
 if __name__ == "__main__":
-    logger = logging.getLogger(__name__)
-    logger.setLevel(level=logging.INFO)
-    handler = logging.StreamHandler()
-    logger.addHandler(handler)
+    logging.basicConfig(level=logging.INFO)
+    logging.getLogger("sqlalchemy").setLevel(logging.DEBUG)
     Fire({"tap": main})
