@@ -25,8 +25,8 @@ default_args = {
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
-    "retries": 1,
-    "retry_delay": timedelta(minutes=1),
+    "retries": 0,
+    "retry_delay": timedelta(minutes=3),
     "start_date": datetime(2019, 5, 31),
 }
 
@@ -40,7 +40,7 @@ container_cmd = f"""
 
 # Create the DAG
 dag = DAG(
-    "gitlab_com_db_sync_extract", default_args=default_args, schedule_interval="0 2 */1 * *"
+    "gitlab_com_db_sync", default_args=default_args, schedule_interval="0 2 */1 * *"
 )
 
 # Task 1
