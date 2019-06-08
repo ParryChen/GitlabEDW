@@ -152,7 +152,7 @@ def sync_ids(
     """
     logging.info("Retrieving ID diff set...")
     id_diff_chunker = query_results_generator(diff_query, snowflake_engine)
-    id_list: List[int] = reduce(
+    id_list: List[str] = reduce(
         lambda x, y: x + [str(i) for i in y["id"].tolist()], id_diff_chunker, []
     )
 
@@ -230,5 +230,6 @@ def main(
 
 
 if __name__ == "__main__":
+    logger = logging.getLogger("tap_postgres")
     logging.basicConfig(level=logging.INFO)
     Fire({"tap": main})
