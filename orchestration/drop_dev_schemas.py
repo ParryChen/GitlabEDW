@@ -18,7 +18,7 @@ def get_list_of_dev_schemas(engine: Engine) -> List[str]:
 
     query = """
     SELECT distinct table_schema
-    FROM information_schema.tables
+    FROM analytics.information_schema.tables
     WHERE table_catalog IN ('ANALYTICS')
     AND lower(table_schema) LIKE '%scratch%'
     """
