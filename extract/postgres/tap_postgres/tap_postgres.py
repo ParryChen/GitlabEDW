@@ -219,7 +219,7 @@ def main(
                 )
                 # use the diff to generate a queries to load the missing IDs
                 id_query = id_query_formatter(id_diff_list, raw_query)
-                if id_diff_list = []:
+                if id_diff_list == []:
                     logging.info("No IDs are missing.")
                     results_chunker = []
                 else:
