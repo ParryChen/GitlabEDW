@@ -53,6 +53,7 @@ def main(engine: Engine) -> None:
             connection.execute(drop_query)
         except:
             logging.info(f"Failed to drop schema: {schema}")
+            raise
         finally:
             connection.close()
             engine.dispose()
