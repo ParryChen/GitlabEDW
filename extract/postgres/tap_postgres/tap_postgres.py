@@ -210,8 +210,8 @@ def main(
             # Format the query
             raw_query = table_dict["import_query"]
 
-            # Check for what mode is being used and process accordingly
-            if sync:
+            # If sync mode and the model is incremental, sync based on ID
+            if sync and "{EXECUTION_DATE}" in raw_query:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
 
                 id_diff_list: List[str]= get_id_diff(
@@ -219,6 +219,7 @@ def main(
                 )
                 # use the diff to generate a queries to load the missing IDs
                 id_query = id_query_formatter(id_diff_list, raw_query)
+                # Do nothing if there are no missing IDs
                 if id_diff_list == []:
                     logging.info("No IDs are missing.")
                     results_chunker = []
@@ -226,9 +227,10 @@ def main(
                     logging.info("Querying DB for missing IDs...")
                     results_chunker = query_results_generator(id_query, postgres_engine)
                     logging.info("Query for missing IDs complete.")
-
+            # If incremental mode and the model isn't incremental, do nothing
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
+            # If SCD mode and the model is incremental, do nothing
             elif scd_only and "{EXECUTION_DATE}" in raw_query:
                 results_chunker: List[None] = []
             else:
