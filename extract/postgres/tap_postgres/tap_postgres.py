@@ -167,7 +167,10 @@ def id_query_formatter(id_list: List[str], raw_query: str) -> str:
     """
 
     formatted_id_list = f"""({','.join(id_list)})"""
-    id_query = ''.join(raw_query.lower().split("where")[0]) + f"WHERE id in {formatted_id_list}"
+    id_query = (
+        "".join(raw_query.lower().split("where")[0])
+        + f"WHERE id in {formatted_id_list}"
+    )
 
     return id_query
 
@@ -214,7 +217,7 @@ def main(
             if sync and "{EXECUTION_DATE}" in raw_query:
                 logging.info("Sync mode. Proceeding to sync based on ID.")
 
-                id_diff_list: List[str]= get_id_diff(
+                id_diff_list: List[str] = get_id_diff(
                     table, table_name, postgres_engine, snowflake_engine
                 )
                 # use the diff to generate a queries to load the missing IDs
