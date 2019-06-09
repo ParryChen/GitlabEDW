@@ -43,9 +43,11 @@ def main(engine: Engine) -> None:
 
     logging.info('Creating list of schemas...')
     schemas = get_list_of_dev_schemas(engine)
+    logging.info(f"Dropping {len(schemas)} dev schemas...")
 
     for schema in schemas:
         drop_query = f"""DROP SCHEMA "{schema}";"""
+        logging.info(f"Dropping Schema: {schema}")
         try:
             connection = engine.connect()
             connection.execute(drop_query)
