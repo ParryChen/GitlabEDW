@@ -215,7 +215,6 @@ def main(
 
             # If sync mode and the model is incremental, sync based on ID
             if sync and "{EXECUTION_DATE}" in raw_query:
-                sys.exit()
                 logging.info("Sync mode. Proceeding to sync based on ID.")
 
                 id_diff_list: List[str] = get_id_diff(
@@ -240,7 +239,6 @@ def main(
             else:
                 query = raw_query.format(**env)
                 logging.info(query)
-                sys.exit()
                 results_chunker = query_results_generator(query, postgres_engine)
 
             # Upload the dataframe generator to the data warehouse
