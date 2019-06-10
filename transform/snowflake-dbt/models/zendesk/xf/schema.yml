@@ -27,7 +27,6 @@ models:
             tests:
               - not_null
 
-models:
     - name: zendesk_tickets_xf
       description: This model contains meta information on each ticket such as client information, ticket metrics, and whether or not the SLA was met. The operating metric can be found [here](https://about.gitlab.com/handbook/finance/operating-metrics/#service-level-agreement-sla). SLA's can be found [here](https://about.gitlab.com/support/).
       columns:
