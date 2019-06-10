@@ -1,5 +1,5 @@
 {{ config({
-    "enabled" : "false",
+    "enabled" : false,
     "schema": "analytics",
     "post-hook": "grant select on {{this}} to role reporter"
     })

@@ -19,9 +19,9 @@ WITH deleted AS (
 
 SELECT
   {{ dbt_utils.star(from=ref('netsuite_stitch_transaction'), except=["POSTING_PERIOD_NAME", "POSTING_PERIOD_ID", "PERIOD_DATE"]) }} ,
-  coalesce(t.POSTING_PERIOD_NAME, ap.PERIOD_DATE_NAME) as posting_period_name,
-  coalesce(t.POSTING_PERIOD_ID,ap.POSTING_PERIOD_ID) as posting_period_id,
-  coalesce(t.PERIOD_DATE, to_date(ap.PERIOD_DATE_NAME, 'Mon YYYY')) as period_date
+  coalesce(t.POSTING_PERIOD_NAME, ap.period_name) as posting_period_name,
+  coalesce(t.POSTING_PERIOD_ID,ap.accounting_period_id) as posting_period_id,
+  coalesce(to_date(t.posting_period_name, 'Mon YYYY'), to_date(ap.period_name, 'Mon YYYY')) as period_date
 FROM transactions t
-  LEFT JOIN accounting_periods ap ON date_trunc('month', ap.FIRST_DAY_OF_MONTH) :: DATE = date_trunc('month', TRANSACTION_DATE) :: DATE
+  LEFT JOIN accounting_periods ap ON date_trunc('month', ap.START_DATE) :: DATE = date_trunc('month', TRANSACTION_DATE) :: DATE
 WHERE ap.IS_QUARTER = FALSE AND ap.IS_YEAR = FALSE
