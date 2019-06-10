@@ -81,7 +81,7 @@ SELECT
     e.account_name,
     e.account_code,
     e.entity,
-    e.currency_name,
+    e.base_currency_name,
     e.posting_period_id,
     e.department_name,
     e.parent_deparment_name,

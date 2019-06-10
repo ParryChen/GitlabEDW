@@ -61,7 +61,7 @@ journal_entries AS (
           LEFT JOIN departments d       ON d.department_id = tl.department_id
         WHERE
               (LEFT (tl.account_name,4) BETWEEN '5000' AND '6999' AND LEFT (tl.account_name,4) != '5079')
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
         )
 
 SELECT
