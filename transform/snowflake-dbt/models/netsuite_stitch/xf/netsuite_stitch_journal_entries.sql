@@ -37,6 +37,7 @@ consolidated_exchange_rates AS (
 
 journal_entries AS (
     SELECT
+          t.transaction_type,
           t.transaction_date,
           t.period_date,
           t.subsidiary_id,
@@ -64,6 +65,7 @@ journal_entries AS (
         )
 
 SELECT
+    e.transaction_type,
     e.transaction_date,
     e.period_date,
     e.subsidiary_id,

@@ -1,9 +1,3 @@
-{{
-  config(
-    enabled = false
-  )
-}}
-
 WITH expenses AS (
 
      SELECT *
@@ -57,16 +51,16 @@ non_journal_entries AS (
               WHEN e.account_name ILIKE '%Contract%'
                 THEN substring(md5(t.entity_name),16)
               ELSE t.entity_name END AS entity,
-            c.currency_name,
-            ap.posting_period_id,
+            c.base_currency_name,
+            ap.accounting_period_id                   AS posting_period_id,
             d.department_name,
-            d.parent_deparment_name,
+            d.parent_name                             AS parent_deparment_name,
             SUM(e.amount)           AS debit_amount,
             SUM(0.00)               AS credit_amount
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
-            JOIN currencies c           ON c.currency_id = t.currency_id
-            JOIN accounting_periods ap  ON ap.posting_period_id = t.posting_period_id
+            JOIN currencies c             ON c.transaction_currency_id = t.currency_id
+            JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
             JOIN subsidiaries s         ON s.subsidiary_id = t.subsidiary_id
             LEFT JOIN departments d     ON d.department_id = e.department_id
 
@@ -99,6 +93,6 @@ SELECT
     ELSE e.credit_amount END            AS credit_amount,
     COALESCE(r.average_rate, 1)         AS consolidated_exchange
 FROM non_journal_entries e
-  LEFT JOIN consolidated_exchange_rates r
-    ON CAST(r.posting_period_id AS INTEGER) = e.posting_period_id
-       AND CAST(r.from_subsidiary_id AS INTEGER) = e.subsidiary_id
+     LEFT JOIN consolidated_exchange_rates r
+       ON CAST(r.postingperiod AS INTEGER) = e.posting_period_id
+              AND CAST(r.from_subsidiary AS INTEGER) = e.subsidiary_id
