@@ -10,8 +10,8 @@ tables:
     import_query: >
       SELECT id
       , epic_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM epic_metrics
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -24,8 +24,8 @@ tables:
       SELECT id
       , merge_request_id
       , user_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM approvals
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -38,8 +38,8 @@ tables:
       SELECT id
       , target_type
       , group_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM approver_groups
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -55,8 +55,8 @@ tables:
       , entity_id
       , entity_type
       , details
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM audit_events
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -88,8 +88,8 @@ tables:
     import_query: >
       SELECT id
       , project_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       , milestone_id
       , group_id
       , weight
@@ -170,8 +170,8 @@ tables:
       SELECT id
       , source_id
       , target_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM issue_links
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -186,8 +186,8 @@ tables:
       , first_mentioned_in_commit_at
       , first_associated_with_milestone_at
       , first_added_to_board_at
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM issue_metrics
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -230,8 +230,8 @@ tables:
       , label_id
       , target_id
       , target_type
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM label_links
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -245,8 +245,8 @@ tables:
       , project_id
       , label_id
       , priority
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM label_priorities
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
@@ -260,8 +260,8 @@ tables:
       , title
       , color
       , project_id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       , template
       , type
       , group_id
@@ -275,8 +275,8 @@ tables:
     import_db: GITLAB_DB
     import_query: >
       SELECT id
-      , created_at
-      , updated_at
+      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
+      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM licenses
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
