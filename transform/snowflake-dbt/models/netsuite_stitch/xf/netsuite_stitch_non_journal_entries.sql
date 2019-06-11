@@ -85,10 +85,10 @@ SELECT
     e.posting_period_id,
     e.department_name,
     e.parent_deparment_name,
-    CASE WHEN (subsidiary_name != 'GitLab Inc' OR currency_name != 'US Dollar')
+    CASE WHEN (subsidiary_name != 'GitLab Inc' OR transaction_currency_name != 'US Dollar')
         THEN exchange_rate * e.debit_amount
     ELSE e.debit_amount END             AS debit_amount,
-    CASE WHEN (subsidiary_name != 'GitLab Inc' OR currency_name != 'US Dollar')
+    CASE WHEN (subsidiary_name != 'GitLab Inc' OR transaction_currency_name != 'US Dollar')
         THEN exchange_rate * e.credit_amount
     ELSE e.credit_amount END            AS credit_amount,
     COALESCE(r.average_rate, 1)         AS consolidated_exchange

@@ -1,15 +1,13 @@
 {{ config({
-    "enabled" : false,
     "schema": "analytics",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
 
 
-
 WITH journal_entries AS (
     SELECT *
-    FROM {{ref('netsuite_stich_journal_entries')}}
+    FROM {{ref('netsuite_stitch_journal_entries')}}
 ),
 
 non_journal_entries AS (
