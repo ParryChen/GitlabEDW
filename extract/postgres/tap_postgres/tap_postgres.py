@@ -185,7 +185,6 @@ def main(
                 id_diff_query: str = generate_max_id_query (
                     table, table_name, raw_query, snowflake_engine
                 )
-                sys.exit()
                 results_chunker = query_results_generator(id_diff_query, postgres_engine)
             # If incremental mode and the model isn't incremental, do nothing
             elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
