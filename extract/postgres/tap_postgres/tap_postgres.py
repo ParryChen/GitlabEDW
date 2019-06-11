@@ -118,6 +118,7 @@ def generate_max_id_query(
     target_table: str,
     raw_query: str,
     snowflake_engine: Engine,
+    schema: str="tap_postgres",
 ) -> str:
     """
     This function syncs a database with Snowflake based on IDs for each table.
@@ -128,7 +129,7 @@ def generate_max_id_query(
 
     # Get the max ID from the source DB
     logging.info(f"Getting max ID from target_table: {target_table}")
-    max_id_query = f"SELECT max(id) FROM {target_table}"
+    max_id_query = f"SELECT max(id) FROM {schema}.{target_table}"
     max_id_results = query_results_generator(max_id_query, snowflake_engine)
     max_id = max_id_results["id"].tolist()[0]
     max_id_query = (
