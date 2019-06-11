@@ -116,8 +116,9 @@ def upload_orchestrator(
 def generate_max_id_query(
     source_table: str,
     target_table: str,
+    raw_query: str,
     snowflake_engine: Engine,
-) -> List[str]:
+) -> str:
     """
     This function syncs a database with Snowflake based on IDs for each table.
 
@@ -128,12 +129,12 @@ def generate_max_id_query(
     # Get the max ID from the source DB
     logging.info(f"Getting max ID from target_table: {target_table}")
     max_id_query = f"SELECT max(id) FROM {target_table}"
-    max_id_results = query_results_generator(diff_query, snowflake_engine)
+    max_id_results = query_results_generator(max_id_query, snowflake_engine)
     max_id = max_id_results["id"].tolist()[0]
     max_id_query = (
--        "".join(raw_query.lower().split("where")[0])
--        + f"WHERE id > {max_id}"
--    )
+        "".join(raw_query.lower().split("where")[0])
+        + f"WHERE id > {max_id}"
+    )
     logging.info(f"ID Query: {max_id_query}")
 
     return max_id_query
@@ -181,7 +182,7 @@ def main(
             if sync and "{EXECUTION_DATE}" in raw_query:
                 logging.info("Sync mode. Proceeding to sync based on max ID.")
                 id_diff_query: str = generate_max_id_query (
-                    table, table_name, snowflake_engine
+                    table, table_name, raw_query, snowflake_engine
                 )
                 sys.exit()
                 results_chunker = query_results_generator(id_diff_query, postgres_engine)
