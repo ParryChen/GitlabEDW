@@ -98,4 +98,4 @@ gitlab_com_db_scd_extract = KubernetesPodOperator(
     dag=dag,
 )
 
-gitlab_com_db_sync_extract << gitlab_com_db_scd_extract
+gitlab_com_db_sync_extract >> gitlab_com_db_scd_extract
