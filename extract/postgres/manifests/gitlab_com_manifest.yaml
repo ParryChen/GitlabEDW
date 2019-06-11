@@ -5,6 +5,19 @@ connection_info:
   database: GITLAB_COM_DB_NAME
   port: PG_PORT
 tables:
+  epic_metrics:
+    import_db: GITLAB_DB
+    import_query: >
+      SELECT id
+      , epic_id
+      , created_at
+      , updated_at
+      FROM epic_metrics
+      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
+        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+    export_schema: 'gitlab_com'
+    export_table: 'epic_metrics'
+    export_table_primary_key: id
   approvals:
     import_db: GITLAB_DB
     import_query: >
@@ -739,17 +752,4 @@ tables:
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
     export_schema: 'gitlab_com'
     export_table: 'users'
-    export_table_primary_key: id
-  epic_metrics:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , epic_id
-      , created_at
-      , updated_at
-      FROM epic_metrics
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
-    export_schema: 'gitlab_com'
-    export_table: 'epic_metrics'
     export_table_primary_key: id
