@@ -129,7 +129,7 @@ def generate_max_id_query(
 
     # Get the max ID from the source DB
     logging.info(f"Getting max ID from target_table: {target_table}")
-    max_id_query = f"SELECT max(id) FROM {schema}.{target_table}"
+    max_id_query = f"SELECT MAX(id) as id FROM {schema}.{target_table}"
     max_id_results = query_results_generator(max_id_query, snowflake_engine)
     max_id = next(max_id_results)["id"].tolist()[0]
     max_id_query = (
