@@ -10,11 +10,6 @@ transactions AS (
      FROM {{ref('netsuite_stitch_transactions_xf')}}
         ),
 
-currencies AS (
-     SELECT *
-     FROM {{ref('netsuite_stitch_currency_rate')}}
-        ),
-
 accounting_periods AS (
      SELECT *
      FROM {{ref('netsuite_stitch_accounting_periods')}}
@@ -38,6 +33,7 @@ consolidated_exchange_rates AS (
 non_journal_entries AS (
 
     SELECT
+            t.transaction_id,
             t.transaction_type,
             t.transaction_date,
             t.period_date,
@@ -51,7 +47,6 @@ non_journal_entries AS (
               WHEN e.account_name ILIKE '%Contract%'
                 THEN substring(md5(t.entity_name),16)
               ELSE t.entity_name END AS entity,
-            c.base_currency_name,
             ap.accounting_period_id                   AS posting_period_id,
             d.department_name,
             d.parent_name                             AS parent_deparment_name,
@@ -59,7 +54,6 @@ non_journal_entries AS (
             SUM(0.00)               AS credit_amount
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
-            JOIN currencies c             ON c.transaction_currency_id = t.currency_id
             JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
             JOIN subsidiaries s         ON s.subsidiary_id = t.subsidiary_id
             LEFT JOIN departments d     ON d.department_id = e.department_id
@@ -71,6 +65,7 @@ non_journal_entries AS (
         )
 
 SELECT
+    e.transaction_id,
     e.transaction_type,
     e.transaction_date,
     e.period_date,
@@ -81,7 +76,6 @@ SELECT
     e.account_name,
     e.account_code,
     e.entity,
-    e.base_currency_name,
     e.posting_period_id,
     e.department_name,
     e.parent_deparment_name,

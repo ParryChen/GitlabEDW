@@ -10,11 +10,6 @@ transaction_lines AS (
      FROM {{ref('netsuite_stitch_transaction_line_list')}}
         ),
 
-currencies AS (
-     SELECT *
-     FROM {{ref('netsuite_stitch_currency_rate')}}
-        ),
-
 accounting_periods AS (
      SELECT *
      FROM {{ref('netsuite_stitch_accounting_periods')}}
@@ -37,6 +32,7 @@ consolidated_exchange_rates AS (
 
 journal_entries AS (
     SELECT
+          t.transaction_id,
           t.transaction_type,
           t.transaction_date,
           t.period_date,
@@ -47,7 +43,6 @@ journal_entries AS (
           tl.account_name,
           LEFT (tl.account_name,4)                  AS account_code,
           COALESCE(tl.entity_name, tl.memo)         AS entity,
-          c.base_currency_name,
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
           d.parent_name                             AS parent_deparment_name,
@@ -55,7 +50,6 @@ journal_entries AS (
           COALESCE(SUM(tl.credit), 0.00)     AS credit_amount
         FROM transactions t
           JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
-          JOIN currencies c             ON c.transaction_currency_id = t.currency_id
           JOIN accounting_periods ap    ON ap.accounting_period_id = t.posting_period_id
           JOIN subsidiaries s           ON s.subsidiary_id = t.subsidiary_id
           LEFT JOIN departments d       ON d.department_id = tl.department_id
@@ -65,6 +59,7 @@ journal_entries AS (
         )
 
 SELECT
+    e.transaction_id,
     e.transaction_type,
     e.transaction_date,
     e.period_date,
@@ -75,7 +70,6 @@ SELECT
     e.account_name,
     e.account_code,
     e.entity,
-    e.base_currency_name,
     e.posting_period_id,
     e.department_name,
     e.parent_deparment_name,
