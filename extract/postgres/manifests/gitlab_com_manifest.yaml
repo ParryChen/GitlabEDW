@@ -745,7 +745,6 @@ tables:
       , ghost
       , last_activity_on
       , notified_of_own_activity
-      , support_bot
       , preferred_language
       , theme_id
       FROM users
