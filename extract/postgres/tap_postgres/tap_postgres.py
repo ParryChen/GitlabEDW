@@ -195,6 +195,7 @@ def main(
                 id_diff_query: str = generate_max_id_query (
                     table, table_name, raw_query, snowflake_engine
                 )
+                # Get the max ID of the source table here
                 results_chunker = query_results_generator(id_diff_query, postgres_engine)
             elif sync and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
