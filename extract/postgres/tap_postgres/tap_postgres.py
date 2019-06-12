@@ -232,8 +232,6 @@ def main(
                         engine=snowflake_engine,
                         table_name=table_name,
                     )
-                logging.info(f"Finished upload for table: {table}")
-                return
             elif sync and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             # If incremental mode and the model isn't incremental, do nothing
@@ -246,13 +244,12 @@ def main(
                 query = raw_query.format(**env)
                 logging.info(query)
                 results_chunker = query_results_generator(query, postgres_engine)
-
-            # Upload the dataframe generator to the data warehouse
-            upload_orchestrator(
-                results_chunker=results_chunker,
-                engine=snowflake_engine,
-                table_name=table_name,
-            )
+                # Upload the dataframe generator to the data warehouse
+                upload_orchestrator(
+                    results_chunker=results_chunker,
+                    engine=snowflake_engine,
+                    table_name=table_name,
+                )
             logging.info(f"Finished upload for table: {table}")
     return
 
