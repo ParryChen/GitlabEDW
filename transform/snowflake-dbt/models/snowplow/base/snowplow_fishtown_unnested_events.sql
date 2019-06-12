@@ -148,8 +148,15 @@ SELECT nullif(jsontext['app_id']::STRING, '')                   AS app_id,
        nullif(jsontext['v_tracker']::STRING, '')                AS v_tracker,
        uploaded_at,
        'Fishtown'                                               AS infra_source
+{% if target.name not in ("prod") -%}
+
+FROM {{ source('fishtown_snowplow', 'events_sample') }}
+
+{%- else %}
 
 FROM {{ source('fishtown_snowplow', 'events') }}
+
+{%- endif %}
 
 WHERE JSONTEXT['app_id']::string IS NOT NULL
 AND lower(JSONTEXT['page_url']::string) NOT LIKE 'https://staging.gitlab.com/%'

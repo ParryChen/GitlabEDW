@@ -5,7 +5,7 @@ sources:
     description: These are the source tables for Snowplow events that were hosted on Fishtown Analytics' infrastructure.
     database: raw
     schema: snowplow
-    loader: copy_function # informational only (free text)
+    loader: Deprecated # informational only (free text)
     loaded_at_field: uploaded_at # configure for all sources
 
     quoting:
@@ -26,6 +26,15 @@ sources:
           - name: uploaded_at
             tests:
               - not_null
+
+      - name: events_sample
+        identifier: fishtown_events_sample
+        description: This is a 1 to 7 day sample of the main event data used for development and CI validation. Previously, we had a filter based on the event date for development querying. This sample provides significant performance gains primarily by scanning a smaller table than the full primary table.
+        columns:
+          - name: uploaded_at
+            tests:
+              - not_null
+
       - name: bad_events
         description: These are the events that weren't processed due to some error.
         columns:
@@ -51,21 +60,18 @@ sources:
       - name: events
         identifier: gitlab_events
         columns:
-          - name: jsontext
-            tests:
-              - not_null
           - name: uploaded_at
             tests:
               - not_null
+
       - name: events_sample
+        identifier: gitlab_events_sample
         description: This is a 1 to 7 day sample of the main event data used for development and CI validation. Previously, we had a filter based on the event date for development querying. This sample provides significant performance gains primarily by scanning a smaller table than the full primary table.
         columns:
-          - name: jsontext
-            tests:
-              - not_null
           - name: uploaded_at
             tests:
               - not_null
+
       - name: bad_events
         description: These are the events that weren't processed due to some error.
         identifier: gitlab_bad_events
