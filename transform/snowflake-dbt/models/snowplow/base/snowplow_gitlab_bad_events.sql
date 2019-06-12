@@ -16,7 +16,7 @@ WITH base as (
 
 )
 
-SELECT
+SELECT DISTINCT
   JSONTEXT['line']::string                  AS base64_event,
   TO_ARRAY(JSONTEXT['errors'])              AS error_array,
   JSONTEXT['failure_tstamp']::timestamp     AS failure_timestamp,

@@ -14,7 +14,9 @@
 
 with base as (
 
-SELECT nullif(jsontext['app_id']::STRING, '')                   AS app_id,
+SELECT
+    DISTINCT
+       nullif(jsontext['app_id']::STRING, '')                   AS app_id,
        nullif(jsontext['base_currency']::STRING, '')            AS base_currency,
        nullif(jsontext['br_colordepth']::STRING, '')            AS br_colordepth,
        nullif(jsontext['br_cookies']::STRING, '')               AS br_cookies,
@@ -165,8 +167,6 @@ AND lower(JSONTEXT['page_url']::string) NOT LIKE 'http://localhost:%'
 {% if is_incremental() %}
     AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
 {% endif %}
-
-{{- dbt_utils.group_by(n=134) -}}
 
 ), events_to_ignore as (
 
