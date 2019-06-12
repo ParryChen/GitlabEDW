@@ -20,7 +20,7 @@ def main(engine: Engine) -> None:
     TABLE raw.snowplow.events_sample
     COPY grants AS
     SELECT *
-    FROM raw.snowplow.events
+    FROM raw.snowplow.gitlab_events
     WHERE uploaded_at::DATE > dateadd(day, -2, current_date)::DATE
     LIMIT 5000000
     """
