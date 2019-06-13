@@ -63,7 +63,11 @@ journal_entries AS (
 
 SELECT
     e.transaction_id,
-    e.transaction_type,
+    CASE
+      WHEN e.transaction_type IS NULL
+       THEN 'JournalEntry'
+      ELSE e.transaction_type
+    END AS transaction_type,
     e.transaction_date,
     e.period_date,
     e.subsidiary_id,
@@ -81,7 +85,8 @@ SELECT
     CASE
      WHEN e.subsidiary_name = 'GitLab Inc' OR e.transaction_currency_name = 'US Dollar'
       THEN 1
-     ELSE r.current_rate END AS consolidated_exchange,
+     ELSE r.current_rate
+    END AS consolidated_exchange,
     IFF(e.transaction_currency_name = 'US Dollar', 1, e.exchange_rate) as exchange_factor,
     consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
     consolidated_exchange * e.credit_amount * exchange_factor AS credit_amount
