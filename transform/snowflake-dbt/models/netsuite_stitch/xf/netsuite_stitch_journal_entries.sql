@@ -74,13 +74,12 @@ SELECT
     e.department_name,
     e.parent_deparment_name,
     CASE
-     WHEN e.subsidiary_name = 'GitLab Inc'
+     WHEN e.subsidiary_name = 'GitLab Inc' OR e.transaction_currency_name = 'US Dollar'
       THEN 1
-     WHEN e.transaction_currency_name = 'US Dollar'
-      THEN 1
-     ELSE r.average_rate END AS consolidated_exchange,
-    consolidated_exchange * e.debit_amount  AS debit_amount,
-    consolidated_exchange * e.credit_amount AS credit_amount
+     ELSE r.currentrate END AS consolidated_exchange,
+    IFF(e.transaction_currency_name = 'US Dollar', 1, e.exchange_rate) as exchange_factor,
+    consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
+    consolidated_exchange * e.credit_amount * exchange_factor AS credit_amount
    FROM journal_entries e
      LEFT JOIN consolidated_exchange_rates r
        ON CAST(r.postingperiod AS INTEGER) = e.posting_period_id
