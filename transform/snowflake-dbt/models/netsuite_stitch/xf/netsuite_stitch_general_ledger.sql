@@ -22,8 +22,8 @@ SELECT
       THEN ' '
     ELSE entity
   END AS entity_name,
-  COALESCE(transaction_date) as transaction_date,
-  COALESCE(period_date) as period_date,
+  MAX(transaction_date) as transaction_date,
+  MAX(period_date) as period_date,
   SUM(debit_amount) as debit,
   SUM(credit_amount) as credit
 FROM
@@ -47,7 +47,7 @@ SELECT
   END AS debit,
   CASE
     WHEN transaction_type = 'JournalEntry'
-    THEN IFF(debit - credit < 0, ABSOLUTE(debit - credit), 0)
+    THEN IFF(debit - credit < 0, ABS(debit - credit), 0)
     ELSE credit
   END AS credit
 
