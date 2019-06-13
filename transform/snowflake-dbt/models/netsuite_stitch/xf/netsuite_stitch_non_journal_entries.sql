@@ -43,9 +43,9 @@ non_journal_entries AS (
             t.currency_name         AS transaction_currency_name,
             t.exchange_rate,
             e.account_name,
-            a.unique_account_number                   AS unique_account_code,
-            a.account_number                          AS account_code,
-            a.ultimate_account_number                 AS ultimate_account_code,
+            a.unique_account_code                     AS unique_account_code,
+            a.account_code                            AS account_code,
+            a.ultimate_account_code                   AS ultimate_account_code,
             CASE
               WHEN e.account_name ILIKE '%Contract%'
                 THEN substring(md5(t.entity_name),16)
@@ -58,11 +58,11 @@ non_journal_entries AS (
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
             JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
-            JOIN accounts a               ON t.account_id = a.account_id
+            JOIN accounts a               ON e.account_id = a.account_id
             LEFT JOIN departments d     ON d.department_id = e.department_id
 
           WHERE
-          (LEFT (e.account_name,4) BETWEEN '5000' AND '6999' AND LEFT (e.account_name,4) != '5079')
+          (ultimate_account_code BETWEEN '5000' AND '6999' AND ultimate_account_code != '5079')
           GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
         )
