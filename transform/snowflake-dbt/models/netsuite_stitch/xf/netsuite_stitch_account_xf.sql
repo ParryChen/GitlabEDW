@@ -1,16 +1,25 @@
 with base_accounts as (
     SELECT *
     FROM {{ref('netsuite_stitch_account')}}
+    WHERE ACCOUNT_NUMBER IS NOT NULL
 )
 
 SELECT a.*,
-       b.account_code as parent_account_code,
+       b.account_number as parent_account_number,
        CASE
-         WHEN parent_account_code IS NOT NULL
-           THEN parent_account_code::str || ' : ' || a.account_code::str
+         WHEN parent_account_number IS NOT NULL
+           THEN parent_account_number::text || ' : ' || a.account_number::text
        ELSE
-           a.account_code:str
-       END as unique_account_code
+           a.account_number::text
+       END as unique_account_number,
+
+       CASE
+         WHEN parent_account_number IS NOT NULL
+           THEN parent_account_number
+       ELSE
+           a.account_number
+       END as ultimate_account_number
+
 
 FROM base_accounts as a
   LEFT JOIN base_accounts as b

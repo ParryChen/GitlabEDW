@@ -15,10 +15,11 @@ accounting_periods AS (
      FROM {{ref('netsuite_stitch_accounting_periods')}}
         ),
 
-subsidiaries AS (
+accounts AS (
      SELECT *
-     FROM {{ref('netsuite_stitch_subsidiary')}}
-        ),
+     FROM {{ref('netsuite_stitch_account_xf')}}
+
+),
 
 departments AS (
      SELECT *
@@ -41,7 +42,9 @@ journal_entries AS (
           t.currency_name                           AS transaction_currency_name,
           t.exchange_rate,
           tl.account_name,
-          LEFT (tl.account_name,4)                  AS account_code,
+          a.unique_account_number                   AS unique_account_code,
+          a.account_number                          AS account_code,
+          a.ultimate_account_number                 AS ultimate_account_code,
           COALESCE(tl.entity_name, tl.memo)         AS entity,
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
@@ -51,11 +54,11 @@ journal_entries AS (
         FROM transactions t
           JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
           JOIN accounting_periods ap    ON ap.accounting_period_id = t.posting_period_id
-          JOIN subsidiaries s           ON s.subsidiary_id = t.subsidiary_id
+          JOIN accounts a               ON tl.account_id = a.account_id
           LEFT JOIN departments d       ON d.department_id = tl.department_id
         WHERE
-              (LEFT (tl.account_name,4) BETWEEN '5000' AND '6999' AND LEFT (tl.account_name,4) != '5079')
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
+              (ultimate_account_code BETWEEN '5000' AND '6999' AND ultimate_account_code != '5079')
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
         )
 
 SELECT
@@ -69,6 +72,8 @@ SELECT
     e.exchange_rate,
     e.account_name,
     e.account_code,
+    e.unique_account_code,
+    e.ultimate_account_code,
     e.entity,
     e.posting_period_id,
     e.department_name,
