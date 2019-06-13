@@ -7,7 +7,7 @@ WITH source AS (
 
     SELECT internalid                                   AS account_id,
            acctname                                     AS account_name,
-           TRY_CAST(account_number as integer)          AS account_number,
+           TRY_CAST(acctnumber as integer)              AS account_number,
            accttype [ 'value' ] :: STRING               AS account_type,
 
             -- keys
