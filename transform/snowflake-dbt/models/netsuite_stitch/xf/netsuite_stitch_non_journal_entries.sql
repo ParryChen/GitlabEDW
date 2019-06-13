@@ -58,7 +58,7 @@ non_journal_entries AS (
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
             JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
-            JOIN accounts a               ON tl.account_id = a.account_id
+            JOIN accounts a               ON t.account_id = a.account_id
             LEFT JOIN departments d     ON d.department_id = e.department_id
 
           WHERE
