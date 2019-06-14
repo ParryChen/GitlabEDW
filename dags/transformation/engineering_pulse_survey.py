@@ -13,10 +13,10 @@ GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
     "SNOWFLAKE_LOAD_DATABASE": "RAW"
     if GIT_BRANCH == "master"
-    else f"{GIT_BRANCH}_RAW",
+    else f"{GIT_BRANCH.upper()}_RAW",
     "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
     if GIT_BRANCH == "master"
-    else f"{GIT_BRANCH}_ANALYTICS",
+    else f"{GIT_BRANCH.upper()}_ANALYTICS",
     "CI_PROJECT_DIR": "/analytics",
 }
 
