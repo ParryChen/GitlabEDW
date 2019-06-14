@@ -88,8 +88,8 @@ SELECT
       THEN 1
      ELSE r.current_rate END AS consolidated_exchange,
     IFF(e.transaction_currency_name = 'US Dollar', 1, e.exchange_rate) as exchange_factor,
-    IFF(e.transaction_type != 'VendorCredit', consolidated_exchange * e.amount * exchange_factor, 0) AS debit_amount,
-    IFF(e.transaction_type = 'VendorCredit', consolidated_exchange * e.amount * exchange_factor, 0) AS credit_amount
+    IFF(e.transaction_type != 'VendorCredit' and e.amount >= 0, consolidated_exchange * e.amount * exchange_factor, 0) AS debit_amount,
+    IFF(e.transaction_type = 'VendorCredit' or e.amount < 0, ABS(consolidated_exchange * e.amount * exchange_factor), 0) AS credit_amount
 FROM non_journal_entries e
      LEFT JOIN consolidated_exchange_rates r
        ON CAST(r.postingperiod AS INTEGER) = e.posting_period_id
