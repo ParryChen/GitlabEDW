@@ -1,4 +1,4 @@
-{% docs netsuite_exchange_rates %}
+{% docs netsuie_stitch_exchange_rates %}
 
 In netsuite there are three currency rates to be mindful of:
 - The currency rate of the transaction
@@ -23,7 +23,7 @@ But if you want to consolidate to the parent-subsidiary you need normalized tran
 
 {% enddocs %}
 
-{% docs netsuite_journal_entries %}
+{% docs netsuie_stitch_journal_entries %}
 This model aggregates the journal entries from Netsuite.
 
 This model will consolidate individual line items that match accounts and code into a single transaction. 
@@ -32,7 +32,7 @@ We filter to the relevant set of accounting codes. 5xxx are COGS (Cost of Good S
 {% enddocs %}
 
 
-{% docs netsuite_non_journal_entries %}
+{% docs netsuie_stitch_non_journal_entries %}
 This model aggregates the non journal entries from Netsuite. 
 
 This model will consolidate individual line items that match accounts and code into a single transaction. 
@@ -40,11 +40,11 @@ This model will consolidate individual line items that match accounts and code i
 We filter to the relevant set of accounting codes. 5xxx are COGS (Cost of Good Sold) accounts and 6xxx are expense accounts. 5079 is intercompany transfers and should not be counted.
 {% enddocs %}
 
-{% docs netsuite_all_entries %}
+{% docs netsuie_stitch_all_entries %}
 This model unions the journal and non journal entries together into a single, explorable table. 
 {% enddocs %}
 
-{% docs netsuite_general_ledger %}
+{% docs netsuie_stitch_general_ledger %}
 
 The General Ledger report (matching the one in the Netsuite UI) provides credits and debits for each account for a given period.
 
@@ -71,73 +71,73 @@ If reporting on individual line items for journal entires is required, please us
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_transaction_date %}
+{% docs netsuie_stitch_entries_col_transaction_date %}
 The date of the transaction truncated to the day. 
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_period_date %}
+{% docs netsuie_stitch_entries_col_period_date %}
 This represents the month the transaction occurred.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_subsidiary_id %}
+{% docs netsuie_stitch_entries_col_subsidiary_id %}
 Netsuite internal id for subsidiary.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_subsidiary_name %}
+{% docs netsuie_stitch_entries_col_subsidiary_name %}
 The subsidiary the transaction is tied to. Current options are: GitLab BV, GitLab GmbH, GitLab LTD, GitLab PTY LTD, Elimination Subsidiary.
 GitLab Inc
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_account_name %}
+{% docs netsuie_stitch_entries_col_account_name %}
 This is contains both the general ledger code and the name of what it represents. `6120 Marketing Programs : Demand Advertising` for example. 
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_account_code %}
+{% docs netsuie_stitch_entries_col_account_code %}
 This is the 4 digit general code such as 6120 or 6031.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_entity %}
+{% docs netsuie_stitch_entries_col_entity %}
 This contains information about the who and what of the transaction. In the case of contractors, this data has been masked.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_currency_name %}
+{% docs netsuie_stitch_entries_col_currency_name %}
 The currency the original transaction occurred. 
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_posting_period_id %}
+{% docs netsuie_stitch_entries_col_posting_period_id %}
 Netsuite internal id for joining to Accounting Periods.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_department_name %}
+{% docs netsuie_stitch_entries_col_department_name %}
 High level department name such as G&A or Marketing.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_parent_deparment_name %}
+{% docs netsuie_stitch_entries_col_parent_deparment_name %}
 The parent of the general department name if it has one.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_debit_amount %}
+{% docs netsuie_stitch_entries_col_debit_amount %}
 The amount debit for the transaction.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_credit_amount %}
+{% docs netsuie_stitch_entries_col_credit_amount %}
 The amount credited for the transaction.
 {% enddocs %}
 
 
-{% docs netsuite_entries_col_consolidated_exchange %}
+{% docs netsuie_stitch_entries_col_consolidated_exchange %}
 The consolidated exchange rate which is used to match what we see in the Netsuite UI.
 {% enddocs %}
 

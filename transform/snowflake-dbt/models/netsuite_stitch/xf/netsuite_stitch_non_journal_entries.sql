@@ -53,8 +53,7 @@ non_journal_entries AS (
             ap.accounting_period_id                   AS posting_period_id,
             d.department_name,
             d.parent_name                             AS parent_deparment_name,
-            SUM(e.amount)           AS debit_amount,
-            SUM(0.00)               AS credit_amount
+            SUM(e.amount)           AS amount
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
             JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
@@ -89,8 +88,8 @@ SELECT
       THEN 1
      ELSE r.current_rate END AS consolidated_exchange,
     IFF(e.transaction_currency_name = 'US Dollar', 1, e.exchange_rate) as exchange_factor,
-    consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
-    consolidated_exchange * e.credit_amount * exchange_factor AS credit_amount
+    IFF(e.transaction_type != 'VendorCredit', consolidated_exchange * e.amount * exchange_factor, 0) AS debit_amount,
+    IFF(e.transaction_type = 'VendorCredit', consolidated_exchange * e.amount * exchange_factor, 0) AS credit_amount
 FROM non_journal_entries e
      LEFT JOIN consolidated_exchange_rates r
        ON CAST(r.postingperiod AS INTEGER) = e.posting_period_id
