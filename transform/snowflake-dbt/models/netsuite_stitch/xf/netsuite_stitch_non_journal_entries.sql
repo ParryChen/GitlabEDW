@@ -1,35 +1,32 @@
 WITH expenses AS (
-
      SELECT *
      FROM {{ref('netsuite_stitch_transaction_expense_list')}}
-
 ),
 
 transactions AS (
      SELECT *
      FROM {{ref('netsuite_stitch_transactions_xf')}}
-        ),
+),
 
 accounting_periods AS (
      SELECT *
      FROM {{ref('netsuite_stitch_accounting_periods')}}
-        ),
+),
 
 accounts AS (
      SELECT *
      FROM {{ref('netsuite_stitch_account_xf')}}
-
 ),
 
 departments AS (
      SELECT *
      FROM {{ref('netsuite_stitch_department')}}
-        ),
+),
 
 consolidated_exchange_rates AS (
      SELECT *
      FROM {{ref('netsuite_stitch_consolidated_exchange_rates')}}
-        ),
+),
 
 non_journal_entries AS (
 
