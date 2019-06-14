@@ -4,7 +4,7 @@ sources:
   - name: sheetload
     database: raw
     schema: sheetload
-    loaded_at_field: _uploaded_at
+    loaded_at_field: DATEADD(sec, _updated_at, '1970-01-01')
     loader: Python Sheetload
     description: script that loads sheets from Google Sheets into snwoflake
 
