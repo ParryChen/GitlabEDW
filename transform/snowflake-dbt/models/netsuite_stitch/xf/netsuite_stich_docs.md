@@ -2,7 +2,7 @@
 Accounts in netsuite can have a parent/child relationship, and the child account_number can exist in the list of account_numbers creating duplication. 
 To solve for this, the `accounts_xf` model joins an account to potential parents and creates a unique account number by combining both. 
 
-The model current assumes only one parent per child and only two levels, this model should be reviewed in the future to build a recursive strategy in case further levels are added in the future.
+The model currently assumes only one parent per child and only two levels, this model should be reviewed in the future to build a recursive strategy in case further levels are added in the future.
 {% enddocs %}
 
 {% docs netsuite_stitch_all_entries %}
