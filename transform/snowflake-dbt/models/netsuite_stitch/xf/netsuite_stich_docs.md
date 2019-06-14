@@ -61,7 +61,7 @@ In netsuite there are three currency rates to be mindful of:
 - The base currency for the subsidiary where the transaction happened
 - The base currency for the consolidated reporting (USD)
 
-the exchange rate in the transaction goes from the transaction to be base currency.
+The exchange rate in the transaction goes from the transaction to the base currency.
 `consolidated_exchange_rate` is the weighted average of conversion rates between the base currencies of subsidiaries. 
 
 In example:
