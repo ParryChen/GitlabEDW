@@ -40,13 +40,14 @@ SELECT
   entity_name,
   transaction_date,
   period_date,
+
   CASE
-    WHEN transaction_type = 'JournalEntry'
+    WHEN debit != 0 and credit != 0
     THEN IFF(debit - credit > 0, debit - credit, 0)
     ELSE debit
   END AS debit,
   CASE
-    WHEN transaction_type = 'JournalEntry'
+    WHEN debit != 0 and credit != 0
     THEN IFF(debit - credit < 0, ABS(debit - credit), 0)
     ELSE credit
   END AS credit
