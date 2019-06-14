@@ -85,7 +85,7 @@ SELECT
     CASE
      WHEN e.subsidiary_name = 'GitLab Inc'
       THEN 1
-     ELSE r.current_rate
+     ELSE r.average_rate
     END AS consolidated_exchange,
     IFF(e.exchange_rate IS NULL, 1, e.exchange_rate) as exchange_factor,
     consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
