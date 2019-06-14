@@ -32,7 +32,11 @@ default_args = {
 }
 
 # Create the DAG
-dag = DAG("engineering_pulse_survey", default_args=default_args, schedule_interval="0 12 * * 5")
+dag = DAG(
+    "engineering_pulse_survey",
+    default_args=default_args,
+    schedule_interval="0 12 * * 5",
+)
 
 # Set the git command for the containers
 git_cmd = f"git clone -b {GIT_BRANCH} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1"
