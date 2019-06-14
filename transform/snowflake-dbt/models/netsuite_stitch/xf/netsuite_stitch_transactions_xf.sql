@@ -18,7 +18,7 @@ WITH deleted AS (
 )
 
 SELECT
-  {{ dbt_utils.star(FROM=ref('netsuite_stitch_transaction'), EXCEPT=["posting_period_name", "posting_period_id", "period_date", "deleted_transactions_unique_id"]) }} ,
+  {{ dbt_utils.star(from=ref('netsuite_transactions'), except=["POSTING_PERIOD_NAME", "POSTING_PERIOD_ID", "PERIOD_DATE"]) }},
   COALESCE(t.posting_period_name, ap.period_name) as posting_period_name,
   COALESCE(t.posting_period_id,ap.accounting_period_id) as posting_period_id,
   COALESCE(to_date(t.posting_period_name, 'Mon YYYY'), to_date(ap.period_name, 'Mon YYYY')) as period_date
