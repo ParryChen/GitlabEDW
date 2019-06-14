@@ -94,7 +94,7 @@ models:
                 - unique
           - name: subsidiary_name
             tests:
-                - unique
+                - not_null
           - name: currency_name
             tests:
                 - not_null
