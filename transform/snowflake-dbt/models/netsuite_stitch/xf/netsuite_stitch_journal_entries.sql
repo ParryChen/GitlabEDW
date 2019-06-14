@@ -19,6 +19,17 @@ accounts AS (
      SELECT *
      FROM {{ref('netsuite_stitch_account_xf')}}
 
+        ),
+
+exchange_rates AS (
+     SELECT *
+     FROM {{ref('netsuite_stitch_currency_rate')}}
+        ),
+
+subsidiaries AS (
+     SELECT *
+     FROM {{ref('netsuite_stitch_subsidiary')}}
+
 ),
 
 departments AS (
@@ -40,7 +51,9 @@ journal_entries AS (
           t.subsidiary_id,
           t.subsidiary_name,
           t.currency_name                           AS transaction_currency_name,
-          t.exchange_rate,
+          IFF(t.exchange_rate IS NULL,
+            er.exchange_rate,
+            t.exchange_rate)                        AS exchange_rate,
           tl.account_name,
           a.unique_account_code                     AS unique_account_code,
           a.account_code                            AS account_code,
@@ -55,7 +68,11 @@ journal_entries AS (
           JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
           JOIN accounting_periods ap    ON ap.accounting_period_id = t.posting_period_id
           JOIN accounts a               ON tl.account_id = a.account_id
+          JOIN subsidiaries s           ON t.subsidiary_id = s.subsidiary_id
           LEFT JOIN departments d       ON d.department_id = tl.department_id
+          LEFT JOIN exchange_rates  er       ON DATE_TRUNC(DAY, t.transaction_date) = DATE_TRUNC(DAY, er.effective_date)
+            AND t.currency_id = er.transaction_currency_id
+            AND s.currency_name = er.base_currency_name
         WHERE
               (ultimate_account_code BETWEEN '5000' AND '6999' AND ultimate_account_code != '5079')
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
