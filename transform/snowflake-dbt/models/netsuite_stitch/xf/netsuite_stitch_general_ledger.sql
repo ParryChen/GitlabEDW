@@ -33,14 +33,13 @@ GROUP BY
 
 SELECT
 
+  transaction_type,
+  transaction_date,
+  period_date,
   account_name,
   ultimate_account_code,
   transaction_id,
-  transaction_type,
   entity_name,
-  transaction_date,
-  period_date,
-
   CASE
     WHEN debit != 0 and credit != 0
     THEN IFF(debit - credit > 0, debit - credit, 0)

@@ -6,8 +6,6 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-       account['internalId']::NUMBER        AS account_id,
-       account['name']::STRING              AS account_name,
        address,
        applied,
        aracct['internalId']::NUMBER         AS accounts_receivable_account_id,
