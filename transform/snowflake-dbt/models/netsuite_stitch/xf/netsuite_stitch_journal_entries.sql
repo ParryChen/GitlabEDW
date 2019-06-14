@@ -49,8 +49,8 @@ journal_entries AS (
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
           d.parent_name                             AS parent_deparment_name,
-          COALESCE(SUM(tl.debit), 0.00)      AS debit_amount,
-          COALESCE(SUM(tl.credit), 0.00)     AS credit_amount
+          COALESCE(SUM(tl.debit), 0.00)             AS debit_amount,
+          COALESCE(SUM(tl.credit), 0.00)            AS credit_amount
         FROM transactions t
           JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
           JOIN accounting_periods ap    ON ap.accounting_period_id = t.posting_period_id
@@ -87,7 +87,7 @@ SELECT
       THEN 1
      ELSE r.average_rate
     END AS consolidated_exchange,
-    IFF(e.exchange_rate IS NULL, 1, e.exchange_rate) as exchange_factor,
+    IFF(e.exchange_rate IS NULL, 1, e.exchange_rate) AS exchange_factor,
     consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
     consolidated_exchange * e.credit_amount * exchange_factor AS credit_amount
    FROM journal_entries e

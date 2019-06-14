@@ -62,14 +62,11 @@ models:
             tests:
                 - not_null
                 - unique
-          - name: entity_name
-            tests:
-                - not_null
 
     - name: netsuite_stitch_deleted
       description: Official [Deleted Records table docs](http://www.netsuite.com/help/helpcenter/en_US/srbrowser/Browser2016_1/odbc/record/deleted_records.html) from Netsuite
       columns:
-          - name: internal_id
+          - name: deleted_transactions_unique_id
             tests:
                 - unique
                 - not_null
@@ -97,9 +94,8 @@ models:
                 - unique
           - name: subsidiary_name
             tests:
-                - not_null
                 - unique
-          - name: currency
+          - name: currency_name
             tests:
                 - not_null
 
@@ -139,9 +135,6 @@ models:
                 - not_null
                 - unique
           - name: transaction_id
-            tests:
-                - not_null
-          - name: transaction_line
             tests:
                 - not_null
           - name: account_id

@@ -10,29 +10,28 @@ WITH entries AS (
     FROM {{ref('netsuite_stitch_all_entries')}}
 ),
 
-grouped as (
+grouped AS (
+  SELECT
+    account_name,
+    ultimate_account_code,
+    transaction_id,
+    transaction_type,
+    CASE
+      WHEN transaction_type = 'JournalEntry'
+        THEN ' '
+      ELSE entity
+    END AS entity_name,
+    MAX(transaction_date)                    AS transaction_date,
+    MAX(period_date)                         AS period_date,
+    SUM(debit_amount)                        AS debit,
+    SUM(credit_amount)                       AS credit
+  FROM
+    entries
+  GROUP BY
+  1,2,3,4,5
+)
 
 SELECT
-  account_name,
-  ultimate_account_code,
-  transaction_id,
-  transaction_type,
-  CASE
-    WHEN transaction_type = 'JournalEntry'
-      THEN ' '
-    ELSE entity
-  END AS entity_name,
-  MAX(transaction_date) as transaction_date,
-  MAX(period_date) as period_date,
-  SUM(debit_amount) as debit,
-  SUM(credit_amount) as credit
-FROM
-  entries
-GROUP BY
-1,2,3,4,5)
-
-SELECT
-
   transaction_type,
   transaction_date,
   period_date,
@@ -41,12 +40,12 @@ SELECT
   transaction_id,
   entity_name,
   CASE
-    WHEN debit != 0 and credit != 0
+    WHEN debit != 0 AND credit != 0
     THEN IFF(debit - credit > 0, debit - credit, 0)
     ELSE debit
   END AS debit,
   CASE
-    WHEN debit != 0 and credit != 0
+    WHEN debit != 0 AND credit != 0
     THEN IFF(debit - credit < 0, ABS(debit - credit), 0)
     ELSE credit
   END AS credit
