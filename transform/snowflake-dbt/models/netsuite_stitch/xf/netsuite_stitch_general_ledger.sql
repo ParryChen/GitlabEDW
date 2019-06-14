@@ -53,6 +53,3 @@ SELECT
 
 FROM
    grouped
-
-
-
