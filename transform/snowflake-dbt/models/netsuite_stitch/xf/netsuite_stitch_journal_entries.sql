@@ -1,48 +1,45 @@
 WITH transactions AS (
-
      SELECT *
      FROM {{ref('netsuite_stitch_transactions_xf')}}
-
 ),
 
 transaction_lines AS (
      SELECT *
      FROM {{ref('netsuite_stitch_transaction_line_list')}}
-        ),
+),
 
 accounting_periods AS (
      SELECT *
      FROM {{ref('netsuite_stitch_accounting_periods')}}
-        ),
+),
 
 accounts AS (
      SELECT *
      FROM {{ref('netsuite_stitch_account_xf')}}
-
-        ),
+),
 
 exchange_rates AS (
      SELECT *
      FROM {{ref('netsuite_stitch_currency_rate')}}
-        ),
+),
 
 subsidiaries AS (
      SELECT *
      FROM {{ref('netsuite_stitch_subsidiary')}}
-
 ),
 
 departments AS (
      SELECT *
      FROM {{ref('netsuite_stitch_department')}}
-        ),
+),
 
 consolidated_exchange_rates AS (
      SELECT *
      FROM {{ref('netsuite_stitch_consolidated_exchange_rates')}}
-        ),
+),
 
 journal_entries AS (
+
     SELECT
           t.transaction_id,
           t.transaction_type,
@@ -76,7 +73,8 @@ journal_entries AS (
         WHERE
               (ultimate_account_code BETWEEN '5000' AND '6999' AND ultimate_account_code != '5079')
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
-        )
+        
+    )
 
 SELECT
     e.transaction_id,
