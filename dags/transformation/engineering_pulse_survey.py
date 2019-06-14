@@ -65,6 +65,9 @@ sheetload_run = KubernetesPodOperator(
 )
 
 
+# Warehouse variable declaration
+xs_warehouse = f"""'{{warehouse_name: transforming_xs}}'"""
+
 # dbt run task
 dbt_run_cmd = f"""
     {git_cmd} &&
