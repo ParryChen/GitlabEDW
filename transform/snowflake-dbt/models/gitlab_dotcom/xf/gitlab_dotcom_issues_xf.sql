@@ -92,7 +92,8 @@ with issues as (
              ELSE 'undefined'
            END AS priority_tag,
 
-           CASE WHEN ARRAY_CONTAINS('security'::variant, agg_label) THEN TRUE
+           CASE WHEN namespace_id = 9970
+             AND ARRAY_CONTAINS('security'::variant, agg_label) THEN TRUE
             ELSE FALSE
           END AS is_security_issue,
 
