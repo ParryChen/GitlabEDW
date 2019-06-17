@@ -1,0 +1,2555 @@
+version: 2
+
+models:
+  - name: bamboohr_compensation:
+    description:
+      columns:
+        - name: comment
+          description:""
+        - name: employee_id
+          description:""
+        - name: exempt
+          description:""
+        - name: id
+          description:""
+        - name: paid_per
+          description:""
+        - name: pay_schedule
+          description:""
+        - name: start_date
+          description:""
+        - name: type_
+          description:""
+        - name: reason
+          description:""
+
+  - name: bamboohr_custom_bonus:
+    description:
+      columns:
+        - name: id
+          description:""
+        - name: employee_id
+          description:""
+        - name: bonus_type
+          description:""
+        - name: bonus_amount
+          description:""
+        - name: bonus_date
+          description:""
+
+  - name: bamboohr_directory:
+    description:
+      columns:
+        - name: binary_gender
+          description:""
+        - name: employee_id
+          description:""
+        - name: job_title
+          description:""
+
+  - name: bamboohr_employment_status:
+    description:
+      columns:
+        - name: id
+          description:""
+        - name: employee_id
+          description:""
+        - name: date_updated
+          description:""
+        - name: employment_status
+          description:""
+        - name: termination_type_id
+          description:""
+        - name: termination_reason
+          description:""
+        - name: termination_eligible_for_rehire
+          description:""
+
+  - name: bamboohr_job_info:
+    description:
+      columns:
+        - name: id
+          description:""
+        - name: date_updated
+          description:""
+        - name: department
+          description:""
+        - name: division
+          description:""
+        - name: employee_id
+          description:""
+        - name: job_title
+          description:""
+        - name: entity
+          description:""
+        - name: reports_to
+          description:""
+
+  - name: bamboo_compensation:
+    description:
+      columns:
+        - name: comment
+          description:""
+        - name: employee_id
+          description:""
+        - name: exempt
+          description:""
+        - name: id
+          description:""
+        - name: paid_per
+          description:""
+        - name: pay_schedule
+          description:""
+        - name: start_date
+          description:""
+        - name: type_
+          description:""
+        - name: reason
+          description:""
+
+  - name: bamboo_employment_status:
+    description:
+      columns:
+        - name: id
+          description:""
+        - name: employee_id
+          description:""
+        - name: date_updated
+          description:""
+        - name: employment_status
+          description:""
+        - name: termination_type_id
+          description:""
+        - name: termination_reason
+          description:""
+        - name: termination_eligible_for_rehire
+          description:""
+
+  - name: bamboo_job_info:
+    description:
+      columns:
+        - name: id
+          description:""
+        - name: date_updated
+          description:""
+        - name: department
+          description:""
+        - name: division
+          description:""
+        - name: employee_id
+          description:""
+        - name: job_title
+          description:""
+        - name: entity
+          description:""
+        - name: reports_to
+          description:""
+
+  - name: gitlab_dotcom_approvals:
+    description:
+      columns:
+        - name: approval_id
+          description:""
+        - name: merge_request_id
+          description:""
+        - name: user_id
+          description:""
+        - name: approval_created_at
+          description:""
+        - name: approval_updated_at
+          description:""
+
+  - name: gitlab_dotcom_approver_groups:
+    description:
+      columns:
+        - name: approver_group_id
+          description:""
+        - name: target_type
+          description:""
+        - name: group_id
+          description:""
+        - name: approver_group_created_at
+          description:""
+        - name: approver_group_updated_at
+          description:""
+
+  - name: gitlab_dotcom_boards:
+    description:
+      columns:
+        - name: board_id
+          description:""
+        - name: project_id
+          description:""
+        - name: board_created_at
+          description:""
+        - name: board_updated_at
+          description:""
+        - name: milestone_id
+          description:""
+        - name: group_id
+          description:""
+        - name: weight
+          description:""
+
+  - name: gitlab_dotcom_board_assignees:
+    description:
+      columns:
+        - name: board_assignee_relation_id
+          description:""
+        - name: board_id
+          description:""
+        - name: board_assignee_id
+          description:""
+
+  - name: gitlab_dotcom_board_labels:
+    description:
+      columns:
+        - name: board_label_relation_id
+          description:""
+        - name: board_id
+          description:""
+        - name: label_id
+          description:""
+
+  - name: gitlab_dotcom_epics:
+    description:
+      columns:
+        - name: epic_id
+          description:""
+        - name: milestone_id
+          description:""
+        - name: group_id
+          description:""
+        - name: author_id
+          description:""
+        - name: assignee_id
+          description:""
+        - name: epic_internal_id
+          description:""
+        - name: updated_by_id
+          description:""
+        - name: last_edited_by_id
+          description:""
+        - name: lock_version
+          description:""
+        - name: epic_start_date
+          description:""
+        - name: epic_end_date
+          description:""
+        - name: epic_last_edited_at
+          description:""
+        - name: epic_created_at
+          description:""
+        - name: epic_updated_at
+          description:""
+        - name: epic_title_length
+          description:""
+        - name: epic_description_length
+          description:""
+
+  - name: gitlab_dotcom_epic_issues:
+    description:
+      columns:
+        - name: epic_issues_relation_id
+          description:""
+        - name: epic_id
+          description:""
+        - name: issue_id
+          description:""
+        - name: epic_issue_relative_position
+          description:""
+
+  - name: gitlab_dotcom_issues:
+    description:
+      columns:
+        - name: issue_id
+          description:""
+        - name: author_id
+          description:""
+        - name: project_id
+          description:""
+        - name: milestone_id
+          description:""
+        - name: updated_by_id
+          description:""
+        - name: last_edited_by_id
+          description:""
+        - name: moved_to_id
+          description:""
+        - name: issue_created_at
+          description:""
+        - name: issue_updated_at
+          description:""
+        - name: last_edited_at
+          description:""
+        - name: closed_at
+          description:""
+        - name: is_confidential
+          description:""
+        - name: title
+          description:""
+        - name: description
+          description:""
+        - name: state
+          description:""
+        - name: weight
+          description:""
+        - name: due_date
+          description:""
+        - name: lock_version
+          description:""
+        - name: time_estimate
+          description:""
+        - name: has_discussion_locked
+          description:""
+
+  - name: gitlab_dotcom_issue_assignees:
+    description:
+      columns:
+        - name: user_issue_relation_id
+          description:""
+        - name: user_id
+          description:""
+        - name: issue_id
+          description:""
+
+  - name: gitlab_dotcom_issue_links:
+    description:
+      columns:
+        - name: issue_link_id
+          description:""
+        - name: source_id
+          description:""
+        - name: target_id
+          description:""
+        - name: issue_link_created_at
+          description:""
+        - name: issue_link_updated_at
+          description:""
+
+  - name: gitlab_dotcom_issue_metrics:
+    description:
+      columns:
+        - name: issue_metric_id
+          description:""
+        - name: issue_id
+          description:""
+        - name: first_mentioned_in_commit_at
+          description:""
+        - name: first_associated_with_milestone_at
+          description:""
+        - name: first_added_to_board_at
+          description:""
+        - name: issue_metric_created_at
+          description:""
+        - name: issue_metric_updated_at
+          description:""
+
+  - name: gitlab_dotcom_labels:
+    description:
+      columns:
+        - name: label_id
+          description:""
+        - name: label_title
+          description:""
+        - name: color
+          description:""
+        - name: project_id
+          description:""
+        - name: group_id
+          description:""
+        - name: template
+          description:""
+        - name: label_type
+          description:""
+        - name: label_created_at
+          description:""
+        - name: label_updated_at
+          description:""
+
+  - name: gitlab_dotcom_labels_xf:
+    description:
+      columns:
+        - name: label_id
+          description:""
+        - name: masked_label_title
+          description:""
+        - name: title_length
+          description:""
+        - name: color
+          description:""
+        - name: project_id
+          description:""
+        - name: group_id
+          description:""
+        - name: template
+          description:""
+        - name: label_type
+          description:""
+        - name: label_created_at
+          description:""
+        - name: label_updated_at
+          description:""
+
+  - name: gitlab_dotcom_label_links:
+    description:
+      columns:
+        - name: label_link_id
+          description:""
+        - name: label_id
+          description:""
+        - name: target_id
+          description:""
+        - name: target_type
+          description:""
+        - name: label_link_created_at
+          description:""
+        - name: label_link_updated_at
+          description:""
+
+  - name: gitlab_dotcom_label_priorities:
+    description:
+      columns:
+        - name: label_priority_id
+          description:""
+        - name: project_id
+          description:""
+        - name: label_id
+          description:""
+        - name: priority
+          description:""
+        - name: label_priority_created_at
+          description:""
+        - name: label_priority_updated_at
+          description:""
+
+  - name: gitlab_dotcom_merge_requests:
+    description:
+      columns:
+        - name: merge_request_id
+          description:""
+        - name: is_merge_to_master
+          description:""
+        - name: merge_error
+          description:""
+        - name: assignee_id
+          description:""
+        - name: updated_by_id
+          description:""
+        - name: merge_user_id
+          description:""
+        - name: last_edited_by_id
+          description:""
+        - name: milestone_id
+          description:""
+        - name: head_pipeline_id
+          description:""
+        - name: latest_merge_request_diff_id
+          description:""
+        - name: approvals_before_merge
+          description:""
+        - name: lock_version
+          description:""
+        - name: time_estimate
+          description:""
+        - name: project_id
+          description:""
+        - name: target_project_id
+          description:""
+        - name: author_id
+          description:""
+        - name: merge_request_state
+          description:""
+        - name: merge_request_status
+          description:""
+        - name: does_merge_when_pipeline_succeeds
+          description:""
+        - name: does_squash
+          description:""
+        - name: is_discussion_locked
+          description:""
+        - name: does_allow_maintainer_to_push
+          description:""
+        - name: merge_request_created_at
+          description:""
+        - name: merge_request_updated_at
+          description:""
+        - name: merge_request_last_edited_at
+          description:""
+
+  - name: gitlab_dotcom_merge_requests_closing_issues:
+    description:
+      columns:
+        - name: merge_request_issue_relation_id
+          description:""
+        - name: merge_request_id
+          description:""
+        - name: issue_id
+          description:""
+        - name: merge_request_closing_issue_created_at
+          description:""
+        - name: merge_request_closing_issue_updated_at
+          description:""
+
+  - name: gitlab_dotcom_merge_request_diffs:
+    description:
+      columns:
+        - name: merge_request_diff_id
+          description:""
+        - name: base_commit_sha
+          description:""
+        - name: head_commit_sha
+          description:""
+        - name: start_commit_sha
+          description:""
+        - name: merge_request_diff_status
+          description:""
+        - name: merge_request_id
+          description:""
+        - name: merge_request_real_size
+          description:""
+        - name: commits_count
+          description:""
+        - name: merge_request_diff_created_at
+          description:""
+        - name: merge_request_diff_updated_at
+          description:""
+
+  - name: gitlab_dotcom_merge_request_metrics:
+    description:
+      columns:
+        - name: merge_request_metric_id
+          description:""
+        - name: merge_request_id
+          description:""
+        - name: latest_build_started_at
+          description:""
+        - name: latest_build_finished_at
+          description:""
+        - name: first_deployed_to_production_at
+          description:""
+        - name: merged_at
+          description:""
+        - name: merge_request_metric_created_at
+          description:""
+        - name: merge_request_metric_updated_at
+          description:""
+        - name: latest_closed_at
+          description:""
+        - name: pipeline_id
+          description:""
+        - name: merged_by_id
+          description:""
+        - name: latest_closed_by_id
+          description:""
+
+  - name: gitlab_dotcom_namespace_statistics:
+    description:
+      columns:
+        - name: namespace_statistics_id
+          description:""
+        - name: namespace_id
+          description:""
+        - name: shared_runners_seconds
+          description:""
+        - name: shared_runners_seconds_last_reset
+          description:""
+
+  - name: gitlab_dotcom_notification_settings:
+    description:
+      columns:
+        - name: notification_settings_id
+          description:""
+        - name: user_id
+          description:""
+        - name: source_id
+          description:""
+        - name: source_type
+          description:""
+        - name: settings_level
+          description:""
+        - name: notification_settings_created_at
+          description:""
+        - name: notification_settings_updated_at
+          description:""
+        - name: has_new_note_enabled
+          description:""
+        - name: has_new_issue_enabled
+          description:""
+        - name: has_reopen_issue_enabled
+          description:""
+        - name: has_close_issue_enabled
+          description:""
+        - name: has_reassign_issue_enabled
+          description:""
+        - name: has_new_merge_request_enabled
+          description:""
+        - name: has_reopen_merge_request_enabled
+          description:""
+        - name: has_close_merge_request_enabled
+          description:""
+        - name: has_reassign_merge_request_enabled
+          description:""
+        - name: has_merge_merge_request_enabled
+          description:""
+        - name: has_failed_pipeline_enabled
+          description:""
+        - name: has_success_pipeline_enabled
+          description:""
+
+  - name: gitlab_dotcom_project_features:
+    description:
+      columns:
+        - name: project_feature_id
+          description:""
+        - name: project_id
+          description:""
+        - name: merge_requests_access_level
+          description:""
+        - name: issues_access_level
+          description:""
+        - name: wiki_access_level
+          description:""
+        - name: snippets_access_level
+          description:""
+        - name: builds_access_level
+          description:""
+        - name: repository_access_level
+          description:""
+        - name: project_features_created_at
+          description:""
+        - name: project_features_updated_at
+          description:""
+
+  - name: gitlab_dotcom_project_group_links:
+    description:
+      columns:
+        - name: project_group_link_id
+          description:""
+        - name: project_id
+          description:""
+        - name: group_id
+          description:""
+        - name: group_access
+          description:""
+        - name: project_features_created_at
+          description:""
+        - name: project_features_updated_at
+          description:""
+        - name: expires_at
+          description:""
+
+  - name: gitlab_dotcom_subscriptions:
+    description:
+      columns:
+        - name: subscription_id
+          description:""
+        - name: user_id
+          description:""
+        - name: subscribable_id
+          description:""
+        - name: project_id
+          description:""
+        - name: subscribable_type
+          description:""
+        - name: is_subscribed
+          description:""
+        - name: subscription_created_at
+          description:""
+        - name: subscription_updated_at
+          description:""
+
+  - name: sfdc_account:
+    description:
+      columns:
+        - name: account_id
+          description:""
+        - name: account_name
+          description:""
+        - name: account_id_18
+          description:""
+        - name: master_record_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: parent_id
+          description:""
+        - name: primary_contact_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: utimate_parent_id
+          description:""
+        - name: partner_vat_tax_id
+          description:""
+        - name: gitlab_entity
+          description:""
+        - name: federal_account
+          description:""
+        - name: gitlab_com_user
+          description:""
+        - name: account_manager
+          description:""
+        - name: account_owner
+          description:""
+        - name: account_owner_team
+          description:""
+        - name: business_development_rep
+          description:""
+        - name: dedicated_service_engineer
+          description:""
+        - name: sales_development_rep
+          description:""
+        - name: sales_development_rep_team
+          description:""
+        - name: solutions_architect
+          description:""
+        - name: technical_account_manager_id
+          description:""
+        - name: ultimate_parent_account_id
+          description:""
+        - name: account_type
+          description:""
+        - name: industry
+          description:""
+        - name: product_category
+          description:""
+        - name: account_tier
+          description:""
+        - name: customer_since_date
+          description:""
+        - name: carr_total
+          description:""
+        - name: next_renewal_date
+          description:""
+        - name: license_utilization
+          description:""
+        - name: products_purchased
+          description:""
+        - name: account_region
+          description:""
+        - name: total_account_value
+          description:""
+        - name: account_sub_region
+          description:""
+        - name: account_segment
+          description:""
+        - name: support_level
+          description:""
+        - name: support_level_numeric
+          description:""
+        - name: health_score
+          description:""
+        - name: health_score_explained
+          description:""
+        - name: count_active_subscription_charges
+          description:""
+        - name: count_active_subscriptions
+          description:""
+        - name: count_billing_accounts
+          description:""
+        - name: count_licensed_users
+          description:""
+        - name: count_of_new_business_won_opportunities
+          description:""
+        - name: count_open_renewal_opportunities
+          description:""
+        - name: count_opportunities
+          description:""
+        - name: count_products_purchased
+          description:""
+        - name: count_won_opportunities
+          description:""
+        - name: count_concurrent_ee_subscriptions
+          description:""
+        - name: count_ce_instances
+          description:""
+        - name: count_active_ce_users
+          description:""
+        - name: count_open_opportunities
+          description:""
+        - name: count_using_ce
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: is_deleted
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: last_referenced_date
+          description:""
+        - name: last_viewed_date
+          description:""
+        - name: _last_dbt_run
+          description:""
+        - name: systemmodstamp
+          description:""
+
+  - name: sfdc_account_archived:
+    description:
+      columns:
+        - name: account_id
+          description:""
+        - name: account_name
+          description:""
+        - name: account_id_18
+          description:""
+        - name: master_record_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: parent_id
+          description:""
+        - name: primary_contact_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: utimate_parent_id
+          description:""
+        - name: partner_vat_tax_id
+          description:""
+        - name: gitlab_entity
+          description:""
+        - name: federal_account
+          description:""
+        - name: gitlab_com_user
+          description:""
+        - name: account_manager
+          description:""
+        - name: account_owner
+          description:""
+        - name: account_owner_team
+          description:""
+        - name: business_development_rep
+          description:""
+        - name: dedicated_service_engineer
+          description:""
+        - name: sales_development_rep
+          description:""
+        - name: sales_development_rep_team
+          description:""
+        - name: solutions_architect
+          description:""
+        - name: technical_account_manager_id
+          description:""
+        - name: ultimate_parent_account_id
+          description:""
+        - name: account_type
+          description:""
+        - name: industry
+          description:""
+        - name: product_category
+          description:""
+        - name: account_tier
+          description:""
+        - name: customer_since_date
+          description:""
+        - name: carr_total
+          description:""
+        - name: next_renewal_date
+          description:""
+        - name: license_utilization
+          description:""
+        - name: products_purchased
+          description:""
+        - name: account_region
+          description:""
+        - name: total_account_value
+          description:""
+        - name: account_sub_region
+          description:""
+        - name: account_segment
+          description:""
+        - name: support_level
+          description:""
+        - name: support_level_numeric
+          description:""
+        - name: health_score
+          description:""
+        - name: health_score_explained
+          description:""
+        - name: count_active_subscription_charges
+          description:""
+        - name: count_active_subscriptions
+          description:""
+        - name: count_billing_accounts
+          description:""
+        - name: count_licensed_users
+          description:""
+        - name: count_of_new_business_won_opportunities
+          description:""
+        - name: count_open_renewal_opportunities
+          description:""
+        - name: count_opportunities
+          description:""
+        - name: count_products_purchased
+          description:""
+        - name: count_won_opportunities
+          description:""
+        - name: count_concurrent_ee_subscriptions
+          description:""
+        - name: count_ce_instances
+          description:""
+        - name: count_active_ce_users
+          description:""
+        - name: count_open_opportunities
+          description:""
+        - name: count_using_ce
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: is_deleted
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: last_referenced_date
+          description:""
+        - name: last_viewed_date
+          description:""
+        - name: _last_dbt_run
+          description:""
+        - name: systemmodstamp
+          description:""
+        - name: valid_from
+          description:""
+        - name: valid_to
+          description:""
+        - name: scd_id
+          description:""
+        - name: dbt_updated_at
+          description:""
+        - name: unique_identifier
+          description:""
+        - name: dbt_last_updated_timestamp
+          description:""
+
+  - name: sfdc_account_deal_size_segmentation:
+    description:
+      columns:
+        - name: account_id
+          description:""
+        - name: close_date
+          description:""
+        - name: incremental_acv
+          description:""
+        - name: deal_size
+          description:""
+
+  - name: sfdc_bizible_attribution_touchpoint:
+    description:
+      columns:
+        - name: touchpoint_id
+          description:""
+        - name: campaign_id
+          description:""
+        - name: opportunity_id
+          description:""
+        - name: marketing_channel
+          description:""
+        - name: marketing_channel_path
+          description:""
+        - name: attribution_percent_full_path
+          description:""
+        - name: touchpoint_source
+          description:""
+        - name: medium
+          description:""
+
+  - name: sfdc_campaign:
+    description:
+      columns:
+        - name: campaign_id
+          description:""
+        - name: campaign_name
+          description:""
+        - name: is_active
+          description:""
+        - name: start_date
+          description:""
+        - name: end_date
+          description:""
+        - name: status
+          description:""
+        - name: type
+          description:""
+        - name: campaign_member_record_type_id
+          description:""
+        - name: campaign_owner_id
+          description:""
+        - name: campaign_parent_id
+          description:""
+        - name: description
+          description:""
+        - name: budgeted_cost
+          description:""
+        - name: expected_response
+          description:""
+        - name: expected_revenue
+          description:""
+        - name: actual_cost
+          description:""
+        - name: amount_all_opportunities
+          description:""
+        - name: amount_won_opportunities
+          description:""
+        - name: count_contacts
+          description:""
+        - name: count_converted_leads
+          description:""
+        - name: count_leads
+          description:""
+        - name: count_opportunities
+          description:""
+        - name: count_responses
+          description:""
+        - name: count_won_opportunities
+          description:""
+        - name: count_sent
+          description:""
+        - name: created_date
+          description:""
+        - name: created_by_id
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: systemmodstamp
+          description:""
+
+  - name: sfdc_contact:
+    description:
+      columns:
+        - name: contact_id
+          description:""
+        - name: contact_name
+          description:""
+        - name: contact_email
+          description:""
+        - name: account_id
+          description:""
+        - name: master_record_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: reports_to_id
+          description:""
+        - name: contact_title
+          description:""
+        - name: contact_role
+          description:""
+        - name: mobile_phone
+          description:""
+        - name: person_score
+          description:""
+        - name: department
+          description:""
+        - name: contact_status
+          description:""
+        - name: requested_contact
+          description:""
+        - name: inactive_contact
+          description:""
+        - name: has_opted_out_email
+          description:""
+        - name: invalid_email_address
+          description:""
+        - name: email_is_bounced
+          description:""
+        - name: email_bounced_date
+          description:""
+        - name: email_bounced_reason
+          description:""
+        - name: mailing_address
+          description:""
+        - name: mailing_city
+          description:""
+        - name: mailing_state
+          description:""
+        - name: mailing_state_code
+          description:""
+        - name: mailing_country
+          description:""
+        - name: mailing_country_code
+          description:""
+        - name: mailing_zip_code
+          description:""
+        - name: using_ce
+          description:""
+        - name: ee_trial_start_date
+          description:""
+        - name: ee_trial_end_date
+          description:""
+        - name: industry
+          description:""
+        - name: responded_to_githost_price_change
+          description:""
+        - name: lead_source
+          description:""
+        - name: lead_source_type
+          description:""
+        - name: outreach_stage
+          description:""
+        - name: account_type
+          description:""
+        - name: marketo_qualified_lead_timestamp
+          description:""
+        - name: marketo_qualified_lead_datetime
+          description:""
+        - name: inquiry_datetime
+          description:""
+        - name: accepted_datetime
+          description:""
+        - name: qualifying_datetime
+          description:""
+        - name: qualified_datetime
+          description:""
+        - name: unqualified_datetime
+          description:""
+        - name: marketo_last_interesting_moment
+          description:""
+        - name: marketo_last_interesting_moment_date
+          description:""
+        - name: account_owner
+          description:""
+        - name: ae_comments
+          description:""
+        - name: business_development_rep_name
+          description:""
+        - name: outbound_business_development_rep_name
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: last_cu_request_date
+          description:""
+        - name: last_cu_update_date
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: systemmodstamp
+          description:""
+
+  - name: sfdc_deleted_accounts:
+    description:
+      columns:
+        - name: sfdc_account_id
+          description:""
+        - name: sfdc_master_record_id
+          description:""
+
+  - name: sfdc_executive_business_review_xf:
+    description:
+      columns:
+        - name: ebr_id
+          description:""
+        - name: ebr_name
+          description:""
+        - name: ebr_date
+          description:""
+        - name: account_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: ebr_quarter
+          description:""
+        - name: ebr_number
+          description:""
+        - name: ebr_outcome
+          description:""
+        - name: ebr_summary
+          description:""
+        - name: ebr_status
+          description:""
+        - name: ebr_notes
+          description:""
+        - name: first_date_success_updated
+          description:""
+        - name: ebr_action_items_takeaways
+          description:""
+        - name: ebr_success
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: created_by_id
+          description:""
+        - name: ebr_owner
+          description:""
+        - name: ebr_owner_manager
+          description:""
+        - name: ebr_owner_department
+          description:""
+        - name: ebr_owner_title
+          description:""
+
+  - name: sfdc_lead:
+    description:
+      columns:
+        - name: lead_id
+          description:""
+        - name: lead_name
+          description:""
+        - name: lead_email
+          description:""
+        - name: master_record_id
+          description:""
+        - name: converted_account_id
+          description:""
+        - name: converted_contact_id
+          description:""
+        - name: converted_opportunity_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: round_robin_id
+          description:""
+        - name: instance_uuid
+          description:""
+        - name: is_converted
+          description:""
+        - name: converted_date
+          description:""
+        - name: title
+          description:""
+        - name: is_do_not_call
+          description:""
+        - name: has_opted_out_email
+          description:""
+        - name: email_bounced_date
+          description:""
+        - name: email_bounced_reason
+          description:""
+        - name: lead_source
+          description:""
+        - name: lead_from
+          description:""
+        - name: lead_source_type
+          description:""
+        - name: lead_conversiona_approval_status
+          description:""
+        - name: street
+          description:""
+        - name: city
+          description:""
+        - name: state
+          description:""
+        - name: state_code
+          description:""
+        - name: country
+          description:""
+        - name: country_code
+          description:""
+        - name: postal_code
+          description:""
+        - name: requested_contact
+          description:""
+        - name: company
+          description:""
+        - name: buying_process
+          description:""
+        - name: industry
+          description:""
+        - name: region
+          description:""
+        - name: is_large_account
+          description:""
+        - name: outreach_stage
+          description:""
+        - name: is_interested_gitlab_ee
+          description:""
+        - name: is_interested_in_hosted
+          description:""
+        - name: matched_account_top_list
+          description:""
+        - name: marketo_qualified_lead_date
+          description:""
+        - name: marketo_qualified_lead_datetime
+          description:""
+        - name: inquiry_datetime
+          description:""
+        - name: accepted_datetime
+          description:""
+        - name: qualifying_datetime
+          description:""
+        - name: qualified_datetime
+          description:""
+        - name: unqualified_datetime
+          description:""
+        - name: sales_segmentation
+          description:""
+        - name: business_development_look_up
+          description:""
+        - name: business_development_representative_contact
+          description:""
+        - name: business_development_representative
+          description:""
+        - name: competition
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: last_modified_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: systemmodstamp
+          description:""
+
+  - name: sfdc_lead_source:
+    description:
+      columns:
+        - name: lead_source_id
+          description:""
+        - name: initial_source
+          description:""
+        - name: initial_source_type
+          description:""
+
+  - name: sfdc_opportunity:
+    description:
+      columns:
+        - name: opportunity_id
+          description:""
+        - name: opportunity_name
+          description:""
+        - name: account_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: opportunity_owner
+          description:""
+        - name: opportunity_owner_team
+          description:""
+        - name: opportunity_owner_manager
+          description:""
+        - name: opportunity_owner_department
+          description:""
+        - name: sales_path
+          description:""
+        - name: generated_source
+          description:""
+        - name: opportunity_sales_development_representative
+          description:""
+        - name: opportunity_business_development_representative
+          description:""
+        - name: sales_segment
+          description:""
+        - name: parent_segment
+          description:""
+        - name: sales_type
+          description:""
+        - name: close_date
+          description:""
+        - name: created_date
+          description:""
+        - name: stage_name
+          description:""
+        - name: product
+          description:""
+        - name: product_category
+          description:""
+        - name: days_in_stage
+          description:""
+        - name: sales_accepted_date
+          description:""
+        - name: sales_qualified_date
+          description:""
+        - name: merged_opportunity_id
+          description:""
+        - name: acv
+          description:""
+        - name: sales_qualified_source
+          description:""
+        - name: forecasted_iacv
+          description:""
+        - name: incremental_acv
+          description:""
+        - name: renewal_amount
+          description:""
+        - name: renewal_acv
+          description:""
+        - name: nrv
+          description:""
+        - name: segment
+          description:""
+        - name: total_contract_value
+          description:""
+        - name: lead_source
+          description:""
+        - name: products_purchased
+          description:""
+        - name: competitors
+          description:""
+        - name: solutions_to_be_replaced
+          description:""
+        - name: reason_for_loss
+          description:""
+        - name: reason_for_loss_details
+          description:""
+        - name: pushed_count
+          description:""
+        - name: upside_iacv
+          description:""
+        - name: upside_swing_deal_iacv
+          description:""
+        - name: is_swing_deal
+          description:""
+        - name: deal_size
+          description:""
+        - name: closed_deals
+          description:""
+        - name: is_deleted
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: _last_dbt_run
+          description:""
+        - name: days_since_last_activity
+          description:""
+
+  - name: sfdc_opportunity_archived:
+    description:
+      columns:
+        - name: opportunity_id
+          description:""
+        - name: opportunity_name
+          description:""
+        - name: account_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: owner
+          description:""
+        - name: sales_path
+          description:""
+        - name: generated_source
+          description:""
+        - name: sales_segment
+          description:""
+        - name: parent_segment
+          description:""
+        - name: sales_type
+          description:""
+        - name: close_date
+          description:""
+        - name: created_date
+          description:""
+        - name: stage_name
+          description:""
+        - name: product
+          description:""
+        - name: days_in_stage
+          description:""
+        - name: sales_accepted_date
+          description:""
+        - name: sales_qualified_date
+          description:""
+        - name: merged_opportunity_id
+          description:""
+        - name: acv
+          description:""
+        - name: sales_qualified_source
+          description:""
+        - name: forecasted_iacv
+          description:""
+        - name: incremental_acv
+          description:""
+        - name: renewal_amount
+          description:""
+        - name: renewal_acv
+          description:""
+        - name: nrv
+          description:""
+        - name: segment
+          description:""
+        - name: total_contract_value
+          description:""
+        - name: lead_source
+          description:""
+        - name: products_purchased
+          description:""
+        - name: competitors
+          description:""
+        - name: solutions_to_be_replaced
+          description:""
+        - name: reason_for_loss
+          description:""
+        - name: reason_for_loss_details
+          description:""
+        - name: pushed_count
+          description:""
+        - name: upside_iacv
+          description:""
+        - name: upside_swing_deal_iacv
+          description:""
+        - name: is_swing_deal
+          description:""
+        - name: deal_size
+          description:""
+        - name: closed_deals
+          description:""
+        - name: is_deleted
+          description:""
+        - name: last_activity_date
+          description:""
+        - name: _last_dbt_run
+          description:""
+        - name: days_since_last_activity
+          description:""
+        - name: valid_from
+          description:""
+        - name: valid_to
+          description:""
+        - name: scd_id
+          description:""
+        - name: dbt_updated_at
+          description:""
+        - name: opportunity_owner
+          description:""
+        - name: opportunity_owner_team
+          description:""
+        - name: opportunity_owner_manager
+          description:""
+        - name: opportunity_owner_department
+          description:""
+        - name: opportunity_sales_development_representative
+          description:""
+        - name: opportunity_business_development_representative
+          description:""
+        - name: product_category
+          description:""
+        - name: unique_identifier
+          description:""
+        - name: dbt_last_updated_timestamp
+          description:""
+
+  - name: sfdc_opportunity_line_item:
+    description:
+      columns:
+        - name: opportunity_line_item_id
+          description:""
+        - name: opportunity_line_item_name
+          description:""
+        - name: opportunity_line_item_description
+          description:""
+        - name: opportunity_id
+          description:""
+        - name: price_book_entry_id
+          description:""
+        - name: product_id
+          description:""
+        - name: opportunity_product_id
+          description:""
+        - name: product_code_from_products
+          description:""
+        - name: product_name_from_products
+          description:""
+        - name: list_price
+          description:""
+        - name: product_code
+          description:""
+        - name: quantity
+          description:""
+        - name: service_date
+          description:""
+        - name: sort_order
+          description:""
+        - name: ticket_group_numeric
+          description:""
+        - name: total_price
+          description:""
+        - name: unit_price
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: last_modified_id
+          description:""
+        - name: last_modified_date
+          description:""
+        - name: systemmodstamp
+          description:""
+
+  - name: sfdc_opportunity_stage:
+    description:
+      columns:
+        - name: stage_id
+          description:""
+        - name: sfdc_id
+          description:""
+        - name: primary_label
+          description:""
+        - name: mapped_stage
+          description:""
+        - name: pipeline_state
+          description:""
+        - name: default_probability
+          description:""
+        - name: is_active
+          description:""
+        - name: is_closed
+          description:""
+        - name: is_won
+          description:""
+        - name: stage_state
+          description:""
+
+  - name: sfdc_proof_of_concept:
+    description:
+      columns:
+        - name: poc_id
+          description:""
+        - name: poc_name
+          description:""
+        - name: account_id
+          description:""
+        - name: opportunity_id
+          description:""
+        - name: poc_owner_id
+          description:""
+        - name: solutions_architect_id
+          description:""
+        - name: technical_account_manager_id
+          description:""
+        - name: poc_start_date
+          description:""
+        - name: poc_close_date
+          description:""
+        - name: reason_for_decline
+          description:""
+        - name: general_notes
+          description:""
+        - name: poc_length
+          description:""
+        - name: link_to_gitlab_milestone
+          description:""
+        - name: poc_type
+          description:""
+        - name: poc_result
+          description:""
+        - name: poc_status
+          description:""
+        - name: success_criteria
+          description:""
+        - name: unsuccessful_reason
+          description:""
+        - name: created_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: last_modified_date
+          description:""
+
+  - name: sfdc_snapshot_opportunity:
+    description:
+      columns:
+        - name: sfdc_opportunity_id
+          description:""
+        - name: record_type_id
+          description:""
+        - name: snapshot_date
+          description:""
+        - name: account_id
+          description:""
+        - name: stage_name
+          description:""
+        - name: lead_source
+          description:""
+        - name: sales_type
+          description:""
+        - name: close_date
+          description:""
+        - name: generated_source
+          description:""
+        - name: sales_segment
+          description:""
+        - name: sales_qualified_date
+          description:""
+        - name: sales_accepted_date
+          description:""
+        - name: reason_for_loss
+          description:""
+        - name: reason_for_loss_details
+          description:""
+        - name: opportunity_name
+          description:""
+        - name: owner_id
+          description:""
+        - name: incremental_acv
+          description:""
+        - name: acv
+          description:""
+        - name: renewal_acv
+          description:""
+        - name: total_contract_value
+          description:""
+        - name: origin
+          description:""
+
+  - name: sfdc_statement_of_work:
+    description:
+      columns:
+        - name: statement_of_work_id
+          description:""
+        - name: opportunity_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: completed_date
+          description:""
+        - name: kick_off_date
+          description:""
+        - name: go_live_date
+          description:""
+        - name: statement_of_work_name
+          description:""
+        - name: percent_complete
+          description:""
+        - name: signed_acceptance_from_customer
+          description:""
+        - name: status
+          description:""
+        - name: created_by_id
+          description:""
+        - name: last_modified_by_id
+          description:""
+        - name: created_date
+          description:""
+        - name: last_modified_date
+          description:""
+
+  - name: sfdc_task:
+    description:
+      columns:
+        - name: task_id
+          description:""
+        - name: account_id
+          description:""
+        - name: owner_id
+          description:""
+        - name: lead_or_contact_id
+          description:""
+        - name: task_subject
+          description:""
+        - name: task_date
+          description:""
+
+  - name: sfdc_users:
+    description:
+      columns:
+        - name: aboutme
+          description:""
+        - name: accountid
+          description:""
+        - name: alias
+          description:""
+        - name: badgetext
+          description:""
+        - name: bannerphotourl
+          description:""
+        - name: can_change_account_owner__c
+          description:""
+        - name: can_change_bdr_on_lead__c
+          description:""
+        - name: can_change_lead_or_contact_owner__c
+          description:""
+        - name: can_change_sdr_on_account__c
+          description:""
+        - name: city
+          description:""
+        - name: communitynickname
+          description:""
+        - name: companyname
+          description:""
+        - name: contactid
+          description:""
+        - name: country
+          description:""
+        - name: countrycode
+          description:""
+        - name: createdbyid
+          description:""
+        - name: createddate
+          description:""
+        - name: defaultgroupnotificationfrequency
+          description:""
+        - name: delegatedapproverid
+          description:""
+        - name: department
+          description:""
+        - name: digestfrequency
+          description:""
+        - name: division
+          description:""
+        - name: email
+          description:""
+        - name: emailencodingkey
+          description:""
+        - name: emailpreferencesautobcc
+          description:""
+        - name: emailpreferencesautobccstayintouch
+          description:""
+        - name: emailpreferencesstayintouchreminder
+          description:""
+        - name: employeenumber
+          description:""
+        - name: entity__c
+          description:""
+        - name: fax
+          description:""
+        - name: firstname
+          description:""
+        - name: forecastenabled
+          description:""
+        - name: fullphotourl
+          description:""
+        - name: full_name__c
+          description:""
+        - name: id
+          description:""
+        - name: isactive
+          description:""
+        - name: isextindicatorvisible
+          description:""
+        - name: isportalenabled
+          description:""
+        - name: isprmsuperuser
+          description:""
+        - name: isprofilephotoactive
+          description:""
+        - name: languagelocalekey
+          description:""
+        - name: lastlogindate
+          description:""
+        - name: lastmodifiedbyid
+          description:""
+        - name: lastmodifieddate
+          description:""
+        - name: lastname
+          description:""
+        - name: lastpasswordchangedate
+          description:""
+        - name: lastreferenceddate
+          description:""
+        - name: lastvieweddate
+          description:""
+        - name: localesidkey
+          description:""
+        - name: managerid
+          description:""
+        - name: mediumbannerphotourl
+          description:""
+        - name: mediumphotourl
+          description:""
+        - name: mkto_si__iscachinganonwebactivitylist__c
+          description:""
+        - name: mkto_si__iscachingbestbets__c
+          description:""
+        - name: mkto_si__iscachingemailactivitylist__c
+          description:""
+        - name: mkto_si__iscachinggroupedwebactivitylist__c
+          description:""
+        - name: mkto_si__iscachinginterestingmomentslist__c
+          description:""
+        - name: mkto_si__iscachingscoringlist__c
+          description:""
+        - name: mkto_si__iscachingstreamlist__c
+          description:""
+        - name: mkto_si__iscachingwatchlist__c
+          description:""
+        - name: mkto_si__iscachingwebactivitylist__c
+          description:""
+        - name: mkto_si__sales_insight_counter__c
+          description:""
+        - name: mobilephone
+          description:""
+        - name: name
+          description:""
+        - name: phone
+          description:""
+        - name: postalcode
+          description:""
+        - name: profileid
+          description:""
+        - name: receivesadmininfoemails
+          description:""
+        - name: receivesinfoemails
+          description:""
+        - name: sendername
+          description:""
+        - name: signature
+          description:""
+        - name: smallbannerphotourl
+          description:""
+        - name: smallphotourl
+          description:""
+        - name: start_date__c
+          description:""
+        - name: state
+          description:""
+        - name: statecode
+          description:""
+        - name: stayintouchnote
+          description:""
+        - name: stayintouchsignature
+          description:""
+        - name: stayintouchsubject
+          description:""
+        - name: street
+          description:""
+        - name: systemmodstamp
+          description:""
+        - name: team__c
+          description:""
+        - name: timezonesidkey
+          description:""
+        - name: title
+          description:""
+        - name: username
+          description:""
+        - name: userpermissionsavantgouser
+          description:""
+        - name: userpermissionscallcenterautologin
+          description:""
+        - name: userpermissionschatteranswersuser
+          description:""
+        - name: userpermissionsinteractionuser
+          description:""
+        - name: userpermissionsmarketinguser
+          description:""
+        - name: userpermissionsmobileuser
+          description:""
+        - name: userpermissionsofflineuser
+          description:""
+        - name: userpermissionssfcontentuser
+          description:""
+        - name: userpermissionssupportuser
+          description:""
+        - name: userpreferencesactivityreminderspopup
+          description:""
+        - name: userpreferencesapexpagesdevelopermode
+          description:""
+        - name: userpreferencescachediagnostics
+          description:""
+        - name: userpreferencescreatelexappswtshown
+          description:""
+        - name: userpreferencesdisableallfeedsemail
+          description:""
+        - name: userpreferencesdisablebookmarkemail
+          description:""
+        - name: userpreferencesdisablechangecommentemail
+          description:""
+        - name: userpreferencesdisableendorsementemail
+          description:""
+        - name: userpreferencesdisablefilesharenotificationsforapi
+          description:""
+        - name: userpreferencesdisablefollowersemail
+          description:""
+        - name: userpreferencesdisablelatercommentemail
+          description:""
+        - name: userpreferencesdisablelikeemail
+          description:""
+        - name: userpreferencesdisablementionspostemail
+          description:""
+        - name: userpreferencesdisablemessageemail
+          description:""
+        - name: userpreferencesdisableprofilepostemail
+          description:""
+        - name: userpreferencesdisablesharepostemail
+          description:""
+        - name: userpreferencesdiscommentafterlikeemail
+          description:""
+        - name: userpreferencesdismentionscommentemail
+          description:""
+        - name: userpreferencesdisprofpostcommentemail
+          description:""
+        - name: userpreferencesenableautosubforfeeds
+          description:""
+        - name: userpreferenceseventreminderscheckboxdefault
+          description:""
+        - name: userpreferencesexcludemailappattachments
+          description:""
+        - name: userpreferencesfavoritesshowtopfavorites
+          description:""
+        - name: userpreferencesfavoriteswtshown
+          description:""
+        - name: userpreferencesglobalnavbarwtshown
+          description:""
+        - name: userpreferencesglobalnavgridmenuwtshown
+          description:""
+        - name: userpreferenceshidebiggerphotocallout
+          description:""
+        - name: userpreferenceshidechatteronboardingsplash
+          description:""
+        - name: userpreferenceshidecsndesktoptask
+          description:""
+        - name: userpreferenceshidecsngetchattermobiletask
+          description:""
+        - name: userpreferenceshideenduseronboardingassistantmodal
+          description:""
+        - name: userpreferenceshidelightningmigrationmodal
+          description:""
+        - name: userpreferenceshides1browserui
+          description:""
+        - name: userpreferenceshidesecondchatteronboardingsplash
+          description:""
+        - name: userpreferenceshidesfxwelcomemat
+          description:""
+        - name: userpreferenceslightningexperiencepreferred
+          description:""
+        - name: userpreferencespathassistantcollapsed
+          description:""
+        - name: userpreferencespreviewlightning
+          description:""
+        - name: userpreferencesrecordhomereservedwtshown
+          description:""
+        - name: userpreferencesrecordhomesectioncollapsewtshown
+          description:""
+        - name: userpreferencesremindersoundoff
+          description:""
+        - name: userpreferencesshowcitytoexternalusers
+          description:""
+        - name: userpreferencesshowcitytoguestusers
+          description:""
+        - name: userpreferencesshowcountrytoexternalusers
+          description:""
+        - name: userpreferencesshowcountrytoguestusers
+          description:""
+        - name: userpreferencesshowemailtoexternalusers
+          description:""
+        - name: userpreferencesshowemailtoguestusers
+          description:""
+        - name: userpreferencesshowfaxtoexternalusers
+          description:""
+        - name: userpreferencesshowfaxtoguestusers
+          description:""
+        - name: userpreferencesshowmanagertoexternalusers
+          description:""
+        - name: userpreferencesshowmanagertoguestusers
+          description:""
+        - name: userpreferencesshowmobilephonetoexternalusers
+          description:""
+        - name: userpreferencesshowmobilephonetoguestusers
+          description:""
+        - name: userpreferencesshowpostalcodetoexternalusers
+          description:""
+        - name: userpreferencesshowpostalcodetoguestusers
+          description:""
+        - name: userpreferencesshowprofilepictoguestusers
+          description:""
+        - name: userpreferencesshowstatetoexternalusers
+          description:""
+        - name: userpreferencesshowstatetoguestusers
+          description:""
+        - name: userpreferencesshowstreetaddresstoexternalusers
+          description:""
+        - name: userpreferencesshowstreetaddresstoguestusers
+          description:""
+        - name: userpreferencesshowtitletoexternalusers
+          description:""
+        - name: userpreferencesshowtitletoguestusers
+          description:""
+        - name: userpreferencesshowworkphonetoexternalusers
+          description:""
+        - name: userpreferencesshowworkphonetoguestusers
+          description:""
+        - name: userpreferencessortfeedbycomment
+          description:""
+        - name: userpreferencestaskreminderscheckboxdefault
+          description:""
+        - name: userroleid
+          description:""
+        - name: usertype
+          description:""
+        - name: user_id_18__c
+          description:""
+        - name: _sdc_batched_at
+          description:""
+        - name: _sdc_extracted_at
+          description:""
+        - name: _sdc_received_at
+          description:""
+        - name: _sdc_sequence
+          description:""
+        - name: _sdc_table_version
+          description:""
+        - name: manager_name__c
+          description:""
+        - name: edit__c
+          description:""
+        - name: middlename
+          description:""
+        - name: department_clean__c
+          description:""
+        - name: role_acronym__c
+          description:""
+        - name: department_netsuite__c
+          description:""
+        - name: territories__c
+          description:""
+        - name: user_segment__c
+          description:""
+        - name: department_netsuite_text__c
+          description:""
+        - name: xactly_payout_currency__c
+          description:""
+        - name: tenure__c
+          description:""
+        - name: _last_dbt_run
+          description:""
+
+  - name: sfdc_users_archived:
+    description:
+      columns:
+        - name: aboutme
+          description:""
+        - name: accountid
+          description:""
+        - name: alias
+          description:""
+        - name: badgetext
+          description:""
+        - name: bannerphotourl
+          description:""
+        - name: can_change_account_owner__c
+          description:""
+        - name: can_change_bdr_on_lead__c
+          description:""
+        - name: can_change_lead_or_contact_owner__c
+          description:""
+        - name: can_change_sdr_on_account__c
+          description:""
+        - name: city
+          description:""
+        - name: communitynickname
+          description:""
+        - name: companyname
+          description:""
+        - name: contactid
+          description:""
+        - name: country
+          description:""
+        - name: countrycode
+          description:""
+        - name: createdbyid
+          description:""
+        - name: createddate
+          description:""
+        - name: defaultgroupnotificationfrequency
+          description:""
+        - name: delegatedapproverid
+          description:""
+        - name: department
+          description:""
+        - name: digestfrequency
+          description:""
+        - name: division
+          description:""
+        - name: email
+          description:""
+        - name: emailencodingkey
+          description:""
+        - name: emailpreferencesautobcc
+          description:""
+        - name: emailpreferencesautobccstayintouch
+          description:""
+        - name: emailpreferencesstayintouchreminder
+          description:""
+        - name: employeenumber
+          description:""
+        - name: entity__c
+          description:""
+        - name: fax
+          description:""
+        - name: firstname
+          description:""
+        - name: forecastenabled
+          description:""
+        - name: fullphotourl
+          description:""
+        - name: full_name__c
+          description:""
+        - name: id
+          description:""
+        - name: isactive
+          description:""
+        - name: isextindicatorvisible
+          description:""
+        - name: isportalenabled
+          description:""
+        - name: isprmsuperuser
+          description:""
+        - name: isprofilephotoactive
+          description:""
+        - name: languagelocalekey
+          description:""
+        - name: lastlogindate
+          description:""
+        - name: lastmodifiedbyid
+          description:""
+        - name: lastmodifieddate
+          description:""
+        - name: lastname
+          description:""
+        - name: lastpasswordchangedate
+          description:""
+        - name: lastreferenceddate
+          description:""
+        - name: lastvieweddate
+          description:""
+        - name: localesidkey
+          description:""
+        - name: managerid
+          description:""
+        - name: mediumbannerphotourl
+          description:""
+        - name: mediumphotourl
+          description:""
+        - name: mkto_si__iscachinganonwebactivitylist__c
+          description:""
+        - name: mkto_si__iscachingbestbets__c
+          description:""
+        - name: mkto_si__iscachingemailactivitylist__c
+          description:""
+        - name: mkto_si__iscachinggroupedwebactivitylist__c
+          description:""
+        - name: mkto_si__iscachinginterestingmomentslist__c
+          description:""
+        - name: mkto_si__iscachingscoringlist__c
+          description:""
+        - name: mkto_si__iscachingstreamlist__c
+          description:""
+        - name: mkto_si__iscachingwatchlist__c
+          description:""
+        - name: mkto_si__iscachingwebactivitylist__c
+          description:""
+        - name: mkto_si__sales_insight_counter__c
+          description:""
+        - name: mobilephone
+          description:""
+        - name: name
+          description:""
+        - name: phone
+          description:""
+        - name: postalcode
+          description:""
+        - name: profileid
+          description:""
+        - name: receivesadmininfoemails
+          description:""
+        - name: receivesinfoemails
+          description:""
+        - name: sendername
+          description:""
+        - name: signature
+          description:""
+        - name: smallbannerphotourl
+          description:""
+        - name: smallphotourl
+          description:""
+        - name: start_date__c
+          description:""
+        - name: state
+          description:""
+        - name: statecode
+          description:""
+        - name: stayintouchnote
+          description:""
+        - name: stayintouchsignature
+          description:""
+        - name: stayintouchsubject
+          description:""
+        - name: street
+          description:""
+        - name: systemmodstamp
+          description:""
+        - name: team__c
+          description:""
+        - name: timezonesidkey
+          description:""
+        - name: title
+          description:""
+        - name: username
+          description:""
+        - name: userpermissionsavantgouser
+          description:""
+        - name: userpermissionscallcenterautologin
+          description:""
+        - name: userpermissionschatteranswersuser
+          description:""
+        - name: userpermissionsinteractionuser
+          description:""
+        - name: userpermissionsmarketinguser
+          description:""
+        - name: userpermissionsmobileuser
+          description:""
+        - name: userpermissionsofflineuser
+          description:""
+        - name: userpermissionssfcontentuser
+          description:""
+        - name: userpermissionssupportuser
+          description:""
+        - name: userpreferencesactivityreminderspopup
+          description:""
+        - name: userpreferencesapexpagesdevelopermode
+          description:""
+        - name: userpreferencescachediagnostics
+          description:""
+        - name: userpreferencescreatelexappswtshown
+          description:""
+        - name: userpreferencesdisableallfeedsemail
+          description:""
+        - name: userpreferencesdisablebookmarkemail
+          description:""
+        - name: userpreferencesdisablechangecommentemail
+          description:""
+        - name: userpreferencesdisableendorsementemail
+          description:""
+        - name: userpreferencesdisablefilesharenotificationsforapi
+          description:""
+        - name: userpreferencesdisablefollowersemail
+          description:""
+        - name: userpreferencesdisablelatercommentemail
+          description:""
+        - name: userpreferencesdisablelikeemail
+          description:""
+        - name: userpreferencesdisablementionspostemail
+          description:""
+        - name: userpreferencesdisablemessageemail
+          description:""
+        - name: userpreferencesdisableprofilepostemail
+          description:""
+        - name: userpreferencesdisablesharepostemail
+          description:""
+        - name: userpreferencesdiscommentafterlikeemail
+          description:""
+        - name: userpreferencesdismentionscommentemail
+          description:""
+        - name: userpreferencesdisprofpostcommentemail
+          description:""
+        - name: userpreferencesenableautosubforfeeds
+          description:""
+        - name: userpreferenceseventreminderscheckboxdefault
+          description:""
+        - name: userpreferencesexcludemailappattachments
+          description:""
+        - name: userpreferencesfavoritesshowtopfavorites
+          description:""
+        - name: userpreferencesfavoriteswtshown
+          description:""
+        - name: userpreferencesglobalnavbarwtshown
+          description:""
+        - name: userpreferencesglobalnavgridmenuwtshown
+          description:""
+        - name: userpreferenceshidebiggerphotocallout
+          description:""
+        - name: userpreferenceshidechatteronboardingsplash
+          description:""
+        - name: userpreferenceshidecsndesktoptask
+          description:""
+        - name: userpreferenceshidecsngetchattermobiletask
+          description:""
+        - name: userpreferenceshideenduseronboardingassistantmodal
+          description:""
+        - name: userpreferenceshidelightningmigrationmodal
+          description:""
+        - name: userpreferenceshides1browserui
+          description:""
+        - name: userpreferenceshidesecondchatteronboardingsplash
+          description:""
+        - name: userpreferenceshidesfxwelcomemat
+          description:""
+        - name: userpreferenceslightningexperiencepreferred
+          description:""
+        - name: userpreferencespathassistantcollapsed
+          description:""
+        - name: userpreferencespreviewlightning
+          description:""
+        - name: userpreferencesrecordhomereservedwtshown
+          description:""
+        - name: userpreferencesrecordhomesectioncollapsewtshown
+          description:""
+        - name: userpreferencesremindersoundoff
+          description:""
+        - name: userpreferencesshowcitytoexternalusers
+          description:""
+        - name: userpreferencesshowcitytoguestusers
+          description:""
+        - name: userpreferencesshowcountrytoexternalusers
+          description:""
+        - name: userpreferencesshowcountrytoguestusers
+          description:""
+        - name: userpreferencesshowemailtoexternalusers
+          description:""
+        - name: userpreferencesshowemailtoguestusers
+          description:""
+        - name: userpreferencesshowfaxtoexternalusers
+          description:""
+        - name: userpreferencesshowfaxtoguestusers
+          description:""
+        - name: userpreferencesshowmanagertoexternalusers
+          description:""
+        - name: userpreferencesshowmanagertoguestusers
+          description:""
+        - name: userpreferencesshowmobilephonetoexternalusers
+          description:""
+        - name: userpreferencesshowmobilephonetoguestusers
+          description:""
+        - name: userpreferencesshowpostalcodetoexternalusers
+          description:""
+        - name: userpreferencesshowpostalcodetoguestusers
+          description:""
+        - name: userpreferencesshowprofilepictoguestusers
+          description:""
+        - name: userpreferencesshowstatetoexternalusers
+          description:""
+        - name: userpreferencesshowstatetoguestusers
+          description:""
+        - name: userpreferencesshowstreetaddresstoexternalusers
+          description:""
+        - name: userpreferencesshowstreetaddresstoguestusers
+          description:""
+        - name: userpreferencesshowtitletoexternalusers
+          description:""
+        - name: userpreferencesshowtitletoguestusers
+          description:""
+        - name: userpreferencesshowworkphonetoexternalusers
+          description:""
+        - name: userpreferencesshowworkphonetoguestusers
+          description:""
+        - name: userpreferencessortfeedbycomment
+          description:""
+        - name: userpreferencestaskreminderscheckboxdefault
+          description:""
+        - name: userroleid
+          description:""
+        - name: usertype
+          description:""
+        - name: user_id_18__c
+          description:""
+        - name: _sdc_batched_at
+          description:""
+        - name: _sdc_extracted_at
+          description:""
+        - name: _sdc_received_at
+          description:""
+        - name: _sdc_sequence
+          description:""
+        - name: _sdc_table_version
+          description:""
+        - name: manager_name__c
+          description:""
+        - name: edit__c
+          description:""
+        - name: middlename
+          description:""
+        - name: department_clean__c
+          description:""
+        - name: role_acronym__c
+          description:""
+        - name: department_netsuite__c
+          description:""
+        - name: territories__c
+          description:""
+        - name: _last_dbt_run
+          description:""
+        - name: valid_from
+          description:""
+        - name: valid_to
+          description:""
+        - name: scd_id
+          description:""
+        - name: dbt_updated_at
+          description:""
+        - name: user_segment__c
+          description:""
+        - name: department_netsuite_text__c
+          description:""
+        - name: xactly_payout_currency__c
+          description:""
+        - name: tenure__c
+          description:""
+        - name: unique_identifier
+          description:""
+        - name: dbt_last_updated_timestamp
+          description:""
+
+  - name: sfdc_user_roles:
+    description:
+      columns:
+        - name: caseaccessforaccountowner
+          description:""
+        - name: contactaccessforaccountowner
+          description:""
+        - name: developername
+          description:""
+        - name: forecastuserid
+          description:""
+        - name: id
+          description:""
+        - name: lastmodifiedbyid
+          description:""
+        - name: lastmodifieddate
+          description:""
+        - name: mayforecastmanagershare
+          description:""
+        - name: name
+          description:""
+        - name: opportunityaccessforaccountowner
+          description:""
+        - name: parentroleid
+          description:""
+        - name: portalaccountid
+          description:""
+        - name: portalrole
+          description:""
+        - name: portaltype
+          description:""
+        - name: rollupdescription
+          description:""
+        - name: systemmodstamp
+          description:""
+        - name: _sdc_batched_at
+          description:""
+        - name: _sdc_extracted_at
+          description:""
+        - name: _sdc_received_at
+          description:""
+        - name: _sdc_sequence
+          description:""
+        - name: _sdc_table_version
+          description:""
+

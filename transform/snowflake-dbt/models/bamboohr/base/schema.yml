@@ -1,22 +1,86 @@
 version: 2
 
 models:
-    - name: bamboohr_directory
-      description: Base model for BambooHR Active Directory. This only shows currently active employees.
+  - name: bamboohr_compensation:
+    description:
       columns:
-          - name: employee_id
-            tests:
-                - not_null
-                - unique
-          - name: full_name
-            tests:
-                - not_null
-          - name: first_name
-            tests:
-                - not_null
-          - name: last_name
-            tests:
-                - not_null
-          - name: preferred_name
-          - name: binary_gender
-          - name: job_title
+        - name: comment
+          description:
+        - name: employee_id
+          description:
+        - name: exempt
+          description:
+        - name: id
+          description:
+        - name: paid_per
+          description: 
+        - name: pay_schedule
+          description:
+        - name: start_date
+          description:
+        - name: type_
+          description:
+        - name: reason
+          description:
+
+  - name: bamboohr_custom_bonus:
+    description:
+      columns:
+        - name: id
+          description:
+        - name: employee_id
+          description:
+        - name: bonus_type
+          description:
+        - name: bonus_amount
+          description:
+        - name: bonus_date
+          description:
+
+  - name: bamboohr_directory
+    description: Base model for BambooHR Active Directory. This only shows currently active employees.
+      columns:
+        - name: binary_gender
+          description:
+        - name: employee_id
+          description:
+        - name: job_title
+          description:
+
+  - name: bamboohr_employment_status
+    description:
+      columns:
+        - name: id
+          description:
+        - name: employee_id
+          description:
+        - name: date_updated
+          description:
+        - name: employment_status
+          description:
+        - name: termination_type_id
+          description:
+        - name: termination_reason
+          description:
+        - name: termination_eligible_for_rehire
+          description:
+
+  - name: bamboohr_job_info
+    description:
+      columns:
+        - name: id
+          description:
+        - name: date_updated
+          description:
+        - name: department
+          description:
+        - name: division
+          description:
+        - name: employee_id
+          description:
+        - name: job_title
+          description:
+        - name: entity
+          description:
+        - name: reports_to
+          description:

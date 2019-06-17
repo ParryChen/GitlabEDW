@@ -10,6 +10,9 @@ sources:
     freshness:
       warn_after: {count: 24, period: hour}
 
-    tables: 
+    tables:
+      - name: compensation
+      - name: custombonus
       - name: directory
-
+      - name: employmentstatus
+      - name: jobinfo
