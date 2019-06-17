@@ -1,0 +1,24 @@
+with source as (
+
+    SELECT *
+    FROM raw.bamboohr.jobinfo
+    ORDER BY uploaded_at DESC
+    LIMIT 1
+
+), intermediate as (
+
+      SELECT d.value as data_by_row
+      FROM source,
+      LATERAL FLATTEN(INPUT => parse_json(jsontext), outer => true) d
+
+)
+
+SELECT data_by_row:id::bigint as id,
+       data_by_row:date::date as date_updated,
+       data_by_row:department::varchar as department,
+       data_by_row:division::varchar as division,
+       data_by_row:employeeId::integer as employee_id,
+       data_by_row:jobTitle::varchar as job_title,
+       data_by_row:location::varchar as entity,
+       data_by_row:reportsTo::varchar as reports_to
+FROM intermediate
