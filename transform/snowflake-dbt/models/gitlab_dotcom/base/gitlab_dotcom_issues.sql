@@ -19,7 +19,7 @@ WITH source AS (
       created_at :: timestamp                                     as issue_created_at,
       updated_at :: timestamp                                     as issue_updated_at,
       last_edited_at :: timestamp                                 as last_edited_at,
-      closed_at :: timestamp                                      as closed_at,
+      closed_at :: timestamp                                      as issue_closed_at,
       confidential :: boolean                                     as is_confidential,
       title,
       description,
