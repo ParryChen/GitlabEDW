@@ -1,86 +1,43 @@
 version: 2
 
 models:
-  - name: bamboohr_compensation:
-    description:
-      columns:
-        - name: comment
-          description:
-        - name: employee_id
-          description:
-        - name: exempt
-          description:
-        - name: id
-          description:
-        - name: paid_per
-          description: 
-        - name: pay_schedule
-          description:
-        - name: start_date
-          description:
-        - name: type_
-          description:
-        - name: reason
-          description:
-
-  - name: bamboohr_custom_bonus:
-    description:
-      columns:
-        - name: id
-          description:
-        - name: employee_id
-          description:
-        - name: bonus_type
-          description:
-        - name: bonus_amount
-          description:
-        - name: bonus_date
-          description:
-
-  - name: bamboohr_directory
-    description: Base model for BambooHR Active Directory. This only shows currently active employees.
-      columns:
-        - name: binary_gender
-          description:
-        - name: employee_id
-          description:
-        - name: job_title
-          description:
-
-  - name: bamboohr_employment_status
-    description:
-      columns:
-        - name: id
-          description:
-        - name: employee_id
-          description:
-        - name: date_updated
-          description:
-        - name: employment_status
-          description:
-        - name: termination_type_id
-          description:
-        - name: termination_reason
-          description:
-        - name: termination_eligible_for_rehire
-          description:
-
-  - name: bamboohr_job_info
-    description:
-      columns:
-        - name: id
-          description:
-        - name: date_updated
-          description:
-        - name: department
-          description:
-        - name: division
-          description:
-        - name: employee_id
-          description:
-        - name: job_title
-          description:
-        - name: entity
-          description:
-        - name: reports_to
-          description:
+  - name: bamboohr_compensation
+    description: A log of compensation and compensation related updates.
+    columns:
+      - name: compensation_update_id
+        tests:
+            - unique
+            - not_null
+      - name: employee_id
+        description: Foreign Key to employee info
+        tests:
+            - not_null
+      - name: effective_date
+        description: Date the compensation change goes into effect
+        tests:
+          - not_null
+      - name: compensation_type
+      - name: compensation_change_reason
+        description: Compensation can change because of promotions, role changes, annual reviews and for other reasons.
+        tests:
+          - not_null
+  - name: bamboohr_custom_bonus
+    description: There are multiple bonuses that a team member can earn that are captured here.
+    columns:
+      - name: bonus_id
+        tests:
+            - unique
+            - not_null
+      - name: employee_id
+        description: Foreign Key to employee info
+        tests:
+            - not_null
+      - name: bonus_type
+        tests:
+          - not_null
+      - name: bonus_amount
+        tests:
+          - not_null
+      - name: bonus_date
+        tests:
+          - not_null

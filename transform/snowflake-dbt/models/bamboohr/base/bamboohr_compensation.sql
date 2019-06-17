@@ -15,15 +15,12 @@ with source as (
 
 ), renamed as (
 
-      SELECT data_by_row:comment::varchar as comment,
+      SELECT
+            data_by_row:id::bigint as compensation_update_id,
             data_by_row:employeeId::bigint as employee_id,
-            data_by_row:exempt::varchar as exempt,
-            data_by_row:id::bigint as id,
-            data_by_row:paidPer::varchar as paid_per,
-            data_by_row:paySchedule::varchar as pay_schedule,
-            data_by_row:startDate::date as start_date,
-            data_by_row:type::varchar as type_,
-            data_by_row:reason::varchar as reason
+            data_by_row:startDate::date as effective_date,
+            data_by_row:type::varchar as compensation_type,
+            data_by_row:reason::varchar as compensation_change_reason
       FROM intermediate
 
 )

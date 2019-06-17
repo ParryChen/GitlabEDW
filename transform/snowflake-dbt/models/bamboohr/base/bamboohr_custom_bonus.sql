@@ -21,11 +21,12 @@ with source as (
 
 ), renamed as (
 
-      SELECT data_by_row:id::bigint as id,
-             data_by_row:employeeId::bigint as employee_id,
-             data_by_row:customBonustype::varchar as bonus_type,
-             data_by_row:customBonusamount::varchar as bonus_amount,
-             data_by_row:customBonusdate::date as bonus_date
+      SELECT
+           data_by_row:id::bigint as bonus_id,
+           data_by_row:employeeId::bigint as employee_id,
+           data_by_row:customBonustype::varchar as bonus_type,
+           data_by_row:customBonusamount::float as bonus_amount,
+           data_by_row:customBonusdate::date as bonus_date
       FROM unnest_again
 
 )

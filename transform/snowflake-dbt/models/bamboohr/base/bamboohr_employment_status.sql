@@ -16,7 +16,7 @@ with source as (
 ), renamed as (
 
       SELECT data_by_row:id::bigint as id,
-            data_by_row:employeeId::integer as employee_id,
+            data_by_row:employeeId::bigint as employee_id,
             data_by_row:date::date as date_updated,
             data_by_row:employmentStatus::varchar as employment_status,
             data_by_row:terminationTypeId::string as termination_type_id,
