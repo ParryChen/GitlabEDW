@@ -15,12 +15,12 @@ with source as (
 
 ), renamed as (
 
-      SELECT data_by_row:id::bigint as id,
-             data_by_row:date::date as date_updated,
-             data_by_row:department::varchar as department,
-             data_by_row:division::varchar as division,
+      SELECT data_by_row:id::bigint as job_id,
              data_by_row:employeeId::bigint as employee_id,
              data_by_row:jobTitle::varchar as job_title,
+             data_by_row:date::date as effective_date,
+             data_by_row:department::varchar as department,
+             data_by_row:division::varchar as division,
              data_by_row:location::varchar as entity,
              data_by_row:reportsTo::varchar as reports_to
       FROM intermediate

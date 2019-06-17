@@ -15,13 +15,11 @@ with source as (
 
 ), renamed as (
 
-      SELECT data_by_row:id::bigint as id,
+      SELECT data_by_row:id::bigint as status_id,
             data_by_row:employeeId::bigint as employee_id,
-            data_by_row:date::date as date_updated,
+            data_by_row:date::date as effective_date,
             data_by_row:employmentStatus::varchar as employment_status,
-            data_by_row:terminationTypeId::string as termination_type_id,
-            data_by_row:terminationReasonId::varchar as termination_reason,
-            data_by_row:terminationRehireId::varchar as termination_eligible_for_rehire
+            data_by_row:terminationTypeId::string as termination_type
       FROM intermediate
 
 )

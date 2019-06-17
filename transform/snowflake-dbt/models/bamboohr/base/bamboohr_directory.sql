@@ -16,10 +16,10 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-        d.value:id::bigint as employee_id,
-				d.value:displayName::varchar as full_name,
-        d.value:jobTitle::varchar as job_title
-    FROM source
+        data_by_row:id::bigint as employee_id,
+				data_by_row:displayName::varchar as full_name,
+        data_by_row:jobTitle::varchar as job_title
+    FROM intermediate
 
 )
 
