@@ -1,7 +1,9 @@
+{{ config({ "schema": "sensitive" }) }}
+
 with source as (
 
     SELECT *
-    FROM raw.bamboohr.jobinfo
+    FROM {{ source('bamboohr', 'jobinfo') }}
     ORDER BY uploaded_at DESC
     LIMIT 1
 
