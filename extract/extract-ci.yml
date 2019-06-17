@@ -12,6 +12,15 @@
   tags:
     - analytics
 
+.sfdc_extract: &sfdc_extract
+  variables:
+    FIXED_SFDC_PASSWORD: $SFDC_PASSWORD_NOTOKEN
+  stage: extract
+  <<: *extract_definition
+  script:
+    - pip3 install salesforce-bulk # TODO: add me to the container
+    - ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc apply_schema"
+    - ci_helpers.py use_proxy "python3 extract/sfdc/src/ --schema sfdc export"
 
 .sheetload_snowflake: &sheetload_snowflake
   stage: extract
