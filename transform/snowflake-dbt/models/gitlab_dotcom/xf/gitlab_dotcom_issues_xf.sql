@@ -57,7 +57,7 @@ with issues as (
            issue_created_at,
            issue_updated_at,
            last_edited_at,
-           closed_at as issue_closed_at,
+           issue_closed_at,
            namespace_id,
            visibility_level,
 
