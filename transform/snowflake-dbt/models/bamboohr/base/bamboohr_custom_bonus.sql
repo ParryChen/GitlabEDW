@@ -1,5 +1,3 @@
-{{ config({ "schema": "sensitive" }) }}
-
 with source as (
 
     SELECT *

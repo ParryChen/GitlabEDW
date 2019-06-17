@@ -1,5 +1,3 @@
-{{ config({ "schema": "sensitive" }) }}
-
 with bamboohr_directory as (
 
   SELECT *
