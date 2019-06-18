@@ -1,4 +1,3 @@
-{% set gitlab_namespaces = (6543,9970,4347861) %}
 with labels as (
 
   SELECT *
@@ -11,12 +10,16 @@ with labels as (
          namespace_id
   FROM {{ ref('gitlab_dotcom_projects') }}
 
-), joined as (
+), internal_namespaces as (
+  
+    SELECT * FROM {{ref('internal_namespaces')}}
+
+),  joined as (
 
     SELECT label_id,
 
            CASE
-             WHEN projects.visibility_level != 'public' AND namespace_id NOT IN {{gitlab_namespaces}} THEN 'content masked'
+             WHEN projects.visibility_level != 'public' AND namespace_id NOT IN (SELECT * FROM internal_namespaces) THEN 'content masked'
              ELSE label_title
            END                                          AS masked_label_title,
 
