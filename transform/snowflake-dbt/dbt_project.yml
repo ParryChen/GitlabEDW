@@ -110,11 +110,7 @@ models:
         tags: ["product"]
         enabled: true
         xf:
-          #materialized: table
-          #gitlab_dotcom_retention_cohorts:
-            #enabled: FALSE
-          #gitlab_dotcom_users_xf:
-            #enabled: FALSE
+          materialized: table
 
 
       netsuite_fivetran:
