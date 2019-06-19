@@ -19,7 +19,7 @@ from sqlalchemy.engine.base import Engine
 
 from common_utils import postgres_engine_factory, snowflake_engine_factory
 
-SHEETLOAD_SCHEMA = "sheetload"
+SHEETLOAD_SCHEMA = "raw.sheetload"
 
 
 def dw_uploader(
