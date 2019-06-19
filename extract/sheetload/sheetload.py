@@ -27,7 +27,7 @@ def dw_uploader(
     table: str,
     schema: str,
     data: pd.DataFrame,
-    chunk: int = 0,
+    chunk: int = 15000,
     force_dtypes: str = None,
 ) -> bool:
     """
