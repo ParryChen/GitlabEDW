@@ -47,7 +47,7 @@ Used in:
 - all models surfaced in our BI tool.
 
 ## Get Internal Namespaces
-Returns a list of all the internal gitlab.com namespaces, enclosed in round brackets. This is useful for filtering an ananlysis down to external users only.
+Returns a list of all the internal gitlab.com namespaces, enclosed in round brackets. This is useful for filtering an analysis down to external users only.
 Usage:
 ```
 {{ get_internal_namespaces() }}
