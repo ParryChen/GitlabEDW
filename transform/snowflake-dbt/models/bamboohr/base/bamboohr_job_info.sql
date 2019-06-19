@@ -14,7 +14,7 @@ with source as (
 ), renamed as (
 
       SELECT data_by_row['id']::bigint          AS job_id,
-             data_by_row['employee']Id::bigint  AS employee_id,
+             data_by_row['employeeId']::bigint  AS employee_id,
              data_by_row['jobTitle']::varchar   AS job_title,
              data_by_row['date']::date          AS effective_date,
              data_by_row['department']::varchar AS department,
