@@ -48,6 +48,7 @@ Used in:
 
 ## Get Internal Namespaces
 Returns a list of all the internal gitlab.com namespaces, enclosed in round brackets. This is useful for filtering an ananlysis down to external users only.
+Usage:
 ```
 {{ get_internal_namespaces() }}
 ```
