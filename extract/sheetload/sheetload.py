@@ -19,9 +19,7 @@ from sqlalchemy.engine.base import Engine
 
 from common_utils import postgres_engine_factory, snowflake_engine_factory
 
-SHEETLOAD_DB = "raw"
 SHEETLOAD_SCHEMA = "sheetload"
-SHEETLOAD_DB_SCHEMA = f"{SHEETLOAD_DB}.{SHEETLOAD_SCHEMA}"
 
 
 def dw_uploader(
@@ -179,7 +177,7 @@ def sheet_loader(
             info("Sheet {} not found.".format(sheet_info))
             raise
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
-        dw_uploader(engine, table, SHEETLOAD_DB_SCHEMA, sheet_df)
+        dw_uploader(engine, table, SHEETLOAD_SCHEMA, sheet_df)
 
     if destination == "snowflake":
         try:
@@ -286,6 +284,7 @@ def s3_loader(
 
     # Create Snowflake engine
     engine = snowflake_engine_factory(conn_dict or env, "LOADER")
+    info(engine)
 
     # Set S3 Client
     if schema == "greenhouse":
@@ -316,7 +315,7 @@ def s3_loader(
 
             table, extension = file.split(".")[0:2]
 
-            dw_uploader(engine, table, SHEETLOAD_DB_SCHEMA, sheet_df, chunk=15000)
+            dw_uploader(engine, table, schema, sheet_df, chunk=15000)
 
     return
 
