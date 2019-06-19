@@ -6,7 +6,7 @@ sources:
     schema: sheetload
     loaded_at_field: DATEADD(sec, _updated_at, '1970-01-01')
     loader: Python [Sheetload](https://gitlab.com/gitlab-data/analytics/tree/master/extract/sheetload)
-    description: script that loads sheets from Google Sheets into snwoflake
+    description: program that loads sheets from Google Sheets into snowflake
 
     quoting:
       database: false
@@ -17,6 +17,7 @@ sources:
       warn_after: {count: 30, period: day}
 
     tables:
+      - name: employee_location_factor
       - name: google_referrals
       - name: headcount
       - name: marketing_pipe_to_spend_headcount
