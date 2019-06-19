@@ -12,7 +12,10 @@ sources:
 
     tables:
       - name: compensation
-      - name: custombonus
+      - name: custom_bonus
+        identifier: custombonus
       - name: directory
-      - name: employmentstatus
-      - name: jobinfo
+      - name: employment_status
+        identifier: employmentstatus
+      - name: job_info
+        identifier: jobinfo

@@ -1,7 +1,7 @@
 with source as (
 
     SELECT *
-    FROM {{ source('bamboohr', 'custombonus') }}
+    FROM {{ source('bamboohr', 'custom_bonus') }}
     ORDER BY uploaded_at DESC
     LIMIT 1
 
