@@ -25,11 +25,7 @@ with issues as (
 
     SELECT * FROM {{ref('gitlab_dotcom_labels_xf')}}
 
-), internal_namespaces as (
-  
-    SELECT * FROM {{ref('internal_namespaces')}}
-
-),  agg_labels as (
+), agg_labels as (
 
     SELECT
       issue_id,
@@ -66,8 +62,8 @@ with issues as (
 
            {% for field in fields_to_mask %}
            CASE
-             WHEN is_confidential = TRUE AND namespace_id NOT IN (SELECT * FROM internal_namespaces) THEN 'confidential - masked'
-             WHEN visibility_level != 'public' AND namespace_id NOT IN (SELECT * FROM internal_namespaces) THEN 'private/internal - masked'
+             WHEN is_confidential = TRUE AND namespace_id NOT IN {{ get_internal_namespaces() }} THEN 'confidential - masked'
+             WHEN visibility_level != 'public' AND namespace_id NOT IN {{ get_internal_namespaces() }} THEN 'private/internal - masked'
              ELSE {{field}}
            END                                                         AS issue_{{field}},
            {% endfor %}

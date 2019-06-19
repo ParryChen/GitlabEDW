@@ -10,16 +10,12 @@ with labels as (
          namespace_id
   FROM {{ ref('gitlab_dotcom_projects') }}
 
-), internal_namespaces as (
-  
-    SELECT * FROM {{ref('internal_namespaces')}}
-
-),  joined as (
+), joined as (
 
     SELECT label_id,
 
            CASE
-             WHEN projects.visibility_level != 'public' AND namespace_id NOT IN (SELECT * FROM internal_namespaces) THEN 'content masked'
+             WHEN projects.visibility_level != 'public' AND namespace_id NOT IN {{ get_internal_namespaces() }} THEN 'content masked'
              ELSE label_title
            END                                          AS masked_label_title,
 

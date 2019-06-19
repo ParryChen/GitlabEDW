@@ -11,10 +11,6 @@ WITH source as (
 	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
   FROM {{ source('gitlab_dotcom', 'projects') }}
 
-), internal_namespaces as (
-  
-    SELECT * FROM {{ref('internal_namespaces')}}
-
 ), renamed as (
 
     SELECT
@@ -23,7 +19,7 @@ WITH source as (
 
       {% for field in sensitive_fields %}
       CASE
-        WHEN visibility_level != '20' AND namespace_id::int NOT IN (SELECT * FROM internal_namespaces)
+        WHEN visibility_level != '20' AND namespace_id::int NOT IN {{ get_internal_namespaces() }}
           THEN 'project is private/internal'
         ELSE {{field}}
       END                                                                           AS project_{{field}},
