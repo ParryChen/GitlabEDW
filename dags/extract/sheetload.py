@@ -48,6 +48,8 @@ sheetload_run = KubernetesPodOperator(
     name="sheetload",
     secrets=[
         GCP_SERVICE_CREDS,
+        GREENHOUSE_ACCESS_KEY_ID,
+        GREENHOUSE_SECRET_ACCESS_KEY,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,
         SNOWFLAKE_LOAD_USER,
