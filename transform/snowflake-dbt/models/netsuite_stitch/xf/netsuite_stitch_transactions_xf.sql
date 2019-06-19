@@ -7,7 +7,7 @@ WITH deleted AS (
 
     SELECT netsuite_stitch_transaction.*
     FROM {{ ref('netsuite_stitch_transaction') }}
-    LEFT JOIN deleted on deleted.internal_id = t.transaction_id
+    LEFT JOIN deleted on deleted.internal_id = netsuite_stitch_transaction.transaction_id
     WHERE deleted.deleted_date IS NULL
 
 ), accounting_periods AS (
