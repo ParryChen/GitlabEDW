@@ -25,8 +25,8 @@ SELECT bamboohr_directory.full_name,
         department_info.division
 FROM bamboohr_directory
 LEFT JOIN hire_dates
-ON bamboohr_directory.employee_id = hire_dates.employee_id
+  ON bamboohr_directory.employee_id = hire_dates.employee_id
 LEFT JOIN department_info
-ON bamboohr_directory.employee_id = department_info.employee_id
+  ON bamboohr_directory.employee_id = department_info.employee_id
 GROUP BY 1, 2, 3, 4, 5
 ORDER BY effective_date DESC
