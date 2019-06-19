@@ -14,11 +14,11 @@ with source as (
 ), renamed as (
 
       SELECT
-            data_by_row:id::bigint          AS compensation_update_id,
-            data_by_row:employeeId::bigint  AS employee_id,
-            data_by_row:startDate::date     AS effective_date,
-            data_by_row:type::varchar       AS compensation_type,
-            data_by_row:reason::varchar     AS compensation_change_reason
+            data_by_row['id']::bigint          AS compensation_update_id,
+            data_by_row['employeeId']::bigint  AS employee_id,
+            data_by_row['start']Date::date     AS effective_date,
+            data_by_row['type']::varchar       AS compensation_type,
+            data_by_row['reason']::varchar     AS compensation_change_reason
       FROM intermediate
 
 )
