@@ -49,7 +49,7 @@ non_journal_entries AS (
               ELSE t.entity_name END AS entity,
             ap.accounting_period_id                   AS posting_period_id,
             d.department_name,
-            d.parent_name                             AS parent_deparment_name,
+            COALESCE(d.parent_name, 'zNeed Accounting Reclass') AS parent_department_name,
             SUM(e.amount)           AS amount
           FROM expenses e
             JOIN transactions t         ON e.transaction_id = t.transaction_id
@@ -79,7 +79,7 @@ SELECT
     e.entity,
     e.posting_period_id,
     e.department_name,
-    e.parent_deparment_name,
+    e.parent_department_name,
     CASE
      WHEN e.subsidiary_name = 'GitLab Inc'
       THEN 1

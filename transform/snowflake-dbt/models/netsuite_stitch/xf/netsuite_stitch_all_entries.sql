@@ -6,6 +6,7 @@
 
 
 WITH journal_entries AS (
+
     SELECT *
     FROM {{ref('netsuite_stitch_journal_entries')}}
 
@@ -14,7 +15,7 @@ WITH journal_entries AS (
     SELECT *
     FROM {{ref('netsuite_stitch_non_journal_entries')}}
 
-), unioned AS
+), unioned AS (
 
     SELECT *
     FROM journal_entries
@@ -28,3 +29,4 @@ WITH journal_entries AS (
 
 SELECT *
 FROM unioned
+WHERE account_name NOT IN ('5079 - Intercompany COGS','6079 - Intercompany')
