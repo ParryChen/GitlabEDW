@@ -72,9 +72,7 @@ class BambooAPI(object):
     def get_report(self, report_number: int, format: str = "JSON") -> Dict[Any, Any]:
         """
         API method to retrieve a specific report that already exists
-        :param report_number:
-        :param format:
-        :return:
+        return A JSON response object
         """
         url = self.base_url + f"reports/{report_number}?format={format}"
         r = requests.get(
