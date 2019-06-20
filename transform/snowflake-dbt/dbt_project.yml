@@ -85,7 +85,6 @@ models:
       xf:
         materialized: table
       vars:
-        warehouse_metering_table: SNOWFLAKE.account_usage.warehouse_metering_history
         cost_per_credit: 2.55
 
     gitlab_snowflake:
