@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: zendesk
-    database: {{ var("database") }}
+    database: '{{ var("database") }}'
     schema: zendesk_stitch
     loader: Stitch
     loaded_at_field: _sdc_batched_at

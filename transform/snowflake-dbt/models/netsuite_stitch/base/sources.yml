@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: netsuite_stitch
-    database: {{ var("database") }}
+    database: '{{ var("database") }}'
     schema: netsuite_stitch
     loader: Stitch # informational only (free text)
     loaded_at_field: _SDC_EXTRACTED_AT # configure for all sources
