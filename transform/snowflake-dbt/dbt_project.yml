@@ -78,6 +78,15 @@ models:
       page_views:
         optional:
           enabled: false
+    snowflake_spend:
+      enabled: true
+      base:
+        materialized: table
+      xf:
+        materialized: table
+      vars:
+        warehouse_metering_table: SNOWFLAKE.account_usage.warehouse_metering_history
+        cost_per_credit: 2.55
 
     gitlab_snowflake:
       enabled: true
@@ -154,12 +163,7 @@ models:
           materialized: table
 
       snowflake:
-        base:
-          enabled: true
-          materialized: table
-        xf:
-          enabled: true
-          materialized: table
+
 
       sfdc:
         xf:
