@@ -19,5 +19,22 @@ WITH base AS (
 
 )
 
-SELECT * 
+SELECT amount,
+closedate,
+createdbyid,
+createddate,
+expectedrevenue,
+forecastcategory,
+id,
+isdeleted,
+opportunityid,
+probability,
+stagename,
+systemmodstamp,
+_sdc_batched_at,
+_sdc_extracted_at,
+_sdc_received_at,
+_sdc_sequence,
+_sdc_table_version,
+days_in_stage 
 FROM final
