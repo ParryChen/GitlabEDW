@@ -25,10 +25,6 @@ WITH base AS (
     stagename               AS stage_name,
     systemmodstamp          AS system_mod_stamp,
     _sdc_batched_at,
-    _sdc_extracted_at,
-    _sdc_received_at,
-    _sdc_sequence,
-    _sdc_table_version,
     datediff(day, createddate, lead(createddate) OVER (PARTITION BY OPPORTUNITYID ORDER BY CREATEDDATE)) AS days_in_stage
     FROM base
 
