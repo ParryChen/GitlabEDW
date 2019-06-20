@@ -10,31 +10,29 @@ WITH base AS (
     FROM {{ source('salesforce', 'opportunity_history') }}
 
 
-), final AS (
+), renamed AS (
 
-    SELECT  *,
-          datediff(day, createddate, 
-            lead(createddate) OVER (PARTITION BY OPPORTUNITYID ORDER BY CREATEDDATE)) AS days_in_stage
+    SELECT  amount,
+    closedate               AS close_date,
+    createdbyid             AS created_by_id,
+    createddate             AS created_date,
+    expectedrevenue         AS expected_revenue,
+    forecastcategory        AS forecast_category,
+    id,
+    isdeleted               AS is_deleted,
+    opportunityid           AS opportunity_id,
+    probability,
+    stagename               AS stage_name,
+    systemmodstamp          AS system_mod_stamp,
+    _sdc_batched_at,
+    _sdc_extracted_at,
+    _sdc_received_at,
+    _sdc_sequence,
+    _sdc_table_version,
+    datediff(day, createddate, lead(createddate) OVER (PARTITION BY OPPORTUNITYID ORDER BY CREATEDDATE)) AS days_in_stage
     FROM base
 
 )
 
-SELECT amount,
-closedate               AS close_date,
-createdbyid             AS created_by_id,
-createddate             AS created_date,
-expectedrevenue         AS expected_revenue,
-forecastcategory        AS forecast_category,
-id,
-isdeleted               AS is_deleted,
-opportunityid           AS opportunity_id,
-probability,
-stagename               AS stage_name,
-systemmodstamp          AS system_mod_stamp,
-_sdc_batched_at,
-_sdc_extracted_at,
-_sdc_received_at,
-_sdc_sequence,
-_sdc_table_version,
-days_in_stage 
-FROM final
+SELECT *
+FROM renamed
