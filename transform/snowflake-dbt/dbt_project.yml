@@ -174,3 +174,6 @@ models:
         xf:
           enabled: true
           materialized: table
+source:
+    vars:
+      database: 'raw'
