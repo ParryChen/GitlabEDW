@@ -89,7 +89,7 @@ def csv_loader(
     *paths: List[str],
     destination: str,
     conn_dict: Dict[str, str] = None,
-    compression: str = None
+    compression: str = None,
 ) -> None:
     """
     Load data from a csv file into a DataFrame and pass it to dw_uploader.
@@ -204,7 +204,7 @@ def gcs_loader(
     compression: str = "gzip",
     conn_dict: Dict[str, str] = None,
     gapi_keyfile: str = None,
-    schema: str = "sheetload"
+    schema: str = "sheetload",
 ) -> None:
     """
     Download a CSV file from a GCS bucket and then pass it to dw_uploader.
@@ -269,11 +269,7 @@ def gcs_loader(
     return
 
 
-def s3_loader(
-    bucket: str,
-    schema: str,
-    conn_dict: Dict[str, str] = None,
-) -> None:
+def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> None:
 
     """
     Load data from csv files stored in an S3 Bucket into a DataFrame and pass it to dw_uploader
@@ -295,8 +291,7 @@ def s3_loader(
         aws_secret_access_key = env["GREENHOUSE_SECRET_ACCESS_KEY"]
 
     session = boto3.Session(
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
+        aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key
     )
     s3_client = session.client("s3")
     s3_bucket = s3_client.list_objects(Bucket=bucket)
@@ -312,11 +307,7 @@ def s3_loader(
             body = csv_obj["Body"]
             csv_string = body.read().decode("utf-8")
 
-            sheet_df = pd.read_csv(
-                StringIO(csv_string),
-                engine="c",
-                low_memory=False,
-            )
+            sheet_df = pd.read_csv(StringIO(csv_string), engine="c", low_memory=False)
 
             table, extension = file.split(".")[0:2]
 
@@ -327,5 +318,7 @@ def s3_loader(
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
-    Fire({"csv": csv_loader, "sheets": sheet_loader, "gcs": gcs_loader, "s3": s3_loader})
+    Fire(
+        {"csv": csv_loader, "sheets": sheet_loader, "gcs": gcs_loader, "s3": s3_loader}
+    )
     info("Complete.")

@@ -38,7 +38,9 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("greenhouse_extract", default_args=default_args, schedule_interval="0 22 */1 * *")
+dag = DAG(
+    "greenhouse_extract", default_args=default_args, schedule_interval="0 22 */1 * *"
+)
 
 # Task 1
 greenhouse_run = KubernetesPodOperator(
