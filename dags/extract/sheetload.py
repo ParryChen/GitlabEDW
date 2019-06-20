@@ -34,8 +34,7 @@ container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
     cd analytics/extract/sheetload/ &&
-    python3 sheetload.py sheets sheets.txt snowflake &&
-    python3 sheetload.py s3 datateam-greenhouse-extract greenhouse
+    python3 sheetload.py sheets sheets.txt snowflake
 """
 
 # Create the DAG
@@ -49,8 +48,6 @@ sheetload_run = KubernetesPodOperator(
     name="sheetload",
     secrets=[
         GCP_SERVICE_CREDS,
-        GREENHOUSE_ACCESS_KEY_ID,
-        GREENHOUSE_SECRET_ACCESS_KEY,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,
         SNOWFLAKE_LOAD_USER,
