@@ -38,14 +38,14 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("sheetload", default_args=default_args, schedule_interval="0 22 */1 * *")
+dag = DAG("greenhouse", default_args=default_args, schedule_interval="0 22 */1 * *")
 
 # Task 1
 sheetload_run = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="sheetload",
-    name="sheetload",
+    task_id="greenhouse",
+    name="greenhouse",
     secrets=[
         GREENHOUSE_ACCESS_KEY_ID,
         GREENHOUSE_SECRET_ACCESS_KEY,
