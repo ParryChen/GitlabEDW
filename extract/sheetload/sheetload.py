@@ -29,6 +29,7 @@ def dw_uploader(
     data: pd.DataFrame,
     chunk: int = 0,
     upload_chunksize: int = 15000,
+    truncate: bool = False,
     force_dtypes: str = None,
 ) -> bool:
     """
@@ -42,8 +43,8 @@ def dw_uploader(
     if force_dtypes:
         data[data.columns] = data[data.columns].astype(force_dtypes)
 
-    # If the data isn't chunked, or this is the first iteration, truncate
-    if not chunk:
+    # If the data isn't chunked, or this is the first iteration, drop table
+    if not chunk and not truncate:
         try:
             if engine.has_table(table, schema):
                 existing_table = pd.read_sql_table(table, engine, schema)
@@ -52,9 +53,10 @@ def dw_uploader(
                 ).equals(data):
                     info('Table "{}" has not changed. Aborting upload.'.format(table))
                     return False
-                engine.connect().execute(
-                    "drop table {}.{} cascade".format(schema, table)
-                )
+                else:
+                    engine.connect().execute(
+                        "DROP TABLE {}.{} CASCADE".format(schema, table)
+                    )
         except Exception as e:
             info(repr(e))
             raise
@@ -302,8 +304,10 @@ def s3_loader(
     # Iterate through files and upload
     for obj in s3_bucket["Contents"]:
         file = obj["Key"]
+        info(f"Working on {file}...")
 
         if re.search(r"\.csv", file):
+
             csv_obj = s3_client.get_object(Bucket=bucket, Key=file)
             body = csv_obj["Body"]
             csv_string = body.read().decode("utf-8")
@@ -316,7 +320,7 @@ def s3_loader(
 
             table, extension = file.split(".")[0:2]
 
-            dw_uploader(engine, table, schema, sheet_df, chunk=15000)
+            dw_uploader(engine, table, schema, sheet_df, truncate=True)
 
     return
 
