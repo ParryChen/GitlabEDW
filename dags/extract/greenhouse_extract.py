@@ -38,10 +38,10 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("greenhouse", default_args=default_args, schedule_interval="0 22 */1 * *")
+dag = DAG("greenhouse_extract", default_args=default_args, schedule_interval="0 22 */1 * *")
 
 # Task 1
-sheetload_run = KubernetesPodOperator(
+greenhouse_run = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
     task_id="greenhouse",
