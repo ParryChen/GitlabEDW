@@ -51,7 +51,9 @@ class BambooAPI(object):
 
         return employees
 
-    def get_tabular_data(self, table_name: str, employee_id: str = "all") -> Dict[str, Dict]:
+    def get_tabular_data(
+        self, table_name: str, employee_id: str = "all"
+    ) -> Dict[str, Dict]:
         """
         API method to retrieve tabular data for an employee, or all employees if employee_id argument is 'all' (the default).
         See http://www.bamboohr.com/api/documentation/tables.php for a list of available tables.
@@ -66,7 +68,6 @@ class BambooAPI(object):
         data = r.json()
 
         return data
-
 
     def get_report(self, report_number: int, format: str = "JSON") -> Dict[str, Dict]:
         """

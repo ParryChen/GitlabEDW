@@ -62,7 +62,6 @@ if __name__ == "__main__":
     config_dict = env.copy()
     snowflake_engine = snowflake_engine_factory(config_dict, "LOADER")
 
-
     # Company Directory
     logging.info("Getting latest employee directory.")
 
@@ -95,9 +94,7 @@ if __name__ == "__main__":
         )
 
     # Custom Reports
-    report_mapping = dict(
-        id_employee_number_mapping="416",
-    )
+    report_mapping = dict(id_employee_number_mapping="416")
 
     for key, value in report_mapping.items():
         logging.info(f"Querying for report number {value} into table {key}...")
