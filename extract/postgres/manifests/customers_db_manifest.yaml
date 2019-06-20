@@ -1,8 +1,8 @@
 connection_info:
-  user: CUSTOMER_DB_USER
-  pass: CUSTOMER_DB_PASS
-  host: CUSTOMER_DB_HOST
-  database: CUSTOMER_DB_NAME
+  user: CUSTOMERS_DB_USER
+  pass: CUSTOMERS_DB_PASS
+  host: CUSTOMERS_DB_HOST
+  database: CUSTOMERS_DB_NAME
   port: PG_PORT
 tables:
   customers:
