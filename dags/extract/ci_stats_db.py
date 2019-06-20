@@ -75,7 +75,7 @@ sync_dag_args = {
     "start_date": datetime(2019, 1, 1),
 }
 sync_dag = DAG(
-    "sync_db_extract", default_args=sync_dag_args, schedule_interval="0 3 */1 * *"
+    "ci_stats_db_sync", default_args=sync_dag_args, schedule_interval="0 3 */1 * *"
 )
 # Extract Task
 sync_cmd = f"""
