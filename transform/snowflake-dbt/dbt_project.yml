@@ -162,9 +162,6 @@ models:
         xf:
           materialized: table
 
-      snowflake:
-
-
       sfdc:
         xf:
           enabled: true
