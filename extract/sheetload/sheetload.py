@@ -27,7 +27,8 @@ def dw_uploader(
     table: str,
     schema: str,
     data: pd.DataFrame,
-    chunk: int = 15000,
+    chunk: int = 0,
+    upload_chunksize: int = 15000,
     force_dtypes: str = None,
 ) -> bool:
     """
@@ -68,7 +69,7 @@ def dw_uploader(
             schema=schema,
             index=False,
             if_exists=if_exists,
-            chunksize=chunk,
+            chunksize=upload_chunksize,
         )
         info(
             "Successfully loaded {} rows into {}.{}".format(
