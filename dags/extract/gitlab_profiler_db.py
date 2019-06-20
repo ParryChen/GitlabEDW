@@ -45,8 +45,8 @@ extract_cmd = f"""
 gitlab_profiler_db_extract = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab_profiler-db-extract",
-    name="gitlab_profiler-db-extract",
+    task_id="gitlab-profiler-db-extract",
+    name="gitlab-profiler-db-extract",
     secrets=[
         GITLAB_PROFILER_DB_USER,
         GITLAB_PROFILER_DB_PASS,
@@ -90,8 +90,8 @@ sync_cmd = f"""
 gitlab_profiler_db_sync = KubernetesPodOperator(
     **gitlab_defaults,
     image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab_profiler-db-sync",
-    name="gitlab_profiler-db-sync",
+    task_id="gitlab-profiler-db-sync",
+    name="gitlab-profiler-db-sync",
     secrets=[
         GITLAB_PROFILER_DB_USER,
         GITLAB_PROFILER_DB_PASS,
