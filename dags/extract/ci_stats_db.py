@@ -32,7 +32,9 @@ extract_dag_args = {
     "start_date": datetime(2019, 1, 1),
 }
 extract_dag = DAG(
-    "ci_stats_db_extract", default_args=extract_dag_args, schedule_interval="0 */6 * * *"
+    "ci_stats_db_extract",
+    default_args=extract_dag_args,
+    schedule_interval="0 */6 * * *",
 )
 # Extract Task
 extract_cmd = f"""

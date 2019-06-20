@@ -31,7 +31,9 @@ extract_dag_args = {
     "start_date": datetime(2019, 1, 1),
 }
 extract_dag = DAG(
-    "gitlab_profiler_db_extract", default_args=extract_dag_args, schedule_interval="0 0 */1 * *"
+    "gitlab_profiler_db_extract",
+    default_args=extract_dag_args,
+    schedule_interval="0 0 */1 * *",
 )
 # Extract Task
 extract_cmd = f"""
@@ -74,7 +76,9 @@ sync_dag_args = {
     "start_date": datetime(2019, 1, 1),
 }
 sync_dag = DAG(
-    "gitlab_profiler_db_sync", default_args=sync_dag_args, schedule_interval="0 4 */1 * *"
+    "gitlab_profiler_db_sync",
+    default_args=sync_dag_args,
+    schedule_interval="0 4 */1 * *",
 )
 # Extract Task
 sync_cmd = f"""
