@@ -1,7 +1,7 @@
 */__pycache__
 */config/environment.conf
 */config/dbconfig.py
-*/config/mailcfg.py
+*/config/mailcfg.py 
 */data-integration/system/karaf/caches/*
 *.log
 *.pyc
