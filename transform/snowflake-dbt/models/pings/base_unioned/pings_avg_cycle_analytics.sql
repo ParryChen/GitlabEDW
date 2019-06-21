@@ -1,3 +1,9 @@
+{{
+  config(
+    enabled = false
+  )
+}}
+
 {% set names = ['pings_avg_cycle_analytics_version', 'pings_avg_cycle_analytics_tappg'] %}
 
 with {% for name in names %} {{name}} as (
@@ -6,7 +12,7 @@ with {% for name in names %} {{name}} as (
 
 ), {%- endfor -%} unioned as (
 
-{%- for name in names -%} 
+{%- for name in names -%}
     SELECT *
     FROM {{name}}
     {% if not loop.last %} UNION ALL {% endif %}
@@ -14,6 +20,6 @@ with {% for name in names %} {{name}} as (
 
 )
 
-SELECT * 
+SELECT *
 FROM unioned
 {{ dbt_utils.group_by(n=24) }}
