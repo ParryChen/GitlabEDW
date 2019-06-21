@@ -24,7 +24,6 @@ WITH base AS (
     probability,
     stagename               AS stage_name,
     systemmodstamp          AS system_mod_stamp,
-    _sdc_batched_at,
     datediff(day, createddate, lead(createddate) OVER (PARTITION BY OPPORTUNITYID ORDER BY CREATEDDATE)) AS days_in_stage
     FROM base
 
