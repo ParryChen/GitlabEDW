@@ -1,4 +1,4 @@
-[![pipeline status](https://gitlab.com/gitlab-data/analytics/badges/master/pipeline.svg)](https://gitlab.com/gitlab-data/analytics/commits/master)
+[![pipeline status](https://gitlab.com/gitlab-data/analytics/badges/master/pipeline.svg)](https://gitlab.com/gitlab-data/analytics/commits/master) 
 
 ## Quick Links
 * Data Team Handbook - https://about.gitlab.com/handbook/business-ops/data-team/#-quick-links
