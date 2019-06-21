@@ -58,12 +58,12 @@ WITH merge_requests AS (
 ),  joined as (
 
     SELECT merge_requests.*,
-           ARRAY_TO_STRING(agg_label,'|') AS masked_label_title,
+           ARRAY_TO_STRING(agg_labels.agg_label,'|') AS masked_label_title,
            merge_request_metrics.merged_at,
 
            CASE
             WHEN gitlab_org_projects.project_id IS NOT NULL
-             AND ARRAY_CONTAINS('community contribution'::variant, agg_labels)
+             AND ARRAY_CONTAINS('community contribution'::variant, agg_labels.agg_label)
               THEN TRUE
             ELSE FALSE
            END as is_community_contributor_related,
