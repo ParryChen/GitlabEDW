@@ -78,6 +78,7 @@ models:
       page_views:
         optional:
           enabled: false
+
     snowflake_spend:
       enabled: true
       base:
@@ -90,6 +91,7 @@ models:
     gitlab_snowflake:
       enabled: true
       materialized: view
+      post-hook: "alter table {{this}} suspend recluster"
 
       bamboohr:
         schema: sensitive
