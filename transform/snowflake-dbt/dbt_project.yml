@@ -91,7 +91,6 @@ models:
     gitlab_snowflake:
       enabled: true
       materialized: view
-      post-hook: "alter table {{this}} suspend recluster"
 
       bamboohr:
         schema: sensitive
