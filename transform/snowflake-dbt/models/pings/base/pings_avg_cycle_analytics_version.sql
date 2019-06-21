@@ -1,13 +1,12 @@
 {{ config({
     "schema": "analytics",
-    "post-hook": "grant select on {{this}} to role reporter",
-    "enabled": false
+    "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
 
 WITH source AS (
 
-  SELECT *
+  SELECT * 
   FROM {{ var("database") }}.version_db.avg_cycle_analytics
 
 ), renamed AS (
