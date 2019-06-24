@@ -1,4 +1,4 @@
-WITH source as (
+WITH source AS (
   SELECT *
   FROM {{ source('pings_tap_postgres', 'usage_data') }}
 )
@@ -31,5 +31,6 @@ SELECT  id,
         historical_max_users,
 
         parse_json(counts) as stats_used
+
 FROM source
 WHERE uuid IS NOT NULL

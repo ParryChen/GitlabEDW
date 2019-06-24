@@ -1,9 +1,9 @@
-with source as (
+with source AS (
 
   SELECT * 
   FROM {{ source('pings_tap_postgres', 'version_checks') }}
 
-), renamed as (
+), renamed AS (
 
   SELECT  id,
           host_id,
