@@ -1,7 +1,7 @@
 with source as (
 
   SELECT * 
-  FROM {{ var("database") }}.tap_postgres.version_db_version_checks
+  FROM {{ source('pings_tap_postgres', 'version_checks') }}
 
 ), renamed as (
 
@@ -19,4 +19,3 @@ with source as (
 
 SELECT * 
 FROM renamed
-WHERE created_at >= '2019-01-20'
