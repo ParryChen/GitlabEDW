@@ -53,7 +53,7 @@ models:
       warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
 
     logging:
-      schema: analytics_meta
+      schema: meta
       post-hook:
         - "grant select on {{this}} to role reporter"
 
@@ -79,13 +79,23 @@ models:
         optional:
           enabled: false
 
+    snowflake_spend:
+      enabled: true
+      base:
+        materialized: table
+      xf:
+        materialized: table
+      vars:
+        cost_per_credit: 2.55
+
     gitlab_snowflake:
       enabled: true
       materialized: view
 
       bamboohr:
+        schema: sensitive
+        enabled: true
         base:
-          enabled: true
           materialized: table
 
       customers:
@@ -112,6 +122,8 @@ models:
         xf:
           materialized: table
 
+      netsuite:
+        enabled: false
 
       netsuite_fivetran:
         enabled: true
@@ -129,6 +141,12 @@ models:
 
       pings:
         tags: ["product"]
+        base:
+          pings_avg_cycle_analytics_version:
+            enabled: false
+        base_unioned:
+          pings_avg_cycle_analytics:
+            enabled: false
         xf:
           enabled: true
           materialized: table
@@ -150,14 +168,6 @@ models:
         tags: ["product"]
         enabled: true
         xf:
-          materialized: table
-
-      snowflake:
-        base:
-          enabled: true
-          materialized: table
-        xf:
-          enabled: true
           materialized: table
 
       sfdc:
