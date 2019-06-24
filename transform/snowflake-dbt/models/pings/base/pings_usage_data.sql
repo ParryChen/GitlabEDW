@@ -1,6 +1,8 @@
 WITH source AS (
+
   SELECT *
   FROM {{ source('pings_tap_postgres', 'usage_data') }}
+
 )
 
 SELECT  id,
