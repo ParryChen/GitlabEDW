@@ -178,7 +178,7 @@ def id_query_generator(
         max_source_id = next(max_source_id_results)["id"].tolist()[0]
     except:
         logging.CRITICAL("Source Query Failed!")
-        raise
+        sys.exit(1)
     logging.info(f"Source Max ID: {max_source_id}")
 
     for id_pair in range_generator(max_target_id, max_source_id):
