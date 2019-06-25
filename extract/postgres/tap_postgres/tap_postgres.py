@@ -171,10 +171,14 @@ def id_query_generator(
     # Get the max ID from the source DB
     logging.info(f"Getting max ID from source_table: {source_table}")
     max_source_id_query = f"SELECT MAX(id) as id FROM {source_table}"
-    max_source_id_results = query_results_generator(
-        max_source_id_query, postgres_engine
-    )
-    max_source_id = next(max_source_id_results)["id"].tolist()[0]
+    try:
+        max_source_id_results = query_results_generator(
+            max_source_id_query, postgres_engine
+        )
+        max_source_id = next(max_source_id_results)["id"].tolist()[0]
+    except:
+        logging.CRITICAL("Source Query Failed!")
+        raise
     logging.info(f"Source Max ID: {max_source_id}")
 
     for id_pair in range_generator(max_target_id, max_source_id):
