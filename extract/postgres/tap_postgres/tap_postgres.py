@@ -56,7 +56,10 @@ def query_results_generator(
     Yield it back in chunks for scalability.
     """
 
-    query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=chunksize)
+    try:
+        query_df_iterator = pd.read_sql(sql=query, con=engine, chunksize=chunksize)
+    except:
+        raise
     return query_df_iterator
 
 
