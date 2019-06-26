@@ -1,7 +1,13 @@
+{{
+  config(
+    materialized = "table"
+  )
+}}
+
 WITH source AS (
 
-	SELECT *
-	FROM {{ var("database") }}.salesforce_stitch.bizible2__bizible_person__c
+    SELECT *
+    FROM {{ source('salesforce', 'bizible_person') }}
 
 ), renamed AS (
 
