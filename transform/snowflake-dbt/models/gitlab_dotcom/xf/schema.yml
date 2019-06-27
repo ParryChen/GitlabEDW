@@ -38,8 +38,12 @@ models:
           - not_null
       - name: audit_events_count
         description: the number of audit_events captured by the user during that month.
+        tests:
+          - not_null
       - name: period
         description: reflects the number of months between when a user joined and the month of the audit event(s). 
+        tests:
+          - not_null
 
   - name: gitlab_dotcom_users_xf
     description: '{{ doc("gitlab_dotcom_users_xf") }}'
