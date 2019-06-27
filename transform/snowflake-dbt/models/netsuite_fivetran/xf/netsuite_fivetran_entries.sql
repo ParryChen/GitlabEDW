@@ -15,10 +15,10 @@ accounting_periods AS (
 
 accounts AS (
      SELECT *
-     FROM {{ref('netsuite_fivetran_accounts')}}
+     FROM {{ref('netsuite_fivetran_account_xf')}}
 ),
 
-exchange_rates AS (
+currencies AS (
      SELECT *
      FROM {{ref('netsuite_fivetran_currencies')}}
 ),
@@ -38,23 +38,21 @@ consolidated_exchange_rates AS (
      FROM {{ref('netsuite_fivetran_consolidated_exchange_rates')}}
 ),
 
-journal_entries AS (
-
     SELECT
           t.transaction_id,
           t.transaction_type,
           t.transaction_date,
-          t.period_date,
-          t.subsidiary_id,
-          t.subsidiary_name,
-          t.currency_name                           AS transaction_currency_name,
+          ap.accounting_period_starting_date,
+          tl.subsidiary_id,
+          s.subsidiary_name,
+          c.currency_name                           AS transaction_currency_name,
           IFF(t.exchange_rate IS NULL,
-            er.exchange_rate,
+          t.exchange_rate,
             t.exchange_rate)                        AS exchange_rate,
           tl.account_name,
-          a.unique_account_code                     AS unique_account_code,
-          a.account_code                            AS account_code,
-          a.ultimate_account_code                   AS ultimate_account_code,
+          a.unique_account_number                     AS unique_account_number,
+          a.account_number                            AS account_number,
+          a.ultimate_account_number                   AS ultimate_account_number,
           COALESCE(tl.entity_name, tl.memo)         AS entity,
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
@@ -63,14 +61,12 @@ journal_entries AS (
           COALESCE(SUM(tl.credit), 0.00)            AS credit_amount
         FROM transactions t
         JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
-        JOIN accounting_periods ap    ON ap.accounting_period_id = t.posting_period_id
+        JOIN accounting_periods ap    ON ap.accounting_period_id = t.accounting_period_id
         JOIN accounts a               ON tl.account_id = a.account_id
-        JOIN subsidiaries s           ON t.subsidiary_id = s.subsidiary_id
+        JOIN subsidiaries s           ON tl.subsidiary_id = s.subsidiary_id
         LEFT JOIN departments d       ON d.department_id = tl.department_id
-        LEFT JOIN exchange_rates  er       ON DATE_TRUNC(DAY, t.transaction_date) = DATE_TRUNC(DAY, er.effective_date)
-          AND t.currency_id = er.transaction_currency_id
-          AND s.currency_name = er.base_currency_name
-        WHERE (ultimate_account_code BETWEEN '5000' AND '6999' AND ultimate_account_code != '5079')
+        LEFT JOIN currencies c     ON t.currency_id = c.currency_id
+        WHERE (ultimate_account_number BETWEEN '5000' AND '6999' AND ultimate_account_number != '5079')
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
 ), final as (
@@ -88,9 +84,9 @@ journal_entries AS (
             e.transaction_currency_name,
             e.exchange_rate,
             e.account_name,
-            e.account_code,
-            e.unique_account_code,
-            e.ultimate_account_code,
+            e.account_number,
+            e.unique_account_number,
+            e.ultimate_account_number,
             e.entity,
             e.posting_period_id,
             e.department_name,
