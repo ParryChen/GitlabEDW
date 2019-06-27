@@ -30,8 +30,8 @@ models:
       - name: masked_label_title
         description: '{{ doc("xf_visibility_documentation") }}'
 
- - name: gitlab_dotcom_audit_events_monthly_xf
-    description: '{{ doc("gitlab_dotcom_audit_events_monthly_xf") }}'
+  - name: gitlab_dotcom_user_audit_events_monthly
+    description: '{{ doc("gitlab_dotcom_user_audit_events_monthly") }}'
     columns:
       - name: user_id
         tests:

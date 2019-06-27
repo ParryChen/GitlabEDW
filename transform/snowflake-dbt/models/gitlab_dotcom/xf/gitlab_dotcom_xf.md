@@ -45,7 +45,7 @@ In order to achieve this we will build a CTE from the project table that contain
 {% enddocs %}
 
 
-{% docs gitlab_dotcom_user_audit_events_monthly_xf%}
+{% docs gitlab_dotcom_user_audit_events_monthly%}
 
 This model provides a summary of the audit_events table at the granularity of one row per user per month.
 
