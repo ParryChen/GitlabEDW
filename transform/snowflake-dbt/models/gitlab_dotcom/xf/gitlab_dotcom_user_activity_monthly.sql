@@ -42,8 +42,9 @@ WITH months AS ( -- Generate a series of every month
       skeleton.user_id,
       skeleton.user_created_at_month,
       skeleton.activity_month,
-      skeleton.period,
-      COALESCE(audit_events.audit_events_count, 0) AS audit_events_count
+      skeleton.period, 
+      COALESCE(audit_events.audit_events_count, 0) AS audit_events_count,
+      IFF(audit_events.audit_events_count > 0, TRUE, FALSE) AS user_was_active_in_month
     FROM skeleton
       LEFT JOIN audit_events
         ON skeleton.user_id = audit_events.author_id
