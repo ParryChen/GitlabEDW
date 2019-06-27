@@ -386,6 +386,9 @@ roles:
         owns:
             schemas:
                 - analytics.jwatson_scratch
+    - ksmith:
+        warehouses:
+            - reporting
 
     - mrodriguez:
         warehouses:
@@ -419,6 +422,10 @@ roles:
     - redash:
         warehouses: 
             - reporting  
+
+    - speters:
+        warehouses:
+            - reporting
 
     - ssichak:
         warehouses:
@@ -570,6 +577,13 @@ users:
             - reporter
             - jwatson      
 
+    - ksmith:
+        can_login: yes
+        member_of:
+            - ksmith
+            - securityadmin
+            - sysadmin
+
     - mpeychet:
         can_login: yes
         member_of:
@@ -605,6 +619,13 @@ users:
         member_of:
             - reporter
             - redash
+
+    - speters:
+        can_login: yes
+        member_of: 
+            - securityadmin
+            - speters
+            - sysadmin
 
     - ssichak:
         can_login: yes
