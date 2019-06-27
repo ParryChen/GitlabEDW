@@ -17,7 +17,7 @@ WITH months AS ( -- Generate a series of every month
       DATE_TRUNC(month, user_created_at) AS user_created_at_month
     FROM {{ref('gitlab_dotcom_users')}}
 
-), skeleton AS (
+), skeleton AS ( -- Create a framework of one row per user per month (after their creation date)
     SELECT
       users.user_id,
       users.user_created_at_month,
