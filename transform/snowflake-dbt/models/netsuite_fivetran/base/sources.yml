@@ -27,3 +27,4 @@ sources:
       - name: transaction_lines
       - name: transactions
       - name: vendors
+      - name: entity
