@@ -22,10 +22,10 @@ WITH months AS ( -- Generate a series of every month
       users.user_id,
       users.user_created_at_month,
       months.activity_month,
-      DATEDIFF(month, users.user_created_at_month, months.activity_month) AS period,
+      DATEDIFF(month, users.user_created_at_month, months.activity_month) AS period
     FROM users
       LEFT JOIN months
-        ON DATE_TRUNC('month', user_created_at) <= months.activity_month
+        ON DATE_TRUNC('month', user_created_at_month) <= months.activity_month
   
   ), audit_events AS (
 
