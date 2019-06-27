@@ -119,8 +119,9 @@ models:
       gitlab_dotcom:
         tags: ["product"]
         enabled: true
-        gitlab_dotcom_milestones:
-          enabled: false
+        base:
+          gitlab_dotcom_milestones:
+            enabled: false
         xf:
           materialized: table
 
