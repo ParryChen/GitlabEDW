@@ -23,4 +23,4 @@ SELECT a.*,
 
 FROM base_accounts AS a
   LEFT JOIN base_accounts AS b
-    ON a.parent_id = b.account_id
+    ON a.parent_account_id = b.account_id
