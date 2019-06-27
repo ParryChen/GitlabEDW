@@ -33,6 +33,13 @@ departments AS (
      FROM {{ref('netsuite_fivetran_departments')}}
 ),
 
+parent_departments AS (
+     SELECT *
+     FROM {{ref('netsuite_fivetran_departments')}}
+     WHERE parent_id IS NULL
+),
+
+
 entities AS (
      SELECT *
      FROM {{ref('netsuite_fivetran_entities')}}
@@ -61,7 +68,7 @@ consolidated_exchange_rates AS (
           COALESCE(e.entity_name, tl.memo)         AS entity,
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
-          COALESCE(d.parent_name, 'zNeed Accounting Reclass') AS parent_department_name,
+          COALESCE(pd.parent_name, 'zNeed Accounting Reclass') AS parent_department_name,
           COALESCE(SUM(tl.debit), 0.00)             AS debit_amount,
           COALESCE(SUM(tl.credit), 0.00)            AS credit_amount
         FROM transactions t
@@ -72,6 +79,7 @@ consolidated_exchange_rates AS (
         LEFT JOIN departments d       ON d.department_id = tl.department_id
         LEFT JOIN currencies c     ON t.currency_id = c.currency_id
         LEFT JOIN entities e       ON t.entity_id =  e.entity_id
+        LEFT JOIN parent_department pd  ON d.parent_id = pd.department_id
         WHERE (ultimate_account_number BETWEEN '5000' AND '6999' AND ultimate_account_number != '5079')
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
