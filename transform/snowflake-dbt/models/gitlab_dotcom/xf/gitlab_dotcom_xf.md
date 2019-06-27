@@ -51,7 +51,7 @@ This model provides a summary of the audit_events table at the granularity of on
 
 In months where a user does not record any audit events, a row will still be created with a count of zero.
 
-Audit events are often used as proxy for user activity, so this model allows for convenient MAU calculations without having to query the entire audit_events table. 
+Audit events are often used as a proxy for user activity, so this model allows for convenient MAU calculations without having to query the entire audit_events table. 
 
 This model provides `user_created_at_month` and `period` columns to allow for easy cohort and retention analysis. One difference between this model and the `gitlab_dotcom_retention_cohorts` model is that this model knows about activity for every single month, whereas the latter only uses the `created_at` and `last_activity_on` user timestamps and is forced to fill in the gaps for the months in the middle.
 
