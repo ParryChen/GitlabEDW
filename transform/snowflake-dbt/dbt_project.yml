@@ -79,15 +79,6 @@ models:
         optional:
           enabled: false
 
-    snowflake_spend:
-      enabled: true
-      base:
-        materialized: table
-      xf:
-        materialized: table
-      vars:
-        cost_per_credit: 2.55
-
     gitlab_snowflake:
       enabled: true
       materialized: view
