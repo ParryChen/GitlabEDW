@@ -30,6 +30,17 @@ models:
       - name: masked_label_title
         description: '{{ doc("xf_visibility_documentation") }}'
 
+ - name: gitlab_dotcom_audit_events_monthly_xf
+    description: '{{ doc("gitlab_dotcom_audit_events_monthly_xf") }}'
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+      - name: audit_events_count
+        description: the number of audit_events captured by the user during that month.
+      - name: period
+        description: reflects the number of months between when a user joined and the month of the audit event(s). 
+
   - name: gitlab_dotcom_users_xf
     description: '{{ doc("gitlab_dotcom_users_xf") }}'
     columns:

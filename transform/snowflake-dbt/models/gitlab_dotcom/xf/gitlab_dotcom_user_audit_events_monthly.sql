@@ -7,7 +7,7 @@
 WITH months AS ( -- Generate a series of every month
   
     SELECT
-      DATEADD('month', '-' || SEQ4(), DATE_TRUNC('month', CURRENT_DATE())) AS activity_month
+      DATEADD('month', '-' || SEQ4(), DATE_TRUNC('month', CURRENT_DATE())) AS skeleton_month
     FROM TABLE (GENERATOR(ROWCOUNT => 300))
 
 ), users AS (
@@ -21,11 +21,11 @@ WITH months AS ( -- Generate a series of every month
     SELECT
       users.user_id,
       users.user_created_at_month,
-      months.activity_month,
-      DATEDIFF(month, users.user_created_at_month, months.activity_month) AS period
+      months.skeleton_month,
+      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS period
     FROM users
       LEFT JOIN months
-        ON DATE_TRUNC('month', user_created_at_month) <= months.activity_month
+        ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
   
   ), audit_events AS (
 
@@ -41,17 +41,17 @@ WITH months AS ( -- Generate a series of every month
     SELECT
       skeleton.user_id,
       skeleton.user_created_at_month,
-      skeleton.activity_month,
+      skeleton.skeleton_month AS audit_event_month,
       skeleton.period, 
       COALESCE(audit_events.audit_events_count, 0) AS audit_events_count,
       IFF(audit_events.audit_events_count > 0, TRUE, FALSE) AS user_was_active_in_month
     FROM skeleton
       LEFT JOIN audit_events
         ON skeleton.user_id = audit_events.author_id
-        AND skeleton.activity_month = audit_events.audit_event_month
+        AND skeleton.skeleton_month = audit_events.audit_event_month
     ORDER BY 
       skeleton.user_id,
-      skeleton.activity_month
+      skeleton.skeleton_month
 
 )
 
