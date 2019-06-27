@@ -67,8 +67,7 @@ consolidated_exchange_rates AS (
           ap.accounting_period_id                   AS posting_period_id,
           d.department_name,
           COALESCE(pd.department_name, 'zNeed Accounting Reclass') AS parent_department_name,
-          IFF(SUM(tl.amount) >= 0, COALESCE(SUM(tl.amount), 0.00), 0.00)             AS debit_amount,
-          IFF(SUM(tl.amount) < 0, COALESCE(SUM(tl.amount), 0.00), 0.00)             AS credit_amount
+          COALESCE(SUM(tl.amount), 0.00)             AS amount,
         FROM transactions t
         JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
         JOIN accounting_periods ap    ON ap.accounting_period_id = t.accounting_period_id and rank_in_key = 1
