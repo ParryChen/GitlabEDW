@@ -54,7 +54,6 @@ consolidated_exchange_rates AS (
           t.transaction_id,
           t.transaction_type,
           t.transaction_date,
-          ap.accounting_period_starting_date as period_date,
           tl.subsidiary_id,
           s.subsidiary_name,
           c.currency_name                           AS transaction_currency_name,
@@ -64,13 +63,13 @@ consolidated_exchange_rates AS (
           a.account_number                            AS account_number,
           a.ultimate_account_number                   AS ultimate_account_number,
           COALESCE(e.entity_name, tl.memo)         AS entity,
-          ap.accounting_period_id                   AS posting_period_id,
+          t.accounting_period_id                   AS posting_period_id,
           d.department_name,
           COALESCE(pd.department_name, 'zNeed Accounting Reclass') AS parent_department_name,
           COALESCE(SUM(tl.amount), 0.00)             AS amount
         FROM transactions t
         JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
-        JOIN accounting_periods ap    ON ap.accounting_period_id = t.accounting_period_id and rank_in_key = 1
+--        JOIN accounting_periods ap    ON t.accounting_period_id = ap.accounting_period_id and ap.rank_in_key = 1
         JOIN accounts a               ON tl.account_id = a.account_id
         JOIN subsidiaries s           ON tl.subsidiary_id = s.subsidiary_id
         JOIN departments d       ON d.department_id = tl.department_id
@@ -79,7 +78,7 @@ consolidated_exchange_rates AS (
         LEFT JOIN parent_departments pd  ON d.parent_department_id = pd.department_id
         WHERE (ultimate_account_number BETWEEN '5000' AND '6999' AND ultimate_account_number != '5079')
         AND a.account_name NOT IN ('5079 - Intercompany COGS','6079 - Intercompany')
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
 ), final as (
 
@@ -87,7 +86,6 @@ consolidated_exchange_rates AS (
             e.transaction_id,
             e.transaction_type,
             e.transaction_date,
-            e.period_date,
             e.subsidiary_id,
             e.subsidiary_name,
             e.transaction_currency_name,
