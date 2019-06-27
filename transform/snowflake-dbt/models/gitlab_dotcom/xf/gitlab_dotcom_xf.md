@@ -45,6 +45,17 @@ In order to achieve this we will build a CTE from the project table that contain
 {% enddocs %}
 
 
+{% docs gitlab_dotcom_user_audit_events_monthly_xf%}
+
+This model provides a summary of the audit_events table at the granularity of one row per user per month.
+
+In months where a user does not record any audit events, a row will still be created with a count of zero.
+
+The `period` column reflects the number of months between when a user joined and the month of the audit event(s). 
+
+{% enddocs %}
+
+
 {% docs gitlab_dotcom_users_xf%}
 Adds account age cohorts to the users table, the defined cohorts are:
 
