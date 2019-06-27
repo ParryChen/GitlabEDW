@@ -9,7 +9,7 @@ transaction_lines AS (
 ),
 
 accounting_periods AS (
-     SELECT *
+     SELECT *, ROW_NUMBER() OVER (PARTITION BY accounting_period_id ORDER BY accounting_period_starting_date DESC) as rank_in_key
      FROM {{ref('netsuite_fivetran_accounting_periods')}}
 ),
 
@@ -48,7 +48,7 @@ entities AS (
 consolidated_exchange_rates AS (
      SELECT *
      FROM {{ref('netsuite_fivetran_consolidated_exchange_rates')}}
-), journal_entries AS (
+), entries AS (
 
     SELECT
           t.transaction_id,
@@ -71,7 +71,7 @@ consolidated_exchange_rates AS (
           IFF(SUM(tl.amount) < 0, COALESCE(SUM(tl.amount), 0.00), 0.00)             AS credit_amount
         FROM transactions t
         JOIN transaction_lines tl     ON t.transaction_id = tl.transaction_id
-        JOIN accounting_periods ap    ON ap.accounting_period_id = t.accounting_period_id
+        JOIN accounting_periods ap    ON ap.accounting_period_id = t.accounting_period_id and rank_in_key = 1
         JOIN accounts a               ON tl.account_id = a.account_id
         JOIN subsidiaries s           ON tl.subsidiary_id = s.subsidiary_id
         JOIN departments d       ON d.department_id = tl.department_id
@@ -79,6 +79,7 @@ consolidated_exchange_rates AS (
         JOIN entities e       ON t.entity_id =  e.entity_id
         LEFT JOIN parent_departments pd  ON d.parent_department_id = pd.department_id
         WHERE (ultimate_account_number BETWEEN '5000' AND '6999' AND ultimate_account_number != '5079')
+        AND a.account_name NOT IN ('5079 - Intercompany COGS','6079 - Intercompany')
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
 ), final as (
@@ -105,9 +106,9 @@ consolidated_exchange_rates AS (
              ELSE r.average_rate
             END AS consolidated_exchange,
             IFF(e.exchange_rate IS NULL, 1, e.exchange_rate) AS exchange_factor,
-            consolidated_exchange * e.debit_amount * exchange_factor AS debit_amount,
-            consolidated_exchange * e.credit_amount * exchange_factor AS credit_amount
-        FROM journal_entries e
+            IFF(e.transaction_type != 'VendorCredit' AND e.amount >= 0, consolidated_exchange * e.amount * exchange_factor, 0) AS debit_amount,
+            IFF(e.transaction_type = 'VendorCredit' OR e.amount < 0, ABS(consolidated_exchange * e.amount * exchange_factor), 0) AS credit_amount
+        FROM entries e
         LEFT JOIN consolidated_exchange_rates r
          ON CAST(r.accounting_period_id AS INTEGER) = e.posting_period_id
          AND CAST(r.from_subsidiary_id AS INTEGER) = e.subsidiary_id
