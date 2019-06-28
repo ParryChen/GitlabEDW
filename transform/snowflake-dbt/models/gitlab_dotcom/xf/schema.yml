@@ -40,7 +40,7 @@ models:
         description: The number of audit_events captured for the user during that month.
         tests:
           - not_null
-      - name: period
+      - name: months_since_join_date
         description: Reflects the number of months between when a user joined and the month of the audit event(s). 
         tests:
           - not_null

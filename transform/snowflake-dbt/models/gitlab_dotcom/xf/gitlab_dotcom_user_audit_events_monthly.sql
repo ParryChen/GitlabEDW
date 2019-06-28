@@ -22,7 +22,7 @@ WITH months AS (
       users.user_id,
       users.user_created_at_month,
       months.skeleton_month,
-      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS period
+      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date
     FROM users
       LEFT JOIN months
         ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
@@ -42,7 +42,7 @@ WITH months AS (
       skeleton.user_id,
       skeleton.user_created_at_month,
       skeleton.skeleton_month                                AS audit_event_month,
-      skeleton.period, 
+      skeleton.months_since_join_date, 
       COALESCE(audit_events.audit_events_count, 0)           AS audit_events_count,
       IFF(audit_events.audit_events_count > 0, TRUE, FALSE)  AS user_was_active_in_month
     FROM skeleton
