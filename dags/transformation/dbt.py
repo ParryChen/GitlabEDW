@@ -27,6 +27,7 @@ default_args = {
     "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
+    "slack_channel_override": "#dbt-runs",
     "owner": "airflow",
     "retries": 1,
     "retry_delay": timedelta(minutes=1),
@@ -101,6 +102,7 @@ xs_warehouse = f"""'{{warehouse_name: transforming_xs}}'"""
 dbt_run_cmd = f"""
     {git_cmd} &&
     cd analytics/transform/snowflake-dbt/ &&
+    exit 1 &&
     dbt deps --profiles-dir profile # install packages &&
     dbt seed --profiles-dir profile --target prod --vars {xs_warehouse} # seed data from csv &&
     dbt run --profiles-dir profile --target prod --exclude tag:product snapshots --vars {xs_warehouse} # run on small warehouse w/o product data or snapshots &&

@@ -24,6 +24,7 @@ def slack_failed_task(context):
     task_name = context["task"].task_id
     execution_date = str(context["execution_date"])
     task_instance = str(context["task_instance_key_str"])
+    slack_channel = context["slack_channel_override"]
 
     attachment = [
         {
@@ -40,7 +41,7 @@ def slack_failed_task(context):
 
     failed_alert = SlackAPIPostOperator(
         attachments=attachment,
-        channel="#analytics-pipelines",
+        channel=slack_channel,
         task_id="slack_failed",
         text=f"DAG: *{dag_name}* failed on task: *{task_name}*!",
         token=os.environ["SLACK_API_TOKEN"],
