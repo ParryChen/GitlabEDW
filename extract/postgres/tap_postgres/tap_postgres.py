@@ -267,6 +267,8 @@ def main(
                     engine=snowflake_engine,
                     table_name=table_name,
                 )
+                postgres_engine.dispose()
+                snowflake_engine.dispose()
             logging.info(f"Finished upload for table: {table}")
     return
 
