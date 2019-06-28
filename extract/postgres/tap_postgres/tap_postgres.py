@@ -8,6 +8,7 @@ from typing import Dict, List, Generator, Any
 
 import pandas as pd
 from fire import Fire
+import sqlalchemy
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
