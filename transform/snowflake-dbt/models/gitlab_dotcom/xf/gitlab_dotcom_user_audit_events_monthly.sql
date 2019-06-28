@@ -4,18 +4,18 @@
     })
 }}
 
-WITH months AS ( -- Generate a series of every month
+WITH months AS (
   
-    SELECT
-      DATEADD('month', '-' || SEQ4(), DATE_TRUNC('month', CURRENT_DATE())) AS skeleton_month
-    FROM TABLE (GENERATOR(ROWCOUNT => 300))
+    SELECT DISTINCT
+      first_day_of_month AS skeleton_month
+    FROM {{ ref('date_details') }}
 
 ), users AS (
 
     SELECT
       user_id,
       DATE_TRUNC(month, user_created_at) AS user_created_at_month
-    FROM {{ref('gitlab_dotcom_users')}}
+    FROM {{ ref('gitlab_dotcom_users') }}
 
 ), skeleton AS ( -- Create a framework of one row per user per month (after their creation date)
     SELECT
@@ -33,7 +33,7 @@ WITH months AS ( -- Generate a series of every month
       author_id,
       DATE_TRUNC(month, audit_event_created_at)  AS audit_event_month,
       COUNT(*)                                   AS audit_events_count
-    FROM {{ref('gitlab_dotcom_audit_events')}}
+    FROM {{ ref('gitlab_dotcom_audit_events') }}
     GROUP BY 1,2
 
 ), joined AS (
