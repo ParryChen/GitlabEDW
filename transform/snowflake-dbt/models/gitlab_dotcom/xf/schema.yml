@@ -41,7 +41,7 @@ models:
         tests:
           - not_null
       - name: period
-        description: reflects the number of months between when a user joined and the month of the audit event(s). 
+        description: Reflects the number of months between when a user joined and the month of the audit event(s). 
         tests:
           - not_null
 
