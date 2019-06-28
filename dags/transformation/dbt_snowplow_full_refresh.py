@@ -23,7 +23,9 @@ default_args = {
     "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
-    "slack_channel_override": "#dbt-runs",
+    "params":{
+        "slack_channel_override": "#dbt-runs",
+    },
     "owner": "airflow",
     "start_date": datetime(2019, 1, 1, 0, 0, 0),
 }
