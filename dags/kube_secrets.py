@@ -1,10 +1,5 @@
 from airflow.contrib.kubernetes.secret import Secret
 
-# Slack API Token
-SLACK_API_TOKEN = Secret(
-    "env", "SLACK_API_TOKEN", "airflow", "SLACK_API_TOKEN"
-)
-
 # BambooHR
 BAMBOOHR_API_TOKEN = Secret(
     "env", "BAMBOOHR_API_TOKEN", "airflow", "BAMBOOHR_API_TOKEN"
