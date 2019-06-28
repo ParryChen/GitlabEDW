@@ -55,4 +55,5 @@ WITH months AS ( -- Generate a series of every month
 
 )
 
-SELECT * FROM joined
+SELECT * 
+FROM joined
