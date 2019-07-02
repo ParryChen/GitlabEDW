@@ -120,7 +120,7 @@ snowflake_review_analytics: &snowflake_review_analytics
       - $SNOWFLAKE_TRANSFORM_DATABASE  # make sure the guard works
   except:
     changes:
-      - *.md
+      - /*.md
       - LICENSE
       - CODEOWNERS
       - .gitlab/*
@@ -311,7 +311,7 @@ review_stop:
       - $SNOWFLAKE_TRANSFORM_DATABASE  # make sure the guard works
   except:
     changes:
-      - *.md
+      - /*.md
       - LICENSE
       - CODEOWNERS
       - .gitlab/*
