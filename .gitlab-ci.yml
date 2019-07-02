@@ -52,7 +52,7 @@ python_checking: &python_checking
   tags:
     - analytics
   script:
-    -  pylint ../analytics/ --disable=C -reports=y --exit-zero
+    -  pylint ../analytics/ --disable=C --reports=y --exit-zero
   only:
     - branches
 
@@ -65,6 +65,7 @@ python_complexity: &python_complexity
     -  xenon --max-absolute A --max-modules A --max-average A .
   only:
     - branches
+  when: manual
 
 # Set up a new instance in CloudSQL for testing in MRs
 cloudsql_review: &cloudsql_review
