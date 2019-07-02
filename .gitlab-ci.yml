@@ -56,6 +56,16 @@ python_checking: &python_checking
   only:
     - branches
 
+python_complexity: &python_complexity
+  stage: review
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
+  tags:
+    - analytics
+  script:
+    -  xenon --max-absolute A --max-modules A --max-average A .
+  only:
+    - branches
+
 # Set up a new instance in CloudSQL for testing in MRs
 cloudsql_review: &cloudsql_review
   stage: review
