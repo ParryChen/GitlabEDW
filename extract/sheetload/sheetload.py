@@ -1,8 +1,8 @@
 import sys
+import re
 from io import StringIO
 from logging import exception, info, basicConfig
 from os import environ as env
-import re
 from time import time
 from typing import Dict, List
 from yaml import load
@@ -17,7 +17,7 @@ from gspread.exceptions import SpreadsheetNotFound
 from oauth2client.service_account import ServiceAccountCredentials
 from sqlalchemy.engine.base import Engine
 
-from common_utils import postgres_engine_factory, snowflake_engine_factory
+from gitlabdata import postgres_engine_factory, snowflake_engine_factory
 
 SHEETLOAD_SCHEMA = "sheetload"
 
