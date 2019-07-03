@@ -14,12 +14,12 @@ This is the primary repository of the Data Team at GitLab. The Data Team is a pa
 
 Our charter and goals are as follows:
 
-* Build a centralized data warehouse that can support data analysis requirements from all functional groups within the company.
-* Create a common data framework and governance practice.
-* Establish the single source of truth for company metrics.
-* Establish a change management processes for source systems.
-* Develop a Data Architecture plan (in conjunction with functional teams).
-* Develop a roadmap for systems evolution in alignment with the Company’s data architecture plan.
+* Build a centralized data warehouse that can support data analysis requirements from all functional groups within the company
+* Create a common data framework and governance practice
+* Establish the single source of truth for company metrics
+* Establish a change management processes for source systems
+* Develop a Data Architecture plan (in conjunction with functional teams)
+* Develop a roadmap for systems evolution in alignment with the Company’s data architecture plan
 
 ## Priorities
 
@@ -39,8 +39,6 @@ Like the rest of the company, we set quarterly objectives and key results. These
 * [Art Nasser explains Netsuite and Campaign Data](https://drive.google.com/open?id=1KUMa8zICI9_jQDqdyN7mGSWSLdw97h5-) (GitLab internal)
 
 * [Courtland Smith explains Marketing Dashboard needs](https://drive.google.com/open?id=1bjKWRdfUgcn0GfyB2rS3qdr_8nbRYAZu) (GitLab internal)
-
-* Taylor's talk at the 2018 Nashville Analytics Summit - Coming Soon
 
 * GitLab blog post about Meltano - https://news.ycombinator.com/item?id=17667399
   * Livestream chat with Sid and HN user slap_shot - https://www.youtube.com/watch?v=F8tEDq3K_pE
@@ -189,6 +187,16 @@ You should have:
 
 You can use `Command + Option + L` to format your file.
 
+#### Data Newsletters
+- [Data Science Roundup Newsletter](http://roundup.fishtownanalytics.com/)
+- [SF Data](http://weekly.sfdata.io/)
+- [Data is Plural](https://tinyletter.com/data-is-plural)
+- [DataEng Weekly](http://dataengweekly.com/)
+- [Data Elixir](https://dataelixir.com/)
+- [Data Science Weekly](https://www.datascienceweekly.org/)
+- [Normcore Tech](https://vicki.substack.com)
+- [The Carpentries](https://carpentries.topicbox.com/latest)
+
 #### Data Resources
 - [Fishtown Analytics Blog](https://blog.fishtownanalytics.com)
 - [Silota](http://www.silota.com/docs/recipes/)
@@ -201,6 +209,7 @@ You can use `Command + Option + L` to format your file.
 - [Airbnb](https://airbnb.io)
 
 #### SQL Learning Resources
+- [Chris Albon](https://chrisalbon.com/#postgresql)
 - [Mode SQL Tutorial](https://mode.com/sql-tutorial/introduction-to-sql/)
 - [Codecademy](https://www.codecademy.com/learn/learn-sql)
 - [DataQuest](https://www.dataquest.io/course/sql-fundamentals/)
@@ -210,16 +219,6 @@ You can use `Command + Option + L` to format your file.
 - [Stanford University Mini-Courses](https://lagunita.stanford.edu/courses/DB/2014/SelfPaced/about)
 - [The Data School by Chartio](https://dataschool.com/learn/inroduction-to-teaching-others-sql)
 - [W3Schools](https://www.w3schools.com/sql/default.asp)
-
-#### Data Newsletters
-- [Data Science Roundup Newsletter](http://roundup.fishtownanalytics.com/)
-- [SF Data](http://weekly.sfdata.io/)
-- [Data is Plural](https://tinyletter.com/data-is-plural)
-- [DataEng Weekly](http://dataengweekly.com/)
-- [Data Elixir](https://dataelixir.com/)
-- [Data Science Weekly](https://www.datascienceweekly.org/)
-- [Normcore Tech](https://vicki.substack.com)
-- [The Carpentries](https://carpentries.topicbox.com/latest)
 
 #### Data Visualization Resources
 - [Storytelling with Data](http://storytellingwithdata.com/)
@@ -240,7 +239,6 @@ You can use `Command + Option + L` to format your file.
 ## Contributing to the Data Team project
 
 We welcome contributions and improvements, please see the [contribution guidelines](CONTRIBUTING.md).
-
 
 ## License
 
