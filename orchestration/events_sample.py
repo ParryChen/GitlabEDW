@@ -7,7 +7,6 @@ from gitlabdata.orchestration_utils import snowflake_engine_factory
 from sqlalchemy.engine import Engine
 
 
-
 def main(engine: Engine) -> None:
     """
     Create the events_sample table with 5M max rows

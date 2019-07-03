@@ -49,7 +49,7 @@ def manifest_reader(file_path: str) -> Dict[str, Dict]:
 
 
 def query_results_generator(
-    query: str, engine: Engine, chunksize: int = 50_000
+    query: str, engine: Engine, chunksize: int = 50000
 ) -> pd.DataFrame:
     """
     Use pandas to run a sql query and load it into a dataframe.

@@ -8,7 +8,6 @@ from gitlabdata.orchestration_utils import snowflake_engine_factory
 from api import BambooAPI
 
 
-
 def upload_to_snowflake_stage(
     file: str, stage: str, table_path: str, type="json"
 ) -> None:
