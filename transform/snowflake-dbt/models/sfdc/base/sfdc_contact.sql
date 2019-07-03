@@ -88,7 +88,7 @@ WITH source AS (
       WHEN lead_source in ('DiscoverOrg')
         THEN 'DiscoverOrg'
       ELSE 'Other'
-  END                               AS net_new_source_categories
+  END                               AS net_new_source_categories,
     CASE
       WHEN lead_source in ('Web Chat', 'Request - Public Sector', 'Request - Professional Services', 'Request - Contact', 'Email Request')
         THEN 'Inbound Request'
