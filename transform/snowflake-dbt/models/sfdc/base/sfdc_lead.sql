@@ -93,8 +93,8 @@ WITH source AS (
       WHEN lead_source in ('DiscoverOrg')
         THEN 'DiscoverOrg'
       ELSE 'Other'
-  END                               AS net_new_source_categories
-  , CASE
+  END                               AS net_new_source_categories,
+    CASE
       WHEN lead_source in ('Web Chat', 'Request - Public Sector', 'Request - Professional Services', 'Request - Contact', 'Email Request')
         THEN 'Inbound Request'
       WHEN lead_source in ('Gated Content - General', 'Gated Content - Report', 'Gated Content - Video', 'Gated Content - Whitepaper')
@@ -126,7 +126,7 @@ WITH source AS (
       WHEN lead_source in ('OSS', 'Education')
         THEN 'EDU/OSS'
       ELSE 'Other'
-  END                               AS source_buckets
+  END                               AS source_buckets,
         --gitlab internal
 
         bdr_lu__c                   AS business_development_look_up,
