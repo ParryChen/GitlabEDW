@@ -66,7 +66,7 @@ WITH source AS (
                                     AS marketo_last_interesting_moment,
         mkto_si__last_interesting_moment_date__c 
                                     AS marketo_last_interesting_moment_date,
-  , CASE
+    CASE
       WHEN lead_source in ('CORE Check-Up')
         THEN 'Core'
       WHEN lead_source in ('GitLab Subscription Portal', 'Gitlab.com', 'GitLab.com', 'Trial - Gitlab.com', 'Trial - GitLab.com')
@@ -89,7 +89,7 @@ WITH source AS (
         THEN 'DiscoverOrg'
       ELSE 'Other'
   END                               AS net_new_source_categories
-  , CASE
+    CASE
       WHEN lead_source in ('Web Chat', 'Request - Public Sector', 'Request - Professional Services', 'Request - Contact', 'Email Request')
         THEN 'Inbound Request'
       WHEN lead_source in ('Gated Content - General', 'Gated Content - Report', 'Gated Content - Video', 'Gated Content - Whitepaper')
@@ -121,7 +121,7 @@ WITH source AS (
       WHEN lead_source in ('OSS', 'Education')
         THEN 'EDU/OSS'
       ELSE 'Other'
-  END                               AS source_buckets
+  END                               AS source_buckets,
 
         --gl info
         account_owner__c            AS account_owner,
