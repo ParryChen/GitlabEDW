@@ -29,9 +29,23 @@ standard_secrets = [
 
 # Dictionary containing the configuration values for the various Postgres DBs
 config_dict = {
+    "ci_stats": {
+        "dag_name": "ci_stats",
+        "env_vars": {"HOURS": "13"},
+        "extract_schedule_interval": "0 */6 * * *",
+        "task_name": "ci-stats",
+        "secrets": [
+            CI_STATS_DB_USER,
+            CI_STATS_DB_PASS,
+            CI_STATS_DB_HOST,
+            CI_STATS_DB_NAME,
+        ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 4 */1 * *",
+    },
     "gitlab_com": {
         "dag_name": "gitlab_com",
-        "env_vars": {"HOURS": "7"},
+        "env_vars": {"HOURS": "13"},
         "extract_schedule_interval": "0 */6 * * *",
         "task_name": "gitlab-com",
         "secrets": [
