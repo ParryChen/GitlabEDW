@@ -5,9 +5,10 @@ with bamboohr_directory as (
 
 ), hire_dates as (
 
-    SELECT *
-    FROM {{ ref ('bamboohr_employment_status') }}
-    WHERE termination_type IS NULL
+    SELECT effective_date, employee_id
+    FROM {{ ref ('bamboohr_compensation') }}
+    WHERE compensation_change_reason = 'Hire'
+
 
 ), termination_dates as (
 
