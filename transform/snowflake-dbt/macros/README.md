@@ -125,6 +125,19 @@ Used in:
 - sfdc_opportunity.sql
 - sfdc_account_deal_size_segmentation.sql
 
+## Skeleton Month ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/skeleton_month.sql))
+
+This macro returns a table of every first day of the month until current date. This macro is very useful to easily generate base skeleton month table that is used to design monthly event count tables per object (eg. per user, namespace...)
+
+Usage:
+```
+{{skeleton_month()}}
+```
+
+Used in:
+- gitlab_dotcom_group_audit_events_monthly.sql
+- gitlab_dotcom_user_audit_events_monthly.sql
+
 ## Stage Mapping ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/stage_mapping.sql))
 This macro takes in a product stage name, such as 'Verify', and returns a SQL aggregation statement that sums the number of users using that stage, based on the ping data. Product metrics are mapped to stages using the [ping_metrics_to_stage_mapping_data.csv](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/data/ping_metrics_to_stage_mapping_data.csv).
 ```
