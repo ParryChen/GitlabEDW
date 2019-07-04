@@ -11,7 +11,7 @@ WITH months AS (
       namespace_id AS group_id,
       DATE_TRUNC(month, namespace_created_at) AS group_created_at_month
     FROM {{ ref('gitlab_dotcom_namespaces') }}
-    WHERE namespace_type = 'group'
+    WHERE namespace_type = 'Group'
 ), skeleton AS ( -- Create a framework of one row per group per month (after their creation date)
     SELECT
       groups.group_id,
