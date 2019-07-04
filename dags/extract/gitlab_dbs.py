@@ -43,6 +43,20 @@ config_dict = {
         "start_date": datetime(2019, 5, 30),
         "sync_schedule_interval": "0 4 */1 * *",
     },
+    "customers": {
+        "dag_name": "customers",
+        "env_vars": {"DAYS": "1"},
+        "extract_schedule_interval": "0 */8 * * *",
+        "task_name": "customers",
+        "secrets": [
+            CUSTOMERS_DB_USER,
+            CUSTOMERS_DB_PASS,
+            CUSTOMERS_DB_HOST,
+            CUSTOMERS_DB_NAME,
+        ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 3 */1 * *",
+    },
     "gitlab_com": {
         "dag_name": "gitlab_com",
         "env_vars": {"HOURS": "13"},
@@ -71,6 +85,34 @@ config_dict = {
         "start_date": datetime(2019, 5, 30),
         "sync_schedule_interval": "0 4 */1 * *",
     },
+    "license": {
+        "dag_name": "license",
+        "env_vars": {"DAYS": "1"},
+        "extract_schedule_interval": "0 */8 * * *",
+        "task_name": "license",
+        "secrets": [
+            LICENSE_DB_USER,
+            LICENSE_DB_PASS,
+            LICENSE_DB_HOST,
+            LICENSE_DB_NAME,
+        ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 4 */1 * *",
+    },
+    "version": {
+        "dag_name": "version",
+        "env_vars": {"DAYS": "1","AVG_CYCLE_ANALYTICS_ID": "1",},
+        "extract_schedule_interval": "0 */8 * * *",
+        "task_name": "version",
+        "secrets": [
+            VERSION_DB_USER,
+            VERSION_DB_PASS,
+            VERSION_DB_HOST,
+            VERSION_DB_NAME,
+        ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 4 */1 * *",
+    },
 }
 
 # Loop through each config_dict and generate a DAG
@@ -86,17 +128,19 @@ for source_name, config in config_dict.items():
         "retry_delay": timedelta(minutes=1),
         "start_date": config["start_date"],
     }
-    with DAG(
+    extract_dag =  DAG(
         f"{config['dag_name']}_db_extract",
         default_args=extract_dag_args,
         schedule_interval=config["extract_schedule_interval"],
-    ) as extract_dag:
+    )
+
+    with extract_dag:
 
         # Extract Task
         incremental_cmd = f"""
             git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
             cd analytics/extract/postgres/tap_postgres/ &&
-            python tap_postgres.py tap ../manifests/{config['dag_name']}_manifest.yaml --incremental_only
+            python tap_postgres.py tap ../manifests/{config['dag_name']}_db_manifest.yaml --incremental_only
         """
         incremental_extract = KubernetesPodOperator(
             **gitlab_defaults,
@@ -108,6 +152,7 @@ for source_name, config in config_dict.items():
             cmds=["/bin/bash", "-c"],
             arguments=[incremental_cmd],
         )
+    globals()[f"{config['dag_name']}_db_extract"] = extract_dag
 
     # Sync DAG
     sync_dag_args = {
@@ -119,16 +164,18 @@ for source_name, config in config_dict.items():
         "retry_delay": timedelta(minutes=3),
         "start_date": config["start_date"],
     }
-    with DAG(
+    sync_dag =  DAG(
         f"{config['dag_name']}_db_sync",
         default_args=sync_dag_args,
         schedule_interval=config["sync_schedule_interval"],
-    ) as sync_dag:
+    )
+
+    with sync_dag:
         # Sync Task
         sync_cmd = f"""
             git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
             cd analytics/extract/postgres/tap_postgres/ &&
-            python tap_postgres.py tap ../manifests/{config['dag_name']}_manifest.yaml --sync
+            python tap_postgres.py tap ../manifests/{config['dag_name']}_db_manifest.yaml --sync
         """
         sync_extract = KubernetesPodOperator(
             **gitlab_defaults,
@@ -144,7 +191,7 @@ for source_name, config in config_dict.items():
         scd_cmd = f"""
             git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
             cd analytics/extract/postgres/tap_postgres/ &&
-            python tap_postgres.py tap ../manifests/{config['dag_name']}_manifest.yaml --scd_only
+            python tap_postgres.py tap ../manifests/{config['dag_name']}_db_manifest.yaml --scd_only
         """
         scd_extract = KubernetesPodOperator(
             **gitlab_defaults,
@@ -157,3 +204,4 @@ for source_name, config in config_dict.items():
             arguments=[scd_cmd],
         )
         sync_extract >> scd_extract
+    globals()[f"{config['dag_name']}_db_sync"] = sync_dag
