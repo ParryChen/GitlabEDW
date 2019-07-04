@@ -42,7 +42,21 @@ config_dict = {
         ],
         "start_date": datetime(2019, 5, 30),
         "sync_schedule_interval": "0 2 */1 * *",
-    }
+    },
+    "gitlab_profiler": {
+        "dag_name": "gitlab_profiler",
+        "env_vars": {"DAYS": "2"},
+        "extract_schedule_interval": "0 0 */1 * *",
+        "task_name": "gitlab-profiler",
+        "secrets": [
+            GITLAB_PROFILER_DB_USER,
+            GITLAB_PROFILER_DB_PASS,
+            GITLAB_PROFILER_DB_HOST,
+            GITLAB_PROFILER_DB_NAME,
+        ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 4 */1 * *",
+    },
 }
 
 # Loop through each config_dict and generate a DAG
