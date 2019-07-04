@@ -90,26 +90,16 @@ config_dict = {
         "env_vars": {"DAYS": "1"},
         "extract_schedule_interval": "0 */8 * * *",
         "task_name": "license",
-        "secrets": [
-            LICENSE_DB_USER,
-            LICENSE_DB_PASS,
-            LICENSE_DB_HOST,
-            LICENSE_DB_NAME,
-        ],
+        "secrets": [LICENSE_DB_USER, LICENSE_DB_PASS, LICENSE_DB_HOST, LICENSE_DB_NAME],
         "start_date": datetime(2019, 5, 30),
         "sync_schedule_interval": "0 4 */1 * *",
     },
     "version": {
         "dag_name": "version",
-        "env_vars": {"DAYS": "1","AVG_CYCLE_ANALYTICS_ID": "1",},
+        "env_vars": {"DAYS": "1", "AVG_CYCLE_ANALYTICS_ID": "1"},
         "extract_schedule_interval": "0 */8 * * *",
         "task_name": "version",
-        "secrets": [
-            VERSION_DB_USER,
-            VERSION_DB_PASS,
-            VERSION_DB_HOST,
-            VERSION_DB_NAME,
-        ],
+        "secrets": [VERSION_DB_USER, VERSION_DB_PASS, VERSION_DB_HOST, VERSION_DB_NAME],
         "start_date": datetime(2019, 5, 30),
         "sync_schedule_interval": "0 4 */1 * *",
     },
@@ -128,7 +118,7 @@ for source_name, config in config_dict.items():
         "retry_delay": timedelta(minutes=1),
         "start_date": config["start_date"],
     }
-    extract_dag =  DAG(
+    extract_dag = DAG(
         f"{config['dag_name']}_db_extract",
         default_args=extract_dag_args,
         schedule_interval=config["extract_schedule_interval"],
@@ -164,7 +154,7 @@ for source_name, config in config_dict.items():
         "retry_delay": timedelta(minutes=3),
         "start_date": config["start_date"],
     }
-    sync_dag =  DAG(
+    sync_dag = DAG(
         f"{config['dag_name']}_db_sync",
         default_args=sync_dag_args,
         schedule_interval=config["sync_schedule_interval"],
