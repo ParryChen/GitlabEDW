@@ -20,7 +20,16 @@ standard_pod_env_vars = {
     if GIT_BRANCH == "master"
     else f"{GIT_BRANCH}_ANALYTICS",
 }
+standard_secrets = [
+    PG_PORT,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_WAREHOUSE,
+    SNOWFLAKE_LOAD_ROLE,
+]
 
+# Dictionary containing the configuration values for the various Postgres DBs
 config_dict = {
     "gitlab_com": {
         "dag_name": "gitlab_com",
@@ -34,6 +43,7 @@ config_dict = {
     }
 }
 
+# Loop through each config_dict and generate a DAG
 for source_name, config in config_dict.items():
 
     # Extract DAG
@@ -49,7 +59,7 @@ for source_name, config in config_dict.items():
     with DAG(
         f"{config['dag_name']}_db_extract",
         default_args=extract_dag_args,
-        schedule_interval=config["schedule_interval"],
+        schedule_interval=config["extract_schedule_interval"],
     ) as extract_dag:
 
         # Extract Task
@@ -63,90 +73,58 @@ for source_name, config in config_dict.items():
             image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
             task_id=f"{config['task_name']}-db-incremental",
             name=f"{config['task_name']}-db-incremental",
-            secrets=[
-                PG_PORT,
-                SNOWFLAKE_LOAD_USER,
-                SNOWFLAKE_LOAD_PASSWORD,
-                SNOWFLAKE_ACCOUNT,
-                SNOWFLAKE_LOAD_WAREHOUSE,
-                SNOWFLAKE_LOAD_ROLE,
-            ]
-            + config["secrets"],
-            env_vars=pod_env_vars,
+            secrets=standard_secrets + config["secrets"],
+            env_vars={**standard_pod_env_vars, **config["env_vars"]},
             cmds=["/bin/bash", "-c"],
             arguments=[incremental_cmd],
             dag=extract_dag,
         )
 
-# Sync DAG
-sync_dag_args = {
-    "catchup": False,
-    "depends_on_past": False,
-    "on_failure_callback": slack_failed_task,
-    "owner": "airflow",
-    "retries": 0,
-    "retry_delay": timedelta(minutes=3),
-    "start_date": datetime(2019, 5, 31),
-}
-sync_dag = DAG(
-    "gitlab_com_db_sync", default_args=sync_dag_args, schedule_interval="0 2 */1 * *"
-)
-# Sync Task
-sync_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
-    cd analytics/extract/postgres/ &&
-    python tap_postgres/tap_postgres.py tap manifests/gitlab_com_manifest.yaml --sync
-"""
-gitlab_com_db_sync = KubernetesPodOperator(
-    **gitlab_defaults,
-    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-sync",
-    name="gitlab-com-db-sync",
-    secrets=[
-        GITLAB_COM_DB_USER,
-        GITLAB_COM_DB_PASS,
-        GITLAB_COM_DB_HOST,
-        GITLAB_COM_DB_NAME,
-        PG_PORT,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_ROLE,
-    ],
-    env_vars=pod_env_vars,
-    cmds=["/bin/bash", "-c"],
-    arguments=[sync_cmd],
-    dag=sync_dag,
-)
-# SCD Task
-scd_cmd = f"""
-    git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
-    cd analytics/extract/postgres/ &&
-    python tap_postgres/tap_postgres.py tap manifests/gitlab_com_manifest.yaml --scd_only
-"""
-gitlab_com_db_scd = KubernetesPodOperator(
-    **gitlab_defaults,
-    image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
-    task_id="gitlab-com-db-scd",
-    name="gitlab-com-db-scd",
-    secrets=[
-        GITLAB_COM_DB_USER,
-        GITLAB_COM_DB_PASS,
-        GITLAB_COM_DB_HOST,
-        GITLAB_COM_DB_NAME,
-        PG_PORT,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_ROLE,
-    ],
-    env_vars=pod_env_vars,
-    cmds=["/bin/bash", "-c"],
-    arguments=[scd_cmd],
-    dag=sync_dag,
-)
-gitlab_com_db_sync >> gitlab_com_db_scd
+    # Sync DAG
+    sync_dag_args = {
+        "catchup": False,
+        "depends_on_past": False,
+        "on_failure_callback": slack_failed_task,
+        "owner": "airflow",
+        "retries": 0,
+        "retry_delay": timedelta(minutes=3),
+        "start_date": config["start_date"],
+    }
+    with DAG(
+        f"{config['dag_name']}_db_sync",
+        default_args=sync_dag_args,
+        schedule_interval=config["sync_schedule_interval"],
+    ) as sync_dag:
+        # Sync Task
+        sync_cmd = f"""
+            git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+            cd analytics/extract/postgres/tap_postgres/ &&
+            python tap_postgres.py tap ../manifests/{config['dag_name']}_manifest.yaml --sync
+        """
+        sync_extract = KubernetesPodOperator(
+            **gitlab_defaults,
+            image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
+            task_id=f"{config['task_name']}-db-sync",
+            name="{config['task_name']}-db-sync",
+            secrets=standard_secrets + config["secrets"],
+            env_vars={**standard_pod_env_vars, **config["env_vars"]},
+            cmds=["/bin/bash", "-c"],
+            arguments=[sync_cmd],
+        )
+        # SCD Task
+        scd_cmd = f"""
+            git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
+            cd analytics/extract/postgres/ &&
+            python tap_postgres/tap_postgres.py tap manifests/{config['dag_name']}_manifest.yaml --scd_only
+        """
+        scd_extract = KubernetesPodOperator(
+            **gitlab_defaults,
+            image="registry.gitlab.com/gitlab-data/data-image/data-image:latest",
+            task_id=f"{config['task_name']}-db-scd",
+            name=f"{config['task_name']}-db-scd",
+            secrets=standard_secrets + config["secrets"],
+            env_vars={**standard_pod_env_vars, **config["env_vars"]},
+            cmds=["/bin/bash", "-c"],
+            arguments=[scd_cmd],
+        )
+        sync_extract >> scd_extract
