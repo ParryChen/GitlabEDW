@@ -5,32 +5,13 @@
 }}
 
 WITH months AS (
-
-    SELECT DISTINCT
-      first_day_of_month AS skeleton_month
-    FROM {{ ref('date_details') }}
-    WHERE first_day_of_month < CURRENT_DATE
-
+    {{skeleton_month()}}
 ), groups AS (
-
     SELECT
       namespace_id AS group_id,
       DATE_TRUNC(month, namespace_created_at) AS group_created_at_month
     FROM {{ ref('gitlab_dotcom_namespaces') }}
     WHERE namespace_type = 'group'
-
--- ), group_members AS (
---     SELECT
---       members.member_id,
---       groups.group_id,
---       members.user_id
---     FROM groups
---     LEFT JOIN {{ ref('gitlab_dotcom_members') }} AS members
---       ON groups.namespace_id = members.source_id
---         AND source_type = 'Namespace'
---         -- I AM NOT SURE ABOUT THIS CONDITION
---         -- DIFFERENCE BETWEEN GROUP MEMBER AND PROJECT MEMBER
---         AND members.type = 'GroupMember'
 ), skeleton AS ( -- Create a framework of one row per group per month (after their creation date)
     SELECT
       groups.group_id,
@@ -40,9 +21,7 @@ WITH months AS (
     FROM groups
       LEFT JOIN months
         ON DATE_TRUNC('month', group_created_at_month) <= months.skeleton_month
-
 ), audit_events AS (
-
     SELECT
       entity_id AS group_id,
       DATE_TRUNC(month, audit_event_created_at)  AS audit_event_month,
