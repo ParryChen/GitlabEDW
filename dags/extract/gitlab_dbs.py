@@ -12,9 +12,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 standard_pod_env_vars = {
-    "CI_PROJECT_DIR": "/analytics",
     "EXECUTION_DATE": "{{ execution_date }}",
-    "HOURS": "7",
     "SNOWFLAKE_LOAD_DATABASE": "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
     "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
     if GIT_BRANCH == "master"
@@ -33,6 +31,8 @@ standard_secrets = [
 config_dict = {
     "gitlab_com": {
         "dag_name": "gitlab_com",
+        "env_vars": {"HOURS": "7"},
+        "extract_schedule_interval": "0 */6 * * *",
         "task_name": "gitlab-com",
         "secrets": [
             GITLAB_COM_DB_USER,
@@ -40,6 +40,8 @@ config_dict = {
             GITLAB_COM_DB_HOST,
             GITLAB_COM_DB_NAME,
         ],
+        "start_date": datetime(2019, 5, 30),
+        "sync_schedule_interval": "0 2 */1 * *",
     }
 }
 
@@ -77,7 +79,6 @@ for source_name, config in config_dict.items():
             env_vars={**standard_pod_env_vars, **config["env_vars"]},
             cmds=["/bin/bash", "-c"],
             arguments=[incremental_cmd],
-            dag=extract_dag,
         )
 
     # Sync DAG
@@ -114,8 +115,8 @@ for source_name, config in config_dict.items():
         # SCD Task
         scd_cmd = f"""
             git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-            cd analytics/extract/postgres/ &&
-            python tap_postgres/tap_postgres.py tap manifests/{config['dag_name']}_manifest.yaml --scd_only
+            cd analytics/extract/postgres/tap_postgres/ &&
+            python tap_postgres.py tap ../manifests/{config['dag_name']}_manifest.yaml --scd_only
         """
         scd_extract = KubernetesPodOperator(
             **gitlab_defaults,
