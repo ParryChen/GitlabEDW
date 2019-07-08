@@ -13,7 +13,6 @@ tables:
       , auth_type
       , html_url
       , sql_url
-      , status_code
       , gitlab_version
       , view_time_ms
       , sql_time_ms
