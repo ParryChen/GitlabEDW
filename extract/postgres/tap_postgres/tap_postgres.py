@@ -65,11 +65,7 @@ def query_results_generator(
 
 
 def dataframe_uploader(
-    dataframe: pd.DataFrame,
-    engine: Engine,
-    table_name: str,
-    schema: str,
-    if_exists: str,
+    dataframe: pd.DataFrame, engine: Engine, table_name: str, schema: str
 ) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
@@ -83,12 +79,7 @@ def dataframe_uploader(
         lambda x: x[:4_194_304] if isinstance(x, str) else x
     )  # shorten strings that are too long
     dataframe.to_sql(
-        name=table_name,
-        con=engine,
-        schema=schema,
-        if_exists=if_exists,
-        index=False,
-        chunksize=10000,
+        name=table_name, con=engine, schema=schema, index=False, chunksize=10000
     )
 
 
@@ -97,7 +88,6 @@ def upload_orchestrator(
     engine: Engine,
     table_name: str,
     schema: str = "tap_postgres",
-    drop_first: bool = False,
 ) -> None:
     """
     Handle the logic of uploading and logging an iterable DataFrame.
@@ -105,18 +95,10 @@ def upload_orchestrator(
 
     chunk_counter = 0
     for chunk_df in results_chunker:
-        if drop_first and chunk_counter == 0:
-            if_exists = "replace"
-        else:
-            if_exists = "append"
         row_count = chunk_df.shape[0]
         logging.info(f"Uploading {row_count} records to snowflake...")
         dataframe_uploader(
-            dataframe=chunk_df,
-            engine=engine,
-            table_name=table_name,
-            schema=schema,
-            if_exists=if_exists,
+            dataframe=chunk_df, engine=engine, table_name=table_name, schema=schema
         )
         chunk_counter += row_count
         logging.info(f"{chunk_counter} total records uploaded...")
@@ -228,6 +210,20 @@ def id_query_generator(
     return
 
 
+def chunk_and_upload(
+    query: str, source_engine: Engine, target_engine: Engine, target_table: str
+) -> None:
+    """
+    Call the results chunker and then pass the results to the upload_orchestrator.
+    """
+
+    results_chunker = query_results_generator(query, source_engine)
+    # Upload the dataframe generator to the data warehouse
+    upload_orchestrator(
+        results_chunker=results_chunker, engine=target_engine, table_name=table_name
+    )
+
+
 def main(
     file_path: str,
     incremental_only: bool = False,
@@ -288,14 +284,7 @@ def main(
             )
             # Iterate through the generated queries
             for query in id_queries:
-                results_chunker = query_results_generator(query, postgres_engine)
-                upload_orchestrator(
-                    results_chunker=results_chunker,
-                    engine=snowflake_engine,
-                    table_name=table_name,
-                )
-            postgres_engine.dispose()
-            snowflake_engine.dispose()
+                chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
         elif sync and "{EXECUTION_DATE}" not in raw_query:
             results_chunker: List[None] = []
         # If incremental mode and the model isn't incremental, do nothing
@@ -307,15 +296,6 @@ def main(
         else:
             query = raw_query.format(**env)
             logging.info(query)
-            results_chunker = query_results_generator(query, postgres_engine)
-            # Upload the dataframe generator to the data warehouse
-            upload_orchestrator(
-                results_chunker=results_chunker,
-                engine=snowflake_engine,
-                table_name=table_name,
-            )
-            postgres_engine.dispose()
-            snowflake_engine.dispose()
         logging.info(f"Finished upload for table: {table}")
 
         # Drop the original table and rename the temp table
@@ -333,6 +313,8 @@ def main(
             finally:
                 connection.close()
                 snowflake_engine.dispose()
+        postgres_engine.dispose()
+        snowflake_engine.dispose()
 
     return
 
