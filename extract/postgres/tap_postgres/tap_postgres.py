@@ -79,7 +79,12 @@ def dataframe_uploader(
         lambda x: x[:4_194_304] if isinstance(x, str) else x
     )  # shorten strings that are too long
     dataframe.to_sql(
-        name=table_name, con=engine, schema=schema, index=False, chunksize=10000
+        name=table_name,
+        con=engine,
+        schema=schema,
+        index=False,
+        if_exists="append",
+        chunksize=10000,
     )
 
 
