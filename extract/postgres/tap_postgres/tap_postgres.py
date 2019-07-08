@@ -144,28 +144,34 @@ def range_generator(
     return
 
 
-def check_for_existing_table():
+def schema_change(
+    schema: str,
+    source_engine: Engine,
+    source_table: str,
+    target_engine: Engine,
+    target_table: str,
+) -> bool:
     """
-    Check if the table schema has changed.
+    Query the source table with the new query to get the columns, then check
+    what columns currently exist in the DW. Return a bool depending on whether
+    there has been a change or not.
     """
 
-    try:
-        if engine.has_table(table, schema):
-            existing_table = pd.read_sql_table(table, engine, schema)
-            if "_updated_at" in existing_table.columns and existing_table.drop(
-                "_updated_at", axis=1
-            ).equals(data):
-                info('Table "{}" has not changed. Aborting upload.'.format(table))
-                return False
-            else:
-                engine.connect().execute(
-                    "DROP TABLE {}.{} CASCADE".format(schema, table)
-                )
-    except Exception as e:
-        info(repr(e))
-        raise
+    column_query = f"select * from {0} where id = (select max(id) from {0}) limit 1"
+    # Get the columns from the current query
+    source_columns = pd.read_sql(
+        sql=query.format(source_table), con=source_engine
+    ).columns
 
-    return foo
+    # Get the columns from the target_table
+    target_columns = (
+        pd.read_sql(sql=query.format(f"{schema}.{target_table}"), con=source_engine)
+        .drop(axis=1, columns=["_uploaded_at"])
+        .columns
+    )
+
+    return True if set(source_columns) == set(target_columns) else False
+
 
 def id_query_generator(
     source_table: str,
@@ -263,7 +269,13 @@ def main(
                 id_queries = id_query_generator(
                     table, table_name, raw_query, snowflake_engine, postgres_engine
                 )
-                check_for_existing_table()
+                schema_change(
+                    schema="tap_postgres",
+                    source_engine=postgres_engine,
+                    source_table=table,
+                    target_engine=snowflake_engine,
+                    target_table=table_name,
+                )
                 # Iterate through the generated queries
                 for query in id_queries:
                     results_chunker = query_results_generator(query, postgres_engine)
