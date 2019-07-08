@@ -144,6 +144,29 @@ def range_generator(
     return
 
 
+def check_for_existing_table():
+    """
+    Check if the table schema has changed.
+    """
+
+    try:
+        if engine.has_table(table, schema):
+            existing_table = pd.read_sql_table(table, engine, schema)
+            if "_updated_at" in existing_table.columns and existing_table.drop(
+                "_updated_at", axis=1
+            ).equals(data):
+                info('Table "{}" has not changed. Aborting upload.'.format(table))
+                return False
+            else:
+                engine.connect().execute(
+                    "DROP TABLE {}.{} CASCADE".format(schema, table)
+                )
+    except Exception as e:
+        info(repr(e))
+        raise
+
+    return foo
+
 def id_query_generator(
     source_table: str,
     target_table: str,
@@ -240,6 +263,7 @@ def main(
                 id_queries = id_query_generator(
                     table, table_name, raw_query, snowflake_engine, postgres_engine
                 )
+                check_for_existing_table()
                 # Iterate through the generated queries
                 for query in id_queries:
                     results_chunker = query_results_generator(query, postgres_engine)
