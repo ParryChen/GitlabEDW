@@ -1,15 +1,15 @@
+"""This module pulls data from postgres and uploads it to snowflake."""
 import logging
 import os
 import sys
-import yaml
-from functools import reduce
 from time import time
 from typing import Dict, List, Generator, Any
+import yaml
 
-import pandas as pd
-import sqlalchemy
 from fire import Fire
 from gitlabdata.orchestration_utils import snowflake_engine_factory
+import pandas as pd
+import sqlalchemy
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 
@@ -70,7 +70,6 @@ def dataframe_uploader(
     table_name: str,
     schema: str,
     if_exists: str,
-    chunksize: int = 10000,
 ) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
@@ -89,9 +88,8 @@ def dataframe_uploader(
         schema=schema,
         if_exists=if_exists,
         index=False,
-        chunksize=chunksize,
+        chunksize=10000,
     )
-    return
 
 
 def upload_orchestrator(
@@ -122,7 +120,6 @@ def upload_orchestrator(
         )
         chunk_counter += row_count
         logging.info(f"{chunk_counter} total records uploaded...")
-    return
 
 
 def range_generator(
@@ -141,8 +138,6 @@ def range_generator(
         start += step
         stop -= step
 
-    return
-
 
 def check_if_schema_changed(
     schema: str,
@@ -160,17 +155,19 @@ def check_if_schema_changed(
     column_query = f"select * from {0} where id = (select max(id) from {0}) limit 1"
     # Get the columns from the current query
     source_columns = pd.read_sql(
-        sql=query.format(source_table), con=source_engine
+        sql=column_query.format(source_table), con=source_engine
     ).columns
 
     # Get the columns from the target_table
     target_columns = (
-        pd.read_sql(sql=query.format(f"{schema}.{target_table}"), con=source_engine)
+        pd.read_sql(
+            sql=column_query.format(f"{schema}.{target_table}"), con=target_engine
+        )
         .drop(axis=1, columns=["_uploaded_at"])
         .columns
     )
 
-    return True if set(source_columns) == set(target_columns) else False
+    return set(source_columns) == set(target_columns)
 
 
 def id_query_generator(
@@ -197,7 +194,7 @@ def id_query_generator(
             max_target_id_query, snowflake_engine
         )
         max_target_id = next(max_target_id_results)["id"].tolist()[0]
-    except:
+    except Exception as e:
         max_target_id = 0
     logging.info(f"Target Max ID: {max_target_id}")
 
@@ -317,7 +314,7 @@ def main(
             if schema_changed:
                 try:
                     connection = snowflake_engine.connect()
-                    connection.execute(f"drop table tap_postgres.{original_table_name}")
+                    connection.execute(f"drop table tap_postgres.{final_table_name}")
                     connection.execute(
                         f"alter table tap_postgres.table_name rename tap_postgres.{table_name}"
                     )
