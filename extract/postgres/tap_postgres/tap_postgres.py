@@ -303,10 +303,10 @@ def main(
         if schema_changed:
             try:
                 connection = snowflake_engine.connect()
-                connection.execute(f"drop table tap_postgres.{final_table_name}")
+                connection.execute(f"DROP TABLE tap_postgres.{final_table_name}")
                 logging.info(f"Dropped table: {final_table_name}")
                 connection.execute(
-                    f"alter table tap_postgres.{table_name} rename tap_postgres.{final_table_name}"
+                    f"ALTER TABLE tap_postgres.{table_name} RENAME TO tap_postgres.{final_table_name}"
                 )
                 logging.info(f"Table altered from {table_name} to {final_table_name}")
             finally:
