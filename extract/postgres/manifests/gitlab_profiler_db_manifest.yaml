@@ -14,7 +14,6 @@ tables:
       , html_url
       , sql_url
       , gitlab_version
-      , status_code
       , view_time_ms
       , sql_time_ms
       , total_ms
