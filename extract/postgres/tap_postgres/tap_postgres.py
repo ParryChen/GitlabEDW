@@ -273,6 +273,7 @@ def main(
             if schema_changed:
                 final_table_name = table_name
                 table_name = f"{table_name}_temp"
+                sync = True
 
             # If sync mode and the model is incremental, sync based on ID
             if sync and "{EXECUTION_DATE}" in raw_query:
