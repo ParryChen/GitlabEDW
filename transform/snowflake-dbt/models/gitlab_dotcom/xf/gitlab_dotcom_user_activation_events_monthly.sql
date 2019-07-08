@@ -85,7 +85,7 @@ WITH months AS (
       SELECT *
       FROM merge_requests
     )
-)
+), skeleton_with_unioned_events AS (
 
 SELECT
   skeleton.user_id,
@@ -102,3 +102,8 @@ LEFT JOIN unioned_events
 ORDER BY
   skeleton.user_id,
   skeleton.skeleton_month
+
+  )
+
+  SELECT *
+  FROM skeleton_with_unioned_events
