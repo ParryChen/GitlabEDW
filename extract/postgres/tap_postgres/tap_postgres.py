@@ -151,8 +151,11 @@ def check_if_schema_changed(
     Query the source table with the manifest query to get the columns, then check
     what columns currently exist in the DW. Return a bool depending on whether
     there has been a change or not.
+
     """
 
+    if not target_engine.has_table(target_table, schema):
+        return False
     # Get the columns from the current query
     query_stem = raw_query.lower().split("where")[0]
     source_query = "{0} where id = (select max(id) from {1}) limit 1"
@@ -325,6 +328,8 @@ def main(
                     f"alter table tap_postgres.{table_name} rename tap_postgres.{final_table_name}"
                 )
                 logging.info(f"Table altered from {table_name} to {final_table_name}")
+                connection.execute(f"drop table tap_postgres.{table_name}")
+                logging.info(f"Dropped table: {table_name}")
             finally:
                 connection.close()
                 snowflake_engine.dispose()
