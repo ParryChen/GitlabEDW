@@ -220,7 +220,7 @@ def chunk_and_upload(
     results_chunker = query_results_generator(query, source_engine)
     # Upload the dataframe generator to the data warehouse
     upload_orchestrator(
-        results_chunker=results_chunker, engine=target_engine, table_name=table_name
+        results_chunker=results_chunker, engine=target_engine, table_name=target_table
     )
 
 
