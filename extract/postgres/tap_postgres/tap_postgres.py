@@ -197,7 +197,7 @@ def id_query_generator(
             max_target_id_query, snowflake_engine
         )
         max_target_id = next(max_target_id_results)["id"].tolist()[0]
-    except Exception as e:
+    except:
         max_target_id = 0
     logging.info(f"Target Max ID: {max_target_id}")
 
@@ -273,7 +273,7 @@ def main(
         # Rename the table that will be uploaded to so as not to mess up dbt
         if schema_changed:
             final_table_name = table_name
-            table_name = f"{table_name}_temp"
+            table_name = f"{table_name}_TEMP"
             sync = True
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
 
