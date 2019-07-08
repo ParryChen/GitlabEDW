@@ -144,7 +144,7 @@ def range_generator(
     return
 
 
-def schema_change(
+def check_if_schema_changed(
     schema: str,
     source_engine: Engine,
     source_table: str,
@@ -232,14 +232,13 @@ def main(
     sync: bool = False,
 ) -> None:
     """
-    Read data from a postgres DB and write it to stdout following the
-    Singer spec.
+    Read data from a postgres DB and upload it directly to Snowflake.
     """
 
     # Make sure that only one of the flags is set
     if (incremental_only + scd_only + sync) > 1:
-        logging.info("Only one flag can be used at a time")
-        sys.exit()
+        logging.critical("Only one flag can be used at a time")
+        sys.exit(1)
 
     # Set vars
     env = os.environ.copy()
@@ -259,22 +258,27 @@ def main(
             logging.info(f"Querying for table: {table}")
             table_dict = manifest_dict["tables"][table]
             table_name = "{import_db}_{export_table}".format(**table_dict).upper()
-
-            # Format the query
             raw_query = table_dict["import_query"]
+
+            # Check if the table has changed
+            schema_changed = check_if_schema_changed(
+                schema="tap_postgres",
+                source_engine=postgres_engine,
+                source_table=table,
+                target_engine=snowflake_engine,
+                target_table=table_name,
+            )
+
+            # Rename the table that will be uploaded to so as not to mess up dbt
+            if schema_changed:
+                final_table_name = table_name
+                table_name = f"{table_name}_temp"
 
             # If sync mode and the model is incremental, sync based on ID
             if sync and "{EXECUTION_DATE}" in raw_query:
                 logging.info("Sync mode. Proceeding to sync based on max ID.")
                 id_queries = id_query_generator(
                     table, table_name, raw_query, snowflake_engine, postgres_engine
-                )
-                schema_change(
-                    schema="tap_postgres",
-                    source_engine=postgres_engine,
-                    source_table=table,
-                    target_engine=snowflake_engine,
-                    target_table=table_name,
                 )
                 # Iterate through the generated queries
                 for query in id_queries:
@@ -284,6 +288,8 @@ def main(
                         engine=snowflake_engine,
                         table_name=table_name,
                     )
+                postgres_engine.dispose()
+                snowflake_engine.dispose()
             elif sync and "{EXECUTION_DATE}" not in raw_query:
                 results_chunker: List[None] = []
             # If incremental mode and the model isn't incremental, do nothing
@@ -305,6 +311,19 @@ def main(
                 postgres_engine.dispose()
                 snowflake_engine.dispose()
             logging.info(f"Finished upload for table: {table}")
+
+            # Drop the original table and rename the temp table
+            if schema_changed:
+                try:
+                    connection = snowflake_engine.connect()
+                    connection.execute(f"drop table tap_postgres.{original_table_name}")
+                    connection.execute(
+                        f"alter table tap_postgres.table_name rename tap_postgres.{table_name}"
+                    )
+                finally:
+                    connection.close()
+                    snowflake_engine.dispose()
+
     return
 
 
