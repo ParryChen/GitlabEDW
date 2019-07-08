@@ -15,6 +15,7 @@ tables:
       , line_number
       , description
       , time as spec_time
+      , status
       , exception
       , query_count
       , query_time
