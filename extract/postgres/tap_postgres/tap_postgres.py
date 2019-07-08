@@ -273,7 +273,7 @@ def main(
         if schema_changed:
             final_table_name = table_name
             table_name = f"{table_name}_TEMP"
-            sync = True
+            sync = "{EXECUTION_DATE}" in raw_query
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
 
         # If sync mode and the model is incremental, sync based on ID
@@ -286,16 +286,17 @@ def main(
             for query in id_queries:
                 chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
         elif sync and "{EXECUTION_DATE}" not in raw_query:
-            results_chunker: List[None] = []
+            pass
         # If incremental mode and the model isn't incremental, do nothing
         elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
-            results_chunker: List[None] = []
+            pass
         # If SCD mode and the model is incremental, do nothing
         elif scd_only and "{EXECUTION_DATE}" in raw_query:
-            results_chunker: List[None] = []
+            pass
         else:
             query = raw_query.format(**env)
             logging.info(query)
+            chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
         logging.info(f"Finished upload for table: {table}")
 
         # Drop the original table and rename the temp table
@@ -308,8 +309,6 @@ def main(
                     f"alter table tap_postgres.{table_name} rename tap_postgres.{final_table_name}"
                 )
                 logging.info(f"Table altered from {table_name} to {final_table_name}")
-                connection.execute(f"drop table tap_postgres.{table_name}")
-                logging.info(f"Dropped table: {table_name}")
             finally:
                 connection.close()
                 snowflake_engine.dispose()
