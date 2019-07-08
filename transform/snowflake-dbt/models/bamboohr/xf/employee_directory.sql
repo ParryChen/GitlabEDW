@@ -5,7 +5,7 @@ with bamboohr_directory as (
 
 ), hire_dates as (
 
-    SELECT effective_date, employee_id
+    SELECT max(effective_date) as effective_date, employee_id
     FROM {{ ref ('bamboohr_compensation') }}
     WHERE compensation_change_reason = 'Hire'
 
