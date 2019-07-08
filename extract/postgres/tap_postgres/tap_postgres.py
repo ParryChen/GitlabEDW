@@ -140,6 +140,7 @@ def range_generator(
 
 
 def check_if_schema_changed(
+    raw_query: str,
     schema: str,
     source_engine: Engine,
     source_table: str,
@@ -152,22 +153,23 @@ def check_if_schema_changed(
     there has been a change or not.
     """
 
-    column_query = "select * from {0} where id = (select max(id) from {0}) limit 1"
     # Get the columns from the current query
+    source_query = f"{raw_query.lower().split('where')[0]} where id = (select max(id) from {0}) limit 1"
     source_columns = pd.read_sql(
-        sql=column_query.format(source_table), con=source_engine
+        sql=source_query.format(source_table), con=source_engine
     ).columns
 
     # Get the columns from the target_table
+    target_query = "select * from {0} where id = (select max(id) from {0}) limit 1"
     target_columns = (
         pd.read_sql(
-            sql=column_query.format(f"{schema}.{target_table}"), con=target_engine
+            sql=target_query.format(f"{schema}.{target_table}"), con=target_engine
         )
         .drop(axis=1, columns=["_uploaded_at"])
         .columns
     )
 
-    return set(source_columns) == set(target_columns)
+    return set(source_columns) != set(target_columns)
 
 
 def id_query_generator(
@@ -259,6 +261,7 @@ def main(
 
         # Check if the table has changed
         schema_changed = check_if_schema_changed(
+            raw_query=raw_query,
             schema="tap_postgres",
             source_engine=postgres_engine,
             source_table=table,
