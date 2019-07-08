@@ -152,7 +152,7 @@ def check_if_schema_changed(
     there has been a change or not.
     """
 
-    column_query = "select * from {} where id = (select max(id) from {}) limit 1"
+    column_query = "select * from {0} where id = (select max(id) from {0}) limit 1"
     # Get the columns from the current query
     source_columns = pd.read_sql(
         sql=column_query.format(source_table), con=source_engine
