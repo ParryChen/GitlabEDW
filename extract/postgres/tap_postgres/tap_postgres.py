@@ -148,7 +148,7 @@ def check_if_schema_changed(
     target_table: str,
 ) -> bool:
     """
-    Query the source table with the new query to get the columns, then check
+    Query the source table with the manifest query to get the columns, then check
     what columns currently exist in the DW. Return a bool depending on whether
     there has been a change or not.
     """
