@@ -50,7 +50,6 @@ def upload_to_snowflake_stage(
         snowflake_engine.dispose()
 
 
-
 if __name__ == "__main__":
 
     logging.basicConfig(stream=sys.stdout, level=20)
