@@ -154,9 +154,10 @@ def check_if_schema_changed(
     """
 
     # Get the columns from the current query
-    source_query = f"{raw_query.lower().split('where')[0]} where id = (select max(id) from {0}) limit 1"
+    query_stem = raw_query.lower().split("where")[0]
+    source_query = "{0} where id = (select max(id) from {1}) limit 1"
     source_columns = pd.read_sql(
-        sql=source_query.format(source_table), con=source_engine
+        sql=source_query.format(query_stem, source_table), con=source_engine
     ).columns
 
     # Get the columns from the target_table
