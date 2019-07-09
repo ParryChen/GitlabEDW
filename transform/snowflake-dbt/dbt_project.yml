@@ -66,7 +66,6 @@ models:
         - "grant select on {{this}} to role reporter"
 
     snowplow:
-      schema: analytics
       tags: ["product"]
       post-hook: "grant select on {{this}} to role reporter"
       vars:
