@@ -8,6 +8,7 @@ WITH months AS (
 
     SELECT DISTINCT
       first_day_of_month AS skeleton_month
+
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
 
@@ -16,6 +17,7 @@ WITH months AS (
     SELECT
       user_id,
       DATE_TRUNC(month, user_created_at) AS user_created_at_month
+
     FROM {{ ref('gitlab_dotcom_users') }}
 
 ), skeleton AS ( -- Create a framework of one row per user per month (after their creation date)
@@ -26,6 +28,7 @@ WITH months AS (
       months.skeleton_month,
       'issue_created' AS activity_name,
       DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date
+
     FROM users
     LEFT JOIN months
       ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
@@ -35,11 +38,10 @@ WITH months AS (
     SELECT
       issues.author_id,
       DATE_TRUNC('month', issues.issue_created_at) AS event_month,
-      'issue_created' AS activity_name,
       COUNT(*) AS events_count
 
-      FROM {{ ref('gitlab_dotcom_issues') }} AS issues
-      GROUP BY 1,2,3
+    FROM {{ ref('gitlab_dotcom_issues') }} AS issues
+    GROUP BY 1,2
 
 ), joined AS (
 
@@ -53,9 +55,9 @@ WITH months AS (
       IFF(issues.events_count > 0, TRUE, FALSE)  AS user_was_active_in_month
 
     FROM skeleton
-      LEFT JOIN issues
-        ON skeleton.user_id = issues.author_id
-        AND skeleton.skeleton_month = issues.event_month
+    LEFT JOIN issues
+      ON skeleton.user_id = issues.author_id
+      AND skeleton.skeleton_month = issues.event_month
     ORDER BY
       skeleton.user_id,
       skeleton.skeleton_month

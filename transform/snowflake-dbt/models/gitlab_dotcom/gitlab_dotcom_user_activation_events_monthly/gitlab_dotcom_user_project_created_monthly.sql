@@ -53,10 +53,11 @@ WITH months AS (
     skeleton.activity_name,
     COALESCE(projects.events_count, 0)           AS events_count,
     IFF(projects.events_count > 0, TRUE, FALSE)  AS user_was_active_in_month
+
   FROM skeleton
-    LEFT JOIN projects
-      ON skeleton.user_id = projects.author_id
-      AND skeleton.skeleton_month = projects.event_month
+  LEFT JOIN projects
+    ON skeleton.user_id = projects.author_id
+    AND skeleton.skeleton_month = projects.event_month
   ORDER BY
     skeleton.user_id,
     skeleton.skeleton_month
