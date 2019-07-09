@@ -1,6 +1,6 @@
 {{ config({
     "schema": "analytics",
-    "materialized": "table",
+    "materialized": "incremental",
     "unique_key": "user_id || '_' || event_month",
     "post-hook": "grant select on {{this}} to role reporter"
     })
@@ -44,9 +44,6 @@ WITH months AS (
       COUNT(*) AS events_count
 
     FROM {{ ref('gitlab_dotcom_merge_requests') }} AS mr
-    {% if is_incremental() %}
-    WHERE mr.merge_request_created_at >= (SELECT MAX(event_month) from {{ this }})
-    {% endif %}
     GROUP BY 1,2,3
 
 ), joined AS (
