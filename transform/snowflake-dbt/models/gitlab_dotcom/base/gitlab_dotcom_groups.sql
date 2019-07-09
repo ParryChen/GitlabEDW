@@ -1,12 +1,12 @@
 WITH namespace_groups AS (
 
-  SELECT namespace_id AS group_id,
-         namespace_name AS group_name,
-         namespace_path AS group_path,
+  SELECT namespace_id                                        AS group_id,
+         namespace_name                                      AS group_name,
+         namespace_path                                      AS group_path,
          owner_id,
          has_avatar,
-         namespace_created_at AS group_created_at,
-         namespace_updated_at AS group_updated_at,
+         namespace_created_at                                AS group_created_at,
+         namespace_updated_at                                AS group_updated_at,
          is_membership_locked,
          has_request_access_enabled,
          has_share_with_group_locked,
@@ -17,17 +17,17 @@ WITH namespace_groups AS (
          ldap_sync_last_successful_update_at,
          ldap_sync_last_sync_at,
          lfs_enabled,
-         parent_id AS parent_group_id,
+         parent_id                                           AS parent_group_id,
          shared_runners_minutes_limit,
          repository_size_limit,
          does_require_two_factor_authentication,
          two_factor_grace_period,
          plan_id,
          project_creation_level,
-         namespace_is_internal AS group_is_internal,
-         IFF(namespace.parent_id IS NOT NULL, TRUE, FALSE) AS is_parent_group
+         namespace_is_internal                               AS group_is_internal,
+         IFF(namespaces.parent_id IS NOT NULL, TRUE, FALSE)  AS is_parent_group
 
-  FROM {{ ref('gitlab_dotcom_namespaces') }} AS namespace
+  FROM {{ ref('gitlab_dotcom_namespaces') }} AS namespaces
   WHERE namespace_type = 'Group'
 
 )
