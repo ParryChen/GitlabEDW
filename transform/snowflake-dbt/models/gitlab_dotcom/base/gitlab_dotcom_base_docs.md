@@ -1,6 +1,6 @@
 {% docs gitlab_dotcom_groups %}
 
-Base model for Gitlab.com groups. Subset of the namespaces table which includes both individual namespaces (when a user is created, a personal namespace is created) and groups (and subgroups) which is a collaborative namespace where several users can collaborate on specific projects.
+This is the base model for Gitlab.com groups. It is a subset of the namespaces table which includes both individual namespaces (when a user is created, a personal namespace is created) and groups (and subgroups) which is a collaborative namespace where several users can collaborate on specific projects.
 
 {% enddocs %}
 
