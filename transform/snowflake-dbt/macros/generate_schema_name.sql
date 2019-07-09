@@ -12,7 +12,7 @@
     -%}
         -- Will write to custom schemas not on prod
         -- Avoids analytics_analytics for snowplow package
-        -- Ensures logging package writes to meta_analytics
+        -- Ensures logging package writes to analytics_meta
     	{{ default_schema }}_{{ custom_schema_name | trim }}
 
     {%- else -%}
