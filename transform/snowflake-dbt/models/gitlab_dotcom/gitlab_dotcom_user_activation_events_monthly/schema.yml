@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: gitlab_dotcom_user_activation_events_monthly
+    description: '{{ doc("gitlab_dotcom_user_activation_events_monthly") }}'
+    columns:
+      - name: user_id
+        tests:
+          - not_null
