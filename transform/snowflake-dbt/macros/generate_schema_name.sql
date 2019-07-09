@@ -8,7 +8,7 @@
     {%- elif
         (target.name != 'prod' and custom_schema_name is not none and custom_schema_name != 'analytics')
         or
-        (custom_schema_name = 'meta')
+        custom_schema_name == 'meta'
     -%}
         -- Will write to custom schemas not on prod
         -- Avoids analytics_analytics for snowplow package
