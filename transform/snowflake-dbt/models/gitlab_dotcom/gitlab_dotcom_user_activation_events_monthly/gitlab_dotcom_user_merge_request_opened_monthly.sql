@@ -31,7 +31,7 @@ WITH months AS (
       users.user_id,
       users.user_created_at_month,
       months.skeleton_month,
-      'issue_created' AS activity_name,
+      'merge_request_opened' AS activity_name,
       DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date
 
     FROM users
