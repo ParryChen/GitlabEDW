@@ -28,11 +28,12 @@ WITH months AS (
       users.user_created_at_month,
       months.skeleton_month,
       'merge_request_opened' AS activity_name,
-      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date
+      DATEDIFF(month, users.user_created_at_month, months.skeleton_month)
+                             AS months_since_join_date
 
     FROM users
     LEFT JOIN months
-      ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
+      ON DATE_TRUNC('month', users.user_created_at_month) <= months.skeleton_month
 
 ), merge_requests AS (
 

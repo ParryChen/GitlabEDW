@@ -27,19 +27,20 @@ WITH months AS (
       users.user_id,
       users.user_created_at_month,
       months.skeleton_month,
-      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date,
-      'project_created' AS activity_name
+      'project_created' AS activity_name,
+      DATEDIFF(month, users.user_created_at_month, months.skeleton_month)
+                        AS months_since_join_date
 
     FROM users
     LEFT JOIN months
-      ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
+      ON DATE_TRUNC('month', users.user_created_at_month) <= months.skeleton_month
 
 ), projects AS (
 
     SELECT
-      projects.creator_id AS author_id,
+      projects.creator_id                              AS author_id,
       DATE_TRUNC('month', projects.project_created_at) AS event_month,
-      COUNT(*) AS events_count
+      COUNT(*)                                         AS events_count
 
     FROM {{ ref('gitlab_dotcom_projects') }} AS projects
     GROUP BY 1,2
@@ -49,7 +50,7 @@ WITH months AS (
   SELECT
     skeleton.user_id,
     skeleton.user_created_at_month,
-    skeleton.skeleton_month                                AS event_month,
+    skeleton.skeleton_month                      AS event_month,
     skeleton.months_since_join_date,
     skeleton.activity_name,
     COALESCE(projects.events_count, 0)           AS events_count,
