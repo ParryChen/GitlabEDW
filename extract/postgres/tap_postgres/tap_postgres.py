@@ -65,7 +65,7 @@ def query_results_generator(
 
 
 def dataframe_uploader(
-    dataframe: pd.DataFrame, engine: Engine, table_name: str, schema: str
+    dataframe: pd.DataFrame, engine: Engine, table_name: str
 ) -> None:
     """
     Upload a dataframe, adding in some metadata and cleaning up along the way.
@@ -79,20 +79,12 @@ def dataframe_uploader(
         lambda x: x[:4_194_304] if isinstance(x, str) else x
     )  # shorten strings that are too long
     dataframe.to_sql(
-        name=table_name,
-        con=engine,
-        schema=schema,
-        index=False,
-        if_exists="append",
-        chunksize=10000,
+        name=table_name, con=engine, index=False, if_exists="append", chunksize=10000
     )
 
 
 def upload_orchestrator(
-    results_chunker: pd.DataFrame,
-    engine: Engine,
-    table_name: str,
-    schema: str = "tap_postgres",
+    results_chunker: pd.DataFrame, engine: Engine, table_name: str
 ) -> None:
     """
     Handle the logic of uploading and logging an iterable DataFrame.
@@ -102,9 +94,7 @@ def upload_orchestrator(
     for chunk_df in results_chunker:
         row_count = chunk_df.shape[0]
         logging.info(f"Uploading {row_count} records to snowflake...")
-        dataframe_uploader(
-            dataframe=chunk_df, engine=engine, table_name=table_name, schema=schema
-        )
+        dataframe_uploader(dataframe=chunk_df, engine=engine, table_name=table_name)
         chunk_counter += row_count
         logging.info(f"{chunk_counter} total records uploaded...")
 
@@ -128,7 +118,6 @@ def range_generator(
 
 def check_if_schema_changed(
     raw_query: str,
-    schema: str,
     source_engine: Engine,
     source_table: str,
     target_engine: Engine,
@@ -141,7 +130,7 @@ def check_if_schema_changed(
 
     """
 
-    if not target_engine.has_table(target_table, schema):
+    if not target_engine.has_table(target_table):
         return False
     # Get the columns from the current query
     query_stem = raw_query.lower().split("where")[0]
@@ -153,9 +142,7 @@ def check_if_schema_changed(
     # Get the columns from the target_table
     target_query = "select * from {0} where id = (select max(id) from {0}) limit 1"
     target_columns = (
-        pd.read_sql(
-            sql=target_query.format(f"{schema}.{target_table}"), con=target_engine
-        )
+        pd.read_sql(sql=target_query.format(f"{target_table}"), con=target_engine)
         .drop(axis=1, columns=["_uploaded_at"])
         .columns
     )
@@ -169,7 +156,6 @@ def id_query_generator(
     raw_query: str,
     snowflake_engine: Engine,
     postgres_engine: Engine,
-    schema: str = "tap_postgres",
 ) -> Generator[str, Any, None]:
     """
     This function syncs a database with Snowflake based on IDs for each table.
@@ -180,7 +166,7 @@ def id_query_generator(
 
     # Get the max ID from the target DB
     logging.info(f"Getting max ID from target_table: {target_table}")
-    max_target_id_query = f"SELECT MAX(id) as id FROM {schema}.{target_table}"
+    max_target_id_query = f"SELECT MAX(id) as id FROM {target_table}"
     # If the table doesn't exist it will throw an error, ignore it and set a default ID
     try:
         max_target_id_results = query_results_generator(
@@ -268,7 +254,6 @@ def main(
         # Check if the table has changed
         schema_changed = check_if_schema_changed(
             raw_query=raw_query,
-            schema="tap_postgres",
             source_engine=postgres_engine,
             source_table=table,
             target_engine=snowflake_engine,
