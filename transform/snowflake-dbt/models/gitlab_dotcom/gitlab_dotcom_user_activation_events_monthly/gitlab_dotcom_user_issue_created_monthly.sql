@@ -28,11 +28,12 @@ WITH months AS (
       users.user_created_at_month,
       months.skeleton_month,
       'issue_created' AS activity_name,
-      DATEDIFF(month, users.user_created_at_month, months.skeleton_month) AS months_since_join_date
+      DATEDIFF(month, users.user_created_at_month, months.skeleton_month)
+                      AS months_since_join_date
 
     FROM users
     LEFT JOIN months
-      ON DATE_TRUNC('month', user_created_at_month) <= months.skeleton_month
+      ON DATE_TRUNC('month', users.user_created_at_month) <= months.skeleton_month
 
 ), issues AS (
 
@@ -49,7 +50,7 @@ WITH months AS (
     SELECT
       skeleton.user_id,
       skeleton.user_created_at_month,
-      skeleton.skeleton_month                                AS event_month,
+      skeleton.skeleton_month                    AS event_month,
       skeleton.months_since_join_date,
       skeleton.activity_name,
       COALESCE(issues.events_count, 0)           AS events_count,

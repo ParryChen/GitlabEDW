@@ -15,7 +15,7 @@ This model provides `user_created_at_month` and `months_since_join_date` columns
 
 {% enddocs %}
 
-{% docs gitlab_dotcom_user_issue_created_events_monthly%}
+{% docs gitlab_dotcom_user_issue_created_monthly%}
 
 This model provides a summary of the  `gitlab_dotcom_issues` table at the granularity of one row per user per month.
 
@@ -27,7 +27,7 @@ This model is used to be the `gitlab_dotcom_user_activation_events_monthly` mode
 
 {% enddocs %}
 
-{% docs gitlab_dotcom_user_merge_request_opened_events_monthly%}
+{% docs gitlab_dotcom_user_merge_request_opened_monthly%}
 
 This model provides a summary of the  `gitlab_dotcom_merge_requests` table at the granularity of one row per user per month.
 
@@ -39,7 +39,7 @@ This model is used to be the `gitlab_dotcom_user_activation_events_monthly` mode
 
 {% enddocs %}
 
-{% docs gitlab_dotcom_user_projects_created_events_monthly%}
+{% docs gitlab_dotcom_user_project_created_monthly%}
 
 This model provides a summary of the  `gitlab_dotcom_projects` table at the granularity of one row per user per month.
 
