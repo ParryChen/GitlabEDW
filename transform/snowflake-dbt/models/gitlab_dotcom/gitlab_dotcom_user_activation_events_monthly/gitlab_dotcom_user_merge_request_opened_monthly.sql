@@ -50,11 +50,11 @@ WITH months AS (
     SELECT
       skeleton.user_id,
       skeleton.user_created_at_month,
-      skeleton.skeleton_month                            AS event_month,
+      skeleton.skeleton_month                           AS event_month,
       skeleton.months_since_join_date,
       skeleton.activity_name,
-      COALESCE(merge_requests.events_count, 0)           AS events_count,
-      IFF(merge_requests.events_count > 0, TRUE, FALSE)  AS user_was_active_in_month
+      COALESCE(merge_requests.events_count, 0)          AS events_count,
+      IFF(merge_requests.events_count > 0, TRUE, FALSE) AS user_was_active_in_month
 
     FROM skeleton
     LEFT JOIN merge_requests
