@@ -64,6 +64,7 @@ WITH source AS (
         -- Should confirm which IACV is which
         incremental_acv_2__c        AS forecasted_iacv,
         incremental_acv__c          AS incremental_acv,
+        net_iacv__c                 AS net_incremental_acv,
         renewal_amount__c           AS renewal_amount,
         renewal_acv__c              AS renewal_acv,
         nrv__c                      AS nrv,
@@ -75,6 +76,7 @@ WITH source AS (
         solutions_to_be_replaced__c AS solutions_to_be_replaced,
         reason_for_lost__c          AS reason_for_loss,
         reason_for_lost_details__c  AS reason_for_loss_details,
+        deployment_preference__c    AS deployment_preference,
         push_counter__c             AS pushed_count,
         upside_iacv__c              AS upside_iacv,
         upside_swing_deal_iacv__c   AS upside_swing_deal_iacv,
