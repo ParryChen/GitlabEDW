@@ -245,6 +245,7 @@ def main(
         sys.exit(1)
 
     # Set vars
+    SCHEMA = "TAP_POSTGRES"
     env = os.environ.copy()
 
     # Process the manifest
@@ -255,7 +256,7 @@ def main(
     logging.info("Creating database engines...")
     connection_dict = manifest_dict["connection_info"]
     postgres_engine = postgres_engine_factory(connection_dict, env)
-    snowflake_engine = snowflake_engine_factory(env, "LOADER")
+    snowflake_engine = snowflake_engine_factory(env, "LOADER", SCHEMA)
     logging.info(snowflake_engine)
 
     for table in manifest_dict["tables"]:
