@@ -120,6 +120,7 @@ def check_if_schema_changed(
     raw_query: str,
     source_engine: Engine,
     source_table: str,
+    table_index: str,
     target_engine: Engine,
     target_table: str,
 ) -> bool:
@@ -134,15 +135,18 @@ def check_if_schema_changed(
         return False
     # Get the columns from the current query
     query_stem = raw_query.lower().split("where")[0]
-    source_query = "{0} where id = (select max(id) from {1}) limit 1"
+    source_query = "{0} where {1} = (select max({1}) from {2}) limit 1"
     source_columns = pd.read_sql(
-        sql=source_query.format(query_stem, source_table), con=source_engine
+        sql=source_query.format(query_stem, table_index, source_table),
+        con=source_engine,
     ).columns
 
     # Get the columns from the target_table
-    target_query = "select * from {0} where id = (select max(id) from {0}) limit 1"
+    target_query = "select * from {0} where {1} = (select max({1}) from {0}) limit 1"
     target_columns = (
-        pd.read_sql(sql=target_query.format(f"{target_table}"), con=target_engine)
+        pd.read_sql(
+            sql=target_query.format(target_table, table_index), con=target_engine
+        )
         .drop(axis=1, columns=["_uploaded_at"])
         .columns
     )
@@ -256,13 +260,14 @@ def main(
             raw_query=raw_query,
             source_engine=postgres_engine,
             source_table=table,
+            table_index=table_dict["export_table_primary_key"],
             target_engine=snowflake_engine,
             target_table=table_name,
         )
 
         # Rename the table that will be uploaded to so as not to mess up dbt
         if schema_changed:
-            final_table_name = table_name
+            real_table_name = table_name
             table_name = f"{table_name}_TEMP"
             sync = "{EXECUTION_DATE}" in raw_query
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
@@ -294,12 +299,12 @@ def main(
         if schema_changed:
             try:
                 connection = snowflake_engine.connect()
-                connection.execute(f"DROP TABLE tap_postgres.{final_table_name}")
-                logging.info(f"Dropped table: {final_table_name}")
+                connection.execute(f"DROP TABLE tap_postgres.{real_table_name}")
+                logging.info(f"Dropped table: {real_table_name}")
                 connection.execute(
-                    f"ALTER TABLE tap_postgres.{table_name} RENAME TO tap_postgres.{final_table_name}"
+                    f"ALTER TABLE tap_postgres.{table_name} RENAME TO tap_postgres.{real_table_name}"
                 )
-                logging.info(f"Table altered from {table_name} to {final_table_name}")
+                logging.info(f"Table altered from {table_name} to {real_table_name}")
             finally:
                 connection.close()
                 snowflake_engine.dispose()
