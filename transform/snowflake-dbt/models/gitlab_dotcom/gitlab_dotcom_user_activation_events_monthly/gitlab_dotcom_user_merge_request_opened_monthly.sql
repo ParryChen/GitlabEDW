@@ -1,7 +1,6 @@
 {{ config({
-    "schema": "analytics",
-    "materialized": "incremental",
-    "unique_key": "user_id || '_' || event_month",
+    "schema": "analytics_staging",
+    "materialized": "view",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
@@ -13,9 +12,6 @@ WITH months AS (
 
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
-    {% if is_incremental() %}
-      AND first_day_of_month >= (SELECT MAX(event_month) from {{ this }})
-    {% endif %}
 
 ), users AS (
 

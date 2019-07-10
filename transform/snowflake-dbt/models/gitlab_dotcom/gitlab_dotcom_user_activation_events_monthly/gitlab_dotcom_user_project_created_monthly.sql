@@ -1,5 +1,6 @@
 {{ config({
-    "schema": "analytics",
+    "schema": "analytics_staging",
+    "materialized": "view",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
