@@ -21,8 +21,8 @@ renamed as (
         status                                AS ticket_status,
         lower(priority)                       AS ticket_priority,
         subject                               AS ticket_subject,
-        recipient                             AS ticket_recipient,
-        url                                   AS api_url,
+        md5(recipient)                        AS ticket_recipient,
+        url                                   AS ticket_url,
         -- added ':score'
         satisfaction_rating['score']::varchar AS satisfaction_rating_score,
         via['channel']::varchar               AS submission_channel,
