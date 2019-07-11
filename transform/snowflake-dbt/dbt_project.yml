@@ -49,15 +49,21 @@ on-run-start:
     - "{{ log('Starting on run start hooks...', info = True) }}"
     - "{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"
     - "{{create_udfs()}}"
+    - "{{ log('Finishing on run start hooks...', info = True) }}"
 
 on-run-end:
-    #- "{{ log_info(dbt_utils.log_info('Starting on run end hooks..')) }}"
+    - "{{ log('Starting on run end hooks...', info = True) }}"
     - "{{grant_usage_to_schemas(schema_name, rolename)}}"
     - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
+    - "{{ log('Finishing on run end hooks...', info = True) }}"
 
 models:
-    pre-hook: "{{ logging.log_model_start_event() }}"
-    post-hook: "{{ logging.log_model_end_event() }}"
+    pre-hook:
+      - "{{ log('Starting model prehooks', info = True) }}"
+      - "{{ logging.log_model_start_event() }}"
+    post-hook:
+      - "{{ log('Starting model post hooks...', info = True) }}"
+      - "{{ logging.log_model_end_event() }}"
     vars:
       database: 'raw'
       warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
