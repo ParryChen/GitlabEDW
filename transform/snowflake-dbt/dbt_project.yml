@@ -46,10 +46,12 @@ archive:
           unique_key: employee_id
 
 on-run-start:
+    - "{{ log('Starting on run start hooks...', info = True) }}"
     - "{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"
     - "{{create_udfs()}}"
 
 on-run-end:
+    #- "{{ log_info(dbt_utils.log_info('Starting on run end hooks..')) }}"
     - "{{grant_usage_to_schemas(schema_name, rolename)}}"
     - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
 
