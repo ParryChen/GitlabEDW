@@ -17,18 +17,18 @@ renamed as (
         organization_id,
 
         --fields
-        name,
-        email,
-        restricted_agent,
+        CASE WHEN lower(email) LIKE '%gitlab.com%' THEN name
+            ELSE md5(name) END AS name, --masking folks who are submitting tickets! We don't need to surface that.
+        CASE WHEN lower(email) LIKE '%gitlab.com%' THEN email
+            ELSE md5(email) END AS email, --masking folks who are submitting tickets! We don't need to surface that.
+        restricted_agent as is_restricted_agent,
         role,
-        suspended,
+        suspended as is_suspended,
 
         --time
         time_zone,
         created_at,
-        last_login_at,
         updated_at
-
 
     FROM source
 
