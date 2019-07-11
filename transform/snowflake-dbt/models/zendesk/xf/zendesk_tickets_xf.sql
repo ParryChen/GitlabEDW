@@ -27,6 +27,7 @@ WITH zendesk_tickets AS (
 SELECT zendesk_tickets.*,
        zendesk_organizations.sfdc_id,
        zendesk_organizations.organization_market_segment,
+       zendesk_ticket_metrics.first_reply_time,
       {{ support_sla_met( 'first_reply_time',
                           'ticket_priority',
                           'ticket_created_at') }} AS was_support_sla_met

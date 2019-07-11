@@ -10,6 +10,8 @@ models:
               - not_null
               - unique
           - name: ticket_created_at
+            tests:
+              - not_null
           - name: organization_id
             tests:
               - relationships:
@@ -49,6 +51,7 @@ models:
               - not_null
               - accepted_values:
                   values: ['web', 'api', 'twitter', 'facebook', 'mobile', 'email', 'sample_ticket']
+          - name: first_reply_time
           - name: sfdc_id
 #            tests:
 #              - relationships:
