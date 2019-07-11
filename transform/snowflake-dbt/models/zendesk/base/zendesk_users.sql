@@ -1,28 +1,28 @@
 with source as (
 
-    SELECT * 
+    SELECT *
     FROM {{ source('zendesk', 'users') }}
 
-    
+
 ),
 
 renamed as (
-    
+
     SELECT
-        
+
         --ids
-        id                                                                                  AS user_id,
-        
+        id AS user_id,
+
         -- removed external_id,
         organization_id,
-        
+
         --fields
         name,
         email,
         restricted_agent,
         role,
         suspended,
-        
+
         --time
         time_zone,
         created_at,
@@ -34,5 +34,5 @@ renamed as (
 
 )
 
-SELECT * 
+SELECT *
 FROM renamed
