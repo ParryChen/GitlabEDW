@@ -18,13 +18,15 @@ WITH zendesk_tickets AS (
 
   SELECT organization_id,
          organization_name,
-         sfdc_id
+         sfdc_id,
+         organization_market_segment
   FROM {{ref('zendesk_organizations')}}
 
 )
 
 SELECT zendesk_tickets.*,
        zendesk_organizations.sfdc_id,
+       zendesk_organizations.organization_market_segment,
       {{ support_sla_met( 'first_reply_time',
                           'ticket_priority',
                           'ticket_created_at') }} AS was_support_sla_met
