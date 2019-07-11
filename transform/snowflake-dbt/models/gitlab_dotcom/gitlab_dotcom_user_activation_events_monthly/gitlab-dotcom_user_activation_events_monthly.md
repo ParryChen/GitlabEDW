@@ -1,6 +1,6 @@
 {% docs gitlab_dotcom_user_activation_events_monthly%}
 
-This model provides a summary of several event tables unioned together at the granularity of one row per user per month per type of events.
+This model provides a summary of several event tables unioned together at the granularity of one row per user per month per event type.
 
 At the moment the following events are part of this table:
 
