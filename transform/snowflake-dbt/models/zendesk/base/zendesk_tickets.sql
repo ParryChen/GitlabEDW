@@ -8,7 +8,7 @@ renamed as (
 
     SELECT
         id                                   AS ticket_id,
-        created_at,
+        created_at                           AS ticket_created_at,
         --ids
         organization_id,
         assignee_id,
@@ -19,7 +19,7 @@ renamed as (
 
         --fields
         status                                AS ticket_status,
-        priority                              AS ticket_priority,
+        lower(priority_                       AS ticket_priority,
         subject                               AS ticket_subject,
         recipient                             AS ticket_recipient,
         url                                   AS api_url,
