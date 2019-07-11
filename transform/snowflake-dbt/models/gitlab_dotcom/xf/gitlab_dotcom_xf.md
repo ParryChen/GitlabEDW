@@ -1,3 +1,16 @@
+{% docs gitlab_dotcom_group_audit_events_monthly%}
+
+This model provides a summary of the audit_events table at the granularity of one row per group per month.
+
+In months where a group does not record any audit events, a row will still be created with a count of zero.
+
+Audit events are often used as a proxy for user activity, so this model allows for convenient Monthly Active Group calculations without having to query the entire audit_events table.
+
+This model provides `group_created_at_month` and `months_since_creation_date` columns to allow for easy cohort and retention analysis. 
+
+{% enddocs %}
+
+
 {% docs gitlab_dotcom_issues_xf %}
 
 Adds associated labels for issues when these exist.
