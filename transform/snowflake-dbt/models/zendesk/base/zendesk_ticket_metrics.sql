@@ -31,12 +31,15 @@ renamed as (
         assignee_stations                                   AS assignee_station_number,
         group_stations                                      AS group_station_number,
 
+        COALESCE(reply_time_in_minutes_during_calendar_hours,
+                first_resolution_time_in_minutes_during_calendar_hours,
+                full_resolution_time_in_minutes_during_calendar_hours) AS first_reply_time,
         --dates
-        created_at::date                                    AS creation_date,
-        assigned_at                                         AS latest_assigned_at,
+        created_at,
+        assigned_at,
         initially_assigned_at,
         latest_comment_added_at,
-        solved_at::date                                     AS solved_date,
+        solved_at,
         updated_at,
         assignee_updated_at
 

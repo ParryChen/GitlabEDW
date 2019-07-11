@@ -8,7 +8,7 @@ renamed as (
 
     SELECT
         id                                   AS ticket_id,
-        created_at::date                     AS date_created,
+        created_at,
         --ids
         organization_id,
         assignee_id,
