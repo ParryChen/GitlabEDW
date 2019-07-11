@@ -1,5 +1,4 @@
 -- Will write to custom schemas not on prod
--- Avoids analytics_analytics for snowplow package
 -- Ensures logging package writes to analytics_meta
 
 {% macro generate_schema_name(custom_schema_name=none) -%}
@@ -10,7 +9,7 @@
         {{ default_schema }}_staging
 
     {%- elif
-        (target.name != 'prod' and custom_schema_name is not none and default_schema != 'analytics')
+        (target.name != 'prod' and custom_schema_name is not none)
         or
         custom_schema_name == 'meta'
     -%}
