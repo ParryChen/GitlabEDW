@@ -1,6 +1,5 @@
 {{ config({
-      "materialized": "view",
-      "post-hook": "grant select on {{this}} to role reporter"
+    "materialized": "table"
     })
 }}
 
@@ -37,11 +36,11 @@ WITH months AS (
 ), issues AS (
 
     SELECT
-      issues.author_id,
-      DATE_TRUNC('month', issues.issue_created_at) AS event_month,
+      author_id,
+      DATE_TRUNC('month', issue_created_at) AS event_month,
       COUNT(*) AS events_count
 
-    FROM {{ ref('gitlab_dotcom_issues') }} AS issues
+    FROM {{ ref('gitlab_dotcom_issues') }}
     GROUP BY 1,2
 
 ), joined AS (

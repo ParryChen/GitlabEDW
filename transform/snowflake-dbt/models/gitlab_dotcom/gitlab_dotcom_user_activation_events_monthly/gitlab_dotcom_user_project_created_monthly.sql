@@ -1,6 +1,5 @@
 {{ config({
-    "materialized": "view",
-    "post-hook": "grant select on {{this}} to role reporter"
+    "materialized": "table"
     })
 }}
 
@@ -37,11 +36,11 @@ WITH months AS (
 ), projects AS (
 
     SELECT
-      projects.creator_id                              AS author_id,
-      DATE_TRUNC('month', projects.project_created_at) AS event_month,
+      creator_id                              AS author_id,
+      DATE_TRUNC('month', project_created_at) AS event_month,
       COUNT(*)                                         AS events_count
 
-    FROM {{ ref('gitlab_dotcom_projects') }} AS projects
+    FROM {{ ref('gitlab_dotcom_projects') }}
     GROUP BY 1,2
 
 ), joined AS (
