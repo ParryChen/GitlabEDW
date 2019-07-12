@@ -1,4 +1,4 @@
--- Fail if there are duplicated rows for the tuple (user_id, activity_name, event_month)
+-- Fail if there are duplicated rows for the tuple (user_id, event_month)
 
 WITH row_count_calc AS (
 
