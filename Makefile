@@ -47,7 +47,7 @@ lint:
 
 pylint:
 	@echo "Running pylint..."
-	@pylint ../analytics/ --disable=C --disable=W1203 --disable=W1202 --reports=y
+	@pylint ../analytics/ --ignore=dags --disable=C --disable=W1203 --disable=W1202 --reports=y
 
 radon:
 	@echo "Run Radon to compute complexity..."
