@@ -74,7 +74,7 @@ python_complexity: &python_complexity
   tags:
     - analytics
   script:
-    -  xenon --max-absolute B --max-modules A --max-average A .
+    -  xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
   except:
     changes:
       - "**/*.md"
