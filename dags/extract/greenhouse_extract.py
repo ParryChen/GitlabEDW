@@ -3,7 +3,15 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 
-from kube_secrets import *
+from kube_secrets import (
+    GREENHOUSE_ACCESS_KEY_ID,
+    GREENHOUSE_SECRET_ACCESS_KEY,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_WAREHOUSE,
+    SNOWFLAKE_LOAD_PASSWORD,
+)
 from airflow_utils import slack_failed_task, gitlab_defaults
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 

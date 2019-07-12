@@ -5,7 +5,22 @@ from airflow import DAG
 from airflow.operators.dummy_operator import DummyOperator
 from airflow.operators.python_operator import BranchPythonOperator
 
-from kube_secrets import *
+from kube_secrets import (
+    PG_USERNAME,
+    PG_ADDRESS,
+    PG_PASSWORD,
+    PG_DATABASE,
+    SFDC_USERNAME,
+    SFDC_PASSWORD,
+    SFDC_SECURITY_TOKEN,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_USER,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_TRANSFORM_USER,
+    SNOWFLAKE_TRANSFORM_ROLE,
+    SNOWFLAKE_TRANSFORM_WAREHOUSE,
+    SNOWFLAKE_TRANSFORM_SCHEMA,
+)
 from airflow_utils import slack_failed_task, gitlab_defaults
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 
@@ -49,7 +64,6 @@ def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
     run every week.
     """
 
-    ## TODO: make this not hardcoded
     SCHEDULE_INTERVAL_HOURS = 8
     current_weekday = timestamp.isoweekday()
     current_seconds = timestamp.hour * 3600
@@ -58,8 +72,7 @@ def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
     # run a full-refresh once per week (on sunday early AM)
     if current_weekday == 7 and dag_interval >= current_seconds:
         return "dbt-full-refresh"
-    else:
-        return "dbt-run"
+    return "dbt-run"
 
 
 def dbt_archive_or_none(timestamp: datetime) -> str:
@@ -72,8 +85,7 @@ def dbt_archive_or_none(timestamp: datetime) -> str:
     print(timestamp.hour)
     if timestamp.hour % 8 == 0 or timestamp.hour == 0:
         return "dbt-archive"
-    else:
-        return "skip-dbt-archive"
+    return "skip-dbt-archive"
 
 
 # Set the git command for the containers
