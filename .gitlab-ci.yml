@@ -74,7 +74,7 @@ python_complexity: &python_complexity
   tags:
     - analytics
   script:
-    -  xenon --max-absolute A --max-modules A --max-average A .
+    -  xenon --max-absolute B --max-modules A --max-average A .
   except:
     changes:
       - "**/*.md"
@@ -83,7 +83,6 @@ python_complexity: &python_complexity
       - .gitlab/*
   only:
     - branches
-  when: manual
 
 # Set up a new instance in CloudSQL for testing in MRs
 cloudsql_review: &cloudsql_review
