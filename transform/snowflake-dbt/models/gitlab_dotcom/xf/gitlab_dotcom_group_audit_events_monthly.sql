@@ -12,7 +12,7 @@ WITH months AS (
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
       {% if is_incremental() %}
-        AND first_day_of_month >= (SELECT MAX(event_month) from {{ this }})
+        AND first_day_of_month >= (SELECT MAX(audit_event_month) from {{ this }})
       {% endif %}
 
 ), groups AS (
@@ -47,7 +47,7 @@ WITH months AS (
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     WHERE entity_type = 'Group'
       {% if is_incremental() %}
-        AND audit_event_created_at >= (SELECT MAX(event_month) from {{ this }})
+        AND audit_event_created_at >= (SELECT MAX(audit_event_month) from {{ this }})
       {% endif %}
     GROUP BY 1,2
 

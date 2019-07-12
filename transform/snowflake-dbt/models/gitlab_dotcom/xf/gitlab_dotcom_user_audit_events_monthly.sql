@@ -1,6 +1,7 @@
 {{ config({
     "schema": "analytics",
     "materialized": "incremental",
+    "unique_key": "user_month_unique_id",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
@@ -12,7 +13,7 @@ WITH months AS (
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
     {% if is_incremental() %}
-      AND first_day_of_month >= (SELECT MAX(event_month) from {{ this }})
+      AND first_day_of_month >= (SELECT MAX(audit_event_month) from {{ this }})
     {% endif %}
 
 ), users AS (
@@ -40,7 +41,7 @@ WITH months AS (
       COUNT(*)                                   AS audit_events_count
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     {% if is_incremental() %}
-      AND audit_event_created_at >= (SELECT MAX(event_month) from {{ this }})
+    WHERE audit_event_created_at >= (SELECT MAX(audit_event_month) from {{ this }})
     {% endif %}
     GROUP BY 1,2
 
@@ -49,10 +50,11 @@ WITH months AS (
     SELECT
       skeleton.user_id,
       skeleton.user_created_at_month,
-      skeleton.skeleton_month                                AS audit_event_month,
+      skeleton.skeleton_month                                    AS audit_event_month,
       skeleton.months_since_join_date,
-      COALESCE(audit_events.audit_events_count, 0)           AS audit_events_count,
-      IFF(audit_events.audit_events_count > 0, TRUE, FALSE)  AS user_was_active_in_month
+      COALESCE(audit_events.audit_events_count, 0)               AS audit_events_count,
+      IFF(audit_events.audit_events_count > 0, TRUE, FALSE)      AS user_was_active_in_month,
+      {{ dbt_utils.surrogate_key('user_id', 'skeleton_month') }} AS user_month_unique_id
     FROM skeleton
       LEFT JOIN audit_events
         ON skeleton.user_id = audit_events.author_id
