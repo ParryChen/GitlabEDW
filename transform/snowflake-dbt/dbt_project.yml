@@ -46,23 +46,21 @@ archive:
           unique_key: employee_id
 
 on-run-start:
-    - "{{ log('Starting on run start hooks...', info = True) }}"
+    - "{{ dbt_logging_start('on run start hooks') }}"
     - "{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"
     - "{{create_udfs()}}"
-    - "{{ log('Finishing on run start hooks...', info = True) }}"
+    - "{{ dbt_logging_end('on run start hooks') }}"
 
 on-run-end:
-    - "{{ log('Starting on run end hooks...', info = True) }}"
+    - "{{ dbt_logging_start('on run end hooks') }}"
     - "{{grant_usage_to_schemas(schema_name, rolename)}}"
     - "{{suspend_warehouse(var('suspend_warehouse', false), var('warehouse_name'))}}"
-    - "{{ log('Finishing on run end hooks...', info = True) }}"
+    - "{{ dbt_logging_end('on run end hooks') }}"
 
 models:
     pre-hook:
-      - "{{ log('Starting model prehooks', info = True) }}"
       - "{{ logging.log_model_start_event() }}"
     post-hook:
-      - "{{ log('Starting model post hooks...', info = True) }}"
       - "{{ logging.log_model_end_event() }}"
     vars:
       database: 'raw'
