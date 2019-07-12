@@ -1,4 +1,4 @@
-.PHONY: build
+.PHONY: build analyze
 
 AIRFLOW_IMAGE := analytics_airflow_webserver_1
 GIT_BRANCH := $$(git symbolic-ref --short HEAD)
@@ -17,6 +17,10 @@ help:
 	cleanup: WARNING: DELETES DB VOLUME, frees up space and gets rid of old containers/images. \n \
 	lint: Runs a linter over the whole repo. \n \
 	------------------------------ \n"
+
+analyze:
+	@echo "Running pylint..."
+	@pylint ../analytics/ --disable=C --reports=y
 
 airflow:
 	@echo "Attaching to the Webserver container..."
