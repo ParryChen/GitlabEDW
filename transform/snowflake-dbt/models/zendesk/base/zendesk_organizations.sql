@@ -10,7 +10,7 @@ renamed as (
 
         --ids
         id                                                  AS organization_id,
-        organization_fields['salesforce_id']::varchar       AS sfdc_id,
+        organization_fields['salesforce_id']::varchar       AS sfdc_account_id,
 
         --fields
         name                                                AS organization_name,
