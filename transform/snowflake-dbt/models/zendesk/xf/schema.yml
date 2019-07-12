@@ -52,7 +52,7 @@ models:
               - accepted_values:
                   values: ['web', 'api', 'twitter', 'facebook', 'mobile', 'email', 'sample_ticket']
           - name: first_reply_time
-          - name: sfdc_id
+          - name: sfdc_account_id
 #            tests:
 #              - relationships:
 #                  to: ref('sfdc_account')
