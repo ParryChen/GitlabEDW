@@ -20,7 +20,7 @@ help:
 
 analyze:
 	@echo "Running pylint..."
-	@pylint ../analytics/ --disable=C --reports=y
+	@pylint ../analytics/ --disable=C --disable=W1203 --disable=W1202 --reports=y
 
 airflow:
 	@echo "Attaching to the Webserver container..."
