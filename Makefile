@@ -49,6 +49,10 @@ pylint:
 	@echo "Running pylint..."
 	@pylint ../analytics/ --disable=C --disable=W1203 --disable=W1202 --reports=y
 
+radon:
+	@echo "Run Radon to compute complexity..."
+	@radon cc . --total-average -nb
+
 xenon:
 	@echo "Running Xenon..."
 	@xenon --max-absolute A --max-modules A --max-average A . -i transform,shared_modules
