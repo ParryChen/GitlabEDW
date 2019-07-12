@@ -18,7 +18,7 @@ WITH zendesk_tickets AS (
 
   SELECT organization_id,
          organization_name,
-         sfdc_id,
+         sfdc_account_id,
          organization_market_segment
   FROM {{ref('zendesk_organizations')}}
 
