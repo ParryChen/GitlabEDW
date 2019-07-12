@@ -3,14 +3,7 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 
-from kube_secrets import (
-    PERMISSION_BOT_USER,
-    PERMISSION_BOT_PASSWORD,
-    PERMISSION_BOT_ACCOUNT,
-    PERMISSION_BOT_ROLE,
-    PERMISSION_BOT_DATABASE,
-    PERMISSION_BOT_WAREHOUSE,
-)
+from kube_secrets import *
 from airflow_utils import slack_failed_task, gitlab_defaults
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 

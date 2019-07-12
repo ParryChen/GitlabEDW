@@ -3,20 +3,7 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 
-from kube_secrets import (
-    GCP_SERVICE_CREDS,
-    GCP_PROJECT,
-    GCP_REGION,
-    GCP_PRODUCTION_INSTANCE_NAME,
-    PG_DATABASE,
-    PG_ADDRESS,
-    PG_PASSWORD,
-    PG_USERNAME,
-    SFDC_USERNAME,
-    SFDC_PASSWORD,
-    SFDC_SECURITY_TOKEN,
-    SFDC_THREADS,
-)
+from kube_secrets import *
 from airflow_utils import slack_failed_task, gitlab_defaults
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 
