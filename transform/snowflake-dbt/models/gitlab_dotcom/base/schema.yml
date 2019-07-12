@@ -208,7 +208,7 @@ models:
           - not_null
 
   - name: gitlab_dotcom_notes
-    description: Base model for Gitlab.com notes
+    description: This is a base model for Gitlab.com notes. Notes are comments on Commits, Epics, Issues, Merge Requests, Snippets, or Wikis.
     columns:
       - name: note_id
         tests:
@@ -245,7 +245,7 @@ models:
           - not_null
 
   - name: gitlab_dotcom_oauth_access_tokens
-    description: Base model for Gitlab.com oauth access tokens
+    description: A base model for Gitlab.com oauth access tokens. https://docs.gitlab.com/ee/api/oauth2.html
     columns:
       - name: oauth_access_token_id
         tests:
