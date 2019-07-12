@@ -3,7 +3,7 @@ import logging
 import os
 import sys
 from time import time
-from typing import Dict, List, Generator, Any
+from typing import Dict, List, Generator, Any, Tuple
 import yaml
 
 from fire import Fire
@@ -12,6 +12,9 @@ import pandas as pd
 import sqlalchemy
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
+
+
+SCHEMA = "tap_postgres"
 
 
 def postgres_engine_factory(
@@ -219,102 +222,158 @@ def chunk_and_upload(
     )
 
 
-def main(
-    file_path: str,
-    incremental_only: bool = False,
-    scd_only: bool = False,
-    sync: bool = False,
+def get_engines(connection_dict: Dict[str, str]) -> Tuple(Engine, Engine):
+    """
+    Generate the engines and pass them back.
+    """
+
+    logging.info("Creating database engines...")
+    env = os.environ.copy()
+    postgres_engine = postgres_engine_factory(connection_dict, env)
+    snowflake_engine = snowflake_engine_factory(env, "LOADER", SCHEMA)
+    return postgres_engine, snowflake_engine
+
+
+def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
+    """
+    Drop the real table and rename the temp table to take the place of the
+    real table.
+    """
+
+    try:
+        connection = engine.connect()
+        connection.execute(f"DROP TABLE tap_postgres.{real_table}")
+        logging.info(f"Dropped table: {real_table}")
+        connection.execute(
+            f"ALTER TABLE tap_postgres.{temp_table} RENAME TO tap_postgres.{real_table}"
+        )
+        logging.info(f"Table altered from {temp_table} to {real_table}")
+    finally:
+        connection.close()
+        engine.dispose()
+
+
+def load_incremental():
+    """
+    Load tables incrementally based off of the execution date.
+    """
+
+    query = raw_query.format(**env)
+    logging.info(query)
+    chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
+
+
+def sync_incremental_ids():
+    """
+    Sync incrementally-loaded tables based on their IDs.
+    """
+
+    id_queries = id_query_generator(
+        table, table_name, raw_query, snowflake_engine, postgres_engine
+    )
+    # Iterate through the generated queries
+    for query in id_queries:
+        chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
+
+
+def load_scd(
+    source_engine: Engine, target_engine: Engine, table_dict: Dict[str, str]
 ) -> None:
+    """
+    Load tables that are slow-changing dimensions.
+    """
+
+    table_name = "{import_db}_{export_table}".format(**table_dict).upper()
+    raw_query = table_dict["import_query"]
+    is_incremental = "{EXECUTION_DATE}" in raw_query
+
+    # Check if anything needs to get processed
+    if is_incremental:
+        return
+    logging.info(f"Processing table: {table_name}")
+
+    # Check if the table has changed
+    schema_changed = check_if_schema_changed(
+        raw_query,
+        source_engine,
+        table_dict["export_table"],
+        table_dict["export_table_primary_key"],
+        target_engine,
+        table_name,
+    )
+
+    # Rename the table that will be uploaded to so as not to mess up dbt and trigger a full sync
+    if schema_changed:
+        real_table_name = table_name
+        table_name = f"{table_name}_TEMP"
+        logging.info(f"Schema has changed, backfilling table into: {table_name}")
+
+    logging.info(raw_query)
+    chunk_and_upload(raw_query, source_engine, target_engine, table_name)
+    logging.info(f"Finished upload for table: {table_name}")
+
+    # Drop the original table and rename the temp table
+    if schema_changed:
+        swap_temp_table(target_engine, real_table_name, table_name)
+
+
+def main(file_path: str, load_type: str = None) -> None:
     """
     Read data from a postgres DB and upload it directly to Snowflake.
     """
-
-    # Make sure that only one of the flags is set
-    if (incremental_only + scd_only + sync) > 1:
-        logging.critical("Only one flag can be used at a time")
-        sys.exit(1)
-
-    # Set vars
-    SCHEMA = "TAP_POSTGRES"
-    env = os.environ.copy()
 
     # Process the manifest
     logging.info(f"Reading manifest at location: {file_path}")
     manifest_dict = manifest_reader(file_path)
 
-    # Create database engines
-    logging.info("Creating database engines...")
-    connection_dict = manifest_dict["connection_info"]
-    postgres_engine = postgres_engine_factory(connection_dict, env)
-    snowflake_engine = snowflake_engine_factory(env, "LOADER", SCHEMA)
+    postgres_engine, snowflake_engine = get_engines(manifest_dict["connection_info"])
     logging.info(snowflake_engine)
 
+    # Make sure that a proper load_type is set
+    load_types = {
+        "incremental": load_incremental,
+        "scd": load_scd,
+        "sync": sync_incremental_ids,
+    }
+
+    # Process the manifest
+    logging.info(f"Reading manifest at location: {file_path}")
+    manifest_dict = manifest_reader(file_path)
+
     for table in manifest_dict["tables"]:
-        logging.info(f"Processing table: {table}")
         table_dict = manifest_dict["tables"][table]
         table_name = "{import_db}_{export_table}".format(**table_dict).upper()
         raw_query = table_dict["import_query"]
+        is_incremental = "{EXECUTION_DATE}" in raw_query
 
-        # Check if the table has changed
         schema_changed = check_if_schema_changed(
-            raw_query=raw_query,
-            source_engine=postgres_engine,
-            source_table=table,
-            table_index=table_dict["export_table_primary_key"],
-            target_engine=snowflake_engine,
-            target_table=table_name,
+            raw_query,
+            postgres_engine,
+            table_dict["export_table"],
+            table_dict["export_table_primary_key"],
+            snowflake_engine,
+            table_name,
         )
 
-        # Rename the table that will be uploaded to so as not to mess up dbt
+        # Rename the table that will be uploaded to so as not to mess up dbt and trigger a full sync
         if schema_changed:
             real_table_name = table_name
             table_name = f"{table_name}_TEMP"
-            sync = "{EXECUTION_DATE}" in raw_query
+            load_type = "sync" if is_incremental else load_type
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
 
-        # If sync mode and the model is incremental, sync based on ID
-        if sync and "{EXECUTION_DATE}" in raw_query:
-            logging.info("Sync mode. Proceeding to sync based on max ID.")
-            id_queries = id_query_generator(
-                table, table_name, raw_query, snowflake_engine, postgres_engine
-            )
-            # Iterate through the generated queries
-            for query in id_queries:
-                chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
-        elif sync and "{EXECUTION_DATE}" not in raw_query:
-            pass
-        # If incremental mode and the model isn't incremental, do nothing
-        elif incremental_only and "{EXECUTION_DATE}" not in raw_query:
-            pass
-        # If SCD mode and the model is incremental, do nothing
-        elif scd_only and "{EXECUTION_DATE}" in raw_query:
-            pass
-        else:
-            query = raw_query.format(**env)
-            logging.info(query)
-            chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
+        load_types[load_type](postgres_engine, snowflake_engine, table_dict)
         logging.info(f"Finished upload for table: {table}")
 
         # Drop the original table and rename the temp table
         if schema_changed:
-            try:
-                connection = snowflake_engine.connect()
-                connection.execute(f"DROP TABLE tap_postgres.{real_table_name}")
-                logging.info(f"Dropped table: {real_table_name}")
-                connection.execute(
-                    f"ALTER TABLE tap_postgres.{table_name} RENAME TO tap_postgres.{real_table_name}"
-                )
-                logging.info(f"Table altered from {table_name} to {real_table_name}")
-            finally:
-                connection.close()
-                snowflake_engine.dispose()
+            swap_temp_table(snowflake_engine, real_table_name, table_name)
+
         postgres_engine.dispose()
         snowflake_engine.dispose()
-
-    return
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("snowflake.connector.cursor").disabled = True
-    Fire({"tap": main})
+    Fire(main)
