@@ -55,4 +55,4 @@ radon:
 
 xenon:
 	@echo "Running Xenon..."
-	@xenon --max-absolute A --max-modules A --max-average A . -i transform,shared_modules
+	@xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
