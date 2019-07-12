@@ -205,8 +205,6 @@ def id_query_generator(
         logging.info(f"ID Range: {id_pair}")
         yield id_range_query
 
-    return
-
 
 def chunk_and_upload(
     query: str, source_engine: Engine, target_engine: Engine, target_table: str
@@ -253,68 +251,64 @@ def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
         engine.dispose()
 
 
-def load_incremental():
+def load_incremental(
+    raw_query: str,
+    source_engine: Engine,
+    target_engine: Engine,
+    table: str,
+    table_name: str,
+) -> None:
     """
     Load tables incrementally based off of the execution date.
     """
 
+    env = os.environ.copy()
     query = raw_query.format(**env)
     logging.info(query)
-    chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
+    chunk_and_upload(query, source_engine, target_engine, table_name)
 
 
-def sync_incremental_ids():
+def sync_incremental_ids(
+    raw_query: str,
+    source_engine: Engine,
+    target_engine: Engine,
+    table: str,
+    table_name: str,
+) -> None:
     """
     Sync incrementally-loaded tables based on their IDs.
     """
 
+    if "{EXECUTION_DATE}" not in raw_query:
+        return
+    logging.info(f"Finished upload for table: {table_name}")
+
     id_queries = id_query_generator(
-        table, table_name, raw_query, snowflake_engine, postgres_engine
+        table, table_name, raw_query, target_engine, source_engine
     )
     # Iterate through the generated queries
     for query in id_queries:
-        chunk_and_upload(query, postgres_engine, snowflake_engine, table_name)
+        chunk_and_upload(query, source_engine, target_engine, table_name)
 
 
 def load_scd(
-    source_engine: Engine, target_engine: Engine, table_dict: Dict[str, str]
+    raw_query: str,
+    source_engine: Engine,
+    target_engine: Engine,
+    table: str,
+    table_name: str,
 ) -> None:
     """
     Load tables that are slow-changing dimensions.
     """
 
-    table_name = "{import_db}_{export_table}".format(**table_dict).upper()
-    raw_query = table_dict["import_query"]
-    is_incremental = "{EXECUTION_DATE}" in raw_query
-
-    # Check if anything needs to get processed
-    if is_incremental:
+    if "{EXECUTION_DATE}" in raw_query:
         return
-    logging.info(f"Processing table: {table_name}")
-
-    # Check if the table has changed
-    schema_changed = check_if_schema_changed(
-        raw_query,
-        source_engine,
-        table_dict["export_table"],
-        table_dict["export_table_primary_key"],
-        target_engine,
-        table_name,
-    )
-
-    # Rename the table that will be uploaded to so as not to mess up dbt and trigger a full sync
-    if schema_changed:
-        real_table_name = table_name
-        table_name = f"{table_name}_TEMP"
-        logging.info(f"Schema has changed, backfilling table into: {table_name}")
+    logging.info(f"Processing table: {table}")
 
     logging.info(raw_query)
     chunk_and_upload(raw_query, source_engine, target_engine, table_name)
-    logging.info(f"Finished upload for table: {table_name}")
-
-    # Drop the original table and rename the temp table
-    if schema_changed:
-        swap_temp_table(target_engine, real_table_name, table_name)
+    logging.info(f"Finished upload for table: {table}")
 
 
 def main(file_path: str, load_type: str = None) -> None:
@@ -329,7 +323,7 @@ def main(file_path: str, load_type: str = None) -> None:
     postgres_engine, snowflake_engine = get_engines(manifest_dict["connection_info"])
     logging.info(snowflake_engine)
 
-    # Make sure that a proper load_type is set
+    # Link the load_types to their respective functions
     load_types = {
         "incremental": load_incremental,
         "scd": load_scd,
@@ -341,11 +335,13 @@ def main(file_path: str, load_type: str = None) -> None:
     manifest_dict = manifest_reader(file_path)
 
     for table in manifest_dict["tables"]:
+        logging.info(f"Processing Table: {table}")
         table_dict = manifest_dict["tables"][table]
         table_name = "{import_db}_{export_table}".format(**table_dict).upper()
         raw_query = table_dict["import_query"]
         is_incremental = "{EXECUTION_DATE}" in raw_query
 
+        # Check if the schema has changed, and if so then do a full load
         schema_changed = check_if_schema_changed(
             raw_query,
             postgres_engine,
@@ -354,15 +350,16 @@ def main(file_path: str, load_type: str = None) -> None:
             snowflake_engine,
             table_name,
         )
-
-        # Rename the table that will be uploaded to so as not to mess up dbt and trigger a full sync
         if schema_changed:
             real_table_name = table_name
             table_name = f"{table_name}_TEMP"
             load_type = "sync" if is_incremental else load_type
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
 
-        load_types[load_type](postgres_engine, snowflake_engine, table_dict)
+        # Call the correct function based on the load_type
+        load_types[load_type](
+            raw_query, postgres_engine, snowflake_engine, table, table_name
+        )
         logging.info(f"Finished upload for table: {table}")
 
         # Drop the original table and rename the temp table
