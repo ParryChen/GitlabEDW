@@ -1,7 +1,7 @@
 import sys
 import re
 from io import StringIO
-from logging import exception, info, basicConfig
+from logging import info, basicConfig
 from os import environ as env
 from time import time
 from typing import Dict, List
@@ -23,6 +23,22 @@ from sqlalchemy.engine.base import Engine
 
 
 SHEETLOAD_SCHEMA = "sheetload"
+
+
+def table_has_changed(engine: Engine, table: str, schema: str) -> bool:
+    """
+    Check if the table has changed before uploading.
+    """
+
+    if engine.has_table(table, schema):
+        existing_table = pd.read_sql_table(table, engine, schema)
+        if "_updated_at" in existing_table.columns and existing_table.drop(
+            "_updated_at", axis=1
+        ).equals(data):
+            info('Table "{}" has not changed. Aborting upload.'.format(table))
+            return False
+        else:
+            return True
 
 
 def dw_uploader(
@@ -48,22 +64,11 @@ def dw_uploader(
 
     # If the data isn't chunked, or this is the first iteration, drop table
     if not chunk and not truncate:
-        try:
-            if engine.has_table(table, schema):
-                existing_table = pd.read_sql_table(table, engine, schema)
-                if "_updated_at" in existing_table.columns and existing_table.drop(
-                    "_updated_at", axis=1
-                ).equals(data):
-                    info('Table "{}" has not changed. Aborting upload.'.format(table))
-                    return False
-                else:
-                    engine.connect().execute(
-                        "DROP TABLE {}.{} CASCADE".format(schema, table)
-                    )
-        except Exception as e:
-            info(repr(e))
-            raise
-
+        table_changed = table_has_changed(engine, table, schema)
+        if not table_changed:
+            return False
+        else:
+            engine.connect().execute("DROP TABLE {}.{} CASCADE".format(schema, table))
     # Add the _updated_at metadata and set some vars if chunked
     data["_updated_at"] = time()
     if_exists = "append" if chunk else "replace"
@@ -125,8 +130,6 @@ def csv_loader(
             info("File {} not found.".format(path))
             continue
         dw_uploader(engine, table, schema, sheet_df)
-
-    return
 
 
 def sheet_loader(
@@ -196,8 +199,6 @@ def sheet_loader(
             connection.close()
             engine.dispose()
         info("Permissions granted.")
-
-    return
 
 
 def gcs_loader(
@@ -269,8 +270,6 @@ def gcs_loader(
             )
             chunk_iter += 1
 
-    return
-
 
 def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> None:
 
@@ -315,8 +314,6 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
             table, extension = file.split(".")[0:2]
 
             dw_uploader(engine, table, schema, sheet_df, truncate=True)
-
-    return
 
 
 if __name__ == "__main__":
