@@ -1,5 +1,6 @@
 {{ config({
     "schema": "analytics",
+    "materialized": "incremental",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
@@ -10,6 +11,9 @@ WITH months AS (
       first_day_of_month AS skeleton_month
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
+      {% if is_incremental() %}
+        AND first_day_of_month >= (SELECT MAX(event_month) from {{ this }})
+      {% endif %}
 
 ), groups AS (
 
@@ -42,6 +46,9 @@ WITH months AS (
       COUNT(*)                                   AS audit_events_count
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     WHERE entity_type = 'Group'
+      {% if is_incremental() %}
+        AND audit_event_created_at >= (SELECT MAX(event_month) from {{ this }})
+      {% endif %}
     GROUP BY 1,2
 
 ), joined AS (
@@ -59,6 +66,7 @@ WITH months AS (
     LEFT JOIN audit_events
       ON skeleton.group_id = audit_events.group_id
         AND skeleton.skeleton_month = audit_events.audit_event_month
+    ORDER BY 4 DESC, 1 DESC
 
 )
 
