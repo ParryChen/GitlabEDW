@@ -220,7 +220,7 @@ def chunk_and_upload(
     )
 
 
-def get_engines(connection_dict: Dict[str, str]) -> Tuple(Engine, Engine):
+def get_engines(connection_dict: Dict[str, str]) -> Tuple(Engine):
     """
     Generate the engines and pass them back.
     """
