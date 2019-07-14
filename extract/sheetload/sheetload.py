@@ -124,9 +124,8 @@ def sheet_loader(
         "https://www.googleapis.com/auth/drive",
     ]
     keyfile = load(gapi_keyfile or env["GCP_SERVICE_CREDS"])
-    google_creds = gspread.authorize(
-        ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope)
-    )
+    credentials = ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope)
+    google_creds = gspread.authorize(credentials)
 
     for sheet_info in sheets:
         # Sheet here refers to the name of the sheet file, table is the actual sheet name
