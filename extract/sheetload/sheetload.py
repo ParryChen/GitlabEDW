@@ -253,5 +253,6 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
+    logging.getLogger("snowflake.connector.cursor").disabled = True
     Fire({"sheets": sheet_loader, "gcs": gcs_loader, "s3": s3_loader})
     info("Complete.")
