@@ -4,7 +4,7 @@ from io import StringIO
 from logging import info, basicConfig, critical
 from os import environ as env
 from time import time
-from typing import Dict, List
+from typing import Dict, List, Tuple
 from yaml import load
 
 import boto3
@@ -23,6 +23,20 @@ from sqlalchemy.engine.base import Engine
 
 
 SHEETLOAD_SCHEMA = "sheetload"
+
+
+def query_executor(engine: Engine, query: str) -> Tuple[str]:
+    """
+    Execute DB queries safely.
+    """
+
+    try:
+        connection = engine.connect()
+        results = connection.execute(query).fetchal()
+    finally:
+        connection.close()
+        engine.dispose()
+    return results
 
 
 def table_has_changed(
@@ -49,7 +63,6 @@ def dw_uploader(
     data: pd.DataFrame,
     chunk: int = 0,
     truncate: bool = False,
-    force_dtypes: str = None,
 ) -> None:
     """
     Use a DB engine to upload a dataframe.
@@ -59,8 +72,6 @@ def dw_uploader(
     data.columns = [
         column_name.replace(" ", "_").replace("/", "_") for column_name in data.columns
     ]
-    if force_dtypes:
-        data[data.columns] = data[data.columns].astype(force_dtypes)
 
     # If the data isn't chunked, or this is the first iteration, drop table
     if not chunk and not truncate:
@@ -120,31 +131,23 @@ def sheet_loader(
     for sheet_info in sheets:
         # Sheet here refers to the name of the sheet file, table is the actual sheet name
         sheet_file, table = sheet_info.split(".")
-        try:
-            sheet = (
-                google_creds.open(SHEETLOAD_SCHEMA + "." + sheet_file)
-                .worksheet(table)
-                .get_all_values()
-            )
-        except SpreadsheetNotFound:
-            info("Sheet {} not found.".format(sheet_info))
+        sheet = (
+            google_creds.open(SHEETLOAD_SCHEMA + "." + sheet_file)
+            .worksheet(table)
+            .get_all_values()
+        )
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
         dw_uploader(engine, table, SHEETLOAD_SCHEMA, sheet_df)
 
-    try:
-        query = """grant select on all tables in schema "{}".{} to role transformer""".format(
-            env["SNOWFLAKE_LOAD_DATABASE"], SHEETLOAD_SCHEMA
-        )
-        connection = engine.connect()
-        connection.execute(query)
-    finally:
-        connection.close()
-        engine.dispose()
+    query = """grant select on all tables in schema "{}".{} to role transformer""".format(
+        env["SNOWFLAKE_LOAD_DATABASE"], SHEETLOAD_SCHEMA
+    )
+    query_executor(engine, query)
     info("Permissions granted.")
 
 
 def gcs_loader(
-    *paths: List[str],
+    path: str,
     bucket: str,
     compression: str = "gzip",
     conn_dict: Dict[str, str] = None,
@@ -178,34 +181,28 @@ def gcs_loader(
     bucket = storage_client.get_bucket(bucket)
 
     # Download the file and then pass it in chunks to dw_uploader
-    for path in paths:
-        blob = bucket.blob(path)
-        blob.download_to_filename(path)
-        table = path.split(".")[0]
+    blob = bucket.blob(path)
+    blob.download_to_filename(path)
+    table = path.split(".")[0]
 
-        try:
-            sheet_df = pd.read_csv(
-                path,
-                engine="c",
-                low_memory=False,
-                compression=compression,
-                chunksize=chunksize,
-            )
-        except FileNotFoundError:
-            info("File {} not found.".format(path))
-            continue
+    try:
+        sheet_df = pd.read_csv(
+            path,
+            engine="c",
+            low_memory=False,
+            compression=compression,
+            chunksize=chunksize,
+        )
+    except FileNotFoundError:
+        info("File {} not found.".format(path))
 
-        # Upload each chunk of the file
-        for chunk in sheet_df:
-            dw_uploader(
-                engine=engine,
-                table=table,
-                schema=schema,
-                data=chunk,
-                chunk=chunk_iter,
-                force_dtypes="str",
-            )
-            chunk_iter += 1
+    # Upload each chunk of the file
+    for chunk in sheet_df:
+        chunk[chunk.columns] = chunk[chunk.columns].astype("str")
+        dw_uploader(
+            engine=engine, table=table, schema=schema, data=chunk, chunk=chunk_iter
+        )
+        chunk_iter += 1
 
 
 def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> None:
