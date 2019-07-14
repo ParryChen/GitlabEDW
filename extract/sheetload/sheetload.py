@@ -31,7 +31,7 @@ def query_executor(engine: Engine, query: str) -> Tuple[str]:
 
     try:
         connection = engine.connect()
-        results = connection.execute(query).fetchal()
+        results = connection.execute(query).fetchall()
     finally:
         connection.close()
         engine.dispose()
