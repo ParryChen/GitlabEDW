@@ -373,4 +373,4 @@ def main(file_path: str, load_type: str = None) -> None:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("snowflake.connector.cursor").disabled = True
-    Fire(main)
+    Fire({"tap": main})
