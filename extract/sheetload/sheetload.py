@@ -1,10 +1,10 @@
 import sys
 import re
 from io import StringIO
-from logging import info, basicConfig, critical
+from logging import info, basicConfig
 from os import environ as env
 from time import time
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 from yaml import load
 
 import boto3
@@ -17,7 +17,6 @@ from gitlabdata.orchestration_utils import (
 )
 from google.cloud import storage
 from google.oauth2 import service_account
-from gspread.exceptions import SpreadsheetNotFound
 from oauth2client.service_account import ServiceAccountCredentials
 from sqlalchemy.engine.base import Engine
 
@@ -124,8 +123,9 @@ def sheet_loader(
         "https://www.googleapis.com/auth/drive",
     ]
     keyfile = load(gapi_keyfile or env["GCP_SERVICE_CREDS"])
-    credentials = ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope)
-    google_creds = gspread.authorize(credentials)
+    google_creds = gspread.authorize(
+        ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope)
+    )
 
     for sheet_info in sheets:
         # Sheet here refers to the name of the sheet file, table is the actual sheet name
