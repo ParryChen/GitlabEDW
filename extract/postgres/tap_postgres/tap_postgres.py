@@ -262,6 +262,8 @@ def load_incremental(
     Load tables incrementally based off of the execution date.
     """
 
+    if "{EXECUTION_DATE}" not in raw_query:
+        return
     env = os.environ.copy()
     query = raw_query.format(**env)
     logging.info(query)
@@ -281,7 +283,6 @@ def sync_incremental_ids(
 
     if "{EXECUTION_DATE}" not in raw_query:
         return
-    logging.info(f"Finished upload for table: {table_name}")
 
     id_queries = id_query_generator(
         table, table_name, raw_query, target_engine, source_engine
@@ -308,7 +309,6 @@ def load_scd(
 
     logging.info(raw_query)
     chunk_and_upload(raw_query, source_engine, target_engine, table_name)
-    logging.info(f"Finished upload for table: {table}")
 
 
 def main(file_path: str, load_type: str = None) -> None:
