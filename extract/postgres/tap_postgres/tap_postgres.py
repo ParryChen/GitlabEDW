@@ -263,6 +263,7 @@ def load_incremental(
     """
 
     if "{EXECUTION_DATE}" not in raw_query:
+        logging.info(f"Table {table} does not need processing.")
         return
     env = os.environ.copy()
     query = raw_query.format(**env)
@@ -282,6 +283,7 @@ def sync_incremental_ids(
     """
 
     if "{EXECUTION_DATE}" not in raw_query:
+        logging.info(f"Table {table} does not need processing.")
         return
 
     id_queries = id_query_generator(
@@ -304,6 +306,7 @@ def load_scd(
     """
 
     if "{EXECUTION_DATE}" in raw_query:
+        logging.info(f"Table {table} does not need processing.")
         return
     logging.info(f"Processing table: {table}")
 
