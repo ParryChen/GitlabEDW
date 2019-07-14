@@ -60,7 +60,7 @@ def get_list_of_clones(engine: Engine) -> List[str]:
     return databases
 
 
-def drop_databases(engine: Engine) -> None:
+def drop_databases() -> None:
     """
     Drop each of the databases for the clones that exist.
     """
@@ -85,7 +85,7 @@ def drop_databases(engine: Engine) -> None:
             engine.dispose()
 
 
-def drop_dev_schemas(engine: Engine) -> None:
+def drop_dev_schemas() -> None:
     """
     Drop each of the schemas that have "scratch" in their name.
     """
