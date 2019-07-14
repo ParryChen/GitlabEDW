@@ -129,6 +129,7 @@ def sheet_loader(
 
     for sheet_info in sheets:
         # Sheet here refers to the name of the sheet file, table is the actual sheet name
+        info(f"Processing sheet: {sheet_info}")
         sheet_file, table = sheet_info.split(".")
         sheet = (
             google_creds.open(SHEETLOAD_SCHEMA + "." + sheet_file)
@@ -137,6 +138,7 @@ def sheet_loader(
         )
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
         dw_uploader(engine, table, SHEETLOAD_SCHEMA, sheet_df)
+        info(f"Finished processing for table: {sheet_info}")
 
     query = """grant select on all tables in schema "{}".{} to role transformer""".format(
         env["SNOWFLAKE_LOAD_DATABASE"], SHEETLOAD_SCHEMA
