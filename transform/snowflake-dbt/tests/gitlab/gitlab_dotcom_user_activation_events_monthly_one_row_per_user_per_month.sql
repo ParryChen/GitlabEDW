@@ -1,5 +1,11 @@
 --Fail if a user doesn't have a row for a specific month after their signup
 
+{% set tables_list = ['gitlab_dotcom_user_activation_events_monthly',
+                       'gitlab_dotcom_user_issue_created_monthly',
+                       'gitlab_dotcom_user_merge_request_opened_monthly',
+                       'gitlab_dotcom_user_project_created_monthly'
+] %}
+
 WITH months AS (
 
     SELECT DISTINCT
@@ -29,19 +35,27 @@ WITH months AS (
 
 ), skeleton_test AS (
 
+  {%- for table in tables_list %}
+  (
     SELECT
     skeleton.user_id AS skeleton_user_id,
     skeleton.skeleton_month AS skeleton_month,
-    issue_created.event_month AS issue_created_event_month
+    event_table.event_month AS event_month
 
     FROM skeleton
-    LEFT JOIN {{ ref('gitlab_dotcom_user_issue_created_monthly') }} AS issue_created
-      ON skeleton.skeleton_month = issue_created.event_month
-        AND skeleton.user_id = issue_created.user_id
+    LEFT JOIN {{ ref( table ) }} AS event_table
+      ON skeleton.skeleton_month = event_table.event_month
+        AND skeleton.user_id = event_table.user_id
 
+    {%- if not loop.last %}
+    )
+    UNION
+    {% endif %}
+  {% endfor -%}
+  )
 )
 
 SELECT
 *
 FROM skeleton_test
-WHERE issue_created_event_month IS NULL
+WHERE event_month IS NULL
