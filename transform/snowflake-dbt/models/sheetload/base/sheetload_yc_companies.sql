@@ -4,7 +4,7 @@
     })
 }}
 
-with source as (
+WITH source AS (
 
     SELECT *
     FROM {{ source('sheetload', 'yc_companies') }}
