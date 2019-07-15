@@ -1,7 +1,7 @@
 {{
   config(
     materialized='incremental',
-    unique_key='event_id'
+    unique_key='base64_event'
   )
 }}
 
