@@ -2,8 +2,8 @@
   config({
     "schema": "analytics",
     "post-hook": "grant select on {{this}} to role reporter"
-    "materialized"="incremental",
-    "unique_key"="event_id"
+    "materialized": "incremental",
+    "unique_key": "event_id"
   })
 }}
 
