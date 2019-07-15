@@ -10,7 +10,7 @@ WITH gitlab as (
     SELECT *
     FROM {{ ref('snowplow_gitlab_events') }}
     {% if is_incremental() %}
-        AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
+        WHERE uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
     {% endif %}
 
 ),
@@ -20,7 +20,7 @@ fishtown as (
     SELECT *
     FROM {{ ref('snowplow_fishtown_unnested_events') }}
     {% if is_incremental() %}
-       AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
+       WHERE uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
     {% endif %}
 
 ),
