@@ -22,10 +22,12 @@ WITH row_count_calc AS (
     {%- if not loop.last %}
     )
     UNION
+
+    {%- else -%}
+    )
     {% endif %}
 
   {% endfor -%}
-  )
 )
 
 SELECT *

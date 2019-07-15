@@ -50,9 +50,11 @@ WITH months AS (
     {%- if not loop.last %}
     )
     UNION
+
+    {%- else -%}
+    )
     {% endif %}
   {% endfor -%}
-  )
 )
 
 SELECT
