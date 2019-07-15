@@ -1,6 +1,7 @@
 {{ config({
     "schema": "analytics",
     "materialized": "incremental",
+    "unique_key": "group_month_unique_id",
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
@@ -58,10 +59,11 @@ WITH months AS (
       skeleton.parent_group_id,
       skeleton.is_top_level_group,
       skeleton.group_created_at_month,
-      skeleton.skeleton_month                       AS audit_event_month,
+      skeleton.skeleton_month                                    AS audit_event_month,
       skeleton.months_since_creation_date,
-      COALESCE(audit_events.audit_events_count, 0)  AS audit_events_count,
-      IFF(audit_events_count > 0, TRUE, FALSE)      AS group_was_active_in_month
+      COALESCE(audit_events.audit_events_count, 0)               AS audit_events_count,
+      IFF(audit_events_count > 0, TRUE, FALSE)                   AS group_was_active_in_month,
+      {{ dbt_utils.surrogate_key('skeleton.group_id', 'skeleton_month') }} AS group_month_unique_id
     FROM skeleton
     LEFT JOIN audit_events
       ON skeleton.group_id = audit_events.group_id
