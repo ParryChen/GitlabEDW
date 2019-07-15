@@ -1,3 +1,6 @@
+-- Will write to custom schemas not on prod
+-- Ensures logging package writes to analytics_meta
+
 {% macro generate_schema_name(custom_schema_name=none) -%}
 
     {%- set default_schema = target.schema -%}
@@ -6,7 +9,7 @@
         {{ default_schema }}_staging
 
     {%- elif
-        (target.name != 'prod' and custom_schema_name is not none and default_schema != 'analytics')
+        (target.name not in ('prod','ci') and custom_schema_name is not none)
         or
         custom_schema_name == 'meta'
     -%}

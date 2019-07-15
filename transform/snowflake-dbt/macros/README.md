@@ -37,6 +37,15 @@ Usage:
 Used in:
 - dbt_project.yml
 
+## dbt Logging
+This macro logs some output to the command line. It can be used in a lot of ways.
+Usage:
+```
+"{{ dbt_logging_start('on run start hooks') }}"
+```
+Used in:
+- dbt_project.yml
+
 ## Generate Custom Schema ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/generate_custom_schema.sql))
 This macro is used for implementing custom schemas for each model. For untagged models, the output is to the target schema suffixed with `_staging` (e.g. `emilie_scratch_staging` and `analytics_staging`). For tagged models, the output is dependent on the target. It is `emilie_scratch_analytics` on dev and `analytics` on prod.
 Usage:
@@ -132,6 +141,17 @@ This macro takes in a product stage name, such as 'Verify', and returns a SQL ag
 ```
 Used in:
 - pings_usage_data_monthly_change_by_stage.sql
+
+## Support SLA Met ([Source](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/macros/support_sla_met.sql))
+This macro implements the `CASE WHEN` logic for Support SLAs, as [documented in the handbook](https://about.gitlab.com/support/#gitlab-support-service-levels).
+```
+{{ support_sla_met( 'first_reply_time',
+                    'ticket_priority',
+                    'ticket_created_at') }} AS was_support_sla_met
+
+```
+Used in:
+- zendesk_tickets_xf.sql
 
 ## Unpack Unstructured Events ([Source]())
 This macro unpacks the unstructured snowplow events. It takes a list of field names, the pattern to match for the name of the event, and the prefix the new fields should use.
