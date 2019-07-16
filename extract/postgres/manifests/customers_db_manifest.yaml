@@ -28,9 +28,6 @@ tables:
       , confirmation_token
       , confirmed_at
       , confirmation_sent_at
-      , unconfirmed_email
-      , address_1
-      , address_2
       WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{DAYS} day'
         AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
     export_db: EXPORT_DB
