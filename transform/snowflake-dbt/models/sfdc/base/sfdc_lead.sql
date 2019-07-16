@@ -72,8 +72,8 @@ WITH source AS (
         mkto71_Lead_Score__c        AS person_score,
         status                      AS lead_status,
 
-        {{  sfdc_source_buckets() }}
-        
+        {{  sfdc_source_buckets('leadsource') }}
+
         --gitlab internal
 
         bdr_lu__c                   AS business_development_look_up,

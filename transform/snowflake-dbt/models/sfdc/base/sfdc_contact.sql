@@ -66,8 +66,8 @@ WITH source AS (
                                     AS marketo_last_interesting_moment,
         mkto_si__last_interesting_moment_date__c
                                     AS marketo_last_interesting_moment_date,
-                                    
-        {{  sfdc_source_buckets() }}
+
+        {{  sfdc_source_buckets('leadsource') }}
 
         --gl info
         account_owner__c            AS account_owner,
