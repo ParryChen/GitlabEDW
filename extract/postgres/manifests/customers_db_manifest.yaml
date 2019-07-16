@@ -38,7 +38,8 @@ tables:
   orders:
     import_db: CUSTOMERS_DB
     import_query: >
-      SELECT customer_id
+      SELECT id
+      , customer_id
       , product_rate_plan_id
       , subscription_id
       , subscription_name
