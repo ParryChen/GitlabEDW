@@ -1,3 +1,4 @@
+project_path,project_id
 gitlab-cookbooks/cookbook-gitlab-runner,1755725
 gitlab-cookbooks/cookbook-wrapper-gitlab-runner,1755701
 gitlab-cookbooks/gitlab-docker,1639226
