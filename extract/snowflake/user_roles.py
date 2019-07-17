@@ -59,8 +59,6 @@ if __name__ == "__main__":
 
     all_data = pd.concat(all_data)
 
-    # all_data.to_csv('all_data.csv')
-
     snowflake_engine_loader = snowflake_engine_factory(config_dict, "LOADER")
 
     dataframe_uploader(all_data, snowflake_engine_loader, "user_roles", "snowflake")
