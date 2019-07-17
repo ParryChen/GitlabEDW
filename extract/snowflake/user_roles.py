@@ -16,6 +16,7 @@ def dataframe_uploader(
     """
 
     dataframe["_uploaded_at"] = time()  # Add an uploaded_at column
+    dataframe = pd.datetime(dataframe["_uploaded_at"])
     dataframe = dataframe.applymap(
         lambda x: x if not isinstance(x, dict) else str(x)
     )  # convert dict to str to avoid snowflake errors
