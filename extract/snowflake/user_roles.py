@@ -23,7 +23,12 @@ def dataframe_uploader(
         lambda x: x[:4_194_304] if isinstance(x, str) else x
     )  # shorten strings that are too long
     dataframe.to_sql(
-        name=table_name, con=engine, schema=schema_name, index=False, if_exists="append", chunksize=10000
+        name=table_name,
+        con=engine,
+        schema=schema_name,
+        index=False,
+        if_exists="append",
+        chunksize=10000,
     )
 
 
@@ -41,7 +46,7 @@ if __name__ == "__main__":
     all_data = []
 
     for index, row in user_results.iterrows():
-        user = row['name']
+        user = row["name"]
 
         base_grants_query = f'SHOW GRANTS TO USER "{user}"'
 
@@ -58,6 +63,6 @@ if __name__ == "__main__":
 
     snowflake_engine_loader = snowflake_engine_factory(config_dict, "LOADER")
 
-    dataframe_uploader(all_data, snowflake_engine_loader, 'user_roles', 'snowflake')
+    dataframe_uploader(all_data, snowflake_engine_loader, "user_roles", "snowflake")
 
     snowflake_engine_loader.dispose()
