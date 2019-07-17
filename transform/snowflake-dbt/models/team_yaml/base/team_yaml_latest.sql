@@ -8,10 +8,14 @@ WITH source AS (
 
     SELECT *
     FROM {{ ref('team_yaml_historical') }}
-    ORDER BY snapshot_date DESC
-    LIMIT 1
+
+), max_date AS (
+
+    SELECT *
+    FROM source
+    WHERE snapshot_date = (SELECT max(snapshot_date) FROM source)
 
 )
 
 SELECT *
-FROM source
+FROM max_date
