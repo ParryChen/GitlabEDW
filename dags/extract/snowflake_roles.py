@@ -49,8 +49,10 @@ snowflake_roles_snapshot = KubernetesPodOperator(
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_USER,
+        SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_ROLE,
         SNOWFLAKE_LOAD_WAREHOUSE,
+        SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_PASSWORD,
     ],
     env_vars=pod_env_vars,
