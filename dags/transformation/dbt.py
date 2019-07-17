@@ -157,6 +157,7 @@ dbt_full_refresh = KubernetesPodOperator(
 dbt_source_cmd = f"""
     {git_cmd} &&
     cd analytics/transform/snowflake-dbt/ &&
+    dbt deps --profiles-dir profile &&
     dbt source snapshot-freshness --profiles-dir profile
 """
 dbt_source_freshness = KubernetesPodOperator(
