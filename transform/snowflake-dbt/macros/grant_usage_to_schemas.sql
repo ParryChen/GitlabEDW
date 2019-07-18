@@ -26,13 +26,13 @@
 			grant select on all views in schema {{ schema_name }}_meta to role {{ role_name }};
 		{%- endif -%}
 
-		{%- if target.name == 'ci' and rolename != 'reporter' -%}
+		{%- if target.name == 'ci' and role_name != 'reporter' -%}
 			grant usage on schema {{ schema_name }}_staging to role {{ role_name }};
 			grant select on all tables in schema {{ schema_name }}_staging to role {{ role_name }};
 			grant select on all views in schema {{ schema_name }}_staging to role {{ role_name }};
 		{%- endif -%}
 
-		{%- if target.name == 'ci' and rolename == 'analyst_sensitive' -%}
+		{%- if target.name == 'ci' and role_name == 'analyst_sensitive' -%}
 			grant usage on schema sensitive to role {{ role_name }};
 			grant select on all tables in schema sensitive to role {{ role_name }};
 			grant select on all views in schema sensitive to role {{ role_name }};
