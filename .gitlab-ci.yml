@@ -176,29 +176,6 @@ update_db: &update_db
 
 # Stage: update
 
-# Takes data from dbt models, enriches it and uploads it back to SFDC.
-# Also responsible for the tables in the sfdc_updates schema
-sfdc_update: &sfdc_update
-  stage: update
-  <<: *job_definition
-  script:
-    - python3 transform/sfdc_processor.py upload_hosts
-    - python3 transform/sfdc_processor.py generate_accounts
-    - python3 transform/sfdc_processor.py update_accounts
-  only:
-    refs:
-      - master
-    variables:
-      - $SFDC_UPDATE
-
-# Manual version of sfdc_update
-sfdc_update_manual:
-  <<: *sfdc_update
-  only:
-    refs:
-      - branches
-  when: manual
-
 # Semi-deprecated job that does a manual, full copy of the SFDC opportunity and account tables
 sfdc_snapshot: &sfdc_snapshot
   stage: update
