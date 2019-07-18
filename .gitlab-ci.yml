@@ -20,7 +20,6 @@
 # Note some jobs come from global 'include' statements
 stages:
   - review
-  - setup
   - extract # extract/extract-ci.yml
   - model #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - model_tests #  transform/snowflake-dbt/snowflake-dbt-ci.yml
@@ -160,18 +159,6 @@ snowflake_review_refresh:
   script:
     - manage_snowflake.py manage_clones --force --database analytics
     - manage_snowflake.py manage_clones --force --database raw
-  when: manual
-
-# Stage: setup
-
-# Make sure that permissions are properly set in the CloudSQL instance for MRs
-update_db: &update_db
-  <<: *job_definition
-  stage: setup
-  script:
-    - ci_helpers.py use_proxy "python3 orchestration/grant_roles.py"
-  only:
-    - branches
   when: manual
 
 # Stage: update
