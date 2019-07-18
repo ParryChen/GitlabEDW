@@ -5,7 +5,7 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: greenhouse
     loader: custom
-    loaded_at_field: #
+    loaded_at_field: updated_at
 
     freshness:
         warn_after: {count: 24, period: hour}

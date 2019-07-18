@@ -6,11 +6,12 @@
 
 WITH source as (
 
-	SELECT * FROM raw.greenhouse.interviewers
+	SELECT *
+  FROM {{ source('greenhouse', 'interviewers') }}
 
 ), renamed as (
 
-	SELECT distinct "user" as interviewer_name
+	SELECT distinct user as interviewer_name
 	FROM source
 
 )

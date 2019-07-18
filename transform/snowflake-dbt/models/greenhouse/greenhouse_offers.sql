@@ -6,7 +6,8 @@
 
 WITH source as (
 
-	SELECT * FROM raw.greenhouse.offers
+	SELECT *
+  FROM {{ source('greenhouse', 'offers') }}
 
 ), renamed as (
 
