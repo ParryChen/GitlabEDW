@@ -4,7 +4,7 @@ WITH source as (
 
 ), renamed as (
 
-	SELECT  id AS application_id,
+	SELECT  id 						AS application_id,
 
 			--keys
 		    candidate_id,
@@ -18,7 +18,7 @@ WITH source as (
 		    converted_prospect_application_id,
 
 		    --info
-		    status AS application_status,
+		    status 					AS application_status,
 		    prospect,
 
 		    pipeline_percent,
@@ -28,10 +28,10 @@ WITH source as (
 		    prospect_pool,
 		    prospect_pool_stage
 
-		    applied_at,
-		    rejected_at,
-		    created_at::timestamp as created_at,
-		    updated_at
+		    applied_at::timestamp 	AS applied_at,
+		    rejected_at::timestamp 	AS rejected_at,
+		    created_at::timestamp 	AS created_at,
+		    updated_at::timestamp 	AS last_updated_at
 
 	FROM source
 

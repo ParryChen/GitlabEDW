@@ -3,25 +3,26 @@ WITH source as (
 	SELECT * FROM raw.greenhouse.offers
 
 ), renamed as (
-		
-	SELECT id as offer_id,
-	    
+
+	SELECT id 					AS offer_id,
+
 	    --keys
-	    application_id, 
+	    application_id,
 
 	    --info
-	    status as offer_status, 
+	    status 					AS offer_status,
+	    created_by,
+	    start_date::date 	AS start_date,
 
-	    created_at::timestamp as created_at, 
-	    sent_at, 
-	    resolved_at, 
-	    start_date, 
-	    created_by, 
-	    updated_at
+	    created_at::timestamp 	AS created_at,
+	    sent_at::timestamp 		AS sent_at,
+	    resolved_at::timestamp 	AS resolved_at,
+	    updated_at::timestamp 	AS updated_at
 
 	FROM source
+	WHERE offer_status != 'deprecated'
 
 )
 
-SELECT * 
+SELECT *
 FROM renamed
