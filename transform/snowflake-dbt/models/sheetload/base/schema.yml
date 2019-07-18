@@ -17,6 +17,8 @@ models:
     tests:
     - not_null
     - unique
+- name: sheetload_historical_counts_maintainers_engineers
+  description: Historical counts for Backend and Frontend Maintainers and Engineers. This is maintained by Sean Mcgivern.
 - name: sheetload_planned_values
   description: Planned values for multiple metrics as defined by Finance Team via Chase
   columns:
