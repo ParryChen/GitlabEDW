@@ -20,7 +20,7 @@ WITH source AS (
 		nullif(previoussubscriptionid, '')          AS previous_subscription_id,
 		nullif(recurlyid__c, '')                    AS sfdc_recurly_id,
 		cpqbundlejsonid__qt                 		AS cpq_bundle_json_id,
-		
+
 		-- info
 		status                              		AS subscription_status,
 		autorenew                           		AS auto_renew,
@@ -81,3 +81,4 @@ WITH source AS (
 
 SELECT *
 FROM renamed
+WHERE subscription_name_slugify NOT IN ('the-meta-game-inc-premium-add-on')
