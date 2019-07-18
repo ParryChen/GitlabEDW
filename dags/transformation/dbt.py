@@ -173,6 +173,7 @@ dbt_source_freshness = KubernetesPodOperator(
         SNOWFLAKE_TRANSFORM_WAREHOUSE,
         SNOWFLAKE_TRANSFORM_SCHEMA,
     ],
+    params={"slack_channel_override": "#analytics-pipelines"},
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
     arguments=[dbt_source_cmd],
