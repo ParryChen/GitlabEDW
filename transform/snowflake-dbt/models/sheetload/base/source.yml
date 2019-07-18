@@ -20,7 +20,6 @@ sources:
       - name: employee_location_factor
       - name: google_referrals
       - name: headcount
-      - name: historical_counts_maintainers_engineers
       - name: marketing_pipe_to_spend_headcount
       - name: planned_values
       - name: pulse_survey_configure_be
