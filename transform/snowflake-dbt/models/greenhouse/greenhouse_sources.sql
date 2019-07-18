@@ -1,21 +1,26 @@
+{{ config({
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
+    })
+}}
 WITH source as (
 
 	SELECT * FROM raw.greenhouse.sources
 
 ), renamed as (
 
-	SELECT id AS source_id,
-		
-		--keys	
-	    organization_id,
-	    name as source_name,
-	    type as source_type,
+	SELECT id 								AS source_id,
 
-	    created_at::timestamp as created_at,
-	    updated_at::timestamp as updated_at
-	
+		--keys
+	    organization_id,
+	    name 									AS source_name,
+	    type 									AS source_type,
+
+	    created_at::timestamp AS created_at,
+	    updated_at::timestamp AS updated_at
+
 	FROM source
 )
 
-SELECT * 
+SELECT *
 FROM renamed

@@ -1,3 +1,9 @@
+{{ config({
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
+    })
+}}
+
 WITH source as (
 
 	SELECT * FROM raw.greenhouse.applications
@@ -26,7 +32,7 @@ WITH source as (
 		    rejected_by,
 		    stage_name,
 		    prospect_pool,
-		    prospect_pool_stage
+		    prospect_pool_stage,
 
 		    applied_at::timestamp 	AS applied_at,
 		    rejected_at::timestamp 	AS rejected_at,
@@ -37,5 +43,5 @@ WITH source as (
 
 )
 
-SELECT * 
+SELECT *
 FROM renamed

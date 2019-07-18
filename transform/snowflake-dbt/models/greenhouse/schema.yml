@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: greenhouse_applications
+    description: This model contains all info for applications from Greenhouse.
+  - name: greenhouse_interviewers
+    description: This model contains all info for interviewers from Greenhouse.
+  - name: greenhouse_offers
+    description: This model contains all info for offers from Greenhouse.
+  - name: greenhouse_sources
+    description: This model contains all info for sources (for candidates) from Greenhouse.
+    
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+          - unique
+      - name: account_name
+        tests:
+          - not_null
