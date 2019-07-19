@@ -42,19 +42,7 @@ class TestTapPostgres:
         query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
         assert query_results
 
-    def test_dataframe_uploader(self):
-        """
-        Attempt to upload a dataframe that includes a datetime index from postgres.
-        """
-        table_cleanup()
-        query = "SELECT * FROM approvals LIMIT 500)"
-        query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
-        for result in query_results:
-            tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
-        uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
-        assert uploaded_rows.shape[0] == 500
-
-    def test_dataframe_uploader2(self):
+    def test_dataframe_uploader1(self):
         """
         Attempt to upload a dataframe that includes a datetime index from postgres.
         """
@@ -66,7 +54,7 @@ class TestTapPostgres:
         uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
         assert uploaded_rows.shape[0] == 1
 
-    def test_dataframe_uploader3(self):
+    def test_dataframe_uploader2(self):
         """
         Attempt to upload a dataframe that includes a datetime index from postgres.
         """
