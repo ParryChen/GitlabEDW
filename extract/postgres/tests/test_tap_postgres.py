@@ -65,3 +65,14 @@ class TestTapPostgres:
             tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
         uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
         assert uploaded_rows.shape[0] == 1
+
+    def test_load_incremental(self):
+        """
+        Test to make sure that the incremental loader is catching all of the rows.
+        """
+        table_cleanup()
+        # query Postgres for a certain time period, check how many records are there
+        # use a formatted query from tap_postgres to get the records for that time period
+        # upload them
+        # confirm the same number of records exist in snowflake as was confirmed to be in postgres
+        assert 1
