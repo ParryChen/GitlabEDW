@@ -72,9 +72,13 @@ class TestTapPostgres:
         """
         table_cleanup()
         test_table = "merge_requests"
+
+        postgres_execution_date = "2019-07-08 04:00:00"
+        source_count_query = f"SELECT COUNT(*) FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}' - interval 'hours {hours}' AND '{postgres_execution_date}'"
+        source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
+
         # Set some env_vars for this run
         execution_date = "2019-07-08 04:00:00+00:00"
-        postgres_execution_date = "2019-07-08 04:00:00 +00:00"
         hours = "1"
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
@@ -90,9 +94,6 @@ class TestTapPostgres:
             test_table,
             TEST_TABLE,
         )
-
-        source_count_query = f"SELECT COUNT(*) FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}' - interval 'hours {hours}' AND '{postgres_execution_date}'"
-        source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
         target_count_query = f"SELECT COUNT(*) FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
