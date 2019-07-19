@@ -1,6 +1,7 @@
 import os
 
 from gitlabdata.orchestration_utils import snowflake_engine_factory
+import pandas as pd
 
 from ..tap_postgres import tap_postgres
 
@@ -16,6 +17,19 @@ CONNECTION_DICT = {
 }
 POSTGRES_ENGINE = tap_postgres.postgres_engine_factory(CONNECTION_DICT, CONFIG_DICT)
 SNOWFLAKE_ENGINE = snowflake_engine_factory(CONFIG_DICT, "SYSADMIN", "TEST")
+TEST_TABLE = "tap_postgres_test_table"
+
+
+def test_table_cleanup():
+    """
+    Cleanup the test table that is reused during testing.
+    """
+    try:
+        connection = SNOWFLAKE_ENGINE.connect()
+        connection.execute(f"create or replace table {TEST_TABLE}")
+    finally:
+        connection.close()
+        SNOWFLAKE_ENGINE.dispose()
 
 
 class TestTapPostgres:
@@ -32,10 +46,10 @@ class TestTapPostgres:
         """
         Attempt to upload a dataframe that includes a datetime index from postgres.
         """
+        test_table_cleanup()
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
         query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
         for result in query_results:
-            tap_postgres.dataframe_uploader(
-                result, SNOWFLAKE_ENGINE, "dataframe_uploader_test"
-            )
-        assert query_results
+            tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
+        uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
+        assert uploaded_rows.shape == (0, 1)
