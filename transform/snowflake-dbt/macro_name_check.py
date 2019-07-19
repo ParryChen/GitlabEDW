@@ -12,7 +12,7 @@ def check_macro_name_to_file_name(files: List):
             logging.info(f"Processing {realfilename}."),
             isolating_macro = contents.split("macro ")[1].split("(")[0]
             if realfilename == isolating_macro in contents:
-                logging.info(f"{filename} passes! Success!")
+                logging.info(f"{filename} passes! 🎉")
                 pass
             elif realfilename in ("alter_warehouse","dbt_logging"):
                 pass
@@ -29,4 +29,4 @@ if __name__ == "__main__":
 
     check_macro_name_to_file_name(files)
 
-    logging.info("All macros match their filenames.")
+    logging.info("All macros match their filenames! 🥂")
