@@ -33,7 +33,7 @@ def main(engine: Engine) -> None:
     COPY grants AS
     SELECT *
     FROM raw.snowplow.gitlab_events
-    WHERE uploaded_at::DATE > dateadd(day, -2, current_date)::DATE
+    WHERE uploaded_at::DATE > dateadd(day, -7, current_date)::DATE
     LIMIT 5000000
     """
 
@@ -61,7 +61,6 @@ def main(engine: Engine) -> None:
             engine.dispose()
 
     engine.dispose()
-    return
 
 
 if __name__ == "__main__":

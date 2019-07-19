@@ -20,7 +20,6 @@
 # Note some jobs come from global 'include' statements
 stages:
   - review
-  - setup
   - extract # extract/extract-ci.yml
   - model #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - model_tests #  transform/snowflake-dbt/snowflake-dbt-ci.yml
@@ -74,7 +73,7 @@ python_complexity: &python_complexity
   tags:
     - analytics
   script:
-    -  xenon --max-absolute A --max-modules A --max-average A .
+    -  xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
   except:
     changes:
       - "**/*.md"
@@ -83,7 +82,6 @@ python_complexity: &python_complexity
       - .gitlab/*
   only:
     - branches
-  when: manual
 
 # Set up a new instance in CloudSQL for testing in MRs
 cloudsql_review: &cloudsql_review
@@ -163,87 +161,7 @@ snowflake_review_refresh:
     - manage_snowflake.py manage_clones --force --database raw
   when: manual
 
-# Stage: setup
-
-# Make sure that permissions are properly set in the CloudSQL instance for MRs
-update_db: &update_db
-  <<: *job_definition
-  stage: setup
-  script:
-    - ci_helpers.py use_proxy "python3 orchestration/grant_roles.py"
-  only:
-    - branches
-  when: manual
-
-# Job template for applying pre-determined Snowflake permissions
-.snowflake_permissions: &snowflake_permissions
-  stage: setup
-  <<: *job_definition
-  image:
-    name: registry.gitlab.com/meltano/meltano/runner:v0.3.0
-    entrypoint: [""]
-  script:
-    - check_ci_cd_vars.py --file load/snowflake/required_ci_cd_vars.yaml
-    - meltano permissions grant load/snowflake/snowflake_roles/config.yml --db snowflake $DRY
-
-# Dry Run for applying the pre-determined Snowflake permissions
-permission_bot_snowflake_dry:
-  <<: *snowflake_permissions
-  variables:
-    DRY: "--dry"
-    PERMISSION_BOT_USER: $SNOWFLAKE_PERMISSION_USER
-    PERMISSION_BOT_PASSWORD: $SNOWFLAKE_PERMISSION_PASSWORD
-    PERMISSION_BOT_ACCOUNT: $SNOWFLAKE_ACCOUNT
-    PERMISSION_BOT_DATABASE: $SNOWFLAKE_PERMISSION_DATABASE
-    PERMISSION_BOT_ROLE: $SNOWFLAKE_PERMISSION_ROLE
-    PERMISSION_BOT_WAREHOUSE: $SNOWFLAKE_PERMISSION_WAREHOUSE
-  only:
-    refs:
-      - master
-    variables:
-      - $PERMISSION_BOT_SNOWFLAKE
-
-# Manual version of permission_bot_snowflake_dry
-permission_bot_snowflake_dry_manual:
-  <<: *snowflake_permissions
-  variables:
-    DRY: "--dry"
-    PERMISSION_BOT_USER: $SNOWFLAKE_PERMISSION_USER
-    PERMISSION_BOT_PASSWORD: $SNOWFLAKE_PERMISSION_PASSWORD
-    PERMISSION_BOT_ACCOUNT: $SNOWFLAKE_ACCOUNT
-    PERMISSION_BOT_DATABASE: $SNOWFLAKE_PERMISSION_DATABASE
-    PERMISSION_BOT_ROLE: $SNOWFLAKE_PERMISSION_ROLE
-    PERMISSION_BOT_WAREHOUSE: $SNOWFLAKE_PERMISSION_WAREHOUSE
-  only:
-    - branches
-  except:
-    - master
-  when: manual
-
 # Stage: update
-
-# Takes data from dbt models, enriches it and uploads it back to SFDC.
-# Also responsible for the tables in the sfdc_updates schema
-sfdc_update: &sfdc_update
-  stage: update
-  <<: *job_definition
-  script:
-    - python3 transform/sfdc_processor.py upload_hosts
-    - python3 transform/sfdc_processor.py generate_accounts
-    - python3 transform/sfdc_processor.py update_accounts
-  only:
-    refs:
-      - master
-    variables:
-      - $SFDC_UPDATE
-
-# Manual version of sfdc_update
-sfdc_update_manual:
-  <<: *sfdc_update
-  only:
-    refs:
-      - branches
-  when: manual
 
 # Semi-deprecated job that does a manual, full copy of the SFDC opportunity and account tables
 sfdc_snapshot: &sfdc_snapshot
@@ -288,7 +206,13 @@ sfdc_snapshot_manual:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
-    - generate_dbt_docs.sh
+    - echo "SNOWFLAKE_DATABASE = $SNOWFLAKE_TRANSFORM_DATABASE"
+    - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
+    - dbt deps --profiles-dir profile
+    - dbt docs generate --profiles-dir profile --target prod
+    - mkdir -p $CI_PROJECT_DIR/public/dbt/snowflake
+    - cd target
+    - cp *.json *.html graph.gpickle $CI_PROJECT_DIR/public/dbt/snowflake/
   artifacts:
     paths:
     - public

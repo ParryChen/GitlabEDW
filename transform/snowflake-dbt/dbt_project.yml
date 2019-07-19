@@ -132,13 +132,6 @@ models:
       netsuite:
         enabled: false
 
-      netsuite_fivetran:
-        enabled: true
-        base:
-          materialized: table
-        xf:
-          materialized: table
-
       netsuite_stitch:
         enabled: true
         base:
@@ -149,11 +142,6 @@ models:
       pings:
         tags: ["product"]
         enabled: true
-
-      pings_to_sfdc:
-        tags: ["product"]
-        enabled: true
-        materialized: table
 
       pipe2spend:
         enabled: false
