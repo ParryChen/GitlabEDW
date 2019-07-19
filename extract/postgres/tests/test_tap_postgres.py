@@ -101,4 +101,4 @@ class TestTapPostgres:
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
-        assert source_count_results == target_count_results
+        assert source_count_results.equals(target_count_results)
