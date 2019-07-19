@@ -163,8 +163,6 @@ FROM {{ source('gitlab_snowplow', 'events') }}
 WHERE app_id IS NOT NULL
 AND lower(page_url) NOT LIKE 'https://staging.gitlab.com/%'
 AND lower(page_url) NOT LIKE 'http://localhost:%'
--- filter bad event data. see https://gitlab.com/gitlab-data/analytics/issues/1887
-AND event_id not in ('926d7bd4-423c-4633-8648-62889acbed71','9c1d27f0-c08b-4e1e-a0e9-b6c0aca1884b') 
 
 {% if is_incremental() %}
     AND uploaded_at > (SELECT max(uploaded_at) FROM {{ this }})
