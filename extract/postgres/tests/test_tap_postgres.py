@@ -10,6 +10,7 @@ CONNECTION_DICT = {
     "pass": "GITLAB_COM_DB_PASS",
     "host": "GITLAB_COM_DB_HOST",
     "database": "GITLAB_COM_DB_NAME",
+    "port": "PG_PORT",
 }
 POSTGRES_ENGINE = tap_postgres.postgres_engine_factory(CONNECTION_DICT, CONFIG_DICT)
 
