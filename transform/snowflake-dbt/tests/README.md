@@ -84,7 +84,7 @@ Steps to Resolve:
 * Step 4: Filter out the zuora subscription in the test based on the md5 has of the `ultimate_parent_sub` name
 * Step 5: Once finance has confirmed that the accounts and subscriptions have been updated, create a MR to remove the filter
 
-### Test: zuora_assert_no_direct_circular_linkages
+### Test: zuora_assert_no_circular_linkages
 
 This custom test asserts `zuora_subscription_intermediate` has no circular linkage. A circular linkage is created when the `zuora_renewal_subscription_name_slugify` is equal to the `subscription_name_slugify` in the `zuora_subscription_intermediate`.
 
