@@ -6,13 +6,13 @@
 
 WITH source as (
 
-	SELECT *
+  SELECT *
   FROM {{ source('greenhouse', 'interviewers') }}
 
 ), renamed as (
 
-	SELECT distinct user as interviewer_name
-	FROM source
+  SELECT distinct user as interviewer_name
+  FROM source
 
 )
 
