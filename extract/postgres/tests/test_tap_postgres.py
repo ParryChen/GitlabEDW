@@ -72,7 +72,7 @@ class TestTapPostgres:
         """
         table_cleanup()
         print(CONFIG_DICT["EXECUTION_DATE"])
-        file_path = "../manifests/gitlab_com_db_manifest.yaml"
+        file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
         table_manifest = [
             table
             for table in tap_postgres.manifest_reader(file_path)["tables"]
