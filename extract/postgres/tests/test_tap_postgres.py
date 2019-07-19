@@ -66,15 +66,25 @@ class TestTapPostgres:
         uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
         assert uploaded_rows.shape[0] == 1
 
-    def test_load_incremental(self):
+    def test_load_incremental1(self):
         """
         Test to make sure that the incremental loader is catching all of the rows.
         """
         table_cleanup()
+        test_table = "merge_requests"
+
         file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
         manifest_dict = tap_postgres.manifest_reader(file_path)
         table_dict = manifest_dict["tables"]["merge_requests"]
-        print(table_dict)
+
+        query_used = tap_postgres.load_incremental(
+            table_dict["import_query"],
+            POSTGRES_ENGINE,
+            SNOWFLAKE_ENGINE,
+            test_table,
+            TEST_TABLE,
+        )
+        print(query_used)
         # use a formatted query from tap_postgres to get the records for that time period
         # upload them
         # confirm the same number of records exist in snowflake as was confirmed to be in postgres
