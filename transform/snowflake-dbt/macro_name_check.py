@@ -15,6 +15,7 @@ def check_macro_name_to_file_name(files: List):
                 logging.info(f"{filename} passes! 🎉")
                 pass
             elif realfilename in ("alter_warehouse","dbt_logging"):
+                logging.info(f"Skipping {filename} 👀")
                 pass
             else:
                 raise ValueError(error_message)
