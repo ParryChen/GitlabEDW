@@ -2,6 +2,8 @@ import os
 
 from ..tap_postgres import tap_postgres
 
+
+# Set up some fixtures
 CONFIG_DICT = os.environ.copy()
 CONNECTION_DICT = {
     "user": "GITLAB_COM_DB_USER",
@@ -21,4 +23,5 @@ class TestTapPostgres:
         This has been known to throw errors.
         """
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
-        assert query
+        query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
+        assert query_results
