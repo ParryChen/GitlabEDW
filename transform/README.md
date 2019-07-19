@@ -11,7 +11,7 @@ It expects the following envrionment variables:
 * SNOWFLAKE_TRANSFORM_WAREHOUSE
 * SNOWFLAKE_TRANSFORM_ROLE
 * SNOWFLAKE_TIMEZONE
-
+ 
 Example:
 ```
 SNOWFLAKE_ACCOUNT=gitlab
