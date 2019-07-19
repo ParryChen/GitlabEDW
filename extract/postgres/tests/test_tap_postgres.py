@@ -71,8 +71,15 @@ class TestTapPostgres:
         Test to make sure that the incremental loader is catching all of the rows.
         """
         table_cleanup()
-        # query Postgres for a certain time period, check how many records are there
+        print(CONFIG_DICT["EXECUTION_DATE"])
+        file_path = "../manifests/gitlab_com_db_manifest.yaml"
+        table_manifest = [
+            table
+            for table in tap_postgres.manifest_reader(file_path)["tables"]
+            if table == "merge_requests"
+        ]
+        print(table_manifest)
         # use a formatted query from tap_postgres to get the records for that time period
         # upload them
         # confirm the same number of records exist in snowflake as was confirmed to be in postgres
-        assert 1
+        assert 0
