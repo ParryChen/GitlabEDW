@@ -59,9 +59,7 @@ class TestTapPostgres:
         Attempt to upload a dataframe that includes a datetime index from postgres.
         """
         table_cleanup()
-        query = (
-            "SELECT * FROM approver_groups WHERE id = (SELECT MAX(id) FROM approvals)"
-        )
+        query = "SELECT * FROM approver_groups WHERE id = (SELECT MAX(id) FROM approver_groups)"
         query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
         for result in query_results:
             tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
