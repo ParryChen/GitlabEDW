@@ -73,7 +73,7 @@ class TestTapPostgres:
         table_cleanup()
         test_table = "merge_requests"
         # Set some env_vars for this run
-        new_env_vars = {"EXECUTION_DATE": "2019-07-08 04:00:00+00:00", "HOURS": "6"}
+        new_env_vars = {"EXECUTION_DATE": "2019-07-08 04:00:00+00:00", "HOURS": "1"}
         os.environ.update(new_env_vars)
 
         file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
