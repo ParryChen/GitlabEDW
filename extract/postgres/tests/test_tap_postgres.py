@@ -90,10 +90,12 @@ class TestTapPostgres:
             TEST_TABLE,
         )
 
-        source_count_query = f"SELECT COUNT(*) FROM {TEST_TABLE} WHERE updated_at BETWEEN {execution_date} - interval 'hours {hours}' AND {execution_date}"
-        count_query = pd.read_sql(source_count_query, POSTGRES_ENGINE)
-        print(count_query)
+        source_count_query = f"SELECT COUNT(*) FROM {test_table} WHERE updated_at BETWEEN '{execution_date}' - interval 'hours {hours}' AND '{execution_date}'"
+        source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
+
+        target_count_query = f"SELECT COUNT(*) FROM {TEST_TABLE}"
+        target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
         # use a formatted query from tap_postgres to get the records for that time period
         # upload them
         # confirm the same number of records exist in snowflake as was confirmed to be in postgres
-        assert 0
+        assert source_count_results == target_count_results
