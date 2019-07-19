@@ -84,6 +84,7 @@ class TestTapPostgres:
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
 
+        # Get the manifest for a specific table
         file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
         manifest_dict = tap_postgres.manifest_reader(file_path)
         table_dict = manifest_dict["tables"]["merge_requests"]
@@ -97,7 +98,7 @@ class TestTapPostgres:
             TEST_TABLE,
         )
 
-        target_count_query = f"SELECT COUNT(*) AS row_countFROM {TEST_TABLE}"
+        target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
         assert source_count_results == target_count_results
