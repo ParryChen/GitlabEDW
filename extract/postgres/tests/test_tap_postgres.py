@@ -1,4 +1,4 @@
-import tap_postgres
+import tap_postgres.tap_postgres
 
 
 class TestTapPostgres:
