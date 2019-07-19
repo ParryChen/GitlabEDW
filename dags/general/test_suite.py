@@ -10,7 +10,14 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
-pod_env_vars = {"EXECUTION_DATE": "{{ next_execution_date }}"}
+GIT_BRANCH = env["GIT_BRANCH"]
+pod_env_vars = {
+    "EXECUTION_DATE": "{{ next_execution_date }}",
+    "SNOWFLAKE_LOAD_DATABASE": "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH}_RAW",
+    "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
+    if GIT_BRANCH == "master"
+    else f"{GIT_BRANCH}_ANALYTICS",
+}
 
 # Default arguments for the DAG
 default_args = {
@@ -46,7 +53,6 @@ purge_clones = KubernetesPodOperator(
         SNOWFLAKE_PASSWORD,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_DATABASE,
     ],
     env_vars=pod_env_vars,
     cmds=["/bin/bash", "-c"],
