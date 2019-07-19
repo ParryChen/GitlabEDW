@@ -14,7 +14,7 @@ def check_macro_name_to_file_name(files: List):
             if realfilename == isolating_macro in contents:
                 logging.info(f"{filename} passes! 🎉")
                 pass
-            elif realfilename in ("alter_warehouse","dbt_logging"):
+            elif realfilename in ("alter_warehouse", "dbt_logging"):
                 logging.info(f"Skipping {filename} 👀")
                 pass
             else:
