@@ -1,6 +1,6 @@
 import os
 
-import tap_postgres
+from ..tap_postgres import tap_postgres
 
 CONFIG_DICT = os.environ.copy()
 CONNECTION_DICT = {
@@ -21,4 +21,4 @@ class TestTapPostgres:
         This has been known to throw errors.
         """
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
-        assert 1
+        assert query
