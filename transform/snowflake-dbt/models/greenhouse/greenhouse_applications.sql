@@ -1,13 +1,12 @@
 {{ config({
-    "schema": "analytics",
-    "post-hook": "grant select on {{this}} to role reporter"
+    "schema": "analytics"
     })
 }}
 
 WITH source as (
 
 	SELECT *
-  FROM {{ source('greenhouse', 'applications') }}
+  	FROM {{ source('greenhouse', 'applications') }}
 
 ), renamed as (
 
