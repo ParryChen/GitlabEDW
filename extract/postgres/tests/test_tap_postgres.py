@@ -20,13 +20,13 @@ SNOWFLAKE_ENGINE = snowflake_engine_factory(CONFIG_DICT, "SYSADMIN", "TEST")
 TEST_TABLE = "tap_postgres_test_table"
 
 
-def test_table_cleanup():
+def table_cleanup():
     """
     Cleanup the test table that is reused during testing.
     """
     try:
         connection = SNOWFLAKE_ENGINE.connect()
-        connection.execute(f"create or replace table {TEST_TABLE}")
+        connection.execute(f"DROP TABLE IF EXISTS {TEST_TABLE}")
     finally:
         connection.close()
         SNOWFLAKE_ENGINE.dispose()
@@ -46,7 +46,7 @@ class TestTapPostgres:
         """
         Attempt to upload a dataframe that includes a datetime index from postgres.
         """
-        test_table_cleanup()
+        table_cleanup()
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
         query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
         for result in query_results:
