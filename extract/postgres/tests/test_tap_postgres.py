@@ -72,14 +72,15 @@ class TestTapPostgres:
         """
         table_cleanup()
         test_table = "merge_requests"
-
+        # Set some env_vars for this run
         postgres_execution_date = "2019-07-08 04:00:00"
+        execution_date = "2019-07-08 04:00:00+00:00"
+        hours = "1"
+
+        # Get the count from the source DB
         source_count_query = f"SELECT COUNT(*) FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}' - interval 'hours {hours}' AND '{postgres_execution_date}'"
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
-        # Set some env_vars for this run
-        execution_date = "2019-07-08 04:00:00+00:00"
-        hours = "1"
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
 
@@ -87,6 +88,7 @@ class TestTapPostgres:
         manifest_dict = tap_postgres.manifest_reader(file_path)
         table_dict = manifest_dict["tables"]["merge_requests"]
 
+        # Run the query and count the results
         tap_postgres.load_incremental(
             table_dict["import_query"],
             POSTGRES_ENGINE,
@@ -97,7 +99,5 @@ class TestTapPostgres:
 
         target_count_query = f"SELECT COUNT(*) FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
-        # use a formatted query from tap_postgres to get the records for that time period
-        # upload them
-        # confirm the same number of records exist in snowflake as was confirmed to be in postgres
+
         assert source_count_results == target_count_results
