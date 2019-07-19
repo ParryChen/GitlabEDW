@@ -81,15 +81,14 @@ class TestTapPostgres:
         source_count_query = f"SELECT COUNT(*) AS row_count FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval 'hours {hours}' AND '{postgres_execution_date}'::timestamp"
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
-        new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
-        os.environ.update(new_env_vars)
-
         # Get the manifest for a specific table
         file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
         manifest_dict = tap_postgres.manifest_reader(file_path)
         table_dict = manifest_dict["tables"]["merge_requests"]
 
         # Run the query and count the results
+        new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
+        os.environ.update(new_env_vars)
         tap_postgres.load_incremental(
             table_dict["import_query"],
             POSTGRES_ENGINE,
@@ -97,8 +96,9 @@ class TestTapPostgres:
             test_table,
             TEST_TABLE,
         )
-
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
+        print(source_count_results)
+        print(target_count_results)
         assert source_count_results.equals(target_count_results)
