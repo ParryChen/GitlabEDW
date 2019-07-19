@@ -78,7 +78,7 @@ class TestTapPostgres:
         hours = "1"
 
         # Get the count from the source DB
-        source_count_query = f"SELECT COUNT(*) FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval 'hours {hours}' AND '{postgres_execution_date}'::timestamp"
+        source_count_query = f"SELECT COUNT(*) AS row_count FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval 'hours {hours}' AND '{postgres_execution_date}'::timestamp"
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
@@ -97,7 +97,7 @@ class TestTapPostgres:
             TEST_TABLE,
         )
 
-        target_count_query = f"SELECT COUNT(*) FROM {TEST_TABLE}"
+        target_count_query = f"SELECT COUNT(*) AS row_countFROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
         assert source_count_results == target_count_results
