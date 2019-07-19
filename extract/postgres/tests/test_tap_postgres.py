@@ -72,7 +72,7 @@ class TestTapPostgres:
         """
         table_cleanup()
         file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
-        manifest_dict = tap_postgres.manifest_reader(file_path)["tables"]
+        manifest_dict = tap_postgres.manifest_reader(file_path)
         table_dict = manifest_dict["tables"]["merge_requests"]
         print(table_dict)
         # use a formatted query from tap_postgres to get the records for that time period
