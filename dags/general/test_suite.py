@@ -29,7 +29,7 @@ dag = DAG("test_suite", default_args=default_args, schedule_interval=None)
 # Task 1
 pytest_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
-    pytest analytics --noconftest --ignore=analytics/dags/ --ignore=analytics/extract/shared_modules/ -vv
+    pytest analytics --noconftest --ignore=analytics/dags/ --ignore=analytics/extract/shared_modules/ -vv -W ignore::DeprecationWarning
 """
 purge_clones = KubernetesPodOperator(
     **gitlab_defaults,
