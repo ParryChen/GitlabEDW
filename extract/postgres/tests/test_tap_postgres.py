@@ -1,5 +1,7 @@
 import os
 
+from gitlabdata.orchestration_utils import snowflake_engine_factory
+
 from ..tap_postgres import tap_postgres
 
 
@@ -13,16 +15,18 @@ CONNECTION_DICT = {
     "port": "PG_PORT",
 }
 POSTGRES_ENGINE = tap_postgres.postgres_engine_factory(CONNECTION_DICT, CONFIG_DICT)
+SNOWFLAKE_ENGINE = snowflake_engine_factory()
 
 
 class TestTapPostgres:
 
-    # Test Datetime Handling
     def test_datetime_index_handling(self):
         """
-        Test loading a dataframe by querying a known table with a datetime index.
+        Test loading a dataframe by querying a known table.
         Confirm this doesn't throw errors.
         """
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
         query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
         assert query_results
+
+    def test_
