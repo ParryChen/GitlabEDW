@@ -70,5 +70,5 @@ if __name__ == "__main__":
         logging.info(f"Uploading to {value} stage.")
 
     # upload_to_snowflake_stage(
-    #     "team.json", "raw.team_yaml.team_yaml_load", "raw.team_yaml.team_yaml"
+    #     "team.json", "raw.gitlab_data_yaml.team_yaml_load", "raw.gitlab_data_yaml.gitlab_data_yaml"
     # )

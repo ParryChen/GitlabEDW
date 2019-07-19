@@ -8,7 +8,7 @@ WITH source AS (
 
     SELECT *,
         RANK() OVER (PARTITION BY date_trunc('day', uploaded_at) ORDER BY uploaded_at DESC) AS rank
-    FROM {{ source('team_yaml', 'team_yaml') }}
+    FROM {{ source('gitlab_data_yaml', 'gitlab_data_yaml') }}
     ORDER BY uploaded_at DESC
 
 ), filtered as (

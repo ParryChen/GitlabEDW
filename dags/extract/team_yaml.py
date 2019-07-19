@@ -32,7 +32,7 @@ dag = DAG(
 team_yaml_extract_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
-    cd analytics/extract/team_yaml/ &&
+    cd analytics/extract/gitlab_data_yaml/ &&
     python upload.py
 """
 team_yaml_extract = KubernetesPodOperator(
