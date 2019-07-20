@@ -26,5 +26,5 @@ with source as (
 )
 
 SELECT *,
-      dateadd('day', -1, (lag(effective_date, 1) OVER (PARTITION BY employee_id ORDER BY effective_date DESC))) as effective_end_date
+      (lag(effective_date, 1) OVER (PARTITION BY employee_id ORDER BY effective_date DESC)) as effective_end_date
 FROM renamed
