@@ -6,8 +6,10 @@ with bamboohr_directory as (
 ), department_info as (
 
     SELECT employee_id,
-            last_value(department) RESPECT NULLS OVER ( PARTITION BY employee_id ORDER BY effective_date ) AS department,
-            last_value(division) RESPECT NULLS OVER ( PARTITION BY employee_id ORDER BY effective_date ) AS division
+            last_value(department) RESPECT NULLS
+                OVER ( PARTITION BY employee_id ORDER BY effective_date ) AS last_department,
+            last_value(division) RESPECT NULLS
+                OVER ( PARTITION BY employee_id ORDER BY effective_date ) AS last_division
     FROM {{ ref ('bamboohr_job_info') }}
 
 ), mapping as (
@@ -35,19 +37,20 @@ SELECT distinct
         bamboohr_directory.supervisor,
         bamboohr_directory.work_email,
         mapping.hire_date,
-        mapping.termination_date--,
-        --department_info.department,
-        --department_info.division,
-        --cost_center.cost_center,
+        mapping.termination_date,
+        department_info.last_department,
+        department_info.last_division,
+        cost_center.cost_center--,
         --location_factor.location_factor
 FROM mapping
 LEFT JOIN bamboohr_directory
   ON bamboohr_directory.employee_id = mapping.employee_id
---LEFT JOIN department_info
---  ON bamboohr_directory.employee_id::bigint = department_info.employee_id::bigint
---LEFT JOIN cost_center
---  ON department_info.department=cost_center.department
--- AND department_info.division=cost_center.division
+LEFT JOIN department_info
+  ON bamboohr_directory.employee_id::bigint = department_info.employee_id::bigint
+LEFT JOIN cost_center
+  ON department_info.last_department=cost_center.department
+ AND department_info.last_division=cost_center.division
 --LEFT JOIN location_factor
 --  ON location_factor.bamboo_employee_number = mapping.employee_number
+WHERE hire_date < CURRENT_DATE
 ORDER BY hire_date DESC
