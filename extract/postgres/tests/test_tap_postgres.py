@@ -90,13 +90,14 @@ class TestTapPostgres:
         # Run the query and count the results
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
-        tap_postgres.load_incremental(
+        incremental_query = tap_postgres.load_incremental(
             table_dict["import_query"],
             POSTGRES_ENGINE,
             SNOWFLAKE_ENGINE,
             test_table,
             TEST_TABLE,
         )
+        print(incremental_query)
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
