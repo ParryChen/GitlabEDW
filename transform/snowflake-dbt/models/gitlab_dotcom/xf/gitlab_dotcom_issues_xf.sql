@@ -73,8 +73,8 @@ joined as (
 
            {% for field in fields_to_mask %}
            CASE
-             WHEN is_confidential = TRUE AND internal_namespaces.namespace_id IS NOT NULL THEN 'confidential - masked'
-             WHEN visibility_level != 'public' AND internal_namespaces.namespace_id IS NOT NULL THEN 'private/internal - masked'
+             WHEN is_confidential = TRUE AND internal_namespaces.namespace_id IS NULL THEN 'confidential - masked'
+             WHEN visibility_level != 'public' AND internal_namespaces.namespace_id IS NULL THEN 'private/internal - masked'
              ELSE {{field}}
            END                                                         AS issue_{{field}},
            {% endfor %}
