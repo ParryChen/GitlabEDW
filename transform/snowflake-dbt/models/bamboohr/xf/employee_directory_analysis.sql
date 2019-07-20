@@ -7,12 +7,12 @@
 with employee_directory as (
 
     SELECT
-    {{ dbt_utils.star(from=ref('employee_directory'), except=['last_job_title', 'last_supervisor', 'last_department', 'last_division', 'cost_center', 'location_factor']) }}
-    FROM {{ref('employee_directory')}}
+    {{ dbt_utils.star(from=ref('employee_directory'), except=['LAST_JOB_TITLE', 'LAST_SUPERVISOR', 'LAST_DEPARTMENT', 'LAST_DIVISION', 'COST_CENTER', 'LOCATION_FACTOR']) }}
+    FROM {{ ref('employee_directory') }}
 
 ), date_details as (
 
-    SELECT * FROM {{ref('date_details')}}
+    SELECT * FROM {{ ref('date_details') }}
 
 ), department_info as (
 
@@ -22,8 +22,13 @@ with employee_directory as (
           department,
           division,
           effective_end_date
-    FROM {{ ref ('bamboohr_job_info') }}
+    FROM {{ ref('bamboohr_job_info') }}
 
+
+), location_factor as (
+
+  SELECT *
+  FROM {{ ref('location_factor_archived') }}
 
 ), joined as (
 
@@ -31,7 +36,8 @@ with employee_directory as (
             employee_directory.*,
             department_info.job_title,
             department_info.department,
-            department_info.division
+            department_info.division,
+            location_factor.location_factor
     FROM date_details
     LEFT JOIN employee_directory
       ON hire_date::date <= date_actual
@@ -40,6 +46,10 @@ with employee_directory as (
       ON employee_directory.employee_id = department_info.employee_id
       AND effective_date <= date_actual
       AND COALESCE(effective_end_date::date, CURRENT_DATE) > date_actual
+    LEFT JOIN location_factor
+      ON employee_directory.employee_number = location_factor.bamboo_employee_number
+      AND valid_from <= date_actual
+      AND COALESCE(valid_to::date, CURRENT_DATE) > date_actual
     WHERE employee_directory.employee_id IS NOT NULL
 
 )
@@ -48,7 +58,7 @@ SELECT date_actual,
         (first_name ||' '|| last_name) as full_name,
         job_title,
         department,
-        division
+        division, location_factor
 FROM joined
 --
 --AND termination_date IS NULL
