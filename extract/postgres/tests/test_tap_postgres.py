@@ -78,7 +78,7 @@ class TestTapPostgres:
         hours = "1"
 
         # Get the count from the source DB
-        source_count_query = f"SELECT COUNT(*) AS row_count FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval 'hours {hours}' AND '{postgres_execution_date}'::timestamp"
+        source_count_query = f"SELECT COUNT(*) AS row_count FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval '{hours} hours' AND '{postgres_execution_date}'::timestamp"
         print(source_count_query)
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
