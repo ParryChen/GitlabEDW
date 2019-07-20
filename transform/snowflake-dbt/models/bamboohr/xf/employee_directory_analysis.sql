@@ -38,7 +38,8 @@ with employee_directory as (
             department_info.department,
             department_info.division,
             location_factor.location_factor,
-            CASE WHEN hire_date = date_actual THEN True ELSE False END AS is_hire_date
+            CASE WHEN hire_date = date_actual THEN True ELSE False END AS is_hire_date,
+            CASE WHEN termination_date = dateadd('day', 1, date_actual) THEN True ELSE False END AS is_termination_date
     FROM date_details
     LEFT JOIN employee_directory
       ON hire_date::date <= date_actual
@@ -61,7 +62,9 @@ SELECT date_actual,
         department,
         division,
         location_factor,
-        is_hire_date
+        is_hire_date,
+        is_termination_date
 FROM joined
+ORDER BY date_actual
 --
 --AND termination_date IS NULL
