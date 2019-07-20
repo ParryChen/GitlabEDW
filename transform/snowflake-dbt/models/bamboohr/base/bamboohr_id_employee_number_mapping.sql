@@ -9,16 +9,18 @@ with source as (
 
 ), intermediate as (
 
-      SELECT nullif(d.value['employeeNumber'],'')::bigint AS employee_number,
-            d.value['firstName']::varchar                 AS first_name,
-            d.value['id']::bigint                         AS employee_id,
-            d.value['lastName']::varchar                  AS last_name
-      FROM source,
-      LATERAL FLATTEN(INPUT => parse_json(jsontext['employees']), outer => true) d
-
+    SELECT nullif(d.value['employeeNumber'],'')::bigint                   AS employee_number,
+          d.value['id']::bigint                                           AS employee_id,
+          d.value['firstName']::varchar                                   AS first_name,
+          d.value['lastName']::varchar                                    AS last_name,
+          nullif(d.value['hireDate']::varchar,'0000-00-00')::date         AS hire_date,
+          nullif(d.value['terminationDate']::varchar,'0000-00-00')::date  AS termination_date
+    FROM source,
+    LATERAL FLATTEN(INPUT => parse_json(jsontext['employees']), outer => true) d
 
 
 )
 
 SELECT *
 FROM intermediate
+WHERE hire_date IS NOT NULL
