@@ -37,6 +37,15 @@ archive:
           updated_at: _last_dbt_run::timestamp_ntz
           unique_key: user_id_18__c
 
+    - source_schema: sensitive
+      target_schema: dbt_archive
+      tables:
+        - source_table: sheetload_employee_location_factor
+          target_table: sheetload_employee_location_factor_archived
+          updated_at: _last_dbt_run::timestamp_ntz
+          unique_key: bamboo_employee_number
+
+
 on-run-start:
     - "{{ dbt_logging_start('on run start hooks') }}"
     - "{{resume_warehouse(var('resume_warehouse', false), var('warehouse_name'))}}"
