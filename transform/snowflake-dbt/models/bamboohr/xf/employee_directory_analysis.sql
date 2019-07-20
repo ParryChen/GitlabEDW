@@ -37,7 +37,8 @@ with employee_directory as (
             department_info.job_title,
             department_info.department,
             department_info.division,
-            location_factor.location_factor
+            location_factor.location_factor,
+            CASE WHEN hire_date = date_actual THEN True ELSE False END AS is_hire_date
     FROM date_details
     LEFT JOIN employee_directory
       ON hire_date::date <= date_actual
@@ -55,10 +56,12 @@ with employee_directory as (
 )
 
 SELECT date_actual,
-        (first_name ||' '|| last_name) as full_name,
+        (first_name ||' '|| last_name) AS full_name,
         job_title,
         department,
-        division, location_factor
+        division,
+        location_factor,
+        is_hire_date
 FROM joined
 --
 --AND termination_date IS NULL

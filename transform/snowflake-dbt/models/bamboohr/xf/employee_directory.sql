@@ -23,8 +23,9 @@ with bamboohr_directory as (
 
 ), location_factor as (
 
-    SELECT *
-    FROM {{ref('sheetload_employee_location_factor')}}
+    SELECT distinct bamboo_employee_number,
+            FIRST_VALUE(location_factor) OVER ( PARTITION BY bamboo_employee_number ORDER BY valid_from) as hire_location_factor
+    FROM {{ ref('location_factor_archived') }}
 
 ), cost_center as (
 
@@ -45,7 +46,7 @@ SELECT distinct
         department_info.last_department,
         department_info.last_division,
         cost_center.cost_center,
-        location_factor.location_factor
+        location_factor.hire_location_factor
 FROM mapping
 LEFT JOIN bamboohr_directory
   ON bamboohr_directory.employee_id = mapping.employee_id
