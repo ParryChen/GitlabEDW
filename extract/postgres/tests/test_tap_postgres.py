@@ -73,9 +73,9 @@ class TestTapPostgres:
         table_cleanup()
         test_table = "merge_requests"
         # Set some env_vars for this run
-        postgres_execution_date = "2019-06-29 00:00:00"
-        execution_date = "2019-06-29T00:00:00+00:00"
-        hours = "30"
+        postgres_execution_date = "2019-06-29 10:00:00"
+        execution_date = "2019-06-29T10:00:00+00:00"
+        hours = "10"
         missing_IDs = "('32334436', '32334447','32392052','32383100')"
 
         # Get the count from the source DB
