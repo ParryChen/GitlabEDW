@@ -79,7 +79,8 @@ class TestTapPostgres:
         missing_IDs = "('32334436', '32334447','32392052','32383100')"
 
         # Get the count from the source DB
-        source_count_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval '{hours} hours' AND '{postgres_execution_date}'::timestamp"
+        source_between_clause = "updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval '{hours} hours' AND '{postgres_execution_date}'::timestamp"
+        source_count_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE {source_between_clause}"
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
         # Get the manifest for a specific table
@@ -103,7 +104,7 @@ class TestTapPostgres:
         assert source_count_results.equals(target_count_results)
 
         # Make sure that the same IDs exist in both places
-        source_id_check_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE id in {missing_IDs}"
+        source_id_check_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE id IN {missing_IDs} AND {source_between_clause}"
         source_id_check_results = pd.read_sql(source_id_check_query, POSTGRES_ENGINE)
         target_id_check_query = (
             f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE} WHERE id in {missing_IDs}"
