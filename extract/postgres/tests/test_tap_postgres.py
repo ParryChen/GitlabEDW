@@ -73,13 +73,13 @@ class TestTapPostgres:
         table_cleanup()
         test_table = "merge_requests"
         # Set some env_vars for this run
-        postgres_execution_date = "2019-07-08 04:00:00"
-        execution_date = "2019-07-08 04:00:00+00:00"
-        hours = "1"
+        postgres_execution_date = "2019-06-29 00:00:00"
+        execution_date = "2019-06-29T00:00:00+00:00"
+        hours = "30"
+        missing_IDs = "('32334436', '32334447','32392052','32383100')"
 
         # Get the count from the source DB
         source_count_query = f"SELECT COUNT(*) AS row_count FROM {test_table} WHERE updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval '{hours} hours' AND '{postgres_execution_date}'::timestamp"
-        print(source_count_query)
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
         # Get the manifest for a specific table
@@ -97,10 +97,13 @@ class TestTapPostgres:
             test_table,
             TEST_TABLE,
         )
-        print(incremental_query)
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
-        print(source_count_results)
-        print(target_count_results)
         assert source_count_results.equals(target_count_results)
+
+        id_check_query = (
+            f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE} WHERE id in {missing_IDs}"
+        )
+        id_check_results = pd.read_sql(id_check_query, SNOWFLAKE_ENGINE)
+        assert id_check_results["row_count"].tolist() == [4]
