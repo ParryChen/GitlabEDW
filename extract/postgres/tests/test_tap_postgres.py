@@ -71,22 +71,21 @@ class TestTapPostgres:
         Test to make sure that the incremental loader is catching all of the rows.
         """
         table_cleanup()
-        source_table = "merge_requests"
         # Set some env_vars for this run
-        postgres_execution_date = "2019-06-29 10:00:00"
         execution_date = "2019-06-29T10:00:00+00:00"
         hours = "10"
-        missing_IDs = "('32334436', '32334447','32392052','32383100')"
+        source_table = "merge_requests"
+        source_db = "gitlab_com_db"
 
         # Get the count from the source DB
-        source_between_clause = f"updated_at BETWEEN '{postgres_execution_date}'::timestamp - interval '{hours} hours' AND '{postgres_execution_date}'::timestamp"
+        source_between_clause = f"updated_at BETWEEN '{execution_date}'::timestamp - interval '{hours} hours' AND '{execution_date}'::timestamp"
         source_count_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE {source_between_clause}"
         source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
 
         # Get the manifest for a specific table
-        file_path = "analytics/extract/postgres/manifests/gitlab_com_db_manifest.yaml"
+        file_path = f"analytics/extract/postgres/manifests/{source_db}_manifest.yaml"
         manifest_dict = tap_postgres.manifest_reader(file_path)
-        table_dict = manifest_dict["tables"]["merge_requests"]
+        table_dict = manifest_dict["tables"][source_table]
 
         # Run the query and count the results
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
@@ -102,12 +101,3 @@ class TestTapPostgres:
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
         assert source_count_results.equals(target_count_results)
-
-        # Make sure that the same IDs exist in both places
-        source_id_check_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE id IN {missing_IDs} AND updated_at BETWEEN TO_TIMESTAMP('2019-06-29T10:00:00+00:00', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '1 hours' AND TO_TIMESTAMP('2019-06-29T10:00:00+00:00', 'YYYY-MM-DDTHH:MI:SS+00:00')"
-        source_id_check_results = pd.read_sql(source_id_check_query, POSTGRES_ENGINE)
-        target_id_check_query = (
-            f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE} WHERE id in {missing_IDs}"
-        )
-        target_id_check_results = pd.read_sql(target_id_check_query, SNOWFLAKE_ENGINE)
-        assert target_id_check_results.equals(source_id_check_results)
