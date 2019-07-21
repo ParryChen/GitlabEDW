@@ -73,7 +73,7 @@ class TestTapPostgres:
         table_cleanup()
         # Set some env_vars for this run
         execution_date = "2019-06-29T10:00:00+00:00"
-        hours = "10"
+        hours = "2"
         source_table = "merge_requests"
         source_db = "gitlab_com_db"
 
@@ -109,7 +109,7 @@ class TestTapPostgres:
         table_cleanup()
         # Set some env_vars for this run
         execution_date = "2019-06-29T10:00:00+00:00"
-        hours = "10"
+        hours = "2"
         source_table = "merge_request_metrics"
         source_db = "gitlab_com_db"
 
