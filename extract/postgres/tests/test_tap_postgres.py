@@ -104,7 +104,7 @@ class TestTapPostgres:
         assert source_count_results.equals(target_count_results)
 
         # Make sure that the same IDs exist in both places
-        source_id_check_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE id IN {missing_IDs} AND {source_between_clause}"
+        source_id_check_query = f"SELECT COUNT(*) AS row_count FROM {source_table} WHERE id IN {missing_IDs} AND updated_at BETWEEN TO_TIMESTAMP('2019-06-29T10:00:00+00:00', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '1 hours' AND TO_TIMESTAMP('2019-06-29T10:00:00+00:00', 'YYYY-MM-DDTHH:MI:SS+00:00')"
         source_id_check_results = pd.read_sql(source_id_check_query, POSTGRES_ENGINE)
         target_id_check_query = (
             f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE} WHERE id in {missing_IDs}"
