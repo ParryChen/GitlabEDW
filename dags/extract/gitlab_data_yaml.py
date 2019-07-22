@@ -25,7 +25,9 @@ default_args = {
 
 # Create the DAG
 dag = DAG(
-    "gitlab_data_yaml_extract", default_args=default_args, schedule_interval="0 */8 * * *"
+    "gitlab_data_yaml_extract",
+    default_args=default_args,
+    schedule_interval="0 */8 * * *",
 )
 
 # YAML Extract
