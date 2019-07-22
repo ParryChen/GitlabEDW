@@ -1,5 +1,4 @@
 import logging
-import shlex
 import subprocess
 import sys
 from os import environ as env
