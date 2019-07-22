@@ -69,11 +69,12 @@ if __name__ == "__main__":
 
 
     for key, value in file_dict.items():
-        logging.info(f"Uploading to {value} stage.")
+        logging.info(f"Downloading to {key}.yml file.")
 
         command = f"curl {base_url}{key}.yml | yaml2json -o {value}.json"
         p = subprocess.run(command, shell=True)
 
+        logging.info(f"Uploading to {value}.json to Snowflake stage.")
 
         upload_to_snowflake_stage(
             f"{value}.json", "raw.gitlab_data_yaml.gitlab_data_yaml_load", f"raw.gitlab_data_yaml.{value}"
