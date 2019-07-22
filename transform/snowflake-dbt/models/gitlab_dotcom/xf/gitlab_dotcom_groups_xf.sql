@@ -69,7 +69,7 @@ joined AS (
       groups.two_factor_grace_period,
       COALESCE(ultimate_parent_groups.plan_id, groups.plan_id)          AS plan_id,
       groups.project_creation_level,
-      COALESCE((COALESCE(ultimate_parent_groups.plan_id, 
+      COALESCE((COALESCE(ultimate_parent_groups.plan_id,
                           groups.plan_id) IN {{ paid_plans }}) , False) AS group_plan_is_paid,
       COALESCE(COUNT(DISTINCT members.member_id), 0)                    AS member_count,
       COALESCE(COUNT(DISTINCT projects.project_id), 0)                  AS project_count
