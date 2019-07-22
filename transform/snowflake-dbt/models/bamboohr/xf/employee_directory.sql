@@ -50,8 +50,8 @@ SELECT distinct
 FROM mapping
 LEFT JOIN bamboohr_directory
   ON bamboohr_directory.employee_id = mapping.employee_id
-LEFT JOIN department_info
-  ON bamboohr_directory.employee_id::bigint = department_info.employee_id::bigint
+  LEFT JOIN department_info
+    ON mapping.employee_id = department_info.employee_id
 LEFT JOIN cost_center
   ON department_info.last_department=cost_center.department
  AND department_info.last_division=cost_center.division

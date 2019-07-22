@@ -25,6 +25,14 @@ with source as (
 
 )
 
-SELECT *,
+SELECT job_id,
+        employee_id,
+        job_title,
+        effective_date,
+        department,
+        CASE WHEN department = 'Meltano' THEN 'Meltano'
+          ELSE division END AS division,
+        entity,
+        reports_to,
       (lag(effective_date, 1) OVER (PARTITION BY employee_id ORDER BY effective_date DESC)) as effective_end_date
 FROM renamed

@@ -8,7 +8,7 @@ with source as (
     SELECT bamboo_employee_number,
             location_factor,
             CASE WHEN "valid_from"::date = '2019-07-20'::date
-                THEN '2019-05-20'::date ELSE "valid_from"::date END as valid_from,
+                THEN '2000-01-20'::date ELSE "valid_from"::date END as valid_from,
             "valid_to"::date as valid_to
     FROM source
 
