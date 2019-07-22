@@ -11,4 +11,6 @@ sources:
         warn_after: {count: 8, period: hour}
 
     tables:
-      - name: gitlab_data_yaml
+      - name: location_factors
+      - name: roles
+      - name: team
