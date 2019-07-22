@@ -20,7 +20,7 @@ models:
       -   name: snapshot_date
           tests:
             - not_null
-  - name: roles_yaml_lateset
+  - name: roles_yaml_latest
     description: This is the latest snaphsot of the [roles.yml file](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/roles.yml) in the GitLab Handbook.
     columns:
       -   name: snapshot_date
