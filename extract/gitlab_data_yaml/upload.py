@@ -55,7 +55,7 @@ def upload_to_snowflake_stage(
 if __name__ == "__main__":
 
     file_dict = dict(
-        team="team_yaml",
+        team="team",
         location_factors="location_factors",
         roles="roles"
     )
