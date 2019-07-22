@@ -1,13 +1,13 @@
 {{ config(materialized='table') }}
 
-with source as (
+WITH source AS (
 
     SELECT *
     FROM {{ source('bamboohr', 'id_employee_number_mapping') }}
     ORDER BY uploaded_at DESC
     LIMIT 1
 
-), intermediate as (
+), intermediate AS (
 
     SELECT nullif(d.value['employeeNumber'],'')::bigint                   AS employee_number,
           d.value['id']::bigint                                           AS employee_id,

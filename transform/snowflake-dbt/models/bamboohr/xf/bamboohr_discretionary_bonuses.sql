@@ -3,12 +3,12 @@
     })
 }}
 
-with source as (
+WITH source AS (
 
   SELECT *
   FROM {{ ref('bamboohr_custom_bonus') }}
 
-), filtered as (
+), filtered AS (
 
   SELECT bonus_id, bonus_date
   FROM source

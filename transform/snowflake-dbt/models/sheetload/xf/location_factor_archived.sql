@@ -1,7 +1,6 @@
 {{
   config({
-  "schema": "analytics",
-  "post-hook": "grant select on {{this}} to role reporter"
+  "schema": "analytics"
   })
 }}
 
@@ -15,8 +14,8 @@ with source as (
     SELECT bamboo_employee_number,
             location_factor,
             CASE WHEN "valid_from"::date = '2019-07-20'::date
-                THEN '2000-01-20'::date ELSE "valid_from"::date END as valid_from,
-            "valid_to"::date as valid_to
+                THEN '2000-01-20'::date ELSE "valid_from"::date END AS valid_from,
+            "valid_to"::date                                        AS valid_to
     FROM source
 
 )

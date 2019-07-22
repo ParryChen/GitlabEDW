@@ -4,17 +4,17 @@
     })
 }}
 
-with employee_directory as (
+WITH employee_directory AS (
 
     SELECT
     {{ dbt_utils.star(from=ref('employee_directory'), except=['LAST_JOB_TITLE', 'LAST_SUPERVISOR', 'LAST_DEPARTMENT', 'LAST_DIVISION', 'COST_CENTER', 'LOCATION_FACTOR']) }}
     FROM {{ ref('employee_directory') }}
 
-), date_details as (
+), date_details AS (
 
     SELECT * FROM {{ ref('date_details') }}
 
-), department_info as (
+), department_info AS (
 
     SELECT employee_id,
           job_title,
@@ -25,12 +25,12 @@ with employee_directory as (
     FROM {{ ref('bamboohr_job_info') }}
 
 
-), location_factor as (
+), location_factor AS (
 
   SELECT *
   FROM {{ ref('location_factor_archived') }}
 
-), joined as (
+), joined AS (
 
     SELECT  date_actual,
             employee_directory.*,
