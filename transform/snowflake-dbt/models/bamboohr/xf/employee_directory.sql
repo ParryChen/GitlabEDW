@@ -24,7 +24,8 @@ with bamboohr_directory as (
 ), location_factor as (
 
     SELECT distinct bamboo_employee_number,
-            FIRST_VALUE(location_factor) OVER ( PARTITION BY bamboo_employee_number ORDER BY valid_from) as hire_location_factor
+            FIRST_VALUE(location_factor) OVER ( PARTITION BY bamboo_employee_number ORDER BY valid_from) 
+AS hire_location_factor
     FROM {{ ref('location_factor_archived') }}
 
 ), cost_center as (
