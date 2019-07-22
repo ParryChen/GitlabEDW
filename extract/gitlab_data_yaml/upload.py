@@ -1,4 +1,5 @@
 import logging
+import shlex
 import subprocess
 import sys
 from os import environ as env
@@ -53,12 +54,10 @@ def upload_to_snowflake_stage(
 
 if __name__ == "__main__":
 
-    subprocess.call(['./extract.sh'])
-
     file_dict = dict(
-        team_yaml="team_yaml.json",
-        location_factor="location_factor.json",
-        roles="roles.json"
+        team="team_yaml",
+        location_factors="location_factors",
+        roles="roles"
     )
 
     logging.basicConfig(stream=sys.stdout, level=20)
@@ -66,9 +65,16 @@ if __name__ == "__main__":
     config_dict = env.copy()
     snowflake_engine = snowflake_engine_factory(config_dict, "LOADER")
 
+    base_url = "https://gitlab.com/gitlab-com/www-gitlab-com/raw/master/data/"
+
+
     for key, value in file_dict.items():
         logging.info(f"Uploading to {value} stage.")
 
-    # upload_to_snowflake_stage(
-    #     "team.json", "raw.gitlab_data_yaml.team_yaml_load", "raw.gitlab_data_yaml.gitlab_data_yaml"
-    # )
+        command = f"curl {base_url}{key}.yml | yaml2json -o {value}.json"
+        p = subprocess.run(command, shell=True)
+
+
+        upload_to_snowflake_stage(
+            f"{value}.json", "raw.gitlab_data_yaml.gitlab_data_yaml_load", f"raw.gitlab_data_yaml.{value}"
+        )
