@@ -6,7 +6,6 @@
 {% set paid_plans = (2, 3, 4) %}
 {% set fields_to_mask = ['group_name', 'group_path'] %}
 
-
 WITH groups AS (
 
     SELECT * FROM {{ref('gitlab_dotcom_groups')}}
