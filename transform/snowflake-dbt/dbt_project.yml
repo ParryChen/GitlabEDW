@@ -121,7 +121,7 @@ models:
       gitlab_data_yaml:
         enabled: true
         materialized: table
-        
+
       gitter:
         enabled: false
         transformed:
