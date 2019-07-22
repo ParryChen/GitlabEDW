@@ -17,7 +17,7 @@ WITH namespace_groups AS (
          ldap_sync_last_successful_update_at,
          ldap_sync_last_sync_at,
          lfs_enabled,
-         parent_id,                                    AS parent_group_id,
+         parent_id                                           AS parent_group_id,
          shared_runners_minutes_limit,
          repository_size_limit,
          does_require_two_factor_authentication,
