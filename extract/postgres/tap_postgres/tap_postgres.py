@@ -1,4 +1,3 @@
-"""This module pulls data from postgres and uploads it to snowflake."""
 import logging
 import os
 import sys
@@ -180,10 +179,8 @@ def id_query_generator(
             max_target_id_query, snowflake_engine
         )
         max_target_id = next(max_target_id_results)["id"].tolist()[0]
-    except Exception:
-        logging.info(f"Target table: {target_table} doesn't exist...")
+    except:
         max_target_id = 0
-        pass
     logging.info(f"Target Max ID: {max_target_id}")
 
     # Get the max ID from the source DB
