@@ -53,6 +53,8 @@ def table_has_changed(
             info(f'Table "{table}" has not changed. Aborting upload.')
             return False
         return True
+    else:
+        return True
 
 
 def dw_uploader(
