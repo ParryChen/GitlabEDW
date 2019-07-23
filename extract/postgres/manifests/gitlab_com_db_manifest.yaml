@@ -309,16 +309,16 @@ tables:
     import_query: >
       SELECT id
       , merge_request_id
-      , TO_CHAR(latest_build_started_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_started_at
-      , TO_CHAR(latest_build_finished_at, 'YYYY-MM-DD HH:MI:SS') AS latest_build_finished_at
+      , latest_build_started_at
+      , latest_build_finished_at
       , first_deployed_to_production_at
-      , TO_CHAR(merged_at, 'YYYY-MM-DD HH:MI:SS') AS merged_at
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , merged_at
+      , created_at
+      , updated_at
       , pipeline_id
       , merged_by_id
       , latest_closed_by_id
-      , TO_CHAR(latest_closed_at, 'YYYY-MM-DD HH:MI:SS') AS latest_closed_at
+      , latest_closed_at
       FROM merge_request_metrics
       WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
         AND '{EXECUTION_DATE}'::timestamp
@@ -335,8 +335,8 @@ tables:
       , source_project_id
       , author_id
       , assignee_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , created_at
+      , updated_at
       , milestone_id
       , state
       , merge_status
@@ -350,7 +350,7 @@ tables:
       , lock_version
       , time_estimate
       , squash
-      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
+      , last_edited_at
       , last_edited_by_id
       , head_pipeline_id
       , discussion_locked
