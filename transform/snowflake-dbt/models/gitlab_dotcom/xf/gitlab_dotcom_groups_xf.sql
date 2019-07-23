@@ -42,9 +42,9 @@ joined AS (
 
       {% for field in fields_to_mask %}
       CASE
-        WHEN groups.visibility_level = 20 OR namespace_is_internal THEN groups.{{field}}
-        WHEN groups.visibility_level = 10 AND NOT namespace_is_internal THEN 'internal - masked'
-        WHEN groups.visibility_level = 0  AND NOT namespace_is_internal THEN 'private - masked'
+        WHEN groups.visibility_level = 'public' OR namespace_is_internal THEN groups.{{field}}
+        WHEN groups.visibility_level = 'internal' AND NOT namespace_is_internal THEN 'internal - masked'
+        WHEN groups.visibility_level = 'private'  AND NOT namespace_is_internal THEN 'private - masked'
       END                                                               AS {{field}},
       {% endfor %}
 
