@@ -203,8 +203,8 @@ tables:
       , title
       , author_id
       , project_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , created_at
+      , updated_at
       , confidential
       , description
       , milestone_id
@@ -215,13 +215,13 @@ tables:
       , moved_to_id
       , lock_version
       , time_estimate
-      , TO_CHAR(last_edited_at, 'YYYY-MM-DD HH:MI:SS') AS last_edited_at
+      , last_edited_at
       , last_edited_by_id
       , discussion_locked
-      , TO_CHAR(closed_at, 'YYYY-MM-DD HH:MI:SS') AS closed_at
+      , closed_at
       FROM issues
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
+        AND '{EXECUTION_DATE}'::timestamp
     export_schema: 'gitlab_com'
     export_table: 'issues'
     export_table_primary_key: id
@@ -232,11 +232,11 @@ tables:
       , label_id
       , target_id
       , target_type
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
+      , created_at
+      , updated_at
       FROM label_links
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
+        AND '{EXECUTION_DATE}'::timestamp
     export_schema: 'gitlab_com'
     export_table: 'label_links'
     export_table_primary_key: id
@@ -262,14 +262,14 @@ tables:
       , title
       , color
       , project_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
+      , created_at
+      , updated_at
       , template
       , type
       , group_id
       FROM labels
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
+        AND '{EXECUTION_DATE}'::timestamp
     export_schema: 'gitlab_com'
     export_table: 'labels'
     export_table_primary_key: id
@@ -668,11 +668,11 @@ tables:
       , name
       , path
       , description
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , created_at
+      , updated_at
       , creator_id
       , namespace_id
-      , TO_CHAR(last_activity_at, 'YYYY-MM-DD HH:MI:SS') AS last_activity_at
+      , last_activity_at
       , import_url
       , visibility_level
       , archived
@@ -696,7 +696,7 @@ tables:
       , pending_delete
       , public_builds
       , last_repository_check_failed
-      , TO_CHAR(last_repository_check_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_check_at
+      , last_repository_check_at
       , container_registry_enabled
       , only_allow_merge_if_pipeline_succeeds
       , has_external_issue_tracker
@@ -712,7 +712,7 @@ tables:
       , auto_cancel_pending_pipelines
       , service_desk_enabled
       , delete_error
-      , TO_CHAR(last_repository_updated_at, 'YYYY-MM-DD HH:MI:SS') AS last_repository_updated_at
+      , last_repository_updated_at
       , disable_overriding_approvers_per_merge_request
       , storage_version
       , resolve_outdated_diff_discussions
@@ -722,8 +722,8 @@ tables:
       , mirror_overwrites_diverged_branches
       , external_authorization_classification_label
       FROM projects
-      WHERE updated_at BETWEEN TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00') - interval '{HOURS} hour'
-        AND TO_TIMESTAMP('{EXECUTION_DATE}', 'YYYY-MM-DDTHH:MI:SS+00:00')
+      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
+        AND '{EXECUTION_DATE}'::timestamp
     export_schema: 'gitlab_com'
     export_table: 'projects'
     export_table_primary_key: id
