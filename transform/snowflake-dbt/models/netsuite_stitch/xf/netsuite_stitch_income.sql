@@ -1,3 +1,9 @@
+{{ config({
+    "schema": "analytics",
+    "post-hook": "grant select on {{this}} to role reporter"
+    })
+}}
+
 WITH transactions AS (
      SELECT *
      FROM {{ref('netsuite_stitch_transactions_xf')}}
