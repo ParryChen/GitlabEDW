@@ -19,11 +19,12 @@ WITH months AS (
 ), groups AS (
 
     SELECT
-      namespaces.namespace_id                            AS group_id,
-      namespaces.parent_id                               AS parent_group_id,
-      IFF(namespaces.parent_id IS NULL, True, False)     AS is_top_level_group,
-      DATE_TRUNC(month, namespaces.namespace_created_at) AS group_created_at_month
-    FROM {{ ref('gitlab_dotcom_namespaces') }}           AS namespaces
+      group_id,
+      parent_group_id,
+      IFF(namespaces.parent_id IS NULL, True, False) AS is_top_level_group,
+      group_plan_is_paid,
+      DATE_TRUNC(month, group_created_at) AS group_created_at_month
+    FROM {{ ref('gitlab_dotcom_groups_xf') }}
     WHERE namespace_type = 'Group'
 
 ), skeleton AS ( -- create a framework of one row per group per month (after their creation date)
@@ -31,6 +32,7 @@ WITH months AS (
     SELECT
       groups.group_id,
       groups.parent_group_id,
+      groups.group_plan_is_paid,
       groups.is_top_level_group,
       groups.group_created_at_month,
       months.skeleton_month,
