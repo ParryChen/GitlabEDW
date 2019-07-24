@@ -26,7 +26,9 @@ sources:
         identifier: currencyrate
       - name: customer
       - name: deleted
+        freshness: null
       - name: department
       - name: subsidiary
       - name: transaction
       - name: vendor
+        freshness: null
