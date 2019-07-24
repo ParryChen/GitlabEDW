@@ -28,10 +28,7 @@ def main(engine: Engine) -> None:
     GRANT SELECT ON TABLE snowplow.gitlab_events_sample TO role transformer;
     """
 
-    query_list = [
-        gitlab_create_query,
-        gitlab_grant_query,
-    ]
+    query_list = [gitlab_create_query, gitlab_grant_query]
 
     for query in query_list:
 
