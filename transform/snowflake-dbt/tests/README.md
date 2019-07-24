@@ -71,6 +71,42 @@ Failure in test relationships_snowplow_web_events_time_page_view_id__page_view_i
 
 ## Custom Data Tests
 
+### Test: no_missing_location_factors
+
+This test makes sure that new hires have a location factor no later than 7 days after their start date. It is checking to make sure that for all active employees (`AND termination_date IS NULL`) within 7 days of their start date (`AND CURRENT_DATE > dateadd('days', 7, hire_date)`) have a `hire_location_factor` (the location factor on their hire date). When this is not the case, we need to alert the People Operations Analyst with the employee number.
+
+Error example:
+```
+Completed with 1 errors:
+
+Failure in test no_missing_location_factors (tests/bamboohr/data_test/no_missing_location_factors.sql)
+  Got 2 results, expected 0.
+
+  compiled SQL at target/compiled/gitlab_snowflake/bamboohr/data_test/no_missing_location_factors.sql
+```
+
+Steps to resolve:
+* Step 1: Run the compiled SQL against analytics (below for reference)
+* Step 2: Visually compare the hire date to make sure it has been 7 days,.
+* Step 3: Ping the People Operations Analyst with the employee ID numbers that are missing location factor.
+* Step 4: Filter out the employee by employee number in the `employee_directory` model and submit your MR for review. Create a subsequent issue around unfiltering the employee and assign it to the next milestone.
+* Step 5: Once PO has confirmed that they've been updated (it is on you to follow up with PO even after your triage day!), unfilter the employee.
+
+```
+WITH source as (
+
+  SELECT *
+  FROM "ANALYTICS".sensitive.employee_directory
+
+)
+
+SELECT *
+FROM source
+WHERE hire_location_factor IS NULL
+AND termination_date IS NULL
+AND CURRENT_DATE > dateadd('days', 7, hire_date)
+```
+
 ### Test: uncategorized_pings
 This test checks that the list of unique ping metrics that we receive, `pings_list`, matches the ping metrics that we have categorized in the static CSV, `ping_metrics_to_stage_mapping_data`. This test will fail when these two sources get out of sync in either direction.
 
