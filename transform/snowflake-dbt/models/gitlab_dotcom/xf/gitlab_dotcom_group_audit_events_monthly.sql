@@ -21,17 +21,18 @@ WITH months AS (
     SELECT
       group_id,
       parent_group_id,
-      IFF(namespaces.parent_id IS NULL, True, False) AS is_top_level_group,
+      group_ultimate_parent_id,
+      IFF(parent_group_id IS NULL, True, False) AS is_top_level_group,
       group_plan_is_paid,
       DATE_TRUNC(month, group_created_at) AS group_created_at_month
     FROM {{ ref('gitlab_dotcom_groups_xf') }}
-    WHERE namespace_type = 'Group'
 
 ), skeleton AS ( -- create a framework of one row per group per month (after their creation date)
 
     SELECT
       groups.group_id,
       groups.parent_group_id,
+      groups.group_ultimate_parent_id,
       groups.group_plan_is_paid,
       groups.is_top_level_group,
       groups.group_created_at_month,
@@ -59,6 +60,7 @@ WITH months AS (
     SELECT
       skeleton.group_id,
       skeleton.parent_group_id,
+      skeleton.group_ultimate_parent_id,
       skeleton.is_top_level_group,
       skeleton.group_created_at_month,
       skeleton.skeleton_month                                    AS audit_event_month,
