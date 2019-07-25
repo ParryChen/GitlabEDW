@@ -456,8 +456,12 @@ roles:
 
     - gitlab_ci:
         warehouses:
-            - gitlab_postgres
             - loading
+            - merge_request_xs
+            - merge_request_xl
+            - reporting
+            - transforming_xs
+            - transforming_xl
 
     - iroussos:
         warehouses:
