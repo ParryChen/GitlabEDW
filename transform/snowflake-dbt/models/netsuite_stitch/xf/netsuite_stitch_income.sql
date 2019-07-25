@@ -3,10 +3,10 @@
     "post-hook": "grant select on {{this}} to role reporter"
     })
 }}
-WITH income_transactions AS (
+WITH income_entries AS (
 
     SELECT *
-    FROM {{ref('netsuite_stitch_non_journal_entries')}}
+    FROM {{ref('netsuite_stitch_journal_entries')}}
     WHERE (ultimate_account_code BETWEEN 4000 AND 4010)
 
 )
@@ -32,4 +32,4 @@ SELECT
     exchange_factor,
     credit_amount
 
-FROM income_transactions
+FROM income_entries
