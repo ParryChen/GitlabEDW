@@ -261,7 +261,7 @@ def load_incremental(
     Load tables incrementally based off of the execution date.
     """
 
-    raw_query = table_dict["raw_query"]
+    raw_query = table_dict["import_query"]
     additional_filter = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need processing.")
@@ -284,7 +284,7 @@ def sync_incremental_ids(
     Sync incrementally-loaded tables based on their IDs.
     """
 
-    raw_query = table_dict["raw_query"]
+    raw_query = table_dict["import_query"]
     additional_filtering = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need processing.")
@@ -311,13 +311,15 @@ def load_scd(
     Load tables that are slow-changing dimensions.
     """
 
-    raw_query = table_dict["raw_query"]
+    raw_query = table_dict["import_query"]
+    additional_filter = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" in raw_query:
         logging.info(f"Table {table} does not need processing.")
         return
     logging.info(f"Processing table: {table}")
 
-    logging.info(raw_query)
+    query = f"{raw_query} AND {additional_filter}"
+    logging.info(query)
     chunk_and_upload(table_dict["raw_query"], source_engine, target_engine, table_name)
 
 
