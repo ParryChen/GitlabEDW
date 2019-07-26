@@ -199,7 +199,7 @@ def id_query_generator(
     for id_pair in range_generator(max_target_id, max_source_id):
         id_range_query = (
             "".join(raw_query.lower().split("where")[0])
-            + f"WHERE id BETWEEN {id_pair[0]} AND {id_pair[1]} ORDER BY id"
+            + f"WHERE id BETWEEN {id_pair[0]} AND {id_pair[1]}"
         )
         logging.info(f"ID Range: {id_pair}")
         yield id_range_query
@@ -295,7 +295,7 @@ def sync_incremental_ids(
     )
     # Iterate through the generated queries
     for query in id_queries:
-        filtered_query = f"{query} AND {additional_filtering}"
+        filtered_query = f"{query} AND {additional_filtering} ORDER BY id"
         logging.info(filtered_query)
         chunk_and_upload(query, source_engine, target_engine, table_name)
 
