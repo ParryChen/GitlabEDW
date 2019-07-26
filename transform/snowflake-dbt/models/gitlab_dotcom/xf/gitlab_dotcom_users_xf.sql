@@ -72,23 +72,20 @@ WITH members AS (
       members.user_id,
       projects.project_id,
       projects.visibility_level AS project_visibility_level,
-      namespaces.plan_id,
-      namespaces.visibility_level AS namespace_visibility_level,
-      namespaces.namespace_type,
+      groups.plan_id,
+      groups.visibility_level AS namespace_visibility_level,
+      groups.namespace_type,
       CASE
-        WHEN namespaces.namespace_type = 'Group'
-          AND namespaces.visibility_level = 'Private'
-          THEN namespaces.plan_id
-        WHEN namespaces.namespace_type IS NULL
-          THEN NULL
+        WHEN groups.namespace_type = 'Group'
+          THEN groups.plan_id
         ELSE NULL
       END AS inherited_subscription_plan_id
 
     FROM members
     LEFT JOIN projects
       ON members.source_id = projects.project_id
-    LEFT JOIN namespaces
-      ON projects.namespace_id = namespaces.namespace_id
+    LEFT JOIN groups
+      ON projects.namespace_id = groups.group_id
     WHERE members.member_type = 'ProjectMember'
       AND namespaces.namespace_plan_is_paid
       AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
