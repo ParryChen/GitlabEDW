@@ -318,7 +318,7 @@ def load_scd(
         return
     logging.info(f"Processing table: {table}")
 
-    query = f"{raw_query} AND {additional_filter}"
+    query = f"{raw_query} {additional_filter}"
     logging.info(query)
     chunk_and_upload(table_dict["raw_query"], source_engine, target_engine, table_name)
 
