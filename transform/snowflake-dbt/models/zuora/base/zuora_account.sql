@@ -89,5 +89,6 @@ FROM renamed
 WHERE account_id NOT IN  (
   '2c92a0086bc9001b016bcea432160f79',
 	'2c92a0076bff1825016c01f2123b273f'
+  ,'2c92a0fc6c297e05016c299fb450667d' -- https://gitlab.com/gitlab-data/analytics/issues/2063
 
 )
