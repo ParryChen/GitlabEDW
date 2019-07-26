@@ -32,7 +32,7 @@ tables:
       FROM issues
       WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
         AND '{EXECUTION_DATE}'::timestamp
-        AND created_at::varchar NOT IN ('0001-01-01 00:00:00+00', '1000-01-01 00:00:00+00', '10000-01-01 00:00:00+00')
+        AND created_at::varchar NOT IN ('1-01-01 00:00:00+00', '1000-01-01 00:00:00+00', '10000-01-01 00:00:00+00')
     export_schema: 'gitlab_com'
     export_table: 'issues'
     export_table_primary_key: id
