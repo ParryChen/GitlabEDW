@@ -16,13 +16,6 @@ If none, please include a description
 
 **Editor Slack Handle**: @`handle`
 
-**Requested review time**:
-  - [ ] < 21 days (next milestone)
-  - [ ] < 7 days (current milestone)
-  - [ ] < 2 days (only for urgent needs)
-
-If urgent, please detail why.
-
 ### Submitter Checklist
 
 * Housekeeping
