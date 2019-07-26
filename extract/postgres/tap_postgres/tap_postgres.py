@@ -297,7 +297,7 @@ def sync_incremental_ids(
     for query in id_queries:
         filtered_query = f"{query} AND {additional_filtering} ORDER BY id"
         logging.info(filtered_query)
-        chunk_and_upload(query, source_engine, target_engine, table_name)
+        chunk_and_upload(filtered_query, source_engine, target_engine, table_name)
 
 
 def load_scd(
