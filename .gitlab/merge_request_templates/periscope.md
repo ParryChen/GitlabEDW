@@ -7,7 +7,12 @@ Please complete all items. Ask questions in #data
 **Dashboard Link**:
 `WIP:` should be in the title and it should be in the `WIP` topic
 
+**Dashboard Name**:
+
 **Original Issue Link**:
+<!--
+If none, please include a description
+--->
 
 **Editor Slack Handle**: @`handle`
 
