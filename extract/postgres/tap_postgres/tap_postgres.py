@@ -267,7 +267,7 @@ def load_incremental(
         logging.info(f"Table {table} does not need processing.")
         return
     env = os.environ.copy()
-    query = f"{raw_query.format(**env)} AND {additional_filter}"
+    query = f"{raw_query.format(**env)} {additional_filter}"
     logging.info(query)
     chunk_and_upload(query, source_engine, target_engine, table_name)
     return query
@@ -295,7 +295,7 @@ def sync_incremental_ids(
     )
     # Iterate through the generated queries
     for query in id_queries:
-        filtered_query = f"{query} AND {additional_filtering} ORDER BY id"
+        filtered_query = f"{query} {additional_filtering} ORDER BY id"
         logging.info(filtered_query)
         chunk_and_upload(filtered_query, source_engine, target_engine, table_name)
 
