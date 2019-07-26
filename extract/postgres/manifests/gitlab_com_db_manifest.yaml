@@ -28,7 +28,7 @@ tables:
       , last_edited_at
       , last_edited_by_id
       , discussion_locked
-      , closed_at::timestamptz
+      , closed_at::timestamp
       FROM issues
       WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
         AND '{EXECUTION_DATE}'::timestamp
