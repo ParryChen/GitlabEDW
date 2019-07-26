@@ -60,7 +60,7 @@ WITH members AS (
     ON groups.group_id = namespaces.namespace_id
   WHERE member_type = 'GroupMember'
     AND namespaces.namespace_plan_is_paid
-    AND members.expires_at < CURRENT_DATE
+    AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 )
 
 , project_members AS (
@@ -91,7 +91,7 @@ WITH members AS (
       ON projects.namespace_id = namespaces.namespace_id
     WHERE members.member_type = 'ProjectMember'
       AND namespaces.namespace_plan_is_paid
-      AND members.expires_at < CURRENT_DATE
+      AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 
 )
 
