@@ -17,7 +17,7 @@ WITH projects AS (
 
 namespaces AS (
 
-    SELECT * FROM {{ref('gitlab_dotcom_namespaces_xf')}}
+    SELECT * FROM {{ref('gitlab_dotcom_namespaces')}}
 
 ),
 
@@ -94,16 +94,16 @@ joined AS (
         WHEN projects.visibility_level != '20' AND NOT namespace_lineage.namespace_is_internal
           THEN 'project is private/internal'
         ELSE {{field}}
-      END                                            AS {{field}},
+      END                                                                           AS {{field}},
       {% endfor %}
 
       namespaces.namespace_name,
       namespaces.namespace_path,
-      namespaces.plan_id                             AS namespace_plan_id,
-      namespace_lineage.ultimate_parent_id           AS namespace_ultimate_parent_id,
+      namespaces.plan_id                                           AS namespace_plan_id,
+      namespace_lineage.ultimate_parent_id                         AS namespace_ultimate_parent_id,
       namespace_lineage.namespace_is_internal,
-      namespaces.namespace_plan_is_paid              AS namespace_plan_is_paid,
-      COALESCE(COUNT(DISTINCT members.member_id), 0) AS member_count
+      COALESCE( (namespaces.plan_id IN {{ paid_plans }} ), False)  AS namespace_plan_is_paid,
+      COALESCE(COUNT(DISTINCT members.member_id), 0)               AS member_count
     FROM projects
       LEFT JOIN members
         ON projects.project_id = members.source_id
@@ -112,7 +112,7 @@ joined AS (
         ON projects.namespace_id = namespaces.namespace_id
       LEFT JOIN namespace_lineage
         ON namespaces.namespace_id = namespace_lineage.namespace_id
-    {{ dbt_utils.group_by(n=62) }}
+    {{ dbt_utils.group_by(n=61) }}
 )
 
 SELECT *
