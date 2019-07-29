@@ -41,7 +41,7 @@ WITH members AS (
 , user_namespace_subscriptions AS (
 
   SELECT
-    owner_id             AS user_id,
+    owner_id                AS user_id,
     namespace_id,
     plan_id,
     '0. personal_namespace' AS inheritance_source
@@ -56,6 +56,7 @@ WITH members AS (
 
   SELECT
     members.user_id,
+    members.created_at        AS subscription_inherited_at,
     groups.group_id,
     namespaces.plan_id,
     namespaces.visibility_level,
@@ -78,6 +79,7 @@ WITH members AS (
 
     SELECT
       members.user_id,
+      members.created_at        AS subscription_inherited_at,
       projects.project_id,
       projects.visibility_level AS project_visibility_level,
       groups.plan_id,
@@ -91,7 +93,7 @@ WITH members AS (
       ON members.source_id = projects.project_id
     INNER JOIN groups
       ON projects.namespace_id = groups.group_id
-        AND groups.namespace_plan_is_paid
+        AND groups.group_plan_is_paid
     WHERE members.member_type = 'ProjectMember'
       AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 
@@ -141,15 +143,16 @@ WITH members AS (
 , highest_paid_subscription_plan AS (
 
   SELECT
+    DISTINCT
     user_id,
-    MAX(inherited_subscription_plan_id) AS highest_paid_subscription_plan_id,
+    MAX(inherited_subscription_plan_id) OVER
+      (PARTITION BY user_id)               AS highest_paid_subscription_plan_id,
     FIRST_VALUE(inheritance_source) OVER
       (PARTITION BY user_id
         ORDER BY inherited_subscription_plan_id DESC,
-                  inheritance_source DESC) AS inheritance_source,
+                  inheritance_source DESC) AS inheritance_source
 
   FROM user_paid_subscription_plan_lk
-  GROUP BY 1
 
 )
 , joined AS (
