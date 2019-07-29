@@ -179,7 +179,10 @@ WITH groups AS  (
     END                                                                          AS account_age_cohort,
     highest_paid_subscription_plan.highest_paid_subscription_plan_id,
     highest_paid_subscription_plan.highest_paid_subscription_plan_id IS NOT NULL AS is_paid_user,
-    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source
+    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source,
+    highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
+    highest_paid_subscription_plan.highest_paid_subscription_project_id
+
   FROM {{ref('gitlab_dotcom_users')}} AS users
   LEFT JOIN highest_paid_subscription_plan
     ON users.user_id = highest_paid_subscription_plan.user_id
