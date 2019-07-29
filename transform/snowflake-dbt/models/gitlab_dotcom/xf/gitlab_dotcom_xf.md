@@ -129,6 +129,10 @@ Few gotchas:
 
 We then know for each user, if they have a paid subscription, if so, what the highest plan they inherit from is, and where they inherit it from.
 
+If a user inherits from 2 subscriptions with the same plan, we choose one subscription over the other based on the inheritance source: First, User, then groups and finally projects.
+
+### Misc
+
 Also a definition is made for account activity time, by comparing `created_at` with `last_activity_on`
 
 {% enddocs %}
