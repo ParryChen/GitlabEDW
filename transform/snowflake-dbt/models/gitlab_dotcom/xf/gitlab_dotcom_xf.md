@@ -95,7 +95,10 @@ The final result is determined by merging the `cohorting` table to itself when a
 
 
 {% docs gitlab_dotcom_users_xf%}
-Adds account age cohorts to the users table, the defined cohorts are:
+This model extends the base model `gitlab_dotcom_users` and adds several other dimensions
+
+### Age cohorts
+This model adds account age cohorts to the users table, the defined cohorts are:
 
 1-  1 day or less  
 2-  2 to 7 days  
@@ -105,6 +108,26 @@ Adds account age cohorts to the users table, the defined cohorts are:
 6-  Over 60 days  
 
 The CTE does this by comparing the time of the dbt run with `created_at` in the users table.
+
+### Highest inherited subscription
+
+This model joins a user to the highest subscription he inherits from. Rules around inheritance are a bit complicated. As stated in the handbook [here](https://about.gitlab.com/handbook/marketing/product-marketing/enablement/dotcom-subscriptions/#common-misconceptions),
+
+>>>
+Reality: GitLab.com subscriptions are scoped to a namespace, and individual users could participate in many groups with different subscription types. For example, they might have personal projects on a Free subscription type, particpate in an open-source project that has Gold features (because it's public) while their company has a Silver subscription.
+>>>
+
+So, a user inherits from a subscription when:
+
+* They are member of a group/sub-group that has a paid subscription.
+* They are member of a project which belongs to a group with a paid subscription
+* They have a personal subscription attached to their personal namespace.
+
+Few gotchas:
+* If a user is part of a public open-source (or edu) group/project, they will not inherit from the Gold subscription of the group/project.
+* If a user is part of a project created by another user's personal namespace, they won't inherit from the owner's namespace subscription.
+
+We then know for each user, if they have a paid subscription, if so, what the highest plan they inherit from is, and where they inherit it from.
 
 Also a definition is made for account activity time, by comparing `created_at` with `last_activity_on`
 
