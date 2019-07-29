@@ -18,7 +18,7 @@ WITH base_mrr AS (
           cohort_quarter  AS zuora_subscription_cohort_quarter,
           mrr,
           'Trueup'        AS product_category,
-          'Trueup'        AS rate_plan_name
+          'Trueup'        AS rate_plan_name,
           null            AS unit_of_measure,
           null            AS quantity
     FROM trueup_mrr
@@ -57,7 +57,7 @@ WITH base_mrr AS (
           sum(quantity)   AS quantity,
           sum(mrr)        AS mrr
     FROM mrr_combined
-    {{ dbt_utils.group_by(n=11) }}
+    {{ dbt_utils.group_by(n=12) }}
 
 )
 
