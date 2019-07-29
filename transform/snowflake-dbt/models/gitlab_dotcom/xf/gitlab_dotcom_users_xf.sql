@@ -38,20 +38,29 @@ WITH members AS (
 
 )
 
+, user_namespace_subscriptions AS (
+
+  SELECT
+    owner_id             AS user_id,
+    namespace_id,
+    plan_id,
+    '0. personal_namespace' AS inheritance_source
+  FROM namespaces
+  WHERE namespace_type IS NULL
+    AND namespace_plan_is_paid
+)
+
 , group_members AS (
-  -- if a group is public, gold plan but not proper subscription
-  -- otherwise inherits
+  -- always inherits
+  -- TODO: be able to exclude OSS and EDU from this
 
   SELECT
     members.user_id,
     groups.group_id,
     namespaces.plan_id,
     namespaces.visibility_level,
-    CASE
-      WHEN namespaces.visibility_level = 'Private'
-        THEN namespaces.plan_id
-      ELSE NULL
-    END AS inherited_subscription_plan_id
+    namespaces.plan_id AS inherited_subscription_plan_id,
+    '1. group'            AS inheritance_source
 
   FROM members
   LEFT JOIN groups
@@ -65,7 +74,6 @@ WITH members AS (
 
 , project_members AS (
   -- if project belongs to group apply same rules as above
-  -- if prroject is public no subscription inherited
   -- if project belongs to personal namespace. never apply any subscriptions
 
     SELECT
@@ -73,33 +81,20 @@ WITH members AS (
       projects.project_id,
       projects.visibility_level AS project_visibility_level,
       groups.plan_id,
-      groups.visibility_level AS namespace_visibility_level,
-      groups.namespace_type,
-      CASE
-        WHEN groups.namespace_type = 'Group'
-          THEN groups.plan_id
-        ELSE NULL
-      END AS inherited_subscription_plan_id
+      groups.visibility_level   AS namespace_visibility_level,
+      groups.group_id,
+      groups.plan_id            AS inherited_subscription_plan_id,
+      '2. project'              AS inheritance_source
 
     FROM members
     LEFT JOIN projects
       ON members.source_id = projects.project_id
-    LEFT JOIN groups
+    INNER JOIN groups
       ON projects.namespace_id = groups.group_id
+        AND groups.namespace_plan_is_paid
     WHERE members.member_type = 'ProjectMember'
-      AND namespaces.namespace_plan_is_paid
       AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 
-)
-
-, user_namespace_subscriptions AS (
-
-  SELECT
-    owner_id AS user_id,
-    plan_id
-  FROM namespaces
-  WHERE namespace_type IS NULL
-    AND namespace_plan_is_paid
 )
 
 , user_paid_subscription_plan_lk AS (
@@ -108,7 +103,8 @@ WITH members AS (
 
     SELECT
       user_id,
-      inherited_subscription_plan_id
+      inherited_subscription_plan_id,
+      inheritance_source
 
     FROM group_members
 
@@ -120,7 +116,8 @@ WITH members AS (
 
     SELECT
       user_id,
-      inherited_subscription_plan_id
+      inherited_subscription_plan_id,
+      inheritance_source
 
     FROM project_members
 
@@ -132,7 +129,8 @@ WITH members AS (
 
     SELECT
       user_id,
-      plan_id
+      plan_id,
+      inheritance_source
 
     FROM user_namespace_subscriptions
 
@@ -144,7 +142,11 @@ WITH members AS (
 
   SELECT
     user_id,
-    MAX(inherited_subscription_plan_id) AS highest_paid_subscription_plan_id
+    MAX(inherited_subscription_plan_id) AS highest_paid_subscription_plan_id,
+    FIRST_VALUE(inheritance_source) OVER
+      (PARTITION BY user_id
+        ORDER BY inherited_subscription_plan_id DESC,
+                  inheritance_source DESC) AS inheritance_source,
 
   FROM user_paid_subscription_plan_lk
   GROUP BY 1
