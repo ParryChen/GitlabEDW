@@ -41,10 +41,10 @@ WITH groups AS  (
 , user_namespace_subscriptions AS (
 
   SELECT
-    namespaces.owner_id                                 AS user_id,
-    namespaces.namespace_id,
-    namespaces.plan_id,
-    '0. personal_namespace'                             AS inheritance_source
+    owner_id                AS user_id,
+    namespace_id,
+    plan_id,
+    '0. personal_namespace' AS inheritance_source
   FROM namespaces
   WHERE namespace_type IS NULL
     AND namespace_plan_is_paid
@@ -56,6 +56,7 @@ WITH groups AS  (
 
   SELECT
     members.user_id,
+    members.created_at        AS subscription_inherited_at,
     groups.group_id,
     groups.plan_id,
     groups.visibility_level,
@@ -76,6 +77,7 @@ WITH groups AS  (
 
     SELECT
       members.user_id,
+      members.created_at        AS subscription_inherited_at,
       projects.project_id,
       projects.visibility_level AS project_visibility_level,
       groups.plan_id,
