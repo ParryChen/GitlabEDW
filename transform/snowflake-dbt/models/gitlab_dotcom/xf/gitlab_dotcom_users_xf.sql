@@ -3,17 +3,17 @@
     })
 }}
 
-WITH members AS (
-
-  SELECT *
-  FROM {{ ref('gitlab_dotcom_members') }}
-
-)
-
-, groups AS  (
+WITH groups AS  (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_groups_xf') }}
+
+)
+
+, members AS (
+
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_members') }}
 
 )
 
@@ -41,10 +41,10 @@ WITH members AS (
 , user_namespace_subscriptions AS (
 
   SELECT
-    owner_id             AS user_id,
-    namespace_id,
-    plan_id,
-    '0. personal_namespace' AS inheritance_source
+    namespaces.owner_id                                 AS user_id,
+    namespaces.namespace_id,
+    namespaces.plan_id,
+    '0. personal_namespace'                             AS inheritance_source
   FROM namespaces
   WHERE namespace_type IS NULL
     AND namespace_plan_is_paid
@@ -57,18 +57,16 @@ WITH members AS (
   SELECT
     members.user_id,
     groups.group_id,
-    namespaces.plan_id,
-    namespaces.visibility_level,
-    namespaces.plan_id AS inherited_subscription_plan_id,
+    groups.plan_id,
+    groups.visibility_level,
+    groups.plan_id        AS inherited_subscription_plan_id,
     '1. group'            AS inheritance_source
 
   FROM members
-  LEFT JOIN groups
+  INNER JOIN groups
     ON members.source_id = groups.group_id
-  LEFT JOIN namespaces
-    ON groups.group_id = namespaces.namespace_id
+      AND groups.namespace_plan_is_paid
   WHERE member_type = 'GroupMember'
-    AND namespaces.namespace_plan_is_paid
     AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 )
 
@@ -91,7 +89,7 @@ WITH members AS (
       ON members.source_id = projects.project_id
     INNER JOIN groups
       ON projects.namespace_id = groups.group_id
-        AND groups.namespace_plan_is_paid
+        AND groups.group_plan_is_paid
     WHERE members.member_type = 'ProjectMember'
       AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 
@@ -103,6 +101,8 @@ WITH members AS (
 
     SELECT
       user_id,
+      group_id AS namespace_id,
+      NULL AS project_id,
       inherited_subscription_plan_id,
       inheritance_source
 
@@ -116,6 +116,8 @@ WITH members AS (
 
     SELECT
       user_id,
+      group_id AS namespace_id,
+      project_id,
       inherited_subscription_plan_id,
       inheritance_source
 
@@ -129,6 +131,8 @@ WITH members AS (
 
     SELECT
       user_id,
+      namespace_id,
+      NULL AS project_id,
       plan_id,
       inheritance_source
 
@@ -141,15 +145,23 @@ WITH members AS (
 , highest_paid_subscription_plan AS (
 
   SELECT
+    DISTINCT
     user_id,
-    MAX(inherited_subscription_plan_id) AS highest_paid_subscription_plan_id,
+    MAX(inherited_subscription_plan_id) OVER
+      (PARTITION BY user_id)               AS highest_paid_subscription_plan_id,
     FIRST_VALUE(inheritance_source) OVER
       (PARTITION BY user_id
         ORDER BY inherited_subscription_plan_id DESC,
-                  inheritance_source DESC) AS inheritance_source,
-
+                  inheritance_source ASC) AS highest_paid_subscription_inheritance_source,
+    FIRST_VALUE(namespace_id) OVER
+      (PARTITION BY user_id
+        ORDER BY inherited_subscription_plan_id DESC,
+                  inheritance_source ASC) AS highest_paid_subscription_namespace_id,
+    FIRST_VALUE(project_id) OVER
+      (PARTITION BY user_id
+        ORDER BY inherited_subscription_plan_id DESC,
+                  inheritance_source ASC) AS highest_paid_subscription_project_id
   FROM user_paid_subscription_plan_lk
-  GROUP BY 1
 
 )
 , joined AS (
@@ -166,8 +178,8 @@ WITH members AS (
       WHEN account_age > 60 THEN '6 - Over 60 days'
     END                                                                          AS account_age_cohort,
     highest_paid_subscription_plan.highest_paid_subscription_plan_id,
-    highest_paid_subscription_plan.highest_paid_subscription_plan_id IS NOT NULL AS is_paid_user
-
+    highest_paid_subscription_plan.highest_paid_subscription_plan_id IS NOT NULL AS is_paid_user,
+    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source
   FROM {{ref('gitlab_dotcom_users')}} AS users
   LEFT JOIN highest_paid_subscription_plan
     ON users.user_id = highest_paid_subscription_plan.user_id
