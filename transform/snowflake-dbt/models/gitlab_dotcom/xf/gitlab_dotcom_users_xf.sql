@@ -56,7 +56,6 @@ WITH groups AS  (
 
   SELECT
     members.user_id,
-    members.created_at        AS subscription_inherited_at,
     groups.group_id,
     groups.plan_id,
     groups.visibility_level,
@@ -66,7 +65,7 @@ WITH groups AS  (
   FROM members
   INNER JOIN groups
     ON members.source_id = groups.group_id
-      AND groups.namespace_plan_is_paid
+      AND groups.group_plan_is_paid
   WHERE member_type = 'GroupMember'
     AND (members.expires_at >= CURRENT_DATE OR members.expires_at IS NULL)
 )
@@ -77,7 +76,6 @@ WITH groups AS  (
 
     SELECT
       members.user_id,
-      members.created_at        AS subscription_inherited_at,
       projects.project_id,
       projects.visibility_level AS project_visibility_level,
       groups.plan_id,
