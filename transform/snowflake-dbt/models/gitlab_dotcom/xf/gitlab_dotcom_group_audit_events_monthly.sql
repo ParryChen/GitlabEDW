@@ -22,7 +22,7 @@ WITH months AS (
       group_id,
       parent_group_id,
       group_ultimate_parent_id,
-      IFF(parent_group_id IS NULL, True, False) AS is_top_level_group,
+      is_top_level_group,
       group_plan_is_paid,
       DATE_TRUNC(month, group_created_at) AS group_created_at_month
     FROM {{ ref('gitlab_dotcom_groups_xf') }}
