@@ -10,6 +10,7 @@ WITH months AS (
 
     SELECT DISTINCT
       first_day_of_month AS skeleton_month
+
     FROM {{ ref('date_details') }}
     WHERE first_day_of_month < CURRENT_DATE
       {% if is_incremental() %}
@@ -25,6 +26,7 @@ WITH months AS (
       is_top_level_group,
       group_plan_is_paid,
       DATE_TRUNC(month, group_created_at) AS group_created_at_month
+
     FROM {{ ref('gitlab_dotcom_groups_xf') }}
 
 ), skeleton AS ( -- create a framework of one row per group per month (after their creation date)
@@ -38,6 +40,7 @@ WITH months AS (
       groups.group_created_at_month,
       months.skeleton_month,
       DATEDIFF(month, groups.group_created_at_month, months.skeleton_month) AS months_since_creation_date
+
     FROM groups
     LEFT JOIN months
       ON DATE_TRUNC('month', group_created_at_month) <= months.skeleton_month
@@ -48,6 +51,7 @@ WITH months AS (
       entity_id AS group_id,
       DATE_TRUNC(month, audit_event_created_at)  AS audit_event_month,
       COUNT(*)                                   AS audit_events_count
+
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     WHERE entity_type = 'Group'
       {% if is_incremental() %}
@@ -68,6 +72,7 @@ WITH months AS (
       COALESCE(audit_events.audit_events_count, 0)               AS audit_events_count,
       IFF(audit_events_count > 0, TRUE, FALSE)                   AS group_was_active_in_month,
       {{ dbt_utils.surrogate_key('skeleton.group_id', 'skeleton_month') }} AS group_month_unique_id
+
     FROM skeleton
     LEFT JOIN audit_events
       ON skeleton.group_id = audit_events.group_id
