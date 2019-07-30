@@ -7,7 +7,6 @@
 {% set paid_plans = (2, 3, 4) %}
 {% set fields_to_mask = ['namespace_name', 'namespace_path'] %}
 
-
 WITH namespaces AS (
 
     SELECT * FROM {{ref('gitlab_dotcom_namespaces')}}
