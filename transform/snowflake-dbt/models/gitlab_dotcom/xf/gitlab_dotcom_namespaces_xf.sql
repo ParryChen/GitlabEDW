@@ -48,7 +48,7 @@ joined AS (
       {% endfor %}
 
       namespaces.owner_id,
-      COALESCE(namespaces.namespace_type, 'individual')                AS namespace_type,
+      COALESCE(namespaces.namespace_type, 'Individual')                AS namespace_type,
       namespaces.has_avatar,
       namespaces.namespace_created_at,
       namespaces.namespace_updated_at,
