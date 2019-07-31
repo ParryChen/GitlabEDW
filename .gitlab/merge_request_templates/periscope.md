@@ -7,34 +7,34 @@ Please complete all items. Ask questions in #data
 **Dashboard Link**:
 `WIP:` should be in the title and it should be in the `WIP` topic
 
-**Dashboard Name**:
+**Dashboard Name**: Finance KPIs
 
-**Original Issue Link**:
+**Original Issue Link**: https://gitlab.com/gitlab-com/finance/issues/950
 <!--
 If none, please include a description
 --->
 
-**Editor Slack Handle**: @`handle`
+**Editor Slack Handle**: @iweeks
 
 ### Submitter Checklist
 
 * Review Items
-   * [ ] SQL formatted using [GitLab Style Guide](https://about.gitlab.com/handbook/business-ops/data-team/sql-style-guide/)
+   * [x] SQL formatted using [GitLab Style Guide](https://about.gitlab.com/handbook/business-ops/data-team/sql-style-guide/)
    * [ ] Python / R reviewed for content, formatting, and necessity
-   * [ ] Filters, if relevant
-   * [ ] Current month (in-progress) numbers and historical numbers are in separate charts
+   * [x] Filters, if relevant
+   * [x] Current month (in-progress) numbers and historical numbers are in separate charts
    * [ ] Drill Down Linked, if relevant
-   * [ ] Overview/KPI/Top Level Metrics cross-linked
+   * [x] Overview/KPI/Top Level Metrics cross-linked
    * [ ] Section Label before more granular metrics
    * [ ] Topics added
-   * [ ] Permissions reviewed
+   * [x] Permissions reviewed
    * [ ] Viz Titles changed to Autofit, if relevant
    * [ ] Axes labeled, if relevant
-   * [ ] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
-   * [ ] Chart description for each chart, linking to Metrics definitions where possible
-   * [ ] Legend is clear
-   * [ ] Text Tile for "What am I looking at?" and more detailed information, leveraging hyperlinks instead of URLs
-   * [ ] Assign to reviewer on the data team
+   * [x] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
+   * [x] Chart description for each chart, linking to Metrics definitions where possible
+   * [x] Legend is clear
+   * [x] Text Tile for "What am I looking at?" and more detailed information, leveraging hyperlinks instead of URLs
+   * [x] Assign to reviewer on the data team
 
 ### Reviewer Checklist
 * Review Items
