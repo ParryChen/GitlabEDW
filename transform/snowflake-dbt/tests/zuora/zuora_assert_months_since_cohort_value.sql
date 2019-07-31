@@ -15,6 +15,8 @@ and md5(subscription_name_slugify) not in (
     'bf6e4bac11106dcbf456290bee0b2bd1',
     '68f27986777f7cae423e365d88db5bc4',
     '8138ebbcf4eb41efe668eb1964c0a498',
-    '079d10a8e4b4afd8aa5ef17ef27c4b21'
+    '079d10a8e4b4afd8aa5ef17ef27c4b21',
+    '61253d540897e73bb818db73fbf93dd7',
+    'aac85a45ef2a2f8bc0d2a53d612feee1'
     )
 -- AND new_slug NOT IN () 
