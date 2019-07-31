@@ -59,8 +59,11 @@ WITH employee_directory AS (
 SELECT date_actual,
         (first_name ||' '|| last_name) AS full_name,
         job_title,
-        department,
-        division,
+        nullif(department, '') as department,
+        CASE WHEN department = 'Meltano' THEN 'Meltano'
+             WHEN division = 'Employee' THEN null
+             WHEN division = 'Contractor ' THEN null
+          ELSE nullif(division, '') END AS division,
         location_factor,
         is_hire_date,
         is_termination_date
