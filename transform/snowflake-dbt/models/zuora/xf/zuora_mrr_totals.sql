@@ -18,7 +18,7 @@ WITH base_mrr AS (
           cohort_quarter  AS zuora_subscription_cohort_quarter,
           mrr,
           'Trueup'        AS product_category,
-          'Trueup'        AS rate_plan_name,
+          charge_name     AS rate_plan_name,
           null            AS unit_of_measure,
           null            AS quantity
     FROM trueup_mrr
