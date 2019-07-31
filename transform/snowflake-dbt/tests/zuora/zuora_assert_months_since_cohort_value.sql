@@ -2,10 +2,10 @@
 -- Filters are on accounts that finance has already been alerted need fixing
 -- We only use the hash when the slugs have identifying customer info
 
-SELECT *, md5(subscription_name_slugify) as new_slug
+SELECT md5(subscription_name_slugify) AS new_slug
 FROM {{ ref('zuora_mrr_totals') }}
 WHERE MONTHS_SINCE_ZUORA_SUBSCRIPTION_COHORT_START < 0
-and md5(subscription_name_slugify) not in (
+  AND md5(subscription_name_slugify) NOT IN (
     'aff8570188adbd05b56e638dc8caa0ff',
     '623effd7a33fcdb482a9a391819f1a33',
     'b2f4148b08c271b9de21c448d4844d50',
@@ -19,4 +19,3 @@ and md5(subscription_name_slugify) not in (
     '61253d540897e73bb818db73fbf93dd7',
     'aac85a45ef2a2f8bc0d2a53d612feee1'
     )
--- AND new_slug NOT IN () 
