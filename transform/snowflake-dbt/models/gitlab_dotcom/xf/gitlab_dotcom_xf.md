@@ -111,29 +111,28 @@ The CTE does this by comparing the time of the dbt run with `created_at` in the 
 
 ### Highest inherited subscription
 
-This model joins a user to the highest subscription he inherits from. Rules around inheritance are a bit complicated. As stated in the handbook [here](https://about.gitlab.com/handbook/marketing/product-marketing/enablement/dotcom-subscriptions/#common-misconceptions),
+This model documents the highest subscription a user inherits from. Rules around inheritance are a bit complicated, as stated in the handbook [here](https://about.gitlab.com/handbook/marketing/product-marketing/enablement/dotcom-subscriptions/#common-misconceptions),
 
 >>>
-Reality: GitLab.com subscriptions are scoped to a namespace, and individual users could participate in many groups with different subscription types. For example, they might have personal projects on a Free subscription type, particpate in an open-source project that has Gold features (because it's public) while their company has a Silver subscription.
+Reality: GitLab.com subscriptions are scoped to a namespace, and individual users could participate in many groups with different subscription types. For example, they might have personal projects on a Free subscription type, participate in an open-source project that has Gold features (because it's public) while their company has a Silver subscription.
 >>>
 
-So, a user inherits from a subscription when:
-
-* They are member of a group/sub-group that has a paid subscription.
-* They are member of a project which belongs to a group with a paid subscription
+A user inherits from a subscription when:
+* They are a member of a group/sub-group that has a paid subscription.
+* They are a member of a project which belongs to a group with a paid subscription
 * They have a personal subscription attached to their personal namespace.
 
-Few gotchas:
+Some gotchas:
 * If a user is part of a public open-source (or edu) group/project, they will not inherit from the Gold subscription of the group/project.
 * If a user is part of a project created by another user's personal namespace, they won't inherit from the owner's namespace subscription.
 
 We then know for each user: what's the highest plan they inherit from and where they inherit it from.
 
-If a user inherits from 2 subscriptions with the same plan, we choose one subscription over the other based on the inheritance source: First, User, then groups and finally projects.
+If a user inherits from 2+ subscriptions with the same plan, we choose one subscription over the other based on the inheritance source: First, user, then groups, then projects.
 
 ### Misc
 
-Also a definition is made for account activity time, by comparing `created_at` with `last_activity_on`
+A `days_active` column is added by comparing `created_at` with `last_activity_on`
 
 {% enddocs %}
 
