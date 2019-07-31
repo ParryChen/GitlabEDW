@@ -46,7 +46,7 @@ models:
       - name: last_updated_at
         tests:
           - not_null
-  - name: greenhouse_interviewers
+  - name: greenhouse_interviewers 
     description: This model contains all info for interviewers from Greenhouse.
     columns:
       - name: interviewer_name
