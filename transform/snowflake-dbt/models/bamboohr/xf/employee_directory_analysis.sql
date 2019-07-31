@@ -58,7 +58,7 @@ WITH employee_directory AS (
 
 SELECT date_actual,
         (first_name ||' '|| last_name) AS full_name,
-        job_title,
+        job_title,--the below case when statement is also used in bamboohr_job_info; it can be removed FROM HERE when we move to 0.14.0
         CASE WHEN division = 'Alliances' THEN 'Alliances'
              WHEN division = 'Customer Support' THEN 'Customer Support'
              WHEN division = 'Customer Service' THEN 'Customer Success'

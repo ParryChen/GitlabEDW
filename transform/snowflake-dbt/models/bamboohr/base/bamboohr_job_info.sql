@@ -28,7 +28,7 @@ WITH source AS (
 SELECT job_id,
         employee_id,
         job_title,
-        effective_date,
+        effective_date, --the below case when statement is also used in employee_directory_analysis until we upgrade to 0.14.0 of dbt
         CASE WHEN division = 'Alliances' THEN 'Alliances'
              WHEN division = 'Customer Support' THEN 'Customer Support'
              WHEN division = 'Customer Service' THEN 'Customer Success'
