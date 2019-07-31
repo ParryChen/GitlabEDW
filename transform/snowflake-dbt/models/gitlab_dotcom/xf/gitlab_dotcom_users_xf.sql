@@ -183,7 +183,7 @@ WITH groups AS  (
     highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
     highest_paid_subscription_plan.highest_paid_subscription_project_id
 
-  FROM {{ref('gitlab_dotcom_users')}} AS users
+  FROM users
   LEFT JOIN highest_paid_subscription_plan
     ON users.user_id = highest_paid_subscription_plan.user_id
 
