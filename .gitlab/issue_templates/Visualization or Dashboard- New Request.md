@@ -3,9 +3,11 @@ This issue is for visualization related issues within our BI tool.
 ---->
 
 #### What is the business question you are trying to answer? 
-##### What is the impact of this question and how will it help the company?
 
 Example: Is there a relationship between the day of the week that deals close and the ability of the account manager to upsell them in the first month? 
+
+##### What is the impact of this question and how will it help the company?
+
 
 #### Please link to where this (or these) performance indicator/s are defined in the handbook. 
 

@@ -15,9 +15,11 @@ Everything needs to be defined in the handbook.
 Example: This is currently by week. I would like to see it by month. 
 
 #### What is the business question you are trying to answer? 
-##### What is the impact of this question and how will it help the company?
 
 Example: Is there a relationship between the day of the week that deals close and the ability of the account manager to upsell them in the first month? 
+
+#### What is the impact of this question and how will it help the company?
+
 
 #### What time frames are crucial here? 
 
