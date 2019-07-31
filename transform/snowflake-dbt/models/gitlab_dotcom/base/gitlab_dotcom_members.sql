@@ -17,7 +17,6 @@ WITH source AS (
       notification_level :: integer                    as notification_level,
       type                                             as member_type,
       created_by_id :: integer                         as created_by_id,
-			created_at :: timestamp                          as member_created_at,
       invite_accepted_at :: timestamp                  as invite_accepted_at,
       requested_at :: timestamp                        as requested_at,
       expires_at :: timestamp                          as expires_at,

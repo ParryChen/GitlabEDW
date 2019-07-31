@@ -127,7 +127,7 @@ Few gotchas:
 * If a user is part of a public open-source (or edu) group/project, they will not inherit from the Gold subscription of the group/project.
 * If a user is part of a project created by another user's personal namespace, they won't inherit from the owner's namespace subscription.
 
-We then know for each user, if they have a paid subscription, if so, what the highest plan they inherit from is, and where they inherit it from.
+We then know for each user: what's the highest plan they inherit from and where they inherit it from.
 
 If a user inherits from 2 subscriptions with the same plan, we choose one subscription over the other based on the inheritance source: First, User, then groups and finally projects.
 

@@ -46,13 +46,12 @@ WITH groups AS  (
     plan_id,
     '0. personal_namespace' AS inheritance_source
   FROM namespaces
-  WHERE namespace_type IS NULL
+  WHERE namespace_type = 'Individual'
     AND namespace_plan_is_paid
 )
 
 , group_members AS (
   -- always inherits
-  -- TODO: be able to exclude OSS and EDU from this
 
   SELECT
     members.user_id,
@@ -183,11 +182,11 @@ WITH groups AS  (
     highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
     highest_paid_subscription_plan.highest_paid_subscription_project_id
 
-  FROM {{ref('gitlab_dotcom_users')}} AS users
+  FROM users
   LEFT JOIN highest_paid_subscription_plan
     ON users.user_id = highest_paid_subscription_plan.user_id
 
 )
 
 SELECT *
-FROM users
+FROM joined
