@@ -151,15 +151,18 @@ WITH groups AS  (
     FIRST_VALUE(inheritance_source) OVER
       (PARTITION BY user_id
         ORDER BY inherited_subscription_plan_id DESC,
-                  inheritance_source ASC) AS highest_paid_subscription_inheritance_source,
+                  inheritance_source ASC,
+                  namespace_id ASC) AS highest_paid_subscription_inheritance_source,
     FIRST_VALUE(namespace_id) OVER
       (PARTITION BY user_id
         ORDER BY inherited_subscription_plan_id DESC,
-                  inheritance_source ASC) AS highest_paid_subscription_namespace_id,
+                  inheritance_source ASC,
+                  namespace_id ASC) AS highest_paid_subscription_namespace_id,
     FIRST_VALUE(project_id) OVER
       (PARTITION BY user_id
         ORDER BY inherited_subscription_plan_id DESC,
-                  inheritance_source ASC) AS highest_paid_subscription_project_id
+                  inheritance_source ASC,
+                  namespace_id ASC) AS highest_paid_subscription_project_id
   FROM user_paid_subscription_plan_lk
 
 )
