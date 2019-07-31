@@ -190,4 +190,4 @@ WITH groups AS  (
 )
 
 SELECT *
-FROM users
+FROM joined
