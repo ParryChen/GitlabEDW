@@ -6,9 +6,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-       goal_date::DATE       AS goal_date,
-       mql_goal::FLOAT       AS mql_goal,
-       netnewopp_goal::FLOAT AS net_new_opp_goal
+       "Goal_Date"::DATE       AS goal_date,
+       "MQL_Goal"::FLOAT       AS mql_goal,
+       "NetNewOpp_Goal"::FLOAT AS net_new_opp_goal
     FROM source
 
 )
