@@ -29,10 +29,17 @@ SELECT job_id,
         employee_id,
         job_title,
         effective_date,
-        nullif(department, '') as department,
+        CASE WHEN division = 'Alliances' THEN 'Alliances'
+             WHEN division = 'Customer Support' THEN 'Customer Support'
+             WHEN division = 'Customer Service' THEN 'Customer Success'
+             WHEN department = 'Data & Analytics' THEN 'Business Operations'
+            ELSE nullif(department, '') END AS department,
         CASE WHEN department = 'Meltano' THEN 'Meltano'
              WHEN division = 'Employee' THEN null
              WHEN division = 'Contractor ' THEN null
+             WHEN division = 'Alliances' Then 'Sales'
+             WHEN division = 'Customer Support' THEN 'Engineering'
+             WHEN division = 'Customer Service' THEN 'Sales'
           ELSE nullif(division, '') END AS division,
         entity,
         reports_to,
