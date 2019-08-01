@@ -52,11 +52,12 @@ WITH base_mrr AS (
           zuora_subscription_cohort_month,
           zuora_subscription_cohort_quarter,
           product_category,
+          rate_plan_name,
           unit_of_measure,
           sum(quantity)   AS quantity,
           sum(mrr)        AS mrr
     FROM mrr_combined
-    {{ dbt_utils.group_by(n=11) }}
+    {{ dbt_utils.group_by(n=12) }}
 
 )
 
