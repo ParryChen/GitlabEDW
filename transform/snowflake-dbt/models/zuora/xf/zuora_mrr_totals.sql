@@ -42,7 +42,7 @@ WITH base_mrr AS (
 
 ), uniqueified as ( -- one row per sub slug for counting x product_category x mrr_month combo, with first of other values
 
-    SELECT {{ dbt_utils.surrogate_key('mrr_month', 'subscription_name_slugify', 'product_category', 'unit_of_measure') }} AS primary_key,
+    SELECT {{ dbt_utils.surrogate_key('mrr_month', 'subscription_name_slugify', 'product_category', 'rate_plan_name', 'unit_of_measure') }} AS primary_key,
           account_number,
           subscription_name_slugify,
           subscription_name,
@@ -52,12 +52,11 @@ WITH base_mrr AS (
           zuora_subscription_cohort_month,
           zuora_subscription_cohort_quarter,
           product_category,
-          rate_plan_name,
           unit_of_measure,
           sum(quantity)   AS quantity,
           sum(mrr)        AS mrr
     FROM mrr_combined
-    {{ dbt_utils.group_by(n=12) }}
+    {{ dbt_utils.group_by(n=11) }}
 
 )
 
