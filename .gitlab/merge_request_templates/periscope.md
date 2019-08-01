@@ -16,6 +16,11 @@ If none, please include a description
 
 **Editor Slack Handle**: @`handle`
 
+* Housekeeping
+  - [ ] Assigned to a member of the data team
+  - [ ] Allocated to milestone per review time request
+  - [ ] Labels and Points Allocated
+
 ### Submitter Checklist
 
 * Review Items
@@ -31,6 +36,7 @@ If none, please include a description
    * [ ] Viz Titles changed to Autofit, if relevant
    * [ ] Axes labeled, if relevant
    * [ ] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
+   * [ ] If using a date filter, set an appropriate length. Most common is 365 days.
    * [ ] Chart description for each chart, linking to Metrics definitions where possible
    * [ ] Legend is clear
    * [ ] Text Tile for "What am I looking at?" and more detailed information, leveraging hyperlinks instead of URLs
@@ -50,16 +56,17 @@ If none, please include a description
    * [ ] Viz Titles changed to Autofit, if relevant
    * [ ] Axes labeled, if relevant
    * [ ] Numbers (Currencies, Percents, Decimal Places, etc) cleaned, if relevant
+   * [ ] If using a date filter, set an appropriate length. Most common is 365 days.
    * [ ] Chart description for each chart, linking to Metrics definitions where possible
    * [ ] Legend is clear
    * [ ] Merged into Periscope Directory
    * [ ] Remove `WIP:` from title
    * [ ] Remove from `WIP` topic
    * [ ] Add approval badge
-   * [ ] Assign back to submitter for closing
+   * [ ] Assign back to submitter for closing or merge if good to go
 
 ### Submitter
    * [ ] Post in #data channel in Slack
-   * [ ] Close this issue
+   * [ ] Close this MR
 
 /label ~Reporting ~Periscope ~Review
