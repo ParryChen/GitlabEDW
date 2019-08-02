@@ -54,8 +54,8 @@ WITH base_mrr AS (
           product_category,
           unit_of_measure,
           array_agg(rate_plan_name) AS rate_plan_name,
-          sum(quantity)   AS quantity,
-          sum(mrr)        AS mrr
+          sum(quantity)             AS quantity,
+          sum(mrr)                  AS mrr
     FROM mrr_combined
     {{ dbt_utils.group_by(n=11) }}
 
