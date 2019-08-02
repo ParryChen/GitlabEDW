@@ -52,8 +52,8 @@ WITH base_mrr AS (
           zuora_subscription_cohort_month,
           zuora_subscription_cohort_quarter,
           product_category,
-          array_agg(rate_plan_name) AS rate_plan_name,
           unit_of_measure,
+          array_agg(rate_plan_name) AS rate_plan_name,
           sum(quantity)   AS quantity,
           sum(mrr)        AS mrr
     FROM mrr_combined
