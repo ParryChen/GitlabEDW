@@ -69,6 +69,14 @@ It also adds 2 columns based on subscription inheritance (as described [here](ht
 
 {% enddocs %}
 
+
+{% docs gitlab_dotcom_monthly_active_users%}
+
+For each day, this table counts the number of active users from the previous thirty days. The definiton of an active user is completing one or more audit events within the timeframe. This model includes the referenced date as part of the 30 day window. So for example, the window on January 31th would be from the start of January 2nd to the end of January 31 (inclusive). 
+
+{% enddocs %}
+
+
 {% docs gitlab_dotcom_merge_requests_xf%}
 
 Adds associated labels for Merge Requests when these exist.
