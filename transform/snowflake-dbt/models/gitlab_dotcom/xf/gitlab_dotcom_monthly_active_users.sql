@@ -18,14 +18,13 @@ WITH days AS (
 
 ), audit_events AS (
 
-    SELECT
+    SELECT DISTINCT
       author_id,
       TO_DATE(audit_event_created_at) AS audit_event_day
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     {% if is_incremental() %}
     WHERE audit_event_created_at >= (SELECT MAX(day) from {{ this }})
     {% endif %}
-    GROUP BY 1,2
 
 ), joined AS (
 
