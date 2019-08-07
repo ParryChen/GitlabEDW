@@ -21,6 +21,7 @@ WITH source AS (
       last_edited_at :: timestamp                     as epic_last_edited_at,
       created_at :: timestamp                         as epic_created_at,
       updated_at :: timestamp                         as epic_updated_at,
+			title                                           as epic_title,
       LENGTH(title)                                   as epic_title_length,
       LENGTH(description)                             as epic_description_length
 

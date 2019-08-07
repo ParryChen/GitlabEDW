@@ -3,24 +3,41 @@
     })
 }}
 
-WITH gitlab_dotcom_notes_linked_to_sfdc_account_id AS (
+WITH epic_issues AS (
+
+  SELECT *
+  FROM {{ref('gitlab_dotcom_epic_issues')}}
+
+)
+
+, epics AS (
+
+  SELECT *
+  FROM {{ref('gitlab_dotcom_epics')}}
+
+)
+
+, gitlab_dotcom_notes_linked_to_sfdc_account_id AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_notes_linked_to_sfdc_account_id') }}
 
 )
+
 , issues AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_issues') }}
 
 )
+
 , projects AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_projects') }}
 
 )
+
 , namespaces AS (
 
   SELECT *
@@ -58,7 +75,8 @@ WITH gitlab_dotcom_notes_linked_to_sfdc_account_id AS (
     sfdc_accounts.account_type AS sfdc_account_type,
     sfdc_accounts.total_account_value,
     sfdc_accounts.carr_total,
-    sfdc_accounts.count_licensed_users
+    sfdc_accounts.count_licensed_users,
+    epics.epic_title
 
   FROM gitlab_dotcom_notes_linked_to_sfdc_account_id
   LEFT JOIN issues
@@ -69,7 +87,10 @@ WITH gitlab_dotcom_notes_linked_to_sfdc_account_id AS (
     ON projects.namespace_id = namespaces.namespace_id
   LEFT JOIN sfdc_accounts
     ON gitlab_dotcom_notes_linked_to_sfdc_account_id.sfdc_account_id = sfdc_accounts.account_id
-
+  LEFT JOIN epics
+    ON issues.issue_id = epics.epic_id
+  LEFT JOIN epic_issues
+    ON epics.epic_id = epic_issues.epic_id
   WHERE gitlab_dotcom_notes_linked_to_sfdc_account_id.noteable_type = 'Issue'
 )
 
