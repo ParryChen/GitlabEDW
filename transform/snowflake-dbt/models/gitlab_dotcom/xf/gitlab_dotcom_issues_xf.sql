@@ -116,7 +116,8 @@ joined as (
            lock_version,
            time_estimate,
            has_discussion_locked,
-           ARRAY_TO_STRING(agg_label,'|') AS masked_label_title
+           ARRAY_TO_STRING(agg_label,'|') AS masked_label_title,
+           agg_labels.agg_label
 
     FROM issues
       LEFT JOIN agg_labels
