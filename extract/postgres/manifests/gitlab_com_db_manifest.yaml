@@ -620,7 +620,7 @@ tables:
   clusters_applications_knative:
     import_db: GITLAB_DB
     import_query: >
-    SELECT id
+      SELECT id
       , cluster_id
       , created_at
       , updated_at
