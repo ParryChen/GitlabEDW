@@ -1,4 +1,4 @@
-WITH data AS (
+WITH source AS (
 
     SELECT internalid                          AS transaction_id,
            account,
@@ -21,7 +21,7 @@ WITH data AS (
            entity:internalId::NUMBER                   AS entity_id,
            entity:name::STRING                         AS entity_name,
            i.value:line                                AS line_id
-    FROM data
+    FROM source
     INNER JOIN LATERAL FLATTEN(INPUT => item_list) i
 
 ), renamed AS (
