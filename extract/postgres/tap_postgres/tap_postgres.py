@@ -3,7 +3,7 @@ import os
 from typing import Dict, Any
 
 from fire import Fire
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, query_executor
 from sqlalchemy.engine.base import Engine
 
 import utils
@@ -18,17 +18,10 @@ def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
     real table.
     """
 
-    try:
-        connection = engine.connect()
-        connection.execute(
-            f"ALTER TABLE IF EXISTS tap_postgres.{temp_table} SWAP WITH tap_postgres.{real_table}"
-        )
-        logging.info(f"Table altered from {temp_table} to {real_table}")
-        connection.execute(f"DROP TABLE IF EXISTS tap_postgres.{temp_table}")
-        logging.info(f"Dropped table: {temp_table}")
-    finally:
-        connection.close()
-        engine.dispose()
+    swap_query = f"ALTER TABLE IF EXISTS tap_postgres.{temp_table} SWAP WITH tap_postgres.{real_table}"
+    drop_query = f"DROP TABLE IF EXISTS tap_postgres.{temp_table}"
+    query_executor(engine, swap_query)
+    query_executor(engine, drop_query)
 
 
 def load_incremental(
