@@ -10,6 +10,7 @@ tables:
     import_query: >
       SELECT id
       , merge_request_id
+      , user_id
       , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') as created_at
       , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') as updated_at
       FROM approvals
