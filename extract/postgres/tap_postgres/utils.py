@@ -1,11 +1,10 @@
 import logging
 import os
 import sys
-from time import time
 from typing import Dict, List, Generator, Any, Tuple
 import yaml
 
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, dataframe_uploader
 import pandas as pd
 import sqlalchemy
 from sqlalchemy import create_engine
@@ -62,25 +61,6 @@ def query_results_generator(
         logging.exception(e)
         sys.exit(1)
     return query_df_iterator
-
-
-def dataframe_uploader(
-    dataframe: pd.DataFrame, engine: Engine, table_name: str
-) -> None:
-    """
-    Upload a dataframe, adding in some metadata and cleaning up along the way.
-    """
-
-    dataframe["_uploaded_at"] = time()  # Add an uploaded_at column
-    dataframe = dataframe.applymap(
-        lambda x: x if not isinstance(x, dict) else str(x)
-    )  # convert dict to str to avoid snowflake errors
-    dataframe = dataframe.applymap(
-        lambda x: x[:4_194_304] if isinstance(x, str) else x
-    )  # shorten strings that are too long
-    dataframe.to_sql(
-        name=table_name, con=engine, index=False, if_exists="append", chunksize=10000
-    )
 
 
 def upload_orchestrator(
