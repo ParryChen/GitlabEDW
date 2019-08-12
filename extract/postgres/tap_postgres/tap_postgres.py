@@ -67,14 +67,13 @@ def sync_incremental_ids(
 
     raw_query = table_dict["import_query"]
     additional_filtering = table_dict.get("additional_filtering", "")
+    logging.info(table_name)
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need sync processing.")
         return
     # If temp is in the name, we know we should full sync.
     # If a temp table exists, we know the sync didn't complete successfully
-    if "_TEMP" == table_name[-5:] or target_engine.has_table(f"{table_name}_TEMP"):
-        pass
-    else:
+    if "_TEMP" != table_name[-5:] or not target_engine.has_table(f"{table_name}_TEMP"):
         logging.info(f"Table {table} doesn't need a full sync.")
         return
 
