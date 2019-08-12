@@ -40,6 +40,11 @@ def load_incremental(
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need processing.")
         return
+    if "_temp" == table_name.lower()[-5:]:
+        logging.info(
+            f"Table {table} needs to be backfilled, aborting incremental load."
+        )
+        return
     env = os.environ.copy()
     query = f"{raw_query.format(**env)} {additional_filter}"
     logging.info(query)
