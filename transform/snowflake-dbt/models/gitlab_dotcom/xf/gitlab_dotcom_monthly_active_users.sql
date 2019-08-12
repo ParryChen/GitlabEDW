@@ -9,7 +9,7 @@ WITH days AS (
 
     SELECT DISTINCT
       date_day                                       AS day,
-      IFF(date_day = last_day_of_month, True, False) AS is_last_day_of_month
+      (date_day = last_day_of_month) AS is_last_day_of_month
     FROM {{ ref('date_details') }}
     WHERE date_day < CURRENT_DATE
 
@@ -19,7 +19,7 @@ WITH days AS (
       author_id,
       TO_DATE(audit_event_created_at) AS audit_event_day
     FROM {{ ref('gitlab_dotcom_audit_events') }}
-    WHERE 1=1
+    WHERE True
     {% if is_incremental() %}
       AND audit_event_created_at >= (SELECT MAX(day) from {{ this }})
     {% endif %}
