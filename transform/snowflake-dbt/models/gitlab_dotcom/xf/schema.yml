@@ -84,8 +84,8 @@ models:
       - name: project_count
         description: The number of projects that are presently associated with the group.
 
-  - name: gitlab_dotcom_monthly_active_users
-    description: '{{ doc("gitlab_dotcom_monthly_active_users") }}'
+  - name: gitlab_dotcom_audit_event_monthly_active_users
+    description: '{{ doc("gitlab_dotcom_audit_event_monthly_active_users") }}'
     columns:
       - name: day
         tests:
