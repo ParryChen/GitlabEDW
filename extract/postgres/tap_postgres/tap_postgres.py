@@ -71,9 +71,9 @@ def sync_incremental_ids(
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need sync processing.")
         return
-    # If temp is in the name, we know we should full sync.
+    # If temp isn't in the name, we don't need to full sync.
     # If a temp table exists, we know the sync didn't complete successfully
-    if "_TEMP" != table_name[-5:] or not target_engine.has_table(f"{table_name}_TEMP"):
+    if "_TEMP" != table_name[-5:] and not target_engine.has_table(f"{table_name}_TEMP"):
         logging.info(f"Table {table} doesn't need a full sync.")
         return
 
