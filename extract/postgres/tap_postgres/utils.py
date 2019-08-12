@@ -123,11 +123,10 @@ def check_if_schema_changed(
     Query the source table with the manifest query to get the columns, then check
     what columns currently exist in the DW. Return a bool depending on whether
     there has been a change or not.
-
     """
 
     if not target_engine.has_table(target_table):
-        return False
+        return True
     # Get the columns from the current query
     query_stem = raw_query.lower().split("where")[0]
     source_query = "{0} where {1} = (select max({1}) from {2}) limit 1"
