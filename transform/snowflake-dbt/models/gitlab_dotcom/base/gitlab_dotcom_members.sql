@@ -1,5 +1,10 @@
 -- disabled model until the data starts flowing in (the source table is missing from tap_postgres)
 
+{{ config({
+    "schema": "analytics"
+    })
+}}
+
 WITH source AS (
 
 	SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) as rank_in_key
@@ -16,6 +21,7 @@ WITH source AS (
       user_id :: integer                               as user_id,
       notification_level :: integer                    as notification_level,
       type                                             as member_type,
+			created_at :: timestamp                          as created_at,
       created_by_id :: integer                         as created_by_id,
       invite_accepted_at :: timestamp                  as invite_accepted_at,
       requested_at :: timestamp                        as requested_at,
