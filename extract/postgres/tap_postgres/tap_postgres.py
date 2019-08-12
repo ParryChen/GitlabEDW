@@ -18,9 +18,14 @@ def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
     real table.
     """
 
-    swap_query = f"ALTER TABLE IF EXISTS tap_postgres.{temp_table} SWAP WITH tap_postgres.{real_table}"
+    if engine.has_table(real_table):
+        swap_query = f"ALTER TABLE IF EXISTS tap_postgres.{temp_table} SWAP WITH tap_postgres.{real_table}"
+        query_executor(engine, swap_query)
+    else:
+        rename_query = f"ALTER TABLE IF EXISTS tap_postgres.{temp_table} RENAME TO tap_postgres.{real_table}"
+        query_executor(engine, rename_query)
+
     drop_query = f"DROP TABLE IF EXISTS tap_postgres.{temp_table}"
-    query_executor(engine, swap_query)
     query_executor(engine, drop_query)
 
 
