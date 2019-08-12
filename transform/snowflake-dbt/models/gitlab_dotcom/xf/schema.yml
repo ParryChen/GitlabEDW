@@ -94,8 +94,8 @@ models:
       - name: is_last_day_of_month
         tests:
           - not_null
-      - name: count_active_users_last_30_days
-        description: The number of unique active users in the previous 30 days.
+      - name: count_active_users_last_28_days
+        description: The number of unique active users in the previous 28 days (inclusive).
 
   - name: gitlab_dotcom_merge_requests_xf
     description: '{{ doc("gitlab_dotcom_merge_requests_xf") }}'

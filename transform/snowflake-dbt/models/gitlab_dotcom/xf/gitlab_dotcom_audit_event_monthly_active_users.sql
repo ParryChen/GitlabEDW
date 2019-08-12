@@ -8,7 +8,7 @@
 WITH days AS (
 
     SELECT DISTINCT
-      date_day                                       AS day,
+      date_day                       AS day,
       (date_day = last_day_of_month) AS is_last_day_of_month
     FROM {{ ref('date_details') }}
     WHERE date_day < CURRENT_DATE
@@ -29,10 +29,10 @@ WITH days AS (
     SELECT
       days.day,
       days.is_last_day_of_month,
-      COUNT(DISTINCT author_id)   AS count_active_users_last_30_days
+      COUNT(DISTINCT author_id)   AS count_active_users_last_28_days
     FROM days
       INNER JOIN audit_events
-        ON audit_event_day BETWEEN DATEADD("day", -29, days.day) AND days.day
+        ON audit_event_day BETWEEN DATEADD("day", -27, days.day) AND days.day
     GROUP BY
       days.day,
       days.is_last_day_of_month
