@@ -40,8 +40,9 @@ def load_incremental(
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need incremental processing.")
         return
+    # If _TEMP exists in the table name, skip it because it needs a full sync
     # If a temp table exists then it needs to finish syncing so don't load incrementally
-    if target_engine.has_table(f"{table_name}_TEMP"):
+    if "_TEMP" == table_name[-5:] or target_engine.has_table(f"{table_name}_TEMP"):
         logging.info(
             f"Table {table} needs to be backfilled due to schema change, aborting incremental load."
         )
@@ -150,7 +151,6 @@ def main(file_path: str, load_type: str = None) -> None:
         if schema_changed:
             real_table_name = table_name
             table_name = f"{table_name}_TEMP"
-            load_type = "sync" if is_incremental else load_type
             logging.info(f"Schema has changed, backfilling table into: {table_name}")
 
         # Call the correct function based on the load_type
