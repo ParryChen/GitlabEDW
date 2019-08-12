@@ -152,12 +152,12 @@ def id_query_generator(
     logging.info(f"Getting max ID from target_table: {target_table}")
     max_target_id_query = f"SELECT MAX(id) as id FROM {target_table}"
     # If the table doesn't exist it will throw an error, ignore it and set a default ID
-    try:
+    if snowflake_engine.has_table(target_table):
         max_target_id_results = query_results_generator(
             max_target_id_query, snowflake_engine
         )
         max_target_id = next(max_target_id_results)["id"].tolist()[0]
-    except:
+    else:
         max_target_id = 0
     logging.info(f"Target Max ID: {max_target_id}")
 
