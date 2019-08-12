@@ -40,9 +40,9 @@ def load_incremental(
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need processing.")
         return
-    if "_temp" == table_name.lower()[-5:]:
+    if "_temp" == table_name.lower()[-5:] and target_engine.has_table(table_name):
         logging.info(
-            f"Table {table} needs to be backfilled, aborting incremental load."
+            f"Table {table} needs to be backfilled due to schema change, aborting incremental load."
         )
         return
     env = os.environ.copy()
