@@ -59,7 +59,7 @@ consolidated_exchange_rates AS (
     INNER JOIN accounting_periods ap  ON ap.accounting_period_id = t.posting_period_id
     INNER JOIN accounts a             ON i.account_id = a.account_id
     LEFT JOIN departments d           ON d.department_id = i.department_id
-    GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+    {{ dbt_utils.group_by(n=17) }}
 
 ), final as (
 
