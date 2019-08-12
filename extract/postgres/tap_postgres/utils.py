@@ -77,6 +77,21 @@ def upload_orchestrator(
         dataframe_uploader(dataframe=chunk_df, engine=engine, table_name=table_name)
         chunk_counter += row_count
         logging.info(f"{chunk_counter} total records uploaded...")
+    engine.dispose()
+
+
+def chunk_and_upload(
+    query: str, source_engine: Engine, target_engine: Engine, target_table: str
+) -> None:
+    """
+    Call the results chunker and then pass the results to the upload_orchestrator.
+    """
+
+    results_chunker = query_results_generator(query, source_engine)
+    # Upload the dataframe generator to the data warehouse
+    upload_orchestrator(
+        results_chunker=results_chunker, engine=target_engine, table_name=target_table
+    )
 
 
 def range_generator(
@@ -181,20 +196,6 @@ def id_query_generator(
         )
         logging.info(f"ID Range: {id_pair}")
         yield id_range_query
-
-
-def chunk_and_upload(
-    query: str, source_engine: Engine, target_engine: Engine, target_table: str
-) -> None:
-    """
-    Call the results chunker and then pass the results to the upload_orchestrator.
-    """
-
-    results_chunker = query_results_generator(query, source_engine)
-    # Upload the dataframe generator to the data warehouse
-    upload_orchestrator(
-        results_chunker=results_chunker, engine=target_engine, table_name=target_table
-    )
 
 
 def get_engines(connection_dict: Dict[str, str]) -> Tuple[Engine, Engine]:
