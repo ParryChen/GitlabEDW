@@ -147,7 +147,7 @@ models:
     - name: netsuite_stitch_transaction_item_list
       description: '{{ doc("netsuite_stitch_transaction_items") }}'
       columns:
-          - name: transaction_line_list_unique_id
+          - name: transaction_item_list_unique_id
             tests:
                 - not_null
                 - unique

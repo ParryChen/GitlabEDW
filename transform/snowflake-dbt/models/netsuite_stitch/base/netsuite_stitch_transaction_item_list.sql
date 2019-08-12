@@ -27,8 +27,9 @@ WITH source AS (
 ), renamed AS (
 
     SELECT md5(cast(coalesce(cast(transaction_id AS varchar), '')
-           || '-' || coalesce(cast(line_id AS varchar), '') AS varchar)) AS transaction_line_list_unique_id,*
+           || '-' || coalesce(cast(line_id AS varchar), '') AS varchar)) AS transaction_item_list_unique_id,*
     FROM flattened
+    WHERE item_name != 'TEST 123'
 
 )
 

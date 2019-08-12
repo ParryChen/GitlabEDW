@@ -1,5 +1,5 @@
 {{ config({
-    "schema": "analytics"
+    "materialized": "ephemeral"
     })
 }}
 
@@ -78,7 +78,7 @@ consolidated_exchange_rates AS (
            i.income_statement_account_code,
            CASE WHEN income_statement_account_code = 4008 THEN '4008 - Revenue - GCP Referral'
                 WHEN income_statement_account_code = 4000 THEN '4000 Revenue - Hosting'
-           END                                                            AS income_statement_account_name,
+           END                                                              AS income_statement_account_name,
            i.entity,
            i.posting_period_id,
            i.department_name,
