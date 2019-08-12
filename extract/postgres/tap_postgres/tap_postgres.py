@@ -42,9 +42,7 @@ def load_incremental(
         return
     # If temp is in the table name, it needs to be synced, not incrementally loaded
     # If a temp table exists, also needs to finish syncing so don't load incrementally
-    if "_temp" == table_name.lower()[-5:] or target_engine.has_table(
-        f"{table_name}_temp"
-    ):
+    if "_TEMP" == table_name[-5:] or target_engine.has_table(f"{table_name}_TEMP"):
         logging.info(
             f"Table {table} needs to be backfilled due to schema change, aborting incremental load."
         )
@@ -74,9 +72,7 @@ def sync_incremental_ids(
         return
     # If temp is in the name, we know we should full sync.
     # If a temp table exists, we know the sync didn't complete successfully
-    if "_temp" == table_name.lower()[-5:] or target_engine.has_table(
-        f"{table_name}_temp"
-    ):
+    if "_TEMP" == table_name[-5:] or target_engine.has_table(f"{table_name}_TEMP"):
         pass
     else:
         logging.info(f"Table {table} doesn't need a full sync.")
