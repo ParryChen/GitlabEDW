@@ -38,7 +38,7 @@ def load_incremental(
     raw_query = table_dict["import_query"]
     additional_filter = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" not in raw_query:
-        logging.info(f"Table {table} does not need processing.")
+        logging.info(f"Table {table} does not need incremental processing.")
         return
     if "_temp" == table_name.lower()[-5:] and target_engine.has_table(table_name):
         logging.info(
@@ -66,7 +66,12 @@ def sync_incremental_ids(
     raw_query = table_dict["import_query"]
     additional_filtering = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" not in raw_query:
-        logging.info(f"Table {table} does not need processing.")
+        logging.info(f"Table {table} does not need sync processing.")
+        return
+    if "_temp" == table_name.lower()[-5:] and target_engine.has_table(table_name):
+        pass
+    else:
+        logging.info(f"Table {table} doesn't need a full sync.")
         return
 
     id_queries = utils.id_query_generator(
@@ -93,7 +98,7 @@ def load_scd(
     raw_query = table_dict["import_query"]
     additional_filter = table_dict.get("additional_filtering", "")
     if "{EXECUTION_DATE}" in raw_query:
-        logging.info(f"Table {table} does not need processing.")
+        logging.info(f"Table {table} does not need SCD processing.")
         return
     logging.info(f"Processing table: {table}")
 
