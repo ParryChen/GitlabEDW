@@ -72,7 +72,7 @@ It also adds 2 columns based on subscription inheritance (as described [here](ht
 
 {% docs gitlab_dotcom_audit_event_monthly_active_users%}
 
-For each day, this model counts the number of active users from the previous thirty days. The definiton of an active user is completing one or more audit events within the timeframe. This model includes the referenced date as part of the 28-day window. So for example, the window on January 31th would be from the start of January 4th to the end of January 31 (inclusive).  
+For each day, this model counts the number of active users from the previous 28 days. The definiton of an active user is completing one or more audit events within the timeframe. This model includes the referenced date as part of the 28-day window. So for example, the window on January 31th would be from the start of January 4th to the end of January 31 (inclusive).  
 
 This model includes one row for every day, but MAU for a given month will typically be reported as the MAU on the **last day of the month**.
 
