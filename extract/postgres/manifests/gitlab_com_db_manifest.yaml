@@ -407,8 +407,8 @@ tables:
       , iid
       , project_id
       , due_date
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , created_at
+      , updated_at
       , state
       , start_date
       , group_id
