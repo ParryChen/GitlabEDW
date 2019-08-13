@@ -12,8 +12,8 @@ WITH source AS (
 
     SELECT transaction_id,
            i.value['amount']                           AS amount,
-           i.value:item['internalId']::NUMBER          AS item_id,
-           i.value:item['name']::STRING                AS item_name,
+           i.value['item']['internalId']::NUMBER       AS item_id,
+           i.value['item']['name']::STRING             AS item_name,
            account['internalId']::NUMBER               AS account_id,
            account['name']::STRING                     AS account_name,
            department['internalId']::NUMBER            AS department_id,
