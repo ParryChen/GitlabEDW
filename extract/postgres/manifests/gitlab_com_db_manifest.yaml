@@ -458,8 +458,8 @@ tables:
       , name
       , path
       , owner_id
-      , TO_CHAR(created_at, 'YYYY-MM-DD HH:MI:SS') AS created_at
-      , TO_CHAR(updated_at, 'YYYY-MM-DD HH:MI:SS') AS updated_at
+      , created_at
+      , updated_at
       , type
       , avatar
       , membership_lock
@@ -468,9 +468,9 @@ tables:
       , request_access_enabled
       , ldap_sync_status
       , ldap_sync_error
-      , TO_CHAR(ldap_sync_last_update_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_update_at
-      , TO_CHAR(ldap_sync_last_successful_update_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_successful_update_at
-      , TO_CHAR(ldap_sync_last_sync_at, 'YYYY-MM-DD HH:MI:SS') AS ldap_sync_last_sync_at
+      , ldap_sync_last_update_at
+      , ldap_sync_last_successful_update_at
+      , ldap_sync_last_sync_at
       , lfs_enabled
       , parent_id
       , shared_runners_minutes_limit
