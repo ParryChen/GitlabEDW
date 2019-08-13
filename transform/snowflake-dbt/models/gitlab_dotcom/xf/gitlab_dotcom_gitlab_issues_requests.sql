@@ -62,7 +62,7 @@ WITH epic_issues AS (
     DISTINCT
     issues.issue_id,
     issues.issue_iid,
-    issues.title,
+    issues.issue_title,
     issues.issue_created_at,
     issues.milestone_id,
     issues.state,
