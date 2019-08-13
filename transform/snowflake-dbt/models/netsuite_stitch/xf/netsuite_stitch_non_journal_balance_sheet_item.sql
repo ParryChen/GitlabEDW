@@ -5,32 +5,32 @@
 
 WITH items AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_staging.netsuite_stitch_transaction_item_list
+     FROM {{ref('netsuite_stitch_transaction_item_list')}}
 ),
 
 transactions AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_staging.netsuite_stitch_transactions_xf
+     FROM {{ref('netsuite_stitch_transactions_xf')}}
 ),
 
 accounting_periods AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_staging.netsuite_stitch_accounting_periods
+     FROM {{ref('netsuite_stitch_accounting_periods')}}
 ),
 
 accounts AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_analytics.netsuite_stitch_account_xf
+     FROM {{ref('netsuite_stitch_account_xf')}}
 ),
 
 departments AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_staging.netsuite_stitch_department
+     FROM {{ref('netsuite_stitch_department')}}
 ),
 
 consolidated_exchange_rates AS (
      SELECT *
-     FROM "ANALYTICS".iweeks_scratch_staging.netsuite_stitch_consolidated_exchange_rates
+     FROM {{ref('netsuite_stitch_consolidated_exchange_rates')}}
 
 ),non_journal_entries_items AS (
 
