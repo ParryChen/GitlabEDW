@@ -33,11 +33,8 @@ WITH days AS (
     FROM days
       INNER JOIN audit_events
         ON audit_event_day BETWEEN DATEADD("day", -27, days.day) AND days.day
-    GROUP BY
-      days.day,
-      days.is_last_day_of_month
-    ORDER BY
-      days.day
+    GROUP BY 1,2
+    ORDER BY 1
 
 )
 
