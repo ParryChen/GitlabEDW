@@ -88,10 +88,10 @@ WITH epic_issues AS (
     ON projects.namespace_id = namespaces.namespace_id
   LEFT JOIN sfdc_accounts
     ON gitlab_dotcom_notes_linked_to_sfdc_account_id.sfdc_account_id = sfdc_accounts.account_id
-  LEFT JOIN epics
-    ON issues.issue_id = epics.epic_id
   LEFT JOIN epic_issues
-    ON epics.epic_id = epic_issues.epic_id
+    ON issues.issue_id = epic_issues.issue_id
+  LEFT JOIN epics
+    ON epic_issues.epic_id = epics.epic_id
   WHERE gitlab_dotcom_notes_linked_to_sfdc_account_id.noteable_type = 'Issue'
 )
 
