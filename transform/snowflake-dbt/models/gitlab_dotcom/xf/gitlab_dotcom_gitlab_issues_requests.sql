@@ -27,7 +27,7 @@ WITH epic_issues AS (
 , issues AS (
 
   SELECT *
-  FROM {{ ref('gitlab_dotcom_issues') }}
+  FROM {{ ref('gitlab_dotcom_issues_xf') }}
 
 )
 
@@ -67,6 +67,7 @@ WITH epic_issues AS (
     issues.milestone_id,
     issues.state,
     issues.weight,
+    issues.masked_label_title,
     projects.project_name,
     projects.project_id,
     namespaces.namespace_id,
