@@ -359,6 +359,7 @@ tables:
       , source_project_id
       , author_id
       , assignee_id
+      , title
       , created_at
       , updated_at
       , milestone_id
