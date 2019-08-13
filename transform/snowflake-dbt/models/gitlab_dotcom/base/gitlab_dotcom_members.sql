@@ -21,7 +21,7 @@ WITH source AS (
       user_id::integer                               AS user_id,
       notification_level::integer                    AS notification_level,
       type                                           AS member_type,
-			created_at::timestamp                          AS invite_created_at,
+      created_at::timestamp                          AS invite_created_at,
       created_by_id::integer                         AS created_by_id,
       invite_accepted_at::timestamp                  AS invite_accepted_at,
       requested_at::timestamp                        AS requested_at,
