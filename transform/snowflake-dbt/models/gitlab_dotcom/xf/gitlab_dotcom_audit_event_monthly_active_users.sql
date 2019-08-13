@@ -21,7 +21,7 @@ WITH days AS (
     FROM {{ ref('gitlab_dotcom_audit_events') }}
     WHERE True
     {% if is_incremental() %}
-      AND audit_event_created_at >= (SELECT MAX(day) from {{ this }})
+      AND audit_event_created_at >= DATEADD(-7, 'days', (SELECT MAX(day) FROM {{ this }}) )
     {% endif %}
 
 ), joined AS (
