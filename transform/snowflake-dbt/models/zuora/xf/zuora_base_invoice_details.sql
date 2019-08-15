@@ -49,7 +49,7 @@ WITH zuora_accts AS (
       oldest_subscription_in_cohort,
       lineage
     FROM {{ ref('zuora_base_mrr') }}
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+    {{ dbt_utils.group_by(n=8) }}
 
 ), charges as (
 

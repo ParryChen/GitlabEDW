@@ -8,7 +8,7 @@ WITH base_mrr AS (
 
 ), mrr_combined AS ( --union the two tables
 
-    SELECT country, 
+    SELECT country,
           account_number,
           subscription_name_slugify,
           subscription_name,
@@ -60,7 +60,7 @@ WITH base_mrr AS (
           sum(quantity)             AS quantity,
           sum(mrr)                  AS mrr
     FROM mrr_combined
-    {{ dbt_utils.group_by(n=11) }}
+    {{ dbt_utils.group_by(n=12) }}
 
 )
 
