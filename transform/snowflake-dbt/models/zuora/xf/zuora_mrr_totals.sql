@@ -8,7 +8,11 @@ WITH base_mrr AS (
 
 ), mrr_combined AS ( --union the two tables
 
+<<<<<<< HEAD
     SELECT country,
+=======
+    SELECT country, 
+>>>>>>> 9881a03a6ef9af2f49227a28fce29bd7b5d9677e
           account_number,
           subscription_name_slugify,
           subscription_name,
