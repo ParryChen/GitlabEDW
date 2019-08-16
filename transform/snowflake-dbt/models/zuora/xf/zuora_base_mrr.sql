@@ -14,6 +14,7 @@ WITH zuora_accts AS (
     FROM {{ ref('zuora_rate_plan') }}
 
 ), zuora_contact AS (
+    
     SELECT *
     FROM {{ ref('zuora_contact') }}
 
