@@ -6,7 +6,7 @@
           target_schema='snapshots',
           unique_key='gitlab_subscription_id',
           strategy='timestamp',
-          updated_at='subscription_updated_at',
+          updated_at='gitlab_subscription_updated_at',
         )
     }}
     
