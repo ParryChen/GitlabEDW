@@ -12,7 +12,6 @@
 			'loader',
 			'product_manager',
 			'reporter',
-			'reporter_staging',
 			'reporter_sensitive',
 			'transformer'
 		] -%}
