@@ -1,5 +1,4 @@
 {{ config({
-    "schema": "staging",
     "materialized": "table"
     })
 }}
