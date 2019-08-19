@@ -6,13 +6,9 @@
     {%- set default_schema = target.schema -%}
 
     {%- if custom_schema_name is none -%}
-        {{ default_schema }}_staging
+        {{ default_schema }}
 
-    {%- elif
-        (target.name not in ('prod','ci') and custom_schema_name is not none)
-        or
-        custom_schema_name == 'meta'
-    -%}
+    {%- elif custom_schema_name in ('meta','sensitive','staging') -%}
 
     	{{ default_schema }}_{{ custom_schema_name | trim }}
 
