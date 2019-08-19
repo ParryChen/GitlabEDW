@@ -32,6 +32,9 @@ seeds:
   gitlab_snowflake:
     enabled: true
     schema: staging
+  snowplow:
+    enabled: true
+    schema: staging
 
 models:
     pre-hook:
