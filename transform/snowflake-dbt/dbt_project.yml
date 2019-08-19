@@ -102,9 +102,6 @@ models:
         xf:
           materialized: table
 
-      netsuite:
-        enabled: false
-
       netsuite_stitch:
         enabled: true
         base:
