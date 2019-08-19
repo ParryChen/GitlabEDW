@@ -7,17 +7,17 @@
 
     {%- if custom_schema_name is none 
             or
-        (target.name in ('prod','ci') and custom_schema_name == default_schema)
+        (target.name in ('prod','ci') and custom_schema_name.lower() == default_schema.lower())
     -%}
-        {{ default_schema }}
+        {{ default_schema.lower() }}
 
     {%- elif custom_schema_name in ('analytics','meta','sensitive','staging') -%}
 
-    	{{ default_schema }}_{{ custom_schema_name | trim }}
+    	{{ default_schema.lower() }}_{{ custom_schema_name | trim }}
 
     {%- else -%}
 
-        {{ custom_schema_name | trim }}
+        {{ custom_schema_name.lower() | trim }}
 
     {%- endif -%}
 
