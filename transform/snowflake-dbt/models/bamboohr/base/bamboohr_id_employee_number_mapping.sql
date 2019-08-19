@@ -1,4 +1,8 @@
-{{ config(materialized='table') }}
+{{ config({
+    "schema": "staging",
+    "materialized": "table"
+    })
+}}
 
 WITH source AS (
 
