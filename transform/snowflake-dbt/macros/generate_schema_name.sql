@@ -5,10 +5,13 @@
 
     {%- set default_schema = target.schema -%}
 
-    {%- if custom_schema_name is none -%}
+    {%- if custom_schema_name is none 
+            or
+        (target.name in ('prod','ci') and custom_schema_name == default_schema)
+    -%}
         {{ default_schema }}
 
-    {%- elif custom_schema_name in ('meta','sensitive','staging') -%}
+    {%- elif custom_schema_name in ('analytics','meta','sensitive','staging') -%}
 
     	{{ default_schema }}_{{ custom_schema_name | trim }}
 
