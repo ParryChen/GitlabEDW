@@ -60,7 +60,7 @@ def main(query_name):
         password=os.environ["SNOWFLAKE_PASSWORD"],
         database="ANALYTICS",
         warehouse="ANALYST_XS",
-        role="TRANSFORMER", ## needs to be a role that can see sensitive data
+        role="TRANSFORMER",  ## needs to be a role that can see sensitive data
     )
     engine = create_engine(snowflake_url)
     connection = engine.connect()
