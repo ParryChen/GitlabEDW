@@ -81,6 +81,7 @@ roles:
                     - analytics.analytics
                     - analytics.analytics_staging
                     - analytics.analytics_meta
+                    - analytics.analytics_sensitive
                     - analytics.dbt_archive
                     - snowflake.*
             tables:
@@ -96,6 +97,13 @@ roles:
                     - analytics.analytics.*
                     - analytics.analytics_staging.*
                     - analytics.analytics_meta.*
+                    - analytics.analytics_sensitive.gitlab_dotcom_epics
+                    - analytics.analytics_sensitive.gitlab_dotcom_issues
+                    - analytics.analytics_sensitive.gitlab_dotcom_labels
+                    - analytics.analytics_sensitive.gitlab_dotcom_merge_requests
+                    - analytics.analytics_sensitive.gitlab_dotcom_milestones
+                    - analytics.analytics_sensitive.gitlab_dotcom_namespaces
+                    - analytics.analytics_sensitive.gitlab_dotcom_projects
                     - analytics.dbt_archive.*
                     - snowflake.*.*
 
@@ -326,35 +334,15 @@ roles:
                 read:
                     - analytics.analytics
                     - analytics.analytics_meta
+                    - analytics.analytics_staging
                     - snowflake.account_usage
 
             tables:
                 read:
                     - analytics.analytics.*
                     - analytics.analytics_meta.*
-                    - snowflake.account_usage.*
-
-    - reporter_staging:
-        warehouses:
-            - reporting
-        privileges:
-            databases:
-                read:
-                    - analytics
-                    - snowflake
-            schemas:
-                read:
-                    - analytics.analytics
-                    - analytics.analytics_staging
-                    - analytics.analytics_meta
-                    - snowflake.*
-
-            tables:
-                read:
-                    - analytics.analytics.*
                     - analytics.analytics_staging.*
-                    - analytics.analytics_meta.*
-                    - snowflake.*.*
+                    - snowflake.account_usage.*
 
     - reporter_sensitive: #Right now this matches the reporter role, until we roll out the sensitive schema
         warehouses:
@@ -516,10 +504,6 @@ roles:
             - reporting
 
     - periscope_sensitive:
-        warehouses:
-            - reporting
-
-    - periscope_staging:
         warehouses:
             - reporting
 
@@ -707,12 +691,6 @@ users:
         member_of:
             - periscope_sensitive
             - reporter_sensitive
-
-    - periscope_staging:
-        can_login: yes
-        member_of:
-            - periscope_staging
-            - reporter_staging
 
     - permission_bot:
         can_login: yes

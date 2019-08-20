@@ -268,12 +268,13 @@ review_stop:
   tags:
     - housekeeping
 
-
-hello-world:
+missing_location_factor:
   stage: chatops
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   only: [chat]
   script:
-    - echo "Hello World."
+    - cd $CI_PROJECT_DIR/orchestration/chatops/bamboohr/
+    - python bamboo_missing_location_factor.py
 
 #--------------------------------------------------------------------------
 
