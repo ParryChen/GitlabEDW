@@ -1,3 +1,8 @@
+{{ config({
+    "schema": "staging"
+    })
+}}
+
 WITH expenses AS (
      SELECT *
      FROM {{ref('netsuite_stitch_transaction_expense_list')}}
