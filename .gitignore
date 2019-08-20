@@ -4,6 +4,7 @@
 */config/mailcfg.py
 */data-integration/system/karaf/caches/*
 *.log
+*.ipynb_checkpoints/*
 *.pyc
 *.DS_Store
 *.idea
