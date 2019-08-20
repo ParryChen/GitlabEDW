@@ -27,8 +27,9 @@ default_args = {
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     meltano init airflow_job &&
+    cp $CI_PROJECT_DIR/load/snowflake/roles.yml $CI_PROJECT_DIR/airlfow_job/load/meltano_roles.yml &&
     cd airflow_job/ &&
-    meltano permissions grant $CI_PROJECT_DIR/load/snowflake/roles.yml --db snowflake $DRY
+    meltano permissions grant /load/snowflake/roles.yml --db snowflake $DRY
 """
 
 # Create the DAG
