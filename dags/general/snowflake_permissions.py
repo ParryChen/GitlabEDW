@@ -27,7 +27,8 @@ default_args = {
 container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     meltano init airflow_job &&
-    cp $CI_PROJECT_DIR/analytics/load/snowflake/roles.yml $CI_PROJECT_DIR/analytics/airlfow_job/load/meltano_roles.yml &&
+    ls -la &&
+    cp analytics/load/snowflake/roles.yml analytics/airlfow_job/load/meltano_roles.yml &&
     cd analytics/airflow_job/ &&
     meltano permissions grant /load/meltano_roles.yml --db snowflake $DRY
 """
