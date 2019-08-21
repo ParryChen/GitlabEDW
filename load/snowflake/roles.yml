@@ -279,6 +279,8 @@ roles:
     - loader:
         warehouses:
             - loading
+            - fivetran
+            - stitch
         owns:
             schemas:
                 - raw.*
