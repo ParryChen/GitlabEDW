@@ -473,6 +473,10 @@ roles:
             - analyst_xs
             - analyst_xl
 
+    - fivetran:
+        warehouses:
+            - fivetran
+
     - gitlab_ci:
         warehouses:
             - loading
@@ -647,6 +651,12 @@ users:
         member_of:
             - ekastelein
             - analyst_growth
+
+    - fivetran:
+        can_login: yes
+        member_of:
+            - fivetran
+            - loader
 
     - gitlab_ci:
         can_login: yes
@@ -824,6 +834,9 @@ warehouses:
         size: x-large
 
     - engineer_xs:
+        size: x-small
+
+    - fivetran:
         size: x-small
 
     - gitlab_postgres:
