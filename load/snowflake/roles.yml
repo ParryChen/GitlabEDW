@@ -321,6 +321,7 @@ roles:
                     - analytics.analytics_staging.*
                     - raw.snowplow.*
                     - raw.tap_postgres.*
+    
     - pwc_contractor:
         warehouses:
             - analyst_xs
@@ -342,7 +343,7 @@ roles:
                 read:
                     - analytics.analytics.*
                     - analytics.analytics_staging.*
-                     raw.salesforce_stitch.*
+                    - raw.salesforce_stitch.*
                     - raw.zuora_stitch.*
 
     - reporter:
