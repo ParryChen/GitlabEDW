@@ -838,7 +838,7 @@ warehouses:
     - engineer_xs:
         size: x-small
 
-    - fivetran:
+    - fivetran_warehouse:
         size: x-small
 
     - gitlab_postgres:
