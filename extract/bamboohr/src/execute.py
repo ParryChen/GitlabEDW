@@ -3,7 +3,10 @@ import logging
 import sys
 from os import environ as env
 
-from gitlabdata.orchestration_utils import snowflake_engine_factory, snowflake_stage_load_copy_remove
+from gitlabdata.orchestration_utils import (
+    snowflake_engine_factory,
+    snowflake_stage_load_copy_remove,
+)
 
 from api import BambooAPI
 
@@ -26,7 +29,10 @@ if __name__ == "__main__":
         json.dump(employees, outfile)
 
     snowflake_stage_load_copy_remove(
-        "directory.json", "raw.bamboohr.bamboohr_load", "raw.bamboohr.directory", snowflake_engine
+        "directory.json",
+        "raw.bamboohr.bamboohr_load",
+        "raw.bamboohr.directory",
+        snowflake_engine,
     )
 
     # Tabular Data
@@ -45,7 +51,10 @@ if __name__ == "__main__":
             json.dump(data, outfile)
 
         snowflake_stage_load_copy_remove(
-            f"{key}.json", "raw.bamboohr.bamboohr_load", f"raw.bamboohr.{key}", snowflake_engine
+            f"{key}.json",
+            "raw.bamboohr.bamboohr_load",
+            f"raw.bamboohr.{key}",
+            snowflake_engine,
         )
 
     # Custom Reports
@@ -59,5 +68,8 @@ if __name__ == "__main__":
             json.dump(data, outfile)
 
         snowflake_stage_load_copy_remove(
-            f"{key}.json", "raw.bamboohr.bamboohr_load", f"raw.bamboohr.{key}", snowflake_engine
+            f"{key}.json",
+            "raw.bamboohr.bamboohr_load",
+            f"raw.bamboohr.{key}",
+            snowflake_engine,
         )

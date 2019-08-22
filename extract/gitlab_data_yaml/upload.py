@@ -3,7 +3,10 @@ import subprocess
 import sys
 from os import environ as env
 
-from gitlabdata.orchestration_utils import snowflake_engine_factory, snowflake_stage_load_copy_remove
+from gitlabdata.orchestration_utils import (
+    snowflake_engine_factory,
+    snowflake_stage_load_copy_remove,
+)
 
 
 if __name__ == "__main__":
