@@ -89,7 +89,7 @@ pytest: &pytest
   tags:
     - analytics
   script:
-    - pytest -vv
+    - pytest -vv --ignore=dags
   except:
     changes:
       - "**/*.md"
