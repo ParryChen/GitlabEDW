@@ -3,8 +3,7 @@ import os
 from gitlabdata.orchestration_utils import snowflake_engine_factory
 import pandas as pd
 
-from ..tap_postgres import tap_postgres
-
+import tap_postgres
 
 # Set up some fixtures
 CONFIG_DICT = os.environ.copy()
