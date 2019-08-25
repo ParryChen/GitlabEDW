@@ -96,11 +96,7 @@ class TestTapPostgres:
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
         load_incremental(
-            table_dict["import_query"],
-            POSTGRES_ENGINE,
-            SNOWFLAKE_ENGINE,
-            source_table,
-            TEST_TABLE,
+            POSTGRES_ENGINE, SNOWFLAKE_ENGINE, source_table, table_dict, TEST_TABLE
         )
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
@@ -133,11 +129,7 @@ class TestTapPostgres:
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
         load_incremental(
-            table_dict["import_query"],
-            POSTGRES_ENGINE,
-            SNOWFLAKE_ENGINE,
-            source_table,
-            TEST_TABLE,
+            POSTGRES_ENGINE, SNOWFLAKE_ENGINE, source_table, table_dict, TEST_TABLE
         )
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
