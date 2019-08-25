@@ -132,7 +132,7 @@ for source_name, config in config_dict.items():
         incremental_cmd = f"""
             git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
             cd analytics/extract/postgres/tap_postgres/ &&
-            python main.py tap ../manifests/{config['dag_name']}_db_manifest.yaml --load_type incremental
+            python -m main.py tap ../manifests/{config['dag_name']}_db_manifest.yaml --load_type incremental
         """
         incremental_extract = KubernetesPodOperator(
             **gitlab_defaults,
