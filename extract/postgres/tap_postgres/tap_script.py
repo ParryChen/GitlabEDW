@@ -1,11 +1,12 @@
-import logging
+# Set the python path
 import os
 import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), os.path.pardir))
+
+import logging
 from fire import Fire
 from main import main
-
-# Set the python path
-sys.path.append(os.path.join(os.path.dirname(__file__), os.path.pardir))
 
 
 if __name__ == "__main__":
