@@ -127,6 +127,7 @@ class TestTapPostgres:
         file_path = f"extract/postgres/manifests/{source_db}_manifest.yaml"
         manifest_dict = manifest_reader(file_path)
         table_dict = manifest_dict["tables"][source_table]
+        print(table_dict)
 
         # Run the query and count the results
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
