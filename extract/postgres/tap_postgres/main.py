@@ -6,8 +6,8 @@ from fire import Fire
 from gitlabdata.orchestration_utils import snowflake_engine_factory, query_executor
 from sqlalchemy.engine.base import Engine
 
-import utils
-import validation
+from .utils import *
+from .validation import *
 
 
 SCHEMA = "tap_postgres"

@@ -3,7 +3,13 @@ import os
 from gitlabdata.orchestration_utils import snowflake_engine_factory
 import pandas as pd
 
-import tap_postgres
+from .main import load_incremental
+from .utils import (
+    query_results_generator,
+    postgres_engine_factory,
+    dataframe_uploader,
+    manifest_reader,
+)
 
 # Set up some fixtures
 CONFIG_DICT = os.environ.copy()
@@ -14,7 +20,7 @@ CONNECTION_DICT = {
     "database": "GITLAB_COM_DB_NAME",
     "port": "PG_PORT",
 }
-POSTGRES_ENGINE = tap_postgres.postgres_engine_factory(CONNECTION_DICT, CONFIG_DICT)
+POSTGRES_ENGINE = postgres_engine_factory(CONNECTION_DICT, CONFIG_DICT)
 SNOWFLAKE_ENGINE = snowflake_engine_factory(CONFIG_DICT, "SYSADMIN", "TEST")
 TEST_TABLE = "tap_postgres_test_table"
 
@@ -38,7 +44,7 @@ class TestTapPostgres:
         Confirm this doesn't throw errors.
         """
         query = "SELECT * FROM approvals WHERE id = (SELECT MAX(id) FROM approvals)"
-        query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
+        query_results = query_results_generator(query, POSTGRES_ENGINE)
         assert query_results
 
     def test_dataframe_uploader1(self):
@@ -47,9 +53,9 @@ class TestTapPostgres:
         """
         table_cleanup()
         query = "SELECT * FROM approver_groups WHERE id = (SELECT MAX(id) FROM approver_groups)"
-        query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
+        query_results = query_results_generator(query, POSTGRES_ENGINE)
         for result in query_results:
-            tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
+            dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
         uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
         assert uploaded_rows.shape[0] == 1
 
@@ -59,9 +65,9 @@ class TestTapPostgres:
         """
         table_cleanup()
         query = "SELECT * FROM merge_requests WHERE id = (SELECT MAX(id) FROM merge_requests)"
-        query_results = tap_postgres.query_results_generator(query, POSTGRES_ENGINE)
+        query_results = query_results_generator(query, POSTGRES_ENGINE)
         for result in query_results:
-            tap_postgres.dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
+            dataframe_uploader(result, SNOWFLAKE_ENGINE, TEST_TABLE)
         uploaded_rows = pd.read_sql(f"select * from {TEST_TABLE}", SNOWFLAKE_ENGINE)
         assert uploaded_rows.shape[0] == 1
 
@@ -83,13 +89,13 @@ class TestTapPostgres:
 
         # Get the manifest for a specific table
         file_path = f"analytics/extract/postgres/manifests/{source_db}_manifest.yaml"
-        manifest_dict = tap_postgres.manifest_reader(file_path)
+        manifest_dict = manifest_reader(file_path)
         table_dict = manifest_dict["tables"][source_table]
 
         # Run the query and count the results
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
-        tap_postgres.load_incremental(
+        load_incremental(
             table_dict["import_query"],
             POSTGRES_ENGINE,
             SNOWFLAKE_ENGINE,
@@ -119,13 +125,13 @@ class TestTapPostgres:
 
         # Get the manifest for a specific table
         file_path = f"analytics/extract/postgres/manifests/{source_db}_manifest.yaml"
-        manifest_dict = tap_postgres.manifest_reader(file_path)
+        manifest_dict = manifest_reader(file_path)
         table_dict = manifest_dict["tables"][source_table]
 
         # Run the query and count the results
         new_env_vars = {"EXECUTION_DATE": execution_date, "HOURS": hours}
         os.environ.update(new_env_vars)
-        tap_postgres.load_incremental(
+        load_incremental(
             table_dict["import_query"],
             POSTGRES_ENGINE,
             SNOWFLAKE_ENGINE,
