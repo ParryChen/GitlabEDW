@@ -92,4 +92,4 @@ WITH epic_issues AS (
 
 SELECT *
 FROM sfdc_account_issues
-WHERE issues.issue_id IS NOT NULL
+WHERE issue_id IS NOT NULL
