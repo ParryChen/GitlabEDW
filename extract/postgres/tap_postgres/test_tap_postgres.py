@@ -3,8 +3,8 @@ import os
 from gitlabdata.orchestration_utils import snowflake_engine_factory
 import pandas as pd
 
-from .main import load_incremental
-from .utils import (
+from main import load_incremental
+from utils import (
     query_results_generator,
     postgres_engine_factory,
     dataframe_uploader,
