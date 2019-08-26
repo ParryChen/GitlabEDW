@@ -134,7 +134,7 @@ snowflake_review_analytics: &snowflake_review_analytics
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
-    when: manual
+  when: manual
 
 snowflake_review_raw:
   <<: *snowflake_review_analytics
