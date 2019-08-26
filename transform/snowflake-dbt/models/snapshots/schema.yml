@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: employee_location_factor_snapshots
+    description: This is the base model for snapshotted employee location factor data.
+    columns:
+      - name: bamboo_employee_number
+        test:
+          - not_null
+          - unique
+      - name: location_factor
+        test:
+          - not_null
+      - name: valid_from
+        test:
+          - not_null
+      - name: valid_to
