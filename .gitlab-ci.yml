@@ -98,33 +98,6 @@ pytest: &pytest
       - .gitlab/*
   when: manual
 
-# Set up a new instance in CloudSQL for testing in MRs
-cloudsql_review: &cloudsql_review
-  stage: review
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  variables:
-    GIT_STRATEGY: clone
-  tags:
-    - analytics
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-  script:
-    - ci_helpers.py manage_instances
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    on_stop: review_stop
-  only:
-    - branches
-  when: manual
-
-# Force the re-creation of the CloudSQL instance for testing in MRs
-cloudsql_review_refresh:
-  <<: *cloudsql_review
-  variables:
-    FORCE: "true"
-  when: manual
-
 # Clone the ANALYTICS database in Snowflake for use in MRs
 snowflake_review_analytics: &snowflake_review_analytics
   stage: review
@@ -161,12 +134,12 @@ snowflake_review_analytics: &snowflake_review_analytics
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
+    when: manual
 
 snowflake_review_raw:
   <<: *snowflake_review_analytics
   script:
     - manage_snowflake.py manage_clones --database raw
-  when: manual
 
 # Force re-clone the ANALYTICS and RAW databases in Snowflake for use in MRs
 snowflake_review_refresh:
