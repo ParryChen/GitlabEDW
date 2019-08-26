@@ -1,3 +1,9 @@
+{{ config({
+    "schema": "sensitive",
+    "materialized": "table"
+    })
+}}
+
 with source as (
 
     SELECT *
