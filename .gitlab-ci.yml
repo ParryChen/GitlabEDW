@@ -99,7 +99,7 @@ pytest: &pytest
   when: manual
 
 # Template for cloning databases in Snowflake for use in MRs
-snowflake_review: &snowflake_review
+.snowflake_review: &snowflake_review
   stage: review
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   variables:
