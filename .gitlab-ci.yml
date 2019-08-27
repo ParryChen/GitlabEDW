@@ -98,8 +98,8 @@ pytest: &pytest
       - .gitlab/*
   when: manual
 
-# Clone the ANALYTICS database in Snowflake for use in MRs
-snowflake_review_analytics: &snowflake_review_analytics
+# Template for cloning databases in Snowflake for use in MRs
+snowflake_review: &snowflake_review
   stage: review
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   variables:
@@ -109,8 +109,6 @@ snowflake_review_analytics: &snowflake_review_analytics
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-  script:
-    - manage_snowflake.py manage_clones --database analytics
   environment:
     name: review/$CI_COMMIT_REF_NAME
     on_stop: review_stop
@@ -123,11 +121,6 @@ snowflake_review_analytics: &snowflake_review_analytics
       - $SNOWFLAKE_LOAD_DATABASE       # make sure the guard works
       - $SNOWFLAKE_TRANSFORM_DATABASE  # make sure the guard works
   except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
     refs:
       - master
     variables:
@@ -137,9 +130,14 @@ snowflake_review_analytics: &snowflake_review_analytics
   when: manual
 
 snowflake_review_raw:
-  <<: *snowflake_review_analytics
+  <<: *snowflake_review
   script:
     - manage_snowflake.py manage_clones --database raw
+    
+snowflake_review_raw:
+  <<: *snowflake_review
+  script:
+    - manage_snowflake.py manage_clones --database analytics
 
 # Force re-clone the ANALYTICS and RAW databases in Snowflake for use in MRs
 snowflake_review_refresh:
@@ -147,30 +145,6 @@ snowflake_review_refresh:
   script:
     - manage_snowflake.py manage_clones --force --database analytics
     - manage_snowflake.py manage_clones --force --database raw
-  when: manual
-
-# Stage: update
-
-# Semi-deprecated job that does a manual, full copy of the SFDC opportunity and account tables
-sfdc_snapshot: &sfdc_snapshot
-  stage: update
-  <<: *job_definition
-  script:
-    - ci_helpers.py use_proxy "python3 extract/util/snapshot_opportunity.py"
-    - ci_helpers.py use_proxy "python3 extract/util/snapshot_account.py"
-  only:
-    refs:
-      - master
-    variables:
-      - $SFDC_SNAPSHOT
-
-# Manual version of sfdc_snapshot
-sfdc_snapshot_manual:
-  stage: update
-  <<: *sfdc_snapshot
-  only:
-    refs:
-      - branches
   when: manual
 
 # Stage: publish
