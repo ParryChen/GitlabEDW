@@ -155,8 +155,6 @@ specify_tests:
   script:
     - *deps_and_seed
     - dbt test $CI_PROFILE_TARGET --models $DBT_MODELS
-  only:
-    - branches
 
 snapshots:
   <<: *snowflake_dbt_jobs
