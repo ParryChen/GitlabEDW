@@ -21,9 +21,12 @@
 stages:
   - review
   - extract # extract/extract-ci.yml
+  - dbt_setup
+  - dbt_run
+  - dbt_test
+  - dbt_misc
   - model #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - model_tests #  transform/snowflake-dbt/snowflake-dbt-ci.yml
-  - update
   - publish # for dbt docs
   - review_stop
 
