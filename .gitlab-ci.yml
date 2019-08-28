@@ -3,7 +3,6 @@
 # ======
 
 variables:
-  PATH: "$CI_PROJECT_DIR/orchestration/:$PATH"
   PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   SNOWFLAKE_DATABASE: "$CI_COMMIT_REF_NAME"
 
@@ -37,6 +36,8 @@ include:
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
   only:
     refs:
       - branches
@@ -135,6 +136,8 @@ python_pytest:
     SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
     SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
     SNOWFLAKE_DATABASE: $SNOWFLAKE_TRANSFORM_DATABASE
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
   script:
     - echo "SNOWFLAKE_DATABASE = $SNOWFLAKE_TRANSFORM_DATABASE"
     - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
