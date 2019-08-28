@@ -45,8 +45,8 @@ include:
   only:
     changes:
       - "**/*.py"
-    refs:
-      - branches
+  only:
+    - branches
 
 python_black:
   <<: *python_check
