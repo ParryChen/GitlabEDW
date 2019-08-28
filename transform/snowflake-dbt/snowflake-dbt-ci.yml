@@ -42,6 +42,11 @@ specify_model:
       - *deps_and_seed
       - echo $DBT_MODELS
       - dbt run --profiles-dir profile --target ci --models $DBT_MODELS
+      - echo -e '\033[31mfox'
+      - echo -e '\033[0;31mfox'
+      - echo -e '\u001b[31mfox'
+      - echo -e "\e[31mfox"
+
   only:
     - branches
   when: manual
