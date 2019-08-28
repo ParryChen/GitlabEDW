@@ -14,9 +14,10 @@
   tags:
     - analytics
 
-# ---------------------------------------------------------------------------
 
-# Stages
+# ======
+# CI Stages
+# ======
 # Note some jobs come from global 'include' statements
 stages:
   - snowflake
@@ -182,3 +183,12 @@ pages:
       - master
     variables:
       - $DEPLOY_DBT_PAGES
+
+# ======
+# Globals
+# ======
+
+variables:
+  PATH: "$CI_PROJECT_DIR/orchestration/:$PATH"
+  PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
+  SNOWFLAKE_DATABASE: "$CI_COMMIT_REF_NAME"
