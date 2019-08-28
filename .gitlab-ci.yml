@@ -33,7 +33,7 @@ include:
 # ======
 
 # Template for cloning databases in Snowflake for use in MRs
-.snowflake_clone_template: &snowflake_clone_template
+.snowflake_review_template: &snowflake_review_template
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
@@ -55,27 +55,27 @@ include:
   when: manual  
 
 .snowflake_start_clone: &snowflake_start_clone
-  <<: *snowflake_clone_template
+  <<: *snowflake_review_template
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    on_stop: clone_stop
+    on_stop: review_stop
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
 
 # Clone Jobs
-clone_analytics:
+review_analytics:
   <<: *snowflake_start_clone
   script:
     - manage_snowflake.py manage_clones --force --database analytics
 
-clone_raw:
+review_raw:
   <<: *snowflake_start_clone
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
-clone_stop:
-  <<: *snowflake_clone_template
+review_stop:
+  <<: *snowflake_review_template
   stage: snowflake_stop
   environment:
     name: review/$CI_COMMIT_REF_NAME
