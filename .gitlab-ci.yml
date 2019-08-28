@@ -43,7 +43,6 @@ include:
       - "**/*.py"
   only:
     - branches
-  when: manual
 
 # Job that tests if the repo is linted
 python_black:

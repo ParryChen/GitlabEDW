@@ -6,7 +6,6 @@ import psycopg2.sql
 from enum import Enum
 from functools import partial
 
-
 class Roles(str, Enum):
     CLOUDSQLSUPERUSER = "cloudsqlsuperuser"
     ANALYTICS = "analytics"
