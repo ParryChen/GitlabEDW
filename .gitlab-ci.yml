@@ -127,7 +127,6 @@ clone_stop:
   script:
     - git clone $CI_REPOSITORY_URL
     - analytics/orchestration/manage_snowflake.py delete_clones
-  when: manual
 
 
 # ======
