@@ -52,6 +52,7 @@ python_linting: &python_linting
       - .gitlab/*
   only:
     - branches
+  
 
 python_checking: &python_checking
   stage: review
@@ -68,6 +69,7 @@ python_checking: &python_checking
       - .gitlab/*
   only:
     - branches
+  when: manual
 
 python_complexity: &python_complexity
   stage: review
@@ -84,6 +86,7 @@ python_complexity: &python_complexity
       - .gitlab/*
   only:
     - branches
+  when: manual
 
 pytest: &pytest
   stage: review
@@ -98,7 +101,8 @@ pytest: &pytest
       - LICENSE
       - CODEOWNERS
       - .gitlab/*
-
+  when: manual
+  
 # Template for cloning databases in Snowflake for use in MRs
 .snowflake_review: &snowflake_review
   stage: review
