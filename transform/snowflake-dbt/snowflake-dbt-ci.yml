@@ -145,12 +145,20 @@ all_tests_manual:
     - branches
   when: manual
 
+freshness:
+  <<: *snowflake_dbt_jobs
+  stage: dbt_misc
+  script:
+    - *deps_and_seed
+    - dbt source snapshot-freshness $CI_PROFILE_TARGET
+  when: manual
+
 specify_tests_manual:
   <<: *snowflake_dbt_jobs
   stage: dbt_misc
   script:
     - *deps_and_seed
-    - dbt test --profiles-dir profile --target ci --models $DBT_MODELS
+    - dbt test $CI_PROFILE_TARGET --models $DBT_MODELS
   only:
     - branches
   when: manual
@@ -160,5 +168,5 @@ snapshots:
   stage: dbt_misc
   script:
     - *deps_and_seed
-    - dbt snapshot --profiles-dir profile --target ci
+    - dbt snapshot $CI_PROFILE_TARGET
   when: manual
