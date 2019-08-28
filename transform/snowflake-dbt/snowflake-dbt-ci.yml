@@ -14,17 +14,20 @@
 # Model
 # Literal block
 .deps_and_seed: &deps_and_seed |
-  python3 macro_name_check.py &&
-  echo -e "\e[32mRunning dbt deps --profiles-dir profile" &&
-  dbt deps --profiles-dir profile &&
-  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci" &&
-  dbt seed --profiles-dir profile --target ci #seed data from csv
+  python3 macro_name_check.py;
+  echo -e "\e[32mRunning dbt deps --profiles-dir profile";
+  dbt deps --profiles-dir profile;
+  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci";
+  dbt seed --profiles-dir profile --target ci; #seed data from csv
+
+.xl_warehouse: &xl_warehouse |
+  export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE;
+  echo -e "\e[32m$SNOWFLAKE_TRANSFORM_WAREHOUSE";
 
 all:
   <<: *snowflake_dbt_jobs
   script:
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE
-    - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
+    - *xl_warehouse
     - *deps_and_seed
     - dbt run --profiles-dir profile --target ci --full-refresh || true
     - dbt test --profiles-dir profile --target ci || true
@@ -135,14 +138,23 @@ pings:
     - branches
   when: manual
 
-# Model tests
-tests_manual:
+# dbt tests
+all_tests_manual:
   <<: *snowflake_dbt_jobs
-  stage: model_tests
+  stage: dbt_misc
   script:
-    - dbt deps --profiles-dir profile
-    - dbt seed --profiles-dir profile --target prod #seed data from csv
+    - *deps_and_seed
     - dbt test --profiles-dir profile --target prod
+  only:
+    - branches
+  when: manual
+
+specify_tests_manual:
+  <<: *snowflake_dbt_jobs
+  stage: dbt_misc
+  script:
+    - *deps_and_seed
+    - dbt test --profiles-dir profile --target prod --models $DBT_MODELS
   only:
     - branches
   when: manual
