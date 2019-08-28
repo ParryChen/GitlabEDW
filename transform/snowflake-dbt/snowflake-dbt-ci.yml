@@ -15,7 +15,9 @@
 # Literal block
 .deps_and_seed: &deps_and_seed |
   python3 macro_name_check.py
+  echo "Running dbt deps --profiles-dir profile"
   dbt deps --profiles-dir profile
+  echo "Running dbt seed --profiles-dir profile --target ci"
   dbt seed --profiles-dir profile --target ci #seed data from csv
 
 all:
@@ -38,6 +40,7 @@ specify_model:
   <<: *snowflake_dbt_jobs
   script:
       - *deps_and_seed
+      - echo $DBT_MODELS
       - dbt run --profiles-dir profile --target ci --models $DBT_MODELS
   only:
     - branches
