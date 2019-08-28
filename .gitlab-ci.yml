@@ -99,6 +99,7 @@ python_pytest:
       - $TEST_PIPELINE
 
 .snowflake_start_review: &snowflake_start_review
+  <<: *snowflake_review_template
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
