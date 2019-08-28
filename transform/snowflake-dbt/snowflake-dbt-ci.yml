@@ -12,7 +12,7 @@
     - analytics
 
 # Model
-deps_and_seed: &deps_and_seed
+.deps_and_seed: &deps_and_seed
   <<: *snowflake_dbt_jobs
   script:
     - python3 macro_name_check.py
