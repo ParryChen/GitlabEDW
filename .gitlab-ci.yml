@@ -52,7 +52,7 @@ python_linting: &python_linting
       - .gitlab/*
   only:
     - branches
-  
+  when: manual
 
 python_checking: &python_checking
   stage: review
@@ -102,7 +102,7 @@ pytest: &pytest
       - CODEOWNERS
       - .gitlab/*
   when: manual
-  
+
 # Template for cloning databases in Snowflake for use in MRs
 .snowflake_review: &snowflake_review
   stage: review

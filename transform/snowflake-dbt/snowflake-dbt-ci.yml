@@ -54,7 +54,9 @@ dbt_test:
       - dbt test --profiles-dir profile --target ci --models sfdc_account
   only:
     - branches
-  when: on_success
+  when: 
+    - manual
+    - on_success
 
 exclude_snowplow:
   <<: *snowflake_dbt_jobs
