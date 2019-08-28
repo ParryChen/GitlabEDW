@@ -14,11 +14,11 @@
 # Model
 # Literal block
 .deps_and_seed: &deps_and_seed |
-  python3 macro_name_check.py;
-  echo -e "\e[32mRunning dbt deps --profiles-dir profile";
-  dbt deps --profiles-dir profile;
-  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci";
-  dbt seed --profiles-dir profile --target ci; #seed data from csv
+  python3 macro_name_check.py;\n
+  echo -e "\e[32mRunning dbt deps --profiles-dir profile";\n
+  dbt deps --profiles-dir profile;\n
+  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci";\n
+  dbt seed --profiles-dir profile --target ci;\n #seed data from csv
 
 .xl_warehouse: &xl_warehouse |
   export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE;
