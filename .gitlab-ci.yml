@@ -19,22 +19,26 @@
 # Stages
 # Note some jobs come from global 'include' statements
 stages:
-  - review
+  - snowflake
+  - python
   - extract # extract/extract-ci.yml
   - dbt_run
   - dbt_test
   - dbt_misc
   - publish # for dbt docs
-  - review_stop
+  - snowflake_stop
 
 include:
   - "extract/extract-ci.yml"
   - "transform/snowflake-dbt/snowflake-dbt-ci.yml"
 
-# Stage: review
+
+# ======
+# Python Code Checks
+# ======
 
 .python_check: &python_check
-  stage: review
+  stage: python
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
@@ -44,7 +48,6 @@ include:
   only:
     - branches
 
-# Job that tests if the repo is linted
 python_black:
   <<: *python_check
   script:
@@ -66,20 +69,19 @@ python_pytest:
   script:
     - pytest -vv --ignore=dags
 
+
+# ======
+# Snowflake Database Clones
+# ======
+
 # Template for cloning databases in Snowflake for use in MRs
-.snowflake_review: &snowflake_review
-  stage: review
+.snowflake_review_template: &snowflake_review_template
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  variables:
-    GIT_STRATEGY: clone
   tags:
     - analytics
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    on_stop: review_stop
+    action: stop
   only:
     refs:
       - branches
@@ -95,28 +97,42 @@ python_pytest:
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
+
+.snowflake_start_review: &snowflake_start_review
+  stage: snowflake
+  variables:
+    GIT_STRATEGY: clone
+  before_script:
+    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
+    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   when: manual
 
 snowflake_review_raw:
-  <<: *snowflake_review
+  <<: *snowflake_start_review
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
 snowflake_review_analytics:
-  <<: *snowflake_review
+  <<: *snowflake_start_review
   script:
     - manage_snowflake.py manage_clones --force --database analytics
 
-# Stage: publish
+# Delete the Snowflake cloned database used for MRs
+review_stop:
+  <<: *snowflake_review_template
+  stage: snowflake_stop
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - git clone $CI_REPOSITORY_URL
+    - analytics/orchestration/manage_snowflake.py delete_clones
+  when: manual
+
 
 # ======
-# Pages
+# dbt docs to GitLab Pages
 # ======
 
-# Define some variables for use in other Pages jobs
-
-
-# Job template for use in the Pages publishing jobs
 .pages_job_template: &pages_job_template
   stage: publish
   image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
@@ -149,51 +165,3 @@ pages:
       - master
     variables:
       - $DEPLOY_DBT_PAGES
-
-
-
-# Stage: review_stop
-
-# Delete the Snowflake cloned database used for MRs
-review_stop:
-  stage: review_stop
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - git clone $CI_REPOSITORY_URL
-    - analytics/orchestration/manage_snowflake.py delete_clones
-  when: manual
-  only:
-    refs:
-      - branches
-    variables:
-      - $SNOWFLAKE_SYSADMIN_ROLE
-      - $SNOWFLAKE_LOAD_WAREHOUSE
-      - $SNOWFLAKE_LOAD_DATABASE       # make sure the guard works
-      - $SNOWFLAKE_TRANSFORM_DATABASE  # make sure the guard works
-  except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
-    refs:
-      - master
-    variables:
-      - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
-      - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    action: stop
-  tags:
-    - housekeeping
-
-#--------------------------------------------------------------------------
-
-# Global definitions
-
-# Global variables
-variables:
-  PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-  SNOWFLAKE_DATABASE: "$CI_COMMIT_REF_NAME"
