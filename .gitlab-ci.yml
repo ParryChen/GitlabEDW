@@ -81,7 +81,7 @@ python_pytest:
     - analytics
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    action: stop
+    on_stop: clone_stop
   only:
     refs:
       - branches
@@ -98,9 +98,6 @@ python_pytest:
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
   when: manual
-
-.snowflake_start_clone: &snowflake_start_clone
-  <<: *snowflake_clone_template
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
@@ -109,12 +106,12 @@ python_pytest:
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
 
 snowflake_clone_raw:
-  <<: *snowflake_start_clone
+  <<: *snowflake_clone_template
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
 snowflake_clone_analytics:
-  <<: *snowflake_start_clone
+  <<: *snowflake_clone_template
   script:
     - manage_snowflake.py manage_clones --force --database analytics
 
