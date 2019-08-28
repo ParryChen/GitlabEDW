@@ -19,27 +19,9 @@
     - cd extract/sheetload/
     - python3 sheetload.py sheets --sheet_file sheets.txt
 
-
-## Production Jobs
-
-sheetload_snowflake:
-  stage: extract
-  <<: *sheetload_snowflake
-  only:
-    refs:
-      - master
-    variables:
-      - $SHEETLOAD_SNOWFLAKE
-
 ## Review Jobs
 
 sheetload_snowflake_manual:
   stage: extract
   <<: *sheetload_snowflake
   when: manual
-
-# Stage: test
-
-.test_job_template: &test_job_template
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-

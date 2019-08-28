@@ -24,8 +24,6 @@ stages:
   - dbt_run
   - dbt_test
   - dbt_misc
-  - model #  transform/snowflake-dbt/snowflake-dbt-ci.yml
-  - model_tests #  transform/snowflake-dbt/snowflake-dbt-ci.yml
   - publish # for dbt docs
   - review_stop
 
@@ -35,73 +33,39 @@ include:
 
 # Stage: review
 
-# Job that tests if the repo is linted
-python_linting: &python_linting
+.python_check: &python_check
   stage: review
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
+  only:
+    changes:
+      - "**/*.py"
+  only:
+    - branches
+  when: manual
+
+# Job that tests if the repo is linted
+python_black:
+  <<: *python_check
   script:
     - pip install black
     - black --check .
-  except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
-  only:
-    - branches
-  when: manual
 
-python_checking: &python_checking
-  stage: review
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  tags:
-    - analytics
+python_pylint:
+  <<: *python_check
   script:
     - pylint ../analytics/ --ignore=dags --disable=C --disable=W1203 --disable=W1202 --reports=y --exit-zero
-  except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
-  only:
-    - branches
-  when: manual
 
-python_complexity: &python_complexity
-  stage: review
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  tags:
-    - analytics
+python_complexity:
+  <<: *python_check
   script:
     -  xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
-  except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
-  only:
-    - branches
-  when: manual
 
-pytest: &pytest
-  stage: review
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  tags:
-    - analytics
+python_pytest:
+  <<: *python_check
   script:
     - pytest -vv --ignore=dags
-  except:
-    changes:
-      - "**/*.md"
-      - LICENSE
-      - CODEOWNERS
-      - .gitlab/*
-  when: manual
 
 # Template for cloning databases in Snowflake for use in MRs
 .snowflake_review: &snowflake_review
