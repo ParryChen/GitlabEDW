@@ -35,7 +35,6 @@ all:
   when: manual
 
 exclude_product:
-  <<: *deps_and_seed
   script:
       - *deps_and_seed
       - dbt run --profiles-dir profile --target ci --models sfdc_account
