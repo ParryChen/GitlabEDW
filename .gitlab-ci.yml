@@ -120,13 +120,33 @@ snowflake_clone_analytics:
 
 # Delete the Snowflake cloned database used for MRs
 clone_stop:
-  <<: *snowflake_clone_template
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
+  tags:
+    - housekeeping
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    action: stop
+  only:
+    refs:
+      - branches
+    variables:
+      - $SNOWFLAKE_SYSADMIN_ROLE
+      - $SNOWFLAKE_LOAD_WAREHOUSE
+      - $SNOWFLAKE_LOAD_DATABASE       # make sure the guard works
+      - $SNOWFLAKE_TRANSFORM_DATABASE  # make sure the guard works
+  except:
+    refs:
+      - master
+    variables:
+      - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
+      - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
   stage: snowflake_stop
   variables:
     GIT_STRATEGY: none
   script:
     - git clone $CI_REPOSITORY_URL
     - analytics/orchestration/manage_snowflake.py delete_clones
+  when: manual
 
 
 # ======
