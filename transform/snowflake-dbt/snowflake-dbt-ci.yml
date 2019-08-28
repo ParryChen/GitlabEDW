@@ -34,7 +34,8 @@ all:
     - branches
   when: manual
 
-exclude_product:
+exclude_product:  
+  <<: *snowflake_dbt_jobs
   script:
       - *deps_and_seed
       - dbt run --profiles-dir profile --target ci --models sfdc_account
