@@ -79,9 +79,7 @@ python_pytest:
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    action: stop
+
   only:
     refs:
       - branches
@@ -100,6 +98,9 @@ python_pytest:
 
 .snowflake_start_clone: &snowflake_start_clone
   <<: *snowflake_clone_template
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    on_stop: clone_stop
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
@@ -108,20 +109,24 @@ python_pytest:
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   when: manual
 
-snowflake_clone_raw:
+clone_analytics:
+  <<: *snowflake_start_clone
+  script:
+    - manage_snowflake.py manage_clones --force --database analytics
+
+clone_raw:
   <<: *snowflake_start_clone
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
-snowflake_clone_analytics:
-  <<: *snowflake_start_clone
-  script:
-    - manage_snowflake.py manage_clones --force --database analytics
 
 # Delete the Snowflake cloned database used for MRs
 clone_stop:
   <<: *snowflake_clone_template
   stage: snowflake_stop
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    action: stop
   variables:
     GIT_STRATEGY: none
   script:
