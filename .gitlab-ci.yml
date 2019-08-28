@@ -1,22 +1,18 @@
-# Globals defined at the bottom of the file
+# ======
+# Globals
+# ======
+
+variables:
+  PATH: "$CI_PROJECT_DIR/orchestration/:$PATH"
+  PYTHONPATH: "$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
+  SNOWFLAKE_DATABASE: "$CI_COMMIT_REF_NAME"
  
-# Job Templates
 
-.job_template: &job_definition
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-    - if [ $SNOWFLAKE_DATABASE = "master" ]; then export SNOWFLAKE_LOAD_DATABASE="RAW"; else export SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
-    - echo $SNOWFLAKE_LOAD_DATABASE
-    - if [ $SNOWFLAKE_DATABASE = "master" ]; then export SNOWFLAKE_TRANSFORM_DATABASE="ANALYTICS"; else export SNOWFLAKE_TRANSFORM_DATABASE="${CI_COMMIT_REF_NAME^^}_ANALYTICS"; fi
-    - echo $SNOWFLAKE_TRANSFORM_DATABASE
-  tags:
-    - analytics
 
-# ---------------------------------------------------------------------------
+# ======
+# CI Stages
+# ======
 
-# Stages
 # Note some jobs come from global 'include' statements
 stages:
   - snowflake
@@ -104,9 +100,6 @@ python_pytest:
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
 
 clone_analytics:
   <<: *snowflake_start_clone
@@ -144,9 +137,6 @@ clone_stop:
     SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
     SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
     SNOWFLAKE_DATABASE: $SNOWFLAKE_TRANSFORM_DATABASE
-  before_script:
-    - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
-    - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   script:
     - echo "SNOWFLAKE_DATABASE = $SNOWFLAKE_TRANSFORM_DATABASE"
     - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
