@@ -97,6 +97,7 @@ python_pytest:
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_LOAD_DATABASE
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
+  when: manual
 
 .snowflake_start_clone: &snowflake_start_clone
   <<: *snowflake_clone_template
@@ -106,7 +107,6 @@ python_pytest:
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
-  when: manual
 
 snowflake_clone_raw:
   <<: *snowflake_start_clone
