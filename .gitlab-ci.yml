@@ -75,7 +75,7 @@ python_pytest:
 # ======
 
 # Template for cloning databases in Snowflake for use in MRs
-.snowflake_review_template: &snowflake_review_template
+.snowflake_clone_template: &snowflake_clone_template
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
     - analytics
@@ -98,8 +98,8 @@ python_pytest:
       - $SNOWFLAKE_DATABASE == $SNOWFLAKE_TRANSFORM_DATABASE
       - $TEST_PIPELINE
 
-.snowflake_start_review: &snowflake_start_review
-  <<: *snowflake_review_template
+.snowflake_start_clone: &snowflake_start_clone
+  <<: *snowflake_clone_template
   stage: snowflake
   variables:
     GIT_STRATEGY: clone
@@ -108,19 +108,19 @@ python_pytest:
     - export PYTHONPATH="$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
   when: manual
 
-snowflake_review_raw:
-  <<: *snowflake_start_review
+snowflake_clone_raw:
+  <<: *snowflake_start_clone
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
-snowflake_review_analytics:
-  <<: *snowflake_start_review
+snowflake_clone_analytics:
+  <<: *snowflake_start_clone
   script:
     - manage_snowflake.py manage_clones --force --database analytics
 
 # Delete the Snowflake cloned database used for MRs
-review_stop:
-  <<: *snowflake_review_template
+clone_stop:
+  <<: *snowflake_clone_template
   stage: snowflake_stop
   variables:
     GIT_STRATEGY: none
