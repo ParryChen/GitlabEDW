@@ -50,6 +50,7 @@ exclude_product:
 dbt_test:
   <<: *snowflake_dbt_jobs
   stage: dbt_test
+  needs: ["exclude_product"]
   script: 
       - dbt test --profiles-dir profile --target ci --models sfdc_account
   only:
