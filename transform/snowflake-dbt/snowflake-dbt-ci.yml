@@ -15,12 +15,10 @@
 # Literal block
 .deps_and_seed: &deps_and_seed |
   python3 macro_name_check.py
-  echo -e "\e[32mRunning dbt deps --profiles-dir profile\033[0m"
-  # echo -e "\e[40m."
+  echo -e "\e[92mdbt deps --profiles-dir profile\033[0m"
   dbt deps --profiles-dir profile
-  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci\033[0m"
-  # echo -e "\e[40m."
-  dbt seed --profiles-dir profile --target ci;\n #seed data from csv
+  echo -e "\e[92mdbt seed --profiles-dir profile --target ci\033[0m"
+  dbt seed --profiles-dir profile --target ci #seed data from csv
 
 .xl_warehouse: &xl_warehouse |
   export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XL_WAREHOUSE;
