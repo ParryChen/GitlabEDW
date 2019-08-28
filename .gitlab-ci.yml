@@ -37,6 +37,7 @@ include:
   tags:
     - analytics
   before_script:
+    - echo $PATH
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
   only:
     refs:
