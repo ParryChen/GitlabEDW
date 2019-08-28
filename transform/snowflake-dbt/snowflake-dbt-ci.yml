@@ -14,9 +14,9 @@
 # Model
 # Literal block
 .deps_and_seed: &deps_and_seed |
-  - python3 macro_name_check.py
-  - dbt deps --profiles-dir profile
-  - dbt seed --profiles-dir profile --target ci #seed data from csv
+  python3 macro_name_check.py
+  dbt deps --profiles-dir profile
+  dbt seed --profiles-dir profile --target ci #seed data from csv
 
 all:
   <<: *snowflake_dbt_jobs
