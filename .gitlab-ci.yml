@@ -21,7 +21,6 @@
 stages:
   - review
   - extract # extract/extract-ci.yml
-  - dbt_setup
   - dbt_run
   - dbt_test
   - dbt_misc

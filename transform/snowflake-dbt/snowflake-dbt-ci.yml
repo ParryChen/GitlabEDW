@@ -1,6 +1,6 @@
 .snowflake_dbt_jobs: &snowflake_dbt_jobs
   image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
-  stage: model
+  stage: dbt_run
   before_script:
     - cd transform/snowflake-dbt/
     - echo $SNOWFLAKE_DATABASE
@@ -12,9 +12,8 @@
     - analytics
 
 # Model
-deps_and_seed:
+deps_and_seed: &deps_and_seed
   <<: *snowflake_dbt_jobs
-  stage: dbt_setup
   script:
     - python3 macro_name_check.py
     - dbt deps --profiles-dir profile
@@ -37,17 +36,25 @@ all:
   when: manual
 
 exclude_product:
-  <<: *snowflake_dbt_jobs
-  stage: dbt_run
-  needs: ["deps_and_seed"]
+  <<: *deps_and_seed
   script:
-    - dbt run --profiles-dir profile --target ci --full-refresh --exclude tag:product || true
-    - dbt test --profiles-dir profile --target ci --exclude tag:product || true
-    - dbt run --profiles-dir profile --target ci --exclude tag:product || true
-    - dbt test --profiles-dir profile --target ci --exclude tag:product
+      - dbt run --profiles-dir profile --target ci --models sfdc_account
+    # - dbt run --profiles-dir profile --target ci --full-refresh --exclude tag:product
+    # - dbt test --profiles-dir profile --target ci --exclude tag:product || true
+    # - dbt run --profiles-dir profile --target ci --exclude tag:product || true
+    # - dbt test --profiles-dir profile --target ci --exclude tag:product
   only:
     - branches
   when: manual
+
+dbt_test:
+  <<: *snowflake_dbt_jobs
+  stage: dbt_test
+  script: 
+      - dbt test --profiles-dir profile --target ci --models sfdc_account
+  only:
+    - branches
+  when: on_success
 
 exclude_snowplow:
   <<: *snowflake_dbt_jobs
