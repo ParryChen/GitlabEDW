@@ -142,6 +142,13 @@ all_tests:
     - *deps_and_seed
     - dbt test $CI_PROFILE_TARGET
 
+data_tests:
+  <<: *snowflake_dbt_jobs
+  stage: dbt_misc
+  script:
+    - *deps_and_seed
+    - dbt test --data $CI_PROFILE_TARGET
+
 freshness:
   <<: *snowflake_dbt_jobs
   stage: dbt_misc
@@ -149,12 +156,12 @@ freshness:
     - *deps_and_seed
     - dbt source snapshot-freshness $CI_PROFILE_TARGET
 
-specify_tests:
+schema_tests:
   <<: *snowflake_dbt_jobs
   stage: dbt_misc
   script:
     - *deps_and_seed
-    - dbt test $CI_PROFILE_TARGET --models $DBT_MODELS
+    - dbt test --schema $CI_PROFILE_TARGET
 
 snapshots:
   <<: *snowflake_dbt_jobs
@@ -162,3 +169,10 @@ snapshots:
   script:
     - *deps_and_seed
     - dbt snapshot $CI_PROFILE_TARGET
+    
+specify_tests:
+  <<: *snowflake_dbt_jobs
+  stage: dbt_misc
+  script:
+    - *deps_and_seed
+    - dbt test $CI_PROFILE_TARGET --models $DBT_MODELS
