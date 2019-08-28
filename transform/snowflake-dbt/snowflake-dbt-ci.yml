@@ -15,8 +15,8 @@
 # Literal block
 .deps_and_seed: &deps_and_seed |
   python3 macro_name_check.py
-  dbt deps --profiles-dir profile
-  dbt seed --profiles-dir profile --target ci #seed data from csv
+  - dbt deps --profiles-dir profile
+  - dbt seed --profiles-dir profile --target ci #seed data from csv
 
 all:
   <<: *snowflake_dbt_jobs
@@ -52,6 +52,7 @@ dbt_test:
   stage: dbt_test
   needs: ["exclude_product"]
   script: 
+      - *deps_and_seed
       - dbt test --profiles-dir profile --target ci --models sfdc_account
   only:
     - branches
