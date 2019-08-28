@@ -56,10 +56,11 @@ rm ~/onboarding_script.sh
       * Installing dbt, the open source tool we use for data transformations.
       * Installing goto, an easy way to move through the file system. [Please find here more details on how to use goto](https://github.com/iridakos/goto)
       * Installing anaconda, how we recommend folks get there python distribution.
-   * You will be able to `goto analytics` from anywhere to go to the analytics repo locally (you will have to open a new terminal window for `goto` to start working.)
-   * You will be able to `gl_open` from anywhere within analytics to open the repo in the UI.
-   * Your default python version should now be python 3.
-      * Typing `which python` into a new terminal window should now return `/usr/local/anaconda3/bin/python`
+   * You will be able to `goto analytics` from anywhere to go to the analytics repo locally (you will have to open a new terminal window for `goto` to start working.) If it doesn't work, try running `goto -r analytics ~/repos/analytics` then quit + reopen your terminal before trying again.
+   * You will be able to `gl_open` from anywhere within the analytics project to open the repo in the UI.
+   * Your default python version should now be python 3. Typing `which python` into a new terminal window should now return `/usr/local/anaconda3/bin/python`
+   * dbt will be installed at its latest version. Typing `dbt --version` will output the current version.
+
 
 Our data stack looks roughly like this:
 <img src = "https://cdn-images-1.medium.com/max/2000/1*BogoeTTK1OXFU1hPfUyCFw.png">
