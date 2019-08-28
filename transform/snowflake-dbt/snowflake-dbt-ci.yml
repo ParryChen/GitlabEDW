@@ -14,10 +14,10 @@
 # Model
 # Literal block
 .deps_and_seed: &deps_and_seed |
-  python3 macro_name_check.py;\n
-  echo -e "\e[32mRunning dbt deps --profiles-dir profile";\n
-  dbt deps --profiles-dir profile;\n
-  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci";\n
+  python3 macro_name_check.py
+  echo -e "\e[32mRunning dbt deps --profiles-dir profile \e[40m"
+  dbt deps --profiles-dir profile
+  echo -e "\e[32mRunning dbt seed --profiles-dir profile --target ci \e[40m"
   dbt seed --profiles-dir profile --target ci;\n #seed data from csv
 
 .xl_warehouse: &xl_warehouse |
