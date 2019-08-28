@@ -29,43 +29,6 @@ include:
 
 
 # ======
-# Python Code Checks
-# ======
-
-.python_check: &python_check
-  stage: python
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
-  tags:
-    - analytics
-  only:
-    changes:
-      - "**/*.py"
-    refs:
-      - branches
-
-python_black:
-  <<: *python_check
-  script:
-    - pip install black
-    - black --check .
-
-python_pylint:
-  <<: *python_check
-  script:
-    - pylint ../analytics/ --ignore=dags --disable=C --disable=W1203 --disable=W1202 --reports=y --exit-zero
-
-python_complexity:
-  <<: *python_check
-  script:
-    -  xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
-
-python_pytest:
-  <<: *python_check
-  script:
-    - pytest -vv --ignore=dags
-
-
-# ======
 # Snowflake Database Clones
 # ======
 
@@ -100,6 +63,7 @@ python_pytest:
   variables:
     GIT_STRATEGY: clone
 
+# Clone Jobs
 clone_analytics:
   <<: *snowflake_start_clone
   script:
@@ -110,8 +74,6 @@ clone_raw:
   script:
     - manage_snowflake.py manage_clones --force --database raw
     
-
-# Delete the Snowflake cloned database used for MRs
 clone_stop:
   <<: *snowflake_clone_template
   stage: snowflake_stop
@@ -123,6 +85,43 @@ clone_stop:
   script:
     - git clone $CI_REPOSITORY_URL
     - analytics/orchestration/manage_snowflake.py delete_clones
+
+
+# ======
+# Python Code Checks
+# ======
+
+.python_check: &python_check
+  stage: python
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
+  tags:
+    - analytics
+  only:
+    changes:
+      - "**/*.py"
+    refs:
+      - branches
+
+python_black:
+  <<: *python_check
+  script:
+    - pip install black
+    - black --check .
+
+python_pylint:
+  <<: *python_check
+  script:
+    - pylint ../analytics/ --ignore=dags --disable=C --disable=W1203 --disable=W1202 --reports=y --exit-zero
+
+python_complexity:
+  <<: *python_check
+  script:
+    -  xenon --max-absolute B --max-modules A --max-average A . -i transform,shared_modules
+
+python_pytest:
+  <<: *python_check
+  script:
+    - pytest -vv --ignore=dags
 
 
 # ======
