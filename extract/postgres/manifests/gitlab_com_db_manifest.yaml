@@ -92,7 +92,6 @@ tables:
       , expire_at
       , file
       , file_store
-      , file_sha256
       , file_format
       , file_location
       FROM ci_job_artifacts
