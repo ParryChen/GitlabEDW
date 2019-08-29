@@ -104,6 +104,7 @@ clone_stop:
       - "**/*.py"
     refs:
       - merge_requests
+  allow_failure: true
 
 python_black:
   <<: *python_check
