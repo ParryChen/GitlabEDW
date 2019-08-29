@@ -6,6 +6,8 @@
     - echo $SNOWFLAKE_DATABASE
     - if [ $SNOWFLAKE_DATABASE = "master" ]; then export SNOWFLAKE_TRANSFORM_DATABASE="ANALYTICS"; else export SNOWFLAKE_TRANSFORM_DATABASE="${CI_COMMIT_REF_NAME^^}_ANALYTICS"; fi
     - echo $SNOWFLAKE_TRANSFORM_DATABASE
+    - if [ $SNOWFLAKE_DATABASE = "master" ]; then export snowflake_load_database="RAW"; else export snowflake_load_database="${CI_COMMIT_REF_NAME^^}_RAW"; fi
+    - echo $snowflake_load_database
     - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XS_WAREHOUSE
     - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
     - export CI_PROFILE_TARGET="--profiles-dir profile --target ci"
@@ -168,8 +170,6 @@ snapshots:
   stage: dbt_misc
   script:
     - *deps_and_seed
-    - export snowflake_load_database="${CI_COMMIT_REF_NAME^^}_ANALYTICS"
-    - echo snowflake_load_database
     - dbt snapshot $CI_PROFILE_TARGET
     
 specify_tests:
