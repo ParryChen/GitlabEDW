@@ -11,11 +11,11 @@ variables:
 # ======
 stages:
   - snowflake
-  - python
   - extract   # extract/extract-ci.yml
   - dbt_run   # transform/snowflake-dbt/snowflake-dbt-ci.yml
   - dbt_misc  # transform/snowflake-dbt/snowflake-dbt-ci.yml
   - dbt_docs
+  - python
   - snowflake_stop
 
 include:
