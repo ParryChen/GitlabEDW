@@ -40,6 +40,25 @@ tables:
     export_schema: 'gitlab_dotcom'
     export_table: ci_build_trace_section_names
     export_table_primary_key: id
+  ci_pipeline_schedule_variables:
+    import_db: GITLAB_DB
+    import_query: >
+      SELECT id
+      , key
+      , value
+      , encrypted_value
+      , encrypted_value_salt
+      , encrypted_value_iv
+      , pipeline_schedule_id
+      , created_at
+      , updated_at
+      , variable_type
+      FROM ci_pipeline_schedule_variables
+      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
+        AND '{EXECUTION_DATE}'::timestamp
+    export_schema: 'gitlab_dotcom'
+    export_table: ci_pipeline_schedule_variables
+    export_table_primary_key: id
   ci_job_artifacts:
     import_db: GITLAB_DB
     import_query: >
@@ -72,25 +91,6 @@ tables:
     export_schema: 'gitlab_dotcom'
     export_table: ci_pipeline_chat_data
     export_table_primary_key: pipeline_id
-  ci_pipeline_schedule_variables:
-    import_db: GITLAB_DB
-    import_query: >
-      SELECT id
-      , key
-      , value
-      , encrypted_value
-      , encrypted_value_salt
-      , encrypted_value_iv
-      , pipeline_schedule_id
-      , created_at
-      , updated_at
-      , variable_type
-      FROM ci_pipeline_schedule_variables
-      WHERE updated_at BETWEEN '{EXECUTION_DATE}'::timestamp - interval '{HOURS} hours'
-        AND '{EXECUTION_DATE}'::timestamp
-    export_schema: 'gitlab_dotcom'
-    export_table: ci_pipeline_schedule_variables
-    export_table_primary_key: id
   ci_pipeline_schedules:
     import_db: GITLAB_DB
     import_query: >
