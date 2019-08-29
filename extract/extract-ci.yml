@@ -17,5 +17,5 @@ sheetload:
     - cd extract/sheetload/
     - python3 sheetload.py sheets --sheet_file sheets.txt
   only:
-    - branches
+    - merge_requests
   when: manual

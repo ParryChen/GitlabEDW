@@ -13,7 +13,7 @@
   tags:
     - analytics
   only:
-    - branches
+    - merge_requests
   when: manual
 
 # Literal block abstraction

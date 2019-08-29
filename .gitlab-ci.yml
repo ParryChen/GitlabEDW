@@ -36,7 +36,7 @@ include:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
   only:
     refs:
-      - branches
+      - merge_requests
     variables:
       - $SNOWFLAKE_SYSADMIN_ROLE
       - $SNOWFLAKE_LOAD_WAREHOUSE
