@@ -178,4 +178,5 @@ specify_tests:
   stage: dbt_misc
   script:
     - *deps_and_seed
+    - echo $DBT_MODELS
     - dbt test $CI_PROFILE_TARGET --models $DBT_MODELS
