@@ -168,8 +168,8 @@ snapshots:
   stage: dbt_misc
   script:
     - *deps_and_seed
-    - export SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_ANALYTICS"
-    - echo SNOWFLAKE_LOAD_DATABASE
+    - export snowflake_load_database="${CI_COMMIT_REF_NAME^^}_ANALYTICS"
+    - echo snowflake_load_database
     - dbt snapshot $CI_PROFILE_TARGET
     
 specify_tests:
