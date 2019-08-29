@@ -9,16 +9,13 @@ variables:
 # ======
 # CI Stages
 # ======
-
-# Note some jobs come from global 'include' statements
 stages:
   - snowflake
   - python
-  - extract # extract/extract-ci.yml
-  - dbt_run
-  - dbt_test
-  - dbt_misc
-  - publish # for dbt docs
+  - extract   # extract/extract-ci.yml
+  - dbt_run   # transform/snowflake-dbt/snowflake-dbt-ci.yml
+  - dbt_misc  # transform/snowflake-dbt/snowflake-dbt-ci.yml
+  - dbt_docs
   - snowflake_stop
 
 include:
@@ -106,7 +103,7 @@ clone_stop:
     changes:
       - "**/*.py"
     refs:
-      - branches
+      - merge_requests
 
 python_black:
   <<: *python_check
@@ -135,7 +132,7 @@ python_pytest:
 # ======
 
 .pages_job_template: &pages_job_template
-  stage: publish
+  stage: dbt_docs
   image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
   variables:
     SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
