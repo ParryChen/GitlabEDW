@@ -7,7 +7,7 @@ WITH source AS (
 
   SELECT
     *,
-		ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
+    ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
   FROM {{ source('customers', 'customers_db_orders') }}
 
 ), renamed AS (

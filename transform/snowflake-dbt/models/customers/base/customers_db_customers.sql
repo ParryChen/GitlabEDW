@@ -5,9 +5,9 @@
 
 WITH source AS (
 
-	SELECT
+  SELECT
     *,
-		ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
+    ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
   FROM {{ source('customers', 'customers_db_customers') }}
 
 ), renamed AS (
@@ -16,7 +16,7 @@ WITH source AS (
     id::INTEGER                      AS customer_id,
     created_at::TIMESTAMP            AS customer_created_at,
     updated_at::TIMESTAMP            AS customer_updated_at,
-    --sign_in_count (missing from manifest, issue 1860),
+    --sign_in_count // missing from manifest, issue 1860,
     current_sign_in_at::TIMESTAMP    AS current_sign_in_at,
     last_sign_in_at::TIMESTAMP       AS last_sign_in_at,
     --current_sign_in_ip,
