@@ -1,4 +1,4 @@
-{% snapshot gitlab_dotcom_gitlab_subscriptions_snapshots %}
+{% snapshot gitlab_dotcom_members_snapshots %}
 
     {{
         config(
