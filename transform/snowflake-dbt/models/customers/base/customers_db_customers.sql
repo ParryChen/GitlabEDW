@@ -3,7 +3,15 @@
     })
 }}
 
-WITH renamed AS (
+WITH source AS (
+
+	SELECT
+    *,
+		ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
+  FROM {{ source('customers', 'customers_db_customers') }}
+
+), renamed AS (
+
   SELECT DISTINCT
     id                                   AS customer_id,
     created_at                           AS customer_created_at,
@@ -25,13 +33,10 @@ WITH renamed AS (
     access_token,
     confirmation_token,
     confirmed_at,
-    confirmation_sent_at,
-    DENSE_RANK() OVER (
-      PARTITION BY customer_id
-      ORDER BY customer_updated_at DESC) AS row_number
- FROM {{ source('customers', 'customers_db_customers') }}
+    confirmation_sent_at
+ FROM source
+ WHERE rank_in_key = 1
 )
 
 SELECT *
 FROM renamed
-WHERE row_number = 1
