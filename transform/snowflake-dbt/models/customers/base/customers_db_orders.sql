@@ -3,9 +3,17 @@
     })
 }}
 
-WITH renamed AS (
+WITH source AS (
+
+  SELECT
+    *,
+		ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS rank_in_key
+  FROM {{ source('customers', 'customers_db_orders') }}
+
+), renamed AS (
+
   SELECT DISTINCT
-    id                                     AS order_id,
+    id                                    AS order_id,
     customer_id,
     product_rate_plan_id,
     subscription_id,
@@ -19,15 +27,15 @@ WITH renamed AS (
     DENSE_RANK() OVER (
         PARTITION BY order_id
         ORDER BY order_updated_at DESC) AS row_number
-    --gl_namespace_id,
-    --gl_namespace_name,
-    --amendment_type,
-    --trial,
-    --last_extra_ci_minutes_sync_at,
- FROM {{ source('customers', 'customers_db_orders') }}
+    gl_namespace_id                        AS gitlab_namespace_id,
+    gl_namespace_name                      AS gitlab_namespace_name,
+    amendment_type,
+    trial,
+    last_extra_ci_minutes_sync_at
+  FROM source
+  WHERE rank_in_key = 1
 )
 
 SELECT
   *
 FROM renamed
-WHERE row_number = 1
