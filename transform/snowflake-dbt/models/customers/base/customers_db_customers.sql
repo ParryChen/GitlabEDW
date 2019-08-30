@@ -13,27 +13,27 @@ WITH source AS (
 ), renamed AS (
 
   SELECT DISTINCT
-    id                                   AS customer_id,
-    created_at                           AS customer_created_at,
-    updated_at                           AS customer_updated_at,
+    id::INTEGER                      AS customer_id,
+    created_at::TIMESTAMP            AS customer_created_at,
+    updated_at::TIMESTAMP            AS customer_updated_at,
     -- sign_in_count,
-    current_sign_in_at,
-    last_sign_in_at,
-    current_sign_in_ip,
-    last_sign_in_ip,
-    provider                             AS customer_provider,
-    uid                                  AS customer_uid,
-    zuora_account_id,
-    country,
-    state,
-    city,
-    company,
-    salesforce_account_id                AS sfdc_account_id,
-    billable,
-    access_token,
-    confirmation_token,
-    confirmed_at,
-    confirmation_sent_at
+    current_sign_in_at::TIMESTAMP,
+    last_sign_in_at::TIMESTAMP,
+    --current_sign_in_ip,
+    --last_sign_in_ip,
+    provider::VARCHAR                AS customer_provider,
+    uid::VARCHAR                     AS customer_uid,
+    zuora_account_id::VARCHAR,
+    country::VARCHAR,
+    state::VARCHAR,
+    city::VARCHAR,
+    company::VARCHAR,
+    salesforce_account_id::VARCHAR  AS sfdc_account_id,
+    billable::BOOLEAN,
+    access_token::VARCHAR,
+    confirmation_token::VARCHAR,
+    confirmed_at::TIMESTAMP,
+    confirmation_sent_at::TIMESTAMP
  FROM source
  WHERE rank_in_key = 1
 )
