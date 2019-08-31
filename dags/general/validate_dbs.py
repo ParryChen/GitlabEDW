@@ -12,7 +12,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 standard_pod_env_vars = {
-    **{gitlab_pod_env_vars},
+    **gitlab_pod_env_vars,
     **{"EXECUTION_DATE": "{{ next_execution_date }}"},
 }
 standard_secrets = [
