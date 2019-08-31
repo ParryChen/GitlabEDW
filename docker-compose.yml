@@ -84,6 +84,16 @@ services:
           source: .
           target: /usr/local/analytics
 
+    dbt_image:
+      image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
+      restart: always
+      command: bash -c "/bin/bash"
+      working_dir: /usr/local/analytics/transform/snowflake-dbt/
+      volumes:
+        - type: bind
+          source: .
+          target: /usr/local/analytics
+
 volumes:
   airflow_logs:
   pgdata:
