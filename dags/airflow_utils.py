@@ -74,3 +74,4 @@ gitlab_pod_env_vars = {
     "SNOWFLAKE_TRANSFORM_DATABASE": "ANALYTICS"
     if GIT_BRANCH == "master"
     else f"{GIT_BRANCH}_ANALYTICS",
+}
