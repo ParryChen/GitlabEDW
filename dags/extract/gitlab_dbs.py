@@ -11,10 +11,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 # Load the env vars into a dict and set env vars
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
-standard_pod_env_vars = {
-    **{gitlab_pod_env_vars},
-    **{},
-}
+standard_pod_env_vars = {**{gitlab_pod_env_vars}, **{}}
 standard_secrets = [
     PG_PORT,
     SNOWFLAKE_LOAD_USER,
