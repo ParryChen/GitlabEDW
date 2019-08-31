@@ -10,7 +10,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
-pod_env_vars = {**{gitlab_pod_env_vars}, **{"CI_PROJECT_DIR": "/analytics"}}
+pod_env_vars = {**gitlab_pod_env_vars, **{"CI_PROJECT_DIR": "/analytics"}}
 
 # Default arguments for the DAG
 default_args = {
