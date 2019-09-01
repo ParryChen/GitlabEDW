@@ -94,7 +94,12 @@ def sync_incremental_ids(
         return False
 
     id_queries = id_query_generator(
-        table, table_name, raw_query, target_engine, source_engine
+        source_engine,
+        table_dict["export_table_primary_key"],
+        raw_query,
+        target_engine,
+        table,
+        table_name,
     )
     # Iterate through the generated queries
     for query in id_queries:
