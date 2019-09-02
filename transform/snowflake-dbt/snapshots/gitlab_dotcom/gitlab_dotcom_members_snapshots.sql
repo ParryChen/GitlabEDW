@@ -6,7 +6,7 @@
           target_schema='snapshots',
           unique_key='member_id',
           strategy='timestamp',
-          updated_at='member_created_at',
+          updated_at='invite_created_at',
         )
     }}
     
