@@ -22,7 +22,7 @@ Loading an Incremental table:
 Fully syncing (backfilling) a table:
 
 * There are two conditions that would trigger a full backfill: 1) The table doesn't exist in snowflake or 2) The schema has changed (for instance a column was added or dropped or renamed even).
-* `pgp` will look at the max ID of the target table and backfill in million ID increments, since every table is guaranteed to have an ID or some primary key
+* `pgp` will look at the max ID of the target table and backfill in million ID increments, since, at GitLab, every table implemented is guaranteed to have an ID or some primary key
 
 Validating a table (data quality check):
 
