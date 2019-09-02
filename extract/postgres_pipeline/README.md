@@ -28,7 +28,7 @@ Validating a table (data quality check):
 
 * _Documentation pending feature completion_
 
-#### What a table manifest should look like:
+#### pgp manifest definition:
 
 There are 5 mandatory sections and 1 optional sections in a `pgp` manifest.
 The 5 sections are as follows:
