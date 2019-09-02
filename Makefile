@@ -3,6 +3,7 @@
 AIRFLOW_IMAGE = analytics_airflow_webserver_1
 GIT_BRANCH = $$(git symbolic-ref --short HEAD)
 SNOWFLAKE_ANALYTICS_DB = $(GIT_BRANCH)_ANALYTICS
+SNOWFLAKE_LOAD_DB = $(GIT_BRANCH)_RAW
 
 help:
 	@echo "\n \
@@ -44,7 +45,11 @@ data-image:
 
 dbt-image:
 	@echo "Attaching to dbt-image and mounting repo..."
-	@docker-compose run -e SNOWFLAKE_TRANSFORM_DATABASE=${SNOWFLAKE_ANALYTICS_DB} dbt_image bash
+	@docker-compose run -e SNOWFLAKE_TRANSFORM_DATABASE=${SNOWFLAKE_ANALYTICS_DB} -e SNOWFLAKE_LOAD_DATABASE=${SNOWFLAKE_LOAD_DB} dbt_image bash -c "dbt deps && /bin/bash"
+
+dbt-docs:
+	@echo "Generating docs and spinning up the a webserver on port 8081..."
+	@docker-compose run -e SNOWFLAKE_TRANSFORM_DATABASE=${SNOWFLAKE_ANALYTICS_DB} -e SNOWFLAKE_LOAD_DATABAS=${SNOWFLAKE_LOAD_DB} dbt_image bash -c "dbt deps && dbt docs generate --profiles-dir profile && dbt docs serve"
 
 init-airflow:
 	@echo "Initializing the Airflow DB..."

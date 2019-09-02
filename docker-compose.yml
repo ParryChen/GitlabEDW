@@ -88,6 +88,7 @@ services:
       image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
       environment:
         SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+        SNOWFLAKE_LOAD_DATABASE: ${SNOWFLAKE_LOAD_DATABASE}
         SNOWFLAKE_USER: ${SNOWFLAKE_USER}
         SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD}
         SNOWFLAKE_TRANSFORM_ROLE: ${SNOWFLAKE_TRANSFORM_ROLE}
