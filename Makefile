@@ -1,7 +1,8 @@
 .PHONY: build
 
-AIRFLOW_IMAGE := analytics_airflow_webserver_1
-GIT_BRANCH := $$(git symbolic-ref --short HEAD)
+AIRFLOW_IMAGE = analytics_airflow_webserver_1
+GIT_BRANCH = $$(git symbolic-ref --short HEAD)
+SNOWFLAKE_ANALYTICS_DB = $(GIT_BRANCH)_ANALYTICS
 
 help:
 	@echo "\n \
@@ -43,7 +44,7 @@ data-image:
 
 dbt-image:
 	@echo "Attaching to dbt-image and mounting repo..."
-	@docker-compose run dbt_image bash
+	@docker-compose run -e SNOWFLAKE_TRANSFORM_DATABASE=${SNOWFLAKE_ANALYTICS_DB} dbt_image bash
 
 init-airflow:
 	@echo "Initializing the Airflow DB..."
