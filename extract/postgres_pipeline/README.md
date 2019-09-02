@@ -40,6 +40,6 @@ The 5 sections are as follows:
 5. `export_table_primary_key`: this is the name of the column that is used as the primary key for the table. It is usually just `id`
 
 The 6th optional section is called `additional_filtering`.
-This field is used when you need to add an additional condition to the `import_query` that isn't related to incremental loading, for instance to filter out some known-bad rows.
+This field is used when you need to add an additional condition to the `import_query` that isn't related to incremental loading, for instance to filter some bad rows.
 
 
