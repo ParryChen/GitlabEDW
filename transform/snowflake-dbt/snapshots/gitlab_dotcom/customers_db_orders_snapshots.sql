@@ -1,4 +1,4 @@
-{% snapshot gitlab_dotcom_gitlab_subscriptions_snapshots %}
+{% snapshot customers_db_orders_snapshots %}
 
     {{
         config(
@@ -11,6 +11,6 @@
     }}
     
     SELECT * 
-    FROM {{ ref('gitlab_dotcom_gitlab_subscriptions') }}
+    FROM {{ ref('customers_db_orders') }}
     
 {% endsnapshot %}
