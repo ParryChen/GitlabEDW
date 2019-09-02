@@ -12,5 +12,5 @@
     
     SELECT * 
     FROM {{ ref('customers_db_orders') }}
-    
+
 {% endsnapshot %}
