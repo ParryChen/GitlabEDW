@@ -32,11 +32,11 @@ Validation (data quality check):
 There are 5 mandatory sections and 1 optional sections in a `pgp` manifest.
 The 5 sections are as follows:
 
-1 `import_db`: the name of the database that is being imported from
-2 `import_query`: this is the `SELECT` query that is used to extract data from the database. They usually target a single table.
-3 `export_schema`: this is the schema that the table lives in in the target database
-4 `export_table`: this is the name of the table that is being targeted for export by the query
-5 `export_table_primary_key`: this is the name of the column that is used as the primary key for the table. It is usually just `id`
+1. `import_db`: the name of the database that is being imported from
+1. `import_query`: this is the `SELECT` query that is used to extract data from the database. They usually target a single table
+1. `export_schema`: this is the schema that the table lives in in the target database
+1. `export_table`: this is the name of the table that is being targeted for export by the query
+1. `export_table_primary_key`: this is the name of the column that is used as the primary key for the table. It is usually just `id`
 
 The 6th optional section is called `additional_filtering`.
 This field is used when you need to add an additional condition to the `import_query` that isn't related to incremental loading, for instance to filter some bad rows.
