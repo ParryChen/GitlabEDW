@@ -9,12 +9,12 @@ help:
 	@echo "\n \
 	------------------------------ \n \
 	++ Airflow Related ++ \n \
-	airflow: attaches a shell to the airflow deployment in docker-compose.yml. \n \
+	airflow: attaches a shell to the airflow deployment in docker-compose.yml. Access the webserver at localhost:8080\n \
 	init-airflow: initializes a new Airflow db and creates a generic admin user, required on a fresh db. \n \
 	\n \
 	++ dbt Related ++ \n \
 	dbt-image: attaches a shell to the dbt image and mounts the repo for testing. \n \
-	dbt-docs: spins up a webserver with the dbt docs. \n \
+	dbt-docs: spins up a webserver with the dbt docs. Access the docs server at localhost:8081 \n \
 	\n \
 	++ Python Related ++ \n \
 	data-image: attaches to a shell in the data-image and mounts the repo for testing. \n \
@@ -44,13 +44,13 @@ data-image:
 	@echo "Attaching to data-image and mounting repo..."
 	@docker-compose run data_image bash
 
-dbt-image:
-	@echo "Attaching to dbt-image and mounting repo..."
-	@export SNOWFLAKE_TRANSFORM_DATABASE=$(SNOWFLAKE_ANALYTICS_DB) && export SNOWFLAKE_LOAD_DATABASE=$(SNOWFLAKE_LOAD_DB) && docker-compose run dbt_image bash -c "dbt deps && /bin/bash"
-
 dbt-docs:
 	@echo "Generating docs and spinning up the a webserver on port 8081..."
 	@export SNOWFLAKE_TRANSFORM_DATABASE=$(SNOWFLAKE_ANALYTICS_DB) && export SNOWFLAKE_LOAD_DATABASE=$(SNOWFLAKE_LOAD_DB) && docker-compose run dbt_image bash -c "dbt deps && dbt docs generate --profiles-dir profile && dbt docs serve --port 8081"
+
+dbt-image:
+	@echo "Attaching to dbt-image and mounting repo..."
+	@export SNOWFLAKE_TRANSFORM_DATABASE=$(SNOWFLAKE_ANALYTICS_DB) && export SNOWFLAKE_LOAD_DATABASE=$(SNOWFLAKE_LOAD_DB) && docker-compose run dbt_image bash -c "dbt deps && /bin/bash"
 
 init-airflow:
 	@echo "Initializing the Airflow DB..."
