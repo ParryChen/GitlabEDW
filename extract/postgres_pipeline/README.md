@@ -26,7 +26,7 @@ Fully syncing (backfilling) a table:
 
 Validating a table (data quality check):
 
-* Documentation pending feature completion
+* _Documentation pending feature completion_
 
 #### What a table manifest should look like:
 
