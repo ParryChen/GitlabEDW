@@ -30,7 +30,7 @@ Validating a table (data quality check):
 
 #### What a table manifest should look like:
 
-There are 5 sections that a table manifest msut have, with an additional section that is optional.
+There are 5 mandatory sections and 1 optional sections in a `pgp` manifest.
 The 5 sections are as follows:
 
 1. `import_db`: the name of the database that is being imported from
