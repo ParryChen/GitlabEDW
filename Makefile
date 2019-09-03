@@ -13,8 +13,8 @@ help:
 	init-airflow: initializes a new Airflow db and creates a generic admin user, required on a fresh db. \n \
 	\n \
 	++ dbt Related ++ \n \
-	dbt-image: attaches a shell to the dbt image and mounts the repo for testing. \n \
 	dbt-docs: spins up a webserver with the dbt docs. Access the docs server at localhost:8081 \n \
+	dbt-image: attaches a shell to the dbt image and mounts the repo for testing. \n \
 	\n \
 	++ Python Related ++ \n \
 	data-image: attaches to a shell in the data-image and mounts the repo for testing. \n \
