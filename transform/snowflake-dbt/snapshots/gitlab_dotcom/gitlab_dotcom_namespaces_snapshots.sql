@@ -10,7 +10,18 @@
         )
     }}
     
-    SELECT * 
-    FROM {{ ref('gitlab_dotcom_namespaces') }}
+    WITH source as (
+
+    	SELECT 
+        *, 
+        ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) AS namespaces_rank_in_key
+      
+      FROM {{ source('gitlab_dotcom', 'namespaces') }}
+
+    )
+    
+    SELECT *
+    FROM source
+    WHERE namespaces_rank_in_key = 1 }}
     
 {% endsnapshot %}
