@@ -30,7 +30,7 @@ final AS (
         ELSE 'Self-Managed' END                                                     AS ping_source,
     edition,
     CONCAT(CONCAT(SPLIT_PART(version, '.', 1), '.'), SPLIT_PART(version, '.', 2))   AS major_version,
-    CASE WHEN edition ILIKE '%EE%' THEN 'EE'
+    CASE WHEN lower(edition) LIKE '%ee%' THEN 'EE'
       ELSE 'CE' END                                                                 AS main_edition,
     CASE WHEN edition LIKE '%CE%' THEN 'Core'
         WHEN edition LIKE '%EES%' THEN 'Starter'
