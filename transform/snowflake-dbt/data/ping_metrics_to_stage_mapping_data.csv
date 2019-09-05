@@ -25,6 +25,7 @@ clusters_disabled,configure
 clusters_enabled,configure
 clusters_platforms_gke,configure
 clusters_platforms_user,configure
+container_registry_enabled,package
 container_scanning_jobs,secure
 dast_jobs,secure
 dependency_list_usages_total,ignored
