@@ -4,9 +4,9 @@
         config(
           target_database='RAW',
           target_schema='snapshots',
-          unique_key='namespace_id',
+          unique_key='id',
           strategy='timestamp',
-          updated_at='namespace_updated_at',
+          updated_at='updated_at',
         )
     }}
     
