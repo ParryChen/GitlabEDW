@@ -13,7 +13,7 @@
     WITH source AS (
 
       SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY UPDATED_AT DESC) as gitlab_subscriptions_rank_in_key
-      FROM {{ source('gitlab_dotcom', 'subscriptions') }}
+      FROM {{ source('gitlab_dotcom', 'gitlab_subscriptions') }}
 
     )
 
