@@ -22,6 +22,6 @@
     
     SELECT *
     FROM source
-    WHERE namespaces_rank_in_key = 1 }}
+    WHERE namespaces_rank_in_key = 1
     
 {% endsnapshot %}
