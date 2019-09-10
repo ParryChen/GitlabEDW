@@ -64,6 +64,10 @@ lint:
 	@echo "Linting the repo..."
 	@black .
 
+mypy:
+	@echo "Running mypy..."
+	@mypy extract/ --ignore-missing-imports
+
 pylint:
 	@echo "Running pylint..."
 	@pylint ../analytics/ --ignore=dags --disable=C --disable=W1203 --disable=W1202 --reports=y
