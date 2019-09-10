@@ -115,6 +115,7 @@ python_black:
 python_mypy:
   <<: *python_check
   script:
+    - pip install mypy
     - mypy extract/ --ignore-missing-imports
 
 python_pylint:
