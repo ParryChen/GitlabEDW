@@ -185,7 +185,7 @@ def test_new_tables(
     considered new if it doesn't already exist in the data warehouse.
     """
 
-    raw_query = table_dict["import_query"].split("where")[0]
+    raw_query = table_dict["import_query"].split("WHERE")[0]
     additional_filtering = table_dict.get("additional_filtering", "")
     primary_key = table_dict["export_table_primary_key"]
 
