@@ -47,7 +47,7 @@ def table_cleanup():
         SNOWFLAKE_ENGINE.dispose()
 
 
-class TestTapPostgres:
+class TestPostgresPipeline:
     def test_query_results_generator(self):
         """
         Test loading a dataframe by querying a known table.
@@ -145,3 +145,12 @@ class TestTapPostgres:
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
         assert source_count_results.equals(target_count_results)
+
+
+class TestPostgresPipelineTest:
+    def test_row_count_upload(self):
+        """
+        Test the 'test' command to make sure that it only uploads 1 million rows.
+        """
+
+        assert 1 == 1

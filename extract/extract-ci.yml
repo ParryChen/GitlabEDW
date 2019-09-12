@@ -19,3 +19,18 @@ sheetload:
   only:
     - merge_requests
   when: manual
+
+pgp_test:
+  <<: *extract_definition
+  stage: extract
+  script:
+    - cd analytics/extract/postgres_pipeline/postgres_pipeline/
+    - python main.py tap ../manifests/ci_stats_db_manifest.yaml --load_type test
+    - python main.py tap ../manifests/customers_db_manifest.yaml --load_type test
+    - python main.py tap ../manifests/gitlab_com_db_manifest.yaml --load_type test
+    - python main.py tap ../manifests/gitlab_profiler_db_manifest.yaml --load_type test
+    - python main.py tap ../manifests/license_db_manifest.yaml --load_type test
+    - python main.py tap ../manifests/version_db_manifest.yaml --load_type test
+  only:
+    - merge_requests
+  when: manual
