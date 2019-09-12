@@ -87,6 +87,7 @@ services:
     dbt_image:
       image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
       environment:
+        DBT_PROFILES_DIR: /usr/local/analytics/transform/snowflake-dbt/profile/
         SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
         SNOWFLAKE_LOAD_DATABASE: ${SNOWFLAKE_LOAD_DATABASE}
         SNOWFLAKE_USER: ${SNOWFLAKE_USER}
