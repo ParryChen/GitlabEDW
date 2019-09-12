@@ -145,12 +145,3 @@ class TestPostgresPipeline:
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
         assert source_count_results.equals(target_count_results)
-
-
-class TestPostgresPipelineTest:
-    def test_row_count_upload(self):
-        """
-        Test the 'test' command to make sure that it only uploads 1 million rows.
-        """
-
-        assert 1 == 1
