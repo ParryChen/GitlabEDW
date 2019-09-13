@@ -18,7 +18,9 @@ WITH fishtown as (
     SELECT *
     FROM {{ ref('snowplow_gitlab_events') }}
 
-), unioned AS (
+),
+
+unioned AS (
 
     SELECT *
     FROM gitlab
