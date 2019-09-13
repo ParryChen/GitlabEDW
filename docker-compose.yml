@@ -87,8 +87,9 @@ services:
     dbt_image:
       image: registry.gitlab.com/gitlab-data/data-image/dbt-image:latest
       environment:
-        DBT_PROFILES_DIR: "/usr/local/analytics/transform/snowflake-dbt/profile/"
+        DBT_PROFILES_DIR: /usr/local/dbt_profiles/
         SNOWFLAKE_LOAD_DATABASE: "RAW"
+        SNOWFLAKE_TRANSFORM_WAREHOUSE: "ANALYST_XS"
       restart: always
       ports:
         - "8081:8081"
@@ -99,8 +100,8 @@ services:
           source: .
           target: /usr/local/analytics
         - type: bind
-          source: .
-          target: ~/.dbt/profiles.yml
+          source: ${DBT_PROFILE_PATH}
+          target: /usr/local/dbt_profiles/profiles.yml
           read_only: True
 
 volumes:
