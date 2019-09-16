@@ -68,6 +68,7 @@ gitlab_defaults = dict(
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"].upper()
 gitlab_pod_env_vars = {
+    "CI_PROJECT_DIR": "/analytics",
     "EXECUTION_DATE": "{{ next_execution_date }}",
     "SNOWFLAKE_LOAD_DATABASE": "RAW"
     if GIT_BRANCH == "master"
