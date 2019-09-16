@@ -49,7 +49,7 @@ dbt_full_refresh_cmd = f"""
     export snowflake_load_database="RAW" &&
     dbt deps --profiles-dir profile &&
     dbt seed --profiles-dir profile --target prod --vars {xs_warehouse} # seed data from csv &&
-    dbt run --profiles-dir profile --target prod --models snowplow --full-refresh
+    python scripts/dbt_backfill.py --models snowplow --target prod --vars --from-date {{ macros.ds_add(ds, -62) }} --to-date {{ ds }} --partition month --profiles-dir profile
 """
 dbt_full_refresh = KubernetesPodOperator(
     **gitlab_defaults,
