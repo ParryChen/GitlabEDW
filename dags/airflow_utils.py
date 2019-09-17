@@ -66,7 +66,7 @@ gitlab_defaults = dict(
 
 # GitLab default environment variables for worker pods
 env = os.environ.copy()
-GIT_BRANCH = env["GIT_BRANCH"].upper()
+GIT_BRANCH = env["GIT_BRANCH"]
 gitlab_pod_env_vars = {
     "CI_PROJECT_DIR": "/analytics",
     "EXECUTION_DATE": "{{ next_execution_date }}",
