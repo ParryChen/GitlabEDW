@@ -1217,7 +1217,7 @@ tables:
       , cached_markdown_version
       , reference
       , reference_html
-      FROM subscriptions
+      FROM resource_label_events
     export_schema: 'gitlab_com'
     export_table: 'resource_label_events'
     export_table_primary_key: action
