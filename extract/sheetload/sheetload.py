@@ -116,6 +116,9 @@ def sheet_loader(
         engine = snowflake_engine_factory(conn_dict or env, "ANALYTICS_LOADER", schema)
     
     info(engine)
+    print(schema)
+    print(database)
+    print(engine)
     # Get the credentials for sheets and the database engine
     scope = [
         "https://spreadsheets.google.com/feeds",
@@ -140,7 +143,7 @@ def sheet_loader(
         info(f"Finished processing for table: {sheet_info}")
 
     query = """grant select on all tables in schema "{}".{} to role transformer""".format(
-        env["SNOWFLAKE_LOAD_DATABASE"], schema
+        database, schema
     )
     query_executor(engine, query)
     info("Permissions granted.")
