@@ -53,8 +53,8 @@ def table_has_changed(data: pd.DataFrame, engine: Engine, table: str) -> bool:
 def dw_uploader(
     engine: Engine,
     table: str,
-    schema: str = "sheetload",
     data: pd.DataFrame,
+    schema: str = "sheetload",
     chunk: int = 0,
     truncate: bool = False,
 ) -> bool:
@@ -140,7 +140,7 @@ def sheet_loader(
             .get_all_values()
         )
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
-        dw_uploader(engine, table, schema, sheet_df)
+        dw_uploader(engine, table, sheet_df, schema)
         info(f"Finished processing for table: {sheet_info}")
 
     query = """grant select on all tables in schema "{}".{} to role transformer""".format(
