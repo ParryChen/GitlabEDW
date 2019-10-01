@@ -54,6 +54,8 @@ WITH source AS (
       region__c                                AS account_region,
       total_account_value__c                   AS total_account_value,
       sub_region__c                            AS account_sub_region,
+      shippingcountrycode__c                   AS account_shipping_country_code,
+      billingd__c                              AS account_billing_country_code,
       sales_segmentation_new__c                AS account_segment,
       support_level__c                         AS support_level,
       support_level_numeric__c                 AS support_level_numeric,
