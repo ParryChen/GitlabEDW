@@ -53,6 +53,7 @@ def table_has_changed(data: pd.DataFrame, engine: Engine, table: str) -> bool:
 def dw_uploader(
     engine: Engine,
     table: str,
+    schema: str = "sheetload",
     data: pd.DataFrame,
     chunk: int = 0,
     truncate: bool = False,
@@ -71,7 +72,7 @@ def dw_uploader(
         table_changed = table_has_changed(data, engine, table)
         if not table_changed:
             return False
-        drop_query = f"DROP TABLE IF EXISTS {table} CASCADE"
+        drop_query = f"DROP TABLE IF EXISTS {schema}.{table} CASCADE"
         query_executor(engine, drop_query)
 
     # Add the _updated_at metadata and set some vars if chunked
@@ -139,7 +140,7 @@ def sheet_loader(
             .get_all_values()
         )
         sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
-        dw_uploader(engine, table, sheet_df)
+        dw_uploader(engine, table, schema, sheet_df)
         info(f"Finished processing for table: {sheet_info}")
 
     query = """grant select on all tables in schema "{}".{} to role transformer""".format(
