@@ -34,7 +34,8 @@ container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
     cd analytics/extract/sheetload/ &&
-    python3 sheetload.py sheets --sheet_file boneyard/sheets.txt
+    pip3 install git+https://gitlab.com/gitlab-data/gitlab-data-utils.git@master#egg=gitlabdata
+    python3 sheetload.py sheets --sheet_file boneyard/sheets.txt --schema boneyard --database analytics
 """
 
 # Create the DAG
