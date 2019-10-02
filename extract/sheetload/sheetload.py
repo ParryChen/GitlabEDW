@@ -117,9 +117,6 @@ def sheet_loader(
         engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
     
     info(engine)
-    print(schema)
-    print(database)
-    print(engine)
     # Get the credentials for sheets and the database engine
     scope = [
         "https://spreadsheets.google.com/feeds",
