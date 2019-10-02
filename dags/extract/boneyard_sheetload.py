@@ -29,12 +29,11 @@ container_cmd = f"""
     git clone -b {env['GIT_BRANCH']} --single-branch https://gitlab.com/gitlab-data/analytics.git --depth 1 &&
     export PYTHONPATH="$CI_PROJECT_DIR/orchestration/:$PYTHONPATH" &&
     cd analytics/extract/sheetload/ &&
-    pip3 install -e git+https://gitlab.com/gitlab-data/gitlab-data-utils.git@11-add-analytics-loader#egg=gitlabdata
     python3 sheetload.py sheets boneyard/sheets.txt boneyard ANALYTICS
 """
 
 # Create the DAG
-dag = DAG("boneyard_sheetload", default_args=default_args, schedule_interval="0 1 */1 * *")
+dag = DAG("boneyard_sheetload", default_args=default_args, schedule_interval="30 */6 */1 * *")
 
 # Task 1
 sheetload_run = KubernetesPodOperator(
