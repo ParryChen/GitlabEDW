@@ -88,7 +88,7 @@ def dw_uploader(
 def sheet_loader(
     sheet_file: str,
     schema: str,
-    database = "RAW",
+    database="RAW",
     gapi_keyfile: str = None,
     conn_dict: Dict[str, str] = None,
 ) -> None:
@@ -115,7 +115,7 @@ def sheet_loader(
         engine = snowflake_engine_factory(conn_dict or env, "ANALYTICS_LOADER", schema)
     else:
         engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
-    
+
     info(engine)
     # Get the credentials for sheets and the database engine
     scope = [

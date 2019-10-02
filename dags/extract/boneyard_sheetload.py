@@ -33,7 +33,9 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("boneyard_sheetload", default_args=default_args, schedule_interval="30 */6 */1 * *")
+dag = DAG(
+    "boneyard_sheetload", default_args=default_args, schedule_interval="30 */6 */1 * *"
+)
 
 # Task 1
 sheetload_run = KubernetesPodOperator(
