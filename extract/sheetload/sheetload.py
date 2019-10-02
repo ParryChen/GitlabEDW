@@ -150,7 +150,7 @@ def sheet_loader(
 def gcs_loader(
     path: str,
     bucket: str,
-    schema: str,
+    schema: str = "sheetload",
     compression: str = "gzip",
     conn_dict: Dict[str, str] = None,
     gapi_keyfile: str = None,
