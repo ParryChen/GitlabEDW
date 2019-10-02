@@ -112,9 +112,9 @@ def sheet_loader(
         sheets = file.read().splitlines()
 
     if database != "RAW":
-        engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
-    else:
         engine = snowflake_engine_factory(conn_dict or env, "ANALYTICS_LOADER", schema)
+    else:
+        engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
     
     info(engine)
     print(schema)
