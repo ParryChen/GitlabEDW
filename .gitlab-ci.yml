@@ -64,6 +64,11 @@ include:
 clone_analytics:
   <<: *snowflake_start_clone
   script:
+    - manage_snowflake.py manage_clones --database analytics --empty
+
+clone_analytics_real:
+  <<: *snowflake_start_clone
+  script:
     - manage_snowflake.py manage_clones --database analytics
 
 clone_raw:
