@@ -71,7 +71,7 @@ class SnowflakeManager:
         databases = {"analytics": self.analytics_database, "raw": self.raw_database}
 
         create_db = databases[database]
-        clone_db = f"clone {database if not empty else ''}"
+        clone_db = f"clone {database}" if not empty else ""
         queries = self.generate_db_queries(create_db, clone_db)
 
         # if force is false, check if the database exists
