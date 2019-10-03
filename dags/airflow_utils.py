@@ -95,9 +95,10 @@ def slack_failed_task(context):
 gitlab_defaults = dict(
     get_logs=True,
     image_pull_policy="Always",
-    in_cluster=False if os.environ["IN_CLUSTER"] == "False" else True,
+    in_cluster=not os.environ["IN_CLUSTER"] == "False",
     is_delete_operator_pod=True,
     namespace=os.environ["NAMESPACE"],
+    resources={"request": {"cpu": "200m", "memory": "500Mi"}},
 )
 
 # GitLab default environment variables for worker pods
