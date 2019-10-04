@@ -161,11 +161,10 @@ periscope_query:
   script:
     - git clone -b periscope/master --single-branch https://gitlab.com/gitlab-data/periscope.git --depth 1
     - cd periscope
-    - pwd
     - grep -rIiEo "from analytics\.([\_A-z]*)" . | awk -F '.' '{print tolower($NF)}' | sort | uniq > periscope.txt
-    - cd ~/builds/gitlab-data/analytics/
-    - git diff --name-only master...$CI_COMMIT_REF_NAME | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
-    - comm -12 ~/periscope/periscope.txt diff.txt
+    - cd ..
+    - git diff --name-only $CI_COMMIT_REF_NAME master | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
+    - comm -12 /periscope/periscope.txt diff.txt
 
 
 # ======
