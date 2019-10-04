@@ -140,6 +140,32 @@ python_pytest:
   script:
     - pytest -vv -x --ignore=dags
 
+# ======
+# Periscope Model Check
+# ======
+
+.periscope_check: &python_check
+  stage: dbt_misc
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
+  tags:
+    - analytics
+  only:
+    changes:
+      - "**/*.sql"
+    refs:
+      - merge_requests
+  allow_failure: true
+
+periscope_query:
+  <<: *periscope_check
+  script:
+    - git clone -b periscope/master --single-branch https://gitlab.com/gitlab-data/periscope.git --depth 1
+    - cd periscope
+    - grep -rIiEo "from analytics\.([\_A-z]*)" . | awk -F '.' '{print tolower($NF)}' | sort | uniq > periscope.txt
+    - cd ../
+    - git diff --name-only | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.tx
+    - comm -12 periscope/periscope.txt diff.txt
+
 
 # ======
 # dbt docs to GitLab Pages
