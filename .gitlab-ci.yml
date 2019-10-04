@@ -163,7 +163,7 @@ periscope_query:
     - cd periscope
     - grep -rIiEo "from analytics\.([\_A-z]*)" . | awk -F '.' '{print tolower($NF)}' | sort | uniq > periscope.txt
     - cd ../
-    - git diff --name-only | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.tx
+    - git diff --name-only | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
     - comm -12 periscope/periscope.txt diff.txt
 
 
