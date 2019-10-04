@@ -268,7 +268,7 @@ def main(file_path: str, load_type: str) -> None:
         postgres_engine.dispose()
         snowflake_engine.dispose()
 
-        # TODO Run a query that checks for errors in any _ERRORS tables
+        # Run a query that checks for errors in any _ERRORS tables
 
 
 if __name__ == "__main__":
