@@ -150,10 +150,10 @@ python_pytest:
   tags:
     - analytics
   only:
+    - merge_requests
+  only:
     changes:
       - "**/*.sql"
-    refs:
-      - merge_requests
   allow_failure: true
 
 periscope_query:
