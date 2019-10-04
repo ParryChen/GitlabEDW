@@ -164,8 +164,8 @@ periscope_query:
     - grep -rIiEo "from analytics\.([\_A-z]*)" . | awk -F '.' '{print tolower($NF)}' | sort | uniq > periscope.txt
     - cd ..
     - pwd
-    - ls -la
-    - git diff --name-only ${CI_COMMIT_REF_NAME} master | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
+    - git branch
+    - git diff ${CI_COMMIT_REF_NAME} master --name-only | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
     - comm -12 /periscope/periscope.txt diff.txt
 
 
