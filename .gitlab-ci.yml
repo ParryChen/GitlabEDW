@@ -144,7 +144,7 @@ python_pytest:
 # Periscope Model Check
 # ======
 
-.periscope_check: &python_check
+.periscope_check: &periscope_check
   stage: dbt_misc
   image: registry.gitlab.com/gitlab-data/data-image/data-image:latest
   tags:
