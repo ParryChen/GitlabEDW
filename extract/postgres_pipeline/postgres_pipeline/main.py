@@ -175,7 +175,9 @@ def validate_ids(
     )
     logging.info(f"Uploading IDs to {validate_table_name}.")
     logging.info(id_query)
-    chunk_and_upload(id_query, source_engine, target_engine, validate_table_name)
+    chunk_and_upload(
+        id_query, source_engine, target_engine, validate_table_name, backfill=True
+    )
 
     # Return a count of missing IDs
     error_results = get_comparison_results(
