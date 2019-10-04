@@ -165,6 +165,8 @@ periscope_query:
     - pwd
     - git branch
     - git diff ${CI_COMMIT_SHORT_SHA} ${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA} --name-only | grep -rIiEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq > diff.txt
+    - cat diff.txt
+    - cat periscope.txt
     - comm -12 periscope.txt diff.txt
 
 
