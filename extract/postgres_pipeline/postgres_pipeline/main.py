@@ -152,7 +152,8 @@ def validate_ids(
 
     # Set the initial vars and stop the validation if not needed.
     raw_query = table_dict["import_query"]
-    additional_filter = table_dict.get("additional_filtering", "")
+    additional_filtering = table_dict.get("additional_filtering", "")
+    primary_key = table_dict["export_table_primary_key"]
     if "{EXECUTION_DATE}" not in raw_query:
         logging.info(f"Table {table} does not need id validation.")
         return False
@@ -170,14 +171,20 @@ def validate_ids(
     query_executor(target_engine, drop_query)
 
     # Populate the validation table
-    id_query = (
-        f"SELECT id, updated_at FROM {table} WHERE id IS NOT NULL {additional_filter}"
-    )
     logging.info(f"Uploading IDs to {validate_table_name}.")
+    id_query = f"SELECT id, updated_at FROM {table} WHERE id IS NOT NULL {additional_filtering}"
     logging.info(id_query)
-    chunk_and_upload(
-        id_query, source_engine, target_engine, validate_table_name, backfill=True
+    id_queries = id_query_generator(
+        source_engine, primary_key, id_query, target_engine, table, table_name
     )
+    backfill = True
+    for query in id_queries:
+        filtered_query = f"{query} {additional_filtering} ORDER BY {primary_key}"
+        logging.info(filtered_query)
+        chunk_and_upload(
+            filtered_query, source_engine, target_engine, table_name, backfill
+        )
+        backfill = False  # this prevents it from seeding rows for every chunk
 
     # Return a count of missing IDs
     error_results = get_comparison_results(
