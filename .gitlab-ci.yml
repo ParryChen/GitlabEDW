@@ -153,7 +153,7 @@ python_pytest:
     changes:
       - "**/*.sql"
     refs:
-      - branches
+      - merge_request
   allow_failure: true
 
 periscope_query:
