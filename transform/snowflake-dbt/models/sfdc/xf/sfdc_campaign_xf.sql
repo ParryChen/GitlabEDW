@@ -31,4 +31,3 @@ WITH sfdc_campaign AS (
 
 SELECT *
 FROM xf
-
