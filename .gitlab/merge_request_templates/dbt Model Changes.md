@@ -120,10 +120,28 @@ Current caveats with the job are:
 * It is not able to validate tables that are queried with any string interpolation syntax (i.e. `retention_[some_variable]`)
 * It is not able to validate if a table is aliased via dbt
 
-For a detailed explanation of the bash commands, please expand the detail section
+For more details on the bash commands, see the expandle bash details section at the end of the MR description.
+
+#### Stage: python
+
+These jobs only appear when `.py` files have changed. All of them will run automatically on each new commit where `.py` files are present. Otherwise they are unavailable to run.
+
+
+#### Stage: snowflake_stop
+
+* **clone_stop**: Runs automatically when MR is merged or closed. Do not run manually.
+
+</details>
+
+## Reviewer Checklist
+* [ ]  Check before setting to merge
+
+## Further changes requested
+* [ ]  AUTHOR: Uncheck all boxes before taking further action.
 
 <details>
-<summary> Bash detail </summary>
+<summary>Periscope Query Bash Details</summary>
+For a detailed explanation of the bash commands, please expand the detail section
 
 `git clone -b periscope/master --single-branch https://gitlab.com/gitlab-data/periscope.git --depth 1`
 
@@ -144,23 +162,4 @@ This compares (comm) two files and print only lines that are common to both file
 `if (( $(cat comparison.txt | wc -l | tr -d ' ') > 0 )); then echo "Check these!" && cat comparison.txt && exit 1; else echo "All good" && exit 0; fi;`
 
 This uses word count (wc) to see how many lines are in the comparison file. If there is more than zero it will print the lines and exit with a failure. If there are no lines it exits with a success.
-
-
 </details>
-
-#### Stage: python
-
-These jobs only appear when `.py` files have changed. All of them will run automatically on each new commit where `.py` files are present. Otherwise they are unavailable to run.
-
-
-#### Stage: snowflake_stop
-
-* **clone_stop**: Runs automatically when MR is merged or closed. Do not run manually.
-
-</details>
-
-## Reviewer Checklist
-* [ ]  Check before setting to merge
-
-## Further changes requested
-* [ ]  AUTHOR: Uncheck all boxes before taking further action.
