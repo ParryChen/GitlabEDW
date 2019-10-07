@@ -54,6 +54,8 @@ Paste the results of dbt test here, including the command.
 </code></pre>
 </details>
 
+- [ ] If the periscope_query job failed, validate that the changes you've made don't affect the grain of the table or the expected output in Periscope.
+
 #### If you use incremental dbt models
 * [ ] If the MR adds/renames columns to a specific model, a `dbt run --full-refresh` will be needed after merging the MR. Please, add it to the Reviewer Checklist to warn them that this step is required.
 * [ ] Please also check with the Reviewer if a dag is set up in Airflow to trigger a full refresh of this model.
@@ -141,7 +143,6 @@ These jobs only appear when `.py` files have changed. All of them will run autom
 
 <details>
 <summary>Periscope Query Bash Details</summary>
-For a detailed explanation of the bash commands, please expand the detail section
 
 `git clone -b periscope/master --single-branch https://gitlab.com/gitlab-data/periscope.git --depth 1`
 
