@@ -9,13 +9,14 @@ Spreadsheets and CSVs can be loaded into the our data warehouse using `extract/s
 Loading a Google Sheet:
 
   - Share the sheet with the required service account - [Email Address to share with](https://docs.google.com/document/d/1m8kky3DPv2yvH63W4NDYFURrhUwRiMKHI-himxn1r7k/edit?usp=sharing) (GitLab Internal)
-  - Files are stored in either the [Sheetload or Boneyard folders](https://drive.google.com/open?id=1F5jKClNEsQstngbrh3UYVzoHAqPTf-l0)
-  - All sheets will be uploaded to either the `raw.sheetload` schema or `analytics.boneyard` schema depending on the file name
-  - The file will be located and loaded based on its name. The names of the sheets shared with the runner must be unique and in the `<file_name>.<tab_name>` format
-  - List the names in a newline delimited txt file
-  - Run the command `python3 sheetload.py sheets <path/to/txt/file>`
-  - Logging from the script will tell you table successes/failures and the number of rows uploaded to each table.
-
+  - Google sheets can be stored in either the [Sheetload or Boneyard folders](https://drive.google.com/open?id=1F5jKClNEsQstngbrh3UYVzoHAqPTf-l0)
+    - It is recommended that non data team members use Boneyard instead of Sheetload
+    - From this point onward in these steps, we will refer to Boneyard and Sheetload as upload types.
+  - Please name your google sheet file prefixed with the name of the upload type and a period. Eg. if you are using `Sheetload`, your file name should be `sheetload.spreadsheet_name`
+  - There should be a `sheets.txt` corresponding to your upload type located in this project. Create a MR against this file and add a newline for each google sheet you want to add. For example, if your google sheet is called `boneyard.amazing_metrics` and in your spreadsheet you have multiple sheets, eg. `sheet1` and `sheet2`, you will want to add two new lines to `sheets.txt` with the text `amazing_metrics.sheet1` and `amazing_metrics.sheet2`
+    - https://gitlab.com/gitlab-data/analytics/blob/master/extract/sheetload/sheets.txt for sheetload
+    - https://gitlab.com/gitlab-data/analytics/blob/master/extract/sheetload/boneyard/sheets.txt for boneyard
+  - Run the XYZ manual CI job associated to your new MR to make sure that the data is ready for loading.
 
 Loading a CSV from GCS:
 
