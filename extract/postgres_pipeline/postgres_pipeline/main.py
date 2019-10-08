@@ -193,7 +193,7 @@ def validate_ids(
         filtered_query = f"{query} {additional_filtering}"
         logging.info(filtered_query)
         chunk_and_upload(
-            filtered_query, source_engine, target_engine, table_name, backfill
+            filtered_query, source_engine, target_engine, validate_table_name, backfill
         )
         backfill = False  # this prevents it from seeding rows for every chunk
 
