@@ -148,7 +148,15 @@ def validate_ids(
     table_dict: Dict[Any, Any],
     table_name: str,
 ) -> bool:
-    """Use IDs to validate there is no missing data."""
+    """
+    Use IDs to validate there is no missing data.
+
+    Load all IDs from the incremental tables into Snowflake.
+    Then verify that all of those IDs exist in the DW.
+
+    IDs get loaded into the <table_name>_VALIDATE table.
+    Missing IDs populate the <table_name>_ERRORS table.
+    """
 
     # Set the initial vars and stop the validation if not needed.
     raw_query = table_dict["import_query"]
@@ -164,9 +172,12 @@ def validate_ids(
         return False
 
     # Set the new table name vars
-    validate_table_name = f"{table_name}_VALIDATE"
-    error_table_name = f"{table_name}_ERRORS"
+    validate_table_name = f"{table_name}_VALIDATE"  # Contains the list of current IDs
+    error_table_name = (
+        f"{table_name}_ERRORS"
+    )  # Contains the list of IDs that are missing
 
+    # Drop the validation table
     drop_query = f"DROP TABLE IF EXISTS {validate_table_name}"
     query_executor(target_engine, drop_query)
 
@@ -175,11 +186,11 @@ def validate_ids(
     id_query = f"SELECT id, updated_at FROM {table} WHERE id IS NOT NULL {additional_filtering}"
     logging.info(id_query)
     id_queries = id_query_generator(
-        source_engine, primary_key, id_query, target_engine, table, table_name
+        source_engine, primary_key, id_query, target_engine, table, validate_table_name
     )
     backfill = True
     for query in id_queries:
-        filtered_query = f"{query} {additional_filtering} ORDER BY {primary_key}"
+        filtered_query = f"{query} {additional_filtering}"
         logging.info(filtered_query)
         chunk_and_upload(
             filtered_query, source_engine, target_engine, table_name, backfill
