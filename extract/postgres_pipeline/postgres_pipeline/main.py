@@ -126,18 +126,15 @@ def sync_incremental_ids(
         logging.info(f"Table {table} doesn't need a full sync.")
         return False
 
-    id_queries = id_query_generator(
-        source_engine, primary_key, raw_query, target_engine, table, table_name
+    load_ids(
+        additional_filtering,
+        primary_key,
+        raw_query,
+        source_engine,
+        table,
+        table_name,
+        target_engine,
     )
-    # Iterate through the generated queries
-    backfill = True
-    for query in id_queries:
-        filtered_query = f"{query} {additional_filtering} ORDER BY {primary_key}"
-        logging.info(filtered_query)
-        chunk_and_upload(
-            filtered_query, source_engine, target_engine, table_name, backfill
-        )
-        backfill = False  # this prevents it from seeding rows for every chunk
     return True
 
 
