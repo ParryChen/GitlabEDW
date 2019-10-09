@@ -19,6 +19,33 @@ from validation import get_comparison_results
 SCHEMA = "tap_postgres"
 
 
+def load_ids(
+    additional_filtering: str,
+    primary_key: str,
+    raw_query: str,
+    source_engine: Engine,
+    table: str,
+    table_name: str,
+    target_engine: Engine,
+    id_range: int = 1_000_000,
+) -> None:
+    """ Load a query by chunks of IDs instead of all at once."""
+
+    # Create a generator for queries that are chunked by ID range
+    id_queries = id_query_generator(
+        source_engine, primary_key, raw_query, target_engine, table, table_name
+    )
+    # Iterate through the generated queries
+    backfill = True
+    for query in id_queries:
+        filtered_query = f"{query} {additional_filtering} ORDER BY {primary_key}"
+        logging.info(filtered_query)
+        chunk_and_upload(
+            filtered_query, source_engine, target_engine, table_name, backfill
+        )
+        backfill = False  # this prevents it from seeding rows for every chunk
+
+
 def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
     """
     Drop the real table and rename the temp table to take the place of the
@@ -185,17 +212,16 @@ def validate_ids(
     logging.info(f"Uploading IDs to {validate_table_name}.")
     id_query = f"SELECT id, updated_at FROM {table} WHERE id IS NOT NULL {additional_filtering}"
     logging.info(id_query)
-    id_queries = id_query_generator(
-        source_engine, primary_key, id_query, target_engine, table, validate_table_name
+    load_ids(
+        additional_filtering,
+        primary_key,
+        id_query,
+        source_engine,
+        table,
+        validate_table_name,
+        target_engine,
+        id_range=3_000_000,
     )
-    backfill = True
-    for query in id_queries:
-        filtered_query = f"{query} {additional_filtering}"
-        logging.info(filtered_query)
-        chunk_and_upload(
-            filtered_query, source_engine, target_engine, validate_table_name, backfill
-        )
-        backfill = False  # this prevents it from seeding rows for every chunk
 
     # Return a count of missing IDs
     error_results = get_comparison_results(
@@ -205,7 +231,6 @@ def validate_ids(
 
     # Run a query that checks for errors in any _ERRORS tables
 
-    sys.exit()
     return True
 
 
