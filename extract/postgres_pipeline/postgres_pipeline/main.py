@@ -33,7 +33,13 @@ def load_ids(
 
     # Create a generator for queries that are chunked by ID range
     id_queries = id_query_generator(
-        source_engine, primary_key, raw_query, target_engine, table, table_name
+        source_engine,
+        primary_key,
+        raw_query,
+        target_engine,
+        table,
+        table_name,
+        id_range=id_range,
     )
     # Iterate through the generated queries
     backfill = True
