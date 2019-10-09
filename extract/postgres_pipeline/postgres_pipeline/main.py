@@ -203,6 +203,9 @@ def validate_ids(
     )
     logging.info(f"Number of row errors for table {table_name}: {error_results[0][0]}")
 
+    # Run a query that checks for errors in any _ERRORS tables
+
+    sys.exit()
     return True
 
 
@@ -284,11 +287,6 @@ def main(file_path: str, load_type: str) -> None:
         # Drop the original table and rename the temp table
         if schema_changed and loaded:
             swap_temp_table(snowflake_engine, real_table_name, table_name)
-
-        postgres_engine.dispose()
-        snowflake_engine.dispose()
-
-        # Run a query that checks for errors in any _ERRORS tables
 
 
 if __name__ == "__main__":
