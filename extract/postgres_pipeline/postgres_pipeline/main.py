@@ -235,7 +235,7 @@ def validate_ids(
     if num_missing_rows > 0:
         sys.exit(f"Number of row errors for table {table_name}: {num_missing_rows}")
     else:
-        logging.info("No discrepancies found in table {table_name}.")
+        logging.info(f"No discrepancies found in table {table_name}.")
 
     return True
 
