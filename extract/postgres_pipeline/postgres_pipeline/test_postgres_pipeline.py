@@ -13,7 +13,7 @@ sys.path.insert(
 from gitlabdata.orchestration_utils import snowflake_engine_factory, query_executor
 import pandas as pd
 
-from main import load_incremental, load_scd, test_new_tables
+from main import load_incremental, load_scd, check_new_tables
 from utils import (
     query_results_generator,
     postgres_engine_factory,
@@ -274,7 +274,7 @@ class TestPostgresPipeline:
         table_dict = manifest_dict["tables"][source_table]
 
         # Run the query and count the results
-        test_new_tables(
+        check_new_tables(
             POSTGRES_ENGINE, SNOWFLAKE_ENGINE, source_table, table_dict, TEST_TABLE
         )
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"

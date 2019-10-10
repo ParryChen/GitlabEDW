@@ -240,7 +240,7 @@ def validate_ids(
     return True
 
 
-def test_new_tables(
+def check_new_tables(
     source_engine: Engine,
     target_engine: Engine,
     table: str,
@@ -285,7 +285,7 @@ def main(file_path: str, load_type: str) -> None:
         "incremental": load_incremental,
         "scd": load_scd,
         "sync": sync_incremental_ids,
-        "test": test_new_tables,
+        "test": check_new_tables,
         "validate": validate_ids,
     }
 
