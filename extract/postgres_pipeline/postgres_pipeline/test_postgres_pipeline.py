@@ -276,5 +276,4 @@ class TestPostgresPipeline:
         target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE_TEMP}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
-        print(target_count_results)
-        assert target_count_results > 0
+        assert target_count_results["row_count"] > 0
