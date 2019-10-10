@@ -252,7 +252,7 @@ class TestPostgresPipeline:
 
     def test_load_test_board_labels(self):
         """
-        Test to make sure that the incremental loader is catching all of the rows.
+        Test to make sure that the new table checker is fucntioning.
         """
         table_cleanup(TEST_TABLE)
         table_cleanup(TEST_TABLE_TEMP)
@@ -264,20 +264,17 @@ class TestPostgresPipeline:
         )
         query_executor(SNOWFLAKE_ENGINE, table_query)
 
-        # Get the count from the source DB
-        source_count_query = f"SELECT COUNT(*) AS row_count FROM {source_table}"
-        source_count_results = pd.read_sql(source_count_query, POSTGRES_ENGINE)
-
         # Get the manifest for a specific table
         file_path = f"extract/postgres_pipeline/manifests/{source_db}_manifest.yaml"
         manifest_dict = manifest_reader(file_path)
         table_dict = manifest_dict["tables"][source_table]
 
         # Run the query and count the results
-        check_new_tables(
-            POSTGRES_ENGINE, SNOWFLAKE_ENGINE, source_table, table_dict, TEST_TABLE
+        check_succeeded = check_new_tables(
+            POSTGRES_ENGINE, SNOWFLAKE_ENGINE, source_table, table_dict, TEST_TABLE_TEMP
         )
-        target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE}"
+        target_count_query = f"SELECT COUNT(*) AS row_count FROM {TEST_TABLE_TEMP}"
         target_count_results = pd.read_sql(target_count_query, SNOWFLAKE_ENGINE)
 
-        assert source_count_results.equals(target_count_results)
+        print(target_count_results)
+        assert target_count_results > 0
