@@ -263,7 +263,7 @@ def test_new_tables(
 
     # If the table doesn't exist, load 1 million rows (or whatever the table has)
     query = f"{raw_query} WHERE {primary_key} IS NOT NULL {additional_filtering} LIMIT 1000000"
-    chunk_and_upload(query, source_engine, target_engine, table_name)
+    chunk_and_upload(query, source_engine, target_engine, table_name, backfill=True)
 
     return True
 
