@@ -1,5 +1,6 @@
 import logging
 import os
+import sys
 from typing import Dict, Any
 
 from fire import Fire
@@ -226,13 +227,15 @@ def validate_ids(
         id_range=3_000_000,
     )
 
-    # Return a count of missing IDs
+    # Return a count of missing IDs then throw an error if there were errors
     error_results = get_comparison_results(
         target_engine, error_table_name, table_name, validate_table_name
     )
-    logging.info(f"Number of row errors for table {table_name}: {error_results[0][0]}")
-
-    # Run a query that checks for errors in any _ERRORS tables
+    num_missing_rows = error_results[0][0]
+    if num_missing_rows > 0:
+        sys.exit(f"Number of row errors for table {table_name}: {num_missing_rows}")
+    else:
+        logging.info("No discrepancies found in table {table_name}.")
 
     return True
 
