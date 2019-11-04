@@ -143,11 +143,21 @@ models:
     sfdc:
       xf:
         materialized: table
+    
+    sheetload: 
+      base: 
+        sheetload_employee_location_factor:
+          enabled: false
 
     smau_events:
       tags: ["product"]
       materialized: table
 
+    snapshots: 
+      sheetload:
+         sheetload_employee_location_factor: 
+          enabled: false
+  
     snowplow:
       tags: ["product"]
       xf:
