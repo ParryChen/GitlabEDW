@@ -85,7 +85,7 @@ WITH source AS (
 
 SELECT *
 FROM renamed
-WHERE subscription_name_slugify NOT IN (
+WHERE md5(subscription_name_slugify) NOT IN (
     '8b37b315693c9c1299aec1756097524f',
     'b6219f9a4be07c8d3029e56af1bf1319',
     '621ff651004a5c9fcefe1279ca488227'
