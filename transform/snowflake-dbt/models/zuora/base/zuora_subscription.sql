@@ -85,8 +85,10 @@ WITH source AS (
 
 SELECT *
 FROM renamed
-WHERE md5(subscription_name_slugify) NOT IN (
-    '8b37b315693c9c1299aec1756097524f',
-    'b6219f9a4be07c8d3029e56af1bf1319',
-    '621ff651004a5c9fcefe1279ca488227'
+WHERE account_id NOT IN (
+    '2c92a0fe59b55c400159d7c1f2550f81', --https://gitlab.com/gitlab-data/analytics/issues/2966
+	'2c92a0fe5f912d8e015f98f5b02411b5', --https://gitlab.com/gitlab-data/analytics/issues/2966
+	'2c92a0076b6403ed016b65a237774f34'  --https://gitlab.com/gitlab-data/analytics/issues/2966
+)
+
 )
