@@ -48,7 +48,9 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("part_of_product_mrs", default_args=default_args, schedule_interval="@daily")
+dag = DAG(
+    "part_of_product_mrs", default_args=default_args, schedule_interval="0 4 * * *"
+)
 
 # Task 1
 part_of_product_mrs_run = KubernetesPodOperator(
