@@ -121,7 +121,7 @@ with dates AS (
       ON employees.employee_id = mapping_enhanced.employee_id
     LEFT JOIN separation_reason
       ON separation_reason.employee_id = employees.employee_id
-      AND DATE_TRUNC(month,dates.start_date) = DATE_TRUNC(month,separation_reason.valid_from_date)
+      AND employees.date_actual = separation_reason.valid_from_date
    WHERE date_actual IS NOT NULL
 
 ), aggregated AS (
