@@ -1,5 +1,3 @@
-----all eeoc_field_name need to be changed to lower
-
 {% set repeated_column_names = 
     "greenhouse_recruiting_xf.candidate_id,
       greenhouse_recruiting_xf.application_id,
@@ -20,7 +18,6 @@ WITH date_details AS (
     WHERE date_actual <= {{max_date_in_bamboo_analyses()}}
       AND day_of_month = 1 
       AND date_actual >= '2018-08-12' -- 1st date we started capturing eeoc data
-
 
 ), greenhouse_recruiting_xf AS (
 
@@ -61,6 +58,7 @@ WITH date_details AS (
       'no_eeoc' AS eeoc_field_name
     FROM date_details
     
+
 ), applications AS (
 
     SELECT 
@@ -76,16 +74,17 @@ WITH date_details AS (
       ON DATE_TRUNC('month',greenhouse_recruiting_xf.application_date) = base.month_date
     LEFT JOIN eeoc            
       ON greenhouse_recruiting_xf.application_id = eeoc.application_id
-      AND LOWER(eeoc.eeoc_field_name) = base.eeoc_field_name 
+      AND LOWER(eeoc.eeoc_field_name) = base.eeoc_field_name  
+
 
 ), offers AS (
 
     SELECT 
       base.*,
-      'offer_sent_month'                                                                AS capture_month,
+      'offer_sent_month'                                                               AS capture_month,
       {{repeated_column_names}},
       IFF(offer_status = 'accepted',1,0)                                                AS accepted_offer,
-      null                                                                              AS time_to_offer, 
+      null                                                                              AS time_to_offer,
       IFF(sourced_candidate = TRUE, 1,0)                                                AS sourced_candidate,
       IFF(sourced_candidate = TRUE AND offer_status = 'accepted', 1,0)                  AS hired_sourced_candidate
     FROM base
@@ -94,8 +93,10 @@ WITH date_details AS (
     LEFT JOIN eeoc            
       ON greenhouse_recruiting_xf.application_id = eeoc.application_id
       AND LOWER(eeoc.eeoc_field_name) = base.eeoc_field_name 
-    WHERE base.month_date >= '2018-08-12' -- 1st date we started capturing eeoc data
-
+    WHERE base.month_date='2020-01-01' 
+      AND offer_status IS NOT NULL
+      AND candidate_id = '32534811002'
+ 
 ), accepted AS (
 
     SELECT 
@@ -120,7 +121,7 @@ WITH date_details AS (
     SELECT * 
     FROM applications
 
-    UNION ALL
+    {# UNION ALL
 
     SELECT * 
     FROM offers
@@ -128,9 +129,9 @@ WITH date_details AS (
     UNION ALL
 
     SELECT *
-    FROM accepted 
+    FROM accepted  #}
 
 ) 
 
 SELECT * 
-FROM final
+FROM final  
