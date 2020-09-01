@@ -18,7 +18,6 @@ WITH mart_arr AS (
     CROSS JOIN dim_dates
     WHERE day_of_month = 1
       AND date_actual < DATE_TRUNC('month',CURRENT_DATE)
-      AND date_actual >= '2018-01-01'
     ORDER BY 2, 1 DESC
 
 ), quarterly_arr_parent_level AS (
@@ -48,7 +47,7 @@ WITH mart_arr AS (
     INNER JOIN dim_dates
       ON base.arr_month = dim_dates.date_actual
     WHERE base.arr_month = date_trunc('month', last_day_of_fiscal_quarter)
-    GROUP BY 1,2,3
+    {{ dbt_utils.group_by(n=3) }}
 
 ), prior_quarter AS (
 
@@ -154,6 +153,7 @@ WITH mart_arr AS (
 ), combined AS (
 
     SELECT
+      {{ dbt_utils.surrogate_key(['type_of_arr_change.arr_quarter', 'type_of_arr_change.ultimate_parent_account_id']) }} AS primary_key,
       type_of_arr_change.arr_quarter,
       type_of_arr_change.ultimate_parent_account_name,
       type_of_arr_change.ultimate_parent_account_id,
