@@ -30,4 +30,4 @@ SELECT
 FROM flattened
 INNER JOIN {{ ref('test_metrics_renaming')}} AS test 
   ON flattened.full_metrics_path = test.full_metrics_path
-    AND metric_type = 'all_time'
+    AND time_window = 'all_time'
