@@ -5,4 +5,5 @@
 
 {{ model_rowcount('fct_mrr',
     137493,
-    "DATE_ID > 20190101 and DATE_ID <= 20200101") }}
+    "DATE_ID > 20190101 and DATE_ID <= 20200101") 
+}}
