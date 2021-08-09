@@ -71,7 +71,7 @@
     FROM fct_monthly_usage_data
     INNER JOIN fct_usage_ping_payload
       ON fct_monthly_usage_data.dim_usage_ping_id = fct_usage_ping_payload.dim_usage_ping_id
-    WHERE is_smau = TRUE
+    WHERE is_umau = TRUE
     {{ dbt_utils.group_by(n=12) }}
 
 
