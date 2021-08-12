@@ -71,7 +71,7 @@
     FROM fct_monthly_usage_data
     INNER JOIN fct_usage_ping_payload
       ON fct_monthly_usage_data.dim_usage_ping_id = fct_usage_ping_payload.dim_usage_ping_id
-    WHERE is_smau = TRUE
+    WHERE is_umau = TRUE
     {{ dbt_utils.group_by(n=12) }}
 
 
@@ -89,8 +89,6 @@
       ON estimated_value.is_smau
         AND umau.usage_ping_delivery_type = 'Self-Managed'
         AND umau.ping_created_month  = estimated_value.reporting_month
-        AND umau.stage_name = estimated_value.stage_name 
-        AND umau.section_name = estimated_value.section_name
         AND umau.edition = estimated_value.edition
   
 ), instance_gmau AS (
@@ -166,6 +164,11 @@
 
     SELECT *
     FROM smau_joined
+
+    UNION 
+
+    SELECT *
+    FROM umau_joined
 
 ), estimated_monthly_metric_value_sum AS (
 
