@@ -23,6 +23,7 @@ WITH source AS (
       md5(to_pos_name) AS to_pos_uuid
 
     FROM source
+    
 )
 
 SELECT *
