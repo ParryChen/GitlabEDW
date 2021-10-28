@@ -124,7 +124,7 @@ WITH dim_date AS (
       subscription_name,
       subscription_status,
       product_product_details_id,
-      adjustment/ROUND(MONTHS_BETWEEN(revenue_start_date::date, revenue_end_date::date),0)  AS mrr,
+      adjustment/ROUND(MONTHS_BETWEEN(revenue_end_date::date, revenue_start_date::date),0)  AS mrr,
       NULL                                                                                  AS delta_tcv,
       'Seats'                                                                               AS unit_of_measure,
       0                                                                                     AS quantity,
