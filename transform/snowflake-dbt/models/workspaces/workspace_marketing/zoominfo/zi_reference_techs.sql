@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('zengrc_assessment_source') }}
+    FROM {{ ref('zi_reference_techs_source') }}
 
 )
 
