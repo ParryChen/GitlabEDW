@@ -51,7 +51,7 @@ dag = DAG(
     "dbt_full_refresh",
     default_args=default_args,
     schedule_interval=None,
-    description="Before running this DAG set dbt model for full refresh in Airflow Variable named DBT_MODEL_TO_FULL_REFRESH",
+    description="Before running this DAG set dbt model for full refresh in Airflow Variable named DBT_MODEL_TO_FULL_REFRESH and Warehouse to run the full refresh is set by default to XL size but incase of performance testing use DBT_WAREHOUSE_TO_FULL_REFRESH variable to change the warehouse",
 )
 
 # read model for full-refresh from Airflow Variable
@@ -59,12 +59,17 @@ dbt_model_to_full_refresh = Variable.get(
     "DBT_MODEL_TO_FULL_REFRESH", default_var="test"
 )
 
+# Read the warehouse from the Airflow variable if passed else use XL warehouse for full refresh.
+dbt_warehouse_for_full_refresh = Variable.get(
+    "DBT_WAREHOUSE_TO_FULL_REFRESH", default_var="TRANSFORMING_XL"
+)
+
 logging.info(f"Running full refresh for {dbt_model_to_full_refresh}")
 
 # dbt-full-refresh
 dbt_full_refresh_cmd = f"""
     {dbt_install_deps_and_seed_nosha_cmd} &&
-    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_4XL" &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE={dbt_warehouse_for_full_refresh} &&
     dbt run --profiles-dir profile --target prod --models {dbt_model_to_full_refresh} --full-refresh; ret=$?;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
