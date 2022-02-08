@@ -40,9 +40,7 @@ WITH date_details AS (
       AND opties.is_edu_oss = 0
       AND opties.net_arr is not null
       AND lower(opties.deal_group) LIKE ANY ('%growth%', '%new%')
-      AND ((opties.forecast_category_name != 'Omitted'
-              AND opties.is_stage_1_plus = 1)
-            OR opties.is_lost = 1)     
+      AND opties.stage_name NOT IN ('0-Pending Acceptance','Unqualified','00-Pre Opportunity','9-Unqualified','10-Duplicate')  
       -- Not JiHu account
   
 ), sfdc_opportunity_snapshot_history_xf AS (
@@ -57,9 +55,7 @@ WITH date_details AS (
       -- include up to current date, where we use the current opportunity object
       AND opp_snapshot.snapshot_date < CURRENT_DATE
       -- stage 1 plus, won & lost excluded ommited deals    
-      AND ((opp_snapshot.forecast_category_name != 'Omitted'
-              AND opp_snapshot.is_stage_1_plus = 1)
-            OR opp_snapshot.is_lost = 1)    
+      AND opp_snapshot.stage_name NOT IN ('0-Pending Acceptance','Unqualified','00-Pre Opportunity','9-Unqualified','10-Duplicate') 
        -- Not JiHu account
  
 ), pipeline_snapshot AS (
