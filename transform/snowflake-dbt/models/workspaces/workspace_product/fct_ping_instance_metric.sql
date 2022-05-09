@@ -54,7 +54,7 @@
 ), prep_usage_ping_cte AS (
 
     SELECT
-      dim_ping_instance_id                        AS dim_ping_instance_id,
+      dim_ping_instance_id                                AS dim_ping_instance_id,
       dim_host_id                                         AS dim_host_id,
       dim_instance_id                                     AS dim_instance_id,
       dim_installation_id                                 AS dim_installation_id,
@@ -120,7 +120,7 @@
 ), final AS (
 
     SELECT
-        {{ dbt_utils.surrogate_key(['dim_ping_instance_id', 'flattened_high_level.metrics_path']) }}       AS ping_instance_metric_id,
+        {{ dbt_utils.surrogate_key(['dim_ping_instance_id', 'flattened_high_level.metrics_path']) }}               AS ping_instance_metric_id,
         flattened_high_level.*,
         metric_attributes.time_frame                                                                               AS time_frame
     FROM flattened_high_level
