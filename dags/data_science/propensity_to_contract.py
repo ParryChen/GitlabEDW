@@ -39,6 +39,7 @@ default_args = {
 }
 
 # Create the DAG
+#Run on the 9th of every month
 dag = DAG(
     "propensity_to_contract", default_args=default_args, schedule_interval="0 12 9 * *"
 )
