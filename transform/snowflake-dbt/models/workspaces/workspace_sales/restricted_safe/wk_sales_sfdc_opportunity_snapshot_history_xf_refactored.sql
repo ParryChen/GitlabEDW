@@ -1,12 +1,8 @@
---{{ config(alias='sfdc_opportunity_snapshot_history_xf') }}
+{{ config(alias='sfdc_opportunity_snapshot_history_xf_refactored') }}
 -- TODO
 -- Add CS churn fields into model from wk_sales_opportunity object
 
 -- USE WAREHOUSE reporting;
-
--- TODO
--- create a CTE using the mart
--- link the above
 
 WITH date_details AS (
 
@@ -25,6 +21,11 @@ WITH date_details AS (
     SELECT *
     FROM {{ref('sfdc_opportunity_snapshot_history')}}
     -- FROM prod.restricted_safe_legacy.sfdc_opportunity_snapshot_history
+
+), edm_snapshot_opty AS (
+
+    SELECT *
+    FROM {{ref('mart_crm_opportunity_daily_snapshot')}}
 
 ), sfdc_opportunity_xf AS (
 
@@ -517,6 +518,9 @@ WITH date_details AS (
       sales_accepted_date.first_day_of_fiscal_quarter            AS sales_accepted_fiscal_quarter_date
 
     FROM sfdc_opportunity_snapshot_history_legacy sfdc_opportunity_snapshot_history
+    INNER JOIN edm_snapshot_opty
+      ON edm_snapshot_opty.opportunity_id = sfdc_opportunity_snapshot_history.opportunity_id
+        AND edm_snapshot_opty.snapshot_date = sfdc_opportunity_snapshot_history.date_actual::DATE
     INNER JOIN date_details close_date_detail
       ON close_date_detail.date_actual = sfdc_opportunity_snapshot_history.close_date::DATE
     INNER JOIN date_details snapshot_date
