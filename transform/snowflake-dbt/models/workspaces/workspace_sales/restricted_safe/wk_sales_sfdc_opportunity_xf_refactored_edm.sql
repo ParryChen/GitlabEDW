@@ -80,17 +80,18 @@ WITH sfdc_opportunity AS (
     edm_opty.close_date                       AS close_date,
     edm_opty.created_date                     AS created_date,
     edm_opty.sales_accepted_date,
-    sfdc_opportunity_xf.sales_qualified_date,
-    sfdc_opportunity_xf.subscription_start_date  AS quote_start_date,
-    sfdc_opportunity_xf.subscription_end_date    AS quote_end_date,
+    edm_opty.sales_qualified_date,
+    edm_opty.subscription_start_date          AS quote_start_date,
+    edm_opty.subscription_end_date            AS quote_end_date,
 
-    sfdc_opportunity_xf.days_in_stage,
-    sfdc_opportunity_xf.deployment_preference,
-    sfdc_opportunity_xf.merged_opportunity_id,
+    edm_opty.days_in_stage,
+    edm_opty.deployment_preference,
+    edm_opty.merged_crm_opportunity_id,
     ----------------------------------------------------------
     ----------------------------------------------------------
     --edm_opty.dim_crm_user_id                          AS owner_id,
     sfdc_opportunity_xf.owner_id                        AS owner_id,
+    --edm_opty.owner_id,
 
     opportunity_owner.name                          AS opportunity_owner,
     opportunity_owner.department                    AS opportunity_owner_department,
@@ -110,29 +111,29 @@ WITH sfdc_opportunity AS (
     ----------------------------------------------------------
     -- Amount fields
 
-    COALESCE(sfdc_opportunity_xf.net_arr,0)       AS raw_net_arr,
+    COALESCE(edm_opty.net_arr,0)       AS raw_net_arr,
     edm_opty.amount,
-    sfdc_opportunity_xf.renewal_amount,
-    sfdc_opportunity_xf.recurring_amount,
-    sfdc_opportunity_xf.true_up_amount,
-    sfdc_opportunity_xf.proserv_amount,
-    sfdc_opportunity_xf.other_non_recurring_amount,
+    edm_opty.renewal_amount,
+    edm_opty.recurring_amount,
+    edm_opty.true_up_amount,
+    edm_opty.proserv_amount,
+    edm_opty.other_non_recurring_amount,
     edm_opty.arr_basis,
-    sfdc_opportunity_xf.arr,
+    edm_opty.arr,
 
-    sfdc_opportunity_xf.competitors,
+    edm_opty.competitors,
     edm_opty.fpa_master_bookings_flag,
-    sfdc_opportunity_xf.forecast_category_name,
-    sfdc_opportunity_xf.invoice_number,
-    sfdc_opportunity_xf.professional_services_value,
-    sfdc_opportunity_xf.reason_for_loss,
-    sfdc_opportunity_xf.reason_for_loss_details,
-    sfdc_opportunity_xf.downgrade_reason,
+    edm_opty.forecast_category_name,
+    edm_opty.invoice_number,
+    edm_opty.professional_services_value,
+    edm_opty.reason_for_loss,
+    edm_opty.reason_for_loss_details,
+    edm_opty.downgrade_reason,
 
-    sfdc_opportunity_xf.is_downgrade,
+    edm_opty.is_downgrade,
     edm_opty.is_edu_oss,
-    sfdc_opportunity_xf.solutions_to_be_replaced,
-    sfdc_opportunity_xf.total_contract_value,
+    edm_opty.solutions_to_be_replaced,
+    edm_opty.total_contract_value,
     edm_opty.is_web_portal_purchase,
 
     ----------------------------------------------------------
@@ -146,40 +147,40 @@ WITH sfdc_opportunity AS (
     ----------------------------------------------------------
     ----------------------------------------------------------
 
-    sfdc_opportunity_xf.opportunity_health,
-    sfdc_opportunity_xf.is_risky,
-    sfdc_opportunity_xf.risk_type,
-    sfdc_opportunity_xf.risk_reasons,
-    sfdc_opportunity_xf.tam_notes,
-    sfdc_opportunity_xf.days_in_1_discovery,
-    sfdc_opportunity_xf.days_in_2_scoping,
-    sfdc_opportunity_xf.days_in_3_technical_evaluation,
-    sfdc_opportunity_xf.days_in_4_proposal,
-    sfdc_opportunity_xf.days_in_5_negotiating,
-    sfdc_opportunity_xf.stage_0_pending_acceptance_date,
-    sfdc_opportunity_xf.stage_1_discovery_date,
-    sfdc_opportunity_xf.stage_2_scoping_date,
-    sfdc_opportunity_xf.stage_3_technical_evaluation_date,
-    sfdc_opportunity_xf.stage_4_proposal_date,
-    sfdc_opportunity_xf.stage_5_negotiating_date,
+    edm_opty.opportunity_health,
+    edm_opty.is_risky,
+    edm_opty.risk_type,
+    edm_opty.risk_reasons,
+    edm_opty.tam_notes,
+    edm_opty.days_in_1_discovery,
+    edm_opty.days_in_2_scoping,
+    edm_opty.days_in_3_technical_evaluation,
+    edm_opty.days_in_4_proposal,
+    edm_opty.days_in_5_negotiating,
+    edm_opty.stage_0_pending_acceptance_date,
+    edm_opty.stage_1_discovery_date,
+    edm_opty.stage_2_scoping_date,
+    edm_opty.stage_3_technical_evaluation_date,
+    edm_opty.stage_4_proposal_date,
+    edm_opty.stage_5_negotiating_date,
     sfdc_opportunity_xf.stage_6_awaiting_signature_date,
-    sfdc_opportunity_xf.stage_6_closed_won_date,
-    sfdc_opportunity_xf.stage_6_closed_lost_date,
-    sfdc_opportunity_xf.cp_champion,
-    sfdc_opportunity_xf.cp_close_plan,
-    sfdc_opportunity_xf.cp_competition,
-    sfdc_opportunity_xf.cp_decision_criteria,
-    sfdc_opportunity_xf.cp_decision_process,
-    sfdc_opportunity_xf.cp_economic_buyer,
-    sfdc_opportunity_xf.cp_identify_pain,
-    sfdc_opportunity_xf.cp_metrics,
-    sfdc_opportunity_xf.cp_risks,
-    sfdc_opportunity_xf.cp_use_cases,
-    sfdc_opportunity_xf.cp_value_driver,
-    sfdc_opportunity_xf.cp_why_do_anything_at_all,
-    sfdc_opportunity_xf.cp_why_gitlab,
-    sfdc_opportunity_xf.cp_why_now,
-    sfdc_opportunity_xf.cp_score,
+    edm_opty.stage_6_closed_won_date,
+    edm_opty.stage_6_closed_lost_date,
+    edm_opty.cp_champion,
+    edm_opty.cp_close_plan,
+    edm_opty.cp_competition,
+    edm_opty.cp_decision_criteria,
+    edm_opty.cp_decision_process,
+    edm_opty.cp_economic_buyer,
+    edm_opty.cp_identify_pain,
+    edm_opty.cp_metrics,
+    edm_opty.cp_risks,
+    edm_opty.cp_use_cases,
+    edm_opty.cp_value_driver,
+    edm_opty.cp_why_do_anything_at_all,
+    edm_opty.cp_why_gitlab,
+    edm_opty.cp_why_now,
+    edm_opty.cp_score,
 
     ----------------------------------------------------------
     ----------------------------------------------------------
@@ -190,14 +191,14 @@ WITH sfdc_opportunity AS (
     ----------------------------------------------------------
     ----------------------------------------------------------
     -- NF: why do we need these fields now?
-    sfdc_opportunity_xf.sales_segment,
+    sfdc_opportunity_xf.sales_segment, -- drop?
 
     ----------------------------------------------------------
     ----------------------------------------------------------
     -- Channel Org. fields
-    sfdc_opportunity_xf.deal_path,
+    edm_opty.deal_path_name                             AS deal_path,
     edm_opty.dr_partner_deal_type,
-    sfdc_opportunity_xf.dr_partner_engagement,
+    edm_opty.dr_partner_engagement_name                 AS dr_partner_engagement, 
     edm_opty.partner_account                            AS partner_account_id,
     partner_account.account_name                        AS partner_account_name,
     edm_opty.dr_status,
@@ -261,20 +262,20 @@ WITH sfdc_opportunity AS (
     END                                                        AS stage_category,
 
     CASE
-    WHEN sfdc_opportunity_xf.deal_path = 'Channel'
-        THEN REPLACE(COALESCE(sfdc_opportunity_xf.partner_track,partner_account.partner_track, resale_account.partner_track,'Open'),'select','Select')
+    WHEN edm_opty.deal_path_name = 'Channel'
+        THEN REPLACE(COALESCE(edm_opty.partner_track, partner_account.partner_track, resale_account.partner_track,'Open'),'select','Select')
     ELSE 'Direct'
     END                                                         AS calculated_partner_track,
 
     CASE
-    WHEN sfdc_opportunity_xf.deal_path = 'Direct'
+    WHEN edm_opty.deal_path_name = 'Direct'
         THEN 'Direct'
-    WHEN sfdc_opportunity_xf.deal_path = 'Web Direct'
+    WHEN edm_opty.deal_path_name = 'Web Direct'
         THEN 'Web Direct'
-    WHEN sfdc_opportunity_xf.deal_path = 'Channel'
-        AND sfdc_opportunity_xf.sales_qualified_source = 'Channel Generated'
+    WHEN edm_opty.deal_path_name = 'Channel'
+        AND edm_opty.sales_qualified_source_name = 'Channel Generated'
         THEN 'Partner Sourced'
-    WHEN sfdc_opportunity_xf.deal_path = 'Channel'
+    WHEN edm_opty.deal_path_name = 'Channel'
         AND edm_opty.sales_qualified_source_name != 'Channel Generated'
         THEN 'Partner Co-Sell'
     END                                                         AS deal_path_engagement,
@@ -422,112 +423,113 @@ WITH sfdc_opportunity AS (
 
     -- NF: 20210827 Fields for competitor analysis
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Other')
+    WHEN CONTAINS (edm_opty.competitors, 'Other')
         THEN 1
     ELSE 0
     END                                 AS competitors_other_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'GitLab Core')
+    WHEN CONTAINS (edm_opty.competitors, 'GitLab Core')
         THEN 1
     ELSE 0
     END                                 AS competitors_gitlab_core_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'None')
+    WHEN CONTAINS (edm_opty.competitors, 'None')
         THEN 1
     ELSE 0
     END                                 AS competitors_none_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'GitHub Enterprise')
+    WHEN CONTAINS (edm_opty.competitors, 'GitHub Enterprise')
         THEN 1
     ELSE 0
     END                                 AS competitors_github_enterprise_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'BitBucket Server')
+    WHEN CONTAINS (edm_opty.competitors, 'BitBucket Server')
         THEN 1
     ELSE 0
     END                                 AS competitors_bitbucket_server_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Unknown')
+    WHEN CONTAINS (edm_opty.competitors, 'Unknown')
         THEN 1
     ELSE 0
     END                                 AS competitors_unknown_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'GitHub.com')
+    WHEN CONTAINS (edm_opty.competitors, 'GitHub.com')
         THEN 1
     ELSE 0
     END                                 AS competitors_github_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'GitLab.com')
+    WHEN CONTAINS (edm_opty.competitors, 'GitLab.com')
         THEN 1
     ELSE 0
     END                                 AS competitors_gitlab_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Jenkins')
+    WHEN CONTAINS (edm_opty.competitors, 'Jenkins')
         THEN 1
     ELSE 0
     END                                 AS competitors_jenkins_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Azure DevOps')
+    WHEN CONTAINS (edm_opty.competitors, 'Azure DevOps')
         THEN 1
     ELSE 0
     END                                 AS competitors_azure_devops_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'SVN')
+    WHEN CONTAINS (edm_opty.competitors, 'SVN')
         THEN 1
     ELSE 0
     END                                 AS competitors_svn_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'BitBucket.Org')
+    WHEN CONTAINS (edm_opty.competitors, 'BitBucket.Org')
         THEN 1
     ELSE 0
     END                                 AS competitors_bitbucket_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Atlassian')
+    WHEN CONTAINS (edm_opty.competitors, 'Atlassian')
         THEN 1
     ELSE 0
     END                                 AS competitors_atlassian_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Perforce')
+    WHEN CONTAINS (edm_opty.competitors, 'Perforce')
         THEN 1
     ELSE 0
     END                                 AS competitors_perforce_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Visual Studio Team Services')
+    WHEN CONTAINS (edm_opty.competitors, 'Visual Studio Team Services')
         THEN 1
     ELSE 0
     END                                 AS competitors_visual_studio_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Azure')
+    WHEN CONTAINS (edm_opty.competitors, 'Azure')
         THEN 1
     ELSE 0
     END                                 AS competitors_azure_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Amazon Code Commit')
+    WHEN CONTAINS (edm_opty.competitors, 'Amazon Code Commit')
         THEN 1
     ELSE 0
     END                                 AS competitors_amazon_code_commit_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'CircleCI')
+    WHEN CONTAINS (edm_opty.competitors, 'CircleCI')
         THEN 1
     ELSE 0
     END                                 AS competitors_circleci_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'Bamboo')
+    WHEN CONTAINS (edm_opty.competitors, 'Bamboo')
         THEN 1
     ELSE 0
     END                                 AS competitors_bamboo_flag,
     CASE
-    WHEN CONTAINS (sfdc_opportunity_xf.competitors, 'AWS')
+    WHEN CONTAINS (edm_opty.competitors, 'AWS')
         THEN 1
     ELSE 0
     END                                 AS competitors_aws_flag,
 
     -- JK 2022-06-16 temporary field for FO dashboard
-    CASE sfdc_opportunity_raw.comp_new_logo_override__c
-    WHEN 'Yes'
-        THEN 1
-    ELSE 0
-    END                                 AS is_comp_new_logo_override,
+    -- CASE sfdc_opportunity_raw.comp_new_logo_override__c
+    -- WHEN 'Yes'
+    --     THEN 1
+    -- ELSE 0
+    -- END                                 AS is_comp_new_logo_override,
+    is_comp_new_logo_override,
 
     CASE
     WHEN edm_opty.stage_name
@@ -541,7 +543,7 @@ WITH sfdc_opportunity AS (
         IN ('3-Technical Evaluation', '4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing')
         THEN 1
     ELSE 0
-END                                                                     AS is_stage_3_plus,
+    END                                                                     AS is_stage_3_plus,
 
 
     CASE
@@ -552,7 +554,7 @@ END                                                                     AS is_st
     END                                                                   AS is_stage_4_plus,
 
 
-CASE
+    CASE
     WHEN edm_opty.stage_name
         IN ('0-Pending Acceptance','0-Qualifying','Developing', '1-Discovery', '2-Developing', '2-Scoping')
         THEN 'Pipeline'
@@ -567,7 +569,7 @@ CASE
     ELSE 'Other'
     END                                                                     AS stage_name_3plus,
 
-CASE
+    CASE
     WHEN edm_opty.stage_name
         IN ('0-Pending Acceptance','0-Qualifying','Developing','1-Discovery', '2-Developing', '2-Scoping', '3-Technical Evaluation')
         THEN 'Pipeline'
@@ -615,7 +617,7 @@ CASE
     -- NF 2022-01-28 This is probably TO BE DEPRECATED too, need to align with Channel ops
     -- PIO Flag for PIO reporting dashboard
     CASE
-    WHEN sfdc_opportunity_xf.dr_partner_engagement = 'PIO'
+    WHEN edm_opty.dr_partner_engagement = 'PIO'
         THEN 1
     ELSE 0
     END                                                                    AS partner_engaged_opportunity_flag,
@@ -623,10 +625,10 @@ CASE
     -- check if renewal was closed on time or not
     CASE
     WHEN LOWER(edm_opty.sales_type) like '%renewal%'
-        AND start_date.first_day_of_fiscal_quarter   >= sfdc_opportunity_xf.close_fiscal_quarter_date
+        AND start_date.first_day_of_fiscal_quarter   >= edm_opty.close_fiscal_quarter_date
         THEN 'On-Time'
     WHEN LOWER(edm_opty.sales_type) like '%renewal%'
-        AND start_date.first_day_of_fiscal_quarter   < sfdc_opportunity_xf.close_fiscal_quarter_date
+        AND start_date.first_day_of_fiscal_quarter   < edm_opty.close_fiscal_quarter_date
         THEN 'Late'
     END                                                                       AS renewal_timing_status,
 
@@ -637,13 +639,13 @@ CASE
     -- 20201021 NF: This should be replaced by a table that keeps track of excluded deals for forecasting purposes
     CASE
     WHEN account.ultimate_parent_id IN ('001610000111bA3','0016100001F4xla','0016100001CXGCs','00161000015O9Yn','0016100001b9Jsc')
-        AND sfdc_opportunity_xf.close_date < '2020-08-01'
+        AND edm_opty.close_date < '2020-08-01'
         THEN 1
     -- NF 2021 - Pubsec extreme deals
-    WHEN sfdc_opportunity_xf.opportunity_id IN ('0064M00000WtZKUQA3','0064M00000Xb975QAB')
+    WHEN edm_opty.dim_crm_opportunity_id IN ('0064M00000WtZKUQA3','0064M00000Xb975QAB')
         THEN 1
     -- NF 20220415 PubSec duplicated deals on Pipe Gen -- Lockheed Martin GV - 40000 Ultimate Renewal
-    WHEN sfdc_opportunity_xf.opportunity_id IN ('0064M00000ZGpfQQAT','0064M00000ZGpfVQAT','0064M00000ZGpfGQAT')
+    WHEN edm_opty.dim_crm_opportunity_id IN ('0064M00000ZGpfQQAT','0064M00000ZGpfVQAT','0064M00000ZGpfGQAT')
         THEN 1
     ELSE 0
     END                                                                       AS is_excluded_flag,
@@ -655,50 +657,50 @@ CASE
     sfdc_opportunity_xf.is_deleted
     -----------------------------------------------
 
- FROM legacy_sfdc_opportunity_xf sfdc_opportunity_xf
+    FROM legacy_sfdc_opportunity_xf AS sfdc_opportunity_xf
 
     -------------------------------------------
     -------------------------------------------
     -- Date helpers
-    INNER JOIN sfdc_accounts_xf account
+    INNER JOIN sfdc_accounts_xf AS account
       ON account.account_id = sfdc_opportunity_xf.account_id
-    INNER JOIN date_details close_date_detail
+    INNER JOIN date_details AS close_date_detail
       ON close_date_detail.date_actual = sfdc_opportunity_xf.close_date::DATE
-    INNER JOIN date_details created_date_detail
+    INNER JOIN date_details AS created_date_detail
       ON created_date_detail.date_actual = sfdc_opportunity_xf.created_date::DATE
         -- not all fields are in opportunity xf
     INNER JOIN sfdc_opportunity
       ON sfdc_opportunity.opportunity_id = sfdc_opportunity_xf.opportunity_id
-    INNER JOIN sfdc_users_xf opportunity_owner
+    INNER JOIN sfdc_users_xf AS opportunity_owner
       ON opportunity_owner.user_id = sfdc_opportunity_xf.owner_id
     INNER JOIN edm_opty
         ON edm_opty.dim_crm_opportunity_id = sfdc_opportunity_xf.opportunity_id
-    LEFT JOIN date_details sales_accepted_date
+    LEFT JOIN date_details AS sales_accepted_date
       ON sfdc_opportunity_xf.sales_accepted_date::DATE = sales_accepted_date.date_actual
-    LEFT JOIN date_details start_date
+    LEFT JOIN date_details AS start_date
       ON sfdc_opportunity_xf.subscription_start_date::DATE = start_date.date_actual
-    LEFT JOIN date_details sales_qualified_date
+    LEFT JOIN date_details AS sales_qualified_date
       ON sfdc_opportunity_xf.sales_qualified_date::DATE = sales_qualified_date.date_actual
-    LEFT JOIN date_details iacv_created_date
+    LEFT JOIN date_details AS iacv_created_date
       ON iacv_created_date.date_actual = sfdc_opportunity_xf.iacv_created_date::DATE
     -- pipeline creation date
-    LEFT JOIN date_details stage_1_date
+    LEFT JOIN date_details AS stage_1_date
       ON stage_1_date.date_actual = sfdc_opportunity_xf.stage_1_discovery_date::date
     -- pipeline creation date
-    LEFT JOIN date_details stage_3_date
+    LEFT JOIN date_details AS stage_3_date
       ON stage_3_date.date_actual = sfdc_opportunity_xf.stage_3_technical_evaluation_date::date
     -- partner account details
-    LEFT JOIN sfdc_accounts_xf partner_account
+    LEFT JOIN sfdc_accounts_xf AS partner_account
       ON partner_account.account_id = sfdc_opportunity_xf.partner_account
     -- NF 20211105 resale partner
-    LEFT JOIN sfdc_accounts_xf resale_account
+    LEFT JOIN sfdc_accounts_xf AS resale_account
       ON resale_account.account_id = sfdc_opportunity_xf.fulfillment_partner
     -- JK 20220616 temp solution to add New Logo Override field
     LEFT JOIN sfdc_opportunity_raw
       ON sfdc_opportunity.opportunity_id = sfdc_opportunity_raw.opportunity_id
     -- NF 20210906 remove JiHu opties from the models
     WHERE sfdc_opportunity_xf.is_jihu_account = 0
-        AND account.ultimate_parent_account_id NOT IN ('0016100001YUkWVAA1')   -- remove test account
+        AND account.ultimate_parent_account_id NOT IN ('0016100001YUkWVAA1')            -- remove test account
         AND sfdc_opportunity_xf.account_id NOT IN ('0014M00001kGcORQA0')                -- remove test account
         AND sfdc_opportunity_xf.is_deleted = 0
 
