@@ -1,5 +1,10 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    materialized='incremental',
+    unique_key='ping_instance_metric_id',
+    on_schema_change='sync_all_columns',
+    full_refresh=false,
+    post_hook=["DELETE FROM {{ this }} WHERE DATE_TRUNC(MONTH, ping_created_date) < DATEADD(MONTH, -13, DATE_TRUNC(MONTH,CURRENT_DATE))"]        
 ) }}
 
 {{ simple_cte([
@@ -13,6 +18,10 @@
     SELECT
       {{ dbt_utils.star(from=ref('fct_ping_instance_metric'), except=['CREATED_BY', 'UPDATED_BY', 'MODEL_CREATED_DATE', 'MODEL_UPDATED_DATE', 'DBT_CREATED_AT', 'DBT_UPDATED_AT']) }}
     FROM {{ ref('fct_ping_instance_metric') }} 
+    WHERE DATE_TRUNC(MONTH, ping_created_date) >= DATEADD(MONTH, -13, DATE_TRUNC(MONTH,CURRENT_DATE))
+    {% if is_incremental() %}
+    AND ping_created_date >= (SELECT MAX(ping_created_date) FROM {{ this }})
+    {% endif %}
 
 ),
 
@@ -24,7 +33,7 @@ final AS (
     FROM fct_ping_instance_metric
     LEFT JOIN dim_ping_metric
       ON fct_ping_instance_metric.metrics_path = dim_ping_metric.metrics_path
-    WHERE DATE_TRUNC(MONTH, fct_ping_instance_metric.ping_created_date) >= DATEADD(MONTH, -13, DATE_TRUNC(MONTH,CURRENT_DATE))
+    
         
 )
 
