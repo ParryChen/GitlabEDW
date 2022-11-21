@@ -130,7 +130,7 @@ WITH map_merged_crm_account AS (
           TRUE, FALSE
       )                                 AS is_last_segment_version
     FROM base_charges
-    INNER JOIN invoice_charges
+    LEFT JOIN invoice_charges
       ON base_charges.charge_id = invoice_charges.charge_id
     LEFT JOIN zuora_revenue_bill
       ON invoice_charges.invoice_item_id = zuora_revenue_bill.invoice_item_id
@@ -140,7 +140,7 @@ WITH map_merged_crm_account AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@michellecooper",
+    updated_by="@jpeguero",
     created_date="2021-01-15",
-    updated_date="2021-06-21"
+    updated_date="2021-08-19"
 ) }}
