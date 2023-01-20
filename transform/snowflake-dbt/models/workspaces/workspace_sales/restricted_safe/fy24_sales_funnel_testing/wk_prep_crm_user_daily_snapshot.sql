@@ -98,9 +98,7 @@
                       '-',
                       sfdc_users.user_segment, 
                       '-',
-                      sfdc_users.user_area,
-                      '-',
-                      sfdc_users.user_role_type
+                      sfdc_users.user_area
                       )
         WHEN sfdc_users.snapshot_fiscal_year >= 2024 AND LOWER(sfdc_users.user_business_unit) = 'entg'
           THEN CONCAT(sfdc_users.user_business_unit, 
@@ -111,9 +109,7 @@
                       '-',
                       sfdc_users.user_area, 
                       '-',
-                      sfdc_users.user_segment, 
-                      '-',
-                      sfdc_users.user_role_type
+                      sfdc_users.user_segment
                       )
         END                                                                                                                           AS dim_crm_user_hierarchy_sk
     FROM sfdc_users
