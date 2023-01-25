@@ -56,7 +56,7 @@ WITH sfdc_account_xf AS (
             ELSE 'Other'
         END AS role_type,
 
--- FY23 definition
+        -- FY23 definition
         -- CASE
         --     WHEN sales_qualified_source_name = 'Channel Generated'
         --     THEN 'Channel Generated'
@@ -80,7 +80,6 @@ WITH sfdc_account_xf AS (
         --     THEN 'Channel'
         --     ELSE 'Direct'
         -- END                                               AS alliance_partner,
-
 
         CASE
           WHEN (sales_qualified_source_name = 'Channel Generated' OR sales_qualified_source_name = 'Partner Generated')
