@@ -9,7 +9,7 @@
 
     SELECT
       fct_sales_funnel_target.sales_funnel_target_id,
-      fct_sales_funnel_target.first_day_of_month                                                                                                                            AS target_month,
+      fct_sales_funnel_target.first_day_of_month      AS target_month,
       fct_sales_funnel_target.kpi_name,
       dim_crm_user_hierarchy.crm_user_sales_segment,
       dim_crm_user_hierarchy.crm_user_sales_segment_grouped,
@@ -31,10 +31,6 @@
     LEFT JOIN dim_crm_user_hierarchy
       ON fct_sales_funnel_target.dim_crm_user_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
         AND fct_sales_funnel_target.fiscal_year = dim_crm_user_hierarchy.fiscal_year
-    -- LEFT JOIN dim_crm_user_hierarchy AS dim_crm_user_hierarchy_live
-    --   ON fct_sales_funnel_target.dim_crm_user_hierarchy_live_id = dim_crm_user_hierarchy_live.dim_crm_user_hierarchy_sk
-    --     AND fct_sales_funnel_target.fiscal_year = dim_crm_user_hierarchy_live.fiscal_year
-
 )
 
 {{ dbt_audit(
