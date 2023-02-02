@@ -7,7 +7,7 @@
 WITH export AS (
 
   SELECT * FROM {{ ref('gcp_billing_export_xf') }}
-  WHERE invoice_month >= '2022-12-01'
+  WHERE invoice_month >= '2022-01-01'
 
 ),
 
