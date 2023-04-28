@@ -41,7 +41,7 @@ renamed AS (
     leadsource AS lead_source,
     lead_from__c AS lead_from,
     lead_source_type__c AS lead_source_type,
-    lead_conversion_approval_status__c AS lead_conversiona_approval_status,
+    lead_conversion_approval_status__c AS lead_conversion_approval_status,
     street AS street,
     city AS city,
     state AS state,
@@ -118,6 +118,7 @@ renamed AS (
     true_initial_mql_date__c AS true_initial_mql_date,
     true_mql_date__c AS true_mql_date,
     last_transfer_date_time__c AS last_transfer_date_time,
+    initial_mql_date__c AS initial_marketo_mql_date_time,
 	time_from_last_transfer_to_sequence__c AS time_from_last_transfer_to_sequence,
 	time_from_mql_to_last_transfer__c AS time_from_mql_to_last_transfer,
 
