@@ -23,6 +23,19 @@ sfdc_opportunity_xf AS (
         report_date.*,
         opty.*,
 
+        CASE
+            WHEN DATEDIFF(MONTH, opty.pipeline_created_fiscal_quarter_date, opty.close_fiscal_quarter_date) < 3
+                THEN 'CQ'
+            WHEN DATEDIFF(MONTH, opty.pipeline_created_fiscal_quarter_date, opty.close_fiscal_quarter_date) < 6
+                THEN 'CQ+1'
+            WHEN DATEDIFF(MONTH, opty.pipeline_created_fiscal_quarter_date, opty.close_fiscal_quarter_date) < 9
+                THEN 'CQ+2'
+            WHEN DATEDIFF(MONTH, opty.pipeline_created_fiscal_quarter_date, opty.close_fiscal_quarter_date) < 12
+                THEN 'CQ+3'
+            WHEN DATEDIFF(MONTH, opty.pipeline_created_fiscal_quarter_date, opty.close_fiscal_quarter_date) >= 12
+                THEN 'CQ+4 >'
+        END                  AS pipeline_landing_quarter,
+
         calculated_deal_size AS deal_size_bin
 
     FROM prod.restricted_safe_workspace_sales.sfdc_opportunity_xf AS opty
@@ -69,6 +82,8 @@ aggregated_base AS (
         product_category_tier,
         product_category_deployment,
         industry,
+        lam_dev_count_bin,
+        pipeline_landing_quarter,
 
         parent_crm_account_upa_country_name,
 
@@ -99,7 +114,7 @@ aggregated_base AS (
         SUM(total_open_professional_services_value) AS total_open_professional_services_value
 
     FROM sfdc_opportunity_xf
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
 
 ),
 
@@ -138,6 +153,8 @@ base_key AS (
         a.product_category_tier,
         a.product_category_deployment,
         a.industry,
+        a.lam_dev_count_bin,
+        a.pipeline_landing_quarter,
 
         a.parent_crm_account_upa_country_name,
 
@@ -183,6 +200,8 @@ aggregated_final AS (
         base_key.product_category_tier,
         base_key.product_category_deployment,
         base_key.industry,
+        base_key.lam_dev_count_bin,
+        base_key.pipeline_landing_quarter,
 
         base_key.parent_crm_account_upa_country_name,
 
@@ -251,6 +270,8 @@ aggregated_final AS (
             AND base_key.fpa_master_bookings_flag = aggregated_base.fpa_master_bookings_flag
             AND base_key.report_date = aggregated_base.report_date
             AND base_key.industry = aggregated_base.industry
+            AND base_key.lam_dev_count_bin = aggregated_base.lam_dev_count_bin
+            AND base_key.pipeline_landing_quarter = aggregated_base.pipeline_landing_quarter
     LEFT JOIN aggregated_base AS previous_quarter
         ON
             base_key.owner_id = previous_quarter.owner_id
@@ -275,6 +296,8 @@ aggregated_final AS (
             AND base_key.fpa_master_bookings_flag = previous_quarter.fpa_master_bookings_flag
             AND base_key.report_date = DATEADD(MONTH, 3, previous_quarter.report_date)
             AND base_key.industry = previous_quarter.industry
+            AND base_key.lam_dev_count_bin = previous_quarter.lam_dev_count_bin
+            AND base_key.pipeline_landing_quarter = previous_quarter.pipeline_landing_quarter
     LEFT JOIN aggregated_base AS previous_year
         ON
             base_key.owner_id = previous_year.owner_id
@@ -299,6 +322,8 @@ aggregated_final AS (
             AND base_key.fpa_master_bookings_flag = previous_year.fpa_master_bookings_flag
             AND base_key.report_date = DATEADD(MONTH, 12, previous_year.report_date)
             AND base_key.industry = previous_year.industry
+            AND base_key.lam_dev_count_bin = previous_year.lam_dev_count_bin
+            AND base_key.pipeline_landing_quarter = previous_year.pipeline_landing_quarter
 
 ),
 
