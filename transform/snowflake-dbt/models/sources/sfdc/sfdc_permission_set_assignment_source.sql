@@ -12,10 +12,9 @@ WITH source AS (
 
          --info
          assigneeid AS assignee_id,
-         isactive AS is_active,
          permissionsetgroupid AS permission_set_group_id,
          permissionsetid AS permission_set_id,
-
+         isactive AS is_active,
 
          --metadata
          systemmodstamp AS system_mod_stamp,
