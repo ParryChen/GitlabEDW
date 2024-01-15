@@ -49,6 +49,9 @@ def get_costs_overview(base_url,org_id):
 
     data =  response.json()
 
+    extraction_start_date = date_today.replace(day=1)
+    extraction_end_date = date_today - timedelta(days=1)
+
     # upload this data to snowflake
 
 
