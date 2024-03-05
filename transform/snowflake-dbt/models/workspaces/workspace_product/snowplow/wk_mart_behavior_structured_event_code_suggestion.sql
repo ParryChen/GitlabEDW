@@ -11,7 +11,7 @@
 
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestions_context', 'fct_behavior_structured_event_code_suggestions_context'),
-    ('fct_behavior_structured_event_ide_extension_version', 'fct_behavior_structured_event_ide_extension_version'),
+    ('fct_behavior_structured_event_ide_extension_version', 'wk_fct_behavior_structured_event_ide_extension_version'),
     ('fct_behavior', 'fct_behavior_structured_event'),
     ('dim_behavior_event', 'dim_behavior_event')
 ]) }}
