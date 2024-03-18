@@ -117,6 +117,7 @@
       ON dim_subscription.dim_subscription_id = base_subscriptions.dim_subscription_id
     WHERE last_term_version = 1
 
+
 ), mart_charge_base AS (
 
     SELECT
