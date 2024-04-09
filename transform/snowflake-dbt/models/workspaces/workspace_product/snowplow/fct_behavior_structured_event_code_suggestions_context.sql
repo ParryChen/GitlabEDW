@@ -264,7 +264,7 @@ clicks AS (
 {{ dbt_audit(
     cte_ref="combined",
     created_by="@mdrussell",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2023-09-25",
     updated_date="2024-04-02"
 ) }}
