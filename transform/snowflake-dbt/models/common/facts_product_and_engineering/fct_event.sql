@@ -2,7 +2,8 @@
     tags=["mnpi_exception", "product"],
     materialized = "incremental",
     unique_key = "event_pk",
-    on_schema_change = "sync_all_columns"
+    on_schema_change = "sync_all_columns",
+    full_refresh=only_force_full_refresh()
 ) }}
 
 {{ simple_cte([
@@ -40,7 +41,7 @@ fct_events AS (
   
   {% if is_incremental() %}
 
-   WHERE event_created_at > (SELECT DATEADD(DAY, -30 , max(event_created_at)) FROM {{ this }})
+   WHERE event_created_at > (SELECT MAX(event_created_at) FROM {{ this }})
 
   {% endif %}
 
