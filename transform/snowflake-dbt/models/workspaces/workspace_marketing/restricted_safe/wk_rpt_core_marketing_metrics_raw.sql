@@ -53,6 +53,7 @@ WITH l2r_base AS (
         opp_created_date,
         sales_accepted_date,
         pipeline_created_date,
+        stage_1_discovery_date,
         stage_3_technical_evaluation_date,
         close_date
     FROM {{ref('rpt_lead_to_revenue')}}
@@ -154,7 +155,7 @@ WITH l2r_base AS (
         opp_account_demographics_geo              AS geo,
         parent_crm_account_upa_country            AS country,
         l2r_base.sales_qualified_source_name,
-        sales_accepted_date                       AS metric_date,
+        stage_1_discovery_date                    AS metric_date,
         'SAO'                                     AS metric,
         CASE 
             WHEN is_sao
@@ -164,13 +165,13 @@ WITH l2r_base AS (
         daily_allocated_target                    AS target_value
     FROM l2r_base
     LEFT JOIN target_prep
-        ON l2r_base.sales_accepted_date=target_prep.target_date
+        ON l2r_base.stage_1_discovery_date=target_prep.target_date
             AND l2r_base.opp_account_demographics_sales_segment=target_prep.crm_user_sales_segment
             AND l2r_base.opp_account_demographics_geo=target_prep.crm_user_geo
             AND l2r_base.opp_account_demographics_region=target_prep.crm_user_region
             AND l2r_base.opp_order_type=target_prep.order_type_name
             AND l2r_base.sales_qualified_source_name=target_prep.sales_qualified_source_name
-    WHERE (l2r_base.sales_accepted_date <= l2r_base.close_date
+    WHERE (l2r_base.stage_1_discovery_date <= l2r_base.close_date
         OR l2r_base.close_date IS NULL)
         AND target_prep.kpi_name = 'SAO'
 
@@ -197,7 +198,7 @@ WITH l2r_base AS (
         daily_allocated_target                    AS target_value
     FROM l2r_base
     LEFT JOIN target_prep
-        ON l2r_base.true_inquiry_date_pt=target_prep.target_date
+        ON l2r_base.pipeline_created_date=target_prep.target_date
             AND l2r_base.opp_account_demographics_sales_segment=target_prep.crm_user_sales_segment
             AND l2r_base.opp_account_demographics_geo=target_prep.crm_user_geo
             AND l2r_base.opp_account_demographics_region=target_prep.crm_user_region
@@ -230,7 +231,7 @@ WITH l2r_base AS (
 --         daily_allocated_target                    AS target_value
 --     FROM l2r_base
 --     LEFT JOIN s3_target_prep
---         ON l2r_base.true_inquiry_date_pt=s3_target_prep.target_date
+--         ON l2r_base.stage_3_technical_evaluation_date=s3_target_prep.target_date
 --             AND l2r_base.opp_account_demographics_sales_segment=s3_target_prep.segment
 --             AND l2r_base.opp_account_demographics_geo=s3_target_prep.geo
 --             AND l2r_base.opp_account_demographics_region=s3_target_prep.region
@@ -252,13 +253,13 @@ WITH l2r_base AS (
         opp_account_demographics_geo              AS geo,
         parent_crm_account_upa_country            AS country,
         l2r_base.sales_qualified_source_name,
-        pipeline_created_date                     AS metric_date,
+        close_date                                AS metric_date,
         'Closed Won'                              AS metric,
         dim_crm_opportunity_id                    AS metric_value,
         daily_allocated_target                    AS target_value
     FROM l2r_base
     LEFT JOIN target_prep
-        ON l2r_base.true_inquiry_date_pt=target_prep.target_date
+        ON l2r_base.close_date=target_prep.target_date
             AND l2r_base.opp_account_demographics_sales_segment=target_prep.crm_user_sales_segment
             AND l2r_base.opp_account_demographics_geo=target_prep.crm_user_geo
             AND l2r_base.opp_account_demographics_region=target_prep.crm_user_region
@@ -337,8 +338,7 @@ WITH l2r_base AS (
 ), final AS (
 
     SELECT
-        date_day AS metric_day,
-        first_day_of_week AS metric_week,
+        DATE_TRUNC(month, date_actual) AS metric_month,
         fiscal_quarter_name_fy AS metric_quarter,
         fiscal_year AS metric_fiscal_year,
         segment,
@@ -361,5 +361,5 @@ WITH l2r_base AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-03",
-    updated_date="2024-09-19",
+    updated_date="2024-09-24",
 ) }}

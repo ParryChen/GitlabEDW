@@ -5,8 +5,7 @@
 WITH final AS (
 
     SELECT
-        metric_day,
-        metric_week,
+        metric_month,
         metric_quarter,
         metric_fiscal_year,
         segment,
@@ -19,7 +18,7 @@ WITH final AS (
         target_value,
         COUNT(DISTINCT metric_value) AS aggregated_metric_value
     FROM {{ref('wk_rpt_core_marketing_metrics_raw')}}
-    {{dbt_utils.group_by(n=12)}} 
+    {{dbt_utils.group_by(n=11)}} 
 
 )
 
@@ -28,5 +27,5 @@ WITH final AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-03",
-    updated_date="2024-09-03",
+    updated_date="2024-09-24",
 ) }}
