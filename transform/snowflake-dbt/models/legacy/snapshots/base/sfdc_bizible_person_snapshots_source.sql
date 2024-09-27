@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('snapshots', 'sfdc_bizible_person_snapshots') }}
+    FROM {{ source('snapshots','sfdc_bizible_person_snapshots') }}
 
 ), deduped AS (
 
