@@ -7,7 +7,8 @@
 WITH final AS (
 
     SELECT
-      --id
+      --ids
+      dim_crm_person_snapshot_id,
       dim_crm_person_id,
       sfdc_record_id,
       bizible_person_id,

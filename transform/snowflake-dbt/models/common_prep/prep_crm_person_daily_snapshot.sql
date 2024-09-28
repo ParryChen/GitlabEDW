@@ -514,6 +514,7 @@ WITH biz_person AS (
 ), final AS (
 
     SELECT
+      {{ dbt_utils.generate_surrogate_key(['crm_person_final.dim_crm_person_id','snapshot_dates.date_id']) }} AS dim_crm_person_snapshot_id,
       crm_person_final.*,
       LOWER(COALESCE(
                      account_demographics_upa_country,

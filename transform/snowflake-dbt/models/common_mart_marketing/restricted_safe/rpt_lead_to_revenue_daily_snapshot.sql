@@ -3,9 +3,9 @@
 ) }}
 
 {{ simple_cte([
-    ('person_base','mart_crm_person_snapshot_daily'),
-    ('dim_crm_person','dim_crm_person_snapshot_daily'),
-    ('mart_crm_opportunity', 'mart_crm_opportunity_snapshot_daily'), 
+    ('person_base','mart_crm_person_daily_snapshot'),
+    ('dim_crm_person','dim_crm_person_daily_snapshot'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity_daily_snapshot'), 
     ('map_alternative_lead_demographics','map_alternative_lead_demographics'),
     ('mart_crm_touchpoint', 'mart_crm_touchpoint'),
     ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint'),
@@ -13,7 +13,7 @@
     ('dim_date','dim_date')
 ]) }}
 
-, person_base_with_tp AS (
+, person_base_with_tp AS ( 
 
     SELECT DISTINCT
   --IDs
@@ -708,6 +708,8 @@
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['cohort_base_combined.dim_crm_person_id','cohort_base_combined.dim_crm_btp_touchpoint_id','cohort_base_combined.dim_crm_batp_touchpoint_id','cohort_base_combined.dim_crm_opportunity_id']) }}
                                                  AS lead_to_revenue_id,
+    {{ dbt_utils.generate_surrogate_key(['cohort_base_combined.dim_crm_person_id','cohort_base_combined.dim_crm_btp_touchpoint_id','cohort_base_combined.dim_crm_batp_touchpoint_id','cohort_base_combined.dim_crm_opportunity_id','snapshot_id']) }}
+                                                 AS lead_to_revenue_snapshot_id,
     cohort_base_combined.*,
     --inquiry_date fields
     inquiry_date.fiscal_year                     AS inquiry_date_range_year,
@@ -778,5 +780,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-10-05",
-    updated_date="2024-09-27",
+    updated_date="2024-09-28",
   ) }}

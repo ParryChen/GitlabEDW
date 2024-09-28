@@ -10,6 +10,7 @@ WITH account_dims_mapping AS (
 ), crm_person AS (
 
     SELECT
+      dim_crm_person_snapshot_id,
       dim_crm_person_id,
       sfdc_record_id,
       bizible_person_id,
@@ -242,6 +243,8 @@ WITH account_dims_mapping AS (
 
     SELECT
     -- ids
+      crm_person.dim_crm_person_snapshot_id
+                                      AS dim_crm_person_snapshot_id,
       crm_person.dim_crm_person_id    AS dim_crm_person_id,
       crm_person.sfdc_record_id       AS sfdc_record_id,
       crm_person.bizible_person_id    AS bizible_person_id,
@@ -438,6 +441,7 @@ WITH account_dims_mapping AS (
   
   SELECT
   --IDs
+    person_final.dim_crm_person_snapshot_id,
     person_final.dim_crm_person_id,
 
   --Person Data
@@ -476,6 +480,7 @@ WITH account_dims_mapping AS (
   
   SELECT
   --IDs
+    person_final.dim_crm_person_snapshot_id,
     person_final.dim_crm_person_id,
   
   --Person Data
@@ -513,30 +518,34 @@ WITH account_dims_mapping AS (
 ), abm_tier_id AS (
 
     SELECT
-        dim_crm_person_id
+        dim_crm_person_id,
+        dim_crm_person_snapshot_id
     FROM inquiry_base
     UNION ALL
     SELECT
-        dim_crm_person_id
+        dim_crm_person_id,
+        dim_crm_person_snapshot_id
     FROM mql_base
 
 ), abm_tier_id_final AS (
 
     SELECT DISTINCT
-        dim_crm_person_id
+        dim_crm_person_id,
+        dim_crm_person_snapshot_id
     FROM abm_tier_id
 
 ), abm_tier_final AS (
   
   SELECT DISTINCT
+    abm_tier_id_final.dim_crm_person_snapshot_id,
     abm_tier_id_final.dim_crm_person_id,
     inquiry_base.is_abm_tier_inquiry,
     mql_base.is_abm_tier_mql
   FROM abm_tier_id_final
   LEFT JOIN inquiry_base
-      ON abm_tier_id_final.dim_crm_person_id=inquiry_base.dim_crm_person_id
+      ON abm_tier_id_final.dim_crm_person_snapshot_id=inquiry_base.dim_crm_person_snapshot_id
   LEFT JOIN mql_base
-    ON abm_tier_id_final.dim_crm_person_id=mql_base.dim_crm_person_id
+    ON abm_tier_id_final.dim_crm_person_snapshot_id=mql_base.dim_crm_person_snapshot_id
 
 ), final AS (
 
@@ -557,7 +566,7 @@ WITH account_dims_mapping AS (
     snapshot_last_day_of_fiscal_quarter
   FROM person_final
   LEFT JOIN abm_tier_final
-    ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
+    ON person_final.dim_crm_person_snapshot_id=abm_tier_final.dim_crm_person_snapshot_id
 
   {% if is_incremental() %}
   
