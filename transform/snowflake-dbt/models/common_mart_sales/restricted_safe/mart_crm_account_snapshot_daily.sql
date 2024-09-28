@@ -109,6 +109,7 @@
       dim_crm_account.zoominfo_account_phone,
       dim_crm_account.account_phone,
       dim_crm_account.abm_tier,
+      dim_crm_account.compensation_target_account,
       dim_crm_account.health_number,
       dim_crm_account.health_score_color,
       dim_crm_account.partner_account_iban_number,
@@ -211,6 +212,7 @@
       dim_crm_account.is_zi_aws_cloud_trail_present,
       dim_crm_account.is_zi_circle_ci_present,
       dim_crm_account.is_zi_bit_bucket_present,
+      dim_crm_account.is_abm_tier,
 
       --dates
       dim_crm_account.crm_account_created_date,
@@ -255,6 +257,17 @@
       fct_crm_account.decision_maker_count_linkedin,
       fct_crm_account.number_of_employees,
 
+      --snapshot dates
+      dim_crm_account.snapshot_date,
+      dim_crm_account.snapshot_id,
+      snapshot_dates.first_day_of_month                          AS snapshot_month,
+      snapshot_dates.fiscal_year                                 AS snapshot_fiscal_year,
+      snapshot_dates.fiscal_quarter_name_fy                      AS snapshot_fiscal_quarter_name,
+      snapshot_dates.first_day_of_fiscal_quarter                 AS snapshot_fiscal_quarter_date,
+      snapshot_dates.day_of_fiscal_quarter_normalised            AS snapshot_day_of_fiscal_quarter_normalised,
+      snapshot_dates.day_of_fiscal_year_normalised               AS snapshot_day_of_fiscal_year_normalised,
+      snapshot_dates.last_day_of_fiscal_quarter                  AS snapshot_last_day_of_fiscal_quarter,
+
       --metadata
       fct_crm_account.created_by_id,
       dim_crm_account.created_by_name,
@@ -273,6 +286,8 @@
         ON fct_crm_account.crm_account_owner_id = crm_account_owner.dim_crm_user_id
       LEFT JOIN dim_crm_user sales_development_team
         ON dim_crm_account.sales_development_rep = sales_development_team.dim_crm_user_id
+      LEFT JOIN {{ ref('prep_date') }} snapshot_dates
+        ON dim_crm_account.snapshot_id=snapshot_dates.date_id
 
 )
 
