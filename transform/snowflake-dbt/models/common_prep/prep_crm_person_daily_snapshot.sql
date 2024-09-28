@@ -5,7 +5,7 @@
 WITH biz_person AS (
 
     SELECT *
-    FROM {{ref('sfdc_bizible_person_snapshot_source')}}
+    FROM {{ref('sfdc_bizible_person_snapshots_source')}}
     WHERE is_deleted = 'FALSE' 
 
 ), biz_touchpoints AS (
