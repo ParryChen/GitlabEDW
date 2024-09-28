@@ -35,6 +35,7 @@ sources:
       - name: sfdc_account_snapshots
       - name: sfdc_bizible_attribution_touchpoint_snapshots
       - name: sfdc_bizible_touchpoint_snapshots
+      - name: sfdc_bizible_person_snapshots
       - name: sfdc_contact_snapshots
       - name: sfdc_lead_snapshots
       - name: sfdc_opportunity_snapshots
