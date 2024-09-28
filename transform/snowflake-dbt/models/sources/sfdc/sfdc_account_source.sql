@@ -161,7 +161,7 @@ renamed AS (
     NULL AS abm_tier_1_date,
     NULL AS abm_tier_2_date,
     NULL AS abm_tier_3_date,
-    fy22_new_logo_targets_list__c AS compensation_target_account,
+    fy22_new_logo_target_list__c AS compensation_target_account,
 
     --demandbase fields
     NULL AS demandbase_account_list,
