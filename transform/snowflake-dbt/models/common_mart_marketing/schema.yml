@@ -305,6 +305,134 @@ models:
         - name: six_sense_person_update_date
           description: The latest update date and time when 6sense Scores were updated.
         - name: six_sense_segments
+          description: The Person's 6QA segment.
+
+    - name: mart_crm_person_daily_snapshot
+      description: Model with person and MQL business logic, snapshotted daily.
+      columns:
+        - name: dim_crm_person_snapshot_id
+          description: The primary key - surrogate of dim_crm_person_id and snapshot_id. 
+          data_tests:
+              - not_null
+              - unique
+        - name: dim_crm_person_id
+          description: The surrogate person ID from SFDC. 
+          data_tests:
+              - not_null
+          tags: ["tdf", "mart", "sales_funnel"]
+        - name: sdr_sales_segment
+          description: Sales segment of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
+        - name: sdr_region
+          description: Region of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
+        - name: bdr_prospecting_status
+          description: Indicates whether the account is actively being prospected by a BDR.
+        - name: inferred_mql_date_first
+          description: The SFDC Salesforce MQL Date - first occurrence in date format.
+        - name: inferred_mql_datetime_first_pt
+          description: The SFDC Salesforce MQL Date - first occurrence in datetime format, Pacific Timezone. 
+        - name: inferred_mql_datetime_first
+          description: The SFDC Salesforce MQL Date - first occurrence in datetime format.
+        - name: inferred_mql_date_latest
+          description: The SFDC Salesforce MQL Date - last occurrence in date format.
+        - name: inferred_mql_datetime_latest_pt
+          description: The SFDC Salesforce MQL Date - last occurrence in datetime format, Pacific Timezone. 
+        - name: inferred_mql_datetime_latest
+          description: The SFDC Salesforce MQL Date - last occurrence in datetime format.
+        - name: is_bdr_sdr_worked_inferred_mql
+          description: Custom flag that indicates if a lead/contact skipped the MQL Status and was worked by a SDR/BDR afterwards. 
+        - name: traction_first_response_time
+          description: The response time from Traction. 
+        - name: traction_first_response_time_seconds
+          description: The response time from Traction in seconds. 
+        - name: traction_response_time_in_business_hours
+          description: The response time from Traction, based only in working hours for the user/rep. 
+        - name: propensity_to_purchase_score_date
+          description: This field indicates the date when most recent probability to purchase score was calculated.
+        - name: propensity_to_purchase_score_group
+          description: This field indicates the propensity to purchase score, 5 being the highest probability to purchase.
+        - name: pql_namespace_creator_job_description
+          description: namespace creator self-described job description
+        - name: pql_namespace_id
+          description: ID of the PQL's namespace, from SFDC. 
+        - name: pql_namespace_name
+          description: Name of the PQL's namespace, from SFDC. 
+        - name: pql_namespace_users
+          description: number of namespace users
+        - name: is_product_qualified_lead
+          description: Whether or not the lead is a PQL. 
+        - name: propensity_to_purchase_insights
+          description: This field provides insights into the probability score of a record to purchase.
+        - name: is_ptp_contact
+          description: This field indicates if the record has a calculated propensity to purchase score.
+        - name: propensity_to_purchase_namespace_id
+          description: This field indicates the namespace ID that has been scored for propensity to purchase.
+        - name: propensity_to_purchase_past_insights
+          description: This field provides insights into the previous probability score of a record to purchase.
+        - name: propensity_to_purchase_past_score_group
+          description: This field indicates the previous propensity to purchase score a user had.
+        - name: propensity_to_purchase_days_since_trial_start
+          description: This field indicates the number of days that passed since this user started a trial.
+        - name: is_partner_recalled
+          description: A boolean field from Salesforce on the lead and contact, these are persons taken back by GitLab when the person was previously passed to partners. The partner had exceeded the time period in which they were supposed to qualify the lead, so they return to GitLab’s possession
+        - name: is_abm_tier_inquiry
+          description: A flag that indicates whether or not the person's account was in an ABM Tier at the time of Inquiry
+        - name: is_abm_tier_mql
+          description: A flag that indicates whether or not the person's account was in an ABM Tier at the time of MQL
+        - name: sfdc_record_type
+          description: Shows if the person record is a lead or contact in SFDC.
+        - name: is_high_priority
+          description: A person-level flag to indicate if the person is a high prioirty person, according to Salesforce field logic. 
+        - name: lead_score_classification
+          description: The Salesforce grade of the lead score for a lead/contact. 
+        - name: is_defaulted_trial
+          description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+        - name: bizible_mql_touchpoint_id
+          description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_touchpoint_date
+          description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_form_url
+          description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_sfdc_campaign_id
+          description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_ad_campaign_name
+          description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_marketing_channel
+          description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_mql_marketing_channel_path
+          description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date. 
+        - name: bizible_most_recent_touchpoint_id
+          description: The bizible touchpoint id, of the most recent touchpoint.  
+        - name: bizible_most_recent_touchpoint_date
+          description: The bizible touchpoint date, of the most recent touchpoint.  
+        - name: bizible_most_recent_form_url
+          description: The bizible touchpoint form url,of the most recent touchpoint. 
+        - name: bizible_most_recent_sfdc_campaign_id
+          description: The sfdc campaign id, of the most recent touchpoint. 
+        - name: bizible_most_recent_ad_campaign_name
+          description: The bizible touchpoint ad campaign name, of the most recent touchpoint.
+        - name: bizible_most_recent_marketing_channel
+          description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
+        - name: bizible_most_recent_marketing_channel_path
+          description: The bizible touchpoint marketing channel path, of the most recent touchpoint.  
+        - name: net_arr_stage_1
+          description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+        - name: has_six_sense_6_qa
+          description: The 6QA status of the person for the product.
+        - name: six_sense_account_6_qa_end_date
+          description: The date the person's account was disqualified from 6QA status 
+        - name: six_sense_account_6_qa_start_date
+          description: The date the person's account qualified for 6QA status 
+        - name: six_sense_account_buying_stage
+          description: The 6QA buying stage of the person's account
+        - name: six_sense_account_profile_fit
+          description: A measure of how similar a person's company is to the ideal customer profile.
+        - name: six_sense_person_grade
+          description: The 6Sense gradation of a person's engagement score. 
+        - name: six_sense_person_profile_fit
+          description: A measure of how similar a person is to the ideal customer profile.
+        - name: six_sense_person_update_date
+          description: The latest update date and time when 6sense Scores were updated.
+        - name: six_sense_segments
           description: The Person's 6QA segment. 
 
     - name: mart_marketing_contact_no_pii

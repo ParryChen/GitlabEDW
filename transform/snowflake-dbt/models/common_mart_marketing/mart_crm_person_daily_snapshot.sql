@@ -15,6 +15,7 @@
 , final AS (
 
     SELECT
+      
       fct_crm_person.dim_crm_person_id,
       dim_crm_person.dim_crm_user_id,
       dim_crm_person.dim_crm_account_id,

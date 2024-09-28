@@ -1,7 +1,7 @@
 {{ simple_cte([
-    ('dim_crm_account', 'dim_crm_account_snapshot_daily'),
-    ('fct_crm_account', 'fct_crm_account_snapshot_daily'),
-    ('dim_crm_user', 'dim_crm_user_snapshot_daily')
+    ('dim_crm_account', 'dim_crm_account_daily_snapshot'),
+    ('fct_crm_account', 'fct_crm_account_daily_snapshot'),
+    ('dim_crm_user', 'dim_crm_user_daily_snapshot')
     ])
 
 }},
@@ -10,9 +10,11 @@
 
     SELECT
        --primary key
-      dim_crm_account.dim_crm_account_id,
+      
 
       --surrogate keys
+      fct_crm_account.crm_account_snapshot_id,
+      dim_crm_account.dim_crm_account_id,
       fct_crm_account.dim_parent_crm_account_id,
       fct_crm_account.dim_crm_user_id,
       fct_crm_account.merged_to_account_id,
@@ -281,7 +283,7 @@
 
       FROM dim_crm_account
       INNER JOIN fct_crm_account
-        ON dim_crm_account.dim_crm_account_id = fct_crm_account.dim_crm_account_id
+        ON dim_crm_account.crm_account_snapshot_id = fct_crm_account.crm_account_snapshot_id
       LEFT JOIN dim_crm_user crm_account_owner
         ON fct_crm_account.crm_account_owner_id = crm_account_owner.dim_crm_user_id
       LEFT JOIN dim_crm_user sales_development_team
