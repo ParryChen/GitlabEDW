@@ -205,6 +205,8 @@ models:
 
   - name: sfdc_bizible_attribution_touchpoint_snapshots_source
     description: Attribution touchpoints from Bizible loaded into Salesforce.
+  - name: sfdc_bizible_person_snapshots_source
+    description: Bizible person data from Bizible, loaded into Salesforce.
   - name: sfdc_bizible_touchpoint_snapshots_source
     description: Attribution touchpoints from Bizible loaded into Salesforce.
   - name: sfdc_opportunity_snapshots_base

@@ -10,10 +10,9 @@
 
     SELECT
        --primary key
-      
-
-      --surrogate keys
       fct_crm_account.crm_account_snapshot_id,
+      
+      --surrogate keys
       dim_crm_account.dim_crm_account_id,
       fct_crm_account.dim_parent_crm_account_id,
       fct_crm_account.dim_crm_user_id,
