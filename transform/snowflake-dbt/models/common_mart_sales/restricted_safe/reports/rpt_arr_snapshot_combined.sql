@@ -99,5 +99,6 @@ final AS (
 
 )
 
-SELECT *
+SELECT *,
+test as test
 FROM final
