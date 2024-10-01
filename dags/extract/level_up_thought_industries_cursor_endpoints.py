@@ -66,6 +66,7 @@ endpoint_classes = (
     "Meetings",
     "Clients",
     "Coupons",
+    "AssessmentAttempts",
 )
 extract_tasks = []
 

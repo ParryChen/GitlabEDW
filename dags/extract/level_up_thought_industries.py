@@ -65,7 +65,6 @@ endpoint_classes = (
     "LearningPathActions",
     "EmailCaptures",
     "CodeRedemptions",
-    "AssessmentAttempts",
 )
 extract_tasks = []
 
