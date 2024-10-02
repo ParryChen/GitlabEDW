@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('zuora_order', 'zuora_order_source'),
     ('zuora_order_action_rate_plan', 'zuora_query_api_order_action_rate_plan_source'),

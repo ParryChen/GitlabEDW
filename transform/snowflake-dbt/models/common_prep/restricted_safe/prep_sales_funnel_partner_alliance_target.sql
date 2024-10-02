@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
       ('dim_date', 'dim_date'),
       ('sheetload_sales_funnel_partner_alliance_targets_matrix_source', 'sheetload_sales_funnel_partner_alliance_targets_matrix_source')

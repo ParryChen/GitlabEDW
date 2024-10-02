@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH team_member AS (
 
   SELECT DISTINCT

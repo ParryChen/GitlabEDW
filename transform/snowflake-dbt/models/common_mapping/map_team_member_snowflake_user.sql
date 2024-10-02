@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH snowflake_users AS (
   SELECT *
   FROM {{ ref('snowflake_show_users_source') }}

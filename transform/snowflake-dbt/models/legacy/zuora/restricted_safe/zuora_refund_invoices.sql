@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH invoices AS (
 
     SELECT * FROM {{ref('zuora_invoice')}}

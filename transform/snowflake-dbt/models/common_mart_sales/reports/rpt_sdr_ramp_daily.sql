@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('bamboohr_job_info_current_division_base','bamboohr_job_info_current_division_base'),
     ('sheetload_mapping_sdr_sfdc_bamboohr','sheetload_mapping_sdr_sfdc_bamboohr'),

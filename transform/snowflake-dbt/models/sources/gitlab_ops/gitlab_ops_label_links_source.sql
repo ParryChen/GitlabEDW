@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH
 {{ distinct_source(source=source('gitlab_ops', 'label_links'))}}
 

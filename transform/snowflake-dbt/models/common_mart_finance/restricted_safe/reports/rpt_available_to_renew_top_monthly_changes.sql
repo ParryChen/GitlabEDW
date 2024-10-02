@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('mart_atr_snapshot', 'mart_available_to_renew_snapshot_model'),
     ('dim_date', 'dim_date')

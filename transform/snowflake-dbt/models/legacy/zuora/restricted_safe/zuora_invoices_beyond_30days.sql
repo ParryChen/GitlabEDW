@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {%
 set age_of_invoice = "datediff(day, zuora_invoice.due_date, CURRENT_DATE)"
 %}

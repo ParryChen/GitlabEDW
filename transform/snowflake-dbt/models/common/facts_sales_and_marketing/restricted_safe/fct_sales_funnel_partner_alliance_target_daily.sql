@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('fct_sales_funnel_partner_alliance_target', 'fct_sales_funnel_partner_alliance_target'),
     ('prep_date','prep_date')

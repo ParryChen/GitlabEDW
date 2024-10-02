@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH  greenhouse_metrics_unpivoted AS (
     
      {{ dbt_utils.unpivot(relation=ref('greenhouse_sourcer_base'), cast_to='FLOAT', 

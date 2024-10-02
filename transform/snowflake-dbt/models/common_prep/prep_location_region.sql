@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ generate_single_field_dimension(model_name="sfdc_users_source",
                                    id_column="user_geo",
                                    id_column_name="dim_location_region_id",

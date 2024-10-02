@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
       ('prep_user_hierarchy', 'prep_crm_user_hierarchy'),
       ('sales_qualified_source', 'prep_sales_qualified_source'),

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ omamori_incremental_source('entity_data_external') }}
 
 renamed AS (

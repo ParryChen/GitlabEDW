@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH employees AS (
   -- Attempts to get the most recent username for a team member
   SELECT DISTINCT

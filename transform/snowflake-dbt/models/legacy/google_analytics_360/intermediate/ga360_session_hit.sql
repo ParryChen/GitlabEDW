@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
 	SELECT *
 	FROM {{ ref('ga360_session_hit_source') }}

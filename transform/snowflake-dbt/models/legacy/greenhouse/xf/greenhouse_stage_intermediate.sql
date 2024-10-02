@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set repeated_column_names = 
         "job_id,
         requisition_id,

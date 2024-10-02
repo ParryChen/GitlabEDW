@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH all_accounts AS (
   SELECT DISTINCT crm_account_id
   FROM {{ ref('model_mart_crm_account_id') }}

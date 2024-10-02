@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 -- non-incremental, so that 'week_number' field can be calculated correctly
 
 WITH

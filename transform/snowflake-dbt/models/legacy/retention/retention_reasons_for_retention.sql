@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH raw_mrr_totals_levelled AS (
 
     SELECT *

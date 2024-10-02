@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('usage_ping_metrics','sheetload_usage_ping_metrics_sections_source')
 ]) }}

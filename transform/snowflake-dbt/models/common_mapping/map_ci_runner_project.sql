@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('source', 'gitlab_dotcom_ci_runner_projects_source'),
     ('dim_date', 'dim_date'),

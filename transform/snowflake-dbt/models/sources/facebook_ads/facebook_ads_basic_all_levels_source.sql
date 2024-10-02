@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
   SELECT *
   FROM {{ source('facebook_ads','basic_all_levels') }}

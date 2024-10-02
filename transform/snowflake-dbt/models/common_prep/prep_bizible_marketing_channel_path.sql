@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ generate_single_field_dimension (
     model_name="map_bizible_marketing_channel_path",
     id_column="bizible_marketing_channel_path_name_grouped",

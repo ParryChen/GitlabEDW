@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte ([
   ('gitlab_namespaces', 'gitlab_dotcom_namespaces_source'),
   ('gitlab_members', 'gitlab_dotcom_members_source'),

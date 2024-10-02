@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set repeated_column_names = 
     "greenhouse_recruiting_xf.application_id,
       department_name::VARCHAR(100)                                                 AS department_name,

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 -- depends_on: {{ ref('zuora_excluded_accounts') }}
 
 WITH source AS (

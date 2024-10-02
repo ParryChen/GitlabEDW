@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('geozones', 'prep_geozone'),
     ('location_factor', 'prep_location_factor'),

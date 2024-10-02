@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set repeated_column_metrics = 
     "COUNT(CASE WHEN capture_month = 'application_month' THEN application_id ELSE NULL END) AS total_candidates_applied,
     SUM(CASE WHEN capture_month = 'application_month' THEN accepted_offer ELSE NULL END)    AS total_offers_based_on_application_month,

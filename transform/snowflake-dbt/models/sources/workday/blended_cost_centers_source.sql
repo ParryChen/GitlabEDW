@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH cost_centers_snapshots_source AS (
   SELECT *
   FROM {{ ref('workday_cost_centers_snapshots_source') }}

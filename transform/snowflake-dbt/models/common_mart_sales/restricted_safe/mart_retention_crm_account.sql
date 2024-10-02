@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('dim_date', 'dim_date'),
     ('dim_crm_account', 'dim_crm_account'),

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{
     simple_cte([
         ('survey_source', 'qualtrics_post_purchase_survey_responses_source')

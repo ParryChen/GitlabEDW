@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([('version_hosts_source', 'version_hosts_source')]) }}
 
 , renamed AS (

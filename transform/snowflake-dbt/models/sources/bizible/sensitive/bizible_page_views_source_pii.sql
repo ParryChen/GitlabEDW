@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
 
     SELECT {{ nohash_sensitive_columns('bizible_page_views_source', 'page_view_id') }}

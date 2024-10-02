@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH prep_team_member_history AS (
   SELECT *
   FROM {{ ref('prep_team_member_history') }}

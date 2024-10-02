@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH dim_product_detail AS (
 
     SELECT DISTINCT

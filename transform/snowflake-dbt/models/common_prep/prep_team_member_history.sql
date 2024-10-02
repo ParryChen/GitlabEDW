@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH bamboohr_employee_id_mapping_source AS (
   SELECT *
   FROM {{ ref('bamboohr_id_employee_number_mapping_source') }}

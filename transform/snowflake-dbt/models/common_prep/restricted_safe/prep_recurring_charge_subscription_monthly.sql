@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 /* grain: one record per subscription per month */
 {{ simple_cte([
     ('zuora_rate_plan', 'zuora_rate_plan_source'),

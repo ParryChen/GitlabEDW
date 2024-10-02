@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('prep_ptpf_scores_by_user', 'prep_ptpf_scores_by_user'),
     ('prep_ptpt_scores_by_user', 'prep_ptpt_scores_by_user'),

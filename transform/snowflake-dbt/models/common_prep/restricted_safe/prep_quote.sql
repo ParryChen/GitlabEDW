@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH sfdc_zqu_quote_source AS (
 
     SELECT *

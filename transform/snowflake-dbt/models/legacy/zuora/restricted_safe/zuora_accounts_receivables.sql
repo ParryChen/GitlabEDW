@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 -- this can't be an incremental model because of the day_range calculation
 WITH zuora_invoice_base AS (
 

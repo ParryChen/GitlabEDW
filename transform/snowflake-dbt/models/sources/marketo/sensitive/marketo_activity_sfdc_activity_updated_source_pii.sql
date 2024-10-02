@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
 
     SELECT {{ nohash_sensitive_columns('marketo_activity_sfdc_activity_updated_source', 'marketo_activity_sfdc_activity_updated_id') }}

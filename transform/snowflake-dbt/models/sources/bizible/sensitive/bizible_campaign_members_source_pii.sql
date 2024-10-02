@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
 
     SELECT {{ nohash_sensitive_columns('bizible_campaign_members_source', 'campaign_member_id') }}

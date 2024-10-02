@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set lines_to_repeat %}
      date_actual,
      SUM(weighted_deviated_from_comp_calc) AS sum_weighted_deviated_from_comp_calc,

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('fct_crm_opportunity','fct_crm_opportunity_7th_day_weekly_snapshot_aggregate'),
     ('dim_date', 'dim_date'),

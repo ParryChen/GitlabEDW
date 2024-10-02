@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH team_status_dup AS (
   SELECT *
   FROM {{ ref('fct_team_status') }}

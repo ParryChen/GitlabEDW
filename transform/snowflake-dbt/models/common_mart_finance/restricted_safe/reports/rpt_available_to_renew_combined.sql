@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH snapshot_dates AS (
     -- Use the 8th calendar day up to 2024-03-01 and 5th calendar day after
     SELECT DISTINCT

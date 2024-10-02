@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('mart_crm_opportunity','mart_crm_opportunity'),
     ('dim_crm_user','dim_crm_user')

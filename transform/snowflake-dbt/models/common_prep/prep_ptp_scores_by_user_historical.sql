@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set columns = ["dim_marketing_contact_id", "score_group", "ptp_source", "last_score_date", "valid_from", "valid_to"] %}
 
 {{ simple_cte([

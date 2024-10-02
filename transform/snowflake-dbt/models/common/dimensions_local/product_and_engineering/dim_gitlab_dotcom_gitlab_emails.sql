@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set column_name = 'notification_email_handle' %}
 
 WITH gitlab_dotcom_members AS (

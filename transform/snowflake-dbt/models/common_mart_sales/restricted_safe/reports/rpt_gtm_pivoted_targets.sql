@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('targets', 'fct_sales_funnel_target_daily')

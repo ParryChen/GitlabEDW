@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {% set lines_to_repeat =
           "DATE_TRUNC(month,hire_date_mod)                                                           AS hire_month,
           SUM(IFF(job_opening_type = 'New Hire' AND hire_type != 'Transfer',1,0))                    AS new_hire,

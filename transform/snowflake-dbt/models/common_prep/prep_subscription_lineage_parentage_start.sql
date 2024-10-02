@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 with source as (
 
 	SELECT * FROM {{ref('prep_subscription_lineage')}}

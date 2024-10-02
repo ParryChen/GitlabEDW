@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('bamboohr_locality','blended_employee_mapping_source'),
     ('locality','dim_locality')

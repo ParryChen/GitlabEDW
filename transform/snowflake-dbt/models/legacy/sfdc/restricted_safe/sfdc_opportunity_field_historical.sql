@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 -- fields with corresponding columns in sfdc_opportunity_xf
 {% set fields_to_use = [
     'amount','closedate','forecastcategoryname','incremental_acv_2__c',

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('map_merged_crm_account', 'map_merged_crm_account'),
     ('zuora_rate_plan', 'zuora_rate_plan_source'),

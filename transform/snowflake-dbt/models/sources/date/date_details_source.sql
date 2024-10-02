@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH date_spine AS (
 
   {{ dbt_utils.date_spine(

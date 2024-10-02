@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('ptpl_scores', 'ptpl_scores_source'),
     ('sfdc_lead_source', 'sfdc_lead_source')

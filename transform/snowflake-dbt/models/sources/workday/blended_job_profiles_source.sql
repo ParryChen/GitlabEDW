@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH job_profiles_snapshots_source AS (
   SELECT *
   FROM {{ ref('job_profiles_snapshots_source') }}

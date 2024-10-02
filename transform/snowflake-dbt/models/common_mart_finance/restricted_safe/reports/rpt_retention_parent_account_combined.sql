@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
  ('rpt_retention_parent_account', 'rpt_retention_parent_account'),
  ('rpt_retention_future_parent_account', 'rpt_retention_future_parent_account')

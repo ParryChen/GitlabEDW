@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
     ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),

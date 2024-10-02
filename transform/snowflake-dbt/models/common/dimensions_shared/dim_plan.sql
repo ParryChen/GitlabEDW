@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_gitlab_dotcom_plan') }}

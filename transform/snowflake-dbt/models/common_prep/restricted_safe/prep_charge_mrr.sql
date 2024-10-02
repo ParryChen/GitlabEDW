@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([
     ('prep_date', 'prep_date'),
     ('prep_charge', 'prep_charge')

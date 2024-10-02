@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH cost_center AS (
 
   /* We have a Islands problem in the cost_center calculation

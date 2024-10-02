@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 -- depends_on: {{ ref('projects_part_of_product_ops') }}
 -- depends_on: {{ ref('engineering_productivity_metrics_projects_to_include') }}
 -- These data models are required for this data model based on https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/models/staging/gitlab_ops/xf/gitlab_ops_merge_requests_xf.sql

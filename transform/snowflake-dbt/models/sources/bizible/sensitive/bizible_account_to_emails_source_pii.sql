@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH source AS (
 
     SELECT {{ nohash_sensitive_columns('bizible_account_to_emails_source', 'account_to_email_id') }}

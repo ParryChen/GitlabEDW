@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ level_up_intermediate('email_captures') }}
 
 users AS (

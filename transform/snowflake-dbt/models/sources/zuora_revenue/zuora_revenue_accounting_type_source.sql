@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH zuora_revenue_accounting_type AS (
 
     SELECT *

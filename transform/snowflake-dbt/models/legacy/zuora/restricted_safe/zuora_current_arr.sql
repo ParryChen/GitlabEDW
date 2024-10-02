@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 with subscription as (
 
   SELECT * FROM {{ref('zuora_subscription')}}

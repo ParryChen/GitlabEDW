@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH zendesk_tickets AS (
 
     SELECT {{ dbt_utils.star(from=ref('zendesk_tickets_source')) }}

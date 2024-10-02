@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 with mrr_totals_levelled AS (
 
        SELECT * FROM {{ref('mart_arr')}}

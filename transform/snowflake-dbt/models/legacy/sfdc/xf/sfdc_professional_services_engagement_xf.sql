@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 with sfdc_ps_engagement AS (
 
     SELECT * 

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 {{ simple_cte([('prep_gitlab_dotcom_plan', 'prep_gitlab_dotcom_plan'),
                ('dim_date', 'dim_date')
 ])}}

@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
+
 WITH product_tier_mapping AS (
     
     SELECT DISTINCT 
