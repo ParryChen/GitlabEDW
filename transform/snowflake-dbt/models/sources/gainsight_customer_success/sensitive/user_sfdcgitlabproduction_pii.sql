@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi","gainsight"]
+    tags=["mnpi","gainsight"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH source AS (

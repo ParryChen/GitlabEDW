@@ -1,6 +1,7 @@
 {{ config(
     materialized="incremental",
-    unique_key="crm_opportunity_snapshot_id"
+    unique_key="crm_opportunity_snapshot_id",
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -181,8 +182,8 @@ final AS (
 
     -- Pipeline Velocity Account and Opp Owner Fields and Key Reporting Fields
     fct_crm_opportunity.opportunity_owner_user_segment,
-    
-    
+
+
     dim_crm_user_hierarchy.crm_user_sales_segment                           AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                                     AS report_geo,
     dim_crm_user_hierarchy.crm_user_region                                  AS report_region,
@@ -332,7 +333,7 @@ final AS (
     stage_5_negotiating_date.fiscal_quarter_name_fy                 AS stage_5_negotiating_fiscal_quarter_name,
     stage_5_negotiating_date.fiscal_year                            AS stage_5_negotiating_fiscal_year,
     stage_6_awaiting_signature_date.date_actual                     AS stage_6_awaiting_signature_date,
-    stage_6_awaiting_signature_date.date_actual                     AS stage_6_awaiting_signature_date_date, -- added to maintain workspace model temporarily 
+    stage_6_awaiting_signature_date.date_actual                     AS stage_6_awaiting_signature_date_date, -- added to maintain workspace model temporarily
     stage_6_awaiting_signature_date.first_day_of_month              AS stage_6_awaiting_signature_date_month,
     stage_6_awaiting_signature_date.first_day_of_fiscal_quarter     AS stage_6_awaiting_signature_date_fiscal_quarter_date,
     stage_6_awaiting_signature_date.fiscal_quarter_name_fy          AS stage_6_awaiting_signature_date_fiscal_quarter_name,
@@ -452,7 +453,7 @@ final AS (
     fct_crm_opportunity.forecasted_churn_for_clari,
     fct_crm_opportunity.override_arr_basis_clari,
     fct_crm_opportunity.cycle_time_in_days,
-    
+
     --PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,
     fct_crm_opportunity.ptc_predicted_renewal_risk_category
@@ -505,16 +506,16 @@ final AS (
     ON fct_crm_opportunity.sales_last_activity_date = sales_last_activity_date.date_actual
   LEFT JOIN dim_date technical_evaluation_date
     ON fct_crm_opportunity.technical_evaluation_date = technical_evaluation_date.date_actual
-  LEFT JOIN dim_date arr_created_date 
+  LEFT JOIN dim_date arr_created_date
     ON fct_crm_opportunity.arr_created_date = arr_created_date.date_actual
   LEFT JOIN dim_crm_account AS partner_account
     ON fct_crm_opportunity.partner_account = partner_account.dim_crm_account_id
-      AND fct_crm_opportunity.snapshot_id = partner_account.snapshot_id 
+      AND fct_crm_opportunity.snapshot_id = partner_account.snapshot_id
   LEFT JOIN dim_crm_account AS fulfillment_partner
     ON fct_crm_opportunity.fulfillment_partner = fulfillment_partner.dim_crm_account_id
       AND fct_crm_opportunity.snapshot_id = fulfillment_partner.snapshot_id
   {% if is_incremental() %}
-  
+
   WHERE fct_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
   {% endif %}

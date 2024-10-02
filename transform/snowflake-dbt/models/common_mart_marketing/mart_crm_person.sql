@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -119,13 +120,13 @@
       initial_recycle_date.date_day            AS initial_recycle_date,
       initial_recycle_date_pt.date_day         AS initial_recycle_date_pt,
       initial_recycle_date.first_day_of_month  AS initial_recycle_month,
-      initial_recycle_date_pt.first_day_of_month 
+      initial_recycle_date_pt.first_day_of_month
                                                AS initial_recycle_month_pt,
       most_recent_recycle_date.date_day        AS most_recent_recycle_date,
       most_recent_recycle_date_pt.date_day     AS most_recent_recycle_date_pt,
-      most_recent_recycle_date.first_day_of_month           
+      most_recent_recycle_date.first_day_of_month
                                                AS most_recent_recycle_month,
-      most_recent_recycle_date_pt.first_day_of_month       
+      most_recent_recycle_date_pt.first_day_of_month
                                                AS most_recent_recycle_month_pt,
       fct_crm_person.high_priority_datetime,
       dim_crm_person.email_domain,
@@ -167,7 +168,7 @@
       dim_crm_person.six_sense_person_grade,
       dim_crm_person.six_sense_person_profile,
       dim_crm_person.six_sense_person_update_date,
-      dim_crm_person.six_sense_segments,  
+      dim_crm_person.six_sense_segments,
       dim_crm_person.is_defaulted_trial,
       dim_crm_person.lead_score_classification,
       fct_crm_person.ga_client_id,
@@ -210,7 +211,7 @@
       dim_crm_person.account_demographics_employee_count,
       dim_crm_person.account_demographics_max_family_employee,
       dim_crm_person.account_demographics_upa_country,
-      dim_crm_person.account_demographics_upa_state,  
+      dim_crm_person.account_demographics_upa_state,
       dim_crm_person.account_demographics_upa_city,
       dim_crm_person.account_demographics_upa_street,
       dim_crm_person.account_demographics_upa_postal_code,
@@ -218,7 +219,7 @@
       dim_crm_person.leandata_matched_account_employee_count,
       dim_crm_person.leandata_matched_account_sales_segment,
       dim_crm_person.employee_bucket,
-      dim_crm_person.zoominfo_phone_number, 
+      dim_crm_person.zoominfo_phone_number,
       dim_crm_person.zoominfo_mobile_phone_number,
       dim_crm_person.zoominfo_do_not_call_direct_phone,
       dim_crm_person.zoominfo_do_not_call_mobile_phone,
@@ -242,7 +243,7 @@
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
-      
+
       --MQL and Most Recent Touchpoint info
       dim_crm_person.bizible_mql_touchpoint_id,
       dim_crm_person.bizible_mql_touchpoint_date,
@@ -341,7 +342,7 @@
       ON fct_crm_person.worked_date_id = worked_date.date_id
     LEFT JOIN dim_date AS worked_date_pt
       ON fct_crm_person.worked_date_pt_id = worked_date_pt.date_id
-    LEFT JOIN dim_crm_user 
+    LEFT JOIN dim_crm_user
       ON fct_crm_person.dim_crm_user_id = dim_crm_user.dim_crm_user_id
     LEFT JOIN dim_crm_user_hierarchy
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
@@ -354,4 +355,4 @@
     updated_by="@rkohnke",
     created_date="2020-12-07",
     updated_date="2024-07-31",
-  ) }}  
+  ) }}

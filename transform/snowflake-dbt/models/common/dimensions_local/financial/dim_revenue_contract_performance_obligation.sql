@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH performance_obligation_source AS (
@@ -83,7 +84,7 @@ WITH performance_obligation_source AS (
       performance_obligation_template_name,
       performance_obligation_template_description,
       performance_obligation_template_version,
-      
+
       -- meta data
       performance_obligation_template_created_by
       performance_obligation_template_created_date,
@@ -107,5 +108,5 @@ WITH performance_obligation_source AS (
     updated_by="@michellecooper",
     created_date="2021-06-21",
     updated_date="2021-06-21",
-    ) 
+    )
  }}

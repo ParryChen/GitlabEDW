@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"] 
+    tags=["mnpi_exception"] ,
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH bizible_attribution_touchpoints AS (
@@ -27,7 +28,7 @@ WITH bizible_attribution_touchpoints AS (
 
 ), opps_per_touchpoint AS (
 
-    SELECT 
+    SELECT
       touchpoint_id,
       COUNT(DISTINCT opportunity_id) AS opps_per_touchpoint
     FROM bizible_attribution_touchpoints
@@ -66,7 +67,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_count_u_shaped,
       bizible_attribution_touchpoints.bizible_count_w_shaped,
       bizible_attribution_touchpoints.bizible_count_custom_model,
-	
+
 	-- touchpoint weight info
       bizible_attribution_touchpoints.bizible_weight_full_path,
       bizible_attribution_touchpoints.bizible_weight_custom_model,
@@ -74,7 +75,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_weight_lead_conversion,
       bizible_attribution_touchpoints.bizible_weight_u_shaped,
       bizible_attribution_touchpoints.bizible_weight_w_shaped,
-     
+
 	  -- touchpoint revenue info
       bizible_attribution_touchpoints.bizible_revenue_full_path,
       bizible_attribution_touchpoints.bizible_revenue_custom_model,
@@ -89,7 +90,7 @@ WITH bizible_attribution_touchpoints AS (
       ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
     LEFT JOIN opportunity_dimensions
       ON bizible_attribution_touchpoints.opportunity_id = opportunity_dimensions.dim_crm_opportunity_id
-    LEFT JOIN  campaigns_per_opp 
+    LEFT JOIN  campaigns_per_opp
       ON bizible_attribution_touchpoints.opportunity_id =  campaigns_per_opp.opportunity_id
     LEFT JOIN opps_per_touchpoint
       ON bizible_attribution_touchpoints.touchpoint_id = opps_per_touchpoint.touchpoint_id

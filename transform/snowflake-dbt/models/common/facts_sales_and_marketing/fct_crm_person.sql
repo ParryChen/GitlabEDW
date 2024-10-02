@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH account_dims_mapping AS (
@@ -51,7 +52,7 @@ WITH account_dims_mapping AS (
     FROM {{ref('prep_crm_person')}}
 
 ), account_history_final AS (
- 
+
   SELECT
     account_id_18 AS dim_crm_account_id,
     owner_id AS dim_crm_user_id,
@@ -239,7 +240,7 @@ WITH account_dims_mapping AS (
       {{ get_date_id('inquiry_inferred_datetime') }}                                                            AS inquiry_inferred_datetime_id,
       {{ get_date_pt_id('inquiry_inferred_datetime') }}                                                         AS inquiry_inferred_datetime_pt_id,
       LEAST(COALESCE(inquiry_date,'9999-01-01'),COALESCE(inquiry_inferred_datetime,'9999-01-01'))               AS prep_true_inquiry_date,
-      CASE 
+      CASE
         WHEN prep_true_inquiry_date != '9999-01-01'
         THEN prep_true_inquiry_date
       END                                                                                                       AS true_inquiry_date,
@@ -281,7 +282,7 @@ WITH account_dims_mapping AS (
       {{ get_date_id('last_inferred_mql_date') }}                                                               AS inferred_mql_date_latest_id,
       {{ get_date_pt_id('last_inferred_mql_date') }}                                                            AS inferred_mql_date_latest_pt_id,
 
-      COALESCE(sfdc_contacts.marketo_qualified_lead_datetime, sfdc_leads.marketo_qualified_lead_datetime)::DATE 
+      COALESCE(sfdc_contacts.marketo_qualified_lead_datetime, sfdc_leads.marketo_qualified_lead_datetime)::DATE
                                                                                                                 AS mql_sfdc_date,
       COALESCE(sfdc_contacts.marketo_qualified_lead_datetime, sfdc_leads.marketo_qualified_lead_datetime)       AS mql_sfdc_datetime,
       {{ get_date_id('mql_sfdc_date') }}                                                                        AS mql_sfdc_date_id,
@@ -350,7 +351,7 @@ WITH account_dims_mapping AS (
 
       crm_person.person_score                                                                                             AS person_score,
       mqls.mql_count                                                                                                      AS mql_count
-      
+
 
     FROM crm_person
     LEFT JOIN sfdc_leads
@@ -377,7 +378,7 @@ WITH account_dims_mapping AS (
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
 
 ), inquiry_base AS (
-  
+
   SELECT
   --IDs
     person_final.dim_crm_person_id,
@@ -387,7 +388,7 @@ WITH account_dims_mapping AS (
     -- account_history_final.abm_tier_1_date,
     -- account_history_final.abm_tier_2_date,
     -- account_history_final.abm_tier,
-    CASE 
+    CASE
       WHEN true_inquiry_date IS NOT NULL
         AND true_inquiry_date BETWEEN valid_from AND valid_to
         THEN TRUE
@@ -402,24 +403,24 @@ WITH account_dims_mapping AS (
   AND (abm_tier_1_date IS NOT NULL
     OR abm_tier_2_date IS NOT NULL)
   AND is_abm_tier_inquiry = TRUE
-  
+
 ), mql_base AS (
-  
+
   SELECT
   --IDs
     person_final.dim_crm_person_id,
-  
+
   --Person Data
     person_final.mql_datetime_latest_pt,
     -- account_history_final.abm_tier_1_date,
     -- account_history_final.abm_tier_2_date,
     -- account_history_final.abm_tier,
-    CASE 
+    CASE
       WHEN mql_datetime_latest_pt IS NOT NULL
         AND mql_datetime_latest_pt BETWEEN valid_from AND valid_to
         THEN TRUE
       ELSE FALSE
-    END AS is_abm_tier_mql  
+    END AS is_abm_tier_mql
   FROM person_final
   LEFT JOIN account_history_final
     ON person_final.dim_crm_account_id=account_history_final.dim_crm_account_id
@@ -447,7 +448,7 @@ WITH account_dims_mapping AS (
     FROM abm_tier_id
 
 ), abm_tier_final AS (
-  
+
   SELECT DISTINCT
     abm_tier_id_final.dim_crm_person_id,
     inquiry_base.is_abm_tier_inquiry,
@@ -467,7 +468,7 @@ WITH account_dims_mapping AS (
   FROM person_final
   LEFT JOIN abm_tier_final
     ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
-  
+
 
 )
 

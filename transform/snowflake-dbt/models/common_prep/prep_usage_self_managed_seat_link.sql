@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH raw_seat_link AS (
@@ -22,7 +23,7 @@ WITH raw_seat_link AS (
       {{ dbt_utils.generate_surrogate_key
         (
           [
-          'prep_host.dim_host_id', 
+          'prep_host.dim_host_id',
           'dim_instance_id'
           ]
         )
@@ -52,7 +53,7 @@ WITH raw_seat_link AS (
 
     SELECT *
     FROM {{ ref('prep_subscription') }}
-    
+
 ), product_details AS (
 
     SELECT DISTINCT
@@ -86,14 +87,14 @@ WITH raw_seat_link AS (
           TRUE, FALSE)                                                      AS is_subscription_in_zuora,
       IFF(product_details.dim_product_tier_id IS NOT NULL, TRUE, FALSE)     AS is_rate_plan_in_zuora,
       IFF(seat_links.active_user_count IS NOT NULL, TRUE, FALSE)            AS is_active_user_count_available
-    FROM seat_links 
+    FROM seat_links
     INNER JOIN customers_orders
       ON seat_links.order_id = customers_orders.internal_order_id
     LEFT OUTER JOIN subscriptions
       ON seat_links.dim_subscription_id = subscriptions.dim_subscription_id
     LEFT OUTER JOIN product_details
       ON customers_orders.product_rate_plan_id = product_details.product_rate_plan_id
-      
+
 )
 
 {{ dbt_audit(

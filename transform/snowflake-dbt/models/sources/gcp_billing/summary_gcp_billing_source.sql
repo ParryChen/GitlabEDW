@@ -2,15 +2,16 @@
     materialized='incremental',
     unique_key='primary_key',
     on_schema_change='append_new_columns',
-    full_refresh=only_force_full_refresh()
+    full_refresh=only_force_full_refresh(),
+    snowflake_warehouse="lab_transforming_xs"
     )
 }}
 
 WITH
 source AS (
-  
+
   SELECT
-    /* 
+    /*
     OBJECTS must be sorted before they are checked for uniqueness.
     */
     OBJECT_DELETE(PARSE_JSON(value), 'gcs_export_time') AS modified_value,
@@ -31,7 +32,7 @@ source AS (
 ),
 
 grouped AS (
-  
+
   SELECT
     sorted_system_labels AS value,
     gcs_export_time,
@@ -41,7 +42,7 @@ grouped AS (
 ),
 
 renamed AS (
-  
+
   SELECT
     {{ dbt_utils.generate_surrogate_key(['value']) }} as primary_key,
     value['billing_account_id']::VARCHAR AS billing_account_id,
@@ -76,8 +77,8 @@ renamed AS (
     value['_partition_date']::DATE AS partition_date,
     gcs_export_time AS uploaded_at,
     occurrence_multiplier
-  
-  
+
+
   FROM grouped
 
 

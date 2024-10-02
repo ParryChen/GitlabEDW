@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH source_data AS (
@@ -18,7 +19,7 @@ WITH source_data AS (
     FROM source_data
 
     UNION ALL
-    
+
     SELECT
       MD5('-1')                                              AS dim_order_type_id,
       'Missing order_type_name'                              AS order_type_name,

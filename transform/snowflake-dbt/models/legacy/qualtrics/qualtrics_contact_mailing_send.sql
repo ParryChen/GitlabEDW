@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 WITH qualtrics_mailing_contacts AS (
@@ -17,10 +18,10 @@ WITH qualtrics_mailing_contacts AS (
 
     SELECT *
     FROM {{ ref('qualtrics_survey') }}
-    
+
 ), mailing_list_distinct_versions AS (
-    
-    SELECT DISTINCT 
+
+    SELECT DISTINCT
       mailing_list_id,
       mailing_list_membership_observed_at
     FROM qualtrics_mailing_contacts
@@ -40,7 +41,7 @@ WITH qualtrics_mailing_contacts AS (
 
 ), distribution_contacts_joined AS (
 
-    SELECT 
+    SELECT
         m.contact_email     AS contact_email,
         d.mailing_sent_at   AS mailing_sent_at,
         s.survey_name       AS survey_name

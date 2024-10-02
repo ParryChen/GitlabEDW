@@ -2,6 +2,7 @@
         "materialized": "incremental",
         "unique_key": "crm_user_snapshot_id",
         "tags": ["user_snapshots"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

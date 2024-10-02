@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH seat_links AS (
@@ -25,12 +26,12 @@ WITH seat_links AS (
       dim_crm_account_id,
       dim_billing_account_id,
       dim_product_tier_id,
-      
+
       --counts
       seat_links.active_user_count                                  AS active_user_count,
       seat_links.license_user_count,
       max_historical_user_count,
-      
+
       --flags
       is_last_seat_link_report_per_subscription,
       is_last_seat_link_report_per_order,
@@ -40,9 +41,9 @@ WITH seat_links AS (
 
       --dates
       seat_links.snapshot_month,
-      seat_links.report_date     
-    FROM seat_links 
-      
+      seat_links.report_date
+    FROM seat_links
+
 )
 
 {{ dbt_audit(

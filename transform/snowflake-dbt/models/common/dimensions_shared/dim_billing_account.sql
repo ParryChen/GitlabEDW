@@ -1,6 +1,7 @@
 {{ config({
         "tags": ["mnpi_exception"],
-        "alias": "dim_billing_account"
+        "alias": "dim_billing_account",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -27,10 +28,10 @@
     SELECT
     --surrogate key
       prep_billing_account.dim_billing_account_sk,
-    
+
      --natural key
       prep_billing_account.dim_billing_account_id,
- 
+
      --foreign key
       prep_billing_account.dim_crm_account_id,
 
@@ -39,7 +40,7 @@
       prep_billing_account.billing_account_name,
       prep_billing_account.account_status,
       prep_billing_account.parent_id,
-      prep_billing_account.sfdc_account_code                  AS crm_account_code, 
+      prep_billing_account.sfdc_account_code                  AS crm_account_code,
       prep_billing_account.sfdc_entity                        AS crm_entity,
       prep_billing_account.account_currency,
       prep_billing_account.sold_to_country,

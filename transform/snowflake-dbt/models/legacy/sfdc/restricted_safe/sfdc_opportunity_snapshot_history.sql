@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH sfdc_opportunity_snapshots AS (
@@ -57,7 +58,7 @@ WITH sfdc_opportunity_snapshots AS (
       stamped_user_geo__c            AS user_geo_stamped,
       stamped_user_region__c         AS user_region_stamped,
       stamped_user_area__c           AS user_area_stamped,
-      
+
       -- opportunity information
       acv_2__c                       AS acv,
       IFF(acv_2__c >= 0, 1, 0)       AS closed_deals, -- so that you can exclude closed deals that had negative impact

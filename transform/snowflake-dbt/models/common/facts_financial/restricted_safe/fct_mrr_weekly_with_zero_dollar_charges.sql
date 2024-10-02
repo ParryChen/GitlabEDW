@@ -1,5 +1,6 @@
 {{ config({
-    "alias": "fct_mrr_all_weekly"
+    "alias": "fct_mrr_all_weekly",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 {{ simple_cte([
@@ -10,7 +11,7 @@
 
 , prep_charge_filtered AS (
 
-    SELECT 
+    SELECT
       prep_charge.*,
       dim_crm_account.is_jihu_account
     FROM prep_charge

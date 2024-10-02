@@ -1,7 +1,8 @@
 {{ config({
         "materialized": "incremental",
         "unique_key": "mart_retention_parent_account_snapshot_id",
-        "tags": ["edm_snapshot", "retention_snapshots"]
+        "tags": ["edm_snapshot", "retention_snapshots"],
+        "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 /* grain: lowest grain is an invoice item adjustment made on the invoice */
@@ -21,10 +22,10 @@ zuora_account AS (
 final AS (
 
   SELECT
-    --Primary key 
+    --Primary key
     {{ dbt_utils.generate_surrogate_key(['zuora_invoice_item_adjustment_source.invoice_item_adjustment_id']) }} AS invoice_item_adjustment_pk,
 
-    --Natural keys 
+    --Natural keys
     zuora_invoice_item_adjustment_source.invoice_item_adjustment_id,
     zuora_invoice_item_adjustment_source.invoice_item_adjustment_number,
 

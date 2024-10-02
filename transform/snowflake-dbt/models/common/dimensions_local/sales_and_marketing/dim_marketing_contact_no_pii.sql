@@ -1,9 +1,10 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH dim_marketing_contact AS (
-  
+
     SELECT
       {{ hash_of_column('EMAIL_ADDRESS') }}
       {{ dbt_utils.star(from=ref('dim_marketing_contact'), except=['EMAIL_ADDRESS', 'FIRST_NAME', 'LAST_NAME', 'GITLAB_USER_NAME',

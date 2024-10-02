@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+    "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

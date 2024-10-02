@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -19,7 +20,7 @@ basis AS (
     SUM(fct_crm_opportunity.amount)                           AS opportunity_amount,
     COUNT(fct_crm_opportunity.amount)                         AS opportunity_count
   FROM fct_crm_opportunity
-  LEFT JOIN dim_crm_opportunity 
+  LEFT JOIN dim_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   WHERE dim_crm_opportunity.is_won = TRUE
   {{ dbt_utils.group_by(n=2)}}

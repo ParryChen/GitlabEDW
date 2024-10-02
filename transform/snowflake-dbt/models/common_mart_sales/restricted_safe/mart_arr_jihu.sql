@@ -1,7 +1,8 @@
 /* This table needs to be permanent to allow zero cloning at specific timestamps */
 {{ config({
         "materialized": "table",
-        "transient": false
+        "transient": false,
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

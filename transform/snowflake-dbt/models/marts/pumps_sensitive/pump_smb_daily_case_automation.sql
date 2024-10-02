@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -24,7 +25,7 @@
     ('wk_sales_gds_cases','wk_sales_gds_cases'),
     ('mart_behavior_structured_event','mart_behavior_structured_event'),
     ('customers_db_customers_source','customers_db_customers_source')
-    ]) 
+    ])
 
 }},
 
@@ -32,7 +33,7 @@
 high_value_case_one AS (
   SELECT DISTINCT
     dim_crm_account_id,
-    ------- placeplacer until confirmation of case name 
+    ------- placeplacer until confirmation of case name
     COALESCE(
       LOWER(subject) = 'high value account check in'
       OR CONTAINS(LOWER(case_type), 'inbound request')
@@ -61,7 +62,7 @@ high_value_case_last_90 AS (
 any_case_last_90 AS (
   SELECT DISTINCT
     dim_crm_account_id,
-    TRUE AS any_case_last_90 ------- placeplacer until confirmation of case name 
+    TRUE AS any_case_last_90 ------- placeplacer until confirmation of case name
   FROM prep_crm_case
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
@@ -77,7 +78,7 @@ any_case_last_90 AS (
 --     prep_crm_case.dim_crm_account_id,
 --     --opportunity_id,
 --     prep_crm_case.case_id,
---     prep_crm_case.dim_crm_user_id                                                        AS owner_id, -----------check to make sure this is owner id 
+--     prep_crm_case.dim_crm_user_id                                                        AS owner_id, -----------check to make sure this is owner id
 --     prep_crm_case.subject,
 --     dim_crm_user.user_name                                                               AS case_owner_name,
 --     dim_crm_user.department                                                              AS case_department,
@@ -170,7 +171,7 @@ qsr_failed_last_75 AS (
   WHERE qsr_failed_last_75
 ),
 
---Retrieves the most recent case 
+--Retrieves the most recent case
 last_case_data_one AS (
   SELECT
     *,
@@ -332,7 +333,7 @@ high_value_case_prep AS (
   SELECT
     prep_crm_case.dim_crm_account_id                                                     AS account_id,
     prep_crm_case.case_id,
-    prep_crm_case.dim_crm_user_id                                                        AS owner_id, ---------check that this is the same as owner ID 
+    prep_crm_case.dim_crm_user_id                                                        AS owner_id, ---------check that this is the same as owner ID
     prep_crm_case.subject,
     dim_crm_user.user_name                                                               AS case_owner_name,
     dim_crm_user.department                                                              AS case_department,
@@ -375,7 +376,7 @@ first_high_value_case_one AS (
   SELECT
     prep_crm_case.dim_crm_account_id                                                     AS account_id,
     prep_crm_case.case_id,
-    prep_crm_case.dim_crm_user_id                                                        AS owner_id, ---------check that this is the same as owner ID 
+    prep_crm_case.dim_crm_user_id                                                        AS owner_id, ---------check that this is the same as owner ID
     prep_crm_case.subject,
     dim_crm_user.user_name                                                               AS case_owner_name,
     dim_crm_user.department                                                              AS case_department,
@@ -514,7 +515,7 @@ emea_accounts AS (
     OR owner_role = 'Advocate_SMB_EMEA'
 ),
 
---Full set of account data, calculates Tier based on CARR/LAM Dev Count, identifies Team, and labels historical snapshots with the GDS_ACCOUNT_FLAG 
+--Full set of account data, calculates Tier based on CARR/LAM Dev Count, identifies Team, and labels historical snapshots with the GDS_ACCOUNT_FLAG
 --if they would have been SMB at the time
 account_base AS (
   SELECT
@@ -628,9 +629,9 @@ billing_accounts AS (
   FROM dim_billing_account WHERE po_required = 'YES'
 ),
 
----------------need to add fields to create timeframes for case pulls 
---------------this table pulls in all of the data for the accounts (from account CTE), opportunities, subscription, 
--- and billing account (PO required field only) to act as the base table for the query 
+---------------need to add fields to create timeframes for case pulls
+--------------this table pulls in all of the data for the accounts (from account CTE), opportunities, subscription,
+-- and billing account (PO required field only) to act as the base table for the query
 account_blended AS (
   SELECT
     DATEADD(
@@ -1083,7 +1084,7 @@ prior_sub_25_eoa_prep AS (
   LEFT JOIN dim_subscription
     ON mart_charge.dim_subscription_id = dim_subscription.dim_subscription_id
   INNER JOIN eoa_accounts_fy24 ON mart_charge.dim_crm_account_id = eoa_accounts_fy24.dim_crm_account_id
-  -- left join PROD.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity on 
+  -- left join PROD.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity on
   -- dim_subscription.dim_crm_opportunity_id_current_open_renewal = mart_crm_opportunity.dim_crm_opportunity_id
   WHERE mart_charge.rate_plan_name LIKE '%Premium%'
     AND mart_charge.type_of_arr_change != 'New'
@@ -1139,7 +1140,7 @@ duo_trials AS (
 --     dim_crm_account_id,
 --     task_id,
 --     task_date,
---       --dim_crm_opportunity_id, 
+--       --dim_crm_opportunity_id,
 --     RIGHT(REGEXP_SUBSTR(full_comments, 'GitLab subscription.{12}'), 11) AS extracted_subscription_name
 --   FROM mart_crm_task
 --   WHERE (task_subject LIKE '%Payment Failed%' OR task_subject LIKE '%Payment failed%')
@@ -1164,7 +1165,7 @@ failure_sub AS (
     AND REGEXP_SUBSTR(zuora_subscription_source.notes, 'RENEWAL_ERROR.{12}') LIKE '%(20%'
 ),
 
------------brings together account blended date, utilization data, and autorenewal switch data 
+-----------brings together account blended date, utilization data, and autorenewal switch data
 all_data AS (
   SELECT
     account_blended.*,
@@ -1301,7 +1302,7 @@ case_flags AS (
   WHERE is_closed = FALSE
 ),
 
--------uses the case flags to create cases and adds in the timing they should be triggering 
+-------uses the case flags to create cases and adds in the timing they should be triggering
 cases AS (
   SELECT
     *,
@@ -1360,7 +1361,7 @@ final AS (
       WHEN future_tier_1_trigger_name IS NOT NULL THEN future_tier_1_trigger_name
       WHEN renewal_trigger_name IS NOT NULL THEN renewal_trigger_name
       WHEN (renewal_trigger_name IS NULL AND high_adoption_case_trigger_name IS NOT NULL) THEN high_adoption_case_trigger_name
-      --WHEN (renewal_trigger_name IS NULL and low_adoption_case_trigger_name IS NULL and high_adoption_case_trigger_name IS NOT NULL) 
+      --WHEN (renewal_trigger_name IS NULL and low_adoption_case_trigger_name IS NULL and high_adoption_case_trigger_name IS NOT NULL)
       -- then high_adoption_case_trigger_name
     END                                               AS case_trigger,
     COALESCE(renewal_trigger_name IS NOT NULL, FALSE) AS renewal_case

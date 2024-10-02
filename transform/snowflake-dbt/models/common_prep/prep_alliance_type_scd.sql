@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH sfdc_opportunity_source AS (

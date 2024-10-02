@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -23,9 +24,9 @@ reseller AS (
       ELSE 'n/a'
     END                                                                                         AS channel
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = fct_invoice.dim_invoice_id
-  LEFT JOIN dim_billing_account 
+  LEFT JOIN dim_billing_account
     ON fct_invoice.dim_billing_account_id = dim_billing_account.dim_billing_account_id
   WHERE dim_billing_account.ssp_channel = 'Reseller'
     AND (dim_billing_account.dim_billing_account_id != '2c92a00c6ccd018d016d02a684e036fa' AND dim_billing_account.dim_billing_account_id != '2c92a00872989ae10172a044c43758f6')
@@ -45,9 +46,9 @@ non_reseller AS (
       ELSE 'n/a'
     END                                                                                         AS channel
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = fct_invoice.dim_invoice_id
-  LEFT JOIN dim_billing_account 
+  LEFT JOIN dim_billing_account
     ON fct_invoice.dim_billing_account_id = dim_billing_account.dim_billing_account_id
   WHERE dim_billing_account.ssp_channel = 'Non-Reseller'
 
@@ -66,9 +67,9 @@ alliance AS (
       ELSE 'n/a'
     END                                                                                         AS channel
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = fct_invoice.dim_invoice_id
-  LEFT JOIN dim_billing_account 
+  LEFT JOIN dim_billing_account
     ON fct_invoice.dim_billing_account_id = dim_billing_account.dim_billing_account_id
   WHERE dim_billing_account.dim_billing_account_id = '2c92a00c6ccd018d016d02a684e036fa' OR dim_billing_account.dim_billing_account_id = '2c92a00872989ae10172a044c43758f6'
 
@@ -124,7 +125,7 @@ final AS (
   SELECT
     --Primary key
     balance_per_ssp_channel.period,
-    
+
     --Dates
     dim_date.fiscal_year                                                                                AS fiscal_year,
     dim_date.fiscal_quarter_name_fy                                                                     AS fiscal_quarter,
@@ -139,11 +140,11 @@ final AS (
     balance_per_ssp_channel.invoice_count_per_channel                                                   AS invoice_count_per_channel,
     ROUND((balance_per_ssp_channel.invoice_count_per_channel / total.count_all_open_invoices) * 100, 2) AS percentage_of_open_invoices_count_per_path,
     total.count_all_open_invoices                                                                       AS count_all_open_invoices
-  
+
   FROM balance_per_ssp_channel
-  LEFT JOIN total 
+  LEFT JOIN total
     ON balance_per_ssp_channel.period = total.period
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON total.period = dim_date.date_actual
   ORDER BY balance_per_ssp_channel.period, balance_per_ssp_channel.channel
 

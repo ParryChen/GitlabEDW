@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH prep_namespace AS (
@@ -7,7 +8,7 @@ WITH prep_namespace AS (
     SELECT *
     FROM {{ ref('prep_namespace') }}
     WHERE is_currently_valid = TRUE
-  
+
 ), issue_links AS (
 
     SELECT *
@@ -15,14 +16,14 @@ WITH prep_namespace AS (
     WHERE is_currently_valid
 
 ), issue_notes AS (
-  
+
     SELECT
       noteable_id AS issue_id,
       *
     FROM {{ ref('gitlab_dotcom_notes_source') }}
     WHERE noteable_type = 'Issue'
       AND system = FALSE
-  
+
 ), gitlab_epics AS (
 
     SELECT *
@@ -33,7 +34,7 @@ WITH prep_namespace AS (
 
     SELECT *
     FROM {{ ref('gitlab_dotcom_issues_source') }}
-    QUALIFY ROW_NUMBER() OVER(PARTITION BY project_id, issue_iid ORDER BY created_at DESC) = 1 
+    QUALIFY ROW_NUMBER() OVER(PARTITION BY project_id, issue_iid ORDER BY created_at DESC) = 1
 
 ), collaboration_projects AS (
 
@@ -62,7 +63,7 @@ WITH prep_namespace AS (
     FROM {{ ref('gitlab_dotcom_routes_source') }}
     LEFT JOIN prep_namespace
       ON gitlab_dotcom_routes_source.source_id = prep_namespace.namespace_id
-    WHERE source_type = 'Namespace' 
+    WHERE source_type = 'Namespace'
 
 ), collaboration_projects_with_ids AS (
 
@@ -99,7 +100,7 @@ WITH prep_namespace AS (
 
 ), collaboration_projects_issue_notes AS (
 
-    SELECT 
+    SELECT
       collaboration_projects_with_ids.*,
       "{{this.database}}".{{target.schema}}.regexp_to_array(issue_notes.note, '(?<=gitlab.com\/groups\/)gitlab-org\/[^ ]*epics\/[0-9]{1,10}') AS epic_links,
       issue_notes.updated_at                                                       AS note_updated_at

@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -22,7 +23,7 @@ WITH source AS (
       object::VARCHAR         AS object,
       object_changes::VARCHAR AS object_changes,
       whodunnit::VARCHAR      AS whodunnit
-    FROM source  
+    FROM source
 
 )
 

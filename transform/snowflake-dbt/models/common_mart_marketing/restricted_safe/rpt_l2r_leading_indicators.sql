@@ -1,5 +1,6 @@
 {{ config(
-    materialized="table"
+    materialized="table",
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -7,10 +8,10 @@
     ('dim_date','dim_date')
 ]) }}
 
-, rpt_lead_to_revenue_base AS ( 
+, rpt_lead_to_revenue_base AS (
 
     SELECT
-    --IDs    
+    --IDs
         dim_crm_person_id,
         dim_crm_opportunity_id,
 
@@ -43,7 +44,7 @@
     --Account Data
         parent_crm_account_lam,
         parent_crm_account_lam_dev_count,
-        
+
     --Bizible Fields
         bizible_marketing_channel,
         bizible_marketing_channel_path,
@@ -53,14 +54,14 @@
         is_mql,
         is_sao
     FROM rpt_lead_to_revenue
-    LEFT JOIN dim_date inquiry_date 
+    LEFT JOIN dim_date inquiry_date
         ON rpt_lead_to_revenue.true_inquiry_date=inquiry_date.date_actual
-    LEFT JOIN dim_date mql_date 
+    LEFT JOIN dim_date mql_date
         ON rpt_lead_to_revenue.mql_date_first_pt=mql_date.date_actual
-    LEFT JOIN dim_date sao_date 
+    LEFT JOIN dim_date sao_date
         ON rpt_lead_to_revenue.sales_accepted_date=sao_date.date_actual
     WHERE (account_demographics_geo != 'JIHU'
-     OR account_demographics_geo IS null) 
+     OR account_demographics_geo IS null)
      AND (report_geo != 'JIHU'
      OR report_geo IS null)
 
@@ -79,8 +80,8 @@
     SELECT
         date_base.*,
         true_inquiry_date,
-        CASE 
-            WHEN true_inquiry_date IS NOT null 
+        CASE
+            WHEN true_inquiry_date IS NOT null
                 THEN email_hash
             ELSE null
         END AS actual_inquiry,
@@ -97,17 +98,17 @@
         parent_crm_account_lam_dev_count
     FROM rpt_lead_to_revenue_base
     LEFT JOIN date_base
-        ON rpt_lead_to_revenue_base.true_inquiry_date=date_base.date_day    
+        ON rpt_lead_to_revenue_base.true_inquiry_date=date_base.date_day
     WHERE 1=1
     AND (account_demographics_geo != 'JIHU'
         OR account_demographics_geo IS null)
 
  ), mql_prep AS (
-     
+
     SELECT
         date_base.*,
         is_mql,
-        CASE 
+        CASE
         WHEN is_mql = true THEN email_hash
         ELSE null
         END AS mqls,
@@ -125,33 +126,33 @@
   FROM rpt_lead_to_revenue_base
   LEFT JOIN date_base
     ON rpt_lead_to_revenue_base.mql_date_latest_pt=date_base.date_day
-  WHERE 1=1 
+  WHERE 1=1
    AND (account_demographics_geo != 'JIHU'
-     OR account_demographics_geo IS null) 
-  
+     OR account_demographics_geo IS null)
+
 ), sao_prep AS (
-     
+
     SELECT
         date_base.*,
         is_sao,
         opp_order_type,
-        CASE 
-            WHEN report_segment = 'LARGE' 
+        CASE
+            WHEN report_segment = 'LARGE'
                 THEN 'Large'
-            WHEN report_segment = 'MID-MARKET' 
+            WHEN report_segment = 'MID-MARKET'
                 THEN 'Mid-Market'
-            WHEN report_segment = 'PUBSEC' 
+            WHEN report_segment = 'PUBSEC'
                 THEN 'PubSec'
-            WHEN report_segment = 'OTHER' 
+            WHEN report_segment = 'OTHER'
                 THEN 'Other'
             ELSE report_segment
-        END AS report_segment, 
+        END AS report_segment,
         report_geo,
         sales_qualified_source_name,
-        CASE 
-            WHEN is_sao = true 
-                THEN dim_crm_opportunity_id 
-            ELSE null 
+        CASE
+            WHEN is_sao = true
+                THEN dim_crm_opportunity_id
+            ELSE null
         END AS saos,
         sales_accepted_date,
         parent_crm_account_lam,
@@ -160,7 +161,7 @@
         bizible_marketing_channel_path,
         bizible_medium
     FROM rpt_lead_to_revenue_base
-    LEFT JOIN date_base 
+    LEFT JOIN date_base
         ON rpt_lead_to_revenue_base.sales_accepted_date=date_base.date_day
     WHERE 1=1
         AND sales_accepted_date <= CURRENT_DATE
@@ -187,7 +188,7 @@
         COUNT(DISTINCT actual_inquiry) AS inquiries
     FROM inquiry_prep
     {{ dbt_utils.group_by(n=14) }}
-  
+
 ), mqls AS (
 
     SELECT
@@ -208,16 +209,16 @@
         COUNT(DISTINCT mqls) AS mqls
     FROM mql_prep
     {{ dbt_utils.group_by(n=14) }}
-    
+
  ), saos AS (
-  
+
     SELECT
         date_day,
         date_range_week,
         date_range_month,
         date_range_quarter,
         date_range_year,
-        report_segment AS sales_segment, 
+        report_segment AS sales_segment,
         report_geo AS geo,
         sales_qualified_source_name,
         opp_order_type AS order_type,
@@ -230,10 +231,10 @@
         COUNT(DISTINCT saos) AS saos
     FROM sao_prep
     {{ dbt_utils.group_by(n=15) }}
-    
+
   ), intermediate AS (
 
-    SELECT 
+    SELECT
         date_day,
         date_range_week,
         date_range_month,

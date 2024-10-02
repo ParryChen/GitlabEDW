@@ -2,6 +2,7 @@
     "materialized":"table",
     "schema": "legacy",
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -9,12 +10,12 @@
 
     SELECT *
     FROM {{ ref ('greenhouse_stage_intermediate') }}
- 
+
  ), final AS (
 
     SELECT
       unique_key,
-      application_stage, 
+      application_stage,
       is_milestone_stage,
       DATE_TRUNC(week, stage_entered_on) AS week_stage_entered_on,
       DATE_TRUNC(week, stage_exited_on) AS week_stage_exited_on,
@@ -65,4 +66,4 @@
  )
 
  SELECT *
- FROM final      
+ FROM final

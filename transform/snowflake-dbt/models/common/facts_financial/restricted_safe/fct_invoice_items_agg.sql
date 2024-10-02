@@ -1,5 +1,6 @@
 {{config({
-    "schema": "restricted_safe_legacy"
+    "schema": "restricted_safe_legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 

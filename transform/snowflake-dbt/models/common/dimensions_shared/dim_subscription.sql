@@ -1,6 +1,7 @@
 {{ config({
     "tags": ["mnpi_exception"],
-    "alias": "dim_subscription"
+    "alias": "dim_subscription",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 WITH prep_amendment AS (
@@ -30,17 +31,17 @@ WITH prep_amendment AS (
     FROM {{ ref('map_subscription_lineage') }}
 
 ), data_quality_filter_subscription_slugify AS (
-    
+
     /*
-    There was a data quality issue where a subscription_name_slugify can be mapped to more than one subscription_name. 
-    There are 5 subscription_name_slugifys and 10 subscription_names that this impacts as of 2023-02-20. This CTE is 
-    used to filter out these subscriptions from the model. The data quality issue causes a fanout with the subscription 
+    There was a data quality issue where a subscription_name_slugify can be mapped to more than one subscription_name.
+    There are 5 subscription_name_slugifys and 10 subscription_names that this impacts as of 2023-02-20. This CTE is
+    used to filter out these subscriptions from the model. The data quality issue causes a fanout with the subscription
     lineages that are used to group on in the data model.
     This DQ issue has been fixed and the way subscriptions are named now does not have this problem.
     So this CTE is for cleaning up historical data and future proofing the model in case this DQ issue come again.
     */
 
-    SELECT 
+    SELECT
       subscription_name_slugify,
       1 AS is_data_quality_filter_subscription_slugify_flag,
       COUNT(subscription_name) AS nbr_records
@@ -227,7 +228,7 @@ WITH prep_amendment AS (
       subscription.subscription_cohort_month,
       subscription.subscription_cohort_quarter,
       subscription.subscription_cohort_year
-      
+
     FROM joined AS subscription
     LEFT JOIN joined AS oldest_subscription
       ON subscription.oldest_subscription_in_cohort = oldest_subscription.subscription_name_slugify

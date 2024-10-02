@@ -1,6 +1,7 @@
 {{ config(
     materialized='view',
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH seat_link AS (

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH prep_epic_user_request AS (
@@ -35,7 +36,7 @@ WITH prep_epic_user_request AS (
       request_priority,
       is_request_priority_empty,
       FALSE                 AS is_user_request_only_in_collaboration_project,
-      link_last_updated_at 
+      link_last_updated_at
     FROM prep_epic_user_request
 
     UNION

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{
@@ -32,7 +33,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       prep_saas_usage_ping_namespace.dim_namespace_id,
       prep_saas_usage_ping_namespace.ping_date,
       prep_saas_usage_ping_namespace.ping_name,
@@ -49,7 +50,7 @@
     INNER JOIN health_score_metrics
       ON prep_saas_usage_ping_namespace.ping_name = health_score_metrics.metrics_path
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         dim_date.first_day_of_month,
         prep_saas_usage_ping_namespace.dim_namespace_id,
         prep_saas_usage_ping_namespace.ping_name

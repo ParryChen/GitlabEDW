@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH lines_source AS (
@@ -9,12 +10,12 @@ WITH lines_source AS (
 
 ), final AS (
 
-    SELECT 
+    SELECT
 
       -- ids
       revenue_contract_line_id          AS dim_revenue_contract_line_id,
       revenue_contract_line_type,
-      
+
       -- attributes
       customer_name,
       transactional_currency,
@@ -91,5 +92,5 @@ WITH lines_source AS (
     updated_by="@michellecooper",
     created_date="2021-06-21",
     updated_date="2021-06-21",
- 	) 
+ 	)
  }}

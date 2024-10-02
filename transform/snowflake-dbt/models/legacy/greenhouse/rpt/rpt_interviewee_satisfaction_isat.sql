@@ -1,6 +1,7 @@
 {{ config({
     "materialized":"table",
-    "schema": "legacy"
+    "schema": "legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,11 +12,11 @@ WITH greenhouse_candidate_surveys AS (
 
 ), interview_results AS (
 
-   SELECT 
-     candidate_survey_id, 
-     organization_id, 
-     department_id, 
-     department_name, 
+   SELECT
+     candidate_survey_id,
+     organization_id,
+     department_id,
+     department_name,
      DATE_TRUNC('month', candidate_survey_submitted_at)::DATE AS submitted_at,
      candidate_survey_question_1,
     CASE

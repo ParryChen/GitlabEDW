@@ -1,6 +1,7 @@
 {{ config({
     "schema": "legacy",
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -36,8 +37,8 @@ WITH employees AS (
       AND date_actual >= '2020-01-01'
 
 ), engineering_employee_attributes AS (
-    
-    SELECT 
+
+    SELECT
       engineering_employees.date_actual,
       engineering_employees.employee_id,
       engineering_employees.full_name,
@@ -45,9 +46,9 @@ WITH employees AS (
       bamboohr_engineering_division_mapping.section_name,
       bamboohr_engineering_division_mapping.stage_name,
       engineering_employees.job_title_speciality,
-      CASE 
-        WHEN engineering_employees.employee_id IN (11480,11522,11500,11555,11013,11008,10979,10442,10072,11491) 
-            OR LOWER(engineering_employees.job_title) LIKE '%backend%' 
+      CASE
+        WHEN engineering_employees.employee_id IN (11480,11522,11500,11555,11013,11008,10979,10442,10072,11491)
+            OR LOWER(engineering_employees.job_title) LIKE '%backend%'
           THEN 'backend'
         WHEN LOWER(engineering_employees.job_title) LIKE '%fullstack%'
           THEN 'fullstack'
@@ -59,7 +60,7 @@ WITH employees AS (
       engineering_employees.reports_to
     FROM engineering_employees
     LEFT JOIN bamboohr_engineering_division_mapping
-      ON bamboohr_engineering_division_mapping.group_name = engineering_employees.job_title_speciality 
+      ON bamboohr_engineering_division_mapping.group_name = engineering_employees.job_title_speciality
 
 )
 

@@ -1,12 +1,13 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 
 WITH source AS (
 
 
-  SELECT 
+  SELECT
     dim_crm_user_hierarchy_id,
     dim_crm_user_hierarchy_sk,
     fiscal_year,

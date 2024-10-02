@@ -1,10 +1,11 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH orders AS (
 
-    SELECT 
+    SELECT
       -- primary key
       dim_order_id,
 
@@ -24,7 +25,7 @@ WITH orders AS (
       last_extra_ci_minutes_sync_at,
       increased_billing_rate_notified_at,
       order_is_trial,
-      
+
       -- hist
       amendment_type,
       valid_from,

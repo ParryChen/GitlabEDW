@@ -1,11 +1,12 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH prep_crm_event AS (
 
   SELECT *
-  FROM {{ ref('prep_crm_event') }} 
+  FROM {{ ref('prep_crm_event') }}
   WHERE is_deleted = FALSE
 
  ), converted_leads AS (
@@ -15,8 +16,8 @@ WITH prep_crm_event AS (
     sfdc_lead_source.converted_contact_id AS sfdc_record_id,
     sfdc_lead_source.lead_id,
     prep_crm_person.dim_crm_person_id
-  FROM {{ ref('sfdc_lead_source') }} 
-  LEFT JOIN {{ ref('prep_crm_person') }} 
+  FROM {{ ref('sfdc_lead_source') }}
+  LEFT JOIN {{ ref('prep_crm_person') }}
     ON sfdc_lead_source.converted_contact_id=prep_crm_person.sfdc_record_id
   WHERE sfdc_lead_source.is_converted = TRUE
 
@@ -32,7 +33,7 @@ WITH prep_crm_event AS (
     {{ get_keyed_nulls('prep_crm_event.dim_crm_user_id') }}        AS dim_crm_user_id,
     {{ get_keyed_nulls('prep_crm_person.dim_crm_person_id') }}     AS dim_crm_person_id,
     {{ get_keyed_nulls('prep_crm_event.dim_crm_opportunity_id') }} AS dim_crm_opportunity_id,
-    COALESCE(converted_leads.sfdc_record_id,prep_crm_event.sfdc_record_id) 
+    COALESCE(converted_leads.sfdc_record_id,prep_crm_event.sfdc_record_id)
                                                                    AS sfdc_record_id,
 
     -- Dates

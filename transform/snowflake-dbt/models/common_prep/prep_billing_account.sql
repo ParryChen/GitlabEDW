@@ -1,5 +1,6 @@
 {{ config({
         "tags": ["mnpi_exception"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -52,7 +53,7 @@
 
 ), cdot_billing_account AS (
 
-    SELECT 
+    SELECT
       billing_account_id,
       map_merged_crm_account.dim_crm_account_id             AS dim_crm_account_id,
       zuora_account_id,
@@ -65,16 +66,16 @@
     LEFT JOIN map_merged_crm_account
       ON customers_billing_account.sfdc_account_id = map_merged_crm_account.sfdc_account_id
     --Exclude Batch20(test records) from CDot by using Zuora test account IDs.
-    WHERE zuora_account_id NOT IN 
-      (SELECT DISTINCT 
-        account_id 
+    WHERE zuora_account_id NOT IN
+      (SELECT DISTINCT
+        account_id
        FROM {{ref('zuora_account_source')}}
        WHERE LOWER(batch) = 'batch20'
        OR is_deleted = TRUE)
 
 ), final AS (
 
-    SELECT 
+    SELECT
       --surrogate key
       {{ dbt_utils.generate_surrogate_key(['COALESCE(zuora_billing_account.dim_billing_account_id, cdot_billing_account.zuora_account_id)']) }}  AS dim_billing_account_sk,
 
@@ -99,16 +100,16 @@
       zuora_billing_account.default_payment_method_type,
       zuora_billing_account.is_deleted,
       zuora_billing_account.batch,
-      CASE 
+      CASE
             WHEN exists_in_zuora = 'Y' and exists_in_cdot = 'Y' THEN 'exists in CDot & Zuora'
             WHEN exists_in_zuora = 'Y' and exists_in_cdot IS NULL THEN 'exists only in Zuora'
             WHEN exists_in_zuora IS NULL and exists_in_cdot = 'Y' THEN 'exists only in CDot'
-            ELSE NULL 
+            ELSE NULL
       END                                                                                                                               AS record_data_source
-      FROM zuora_billing_account 
-    FULL JOIN cdot_billing_account 
+      FROM zuora_billing_account
+    FULL JOIN cdot_billing_account
       ON zuora_billing_account.dim_billing_account_id = cdot_billing_account.zuora_account_id
-) 
+)
 
 
 {{ dbt_audit(

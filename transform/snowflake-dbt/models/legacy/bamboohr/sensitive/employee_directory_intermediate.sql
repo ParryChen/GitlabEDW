@@ -1,5 +1,6 @@
 {{ config({
     "materialized":"table",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -189,7 +190,7 @@ enriched AS (
     job_role.gitlab_username,
     job_role.region,
     job_role.sales_geo_differential,
-    -- to capture speciality for engineering prior to 2020.09.30 
+    -- to capture speciality for engineering prior to 2020.09.30
     -- we are using sheetload, and capturing from bamboohr afterwards
     direct_reports.total_direct_reports,
     bamboohr_discretionary_bonuses_xf.total_discretionary_bonuses AS discretionary_bonus,
@@ -213,7 +214,7 @@ enriched AS (
     ) AS is_termination_date,
     IFF(employee_directory.rehire_date = date_details.date_actual, TRUE, FALSE) AS is_rehire_date,
     -- for the diversity KPIs we are looking to understand senior leadership
-    -- representation and do so by job grade instead of role        
+    -- representation and do so by job grade instead of role
     IFF(
       employee_directory.hire_date < employment_status_records_check.employment_status_first_value,
       'Active', employment_status.employment_status) AS employment_status,
@@ -249,7 +250,7 @@ enriched AS (
       AND COALESCE(
         employee_directory.termination_date::DATE, {{ max_date_in_bamboo_analyses() }}
       ) >= date_details.date_actual
-      -- active employees that have been rehired will have a termination date less than 
+      -- active employees that have been rehired will have a termination date less than
       -- the rehire date and they need to be included while excluding those terminated after
       -- the rehire date
       OR (employee_directory.rehire_date::DATE <= date_details.date_actual

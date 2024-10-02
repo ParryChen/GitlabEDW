@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ config({
@@ -28,7 +29,7 @@
 
     -- objects look like a yaml table, splitting the object into rows at each linebreak
     -- column keys will be turned into column names and populated by the associated column values
-    -- column values are all strings, some wrapped in extra quotations, some containing multiple colons 
+    -- column values are all strings, some wrapped in extra quotations, some containing multiple colons
     SELECT
       *,
       SPLIT_PART(value, ': ', 1)                                                          AS column_key,
@@ -92,11 +93,11 @@
                      OVER (PARTITION BY version_id, item_id, seq ORDER BY index DESC))),
           NULL)                                                                           AS increased_billing_rate_notified_at
     FROM flattened_object
-  
+
 ), pivoted AS (
 
-    SELECT 
-      version_id, 
+    SELECT
+      version_id,
       order_id,
       valid_to,
       MAX(customer_id)                                                                    AS customer_id,
@@ -120,7 +121,7 @@
 
 ), unioned AS (
 
-    SELECT 
+    SELECT
       order_id                                                                            AS dim_order_id,
       customer_id,
       product_rate_plan_id,
@@ -145,7 +146,7 @@
 
     UNION ALL
 
-    SELECT 
+    SELECT
       order_id,
       customer_id,
       product_rate_plan_id,
@@ -168,7 +169,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       unioned.dim_order_id,
       unioned.customer_id,
       unioned.product_rate_plan_id,

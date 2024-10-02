@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH increase_cba AS (
@@ -64,7 +65,7 @@ final AS (
     SUM(increase_cba.increase) OVER (ORDER BY period)                        AS running_total_increase,
     SUM(decrease_cba.decrease) OVER (ORDER BY period)                        AS running_total_decrease,
     ROUND((running_total_increase - running_total_decrease), 2)              AS credit_balance_per_month
-    
+
   FROM increase_cba
   FULL OUTER JOIN decrease_cba ON increase_cba.cba_increase_date = decrease_cba.cba_decrease_date
   FULL OUTER JOIN overpayment ON increase_cba.cba_increase_date = overpayment.overpayment_date

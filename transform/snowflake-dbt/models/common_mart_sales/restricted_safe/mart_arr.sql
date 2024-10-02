@@ -2,7 +2,8 @@
 {{ config({
         "materialized": "table",
         "transient": false,
-        "alias": "mart_arr"
+        "alias": "mart_arr",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -136,7 +137,7 @@ WITH dim_billing_account AS (
       dim_product_detail.product_deployment_type                                      AS product_deployment_type,
       dim_product_detail.product_category                                             AS product_category,
       dim_product_detail.product_rate_plan_category                                   AS product_rate_plan_category,
-      dim_product_detail.product_ranking                                              AS product_ranking,          
+      dim_product_detail.product_ranking                                              AS product_ranking,
       dim_product_detail.service_type                                                 AS service_type,
       dim_product_detail.product_rate_plan_charge_name                                AS product_rate_plan_charge_name,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,

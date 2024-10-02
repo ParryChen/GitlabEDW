@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -36,7 +37,7 @@ invoice_data AS (
     SUM(fct_invoice.amount) - SUM(fct_invoice.amount_without_tax) AS invoice_tax_amount,
     COUNT(fct_invoice.amount)                                     AS invoice_count
   FROM dim_invoice
-    JOIN fct_invoice 
+    JOIN fct_invoice
       ON dim_invoice.dim_invoice_id = fct_invoice.dim_invoice_id
   WHERE dim_invoice.status = 'Posted'
   GROUP BY invoice_month
@@ -80,11 +81,11 @@ final AS (
     COALESCE(payment_data.payment_count, 0)              AS payment_count
 
   FROM opportunity_data
-  FULL OUTER JOIN invoice_data 
+  FULL OUTER JOIN invoice_data
     ON opportunity_data.opportunity_close_month = invoice_data.invoice_month
-  FULL OUTER JOIN payment_data 
+  FULL OUTER JOIN payment_data
     ON opportunity_data.opportunity_close_month = payment_data.payment_month
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON dim_date.date_actual = period
   ORDER BY period
 

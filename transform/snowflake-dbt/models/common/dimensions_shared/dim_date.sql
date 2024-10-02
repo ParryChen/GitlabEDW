@@ -1,14 +1,15 @@
 {{ config({
-    "alias": "dim_date"
+    "alias": "dim_date",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 WITH dates AS (
 
   SELECT
     {{ dbt_utils.star(
-           from=ref('prep_date'), 
+           from=ref('prep_date'),
            except=['CREATED_BY','UPDATED_BY','MODEL_CREATED_DATE','MODEL_UPDATED_DATE','DBT_UPDATED_AT','DBT_CREATED_AT']
-           ) 
+           )
       }}
   FROM {{ ref('prep_date') }}
 

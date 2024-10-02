@@ -1,12 +1,13 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH gitlab_dotcom_projects AS (
 
     SELECT *
     FROM {{ ref('gitlab_dotcom_projects_source') }}
-  
+
 ), map_moved_duplicated_issue AS (
 
     SELECT *
@@ -19,7 +20,7 @@ WITH gitlab_dotcom_projects AS (
     WHERE is_currently_valid
 
 ), issue_notes AS (
-  
+
     SELECT
       noteable_id AS issue_id,
       *
@@ -95,7 +96,7 @@ WITH gitlab_dotcom_projects AS (
 
 ), collaboration_projects_issue_notes AS (
 
-    SELECT 
+    SELECT
       collaboration_projects_with_ids.*,
       "{{this.database}}".{{target.schema}}.regexp_to_array(issue_notes.note, '(?<=gitlab.com\/)gitlab-org\/[^ ]*issues\/[0-9]{1,10}') AS issue_links,
       issue_notes.updated_at                                                        AS note_updated_at

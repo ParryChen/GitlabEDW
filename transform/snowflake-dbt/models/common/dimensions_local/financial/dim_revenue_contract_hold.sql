@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH hold_source AS (
@@ -10,10 +11,10 @@ WITH hold_source AS (
 ), final AS (
 
     SELECT
-      
+
       -- ids
       revenue_contract_hold_id              AS dim_revenue_contract_hold_id,
-      
+
       -- revenue contract hold details
       revenue_contract_hold_comment,
       line_hold_level,
@@ -32,8 +33,8 @@ WITH hold_source AS (
       revenue_contract_hold_expiration_date,
       revenue_hold_start_date,
       revenue_hold_end_date,
-      
-      
+
+
       -- metadata
       revenue_contract_hold_created_by,
       revenue_contract_hold_created_date,
@@ -50,5 +51,5 @@ WITH hold_source AS (
     updated_by="@michellecooper",
     created_date="2021-06-21",
     updated_date="2021-06-21",
-    ) 
+    )
  }}

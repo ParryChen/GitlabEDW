@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -13,7 +14,7 @@ WITH handbook_categories AS (
   SELECT *
   FROM handbook_categories
   WHERE ARRAY_CONTAINS('business_technology'::VARIANT, merge_request_department_list)
-    OR ARRAY_CONTAINS('procurement'::VARIANT, merge_request_department_list) 
+    OR ARRAY_CONTAINS('procurement'::VARIANT, merge_request_department_list)
 
 )
 

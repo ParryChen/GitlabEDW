@@ -1,16 +1,17 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
     ('prep_crm_person', 'prep_crm_person'),
     ('sfdc_lead_source','sfdc_lead_source')
 ]) }}
-    
+
 , prep_crm_task AS (
 
   SELECT *
-  FROM {{ ref('prep_crm_task') }} 
+  FROM {{ ref('prep_crm_task') }}
   WHERE is_deleted = FALSE
 
 ), prep_crm_opportunity AS (
@@ -22,26 +23,26 @@
 ), account_opp_mapping AS (
 -- Maps opportunities to tasks based on the account of task (account_opp_mapping) where prep_crm_task.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id fails
 -- It uses the opp chronologically closest to the task date (rank_closest_opp) between three quarters prior to the (opp) close date and the (opp) close date.
-  SELECT 
+  SELECT
     prep_crm_task.dim_crm_task_pk AS dim_crm_task_pk,
 
      COALESCE(prep_crm_task.dim_crm_opportunity_id, prep_crm_opportunity.dim_crm_opportunity_id) AS dim_mapped_opportunity_id,
 
-    CASE 
-        WHEN prep_crm_task.dim_crm_opportunity_id IS NOT NULL 
+    CASE
+        WHEN prep_crm_task.dim_crm_opportunity_id IS NOT NULL
           THEN 'Opportunity'
-        WHEN prep_crm_task.dim_crm_opportunity_id IS NULL 
+        WHEN prep_crm_task.dim_crm_opportunity_id IS NULL
           THEN 'Account'
         ELSE 'Not Mappable'
         END AS task_mapped_to,
 
-    ROW_NUMBER() OVER(PARTITION BY prep_crm_task.dim_crm_task_pk 
+    ROW_NUMBER() OVER(PARTITION BY prep_crm_task.dim_crm_task_pk
       ORDER BY DATEDIFF('day', prep_crm_task.task_date, prep_crm_opportunity.close_date) ASC
-      , prep_crm_opportunity.net_arr DESC) 
+      , prep_crm_opportunity.net_arr DESC)
     AS rank_closest_opp
-  
+
   FROM prep_crm_opportunity
-  JOIN prep_crm_task ON 
+  JOIN prep_crm_task ON
       prep_crm_task.dim_crm_account_id = prep_crm_opportunity.dim_crm_account_id
 WHERE prep_crm_task.sa_activity_type IS NOT NULL
   AND DATE_TRUNC('day',prep_crm_task.task_date) <= prep_crm_opportunity.close_date
@@ -83,7 +84,7 @@ WHERE prep_crm_task.sa_activity_type IS NOT NULL
     {{ get_keyed_nulls('prep_crm_task.dim_crm_opportunity_id') }} AS dim_crm_opportunity_id,
     opps_ranked.dim_mapped_opportunity_id,
 
-    COALESCE(converted_leads.sfdc_record_id,prep_crm_task.sfdc_record_id) 
+    COALESCE(converted_leads.sfdc_record_id,prep_crm_task.sfdc_record_id)
                                                                   AS sfdc_record_id,
 
     -- Dates

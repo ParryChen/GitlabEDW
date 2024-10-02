@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH source AS (
@@ -17,8 +18,8 @@ WITH source AS (
 ), partner_category AS (
 
 
-   SELECT DISTINCT 
-     {{ partner_category('source.sales_qualified_source', 'fulfillment_partner.account_name') }} AS partner_category 
+   SELECT DISTINCT
+     {{ partner_category('source.sales_qualified_source', 'fulfillment_partner.account_name') }} AS partner_category
    FROM source
    LEFT JOIN sfdc_account_source      AS fulfillment_partner
      ON source.fulfillment_partner = fulfillment_partner.account_id
@@ -31,7 +32,7 @@ WITH source AS (
     FROM partner_category
 
     UNION ALL
-    
+
     SELECT
       MD5('-1')                                              AS dim_partner_category_id,
       'Missing order_type_name'                              AS partner_category_name

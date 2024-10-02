@@ -1,6 +1,7 @@
 {{ config({
         "alias": "dim_product_detail",
-        "tags": "mnpi_exception"
+        "tags": "mnpi_exception",
+    "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

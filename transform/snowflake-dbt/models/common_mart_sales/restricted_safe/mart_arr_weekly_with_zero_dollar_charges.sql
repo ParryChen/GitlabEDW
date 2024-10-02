@@ -1,5 +1,6 @@
 {{ config({
-        "alias": "mart_arr_all_weekly"
+        "alias": "mart_arr_all_weekly",
+        "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -115,7 +116,7 @@
       dim_product_detail.product_deployment_type                                      AS product_deployment_type,
       dim_product_detail.product_category                                             AS product_category,
       dim_product_detail.product_rate_plan_category                                   AS product_rate_plan_category,
-      dim_product_detail.product_ranking                                              AS product_ranking,          
+      dim_product_detail.product_ranking                                              AS product_ranking,
       dim_product_detail.service_type                                                 AS service_type,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,

@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 /* grain: lowest grain is a refund made out off an invoice or account */
@@ -24,13 +25,13 @@ final AS (
     --Primary key
     {{ dbt_utils.generate_surrogate_key(['zuora_refund_source.refund_id']) }} AS refund_pk,
 
-    --Natural key 
+    --Natural key
     zuora_refund_source.refund_id,
     zuora_refund_source.refund_number,
 
     --Foreign keys
     zuora_account.account_id                                                  AS dim_billing_account_id,
-  
+
     --Refund dates
     zuora_refund_source.refund_date,
     {{ get_date_id('zuora_refund_source.refund_date') }} AS refund_date_id,

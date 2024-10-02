@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+    "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,7 +12,7 @@ WITH source AS (
 
 ), parsed AS (
 
-    SELECT 
+    SELECT
       d.value as data_by_row,
       uploaded_at
     FROM source,
@@ -19,12 +20,12 @@ WITH source AS (
 
 ), response_parsed AS (
 
-    SELECT 
+    SELECT
       data_by_row['responseId']::VARCHAR  AS response_id,
       data_by_row['values']::VARIANT      AS response_values
     FROM parsed
     QUALIFY ROW_NUMBER() OVER (PARTITION BY response_id ORDER BY uploaded_at DESC) = 1
 
 )
-SELECT * 
+SELECT *
 FROM response_parsed

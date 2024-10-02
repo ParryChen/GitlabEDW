@@ -1,5 +1,6 @@
 {{ config(
-    materialized='table'
+    materialized='table',
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -23,12 +24,12 @@
 ]) }}
 
 , ptpt_score_dates AS (
-    
+
     SELECT DISTINCT score_date
     FROM ptpt_scores
-  
+
 ), ptpt_last_dates AS (
-  
+
     SELECT
       FIRST_VALUE(score_date) OVER(ORDER BY score_date DESC)  AS last_score_date,
       NTH_VALUE(score_date, 2) OVER(ORDER BY score_date DESC) AS second_last_score_date
@@ -36,12 +37,12 @@
     LIMIT 1
 
 ), ptpf_score_dates AS (
-    
+
     SELECT DISTINCT score_date
     FROM ptpf_scores
-  
+
 ), ptpf_last_dates AS (
-  
+
     SELECT
       FIRST_VALUE(score_date) OVER(ORDER BY score_date DESC)  AS last_score_date,
       NTH_VALUE(score_date, 2) OVER(ORDER BY score_date DESC) AS second_last_score_date
@@ -71,7 +72,7 @@
 -------------------------- Start of PQL logic: --------------------------
 
 , namespaces AS (
-  
+
     SELECT
       gitlab_dotcom_users_source.email,
       dim_namespace.dim_namespace_id,
@@ -88,9 +89,9 @@
     WHERE dim_namespace.namespace_is_internal = FALSE
       AND LOWER(gitlab_dotcom_users_source.state) = 'active'
       AND LOWER(dim_namespace.namespace_type) = 'group'
-      AND dim_namespace.ultimate_parent_namespace_id = dim_namespace.dim_namespace_id 
+      AND dim_namespace.ultimate_parent_namespace_id = dim_namespace.dim_namespace_id
       AND date(dim_namespace.created_at) >= '2021-01-27'::DATE
-  
+
 ), flattened_members AS (
 
     SELECT --flattening members table to 1 record per member_id
@@ -132,27 +133,27 @@
     GROUP BY 1
 
 ), subscriptions AS (
-  
-    SELECT 
-      dim_subscription.namespace_id::INT                                     AS namespace_id, 
+
+    SELECT
+      dim_subscription.namespace_id::INT                                     AS namespace_id,
       MIN(dim_subscription.subscription_start_date)                          AS min_subscription_start_date
     FROM dim_subscription
-    INNER JOIN namespaces 
+    INNER JOIN namespaces
       ON dim_subscription.namespace_id = namespaces.dim_namespace_id
     INNER JOIN dim_product_tier
       ON namespaces.dim_product_tier_id = dim_product_tier.dim_product_tier_id
     WHERE dim_subscription.namespace_id IS NOT NULL
       AND dim_product_tier.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium') -- changing to product category field, used by the charges table
     GROUP BY 1
-  
+
 ), latest_trial_by_user AS (
-  
+
     SELECT *
     FROM fct_trial_first
     QUALIFY ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY trial_start_date DESC, namespace_created_at DESC) = 1
 
 ), pqls AS (
-  
+
     SELECT DISTINCT
       prep_lead.product_interaction,
       prep_lead.user_id,
@@ -167,10 +168,10 @@
     LEFT JOIN dim_namespace
       ON dim_namespace.dim_namespace_id = prep_lead.dim_namespace_id
     WHERE LOWER(prep_lead.product_interaction) = 'hand raise pql'
-  
+
     UNION ALL
-  
-    SELECT DISTINCT 
+
+    SELECT DISTINCT
       prep_lead.product_interaction,
       prep_lead.user_id,
       users.email,
@@ -189,8 +190,8 @@
       AND prep_lead.is_for_business_use = 'True'
 
 ), stages_adopted AS (
-  
-    SELECT 
+
+    SELECT
       namespaces.dim_namespace_id,
       namespaces.namespace_name,
       namespaces.email,
@@ -201,18 +202,18 @@
       ARRAYAGG(DISTINCT events.stage_name)       AS list_of_stages,
       COUNT(DISTINCT events.stage_name)          AS active_stage_count
     FROM fct_event_user_daily   AS events
-    INNER JOIN namespaces 
-      ON namespaces.dim_namespace_id = events.dim_ultimate_parent_namespace_id 
-    LEFT JOIN map_gitlab_dotcom_xmau_metrics AS xmau 
+    INNER JOIN namespaces
+      ON namespaces.dim_namespace_id = events.dim_ultimate_parent_namespace_id
+    LEFT JOIN map_gitlab_dotcom_xmau_metrics AS xmau
       ON xmau.common_events_to_include = events.event_name
-    LEFT JOIN subscriptions 
+    LEFT JOIN subscriptions
       ON subscriptions.namespace_id = namespaces.dim_namespace_id
     WHERE days_since_namespace_creation_at_event_date BETWEEN 0 AND 365
       AND events.plan_name_at_event_date IN ('trial','free', 'ultimate_trial') --Added in to only use events from a free or trial namespace (which filters based on the selection chose for the `free_or_trial` filter
       AND xmau.smau = TRUE
       AND events.event_date BETWEEN namespaces.namespace_created_at_date AND IFNULL(subscriptions.min_subscription_start_date,CURRENT_DATE)
     {{ dbt_utils.group_by(7) }}
-  
+
 ), pqls_filtered AS (
 
     SELECT
@@ -221,7 +222,7 @@
       stages_adopted.min_subscription_start_date                           AS pql_min_subscription_start_date,
       pqls.pql_event_created_at
     FROM pqls
-    LEFT JOIN stages_adopted 
+    LEFT JOIN stages_adopted
       ON pqls.dim_namespace_id = stages_adopted.dim_namespace_id
     LEFT JOIN namespaces_with_user_count
       ON namespaces_with_user_count.dim_namespace_id = pqls.dim_namespace_id
@@ -230,7 +231,7 @@
 
     UNION
 
-    SELECT 
+    SELECT
       pqls.product_interaction                                             AS pql_product_interaction,
       COALESCE(pqls.dim_namespace_id,stages_adopted.dim_namespace_id)::INT AS pql_namespace_id,
       stages_adopted.min_subscription_start_date                           AS pql_min_subscription_start_date,
@@ -297,7 +298,7 @@
 
     prep_namespace_order_trial.order_start_date                                 AS trial_start_date,
     prep_namespace_order_trial.order_end_date                                   AS trial_expired_date,
-    IFF(CURRENT_DATE() >= trial_start_date AND CURRENT_DATE() <= COALESCE(trial_expired_date, CURRENT_DATE()), TRUE, FALSE) 
+    IFF(CURRENT_DATE() >= trial_start_date AND CURRENT_DATE() <= COALESCE(trial_expired_date, CURRENT_DATE()), TRUE, FALSE)
                                                                                 AS is_active_trial,
     prep_namespace_order_trial.trial_type,
     prep_namespace_order_trial.trial_type_name,
@@ -311,7 +312,7 @@
     services_by_namespace.nbr_integrations_installed,
     services_by_namespace.integrations_installed,
 
-    
+
     CASE
       WHEN last_ptpt_scores.score_group >= 4
         THEN 'Trial'
@@ -368,12 +369,12 @@
 
 ), user_aggregated_namespace_details AS (
 
-  SELECT 
+  SELECT
     user_id,
     ARRAY_AGG(OBJECT_CONSTRUCT(*)) AS namespaces_array
   FROM namespace_details
   GROUP BY 1
-  
+
 ), user_trials AS (
 
   SELECT

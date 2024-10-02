@@ -1,6 +1,7 @@
 {{ config({
     "schema": "legacy",
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -19,14 +20,14 @@ WITH employees as (
 ), contacts_aggregated AS (
 
     SELECT
-      employee_id, 
+      employee_id,
       SUM(IFF(home_phone IS NOT NULL OR mobile_phone IS NOT NULL OR work_phone IS NOT NULL,1,0)) AS total_emergency_contact_numbers
     FROM contacts
     GROUP BY 1
 
 ), final AS (
 
-    SELECT 
+    SELECT
       employees.employee_id,
       employees.full_name,
       employees.hire_date,

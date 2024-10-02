@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,7 +12,7 @@ WITH category_marketing_security_merge_requests AS (
 ), marketing_security_merge_request_path_count_department AS (
 
     SELECT
-      -- Foreign Keys 
+      -- Foreign Keys
       merge_request_iid,
 
       -- Logical Information
@@ -19,9 +20,9 @@ WITH category_marketing_security_merge_requests AS (
       merge_request_state,
 
       -- Security
-      IFF(LOWER(merge_request_path) LIKE '%sites/marketing/source/security/%',1,0)      AS path_count_security,    
-                
-      -- Metadata 
+      IFF(LOWER(merge_request_path) LIKE '%sites/marketing/source/security/%',1,0)      AS path_count_security,
+
+      -- Metadata
       merge_request_created_at,
       merge_request_last_edited_at,
       merge_request_merged_at,

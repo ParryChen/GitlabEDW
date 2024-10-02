@@ -1,7 +1,8 @@
 {{
   config(
     materialized='table',
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
   )
 }}
 
@@ -28,13 +29,13 @@
     dim_namespace_id
   FROM pump_gainsight_metrics_monthly_paid
   WHERE instance_type = 'Production'
-    AND DATE_TRUNC('month', ping_created_at) BETWEEN DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE)) 
+    AND DATE_TRUNC('month', ping_created_at) BETWEEN DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
       AND DATE_TRUNC('month', GETDATE())
     AND ping_created_at IS NOT NULL
 )
 
 , joined AS (
-  SELECT 
+  SELECT
     production_installations_namespaces.delivery_type,
     production_installations_namespaces.deployment_type,
     production_installations_namespaces.dim_subscription_id_original,

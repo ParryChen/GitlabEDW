@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 WITH responses AS (
@@ -10,13 +11,13 @@ WITH responses AS (
 
 ), questions AS (
 
-    SELECT 
+    SELECT
       *,
       IFNULL(answer_choices[0]['1']['TextEntry'] = 'on', IFNULL(ARRAY_SIZE(answer_choices) = 0, TRUE)) AS is_free_text
     FROM {{ ref('qualtrics_question') }}
 
 ), revised_question_ids AS (
-    
+
     SELECT
       question_description,
       IFF(is_free_text, question_id || '_TEXT', question_id) AS question_id
@@ -24,7 +25,7 @@ WITH responses AS (
 
 ), parsed_out_qas AS (
 
-    SELECT 
+    SELECT
       response_id,
       question_id,
       question_description,
@@ -36,7 +37,7 @@ WITH responses AS (
       response_values['recordedDate']::TIMESTAMP        AS response_recorded_at,
       response_values['userLanguage']::VARCHAR          AS user_language,
       GET(response_values, 'plan')::VARCHAR             AS user_plan
-    FROM revised_question_ids 
+    FROM revised_question_ids
     INNER JOIN responses
     ON GET(response_values, question_id) IS NOT NULL
 )

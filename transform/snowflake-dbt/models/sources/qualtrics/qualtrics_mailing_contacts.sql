@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -17,7 +18,7 @@ WITH source AS (
 
 ), parsed AS (
 
-    SELECT 
+    SELECT
       data_by_row['contactId']::VARCHAR     AS contact_id,
       data_by_row['email']::VARCHAR         AS contact_email,
       data_by_row['mailingListId']::VARCHAR AS mailing_list_id,
@@ -26,5 +27,5 @@ WITH source AS (
     FROM intermediate
 
 )
-SELECT * 
+SELECT *
 FROM parsed

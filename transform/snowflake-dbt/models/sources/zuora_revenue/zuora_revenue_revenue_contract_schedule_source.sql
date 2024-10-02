@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH zuora_revenue_revenue_contract_schedule AS (
@@ -10,7 +11,7 @@ WITH zuora_revenue_revenue_contract_schedule AS (
 
 ), renamed AS (
 
-    SELECT 
+    SELECT
 
       {{ dbt_utils.generate_surrogate_key(['schd_id', 'acctg_type']) }}  AS primary_key,
       rc_id::VARCHAR                                            AS revenue_contract_id,
@@ -98,7 +99,7 @@ WITH zuora_revenue_revenue_contract_schedule AS (
       left_over_entry_flag::VARCHAR                             AS is_left_over_entry,
       revs_posted_inv_flag::VARCHAR                             AS is_revs_posted_invoice,
       cl_dist_entry_flag::VARCHAR                               AS is_contract_liability_dist_entry
-      
+
     FROM zuora_revenue_revenue_contract_schedule
 
 )

@@ -1,6 +1,7 @@
 {{ config({
         "tags": ["arr_snapshots", "mnpi_exception"],
-        "schema": "common"
+        "schema": "common",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

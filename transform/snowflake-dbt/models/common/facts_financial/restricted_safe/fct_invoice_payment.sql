@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 /* grain: lowest grain: a payment applied to the invoice */
@@ -21,12 +22,12 @@ zuora_account AS (
 final AS (
 
   SELECT
-    --Primary key 
+    --Primary key
     {{ dbt_utils.generate_surrogate_key(['zuora_invoice_payment_source.invoice_payment_id']) }}     AS invoice_payment_pk,
 
     --Natural key
     zuora_invoice_payment_source.invoice_payment_id,
-    
+
     --Foreign keys
     zuora_invoice_payment_source.invoice_id                                                         AS dim_invoice_id,
     zuora_invoice_payment_source.payment_id,

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -90,7 +91,7 @@
       request_priority,
       note_created_at,
       note_updated_at
-    FROM gitlab_issue_notes_parsing, 
+    FROM gitlab_issue_notes_parsing,
       TABLE(FLATTEN(sfdc_link_array)) f
     WHERE link_type IN ('Account', 'Opportunity')
 
@@ -130,7 +131,7 @@
       IFF(link_type = 'Opportunity', sfdc_id_18char, NULL)             AS dim_crm_opportunity_id,
       request_priority,
       issue_last_edited_at
-    FROM gitlab_issue_description_parsing, 
+    FROM gitlab_issue_description_parsing,
       TABLE(FLATTEN(sfdc_link_array)) f
     WHERE link_type IN ('Account', 'Opportunity')
 
@@ -162,7 +163,7 @@
       request_priority,
       note_created_at,
       note_updated_at
-    FROM gitlab_issue_notes_parsing, 
+    FROM gitlab_issue_notes_parsing,
       TABLE(FLATTEN(zendesk_link_array)) f
 
 ), gitlab_issue_notes_zendesk_with_sfdc_account AS (
@@ -186,7 +187,7 @@
       'Zendesk Ticket'                               AS link_type,
       request_priority,
       issue_last_edited_at
-    FROM gitlab_issue_description_parsing, 
+    FROM gitlab_issue_description_parsing,
       TABLE(FLATTEN(zendesk_link_array)) f
 
 ), gitlab_issue_description_zendesk_with_sfdc_account AS (
@@ -288,7 +289,7 @@
     -- Take the latest update of the issue||SFDC/Zendesk link combination.
     -- This could happen if a issue link combination appears in an issue that was moved/duplicated
     -- to other and in that other issue the same link is also posted.
-    -- And those links could have different priorities 
+    -- And those links could have different priorities
 
     SELECT
       issue_id,

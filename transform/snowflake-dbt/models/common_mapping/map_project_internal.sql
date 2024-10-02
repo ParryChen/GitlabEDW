@@ -1,5 +1,6 @@
 {{ config({
         "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

@@ -1,11 +1,12 @@
 {{ config({
     "schema": "legacy",
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
 WITH hiring_team AS (
-    
+
     SELECT *
     FROM {{ref('greenhouse_hiring_team_source')}}
 
@@ -17,7 +18,7 @@ WITH hiring_team AS (
 ), employees AS (
 
     SELECT *
-    FROM {{ref('employee_directory')}}      
+    FROM {{ref('employee_directory')}}
 
 ), final AS (
 
@@ -33,7 +34,7 @@ WITH hiring_team AS (
     LEFT JOIN greenhouse_users
       ON hiring_team.user_id = greenhouse_users.user_id
     LEFT JOIN employees
-      ON employees.employee_number = greenhouse_users.employee_id  
+      ON employees.employee_number = greenhouse_users.employee_id
 
 )
 

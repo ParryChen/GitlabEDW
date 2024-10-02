@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH mje_source AS (
@@ -11,7 +12,7 @@ WITH mje_source AS (
 
     SELECT DISTINCT
 
-      --ids 
+      --ids
       manual_journal_entry_header_id        AS dim_manual_journal_entry_header_id,
 
       -- header details
@@ -38,5 +39,5 @@ WITH mje_source AS (
     updated_by="@michellecooper",
     created_date="2021-06-21",
     updated_date="2021-06-21",
-    ) 
+    )
  }}

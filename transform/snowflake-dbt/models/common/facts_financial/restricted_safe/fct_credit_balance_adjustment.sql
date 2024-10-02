@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 /* grain: lowest grain is a credit balance adjustment made on the invoice or account */
@@ -21,10 +22,10 @@ zuora_account AS (
 final AS (
 
   SELECT
-    --Primary key 
+    --Primary key
     {{ dbt_utils.generate_surrogate_key(['zuora_credit_balance_adjustment_source.credit_balance_adjustment_id']) }} AS credit_balance_adjustment_pk,
 
-    --Natural keys 
+    --Natural keys
     zuora_credit_balance_adjustment_source.credit_balance_adjustment_id,
     zuora_credit_balance_adjustment_source.credit_balance_adjustment_number,
 

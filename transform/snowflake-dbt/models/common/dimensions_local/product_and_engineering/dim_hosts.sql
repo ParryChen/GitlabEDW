@@ -1,5 +1,6 @@
 {{config({
-    "schema": "legacy"
+    "schema": "legacy",
+    "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
@@ -14,7 +15,7 @@ WITH usage_ping AS (
       host_id                             AS host_id,
       FIRST_VALUE(hostname) OVER (
           PARTITION BY host_id
-          ORDER BY hostname IS NOT NULL DESC, 
+          ORDER BY hostname IS NOT NULL DESC,
                    created_at DESC
       )                                   AS host_name,
       uuid                                AS instance_id,
@@ -28,7 +29,7 @@ WITH usage_ping AS (
 
 ), usage_with_ip AS (
 
-    SELECT 
+    SELECT
       hosts.*,
       ip_to_country.dim_location_country_id   AS location_id
     FROM hosts
@@ -37,8 +38,8 @@ WITH usage_ping AS (
 
 ), renamed AS (
 
-    SELECT * 
-    FROM usage_with_ip 
+    SELECT *
+    FROM usage_with_ip
 
 )
 

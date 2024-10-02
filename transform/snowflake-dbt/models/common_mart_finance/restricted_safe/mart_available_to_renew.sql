@@ -1,6 +1,7 @@
 {{config({
     "materialized": "table",
-    "transient": false
+    "transient": false,
+    "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 

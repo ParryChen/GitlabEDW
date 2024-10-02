@@ -1,9 +1,10 @@
 {{config({
-    "schema": "legacy"
+    "schema": "legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
-{% set partition_statement = "OVER ( PARTITION BY child_sub ORDER BY cohort_month, ultimate_parent_sub)" %} 
+{% set partition_statement = "OVER ( PARTITION BY child_sub ORDER BY cohort_month, ultimate_parent_sub)" %}
                       -- we have this second "order by" in case of two parents having the same cohort month.
 
 with base as (
@@ -15,9 +16,9 @@ with base as (
 
   SELECT *
   FROM base
-  WHERE child_sub IN (SELECT child_sub 
-                      FROM base 
-                      GROUP BY 1 
+  WHERE child_sub IN (SELECT child_sub
+                      FROM base
+                      GROUP BY 1
                       HAVING count (*)> 1)
 
 ), consolidated_parents as (
@@ -43,7 +44,7 @@ with base as (
          deduped_consolidations.cohort_quarter,
          deduped_consolidations.cohort_year
   FROM deduped_consolidations
-  LEFT JOIN new_base 
+  LEFT JOIN new_base
   ON new_base.child_sub = deduped_consolidations.child_sub
   WHERE ultimate_parent_sub_2 != ultimate_parent_sub
 
@@ -52,7 +53,7 @@ with base as (
   SELECT * FROM deduped_consolidations
 
   UNION ALL
-  
+
   SELECT *
   FROM base
   WHERE child_sub NOT IN (SELECT child_sub FROM new_base)

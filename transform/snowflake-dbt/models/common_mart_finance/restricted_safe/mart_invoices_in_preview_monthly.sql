@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH basis AS (
@@ -32,7 +33,7 @@ final AS (
     --Aggregates
     basis.pending_invoice_amount    AS pending_invoice_amount,
     basis.pending_invoice_count     AS pending_invoice_count
-    
+
   FROM basis
   LEFT JOIN {{ ref('dim_date') }} ON basis.period = dim_date.date_actual
   ORDER BY period

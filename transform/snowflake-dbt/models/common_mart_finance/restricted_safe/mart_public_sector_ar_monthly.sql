@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -24,9 +25,9 @@ segment AS (
       ELSE 'Non-PubSec'
     END                                                                                          AS segment
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = dim_invoice.dim_invoice_id
-  LEFT JOIN dim_crm_opportunity 
+  LEFT JOIN dim_crm_opportunity
     ON dim_invoice.invoice_number = dim_crm_opportunity.invoice_number
 
 ),
@@ -81,9 +82,9 @@ final AS (
     balance_per_segment.invoice_count_per_segment                                                   AS invoice_count_per_segment
 
   FROM balance_per_segment
-  LEFT JOIN total 
+  LEFT JOIN total
     ON balance_per_segment.period = total.period
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON balance_per_segment.period = dim_date.date_actual
 
 )

@@ -1,7 +1,8 @@
 {{ config({
         "materialized": "table",
         "transient": false,
-        "alias": "mart_arr_all"
+        "alias": "mart_arr_all",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -275,7 +276,7 @@
       cohort_diffs.product_rate_plan_name,
       cohort_diffs.is_licensed_user,
       cohort_diffs.is_arpu,
-    
+
       -- MRR values
       cohort_diffs.unit_of_measure,
       cohort_diffs.mrr,

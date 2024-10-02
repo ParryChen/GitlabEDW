@@ -2,7 +2,8 @@
     materialized= 'incremental',
     unique_key= 'project_label_pk',
     on_schema_change='append_new_columns',
-    full_refresh=only_force_full_refresh()
+    full_refresh=only_force_full_refresh(),
+      snowflake_warehouse="lab_transforming_xs"
     )
 }}
 

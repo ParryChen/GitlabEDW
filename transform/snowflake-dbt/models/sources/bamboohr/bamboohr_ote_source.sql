@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "table"
+    "materialized": "table",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -12,7 +13,7 @@ WITH source AS (
 
 ), renamed AS (
 
-    SELECT 
+    SELECT
       data_by_row.value['id']::NUMBER                       AS target_earnings_update_id,
       data_by_row.value['employeeId']::NUMBER               AS employee_id,
       TRY_TO_DATE(data_by_row.value['customDate']::VARCHAR) AS effective_date,
@@ -26,11 +27,11 @@ WITH source AS (
     FROM source,
     LATERAL FLATTEN(INPUT => parse_json(jsontext), OUTER => true) data_by_row
 
-), 
+),
 
 reformat AS (
 
-    SELECT 
+    SELECT
       target_earnings_update_id,
       employee_id,
       effective_date,

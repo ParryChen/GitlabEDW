@@ -1,7 +1,8 @@
 {{ config({
         "materialized": "incremental",
         "unique_key": "dim_subscription_snapshot_id",
-        "tags": ["edm_snapshot", "subscription_snapshot"]
+        "tags": ["edm_snapshot", "subscription_snapshot"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -43,5 +44,5 @@ WITH snapshot_dates AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM final

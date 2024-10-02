@@ -1,5 +1,6 @@
 {{ config({
         "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -17,7 +18,7 @@ WITH sfdc_account AS (
       sfdc_account.account_sales_segment                                                                             AS ultimate_parent_sales_segment_name,
       sfdc_account.parent_account_industry_hierarchy                                                                 AS ultimate_parent_industry,
       sfdc_account.account_territory                                                                    AS ultimate_parent_territory,
-      CASE 
+      CASE
         WHEN ultimate_parent_sales_segment_name IN ('Large', 'PubSec')
           THEN 'Large'
         ELSE ultimate_parent_sales_segment_name

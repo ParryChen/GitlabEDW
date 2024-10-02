@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -95,7 +96,7 @@ joined AS (
     zuora_subscription.created_date::DATE                                                                                                                                                         AS subscription_created_date,
     zuora_subscription.updated_date::DATE                                                                                                                                                         AS subscription_updated_date,
     IFF(
-      zuora_subscription.version = 1, 
+      zuora_subscription.version = 1,
       LEAST(zuora_subscription.created_date, zuora_subscription.subscription_start_date),
       zuora_subscription.created_date
       )                                                                                                                                                                                           AS subscription_created_datetime_adjusted,
@@ -108,7 +109,7 @@ joined AS (
       GREATEST(
         CURRENT_DATE(),
         zuora_subscription.subscription_end_date
-        ) 
+        )
       )                                                                                                                                                                                         AS next_subscription_created_datetime
   FROM zuora_subscription
   INNER JOIN zuora_account_source

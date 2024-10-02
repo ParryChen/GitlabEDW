@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,7 +12,7 @@ WITH zendesk_tickets AS (
 
 ), custom_fields AS (
 
-    SELECT 
+    SELECT
       d.value['id']                             AS ticket_custom_field_id,
       REPLACE(d.value['value'], '"', '')        AS ticket_custom_field_value,
       ticket_id                                 AS ticket_id

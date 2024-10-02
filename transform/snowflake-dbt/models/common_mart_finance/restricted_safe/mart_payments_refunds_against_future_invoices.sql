@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -22,9 +23,9 @@ invoice_payment AS (
     fct_invoice_payment.dim_invoice_id,
     fct_invoice_payment.payment_id
   FROM fct_invoice_payment
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON fct_invoice_payment.dim_invoice_id = fct_invoice.dim_invoice_id
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON fct_invoice.dim_invoice_id = dim_invoice.dim_invoice_id
 
 ),
@@ -49,7 +50,7 @@ invoice_payment_and_payment AS (
     payment.payment_month,
     payment.payment_amount
   FROM invoice_payment
-  INNER JOIN payment 
+  INNER JOIN payment
     ON invoice_payment.payment_id = payment.payment_id
   WHERE invoice_payment.invoice_month > payment.payment_month
 
@@ -65,9 +66,9 @@ invoice_refund AS (
     fct_refund_invoice_payment.dim_invoice_id,
     fct_refund_invoice_payment.refund_id
   FROM fct_refund_invoice_payment
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON fct_refund_invoice_payment.dim_invoice_id = fct_invoice.dim_invoice_id
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON fct_invoice.dim_invoice_id = dim_invoice.dim_invoice_id
 
 ),
@@ -92,7 +93,7 @@ invoice_refund_and_refund AS (
     refund.payment_month,
     refund.payment_amount
   FROM invoice_refund
-  INNER JOIN refund 
+  INNER JOIN refund
     ON invoice_refund.refund_id = refund.refund_id
   WHERE invoice_refund.invoice_month > refund.payment_month
 ),
@@ -127,7 +128,7 @@ final AS (
 
     --Aggregated amounts
     SUM(payments_refunds_against_future_invoices) AS payments_refunds_against_future_invoices
-    
+
   FROM payment_refund
   GROUP BY period
   ORDER BY period

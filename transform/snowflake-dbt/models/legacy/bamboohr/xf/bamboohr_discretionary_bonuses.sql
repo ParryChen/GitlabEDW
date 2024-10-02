@@ -1,6 +1,7 @@
 {{ config({
     "schema": "legacy",
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,7 +12,7 @@ WITH source AS (
 
 ), current_division_department_mapping AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('bamboohr_job_info_current_division_base') }}
 
 ), filtered AS (
@@ -23,7 +24,7 @@ WITH source AS (
     FROM source
     LEFT JOIN current_division_department_mapping
       ON source.employee_id = current_division_department_mapping.employee_id
-      AND source.bonus_date BETWEEN current_division_department_mapping.effective_date 
+      AND source.bonus_date BETWEEN current_division_department_mapping.effective_date
                             AND COALESCE(current_division_department_mapping.effective_end_date::DATE, {{max_date_in_bamboo_analyses()}})
     WHERE source.bonus_type = 'Discretionary Bonus'
 

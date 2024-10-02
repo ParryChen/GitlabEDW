@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH zuora_revenue_revenue_contract_line AS (
@@ -10,8 +11,8 @@ WITH zuora_revenue_revenue_contract_line AS (
 
 ), renamed AS (
 
-    SELECT 
-    
+    SELECT
+
       id::VARCHAR                                       AS revenue_contract_line_id,
       rc_id::VARCHAR                                    AS revenue_contract_id,
       type::VARCHAR                                     AS revenue_contract_line_type,
@@ -354,5 +355,5 @@ WITH zuora_revenue_revenue_contract_line AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM renamed

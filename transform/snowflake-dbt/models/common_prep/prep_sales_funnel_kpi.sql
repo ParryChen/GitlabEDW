@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH prep_sales_funnel_target AS (
@@ -18,13 +19,13 @@ WITH prep_sales_funnel_target AS (
     UNION
 
     SELECT 'Partner Target Net ARR Company'
-    
+
     UNION
-    
+
     SELECT 'Partner Target Net ARR'
 
     UNION
-    
+
     SELECT 'Partner Focus Net ARR'
 
 ), unioned AS (

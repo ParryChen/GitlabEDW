@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH opps AS (
@@ -57,10 +58,10 @@ WITH opps AS (
       opps.lead_source,
       opps.record_type_label
     FROM opps
-    INNER JOIN touches 
+    INNER JOIN touches
     ON touches.opportunity_id = opps.opportunity_id
 
 )
 
-SELECT * 
+SELECT *
 FROM final

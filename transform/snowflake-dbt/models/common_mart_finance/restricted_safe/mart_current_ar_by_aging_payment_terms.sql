@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -20,7 +21,7 @@ ar_basis AS (
     fct_invoice.balance                                           AS balance,
     fct_invoice.amount                                            AS invoice_amount
   FROM dim_invoice
-  LEFT JOIN fct_invoice 
+  LEFT JOIN fct_invoice
     ON dim_invoice.dim_invoice_id = fct_invoice.dim_invoice_id
   WHERE dim_invoice.status = 'Posted'
     AND fct_invoice.balance > 0

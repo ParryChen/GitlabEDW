@@ -1,7 +1,8 @@
 
 {{ config({
     "materialized": "incremental",
-    "unique_key": "merge_request_id"
+    "unique_key": "merge_request_id",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -9,7 +10,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ source('gitlab_ops', 'merge_requests') }}
-  
+
     {% if is_incremental() %}
 
     WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})

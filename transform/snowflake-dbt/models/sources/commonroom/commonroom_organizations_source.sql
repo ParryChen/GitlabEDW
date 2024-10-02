@@ -1,5 +1,6 @@
 {{ config(
-    tags=["commonroom"]
+    tags=["commonroom"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 

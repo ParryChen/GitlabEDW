@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -86,7 +87,7 @@
       request_priority,
       note_created_at,
       note_updated_at
-    FROM gitlab_epic_notes_parsing, 
+    FROM gitlab_epic_notes_parsing,
       TABLE(FLATTEN(sfdc_link_array)) f
     WHERE link_type IN ('Account', 'Opportunity')
 
@@ -126,7 +127,7 @@
       IFF(link_type = 'Opportunity', sfdc_id_18char, NULL)              AS dim_crm_opportunity_id,
       request_priority,
       updated_at
-    FROM gitlab_epic_description_parsing, 
+    FROM gitlab_epic_description_parsing,
       TABLE(FLATTEN(sfdc_link_array)) f
     WHERE link_type IN ('Account', 'Opportunity')
 
@@ -158,7 +159,7 @@
       request_priority,
       note_created_at,
       note_updated_at
-    FROM gitlab_epic_notes_parsing, 
+    FROM gitlab_epic_notes_parsing,
       TABLE(FLATTEN(zendesk_link_array)) f
 
 ), gitlab_epic_notes_zendesk_with_sfdc_account AS (
@@ -182,7 +183,7 @@
       'Zendesk Ticket'                               AS link_type,
       request_priority,
       gitlab_epic_description_parsing.updated_at
-    FROM gitlab_epic_description_parsing, 
+    FROM gitlab_epic_description_parsing,
         TABLE(FLATTEN(zendesk_link_array)) f
 
 ), gitlab_epic_description_zendesk_with_sfdc_account AS (

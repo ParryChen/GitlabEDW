@@ -1,4 +1,7 @@
-{{ config(materialized='table') }}
+{{ config(
+  materialized='table',
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 
 {{ simple_cte([
     ('rpt_l2r_campaign_interactions', 'rpt_l2r_campaign_interactions'),
@@ -9,9 +12,9 @@
 
   SELECT
       {{ dbt_utils.star(
-           from = ref('rpt_l2r_campaign_interactions'), 
+           from = ref('rpt_l2r_campaign_interactions'),
            except=['CREATED_BY','UPDATED_BY','MODEL_CREATED_DATE','MODEL_UPDATED_DATE','DBT_UPDATED_AT','DBT_CREATED_AT']
-           ) 
+           )
       }}
   FROM
     {{ ref('rpt_l2r_campaign_interactions') }}
@@ -21,9 +24,9 @@
 ), final AS (
 
   SELECT
-   campaigns.* 
-  FROM campaigns 
-  INNER JOIN mart_crm_account 
+   campaigns.*
+  FROM campaigns
+  INNER JOIN mart_crm_account
     ON mart_crm_account.dim_crm_account_id = campaigns.dim_crm_account_id
    WHERE mart_crm_account.is_deleted = FALSE
    AND mart_crm_account.crm_account_type = 'Customer'

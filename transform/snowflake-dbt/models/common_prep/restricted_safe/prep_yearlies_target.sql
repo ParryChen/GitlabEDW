@@ -1,8 +1,11 @@
-{{ config(materialized='view') }}
+{{ config(
+  materialized='view',
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 
 WITH prep as (
-  
- SELECT 
+
+ SELECT
   yearly_name,
   yearly_dri,
   yearly_description,
@@ -25,7 +28,7 @@ SELECT
    REPLACE(quarter_name, '_', '-') AS quarter,
    IFF(target = -1, NULL, target) AS targets_raw
 FROM
-   prep UNPIVOT(target FOR quarter_name IN 
+   prep UNPIVOT(target FOR quarter_name IN
    (
       "FY25_Q4",
       "FY25_Q3",
@@ -34,5 +37,5 @@ FROM
    )
 ))
 
-SELECT * 
+SELECT *
 FROM final

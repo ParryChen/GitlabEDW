@@ -1,6 +1,7 @@
 {{ config(
     materialized="incremental",
-    unique_key="fiscal_quarter"
+    unique_key="fiscal_quarter",
+      snowflake_warehouse="lab_transforming_xs"
     )
 }}
 

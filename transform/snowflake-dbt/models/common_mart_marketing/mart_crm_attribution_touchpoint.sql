@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -106,7 +107,7 @@
       fct_crm_attribution_touchpoint.bizible_revenue_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_revenue_u_shaped,
       fct_crm_attribution_touchpoint.bizible_revenue_w_shaped,
-      dim_crm_touchpoint.bizible_created_date, 
+      dim_crm_touchpoint.bizible_created_date,
       CASE
             WHEN dim_crm_touchpoint.bizible_touchpoint_date < fct_crm_opportunity.stage_0_pending_acceptance_date
               THEN 'Pre Opp Creation'
@@ -308,8 +309,8 @@
         ELSE 0
       END AS is_fmm_influenced,
       CASE
-        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%FT%' 
-          AND is_fmm_influenced = 1 
+        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%FT%'
+          AND is_fmm_influenced = 1
           THEN 1
         ELSE 0
       END AS is_fmm_sourced,
@@ -320,7 +321,7 @@
       'dim_crm_touchpoint.bizible_ad_campaign_name',
       'dim_crm_touchpoint.utm_medium',
       'campaign_owner.user_role_name'
-      ) 
+      )
     }}
     FROM fct_crm_attribution_touchpoint
     LEFT JOIN dim_crm_touchpoint
@@ -348,7 +349,7 @@
     --linear attribution Net_Arr of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
 
     SELECT
-      dim_crm_opportunity_id, 
+      dim_crm_opportunity_id,
       net_arr,
       COUNT(dim_crm_touchpoint_id) AS touchpoints_per_opportunity,
       net_arr/NULLIF(touchpoints_per_opportunity,0) AS weighted_linear_net_arr
@@ -363,7 +364,7 @@
       (joined.opps_per_touchpoint / NULLIF(linear_base.touchpoints_per_opportunity,0)) AS l_weight,
       (joined.net_arr * l_weight) AS linear_net_arr
     FROM joined
-    LEFT JOIN linear_base 
+    LEFT JOIN linear_base
       ON joined.dim_crm_opportunity_id = linear_base.dim_crm_opportunity_id
     WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 

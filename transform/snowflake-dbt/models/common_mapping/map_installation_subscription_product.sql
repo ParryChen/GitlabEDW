@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -25,7 +26,7 @@ Do the following to begin mapping an installation to a subscription:
     prep_ping_instance.ping_created_at,
     prep_ping_instance.dim_installation_id,
     COALESCE(
-      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id), 
+      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id),
       prep_ping_instance.raw_usage_data_payload:license_subscription_id::TEXT
       )                                                                                   AS dim_subscription_id,
     LEAD(ping_created_at) OVER (
@@ -37,10 +38,10 @@ Do the following to begin mapping an installation to a subscription:
   LEFT JOIN prep_license AS sha256
     ON prep_ping_instance.license_sha256 = sha256.license_sha256
   WHERE COALESCE(
-      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id), 
+      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id),
       prep_ping_instance.raw_usage_data_payload:license_subscription_id::TEXT
       ) IS NOT NULL
-  
+
 ), ping_daily_mapping AS (
 
 /*
@@ -51,7 +52,7 @@ Assumptions:
 2. If no other pings have been received for this installation, this mapping is valid until one week the last report created date since this data is received weekly.
 */
 
-  SELECT 
+  SELECT
     prep_date.date_actual,
     base.dim_installation_id,
     base.dim_subscription_id
@@ -69,7 +70,7 @@ to have a more complete view of all potential dim_installation_id <> dim_subscri
 This CTE finds the next_report_date for each dim_installation_id so we can expand the Seat Link data in a subsequent CTE.
 */
 
-  SELECT 
+  SELECT
     prep_usage_self_managed_seat_link.*,
     LEAD(report_date) OVER (PARTITION BY dim_installation_id ORDER BY report_date ASC)  AS next_report_date
   FROM prep_usage_self_managed_seat_link
@@ -99,11 +100,11 @@ Assumptions:
 Combine the Seat Link and Service Ping mappings for dim_installation_id <> dim_subscription_id. This will create a source of truth
 for all possible mappings across both sources.
 
-We perform a LEFT OUTER JOIN on the two datasets because the set of installations that send Service Ping records and the set of 
+We perform a LEFT OUTER JOIN on the two datasets because the set of installations that send Service Ping records and the set of
 installations that send Seat Link data overlaps, but both may contain additional mappings.
 */
 
-  SELECT 
+  SELECT
     COALESCE(ping_daily_mapping.date_actual, seat_link_records.date_actual)                   AS date_actual,
     COALESCE(ping_daily_mapping.dim_installation_id, seat_link_records.dim_installation_id)   AS dim_installation_id,
     COALESCE(seat_link_records.dim_subscription_id, ping_daily_mapping.dim_subscription_id)   AS dim_subscription_id,
@@ -136,11 +137,11 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
 /*
 
-These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the 
+These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the
 products as they were used by the customer. They are all associated with the most current dim_subscription_id in the subscription_name lineage.
 
 We need to map these charges to the dim_subscription_id at the time the charges were effective otherwise the most recent version will be associated with dates before it was created, based on
-how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object 
+how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object
 between the subscription_created_datetime (adjusted for the first version of a subscription due to backdated effective dates in subscriptions) and the created date of the next subscription version.
 */
 
@@ -158,7 +159,7 @@ between the subscription_created_datetime (adjusted for the first version of a s
         'joined.dim_installation_id',
         'COALESCE(subscriptions_ping.dim_subscription_id, subscriptions_charge.dim_subscription_id)',
         'prep_charge_mrr_daily_latest.dim_product_detail_id'
-      ]) 
+      ])
     }}                                                                                                            AS primary_key
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN joined

@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "ephemeral"
+    "materialized": "ephemeral",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -9,8 +10,8 @@ WITH base AS (
     FROM {{ ref('handbook_merge_requests_source') }}
 
 ), exploded_file_paths AS ( -- explodes the files in the list of diffs
-    
-    SELECT 
+
+    SELECT
       file_diffs.value:file_path::VARCHAR AS marketing_site_file_edited,
       base.plain_diff_url_path            AS plain_diff_url_path,
       base.merge_request_version_diffs    AS merge_request_version_diffs,
@@ -20,5 +21,5 @@ WITH base AS (
     WHERE LOWER(file_diffs.value:file_path) LIKE '%sites/marketing/source/%'
 
 )
-SELECT * 
+SELECT *
 FROM exploded_file_paths

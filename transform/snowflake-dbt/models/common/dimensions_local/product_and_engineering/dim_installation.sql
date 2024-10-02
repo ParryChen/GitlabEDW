@@ -1,5 +1,6 @@
 {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 {{ simple_cte([
@@ -23,7 +24,7 @@ installation_agg AS (
     )
     AND metric_value != 0 -- 0, when cast to timestamp, returns 1970-01-01
 
-    -- filtering out these two installations per this discussion: 
+    -- filtering out these two installations per this discussion:
     -- https://gitlab.com/gitlab-data/analytics/-/merge_requests/8416#note_1473684265
     AND dim_installation_id NOT IN (
       'cc89cba853f6caf1a100259b1048704f',
@@ -52,20 +53,20 @@ joined AS (
     -- Primary Key
     prep_ping_instance.dim_installation_id,
 
-    -- Natural Keys 
+    -- Natural Keys
     prep_ping_instance.dim_instance_id,
     prep_ping_instance.dim_host_id,
 
-    -- Dimensional contexts  
+    -- Dimensional contexts
     prep_host.host_name,
     installation_agg.installation_creation_date,
     most_recent_ping.ping_delivery_type   AS product_delivery_type,
-    most_recent_ping.ping_deployment_type AS product_deployment_type 
+    most_recent_ping.ping_deployment_type AS product_deployment_type
 
   FROM prep_ping_instance
-  INNER JOIN prep_host 
+  INNER JOIN prep_host
     ON prep_ping_instance.dim_host_id = prep_host.dim_host_id
-  LEFT JOIN installation_agg 
+  LEFT JOIN installation_agg
     ON prep_ping_instance.dim_installation_id = installation_agg.dim_installation_id
   LEFT JOIN most_recent_ping
     ON most_recent_ping.dim_installation_id = prep_ping_instance.dim_installation_id

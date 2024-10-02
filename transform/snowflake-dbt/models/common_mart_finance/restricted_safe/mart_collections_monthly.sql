@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -20,9 +21,9 @@ invoice_detail AS (
     DATE(DATE_TRUNC('month', dim_invoice.invoice_date)) AS invoice_period,
     SUM(fct_invoice_payment.invoice_payment_amount)     AS payment_applied_to_invoice
   FROM fct_invoice_payment
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON fct_invoice_payment.dim_invoice_id = dim_invoice.dim_invoice_id
-  LEFT JOIN fct_payment 
+  LEFT JOIN fct_payment
     ON fct_invoice_payment.payment_id = fct_payment.payment_id
   WHERE fct_payment.payment_status = 'Processed'
   {{ dbt_utils.group_by(n=2)}}
@@ -38,7 +39,7 @@ total_billed AS (
     DATE(DATE_TRUNC('month', dim_invoice.invoice_date)) AS billed_period,
     SUM(fct_invoice.amount)                             AS total_billed
   FROM dim_invoice
-    JOIN fct_invoice 
+    JOIN fct_invoice
       ON dim_invoice.dim_invoice_id = fct_invoice.dim_invoice_id
   WHERE dim_invoice.status = 'Posted'
   GROUP BY billed_period
@@ -65,9 +66,9 @@ final AS (
     ROUND(((invoice_detail.payment_applied_to_invoice / total_billed.total_billed) * 100), 2) AS percentage_payment_applied_to_billed
 
   FROM invoice_detail
-  INNER JOIN total_billed 
+  INNER JOIN total_billed
     ON invoice_detail.invoice_period = total_billed.billed_period
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON invoice_detail.payment_period = dim_date.date_actual
 
 )

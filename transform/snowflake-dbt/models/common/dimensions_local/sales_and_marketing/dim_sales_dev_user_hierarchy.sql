@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH final AS (
@@ -30,7 +31,7 @@ WITH final AS (
         crm_user_geo,
         crm_user_region,
         crm_user_area,
-        
+
     --sales dev manager info
         sales_dev_rep_manager_full_name,
         sales_dev_manager_email,
@@ -43,7 +44,7 @@ WITH final AS (
         sales_dev_leader_employee_number,
         sales_dev_leader_email,
 
-    --other     
+    --other
         snapshot_date
     FROM {{ ref('prep_sales_dev_user_hierarchy') }}
 

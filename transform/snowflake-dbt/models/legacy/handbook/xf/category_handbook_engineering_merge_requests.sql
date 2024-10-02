@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -12,7 +13,7 @@ WITH handbook_categories AS (
 
     SELECT *
     FROM handbook_categories
-    WHERE ARRAY_CONTAINS('engineering'::VARIANT, merge_request_department_list) 
+    WHERE ARRAY_CONTAINS('engineering'::VARIANT, merge_request_department_list)
       OR ARRAY_CONTAINS('support'::VARIANT, merge_request_department_list)
       OR ARRAY_CONTAINS('security'::VARIANT, merge_request_department_list)
 

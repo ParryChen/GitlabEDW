@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -13,7 +14,7 @@ WITH category_marketing_security_merge_requests_path_count AS (
     SELECT
       -- Foreign Keys
       merge_request_iid,
-    
+
       -- Metadata
       merge_request_created_at,
       merge_request_last_edited_at,
@@ -22,10 +23,10 @@ WITH category_marketing_security_merge_requests_path_count AS (
 
       -- Logical Information
       merge_request_state,
-    
+
       -- Security
       MAX(path_count_security)            AS mr_count_security
-        
+
     FROM category_marketing_security_merge_requests_path_count
     {{ dbt_utils.group_by(n=6) }}
 

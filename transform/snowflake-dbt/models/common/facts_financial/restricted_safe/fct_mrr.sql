@@ -1,5 +1,6 @@
 {{ config({
-    "alias": "fct_mrr"
+    "alias": "fct_mrr",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 /* grain: one record per rate_plan_charge per month */

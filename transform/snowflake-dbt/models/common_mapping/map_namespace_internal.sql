@@ -1,11 +1,12 @@
 {{ config({
         "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
 WITH final AS (
 
-  SELECT DISTINCT 
+  SELECT DISTINCT
     namespace_id AS ultimate_parent_namespace_id
   FROM {{ref('internal_gitlab_namespaces')}}
   WHERE namespace_id IS NOT NULL

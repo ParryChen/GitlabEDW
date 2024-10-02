@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH iia_credit AS (
@@ -44,7 +45,7 @@ final AS (
     --Aggregated amounts
     COALESCE(iia_credit.amount_credit, 0)                            AS iia_credit_amount,
     COALESCE(iia_charge.amount_charge, 0)                            AS iia_charge_amount
-    
+
   FROM iia_credit
   FULL OUTER JOIN iia_charge ON iia_credit.iia_credit_date = iia_charge.iia_charge_date
   ORDER BY period

@@ -1,6 +1,7 @@
 {{ config(
     materialized="incremental",
-    unique_key="crm_opportunity_snapshot_id"
+    unique_key="crm_opportunity_snapshot_id",
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -20,7 +21,7 @@
 
 final AS (
 
-  SELECT 
+  SELECT
     prep_crm_opportunity.dim_crm_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_account_id') }}                                                            AS dim_crm_account_id,
@@ -127,7 +128,7 @@ final AS (
         THEN dim_crm_account_user_role_level_5_id
       ELSE dim_crm_opp_owner_role_level_5_id
     END                                                                                                                         AS dim_crm_current_account_set_role_level_5_id,
-    
+
     --live fields
     prep_crm_opportunity.sales_qualified_source_live,
     prep_crm_opportunity.sales_qualified_source_grouped_live,
@@ -586,12 +587,12 @@ final AS (
     ON prep_crm_opportunity.dr_partner_engagement = dr_partner_engagement.dr_partner_engagement_name
   LEFT JOIN channel_type
     ON prep_crm_opportunity.channel_type = channel_type.channel_type_name
-  LEFT JOIN prep_date 
+  LEFT JOIN prep_date
     ON prep_date.date_id = prep_crm_opportunity.close_date_id
   WHERE prep_crm_opportunity.is_live = 0
 
   {% if is_incremental() %}
-  
+
     AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
   {% endif %}

@@ -1,6 +1,7 @@
 {{config({
     "materialized": "table",
-    "transient": false
+    "transient": false,
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
@@ -104,9 +105,9 @@
       dim_subscription.invoice_owner_account,
       dim_subscription.creator_account,
       dim_subscription.was_purchased_through_reseller,
-      DATEDIFF(days, unique_fct_trial_first.trial_start_date, 
+      DATEDIFF(days, unique_fct_trial_first.trial_start_date,
                 dim_subscription.subscription_start_date)                             AS days_between_first_trial_and_subscription_start,
-      DATEDIFF(days, fct_trial_latest.latest_trial_start_date, 
+      DATEDIFF(days, fct_trial_latest.latest_trial_start_date,
                 dim_subscription.subscription_start_date)                             AS days_between_latest_trial_and_subscription_start,
 
       --billing account info
@@ -120,7 +121,7 @@
 
       -- namespace info
       dim_namespace.ultimate_parent_namespace_id                                      AS ultimate_parent_namespace_id,
-      DATEDIFF(days, dim_namespace.created_at, 
+      DATEDIFF(days, dim_namespace.created_at,
                 fct_trial_latest.latest_trial_start_date)                             AS days_since_namespace_creation_at_trial_start,
 
       -- customer db info
@@ -128,7 +129,7 @@
       fct_trial_latest.is_trial_converted                                             AS is_trial_converted_namespace,
       unique_fct_trial_first.trial_start_date                                         AS first_trial_start_date,
       fct_trial_latest.latest_trial_start_date                                        AS latest_trial_start_date,
-      CASE WHEN 
+      CASE WHEN
         dim_namespace.created_at::DATE = fct_trial_latest.latest_trial_start_date
       THEN TRUE
       ELSE FALSE
@@ -154,7 +155,7 @@
       CASE
         WHEN dim_charge.charge_created_date >= '2023-01-01'
           AND dim_order_action.dim_order_action_id IS NOT NULL
-          AND (dim_order.order_description NOT IN 
+          AND (dim_order.order_description NOT IN
             ('AutoRenew by CustomersDot', 'Automated seat reconciliation')
             OR LENGTH(dim_order.order_description) = 0)
           AND prep_billing_account_user.user_name IN (
@@ -172,13 +173,13 @@
         ELSE NULL
       END                                                                             AS subscription_renewal_type,
       CASE WHEN
-        fct_charge.mrr > 0 
+        fct_charge.mrr > 0
         AND
         DENSE_RANK() OVER (
             PARTITION BY dim_namespace.ultimate_parent_namespace_id
             ORDER BY dim_charge.charge_created_date) = 1
       THEN TRUE
-      ELSE FALSE 
+      ELSE FALSE
       END                                                                             AS is_first_paid_order,
 
       --Cohort Information
@@ -201,9 +202,9 @@
       dim_product_detail.product_tier_name                                            AS product_tier_name,
       dim_product_detail.product_delivery_type                                        AS product_delivery_type,
       dim_product_detail.product_ranking                                              AS product_ranking,
-      dim_product_detail.product_deployment_type                                      AS product_deployment_type, 
-      dim_product_detail.product_category                                             AS product_category,    
-      dim_product_detail.product_rate_plan_category                                   AS product_rate_plan_category,                                    
+      dim_product_detail.product_deployment_type                                      AS product_deployment_type,
+      dim_product_detail.product_category                                             AS product_category,
+      dim_product_detail.product_rate_plan_category                                   AS product_rate_plan_category,
       dim_product_detail.service_type                                                 AS service_type,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,

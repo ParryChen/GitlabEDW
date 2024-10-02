@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"] 
+    tags=["mnpi_exception"] ,
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH campaign_details AS (
@@ -95,7 +96,7 @@ WITH campaign_details AS (
       COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content,
       COALESCE(bizible_landing_page_utm_allptnr, bizible_form_page_utm_allptnr)     AS utm_allptnr,
       COALESCE(bizible_landing_page_utm_partnerid, bizible_form_page_utm_partnerid) AS utm_partnerid,
-      
+
       -- new utm parsing
     {{ utm_campaign_parsing('utm_campaign') }}
     {{ utm_content_parsing('utm_content') }}
@@ -231,17 +232,17 @@ WITH campaign_details AS (
       combined_touchpoints.bizible_marketing_channel,
       combined_touchpoints.bizible_marketing_channel_path,
       CASE
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('Paid Search', 'Content', 'Paid Social') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Paid Search', 'Content', 'Paid Social')
           THEN 'Paid Demand Gen'
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('Event') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Event')
           THEN 'Events'
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('Email') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Email')
           THEN 'Email Nurture'
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('Other','Direct', 'Organic Search', 'Digital', 'Web Referral', 'Social') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Other','Direct', 'Organic Search', 'Digital', 'Web Referral', 'Social')
           THEN 'Inbound Demand'
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('SDR Generated') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('SDR Generated')
           THEN 'Outbound Demand'
-        WHEN combined_touchpoints.bizible_marketing_channel IN ('Referral') 
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Referral')
           THEN 'Partner'
         ELSE CONCAT('not-grouped - ',combined_touchpoints.bizible_marketing_channel)
       END AS marketing_review_channel_grouping,
@@ -292,16 +293,16 @@ WITH campaign_details AS (
         ELSE 0
       END AS is_dg_influenced,
       CASE
-        WHEN combined_touchpoints.bizible_touchpoint_position LIKE '%FT%' 
+        WHEN combined_touchpoints.bizible_touchpoint_position LIKE '%FT%'
           AND is_dg_influenced = 1
           THEN 1
         ELSE 0
       END AS is_dg_sourced,
       combined_touchpoints.bizible_created_date,
-      CASE 
-        WHEN devrel_influence_campaigns.campaign_name IS NOT NULL 
-          THEN TRUE 
-          ELSE FALSE 
+      CASE
+        WHEN devrel_influence_campaigns.campaign_name IS NOT NULL
+          THEN TRUE
+          ELSE FALSE
       END AS is_devrel_influenced_campaign,
       devrel_influence_campaigns.campaign_type    AS devrel_campaign_type,
       devrel_influence_campaigns.description      AS devrel_campaign_description,
@@ -319,5 +320,5 @@ WITH campaign_details AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2024-09-12" 
+    updated_date="2024-09-12"
 ) }}

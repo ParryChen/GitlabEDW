@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 
@@ -31,7 +32,7 @@
       subscriptions.subscription_start_date,
       subscriptions.subscription_end_date,
       subscriptions.subscription_status,
-      product_details.product_rate_plan_charge_name,    
+      product_details.product_rate_plan_charge_name,
       product_details.product_delivery_type,
       product_details.product_deployment_type
     FROM subscriptions

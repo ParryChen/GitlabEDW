@@ -1,18 +1,19 @@
 {{ config(
-    materialized="table"
+    materialized="table",
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
     ('rpt_lead_to_revenue','rpt_lead_to_revenue'),
     ('dim_quote','dim_quote'),
-    ('dim_date', 'dim_date'), 
-    ('zuora_invoice_charges', 'zuora_invoice_charges'), 
-    ('mart_crm_opportunity', 'mart_crm_opportunity'), 
+    ('dim_date', 'dim_date'),
+    ('zuora_invoice_charges', 'zuora_invoice_charges'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('fct_quote_item','fct_quote_item')
 ]) }}
 
 ,lead_to_revenue AS (
-  
+
     SELECT *
     FROM rpt_lead_to_revenue
     WHERE dim_crm_opportunity_id != '0068X00001Dioy1QAB' /*requested by c_hupy 2022-08-16 via slack*/
@@ -20,10 +21,10 @@
     AND dim_crm_account_id NOT LIKE '0014M00001pdoUn%' --requested by bbehr 2023-02-20 via https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/1081
 
 ), date_details AS (
-  
+
   SELECT *
   FROM dim_date
-   
+
 ), dim_quote_base AS (
 
   SELECT
@@ -40,7 +41,7 @@
     ON fct_quote_item.dim_quote_id=dim_quote.dim_quote_id
 
 ), dim_quote_final AS (
-  
+
   SELECT
     dim_quote_id,
     dim_crm_opportunity_id,
@@ -51,7 +52,7 @@
     created_date
   FROM dim_quote_base
   WHERE quote_number = 1
-  
+
 )
 
 SELECT DISTINCT

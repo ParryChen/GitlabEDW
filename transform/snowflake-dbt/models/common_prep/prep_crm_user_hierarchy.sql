@@ -1,6 +1,7 @@
 {{ config({
     "tags": ["mnpi_exception"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 {{ simple_cte([
@@ -43,7 +44,7 @@
       user_role_level_5
     FROM prep_crm_user
 
-  
+
 ), account_demographics_hierarchy AS (
 
     SELECT DISTINCT
@@ -60,11 +61,11 @@
       NULL                AS user_role_level_3,
       NULL                AS user_role_level_4,
       NULL                AS user_role_level_5
-    FROM prep_crm_person 
+    FROM prep_crm_person
 
 ), user_geo_hierarchy_source AS (
 
-SELECT 
+SELECT
       DISTINCT
       dim_date.fiscal_year,
       prep_crm_user_daily_snapshot.crm_user_sales_segment              AS user_segment,
@@ -80,7 +81,7 @@ SELECT
       NULL                                                             AS user_role_level_4,
       NULL                                                             AS user_role_level_5
     FROM prep_crm_user_daily_snapshot
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON prep_crm_user_daily_snapshot.snapshot_id = dim_date.date_id
     WHERE prep_crm_user_daily_snapshot.crm_user_sales_segment IS NOT NULL
         AND prep_crm_user_daily_snapshot.crm_user_geo IS NOT NULL
@@ -100,17 +101,17 @@ SELECT
       prep_crm_user_daily_snapshot.crm_user_area                        AS user_area,
       prep_crm_user_daily_snapshot.crm_user_business_unit               AS user_business_unit,
       prep_crm_user_daily_snapshot.dim_crm_user_hierarchy_sk,
-      prep_crm_user_daily_snapshot.user_role_name, 
-      prep_crm_user_daily_snapshot.user_role_level_1, 
-      prep_crm_user_daily_snapshot.user_role_level_2, 
-      prep_crm_user_daily_snapshot.user_role_level_3, 
-      prep_crm_user_daily_snapshot.user_role_level_4, 
+      prep_crm_user_daily_snapshot.user_role_name,
+      prep_crm_user_daily_snapshot.user_role_level_1,
+      prep_crm_user_daily_snapshot.user_role_level_2,
+      prep_crm_user_daily_snapshot.user_role_level_3,
+      prep_crm_user_daily_snapshot.user_role_level_4,
       prep_crm_user_daily_snapshot.user_role_level_5
     FROM prep_crm_user_daily_snapshot
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON prep_crm_user_daily_snapshot.snapshot_id = dim_date.date_id
-    WHERE dim_date.fiscal_year >= 2025 
-        AND prep_crm_user_daily_snapshot.is_active = TRUE          
+    WHERE dim_date.fiscal_year >= 2025
+        AND prep_crm_user_daily_snapshot.is_active = TRUE
     QUALIFY ROW_NUMBER() OVER (PARTITION BY prep_crm_user_daily_snapshot.user_role_name, dim_date.fiscal_year ORDER BY snapshot_id DESC) = 1
 
 ), user_role_hierarchy_live_source AS (
@@ -122,11 +123,11 @@ SELECT
       prep_crm_user.crm_user_area                                       AS user_area,
       prep_crm_user.crm_user_business_unit                              AS user_business_unit,
       prep_crm_user.dim_crm_user_hierarchy_sk,
-      prep_crm_user.user_role_name, 
-      prep_crm_user.user_role_level_1, 
-      prep_crm_user.user_role_level_2, 
-      prep_crm_user.user_role_level_3, 
-      prep_crm_user.user_role_level_4, 
+      prep_crm_user.user_role_name,
+      prep_crm_user.user_role_level_1,
+      prep_crm_user.user_role_level_2,
+      prep_crm_user.user_role_level_3,
+      prep_crm_user.user_role_level_4,
       prep_crm_user.user_role_level_5
     FROM prep_crm_user
     LEFT JOIN current_fiscal_year
@@ -135,8 +136,8 @@ SELECT
 
 ), account_hierarchy_snapshot_source AS (
 
-    SELECT 
-      DISTINCT 
+    SELECT
+      DISTINCT
       dim_date.fiscal_year,
       prep_crm_account_daily_snapshot.parent_crm_account_sales_segment,
       prep_crm_account_daily_snapshot.parent_crm_account_geo,
@@ -151,7 +152,7 @@ SELECT
       NULL                AS user_role_level_4,
       NULL                AS user_role_level_5
     FROM prep_crm_account_daily_snapshot
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON prep_crm_account_daily_snapshot.snapshot_id = dim_date.date_id
     WHERE prep_crm_account_daily_snapshot.parent_crm_account_sales_segment IS NOT NULL
       AND prep_crm_account_daily_snapshot.parent_crm_account_geo IS NOT NULL
@@ -166,7 +167,7 @@ SELECT
   To get a complete picture of the hierarchy and to ensure fidelity with the target setting model, we will union in the distinct hierarchy values from the file.
 */
 
-    SELECT DISTINCT 
+    SELECT DISTINCT
       prep_sales_funnel_target.fiscal_year,
       prep_sales_funnel_target.user_segment,
       prep_sales_funnel_target.user_geo,
@@ -193,7 +194,7 @@ SELECT
   To get a complete picture of the hierarchy and to ensure fidelity with the target setting model, we will union in the distinct hierarchy values from the file.
 */
 
-    SELECT DISTINCT  
+    SELECT DISTINCT
       prep_sales_funnel_target.fiscal_year,
       COALESCE(prep_crm_user_roles.crm_user_sales_segment, prep_sales_funnel_target.user_segment)       AS user_segment, -- coalescing as some roles exist in targets but not yet in SFDC
       COALESCE(prep_crm_user_roles.crm_user_geo, prep_sales_funnel_target.user_geo)                     AS user_geo,
@@ -258,11 +259,11 @@ SELECT
       prep_crm_user_roles.user_role_level_5                          AS user_role_level_5
     FROM prep_crm_opportunity
     INNER JOIN prep_crm_user_roles
-      ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name 
+      ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name
     WHERE is_live = 1
       AND prep_crm_user_roles.user_role_level_1 IS NOT NULL
       AND prep_crm_opportunity.close_fiscal_year >= 2025
-  
+
 ), unioned AS (
 /*
   Union all four hierarchy sources to combine all possible hierarchies generated used in the past, as well as those not currently used in the system, but used in target setting.
@@ -275,15 +276,15 @@ SELECT
 
     SELECT *
     FROM user_role_hierarchy_snapshot_source
-    WHERE user_role_level_1 IS NOT NULL       
+    WHERE user_role_level_1 IS NOT NULL
 
     UNION
 
     SELECT *
     FROM user_role_hierarchy_live_source
-  
+
     UNION
- 
+
     SELECT *
     FROM user_geo_hierarchy_sheetload
 
@@ -332,7 +333,7 @@ SELECT
       NULL                      AS user_role_level_3,
       NULL                      AS user_role_level_4,
       NULL                      AS user_role_level_5
-    FROM unioned 
+    FROM unioned
     WHERE fiscal_year < 2024
 
 ), fy24_hierarchy AS (
@@ -356,7 +357,7 @@ SELECT
       NULL                      AS user_role_level_3,
       NULL                      AS user_role_level_4,
       NULL                      AS user_role_level_5
-    FROM unioned 
+    FROM unioned
     WHERE fiscal_year = 2024
 
 ), fy25_and_beyond_hierarchy AS (
@@ -380,7 +381,7 @@ SELECT
       MIN(UPPER(user_role_level_3))     AS user_role_level_3, -- workaround linked to https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5181
       MIN(UPPER(user_role_level_4))     AS user_role_level_4, -- hopefully the MIN function can be removed before merging to production.
       MIN(UPPER(user_role_level_5))     AS user_role_level_5
-    FROM unioned 
+    FROM unioned
     WHERE fiscal_year >= 2025
     GROUP BY fiscal_year, dim_crm_user_hierarchy_sk
 
@@ -402,7 +403,7 @@ SELECT
 
 ), final AS (
 
-    SELECT DISTINCT 
+    SELECT DISTINCT
       {{ dbt_utils.generate_surrogate_key(['final_unioned.dim_crm_user_hierarchy_sk']) }}                                       AS dim_crm_user_hierarchy_id,
       final_unioned.dim_crm_user_hierarchy_sk,
       final_unioned.fiscal_year,

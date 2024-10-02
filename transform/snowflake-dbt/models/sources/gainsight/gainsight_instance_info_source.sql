@@ -1,6 +1,7 @@
 {{ config({
     "schema": "sensitive",
     "database": env_var('SNOWFLAKE_PREP_DATABASE'),
+    "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -12,7 +13,7 @@ WITH source AS (
 
 ), final AS (
 
-    SELECT 
+    SELECT
       crm_acct_id::VARCHAR                                 AS crm_account_id,
       gainsight_unique_row_id::VARCHAR                     AS gainsight_unique_row_id,
       instance_uuid::VARCHAR                               AS instance_uuid,
@@ -25,5 +26,5 @@ WITH source AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM final

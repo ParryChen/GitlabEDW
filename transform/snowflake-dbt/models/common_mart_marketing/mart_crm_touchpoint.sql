@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -228,8 +229,8 @@
         ELSE 0
       END AS is_fmm_influenced,
       CASE
-        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%FT%' 
-          AND is_fmm_influenced = 1 
+        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%FT%'
+          AND is_fmm_influenced = 1
           THEN 1
         ELSE 0
       END AS is_fmm_sourced,
@@ -241,43 +242,43 @@
       'dim_crm_touchpoint.bizible_ad_campaign_name',
       'dim_crm_touchpoint.utm_medium',
       'campaign_owner.user_role_name'
-      ) 
+      )
     }},
 
     -- counts
      CASE
-        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%LC%' 
-          AND dim_crm_touchpoint.bizible_touchpoint_position NOT LIKE '%PostLC%' 
+        WHEN dim_crm_touchpoint.bizible_touchpoint_position LIKE '%LC%'
+          AND dim_crm_touchpoint.bizible_touchpoint_position NOT LIKE '%PostLC%'
           THEN 1
         ELSE 0
       END AS count_inquiry,
       CASE
-        WHEN fct_crm_person.true_inquiry_date >= dim_crm_touchpoint.bizible_touchpoint_date 
+        WHEN fct_crm_person.true_inquiry_date >= dim_crm_touchpoint.bizible_touchpoint_date
           THEN 1
         ELSE 0
       END AS count_true_inquiry,
       CASE
-        WHEN fct_crm_person.mql_date_first >= dim_crm_touchpoint.bizible_touchpoint_date 
+        WHEN fct_crm_person.mql_date_first >= dim_crm_touchpoint.bizible_touchpoint_date
           THEN 1
         ELSE 0
       END AS count_mql,
       CASE
-        WHEN fct_crm_person.mql_date_first >= dim_crm_touchpoint.bizible_touchpoint_date 
+        WHEN fct_crm_person.mql_date_first >= dim_crm_touchpoint.bizible_touchpoint_date
           THEN fct_crm_touchpoint.bizible_count_lead_creation_touch
         ELSE 0
       END AS count_net_new_mql,
       CASE
-        WHEN fct_crm_person.accepted_date >= dim_crm_touchpoint.bizible_touchpoint_date 
+        WHEN fct_crm_person.accepted_date >= dim_crm_touchpoint.bizible_touchpoint_date
           THEN 1
         ELSE '0'
       END AS count_accepted,
       CASE
-        WHEN fct_crm_person.accepted_date >= dim_crm_touchpoint.bizible_touchpoint_date 
+        WHEN fct_crm_person.accepted_date >= dim_crm_touchpoint.bizible_touchpoint_date
           THEN fct_crm_touchpoint.bizible_count_lead_creation_touch
         ELSE 0
       END AS count_net_new_accepted,
 
-      CASE 
+      CASE
         WHEN count_mql=1 THEN dim_crm_person.sfdc_record_id
         ELSE NULL
       END AS mql_crm_person_id
@@ -325,7 +326,7 @@
       joined.dim_crm_touchpoint_id,
       pre_mql_tps_by_person.pre_mql_weight
     FROM pre_mql_tps_by_person
-    LEFT JOIN joined 
+    LEFT JOIN joined
       ON pre_mql_tps_by_person.email_hash=joined.email_hash
     WHERE joined.mql_date_first IS NOT NULL
       AND joined.bizible_touchpoint_date <= joined.mql_date_first
@@ -351,11 +352,11 @@
 
 ),final AS (
 
-  SELECT 
+  SELECT
     joined.*,
     mql_weighted_tps.pre_mql_weight
   FROM joined
-  LEFT JOIN mql_weighted_tps 
+  LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
   WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 

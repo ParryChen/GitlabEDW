@@ -1,7 +1,8 @@
 {{ config({
         "materialized": "table",
         "unique_key": "dim_user_snapshot_hist_id",
-        "tags": ["edm_snapshot", "user_snapshots"]
+        "tags": ["edm_snapshot", "user_snapshots"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -14,7 +15,7 @@ WITH dim_user_snapshot AS (
 
 )
 
-SELECT 
+SELECT
   *
 FROM
-  dim_user_snapshot  
+  dim_user_snapshot

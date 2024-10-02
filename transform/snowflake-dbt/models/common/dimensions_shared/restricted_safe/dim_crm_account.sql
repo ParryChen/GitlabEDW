@@ -1,6 +1,7 @@
 {{ config({
     "alias": "dim_crm_account",
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_account_id', not_null_test_cols = ['is_reseller']) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_account_id', not_null_test_cols = ['is_reseller']) }}",
+      "snowflake_warehouse": "lab_transforming_xs"
 }) }}
 
 {{ simple_cte([
@@ -37,7 +38,7 @@
 
 ), final AS (
 
-    SELECT 
+    SELECT
       --primary key
       prep_crm_account.dim_crm_account_id,
 

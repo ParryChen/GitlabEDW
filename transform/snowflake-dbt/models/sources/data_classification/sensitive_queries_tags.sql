@@ -1,5 +1,6 @@
 {{ config({
-    "tags": ["data_classification", "mnpi_exception"]
+    "tags": ["data_classification", "mnpi_exception"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 

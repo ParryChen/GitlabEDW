@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -156,8 +157,8 @@
     fct_crm_task.last_modified_date_id,
     fct_crm_task.last_modified_date
 
-    FROM fct_crm_task 
-    LEFT JOIN dim_crm_task 
+    FROM fct_crm_task
+    LEFT JOIN dim_crm_task
       ON fct_crm_task.dim_crm_task_sk = dim_crm_task.dim_crm_task_sk
     LEFT JOIN {{ref('dim_sales_dev_user_hierarchy')}}
       ON fct_crm_task.dim_crm_user_id=dim_sales_dev_user_hierarchy.dim_crm_user_id

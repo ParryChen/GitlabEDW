@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 /* grain: lowest grain one payment, one payment may be split and applied to several invoices */
@@ -21,10 +22,10 @@ zuora_account AS (
 final AS (
 
   SELECT
-    --Primary key 
+    --Primary key
     {{ dbt_utils.generate_surrogate_key(['zuora_payment_source.payment_id']) }}     AS payment_pk,
-    
-    --Natural keys 
+
+    --Natural keys
     zuora_payment_source.payment_id,
     zuora_payment_source.payment_number,
 

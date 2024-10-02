@@ -3,16 +3,17 @@
         "materialized": "incremental",
         "unique_key": "crm_account_snapshot_id",
         "tags": ["account_snapshots"],
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
 WITH final AS (
 
-    SELECT 
+    SELECT
       {{ dbt_utils.star(
-           from=ref('prep_crm_account_daily_snapshot'), 
+           from=ref('prep_crm_account_daily_snapshot'),
            except=['CREATED_BY','UPDATED_BY','MODEL_CREATED_DATE','MODEL_UPDATED_DATE','DBT_UPDATED_AT','DBT_CREATED_AT']
-           ) 
+           )
       }}
     FROM {{ ref('prep_crm_account_daily_snapshot') }}
     {% if is_incremental() %}

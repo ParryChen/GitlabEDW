@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -33,7 +34,7 @@
     dim_crm_event.outreach_meeting_type,
     dim_crm_event.event_type,
     dim_crm_event.event_disposition,
-    dim_crm_event.event_description, 
+    dim_crm_event.event_description,
     dim_crm_event.event_subtype,
     dim_crm_event.booked_by_employee_number,
     dim_crm_event.sa_activity_type,
@@ -69,7 +70,7 @@
     fct_crm_event.event_recurrence_end_date_id,
     fct_crm_event.event_recurrence_end_date,
     fct_crm_event.event_recurrence_start_date_id,
-    fct_crm_event.event_recurrence_start_date_time,   
+    fct_crm_event.event_recurrence_start_date_time,
 
     -- Metadata
     fct_crm_event.event_created_by_id,
@@ -79,8 +80,8 @@
     fct_crm_event.last_modified_date_id,
     fct_crm_event.last_modified_date
 
-    FROM fct_crm_event 
-    LEFT JOIN dim_crm_event 
+    FROM fct_crm_event
+    LEFT JOIN dim_crm_event
       ON fct_crm_event.dim_crm_event_sk = dim_crm_event.dim_crm_event_sk
     LEFT JOIN {{ref('dim_sales_dev_user_hierarchy')}}
       ON fct_crm_event.dim_crm_user_id=dim_sales_dev_user_hierarchy.dim_crm_user_id

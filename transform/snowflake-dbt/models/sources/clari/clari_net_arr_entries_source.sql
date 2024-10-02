@@ -1,7 +1,8 @@
 {{ config(
     materialized="incremental",
     unique_key="entries_id",
-    tags=["mnpi"]
+    tags=["mnpi"],
+      snowflake_warehouse="lab_transforming_xs"
     )
 }}
 

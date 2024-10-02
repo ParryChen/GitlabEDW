@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "ci_stage_id"
+    "unique_key": "ci_stage_id",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -10,7 +11,7 @@ WITH source AS (
   FROM {{ source('gitlab_ops', 'ci_stages') }}
   WHERE created_at IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1
-  
+
     {% if is_incremental() %}
 
     AND updated_at >= (SELECT MAX(updated_at) FROM {{this}})
@@ -18,7 +19,7 @@ WITH source AS (
     {% endif %}
 
 ), renamed AS (
-  
+
   SELECT
     id::NUMBER            AS ci_stage_id,
     project_id::NUMBER    AS project_id,

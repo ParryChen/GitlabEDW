@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -31,15 +32,15 @@
 
 ), prep_bizible AS (
 
-    SELECT 
+    SELECT
         sfdc_bizible_touchpoint_source.*,
         sfdc_bizible_person_source.bizible_contact_id,
         sfdc_bizible_person_source.bizible_lead_id
     FROM sfdc_bizible_touchpoint_source
     LEFT JOIN sfdc_bizible_person_source
         ON sfdc_bizible_touchpoint_source.bizible_person_id = sfdc_bizible_person_source.person_id
-    WHERE sfdc_bizible_person_source.is_deleted = 'FALSE' 
-        AND sfdc_bizible_touchpoint_source.is_deleted = 'FALSE' 
+    WHERE sfdc_bizible_person_source.is_deleted = 'FALSE'
+        AND sfdc_bizible_touchpoint_source.is_deleted = 'FALSE'
 
 ), prep_person AS (
 
@@ -58,7 +59,7 @@
         ON prep_contact.sfdc_record_id=prep_bizible.bizible_contact_id
 
 ), marketing_qualified_leads AS (
-    
+
     SELECT
         {{ dbt_utils.generate_surrogate_key(['COALESCE(converted_contact_id, sfdc_record_id)','marketo_qualified_lead_datetime::timestamp']) }} AS mql_event_id,
         sfdc_record_id,
@@ -95,7 +96,7 @@
         sfdc_record_id,
         mql_date_latest
     FROM marketing_qualified_contacts
-    
+
 ), bizible_mql_touchpoint_information_base AS (
 
     SELECT DISTINCT
@@ -165,7 +166,7 @@
 
 ), final AS (
 
-    SELECT 
+    SELECT
         bizible_most_recent_touchpoint_information_final.biz_most_recent_person_id AS sfdc_record_id,
         bizible_mql_touchpoint_information_final.bizible_mql_touchpoint_id,
         bizible_mql_touchpoint_information_final.bizible_mql_touchpoint_date,

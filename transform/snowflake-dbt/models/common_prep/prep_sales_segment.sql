@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH source_data AS (
@@ -7,7 +8,7 @@ WITH source_data AS (
     SELECT *
     FROM {{ ref('prep_sfdc_account') }}
     WHERE dim_parent_sales_segment_name_source IS NOT NULL
-    
+
 ), unioned AS (
 
     SELECT DISTINCT
@@ -15,7 +16,7 @@ WITH source_data AS (
       dim_parent_sales_segment_name_source                                      AS sales_segment_name,
       dim_parent_sales_segment_grouped_source                                   AS sales_segment_grouped
     FROM source_data
-    
+
     UNION ALL
 
     SELECT

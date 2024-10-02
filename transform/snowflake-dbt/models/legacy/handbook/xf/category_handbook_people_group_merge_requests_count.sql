@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -13,7 +14,7 @@ WITH category_handbook_people_group_merge_requests_path_count AS (
     SELECT
       -- Foreign Keys
       merge_request_iid,
-    
+
       -- Metadata
       merge_request_created_at,
       merge_request_last_edited_at,
@@ -23,10 +24,10 @@ WITH category_handbook_people_group_merge_requests_path_count AS (
       -- Logical Information
       merge_request_state,
       MAX(path_count_people_group)         AS mr_count_people_group,
-    
+
       -- People Group departments
       MAX(path_count_people_group_engineering)         AS mr_count_people_group_engineering
-        
+
     FROM category_handbook_people_group_merge_requests_path_count
     {{ dbt_utils.group_by(n=6) }}
 

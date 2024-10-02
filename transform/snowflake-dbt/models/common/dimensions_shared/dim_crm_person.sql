@@ -1,7 +1,8 @@
 {{config(
     materialized='table',
     tags=["mnpi_exception"],
-    post_hook=["{{ missing_member_column(primary_key = 'dim_crm_person_id') }}"]
+    post_hook=["{{ missing_member_column(primary_key = 'dim_crm_person_id') }}"],
+      snowflake_warehouse="lab_transforming_xs"
   )
 }}
 WITH final AS (
@@ -86,7 +87,7 @@ WITH final AS (
       zoominfo_company_city,
       zoominfo_company_state,
       zoominfo_company_country,
-      zoominfo_phone_number, 
+      zoominfo_phone_number,
       zoominfo_mobile_phone_number,
       zoominfo_do_not_call_direct_phone,
       zoominfo_do_not_call_mobile_phone,
@@ -101,7 +102,7 @@ WITH final AS (
       account_demographics_employee_count,
       account_demographics_max_family_employee,
       account_demographics_upa_country,
-      account_demographics_upa_state,  
+      account_demographics_upa_state,
       account_demographics_upa_city,
       account_demographics_upa_street,
       account_demographics_upa_postal_code,
@@ -131,8 +132,8 @@ WITH final AS (
       six_sense_person_grade,
       six_sense_person_profile,
       six_sense_person_update_date,
-      six_sense_segments,  
-       
+      six_sense_segments,
+
     --MQL and Most Recent Touchpoint info
       bizible_mql_touchpoint_id,
       bizible_mql_touchpoint_date,

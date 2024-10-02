@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH zuora_revenue_revenue_contract_hold AS (
@@ -10,7 +11,7 @@ WITH zuora_revenue_revenue_contract_hold AS (
 
 ), renamed AS (
 
-    SELECT 
+    SELECT
 
       rc_hold_id::VARCHAR                               AS revenue_contract_hold_id,
       rc_id::VARCHAR                                    AS revenue_contract_id,
@@ -70,7 +71,7 @@ WITH zuora_revenue_revenue_contract_hold AS (
       override_aprv_flag::VARCHAR                       AS is_override_approval,
       sha_enabled_flag::VARCHAR                         AS is_sha_enabled,
       rc_pob_id::VARCHAR                                AS revenue_contract_performance_obligation_id
-      
+
     FROM zuora_revenue_revenue_contract_hold
 
 )

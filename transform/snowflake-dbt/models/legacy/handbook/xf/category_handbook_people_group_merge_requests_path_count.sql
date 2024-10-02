@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "view"
+    "materialized": "view",
+      "snowflake_warehouse": "lab_transforming_xs"
     })
 }}
 
@@ -11,19 +12,19 @@ WITH category_handbook_people_group_merge_requests AS (
 ), handbook_people_group_merge_request_path_count_department AS (
 
     SELECT
-      -- Foreign Keys 
+      -- Foreign Keys
       merge_request_iid,
 
       -- Logical Information
       merge_request_path,
       merge_request_state,
-      CASE WHEN LOWER(merge_request_path) LIKE '%/handbook/people-group/%' THEN 1  
+      CASE WHEN LOWER(merge_request_path) LIKE '%/handbook/people-group/%' THEN 1
            ELSE 0 END                                                                     AS path_count_people_group,
 
-      -- People Group departments 
-      IFF(LOWER(merge_request_path) LIKE '%/handbook/people-group/engineering/%',1,0)     AS path_count_people_group_engineering,    
+      -- People Group departments
+      IFF(LOWER(merge_request_path) LIKE '%/handbook/people-group/engineering/%',1,0)     AS path_count_people_group_engineering,
 
-      -- Metadata 
+      -- Metadata
       merge_request_created_at,
       merge_request_last_edited_at,
       merge_request_merged_at,

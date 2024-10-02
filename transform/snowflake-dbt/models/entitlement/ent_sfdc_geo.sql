@@ -1,5 +1,6 @@
 {{ config(
-  materialized='table'
+  materialized='table',
+    snowflake_warehouse="lab_transforming_xs"
   ) }}
 
 WITH target_geos AS (
@@ -106,7 +107,7 @@ geo_users AS (
 ),
 
 all_accounts AS (
-  -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but 
+  -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but
   -- have SAFE access and one of the target Salesforce user roles
   SELECT
     geo_list.crm_user_geo AS crm_geo,
@@ -124,7 +125,7 @@ all_accounts AS (
 ),
 
 non_pubsec AS (
-  -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but 
+  -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but
   -- have SAFE access, one of the target Salesforce user roles, but do not ave access the PUBSEC geo
   SELECT
     geo_list.crm_user_geo AS crm_geo,
@@ -150,11 +151,11 @@ channel_sfdc_users AS (
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
-  WHERE sfdc_user_source.is_active = TRUE 
+  WHERE sfdc_user_source.is_active = TRUE
 ),
 
 non_sfdc_safe AS (
-  -- This CTE if for filtering to a list of Tableau that have SAFE access 
+  -- This CTE if for filtering to a list of Tableau that have SAFE access
   -- but not Salesforce access.
   SELECT
     target_geos.target_geos AS crm_geo,
@@ -168,7 +169,7 @@ non_sfdc_safe AS (
 ),
 
 combined AS (
-  SELECT 
+  SELECT
     crm_geo,
     user_email,
     entitlement_basis
@@ -176,7 +177,7 @@ combined AS (
 
   UNION ALL
 
-  SELECT 
+  SELECT
     crm_geo,
     user_email,
     entitlement_basis

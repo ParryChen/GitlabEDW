@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -41,11 +42,11 @@ final AS (
         THEN '6 -- More than 120 days past due'
       ELSE 'n/a'
     END                                                                                         AS aging_bucket
-    
+
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = dim_invoice.dim_invoice_id
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON dim_date.date_actual = period
 
 )

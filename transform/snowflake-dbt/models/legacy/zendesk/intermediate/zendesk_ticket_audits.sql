@@ -1,5 +1,6 @@
 {{config({
-    "schema": "legacy"
+    "schema": "legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
@@ -9,7 +10,7 @@ WITH source AS (
     FROM {{ ref('zendesk_ticket_audits_source') }}
     -- currently scoped to only sla_policy and priority
     WHERE audit_field IN ('sla_policy', 'priority', 'is_public')
-    
+
 )
 
 SELECT *

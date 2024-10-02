@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -13,7 +14,7 @@
     ('rpt_promotion','bamboohr_promotion_rate')
 
 ]) }}
- 
+
 , basic_metrics AS (
 
     SELECT
@@ -36,7 +37,7 @@
       rolling_12_month_promotions,
       rolling_12_month_promotions_excluding_sdr,
       rolling_12_month_promotion_increase,
-      rolling_12_month_promotion_increase_excluding_sdr      
+      rolling_12_month_promotion_increase_excluding_sdr
     FROM rpt
     LEFT JOIN dim_dates
       ON dim_dates.date_actual = rpt.month_date
@@ -53,14 +54,14 @@
       SUM(IFF(eeoc_value = 'Female', percent_of_hires, NULL))                            AS female_hires,
       SUM(IFF(eeoc_value = 'Female', percent_of_headcount_manager, NULL))                AS female_managers,
       SUM(IFF(eeoc_value = 'Female', percent_of_headcount_leaders, NULL))                AS female_leaders,
-      
+
       SUM(IFF(eeoc_field_name = 'region_modified'
               AND eeoc_value != 'NORAM', percent_of_headcount, NULL))                    AS non_noram_headcount,
 
       SUM(IFF(eeoc_field_name = 'urg_group'
                 AND eeoc_value = TRUE, percent_of_hires, NULL))                          AS percent_of_urg_hires,
       SUM(IFF(eeoc_field_name = 'ethnicity'
-              AND eeoc_value = 'Black or African American', percent_of_headcount, NULL)) AS percent_of_headcount_black_or_african_american    
+              AND eeoc_value = 'Black or African American', percent_of_headcount, NULL)) AS percent_of_headcount_black_or_african_american
     FROM rpt
     LEFT JOIN dim_dates
       ON dim_dates.date_actual = rpt.month_date
@@ -105,7 +106,7 @@
       diversity_metrics.non_noram_headcount,
       diversity_metrics.percent_of_headcount_black_or_african_american,
       diversity_metrics.percent_of_urg_hires,
-  
+
       rpt_osat.rolling_3_month_osat,
       rpt_osat.rolling_3_month_respondents/basic_metrics.rolling_3_month_hires AS rolling_3_month_osat_response_rate,
       rpt_osat.rolling_3_month_buddy_score,
@@ -128,25 +129,25 @@
       ON basic_metrics.month_date = rpt_osat.completed_month
     LEFT JOIN rpt_headcount_vs_planned
       ON basic_metrics.month_date = DATE_TRUNC(month, rpt_headcount_vs_planned.month_date)
-      AND rpt_headcount_vs_planned.breakout_type = 'all_company_breakout' 
+      AND rpt_headcount_vs_planned.breakout_type = 'all_company_breakout'
     LEFT JOIN rpt_recruiting_kpis
       ON basic_metrics.month_date = rpt_recruiting_kpis.month_date
     LEFT JOIN rpt_cost_per_hire
       ON basic_metrics.month_date = rpt_cost_per_hire.hire_month
     LEFT JOIN rpt_promotion
-      ON basic_metrics.month_date = rpt_promotion.month_date  
+      ON basic_metrics.month_date = rpt_promotion.month_date
       AND rpt_promotion.field_name = 'company_breakout'
       AND rpt_promotion.field_value = 'Company - Excluding SDR'
     LEFT JOIN rpt_promotion AS sdr_promotion
-      ON basic_metrics.month_date = sdr_promotion.month_date  
+      ON basic_metrics.month_date = sdr_promotion.month_date
       AND sdr_promotion.field_name = 'department_grouping_breakout'
-      AND sdr_promotion.field_value = 'Sales Development'  
+      AND sdr_promotion.field_value = 'Sales Development'
     LEFT JOIN rpt_team_members_out_of_comp_band
-      ON basic_metrics.month_date = DATE_TRUNC(month, rpt_team_members_out_of_comp_band.date_actual)  
+      ON basic_metrics.month_date = DATE_TRUNC(month, rpt_team_members_out_of_comp_band.date_actual)
       AND rpt_team_members_out_of_comp_band.breakout_type = 'company_breakout'
 )
 
-SELECT 
+SELECT
   IFF(month_date = DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE())), TRUE, FALSE) AS current_reporting_month,
   IFF(month_date = DATEADD(month, -2, DATE_TRUNC(month, CURRENT_DATE())), TRUE, FALSE) AS previous_reporting_month,
   IFF(month_date = DATEADD(month, -13, DATE_TRUNC(month, CURRENT_DATE())), TRUE, FALSE) AS last_year_reporting_month,
@@ -155,5 +156,5 @@ SELECT
 FROM final
 WHERE month_date BETWEEN DATEADD(month, -13, DATE_TRUNC(month, CURRENT_DATE()))
                      AND DATEADD(month, -1, DATE_TRUNC(month, CURRENT_DATE()))
-                     
-                     
+
+

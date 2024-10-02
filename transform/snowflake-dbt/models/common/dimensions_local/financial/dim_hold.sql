@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH hold_source AS (
@@ -10,7 +11,7 @@ WITH hold_source AS (
 ), final AS (
 
     SELECT DISTINCT
-      
+
       -- ids
       hold_id               AS dim_hold_id,
 
@@ -37,5 +38,5 @@ WITH hold_source AS (
     updated_by="@michellecooper",
     created_date="2021-06-21",
     updated_date="2021-06-21",
-    ) 
+    )
  }}

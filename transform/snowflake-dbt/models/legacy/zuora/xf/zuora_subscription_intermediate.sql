@@ -1,5 +1,6 @@
 {{config({
-    "schema": "legacy"
+    "schema": "legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
@@ -20,7 +21,7 @@ with zuora_subscription as (
 
 ), zuora_subs_filtered AS (
 
-  SELECT *  
+  SELECT *
   FROM zuora_subscription
   WHERE subscription_status IN ('Active', 'Cancelled')
 
@@ -35,20 +36,20 @@ with zuora_subscription as (
     date_trunc('month', zuora_subs_filtered.contract_effective_date)::DATE                    AS subscription_month,
     date_trunc('quarter', zuora_subs_filtered.contract_effective_date)::DATE                  AS subscription_quarter,
     date_trunc('year', zuora_subs_filtered.contract_effective_date)::DATE                     AS subscription_year
-  
+
   FROM zuora_subs_filtered
   WHERE zuora_subs_filtered.sub_row = 1
 
-), circular AS ( 
-	
+), circular AS (
+
     -- Identify for, exclusion, subscriptions with circular references in renewals to prevent failure of zuora_subscription_lineage
-  
+
   SELECT DISTINCT
     left_subs.subscription_id
   FROM zuora_partitioned_filter AS left_subs
   INNER JOIN zuora_partitioned_filter AS right_subs
     ON left_subs.zuora_renewal_subscription_name = right_subs.subscription_name
-  WHERE left_subs.subscription_name = right_subs.zuora_renewal_subscription_name 
+  WHERE left_subs.subscription_name = right_subs.zuora_renewal_subscription_name
 
 )
 

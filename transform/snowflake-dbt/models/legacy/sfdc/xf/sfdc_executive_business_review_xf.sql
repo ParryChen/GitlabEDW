@@ -1,5 +1,6 @@
 {{config({
-    "schema": "legacy"
+    "schema": "legacy",
+      "snowflake_warehouse": "lab_transforming_xs"
   })
 }}
 
@@ -24,5 +25,5 @@ ON sfdc_users.user_id = sfdc_executive_business_review.owner_id
 
 )
 
-SELECT * 
+SELECT *
 FROM joined

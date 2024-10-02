@@ -1,5 +1,6 @@
 {{ config(
-    tags=["six_hourly"]
+    tags=["six_hourly"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([

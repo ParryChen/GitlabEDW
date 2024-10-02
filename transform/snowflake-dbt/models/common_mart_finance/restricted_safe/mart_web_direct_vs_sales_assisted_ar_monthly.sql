@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -25,7 +26,7 @@ purchase_path AS (
       ELSE 'Sales Assisted'
     END AS purchase_path
   FROM driveload_invoice_aging_detail_source
-  LEFT JOIN dim_invoice 
+  LEFT JOIN dim_invoice
     ON driveload_invoice_aging_detail_source.dim_invoice_id = dim_invoice.dim_invoice_id
 
 ),
@@ -80,9 +81,9 @@ final AS (
     balance_per_purchase_path.invoice_count_per_path
 
   FROM balance_per_purchase_path
-  LEFT JOIN total 
+  LEFT JOIN total
     ON balance_per_purchase_path.accounting_period_end_date = total.period
-  LEFT JOIN dim_date 
+  LEFT JOIN dim_date
     ON balance_per_purchase_path.accounting_period_end_date = dim_date.date_actual
 
 )

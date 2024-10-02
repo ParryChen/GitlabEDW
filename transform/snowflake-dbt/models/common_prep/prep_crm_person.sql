@@ -1,12 +1,13 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+      snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 WITH biz_person AS (
 
     SELECT *
     FROM {{ref('sfdc_bizible_person_source')}}
-    WHERE is_deleted = 'FALSE' 
+    WHERE is_deleted = 'FALSE'
 
 ), biz_touchpoints AS (
 
@@ -39,36 +40,36 @@ WITH biz_person AS (
 
 ), crm_tasks AS (
 
-    SELECT 
+    SELECT
       sfdc_record_id,
       MIN(task_completed_date) AS min_task_completed_date_by_bdr_sdr
     FROM {{ref('prep_crm_task')}}
     WHERE is_deleted = 'FALSE'
-    AND task_owner_role LIKE '%BDR%' 
+    AND task_owner_role LIKE '%BDR%'
     OR task_owner_role LIKE '%SDR%'
     GROUP BY 1
 
 ), crm_events AS (
 
-    SELECT 
+    SELECT
       sfdc_record_id,
       MIN(event_date) AS min_task_completed_date_by_bdr_sdr
     FROM {{ref('prep_crm_event')}}
-    LEFT JOIN {{ref('dim_crm_user')}} event_user_id 
-    ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
+    LEFT JOIN {{ref('dim_crm_user')}} event_user_id
+    ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id
     LEFT JOIN {{ref('dim_crm_user')}}  event_booked_by_id
     ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
-    WHERE 
-    event_user_id.user_role_name LIKE '%BDR%' 
-    OR event_booked_by_id.user_role_name LIKE '%BDR%' 
-    OR event_user_id.user_role_name LIKE '%SDR%' 
-    OR event_booked_by_id.user_role_name LIKE '%SDR%' 
+    WHERE
+    event_user_id.user_role_name LIKE '%BDR%'
+    OR event_booked_by_id.user_role_name LIKE '%BDR%'
+    OR event_user_id.user_role_name LIKE '%SDR%'
+    OR event_booked_by_id.user_role_name LIKE '%SDR%'
     GROUP BY 1
 
-  
+
 ), crm_activity_prep AS (
-  
-    SELECT 
+
+    SELECT
       sfdc_record_id,
       min_task_completed_date_by_bdr_sdr
     FROM crm_tasks
@@ -77,14 +78,14 @@ WITH biz_person AS (
       sfdc_record_id,
       min_task_completed_date_by_bdr_sdr
     FROM crm_events
-  
+
 ),  crm_activity AS (
 
-    SELECT 
+    SELECT
       sfdc_record_id,
       MIN(min_task_completed_date_by_bdr_sdr) AS min_task_completed_date_by_bdr_sdr
     FROM crm_activity_prep
-    GROUP BY 1 
+    GROUP BY 1
 
 ), biz_person_with_touchpoints AS (
 
@@ -256,7 +257,7 @@ WITH biz_person AS (
       zoominfo_company_city,
       zoominfo_company_state,
       zoominfo_company_country,
-      zoominfo_phone_number, 
+      zoominfo_phone_number,
       zoominfo_mobile_phone_number,
       zoominfo_do_not_call_direct_phone,
       zoominfo_do_not_call_mobile_phone,
@@ -287,7 +288,7 @@ WITH biz_person AS (
       six_sense_contact_grade                        AS six_sense_person_grade,
       six_sense_contact_profile                      AS six_sense_person_profile,
       six_sense_contact_update_date                  AS six_sense_person_update_date,
-      sfdc_account_source.six_sense_segments,   
+      sfdc_account_source.six_sense_segments,
       lead_score_classification,
       is_defaulted_trial,
       NULL                                           AS zoominfo_company_employee_count,
@@ -439,7 +440,7 @@ WITH biz_person AS (
       zoominfo_company_city,
       zoominfo_company_state,
       zoominfo_company_country,
-      zoominfo_phone_number, 
+      zoominfo_phone_number,
       zoominfo_mobile_phone_number,
       zoominfo_do_not_call_direct_phone,
       zoominfo_do_not_call_mobile_phone,
@@ -470,7 +471,7 @@ WITH biz_person AS (
       six_sense_lead_grade,
       six_sense_lead_profile_fit,
       six_sense_lead_update_date,
-      six_sense_segments,   
+      six_sense_segments,
       lead_score_classification,
       is_defaulted_trial,
       zoominfo_company_employee_count,
