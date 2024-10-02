@@ -4,7 +4,7 @@
 ]) }},
 
 -- spine
-with fourth_day AS (SELECT DISTINCT dim_date.FIRST_DAY_OF_FISCAL_QUARTER as snapshot_fiscal_quarter_date,
+fourth_day AS (SELECT DISTINCT dim_date.FIRST_DAY_OF_FISCAL_QUARTER as snapshot_fiscal_quarter_date,
                            FISCAL_QUARTER_NAME_FY       AS snapshot_fiscal_quarter_name_fy,
                            DIM_CRM_CURRENT_ACCOUNT_SET_HIERARCHY_SK,
                             CASE
