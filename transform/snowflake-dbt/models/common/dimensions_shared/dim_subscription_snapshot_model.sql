@@ -2,7 +2,7 @@
         "materialized": "incremental",
         "unique_key": "dim_subscription_snapshot_id",
         "tags": ["edm_snapshot", "subscription_snapshot"],
-      "snowflake_warehouse": "lab_transforming_xs"
+      "snowflake_warehouse": "lab_transforming_l"
     })
 }}
 

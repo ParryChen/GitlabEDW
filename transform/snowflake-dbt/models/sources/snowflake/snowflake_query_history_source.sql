@@ -3,7 +3,7 @@
     materialized='incremental',
     unique_key='query_id',
     on_schema_change='append_new_columns',
-      snowflake_warehouse="lab_transforming_xs"
+      snowflake_warehouse="lab_transforming_l"
   )
 }}
 

@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 {% set bytes_to_gib_conversion = 1073741824 %} -- To convert storage (usage) sizes from bytes in source to GiB for reporting (1 GiB = 2^30 bytes = 1,073,741,824 bytes)

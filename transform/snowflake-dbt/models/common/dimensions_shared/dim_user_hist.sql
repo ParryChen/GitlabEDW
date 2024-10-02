@@ -2,7 +2,7 @@
         "materialized": "table",
         "unique_key": "dim_user_snapshot_hist_id",
         "tags": ["edm_snapshot", "user_snapshots"],
-      "snowflake_warehouse": "lab_transforming_xs"
+      "snowflake_warehouse": "lab_transforming_l"
     })
 }}
 

@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 WITH session_hit_custom_dims AS (

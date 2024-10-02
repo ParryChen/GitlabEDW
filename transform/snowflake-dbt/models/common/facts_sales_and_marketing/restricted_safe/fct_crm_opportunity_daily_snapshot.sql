@@ -1,7 +1,7 @@
 {{ config(
     materialized="incremental",
     unique_key="crm_opportunity_snapshot_id",
-      snowflake_warehouse="lab_transforming_xs"
+      snowflake_warehouse="lab_transforming_l"
 ) }}
 
 {{ simple_cte([

@@ -2,7 +2,7 @@
         "materialized": "incremental",
         "unique_key": "primary_key",
         "tags": ["arr_snapshots"],
-        "snowflake_warehouse": "lab_transforming_xs"
+        "snowflake_warehouse": "lab_transforming_l"
     })
 }}
 

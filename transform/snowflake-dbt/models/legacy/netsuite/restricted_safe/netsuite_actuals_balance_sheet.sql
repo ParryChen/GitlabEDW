@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 {% set net_income_retained_earnings = ('income','other income','expense','other expense','other income','cost of goods sold') %}

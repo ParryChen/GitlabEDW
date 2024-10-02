@@ -3,7 +3,7 @@
     unique_key='source_primary_key',
     on_schema_change='append_new_columns',
     full_refresh=only_force_full_refresh(),
-      snowflake_warehouse="lab_transforming_xs"
+      snowflake_warehouse="lab_transforming_l"
     )
 }}
 

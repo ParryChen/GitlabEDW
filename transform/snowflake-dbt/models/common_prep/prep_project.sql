@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 {% set sensitive_fields = ['project_description', 'project_import_source', 'project_issues_template',
