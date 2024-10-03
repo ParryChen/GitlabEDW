@@ -3,7 +3,7 @@
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
 ]) }},
 
-with fourth_day_flag AS  (
+fourth_day_flag AS  (
     SELECT DISTINCT
         DIM_CRM_OPPORTUNITY_ID as starting_opp_id,
         SNAPSHOT_FISCAL_QUARTER_DATE as starting_snapshot_fiscal_quarter_date
