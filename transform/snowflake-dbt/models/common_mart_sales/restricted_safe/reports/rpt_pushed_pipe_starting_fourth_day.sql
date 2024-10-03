@@ -3,6 +3,7 @@
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
 ]) }},
 
+final as (
     SELECT
         SNAPSHOT_FISCAL_QUARTER_DATE as starting_snapshot_fiscal_quarter_date,
         FISCAL_QUARTER_NAME_FY AS starting_snapshot_fiscal_quarter_name_fy,
@@ -45,3 +46,7 @@
             AND DAY_OF_FISCAL_QUARTER_NORMALISED = 4              -- is four days after first day of quarter
             AND close_fiscal_quarter_date IS NOT NULL                       -- has a close date
     GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12
+)
+
+SELECT * 
+FROM final
