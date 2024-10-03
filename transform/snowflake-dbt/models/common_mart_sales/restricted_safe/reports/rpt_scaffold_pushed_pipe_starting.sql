@@ -6,10 +6,10 @@
 -- spine
 fourth_day AS (
   SELECT DISTINCT
-    dim_date.first_day_of_fiscal_quarter                AS snapshot_fiscal_quarter_date,
-    fiscal_quarter_name_fy                              AS snapshot_fiscal_quarter_name_fy,
+    dim_date.first_day_of_fiscal_quarter               AS snapshot_fiscal_quarter_date,
+    fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
     dim_crm_current_account_set_hierarchy_sk,
-    COALESCE (report_role_level_2, report_role_level_1) AS report_role_level_2,
+    COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
     CASE
       WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL
         THEN report_role_level_1
@@ -21,11 +21,11 @@ fourth_day AS (
       WHEN report_role_level_3 LIKE ('EMEA_TELCO%') THEN 'EMEA_TELCO'
       WHEN report_role_level_3 LIKE ('APJ_JAPAN%') THEN 'APJ_JAPAN'
       ELSE report_role_level_3
-    END                                                 AS report_role_level_3,
+    END                                                AS report_role_level_3,
     report_role_level_4,
     report_role_level_1,
-    4                                                   AS snapshot_day_of_fiscal_quarter,
-    'fourth day'                                        AS source
+    4                                                  AS snapshot_day_of_fiscal_quarter,
+    'fourth day'                                       AS source
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
@@ -42,10 +42,10 @@ fourth_day AS (
 -- this just filters down mart_crm_opportunity
 base AS (
   SELECT DISTINCT
-    dim_date.first_day_of_fiscal_quarter                AS snapshot_fiscal_quarter_date,
-    fiscal_quarter_name_fy                              AS snapshot_fiscal_quarter_name_fy,
+    dim_date.first_day_of_fiscal_quarter               AS snapshot_fiscal_quarter_date,
+    fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
     dim_crm_current_account_set_hierarchy_sk,
-    COALESCE (report_role_level_2, report_role_level_1) AS report_role_level_2,
+    COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
     CASE
       WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL
         THEN report_role_level_1
@@ -57,12 +57,12 @@ base AS (
       WHEN report_role_level_3 LIKE ('EMEA_TELCO%') THEN 'EMEA_TELCO'
       WHEN report_role_level_3 LIKE ('APJ_JAPAN%') THEN 'APJ_JAPAN'
       ELSE report_role_level_3
-    END                                                 AS report_role_level_3,
+    END                                                AS report_role_level_3,
 
     report_role_level_4,
     report_role_level_1,
-    day_of_fiscal_quarter_normalised                    AS snapshot_day_of_fiscal_quarter,
-    'base'                                              AS source
+    day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
+    'base'                                             AS source
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
@@ -76,10 +76,10 @@ base AS (
 
 day_nintey_four AS (
   SELECT DISTINCT
-    dim_date.first_day_of_fiscal_quarter                AS snapshot_fiscal_quarter_date,
-    fiscal_quarter_name_fy                              AS snapshot_fiscal_quarter_name_fy,
+    dim_date.first_day_of_fiscal_quarter               AS snapshot_fiscal_quarter_date,
+    fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
     dim_crm_current_account_set_hierarchy_sk,
-    COALESCE (report_role_level_2, report_role_level_1) AS report_role_level_2,
+    COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
     CASE
       WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL
         THEN report_role_level_1
@@ -91,11 +91,11 @@ day_nintey_four AS (
       WHEN report_role_level_3 LIKE ('EMEA_TELCO%') THEN 'EMEA_TELCO'
       WHEN report_role_level_3 LIKE ('APJ_JAPAN%') THEN 'APJ_JAPAN'
       ELSE report_role_level_3
-    END                                                 AS report_role_level_3,
+    END                                                AS report_role_level_3,
     report_role_level_4,
     report_role_level_1,
-    day_of_fiscal_quarter_normalised                    AS snapshot_day_of_fiscal_quarter,
-    'day 94'                                            AS source
+    day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
+    'day 94'                                           AS source
   FROM base
   LEFT JOIN dim_date
     ON base.snapshot_fiscal_quarter_date = DATEADD('month', 3, date_actual)
