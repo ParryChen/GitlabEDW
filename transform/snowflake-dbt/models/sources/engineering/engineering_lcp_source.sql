@@ -1,15 +1,15 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 WITH source AS (
-  
-    SELECT * 
+
+    SELECT *
     FROM {{ source('engineering', 'lcp') }}
-    
+
 ), metric_per_row AS (
 
-    SELECT 
+    SELECT
       data_by_row.value['datapoints']::ARRAY                       AS datapoints,
       data_by_row.value['target']::VARCHAR                         AS metric_name,
       IFF(SPLIT_PART(metric_name, '.', 3) = 'gitlab', 1, 0)        AS version_offset,
@@ -21,7 +21,7 @@ WITH source AS (
 
     SELECT
       SPLIT_PART(metric_name, '.', 13 + version_offset)::VARCHAR  AS aggregation_name,
-      SPLIT_PART(metric_name, '.', 5 + version_offset)::VARCHAR   AS metric_name,        
+      SPLIT_PART(metric_name, '.', 5 + version_offset)::VARCHAR   AS metric_name,
       data_by_row.value[0]::FLOAT                                 AS metric_value,
       data_by_row.value[1]::TIMESTAMP                             AS metric_reported_at
     FROM metric_per_row,
