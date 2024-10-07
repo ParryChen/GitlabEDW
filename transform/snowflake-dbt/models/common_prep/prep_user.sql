@@ -15,7 +15,8 @@
     ('identity','gitlab_dotcom_identities_source'),
     ('gitlab_dotcom_user_preferences_source','gitlab_dotcom_user_preferences_source'),
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
-    ('customers_db_leads_source','customers_db_leads_source')
+    ('customers_db_leads_source','customers_db_leads_source'),
+    ('trials','fct_trial_first')
 
 ]) }},
 
