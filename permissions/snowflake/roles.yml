@@ -6351,6 +6351,10 @@ users:
       can_login: true
       member_of:
         - aadesanya
+  - atlan_user:
+      can_login: true
+      member_of:
+        - atlan_user_role
   - airflow:
       can_login: true
       member_of:
