@@ -238,6 +238,22 @@ roles:
   - atlan_user:
       warehouses:
         - admin
+      priveleges:
+        databases:
+          read:
+            - prep
+            - prod
+            - raw
+        schemas:
+          read:
+            - prep.*
+            - prod.*
+            - raw.*
+        tables:
+          read:
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
   - orgadmin:
       warehouses:
         - admin
