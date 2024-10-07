@@ -3134,7 +3134,7 @@ tables:
       , project_id
       FROM users_ops_dashboard_projects
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
-        AND '{END_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp 
   vulnerabilities:
     deletes_exempt: True
     is_incremental: True
