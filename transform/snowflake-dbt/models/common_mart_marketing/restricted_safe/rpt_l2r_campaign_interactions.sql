@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('person_base','mart_crm_person'),
-    ('mart_crm_opportunity_stamped_hierarchy_hist', 'mart_crm_opportunity_stamped_hierarchy_hist'), 
+    ('mart_crm_opportunity', 'mart_crm_opportunity'), 
     ('mart_crm_touchpoint', 'mart_crm_touchpoint'),
     ('map_alternative_lead_demographics','map_alternative_lead_demographics'),
     ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint'),
@@ -179,6 +179,7 @@
 	--Opp Dates
       opp.created_date AS opp_created_date,
       opp.sales_accepted_date,
+      opp.stage_1_discovery_date,
       opp.close_date,
       opp.subscription_start_date,
       opp.subscription_end_date,
@@ -204,12 +205,7 @@
       opp.is_refund,
       opp.is_deleted,
       opp.is_excluded_from_pipeline_created,
-      opp.is_contract_reset,
       opp.is_booked_net_arr,
-      opp.is_downgrade,
-      opp.critical_deal_flag,
-      opp.is_public_sector_opp,
-      opp.is_registration_from_portal,
 
     --Opp Data
       opp.new_logo_count,
@@ -243,7 +239,6 @@
       opp.opportunity_business_development_representative,
       opp.opportunity_development_representative,
       opp.sdr_or_bdr,
-      opp.sdr_pipeline_contribution,
       opp.sales_path,
       opp.opportunity_deal_size,
       opp.net_new_source_categories AS opp_net_new_source_categories,
@@ -253,11 +248,7 @@
       opp.sales_qualified_source_grouped,
       opp.crm_account_gtm_strategy,
       opp.crm_account_focus_account,
-      opp.crm_opp_owner_sales_segment_stamped_grouped,
-      opp.crm_opp_owner_sales_segment_region_stamped_grouped,
       opp.lead_source AS opp_lead_source,
-      opp.calculated_deal_count,
-      opp.days_in_stage,
       opp.record_type_name,
       CASE
         WHEN opp.dr_deal_id IS NOT null
@@ -417,7 +408,7 @@
     FROM mart_crm_attribution_touchpoint
     LEFT JOIN person_base
       ON mart_crm_attribution_touchpoint.dim_crm_person_id = person_base.dim_crm_person_id
-    LEFT JOIN mart_crm_opportunity_stamped_hierarchy_hist opp
+    LEFT JOIN mart_crm_opportunity opp
       ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=opp.dim_crm_opportunity_id
     LEFT JOIN map_alternative_lead_demographics
       ON person_base.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
@@ -506,6 +497,7 @@
   --Opp Dates
       NULL AS opp_created_date,
       NULL AS sales_accepted_date,
+      NULL as stage_1_discovery_date,
       NULL AS close_date,
       NULL AS subscription_start_date,
       NULL AS subscription_end_date,
@@ -740,6 +732,7 @@
     --Opp Dates
       opp_created_date,
       sales_accepted_date,
+      stage_1_discovery_date,
       close_date,
       subscription_start_date,
       subscription_end_date,
@@ -1053,6 +1046,13 @@
       sao_date.first_day_of_week               AS sao_date_range_week,
       sao_date.date_id                         AS sao_date_range_id,
 
+    --stage_1_discovery_date fields
+      s1_date.fiscal_year                     AS s1_date_range_year,
+      s1_date.fiscal_quarter_name_fy          AS s1_date_range_quarter,
+      DATE_TRUNC(month, s1_date.date_actual)  AS s1_date_range_month,
+      s1_date.first_day_of_week               AS s1_date_range_week,
+      s1_date.date_id                         AS s1_date_range_id,
+
     --pipeline_created_date fields
       pipeline_created_date.fiscal_year                     AS pipeline_created_date_range_year,
       pipeline_created_date.fiscal_quarter_name_fy          AS pipeline_created_date_range_quarter,
@@ -1110,19 +1110,10 @@
     ON cohort_base_combined.pipeline_created_date=pipeline_created_date.date_day
   LEFT JOIN dim_date bizible_date
     ON cohort_base_combined.bizible_touchpoint_date=bizible_date.date_day
-
-), final AS (
-
-    SELECT  *
-    FROM intermediate
+  LEFT JOIN dim_date s1_date
+    ON cohort_base_combined.stage_1_discovery_date=s1_date.date_day
 
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2022-07-05",
-    updated_date="2024-09-12",
-  ) }}
+SELECT  *
+FROM intermediate
