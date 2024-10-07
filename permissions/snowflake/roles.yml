@@ -235,7 +235,7 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
-  - atlan_user_role:
+  - atlan_user:
       warehouses:
         - admin
   - orgadmin:
@@ -6354,7 +6354,7 @@ users:
   - atlan_user:
       can_login: true
       member_of:
-        - atlan_user_role
+        - atlan_user
   - airflow:
       can_login: true
       member_of:
