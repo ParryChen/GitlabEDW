@@ -235,6 +235,9 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
+  - atlan_user_role:
+      warehouses:
+        - admin
   - orgadmin:
       warehouses:
         - admin
