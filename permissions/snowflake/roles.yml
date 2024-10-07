@@ -238,7 +238,7 @@ roles:
   - atlan_user:
       warehouses:
         - admin
-      priveleges:
+      privileges:
         databases:
           read:
             - prep
