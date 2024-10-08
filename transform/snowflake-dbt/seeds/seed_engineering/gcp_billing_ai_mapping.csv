@@ -6,3 +6,4 @@ parsed_resource_name,ai_category,ai_subcategory,release_status
 %ai-assist-%,AI Assisted,Code Suggestions,Experiments
 %gke-reviewer-%,AI Assisted,Suggested Reviewer,GA
 %deepspeed-vm-%,AI Assisted,Code Suggestions,Beta
+%Test-FPA%, Finance Test, Test, Test
