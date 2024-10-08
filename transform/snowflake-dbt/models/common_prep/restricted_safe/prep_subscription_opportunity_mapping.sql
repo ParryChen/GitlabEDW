@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 WITH zuora_account_source AS (

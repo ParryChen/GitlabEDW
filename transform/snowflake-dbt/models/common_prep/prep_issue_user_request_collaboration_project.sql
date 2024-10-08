@@ -1,6 +1,6 @@
 {{ config(
     tags=["mnpi_exception"],
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 WITH gitlab_dotcom_projects AS (

@@ -1,7 +1,7 @@
 {{ config({
         "materialized": "incremental",
         "unique_key": "ip_address_hash",
-      "snowflake_warehouse": "lab_transforming_xs"
+      "snowflake_warehouse": "lab_transforming_l"
     })
 }}
 

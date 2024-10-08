@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 WITH prep_crm_user_daily_snapshot AS (

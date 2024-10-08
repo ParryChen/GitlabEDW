@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse="lab_transforming_xs"
+    snowflake_warehouse="lab_transforming_l"
 ) }}
 
 -- depends_on: {{ ref('engineering_productivity_metrics_projects_to_include') }}

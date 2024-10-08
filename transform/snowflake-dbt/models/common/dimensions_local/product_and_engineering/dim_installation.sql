@@ -1,6 +1,6 @@
 {{ config({
     "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}",
-      "snowflake_warehouse": "lab_transforming_xs"
+      "snowflake_warehouse": "lab_transforming_l"
 }) }}
 
 {{ simple_cte([

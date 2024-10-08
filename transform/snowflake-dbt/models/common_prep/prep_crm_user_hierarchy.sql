@@ -1,7 +1,7 @@
 {{ config({
     "tags": ["mnpi_exception"],
     "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}",
-      "snowflake_warehouse": "lab_transforming_xs"
+      "snowflake_warehouse": "lab_transforming_l"
 }) }}
 
 {{ simple_cte([
