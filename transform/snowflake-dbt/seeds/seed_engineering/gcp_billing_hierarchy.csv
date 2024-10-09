@@ -53,12 +53,12 @@ GitLab Infrastructure,Networking,Inter-Egress,Registry Data Transfer,,,gitlab.co
 GitLab Infrastructure,Networking,Inter-Egress,TBD,,,gitlab.com/Infrastructure/Environments/Production,haproxy-inter-egress-TBD,
 GitLab Infrastructure,Gitaly,Networking,CDN,HTTPs Git Data Transfer,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-HTTPs Git Data Transfer,
 GitLab Infrastructure,Gitaly,Networking,CDN,SSH Data Transfer,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-SSH Data Transfer,
-GitLab Infrastructure,Networking,CDN,API Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-API Data Transfer,
-GitLab Infrastructure,Networking,CDN,Web Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Web Data Transfer,
-GitLab Infrastructure,Networking,CDN,Pages Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Pages Data Transfer,
-GitLab Infrastructure,Networking,CDN,WebSockets Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-WebSockets Data Transfer,
-GitLab Infrastructure,Networking,CDN,Registry Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Registry Data Transfer,
-GitLab Infrastructure,Networking,CDN,TBD,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-TBD,
+GitLab Infrastructure,Networking,Networking,CDN,API Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-API Data Transfer,
+GitLab Infrastructure,Networking,Networking,CDN,Web Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Web Data Transfer,
+GitLab Infrastructure,Networking,Networking,CDN,Pages Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Pages Data Transfer,
+GitLab Infrastructure,Networking,Networking,CDN,WebSockets Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-WebSockets Data Transfer,
+GitLab Infrastructure,Networking,Networking,CDN,Registry Data Transfer,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-Registry Data Transfer,
+GitLab Infrastructure,Networking,Networking,CDN,TBD,,,gitlab.com/Infrastructure/Environments/Production,haproxy-cdn-TBD,
 GitLab Infrastructure,Pages,Production,,,,gitlab.com/Infrastructure/Environments/Production,infralabel_pl,pages
 GitLab Infrastructure,Pages,Production,,,,gitlab.com/Infrastructure/Environments/Production,folder_pl,pages
 GitLab Infrastructure,Pages,Staging,,,,gitlab.com/Infrastructure/Environments/Staging,folder_pl,pages
