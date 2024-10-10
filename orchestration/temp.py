@@ -1,5 +1,3 @@
-
-
 #!/usr/bin/env python3
 import logging
 import sys
@@ -10,6 +8,7 @@ from yaml import load, safe_load, YAMLError
 
 # Set logging defaults
 logging.basicConfig(stream=sys.stdout, level=20)
+
 
 @staticmethod
 def get_roles() -> list:
@@ -30,23 +29,22 @@ def get_roles() -> list:
 
 
 def get_role_inheritances(role_name: str, roles_list: list) -> list:
-        """
-        Traverse list of dictionaries with snowflake roles to compile role inheritances
-        """
-        role_inheritances = next(
-            (
-                role[role_name].get("member_of", [])
-                for role in roles_list
-                if role.get(role_name)
-            ),
-            [],
-        )
-        return role_inheritances + [
-            inherited
-            for direct in role_inheritances
-            for inherited in get_role_inheritances(direct, roles_list)
-        ]
-
+    """
+    Traverse list of dictionaries with snowflake roles to compile role inheritances
+    """
+    role_inheritances = next(
+        (
+            role[role_name].get("member_of", [])
+            for role in roles_list
+            if role.get(role_name)
+        ),
+        [],
+    )
+    return role_inheritances + [
+        inherited
+        for direct in role_inheritances
+        for inherited in get_role_inheritances(direct, roles_list)
+    ]
 
 
 role = "rdemiri"
