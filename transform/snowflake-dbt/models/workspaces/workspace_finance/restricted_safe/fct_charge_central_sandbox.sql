@@ -49,6 +49,12 @@ WITH prep_charge AS (
       NULL                                                                  AS list_price,
       NULL                                                                  AS extended_list_price,
       prep_charge.unit_of_measure,
+      prep_charge.zuora_charge_metrics_gross_amount_mrr,
+      prep_charge.zuora_charge_metrics_net_amount_mrr,
+      prep_charge.zuora_charge_metrics_discount_amount_mrr,
+      prep_charge.zuora_charge_metrics_gross_amount_tcv,
+      prep_charge.zuora_charge_metrics_net_amount_tcv,
+      prep_charge.zuora_charge_metrics_discount_amount_tcv,
       prep_charge.charge_type,
       prep_charge.effective_start_month,
       prep_charge.effective_end_month
