@@ -1,12 +1,12 @@
 WITH prep_charge AS (
 
     SELECT *
-    FROM {{ ref('prep_charge') }}
+    FROM {{ ref('prep_charge_central_sandbox') }}
 
 ), prep_amendment AS (
 
   SELECT *
-  FROM {{ ref('prep_amendment') }}
+  FROM {{ ref('prep_amendment_central_sandbox') }}
 
 ), fct_charge AS (
 
@@ -17,6 +17,7 @@ WITH prep_charge AS (
       --Natural Key
       prep_charge.subscription_name,
       prep_charge.subscription_version,
+      prep_charge.subscription_created_by_id                                AS subscription_created_by_user_id,
       prep_charge.rate_plan_charge_number,
       prep_charge.rate_plan_charge_version,
       prep_charge.rate_plan_charge_segment,
@@ -28,6 +29,7 @@ WITH prep_charge AS (
       prep_charge.dim_billing_account_id,
       prep_charge.dim_crm_account_id,
       prep_charge.dim_parent_crm_account_id,
+      NULL                                                                  AS dim_order_id,
       prep_charge.effective_start_date_id,
       prep_charge.effective_end_date_id,
 
@@ -38,12 +40,14 @@ WITH prep_charge AS (
       prep_charge.arr,
       prep_charge.previous_arr,
       prep_charge.delta_arr,
+      prep_charge.delta_mrc,
       prep_charge.quantity,
       prep_charge.previous_quantity,
       prep_charge.delta_quantity,
       prep_charge.delta_tcv,
       prep_charge.estimated_total_future_billings,
-
+      NULL                                                                  AS list_price,
+      NULL                                                                  AS extended_list_price,
       prep_charge.unit_of_measure,
       prep_charge.charge_type,
       prep_charge.effective_start_month,
@@ -60,7 +64,7 @@ WITH prep_charge AS (
 {{ dbt_audit(
     cte_ref="fct_charge",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@chrissharp",
     created_date="2022-04-13",
-    updated_date="2022-04-13"
+    updated_date="2024-10-09"
 ) }}
