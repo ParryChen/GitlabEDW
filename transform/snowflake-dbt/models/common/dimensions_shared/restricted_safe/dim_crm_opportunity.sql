@@ -152,6 +152,13 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.competitors_circleci_flag,
       prep_crm_opportunity.competitors_bamboo_flag,
       prep_crm_opportunity.competitors_aws_flag,
+      prep_crm_opportunity.competitors_github_flag_complete,
+      prep_crm_opportunity.competitors_bitbucket_all_flag,
+      prep_crm_opportunity.competitors_microsoft_flag,
+      prep_crm_opportunity.competition_no_micro_atl,
+      prep_crm_opportunity.all_competitive_opps,
+      prep_crm_opportunity.no_comp_opps,
+      prep_crm_opportunity.competitors_name,
 
       -- Command Plan fields
       prep_crm_opportunity.cp_partner,

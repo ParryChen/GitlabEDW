@@ -38,7 +38,16 @@ WITH base AS (
       billing_list_price               AS billing_list_price,
       annual_billing_list_price        AS annual_billing_list_price,
       is_licensed_user                 AS is_licensed_user,
-      is_arpu                          AS is_arpu
+      is_arpu                          AS is_arpu,
+      delivery                         AS delivery, -- needs a new name
+      product_category_adj             AS product_category_adj,
+      product_delivery_type2           AS product_delivery_type2, -- needs a new name
+      product_name2                    AS product_name2, -- needs a new name
+      product_name3                    AS product_name3, -- needs a new name
+      product_name4                    AS product_name4, -- needs a new name
+      product_oppname_calc             AS product_oppname_calc,
+      product_ranking2                 AS product_ranking2, -- needs a new name
+      product_tier                     AS product_tier
     FROM base
 )
 

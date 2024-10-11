@@ -1164,7 +1164,7 @@ LEFT JOIN cw_base
         WHEN lower(sfdc_opportunity.competitors) ILIKE '%git%hub%' 
           THEN 'Github' 
         ELSE 'All Others' 
-      END AS competitors_name
+      END AS competitors_name,
       CASE
         WHEN close_fiscal_year_live < 2024
           THEN CONCAT(
