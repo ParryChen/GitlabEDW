@@ -118,6 +118,7 @@ WITH zuora_product AS (
     ORDER BY 1, 3
 
 ), final AS (--add annualized billing list price
+            -- and add product detail related custom sql from tableau
 
     SELECT
       joined.*,
@@ -143,7 +144,150 @@ WITH zuora_product AS (
           OR LOWER(product_name)                    LIKE '%5 year%'
           THEN (billing_list_price/5)
         ELSE billing_list_price
-      END                                                                               AS annual_billing_list_price
+      END                                                                               AS annual_billing_list_price,
+      CASE
+        WHEN product_category                       LIKE '%Self%' 
+          OR product_details                        LIKE '%Self%' 
+          OR product_category                       LIKE '%Starter%'
+          OR product_details                        LIKE '%Starter%' 
+          THEN 'Self-Managed'
+        WHEN product_category                       LIKE '%SaaS%' 
+          OR product_details                        LIKE '%SaaS%' 
+          OR product_category                       LIKE '%Bronze%'
+          OR product_details                        LIKE '%Bronze%' 
+          OR product_category                       LIKE '%Silver%' 
+          OR product_details                        LIKE '%Silver%'
+          OR product_category                       LIKE '%Gold%' 
+          OR product_details                        LIKE '%Gold%' 
+          THEN 'SaaS'
+        WHEN product_details                        NOT LIKE '%SaaS%'
+          AND (product_details                      LIKE '%Premium%' 
+          OR product_details                        LIKE '%Ultimate%') 
+          THEN 'Self-Managed'
+        WHEN product_category                       LIKE '%Storage%' 
+          OR product_details                        LIKE '%Storage%' 
+          THEN 'Storage'
+        ELSE 'Other'
+      END                                                                                AS delivery, -- needs new name
+      CASE 
+        WHEN lower(product_category)                LIKE '%dedicated%' 
+          AND lower(product_details)                NOT LIKE '%engineer%' 
+          THEN 'Dedicated'
+        WHEN lower(product_category)                LIKE '%ultimate%' 
+          THEN 'Ultimate'
+        WHEN lower(product_category)                LIKE '%premium%' 
+          THEN 'Premium'
+        WHEN lower(product_category)                LIKE ANY ('%code suggestions%', '%duo pro%', '%duo%') 
+          THEN 'Code Suggestions'
+        WHEN lower(product_category)                LIKE ANY ('%plan sku%', '%atlassian%', '%agile%') 
+          THEN 'Plan'
+      END                                                                                AS product_category_adj,
+      CASE 
+        WHEN PRODUCT_CATEGORY                       LIKE 'Self-Managed%' 
+          THEN 'Self-Managed' 
+        WHEN PRODUCT_CATEGORY                       LIKE 'SaaS%' 
+          THEN 'SaaS'
+        WHEN PRODUCT_CATEGORY                       LIKE 'Git%Storage%' 
+          THEN 'SaaS'
+        WHEN PRODUCT_CATEGORY                       LIKE 'Starter%' 
+          THEN 'Self-Managed'
+        ELSE 'SaaS' 
+      END                                                                                AS product_delivery_type2, --needs a new name
+      CASE 
+        WHEN PRODUCT_CATEGORY                       LIKE '%Ultimate%' 
+          THEN 'Ultimate' 
+        WHEN PRODUCT_CATEGORY                       LIKE '%Premium%' 
+          THEN 'Premium'
+        WHEN PRODUCT_CATEGORY                       LIKE '%Bronze%' 
+          OR PRODUCT_CATEGORY                       LIKE '%Starter%' 
+          THEN 'Bronze/Starter'
+        WHEN product_details                        ILIKE '%duo%' 
+          THEN 'Duo'
+        WHEN product_details                        ILIKE '%code suggestions%' 
+          THEN 'Duo'
+        WHEN product_details                        ILIKE '%enterprise agile planning%' 
+          THEN 'Enterprise Agile Planning'
+        WHEN product_details                        ILIKE '%12x5%' 
+          THEN '12x5'
+        WHEN product_details                        ILIKE '%24x7%' 
+          THEN '24x7'
+        ELSE 'Others' 
+      END                                                                                AS product_name2, -- needs a new name
+      CASE 
+        WHEN PRODUCT_CATEGORY                       LIKE '%Ultimate%' 
+          THEN 'Ultimate' 
+        WHEN PRODUCT_CATEGORY                       LIKE '%Premium%' 
+          THEN 'Premium'
+        WHEN PRODUCT_CATEGORY                       LIKE '%Bronze%' 
+          OR PRODUCT_CATEGORY                       LIKE '%Starter%' 
+          THEN 'Bronze/Starter'
+        ELSE 'Others' 
+      END                                                                                AS product_name3, -- needs a new name
+      CASE 
+        WHEN product_name                           NOT IN ('Ultimate', 'Premium', 'Bronze/Starter') 
+          THEN 'All Others' 
+        ELSE product_name 
+      END                                                                                AS product_name4, -- needs a new name
+      CASE 
+        WHEN lower(opportunity_name)                LIKE '%dedicated%' 
+          THEN 'Dedicated'
+        WHEN lower(opportunity_name)                LIKE '%ultimate%' 
+          THEN'Ultimate'
+        WHEN lower(opportunity_name)                LIKE '%premium%' 
+          THEN 'Premium'
+        WHEN lower(opportunity_name)                LIKE ANY ('%code suggestions%', '%duo pro%', '%duo%') 
+          THEN 'Code Suggestions'
+        WHEN lower(opportunity_name)                LIKE ANY ('%plan sku%', '%atlassian%', '%agile%') 
+          THEN 'Plan'
+      END                                                                                AS product_oppname_calc,
+      CASE                                                                                                                                                                                                                                                                                                                                                                                                
+        WHEN product_tier_name                      LIKE '%Ultimate%' 
+          THEN 3                                                                                                                                                                                                                                                                                                                                                                                                
+        WHEN product_tier_name                      IN ('SaaS - Silver' , 'Self-Managed - Premium', 'SaaS - Premium')                                                                                                                                                                                                                                                                                                                                                                                                
+          THEN 2                                                                                                                                                                                                                                                                                                                                                                                                
+        WHEN product_tier_name                      IN ('SaaS - Bronze', 'Self-Managed - Starter')                                                                                                                                                                                                                                                                                                                                                                                                
+          THEN 1                                                                                                                                                                                                                                                                                                                                                                                                
+        ELSE 0                                                                                                                                                                                                                                                                                                                                                                                                
+      END                                                                                AS product_ranking2, -- needs a new name
+      CASE
+        WHEN product_category                       LIKE '%Premium%' 
+          OR product_details                        LIKE '%Premium%' 
+          THEN 'Premium'
+        WHEN product_category                       LIKE '%Ultimate%' 
+          OR product_details                        LIKE '%Ultimate%' 
+          THEN 'Ultimate'
+        WHEN product_category                       LIKE '%Bronze%' 
+          OR product_details                        LIKE '%Bronze%' 
+          THEN 'Bronze'
+        WHEN product_category                       LIKE '%Starter%' 
+          OR product_details                        LIKE '%Starter%' 
+          THEN 'Starter'
+        WHEN product_category                       LIKE '%Storage%' 
+          OR product_details                        LIKE '%Storage%' 
+          THEN 'Storage'
+        WHEN product_category                       LIKE '%Silver%' 
+          OR product_details                        LIKE '%Silver%' 
+          THEN 'Silver'
+        WHEN product_category                       LIKE '%Gold%' 
+          OR product_details                        LIKE '%Gold%' 
+          THEN 'Gold'
+        WHEN product_category                       LIKE 'CI%' 
+          OR product_details                        LIKE 'CI%' 
+          THEN 'CI'
+        WHEN product_category                       LIKE '%omput%' 
+          OR product_details                        LIKE '%omput%' 
+          THEN 'CI'
+        WHEN product_category                       LIKE '%Duo%' 
+          OR product_details                        LIKE '%Duo%' 
+          THEN 'Duo Pro'
+        WHEN product_category                       LIKE '%uggestion%' 
+          OR product_details                        LIKE '%uggestion%' 
+          THEN 'Duo Pro'
+        WHEN product_category                       LIKE '%Agile%' 
+          OR product_details                        LIKE '%Agile%' 
+          THEN 'Enterprise Agile Planning'
+        ELSE product_category
+      END                                                                               AS product_tier,
     FROM joined
 
 )
