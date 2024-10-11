@@ -1125,7 +1125,47 @@ LEFT JOIN cw_base
       IFF(CONTAINS(sfdc_opportunity.competitors, 'CircleCI'),1,0) AS competitors_circleci_flag,
       IFF(CONTAINS(sfdc_opportunity.competitors, 'Bamboo'),1,0) AS competitors_bamboo_flag,
       IFF(CONTAINS(sfdc_opportunity.competitors, 'AWS'),1,0) AS competitors_aws_flag,
-    CASE
+      CASE
+        WHEN competitors_github_enterprise_flag + competitors_github_flag > 0
+          THEN 1
+        ELSE 0
+      END AS competitors_github_flag_complete,
+      CASE
+        WHEN competitors_bitbucket_flag + competitors_bitbucket_server_flag > 0
+          THEN 1
+        ELSE 0
+      END AS competitors_bitbucket_all_flag,
+      CASE
+        WHEN competitors_azure_devops_flag + competitors_azure_flag + competitors_github_enterprise_flag + competitors_github_flag > 0
+          THEN 1
+        ELSE 0
+      END AS competitors_microsoft_flag,
+      CASE
+        WHEN competitors_atlassian_flag = 0
+          AND competitors_microsoft_flag = 0
+          AND sfdc_opportunity.competitors IS NOT NULL
+          AND sfdc_opportunity.competitors <> 'None'
+          THEN 1
+        ELSE 0
+      END AS competition_no_micro_atl,
+      CASE
+        WHEN sfdc_opportunity.competitors IS NOT NULL
+          AND sfdc_opportunity.competitors <> 'None'
+          THEN 1
+        ELSE 0
+      END AS all_competitive_opps,
+      CASE
+        WHEN sfdc_opportunity.competitors IS NULL
+          OR sfdc_opportunity.competitors = 'None'
+          THEN 1
+        ELSE 0
+      END AS no_comp_opps,
+      CASE 
+        WHEN lower(sfdc_opportunity.competitors) ILIKE '%git%hub%' 
+          THEN 'Github' 
+        ELSE 'All Others' 
+      END AS competitors_name
+      CASE
         WHEN close_fiscal_year_live < 2024
           THEN CONCAT(
                     UPPER(sfdc_opportunity_live.crm_opp_owner_sales_segment_stamped),
