@@ -455,6 +455,7 @@ class SnowflakeManager:
         }
 
         create_db = self.raw_database
+        logging.info(f"Cloning database {create_db}")
 
         db_exists = self.check_if_db_exists(
             database=create_db,
