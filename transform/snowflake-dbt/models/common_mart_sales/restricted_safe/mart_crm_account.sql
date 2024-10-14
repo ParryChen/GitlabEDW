@@ -109,6 +109,7 @@
       dim_crm_account.zoominfo_account_phone,
       dim_crm_account.account_phone,
       dim_crm_account.abm_tier,
+      dim_crm_account.compensation_target_account,
       dim_crm_account.health_number,
       dim_crm_account.health_score_color,
       dim_crm_account.partner_account_iban_number,
@@ -211,6 +212,7 @@
       dim_crm_account.is_zi_aws_cloud_trail_present,
       dim_crm_account.is_zi_circle_ci_present,
       dim_crm_account.is_zi_bit_bucket_present,
+      dim_crm_account.is_abm_tier,
 
       --dates
       dim_crm_account.crm_account_created_date,
@@ -281,5 +283,5 @@
     created_by="@michellecooper",
     updated_by="@rkohnke",
     created_date="2022-08-10",
-    updated_date="2024-08-15"
+    updated_date="2024-09-28"
 ) }}

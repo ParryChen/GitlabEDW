@@ -441,6 +441,107 @@ models:
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
 
+  - name: dim_crm_person_daily_snapshot
+    description: The daily snapshot of the dim_crm_person table.
+    columns:
+      - name: dim_crm_person_snapshot_id
+        description: A dbt generated surrogate key combining the dim_crm_person_id and snapshot_id
+        data_tests:
+          - unique
+          - not_null
+      - name: dim_crm_person_id
+        description: A dbt generated ID for the record.
+        data_tests:
+          - not_null
+      - name: sfdc_record_id
+        description: The 18 digit Salesforce id for the contact or lead.
+        data_tests:
+          - not_null
+      - name: email_hash
+        description: A salted SHA2 hash of the person's email address.
+      - name: email_domain
+        description: The domain name of the person's email address (@example.com or @sub.example.com).
+      - name: email_domain_type
+        description: A [dbt function](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/macros/common/email_domain_type.sql) returning a description of the email address (personal, business, etc...).
+      - name: master_record_id
+        description: A internal Salesforce generated field. [From the Salesforce doc](https://help.salesforce.com/s/articleView?id=000320023&type=1) "When performing a query or export a record from an API tool, a field called MasterRecordId appear [...]."
+      - name: owner_id
+        description: The Salesforce id ([dim_crm_user_id](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.dim_crm_user)) of the user who owns the person record.
+      - name: record_type_id
+        description: The sub-type of the [contact](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Contact&setupid=ContactRecords&retURL=%2Fui%2Fsetup%2FSetup%3Fsetupid%3DContact) or [lead](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Lead&setupid=LeadRecords&) defined in Salesforce, joinable to PROD.LEGACY.SFDC_RECORD_TYPE.
+      - name: dim_crm_account_id
+        description: The account id ([dim_crm_account_id](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.dim_crm_account)) the person record belongs too.
+      - name: reports_to_id
+        description: The Salesforce id (dim_crm_person_id) for the person the contact reports too, null when the person is a lead.
+      - name: dim_crm_user_id
+        description: A dbt generated ID for the owner.
+      - name: crm_partner_id
+        description: The Salesforce 18 digit id of the account for the person. Joinable to "PROD"."RESTRICTED_SAFE_COMMON"."DIM_CRM_ACCOUNT"."DIM_CRM_ACCOUNT_ID".
+      - name: person_score
+        description: The score when moving the person through the lead flow to become a MQL. The [MQL definition in the Marketo](https://about.gitlab.com/handbook/marketing/marketing-operations/marketo/#mql-definition) page has more information.
+      - name: title
+        description: The person's title, can be self reported or null.
+      - name: has_opted_out_email
+        description: A built in Salesforce field on the [lead](https://gitlab.my.salesforce.com/_ui/common/config/field/StandardFieldAttributes/d?id=HasOptedOutOfEmail&type=Lead&retURL=%2Fp%2Fsetup%2Flayout%2FLayoutFieldList%3Ftype%3DLead%26setupid%3DLeadFields&_CONFIRMATIONTOKEN=VmpFPSxNakF5TVMwd09TMHhNMVF4T1Rvd056b3hNeTR3T0RKYSxwMVlkUEdVTWhCVUhVcDRZV0ZPOExYLFl6UTNNekF5&setupid=LeadFields) and [contact](https://gitlab.my.salesforce.com/_ui/common/config/field/StandardFieldAttributes/d?id=HasOptedOutOfEmail&type=Contact&retURL=%2Fp%2Fsetup%2Flayout%2FLayoutFieldList%3Ftype%3DContact%26setupid%3DContactFields&_CONFIRMATIONTOKEN=VmpFPSxNakF5TVMwd09TMHhNMVF4T1Rvd056b3lNUzQwTWpCYSwyYkgwVkZROFdwVk5qMXdNTlJmcnJHLFl6UTNNekF5&setupid=ContactFields) object tracking if the person has opted out of emails.
+      - name: email_bounced_date
+        description: A hidden Salesforce field recording when the email first bounced through SFDC, [not Marketo.](https://nation.marketo.com/t5/marketo-whisperer-blogs/special-salesforce-fields-tokens-in-marketo-deep-dive/ba-p/247573)
+      - name: email_bounced_reason
+        description: A hidden Salesforce field recording why the email first bounced through SFDC, [not Marketo.](https://nation.marketo.com/t5/marketo-whisperer-blogs/special-salesforce-fields-tokens-in-marketo-deep-dive/ba-p/247573)
+      - name: status
+        description: A [Salesforce picklist field](https://gitlab.my.salesforce.com/00N6100000HymiA) as [defined in the handbook.](https://about.gitlab.com/handbook/marketing/marketing-operations/#lead-and-contact-statuses)
+      - name: lead_source
+        description: A built-in salesforce picklist shown as initial Source in SFDC.
+      - name: lead_source_type
+        description: A custom salesforce picklist on the [contact](https://gitlab.my.salesforce.com/00N6100000HmXh9?) and [lead](https://gitlab.my.salesforce.com/00N6100000HHDZJ) objects controlled by the built-in field.
+      - name: source_buckets
+        description: A [case statement](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/macros/sfdc/sfdc_source_buckets.sql`) that categorizes lead sources into pre-defined buckets.
+      - name: net_new_source_categories
+        description: A [case statement](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/macros/sfdc/sfdc_source_buckets.sql) that categorizes lead sources into pre-defined buckets.
+      - name: bizible_touchpoint_position
+        description: The actions done when the person took their First Touch (FT) through Bizible. This will also contain other actions in a comma-separated, [Bizible has their meaning documented](https://experienceleague.adobe.com/docs/bizible/using/introduction-to-bizible/overview-resources/bizible-attribution-models.html?lang=en).
+      - name: bizible_marketing_channel_path
+        description: The channel the person's first Bizible touchpoint.
+      - name: bizible_touchpoint_date
+        description: The date of the person Bizible touchpoint.
+      - name: sequence_step_type
+        description: A Salesforce field on the [lead](https://gitlab.my.salesforce.com/00N4M00000Ib5yL) and [contact](https://gitlab.my.salesforce.com/00N4M00000Ib5yG) object updated by Outreach, denoting the last step a person went through. Its possible for a person to not be in a sequence but have a value here.
+      - name: is_actively_being_sequenced
+        description: A boolean Salesforce field on the [lead](https://gitlab.my.salesforce.com/00N4M00000Ib1VK) and [contact](https://gitlab.my.salesforce.com/00N4M00000Ib1VP) denoting if the contact is going through an [Outreach](https://about.gitlab.com/handbook/marketing/marketing-operations/outreach/) sequence.
+      - name: region
+        description: A picklist field on the [lead](https://gitlab.my.salesforce.com/00N61000009n0Sl) and [contact](https://gitlab.my.salesforce.com/00N6100000ELkLu?) object in Salesforce. Currently one of `AMER, APAC, EMEA, LATAM.`
+      - name: is_partner_recalled
+        description: A boolean field from Salesforce on the lead and contact, these are persons taken back by GitLab when the person was previously passed to partners. The partner had exceeded the time period in which they were supposed to qualify the lead, so they return to GitLab’s possession
+      - name: bizible_mql_touchpoint_id
+        description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_touchpoint_date
+        description: The bizible touchpoint date, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_form_url
+        description: The bizible touchpoint form url, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_sfdc_campaign_id
+        description: The sfdc campaign id, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_ad_campaign_name
+        description: The bizible touchpoint ad campaign name, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_marketing_channel
+        description: The bizible touchpoint marketing channel, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_mql_marketing_channel_path
+        description: The bizible touchpoint marketing channel path, of the touchpoint directly preceding the person's Marketo MQL Date. 
+      - name: bizible_most_recent_touchpoint_id
+        description: The bizible touchpoint id, of the most recent touchpoint.  
+      - name: bizible_most_recent_touchpoint_date
+        description: The bizible touchpoint date, of the most recent touchpoint.  
+      - name: bizible_most_recent_form_url
+        description: The bizible touchpoint form url,of the most recent touchpoint. 
+      - name: bizible_most_recent_sfdc_campaign_id
+        description: The sfdc campaign id, of the most recent touchpoint. 
+      - name: bizible_most_recent_ad_campaign_name
+        description: The bizible touchpoint ad campaign name, of the most recent touchpoint.
+      - name: bizible_most_recent_marketing_channel
+        description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
+      - name: bizible_most_recent_marketing_channel_path
+        description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
+      - name: inactive_contact
+        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'
     columns:
@@ -1475,6 +1576,74 @@ models:
         description: A dbt generated surrogate key combining the lead id and contact id.
         data_tests:
           - unique
+          - not_null
+        tags: ["tdf", "common", "sales_funnel"]
+      - name: sfdc_record_id
+        description: the record id from Salesforce whether a contactId or a leadId
+      - name: bizible_person_id
+        description: The unique identifier assigned to a lead or contact in Bizible used to join to touchpoint and attribution data.
+      - name: dim_crm_user_id
+        description: the ownerid from the lead or contact respectively for joining on dim_crm_user
+      - name: dim_crm_account_id
+        description: the accountId from contacts and lean_data_matched_account from leads to join on dim_crm_account
+        data_tests:
+          - dbt_utils.relationships_where:
+              to: ref('dim_crm_account')
+              field: dim_crm_account_id
+              from_condition: GREATEST(IFNULL(lead_created_date, '1999-01-01'), IFNULL(contact_created_date, '1999-01-01')) <= DATEADD('day', -2, CURRENT_DATE)::DATE
+        tags: ["tdf", "common", "sales_funnel"]
+      - name: mql_date_first
+        description: The first date a lead or contact was assigned a Marketo Qualified Lead Date.
+      - name: mql_date_latest
+        description: The most recent date a lead or contact was assigned a Marketo Qualified Lead Date.
+      - name: is_mql
+        description: a boolean field created in the warehouse to flag Marketing Qualified Leads.
+      - name: traction_first_response_time
+        description: The response time from Traction. 
+      - name: traction_first_response_time_seconds
+        description: The response time from Traction in seconds. 
+      - name: traction_response_time_in_business_hours
+        description: The response time from Traction, based only in working hours for the user/rep. 
+      - name: propensity_to_purchase_score_date
+        description: This field indicates the date when most recent probability to purchase score was calculated.
+      - name: propensity_to_purchase_score_group
+        description: This field indicates the propensity to purchase score, 5 being the highest probability to purchase.
+      - name: pql_namespace_creator_job_description
+        description: namespace creator self-described job description
+      - name: pql_namespace_id
+        description: ID of the PQL's namespace, from SFDC. 
+      - name: pql_namespace_name
+        description: Name of the PQL's namespace, from SFDC. 
+      - name: pql_namespace_users
+        description: number of namespace users
+      - name: is_product_qualified_lead
+        description: Whether or not the lead is a PQL. 
+      - name: propensity_to_purchase_insights
+        description: This field provides insights into the probability score of a record to purchase.
+      - name: is_ptp_contact
+        description: This field indicates if the record has a calculated propensity to purchase score.
+      - name: propensity_to_purchase_namespace_id
+        description: This field indicates the namespace ID that has been scored for propensity to purchase.
+      - name: propensity_to_purchase_past_insights
+        description: This field provides insights into the previous probability score of a record to purchase.
+      - name: propensity_to_purchase_past_score_group
+        description: This field indicates the previous propensity to purchase score a user had.
+      - name: propensity_to_purchase_days_since_trial_start
+        description: This field indicates the number of days that passed since this user started a trial.
+      - name: is_partner_recalled
+        description: A boolean field from Salesforce on the lead and contact, these are persons taken back by GitLab when the person was previously passed to partners. The partner had exceeded the time period in which they were supposed to qualify the lead, so they return to GitLab’s possession
+
+  - name: fct_crm_person_daily_snapshot
+    description: The daily snapshot of the fct_crm_person table. 
+    columns:
+      - name: dim_crm_person_snapshot_id
+        description: A dbt generated surrogate key combining the dim_crm_person_id and snapshot_id
+        data_tests:
+          - unique
+          - not_null
+      - name: dim_crm_person_id
+        description: A dbt generated surrogate key combining the lead id and contact id.
+        data_tests:
           - not_null
         tags: ["tdf", "common", "sales_funnel"]
       - name: sfdc_record_id

@@ -186,6 +186,7 @@ renamed AS (
     using_ce__c AS count_using_ce,
 
     --account based marketing fields
+    fy22_new_logo_target_list__c AS compensation_target_account,
     abm_tier__c AS abm_tier,
     gtm_strategy__c AS gtm_strategy,
     gtm_acceleration_date__c AS gtm_acceleration_date,

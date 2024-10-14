@@ -421,6 +421,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_phone,
       sfdc_account.zoominfo_account_phone,
       sfdc_account.abm_tier,
+      sfdc_account.compensation_target_account,
       sfdc_account.health_number,
       sfdc_account.health_score_color,
       sfdc_account.partner_account_iban_number,
@@ -543,6 +544,17 @@ WITH map_merged_crm_account AS (
         ELSE 0
       END                                                                 AS is_zi_bit_bucket_present,
       sfdc_account.is_excluded_from_zoom_info_enrich,
+      CASE
+        WHEN sfdc_account.account_tier IS NOT NULL 
+          THEN TRUE
+        WHEN sfdc_account.compensation_target_account = TRUE
+          THEN TRUE
+        WHEN sfdc_account.six_sense_segments IS NOT NULL AND LOWER(sfdc_account.six_sense_segments) NOT LIKE '%suppression%'
+          THEN TRUE
+        WHEN sfdc_account.has_six_sense_6_qa = TRUE
+          THEN TRUE
+        ELSE FALSE
+      END AS is_abm_tier,
 
       --dates
       {{ get_date_id('sfdc_account.created_date') }}                      AS crm_account_created_date_id,

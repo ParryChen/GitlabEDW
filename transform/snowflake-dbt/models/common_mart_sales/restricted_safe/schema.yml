@@ -461,6 +461,10 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: is_abm_tier
+        description: Whether an account is an ABM account
+      - name: compensation_target_account
+        description: If the account is a target account for sales.
 
   - name: mart_crm_opportunity
     description:  >-

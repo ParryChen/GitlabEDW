@@ -128,6 +128,7 @@
       prep_crm_account.account_phone,
       prep_crm_account.zoominfo_account_phone,
       prep_crm_account.abm_tier,
+      prep_crm_account.compensation_target_account,
       prep_crm_account.health_number,
       prep_crm_account.health_score_color,
       prep_crm_account.partner_account_iban_number,
@@ -228,6 +229,7 @@
       prep_crm_account.is_zi_circle_ci_present,
       prep_crm_account.is_zi_bit_bucket_present,
       prep_crm_account.is_excluded_from_zoom_info_enrich,
+      prep_crm_account.is_abm_tier,
 
       --dates
       prep_crm_account.crm_account_created_date,
@@ -275,7 +277,7 @@
     created_by="@msendal",
     updated_by="@rkohnke",
     created_date="2020-06-01",
-    updated_date="2024-08-15"
+    updated_date="2024-09-28"
 ) }}
 
 
