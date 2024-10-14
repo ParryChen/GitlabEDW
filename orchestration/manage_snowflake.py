@@ -454,7 +454,7 @@ class SnowflakeManager:
             "raw": self.raw_database,
         }
 
-        create_db = databases[database]
+        create_db = self.raw_database
 
         db_exists = self.check_if_db_exists(
             database=create_db,
