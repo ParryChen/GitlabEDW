@@ -39,3 +39,10 @@ models:
   - name: rpt_pushed_pipe_starting_scaffold
     description: A scaffold table for joining the fourth day and daily data in the Pushed Pipe dashboard.
 
+  - name: rpt_stage_progression
+    description: '{{ doc("rpt_stage_progression") }}' 
+    columns: 
+      - name: dim_crm_opportunity_id
+        data_tests:
+          - not_null
+          - unique
