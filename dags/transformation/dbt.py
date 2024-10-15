@@ -105,7 +105,7 @@ dbt_non_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="lab_transforming_l" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --exclude tag:product tag:six_hourly legacy.sheetload legacy.snapshots sources.gitlab_dotcom sources.sheetload sources.sfdc sources.zuora sources.dbt workspaces.* ; ret=$?;
+    dbt --no-use-colors run --profiles-dir profile --target prod --exclude tag:product tag:six_hourly legacy.sheetload legacy.snapshots sources.gitlab_dotcom sources.sheetload sources.sfdc sources.zuora sources.dbt workspaces.* dim_order_hist prep_saas_usage_ping_free_user_metrics pump_sfdc_seat_utilization pump_smb_daily_case_automation; ret=$?;
 """
 
 dbt_non_product_models_task = KubernetesPodOperator(
