@@ -871,7 +871,7 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
-{% docs add_on_metrics %}
+{% docs add_on_metrics_user_count %}
 
 A JSON array continaing the latest add_on_type, purchased_seats and assigned_seats from the source Seat Link model.
 
