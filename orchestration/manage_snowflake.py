@@ -483,7 +483,7 @@ class SnowflakeManager:
             try:
                 self.manage_clones(
                     database=database,
-                    force=True,
+                    force=False,
                     schema=r["table_schema"],
                     include_stages=include_stages,
                 )
