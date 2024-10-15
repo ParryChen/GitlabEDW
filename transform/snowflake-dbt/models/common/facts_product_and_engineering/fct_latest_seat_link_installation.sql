@@ -19,7 +19,8 @@ WITH final AS (
       updated_at,
       active_user_count,
       license_user_count,
-      max_historical_user_count
+      max_historical_user_count,
+      add_on_metrics_user_count
     FROM {{ ref('prep_latest_seat_link_installation') }}
 
 )
@@ -27,7 +28,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@mdrussell",
+    updated_by="@utkarsh060",
     created_date="2024-03-07",
-    updated_date="2024-04-18"
+    updated_date="2024-10-15"
 ) }}

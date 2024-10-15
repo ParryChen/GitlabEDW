@@ -1317,6 +1317,8 @@ models:
         description: '{{ doc("license_user_count") }}'
       - name: max_historical_user_count
         description: '{{ doc("historical_max_users") }}'
+      - name: add_on_metrics_user_count
+        description: '{{ doc("add_on_metrics_user_count") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'

@@ -871,6 +871,12 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
+{% docs add_on_metrics %}
+
+A JSON array continaing the latest add_on_type, purchased_seats and assigned_seats from the source Seat Link model.
+
+{% enddocs %}
+
 {% docs prep_pto %}
 
 Prep table to store approved absences that fall on a working day and an additional absence_status column. 

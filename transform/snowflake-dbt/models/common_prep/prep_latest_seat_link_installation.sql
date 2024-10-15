@@ -34,7 +34,8 @@ WITH product_details AS (
       updated_at,
       active_user_count,
       license_user_count,
-      max_historical_user_count
+      max_historical_user_count,
+      add_on_metrics_user_count
     FROM {{ ref('customers_db_license_seat_links_source') }}
     INNER JOIN {{ ref('prep_order') }}
       ON customers_db_license_seat_links_source.order_id = prep_order.internal_order_id
@@ -49,7 +50,7 @@ WITH product_details AS (
 {{ dbt_audit(
     cte_ref="seat_link",
     created_by="@mdrussell",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2024-03-06",
-    updated_date="2024-10-07"
+    updated_date="2024-10-15"
 ) }}
