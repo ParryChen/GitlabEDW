@@ -8,7 +8,7 @@
 
 with all_web_page_views as (
 
-    select * from {{ ref('prep_snowplow_page_views_all') }}
+    select * from {{ ref('snowplow_page_views') }}
 
 ),
 
