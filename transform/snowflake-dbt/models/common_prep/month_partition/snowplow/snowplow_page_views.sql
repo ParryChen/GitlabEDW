@@ -13,7 +13,6 @@
 {% set timezone = var('snowplow:timezone', 'UTC') %}
 
 {% set use_perf_timing = (var('snowplow:context:performance_timing') != false) %}
-{% set use_useragents = (var('snowplow:context:useragent') != false) %}
 
 -- we are using 1-days window allowing us cover most of sessions
 -- but model become much faster comparing to selecting all events
@@ -78,11 +77,6 @@ web_events_scroll_depth as (
 
 {% endif %}
 
-{% if use_useragents != false %}
-
-    web_ua_parser_context as ( select * from {{ ref('snowplow_web_ua_parser_context') }} ),
-
-{% endif %}
 
 prep as (
 
@@ -204,31 +198,17 @@ prep as (
         -- application
         a.app_id,
 
-        {% if use_useragents %}
-            d.useragent_version as browser,
-            d.useragent_family as browser_name,
-            d.useragent_major as browser_major_version,
-            d.useragent_minor as browser_minor_version,
-            d.useragent_patch as browser_build_version,
-            d.os_version as os,
-            d.os_family as os_name,
-            d.os_major as os_major_version,
-            d.os_minor as os_minor_version,
-            d.os_patch as os_build_version,
-            d.device_family as device,
-        {% else %}
-            cast(null as {{ dbt.type_string() }}) as browser,
-            a.br_family as browser_name,
-            a.br_name as browser_major_version,
-            a.br_version as browser_minor_version,
-            cast(null as {{ dbt.type_string() }}) as browser_build_version,
-            a.os_family as os,
-            a.os_name as os_name,
-            cast(null as {{ dbt.type_string() }}) as os_major_version,
-            cast(null as {{ dbt.type_string() }}) as os_minor_version,
-            cast(null as {{ dbt.type_string() }}) as os_build_version,
-            cast(null as {{ dbt.type_string() }}) as device,
-        {% endif %}
+        cast(null as {{ dbt.type_string() }}) as browser,
+        a.br_family as browser_name,
+        a.br_name as browser_major_version,
+        a.br_version as browser_minor_version,
+        cast(null as {{ dbt.type_string() }}) as browser_build_version,
+        a.os_family as os,
+        a.os_name as os_name,
+        cast(null as {{ dbt.type_string() }}) as os_major_version,
+        cast(null as {{ dbt.type_string() }}) as os_minor_version,
+        cast(null as {{ dbt.type_string() }}) as os_build_version,
+        cast(null as {{ dbt.type_string() }}) as device,
 
         c.br_viewwidth as browser_window_width,
         c.br_viewheight as browser_window_height,
@@ -279,13 +259,7 @@ prep as (
     from web_events as a
         inner join web_events_time as b on a.page_view_id = b.page_view_id
         inner join web_events_scroll_depth as c on a.page_view_id = c.page_view_id
-        
-        {% if use_useragents %}
 
-            left outer join web_ua_parser_context as d on a.page_view_id = d.page_view_id
-
-        {% endif %}
-        
         {% if use_perf_timing %}
 
             left outer join web_timing_context as e on a.page_view_id = e.page_view_id
