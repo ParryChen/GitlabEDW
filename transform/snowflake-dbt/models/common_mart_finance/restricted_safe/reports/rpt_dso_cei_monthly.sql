@@ -75,7 +75,8 @@ final AS (
     dso.fiscal_quarter,
     dso.period,
     dso.dso,
-    cei.cei
+    cei.cei,
+    NULL AS test
   FROM dso
   LEFT JOIN cei
     ON dso.period = cei.period
