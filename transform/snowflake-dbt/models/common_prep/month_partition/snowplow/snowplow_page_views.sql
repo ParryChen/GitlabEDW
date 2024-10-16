@@ -2,9 +2,9 @@
     config(
         materialized='incremental',
         sort='max_tstamp',
-        dist='user_snowplow_domain_id'
-        unique_key='page_view_id',
-        enabled=is_adapter('default')
+        dist='user_snowplow_domain_id',
+        on_schema_change='sync_all_columns',
+        unique_key='page_view_id'
     )
 }}
 
@@ -92,6 +92,7 @@ prep as (
         a.domain_userid as user_snowplow_domain_id,
         a.network_userid as user_snowplow_crossdomain_id,
 
+        a.dvce_created_tstamp,
         b.min_tstamp,
         b.max_tstamp,
 
@@ -101,10 +102,6 @@ prep as (
 
         -- page view
         a.page_view_id,
-
-        row_number() over (partition by a.domain_userid order by a.dvce_created_tstamp) as page_view_index,
-        row_number() over (partition by a.domain_sessionid order by a.dvce_created_tstamp) as page_view_in_session_index,
-        count(*) over (partition by domain_sessionid) as max_session_page_view_index,
 
         -- page view: time
         {{convert_timezone("'UTC'", "'" ~ timezone ~ "'", 'b.min_tstamp')}} as page_view_start,
@@ -282,13 +279,13 @@ prep as (
     from web_events as a
         inner join web_events_time as b on a.page_view_id = b.page_view_id
         inner join web_events_scroll_depth as c on a.page_view_id = c.page_view_id
-
+        
         {% if use_useragents %}
 
             left outer join web_ua_parser_context as d on a.page_view_id = d.page_view_id
 
         {% endif %}
-
+        
         {% if use_perf_timing %}
 
             left outer join web_timing_context as e on a.page_view_id = e.page_view_id
@@ -307,18 +304,6 @@ prep as (
       and a.domain_userid is not null
       and a.domain_sessionidx > 0
 
-),
-
-final as (
-
-    select
-        *,
-        case
-            when max_session_page_view_index = page_view_in_session_index
-                then 1
-            else 0
-        end as last_page_view_in_session
-    from prep
 )
 
-select * from final
+select * from prep
