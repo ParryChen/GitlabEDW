@@ -5105,6 +5105,7 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+        - dev_l
   - rakreddy:
       member_of:
         - analyst_people
@@ -5995,6 +5996,7 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+        - dev_l
   - fmcwilliams:
       member_of:
         - analyst_sales
