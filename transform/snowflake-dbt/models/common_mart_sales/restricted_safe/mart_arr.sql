@@ -187,7 +187,8 @@ WITH dim_billing_account AS (
     {{ dbt_utils.group_by(n=2) }}
 
 )
-parent_arr_band_calc AS (
+
+,parent_arr_band_calc AS (
 
   SELECT
     arr_month,
