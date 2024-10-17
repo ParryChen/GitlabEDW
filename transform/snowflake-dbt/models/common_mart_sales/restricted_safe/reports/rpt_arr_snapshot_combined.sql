@@ -2,7 +2,7 @@
     ('rpt_arr_snapshot_combined_8th_calendar_day','rpt_arr_snapshot_combined_8th_calendar_day'),
     ('rpt_arr_snapshot_combined_5th_calendar_day','rpt_arr_snapshot_combined_5th_calendar_day')
 ]) }},
-
+ 
 final AS (
 
   SELECT
