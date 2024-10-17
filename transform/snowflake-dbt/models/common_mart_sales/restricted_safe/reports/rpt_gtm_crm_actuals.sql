@@ -46,7 +46,7 @@ closed_actuals AS (
         THEN new_logo_count
     END        AS new_logo_count_closed,
     CASE
-      WHEN new_logo_count >= 0
+      WHEN new_logo_count > 0
         THEN 1
       WHEN new_logo_count = -1 THEN -1
     END        AS deal_ids_count,
