@@ -109,13 +109,13 @@ macros:
 
   - name: bot_any
     description: >
-      List of text values to check if user agents are `like`. If matched,
+      Snowplow macro: List of text values to check if user agents are `like`. If matched,
       the page view is probably by a bot visitor.
     arguments: []
   
   - name: convert_timezone
     description: >
-      Adapter macro that supports default and Postgres syntax for converting
+      Snowplow macro: Adapter macro that supports default and Postgres syntax for converting
       timestamps from one timezone into another.
     arguments:
       - name: in_tz
@@ -130,7 +130,7 @@ macros:
   
   - name: get_max_sql
     description: >
-      Basically, `select max(`field`) from {{relation}}`.
+      Snowplow macro: Basically, `select max(`field`) from {{relation}}`.
       Used in `get_start_ts`.
     arguments:
       - name: relation
@@ -140,7 +140,7 @@ macros:
       
   - name: get_most_recent_record
     description: >
-      Runs `get_max_sql` using `run_query` and parses the result.
+      Snowplow macro: Runs `get_max_sql` using `run_query` and parses the result.
       Used in `get_start_ts`.
     arguments:
       - name: relation
@@ -151,7 +151,7 @@ macros:
   - name: get_start_ts
     description: >
       {% raw %}
-      Determine the start timestamp/date for this incremental run based on the
+      Snowplow macro: Determine the start timestamp/date for this incremental run based on the
       max timestamp/date in the current version of this table.
       
       

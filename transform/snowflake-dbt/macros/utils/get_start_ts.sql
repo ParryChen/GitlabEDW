@@ -1,4 +1,9 @@
 
+{%- macro get_start_ts(relation, field = 'collector_tstamp') -%}
+    {{ adapter.dispatch('get_start_ts', 'snowplow')(relation, field) }}
+{%- endmacro -%}
+
+
 {%- macro get_max_sql(relation, field = 'collector_tstamp') -%}
 
     select
@@ -25,11 +30,6 @@
 
     {{ return(start_ts) }}
 
-{%- endmacro -%}
-
-
-{%- macro get_start_ts(relation, field = 'collector_tstamp') -%}
-    {{ adapter.dispatch('get_start_ts', 'snowplow')(relation, field) }}
 {%- endmacro -%}
 
 
