@@ -53,6 +53,7 @@ WITH account_dims_mapping AS (
       groove_removed_from_flow_date,
       groove_engagement_score,
       groove_outbound_email_counter,
+      new_column_here,
 
       email_hash,
       CASE
