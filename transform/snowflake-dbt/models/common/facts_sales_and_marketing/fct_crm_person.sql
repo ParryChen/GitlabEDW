@@ -60,11 +60,14 @@ WITH account_dims_mapping AS (
         WHEN LOWER(lead_source) LIKE '%trial - enterprise%' THEN TRUE
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
-      dim_account_demographics_hierarchy_sk
+      dim_account_demographics_hierarchy_sk,
+      CASE 
+        WHEN lead_source > 0 THEN TRUE
+      ELSE FALSE END                                              AS failed_column
 
     FROM {{ref('prep_crm_person')}}
 
-), account_history_final AS (
+) account_history_final AS (
  
   SELECT
     account_id_18 AS dim_crm_account_id,
