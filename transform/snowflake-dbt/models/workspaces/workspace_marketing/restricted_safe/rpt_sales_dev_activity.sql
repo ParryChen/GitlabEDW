@@ -105,6 +105,7 @@
     mart_crm_account.account_bdr_assigned_user_role,
     mart_crm_account.bdr_recycle_date,
     mart_crm_account.actively_working_start_date,
+    mart_crm_opportunity.sdr_or_bdr,
     CASE 
     WHEN mart_crm_opportunity.opportunity_business_development_representative IS NOT NULL 
     THEN 'BDR' 
@@ -117,8 +118,7 @@
       ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
     LEFT JOIN mart_crm_account 
       ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
-    WHERE sdr_bdr_user_id IS NOT NULL 
-      AND stage_1_discovery_date >= '2020-02-01' 
+    WHERE stage_1_discovery_date >= '2020-02-01' 
 
 ), merged_person_base AS (
 
@@ -393,6 +393,7 @@
     opp_to_lead.product_details,
     opp_to_lead.products_purchased,
     opp_to_lead.sales_dev_bdr_or_sdr,
+    opp_to_lead.sdr_or_bdr,
     opp_to_lead.opportunity_sales_development_representative,
     opp_to_lead.opportunity_business_development_representative,
     /* 
@@ -601,6 +602,7 @@
     opps_missing_link.product_details,
     opps_missing_link.products_purchased,
     opps_missing_link.sales_dev_bdr_or_sdr,
+    opps_missing_link.sdr_or_bdr,
     opps_missing_link.opportunity_sales_development_representative,
     opps_missing_link.opportunity_business_development_representative,
     /* 
