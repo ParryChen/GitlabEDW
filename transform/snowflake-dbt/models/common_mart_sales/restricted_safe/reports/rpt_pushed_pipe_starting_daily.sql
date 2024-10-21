@@ -29,7 +29,7 @@ base AS (
     close_date,
     close_fiscal_quarter_date,
     snapshot_fiscal_quarter_date,
-    fiscal_quarter_name_fy                              AS snapshot_fiscal_quarter_name_fy,
+    fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
 
     --      flags
     is_open,
@@ -54,7 +54,7 @@ base AS (
     product_category,
     last_day_of_fiscal_quarter,
     report_role_level_1,
-    COALESCE (report_role_level_2, report_role_level_1) AS report_role_level_2,
+    COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
     CASE
       WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL
         THEN report_role_level_1
@@ -66,9 +66,9 @@ base AS (
       WHEN report_role_level_3 LIKE ('EMEA_TELCO%') THEN 'EMEA_TELCO'
       WHEN report_role_level_3 LIKE ('APJ_JAPAN%') THEN 'APJ_JAPAN'
       ELSE report_role_level_3
-    END                                                 AS report_role_level_3,
+    END                                                AS report_role_level_3,
     fiscal_year,
-    day_of_fiscal_quarter_normalised                    AS snapshot_day_of_fiscal_quarter,
+    day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
     -- join keys
     dim_crm_current_account_set_hierarchy_sk,
     order_type
@@ -83,7 +83,7 @@ base AS (
     )   -- 5th day
 ),
 
-day_nintey_four AS (
+day_ninety_four AS (
   SELECT
     dim_crm_opportunity_id,
     opportunity_name,
@@ -132,7 +132,7 @@ unioned AS (
   UNION ALL
 
   SELECT *
-  FROM day_nintey_four
+  FROM day_ninety_four
 
 ),
 

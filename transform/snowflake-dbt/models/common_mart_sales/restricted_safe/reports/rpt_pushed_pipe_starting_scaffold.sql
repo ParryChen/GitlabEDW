@@ -74,7 +74,7 @@ base AS (
     )   -- 5th day
 ),
 
-day_nintey_four AS (
+day_ninety_four AS (
   SELECT DISTINCT
     dim_date.first_day_of_fiscal_quarter               AS snapshot_fiscal_quarter_date,
     fiscal_quarter_name_fy                             AS snapshot_fiscal_quarter_name_fy,
@@ -114,7 +114,7 @@ unioned AS (
   UNION ALL
 
   SELECT *
-  FROM day_nintey_four
+  FROM day_ninety_four
 
 )
 
