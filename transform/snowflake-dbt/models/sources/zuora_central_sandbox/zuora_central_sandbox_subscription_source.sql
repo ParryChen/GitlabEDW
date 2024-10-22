@@ -21,6 +21,7 @@ WITH source AS (
       nullif(previous_subscription_id, '')          AS previous_subscription_id,
       nullif(recurly_id_c, '')                      AS sfdc_recurly_id,
       cpq_bundle_json_id_qt                         AS cpq_bundle_json_id,
+      nullif(git_lab_namespace_id_c, '')            AS namespace_id,
 
       -- info
       status                                        AS subscription_status,

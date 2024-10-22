@@ -51,6 +51,7 @@ WITH date_details AS (
       zuora_central_sandbox_subscription.eoa_starter_bronze_offer_accepted,
       IFF(zuora_central_sandbox_subscription.created_by_id = '2c92a0fd55822b4d015593ac264767f2', -- All Self-Service / Web direct subscriptions are identified by that created_by_id
           'Self-Service', 'Sales-Assisted')                                                     AS subscription_sales_type,
+      zuora_central_sandbox_subscription.namespace_id,
 
       --Date Information
       zuora_central_sandbox_subscription.subscription_start_date                                AS subscription_start_date,

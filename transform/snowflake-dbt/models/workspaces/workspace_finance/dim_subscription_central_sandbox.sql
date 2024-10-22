@@ -47,6 +47,7 @@ WITH prep_amendment_central_sandbox AS (
     subscription_central_sandbox.dim_subscription_id_previous,
     subscription_central_sandbox.subscription_name_slugify,
     subscription_central_sandbox.subscription_status,
+    subscription_central_sandbox.namespace_id,
     subscription_central_sandbox.zuora_renewal_subscription_name,
     subscription_central_sandbox.zuora_renewal_subscription_name_slugify,
     subscription_central_sandbox.current_term,
