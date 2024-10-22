@@ -1,4 +1,6 @@
 {{ config(
+    materialized='incremental',
+    unique_key='answer_id',
     snowflake_warehouse="lab_transforming_xs"
 ) }}
 

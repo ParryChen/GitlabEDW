@@ -103,5 +103,6 @@ final AS (
 
 )
 
-SELECT *
+SELECT *,
+  MAX(arr_month) OVER () AS max_arr_month
 FROM final

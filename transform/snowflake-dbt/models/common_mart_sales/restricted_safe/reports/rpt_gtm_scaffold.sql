@@ -1,4 +1,5 @@
 {{ config(
+    tags=["six_hourly"],
     snowflake_warehouse="lab_transforming_xs"
 ) }}
 
