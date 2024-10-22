@@ -1,12 +1,13 @@
 WITH source AS (
   SELECT *
   FROM {{ ref('sfdc_opportunity_snapshots_source', v=2) }}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dbt_valid_from::DATE, opportunity_id ORDER BY dbt_valid_from DESC) = 1
 ),
 
 calculations AS (
 
   SELECT
-    * EXCLUDE dbt_valid_to,
+    *,
     IFF(stage_name IN (
       '8-Closed Lost', 
       'Closed Lost', 
@@ -36,8 +37,7 @@ calculations AS (
       WHEN LOWER(user_segment) = 'lrg' THEN 'Large'
       WHEN LOWER(user_segment) = 'jihu' THEN 'JiHu'
       WHEN user_segment IS NOT NULL THEN user_segment
-    END::VARCHAR AS user_segment_stamped,
-    COALESCE(dbt_valid_to, {{ var('tomorrow')}}) AS dbt_valid_to
+    END::VARCHAR AS user_segment_stamped
   FROM source
 
 )

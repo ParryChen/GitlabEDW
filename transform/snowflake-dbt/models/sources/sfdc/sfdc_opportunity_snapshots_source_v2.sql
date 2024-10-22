@@ -19,7 +19,7 @@ renamed AS (
       COALESCE(incremental_acv__c::FLOAT, 0) AS incremental_acv,
       COALESCE(arr_net__c::INTEGER, 0) AS net_arr,
       dbt_valid_from::TIMESTAMP AS dbt_valid_from,
-      dbt_valid_to::TIMESTAMP AS dbt_valid_to
+      COALESCE(dbt_valid_to, {{ var('tomorrow')}})::TIMESTAMP AS dbt_valid_to
     FROM source
 )
 

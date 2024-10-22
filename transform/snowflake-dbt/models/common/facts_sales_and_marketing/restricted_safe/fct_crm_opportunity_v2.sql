@@ -1,6 +1,7 @@
 WITH source AS (
   SELECT *
-   FROM {{ ref('prep_opportunity_derived') }} 
+  FROM {{ ref('prep_opportunity_derived') }}
+  WHERE is_current = TRUE
 ),
 
 order_type AS (
@@ -14,8 +15,7 @@ fct AS (
     source.snapshot_date_id AS dim_snapshot_date_id,
     order_type.dim_order_type_id,
     order_type.order_type_name,
-    source.net_arr,
-    source.is_current
+    source.net_arr
   FROM source 
   LEFT JOIN order_type
       ON source.order_type_stamped = order_type.order_type_name

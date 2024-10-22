@@ -5635,7 +5635,6 @@ models:
         - dim_order_type_id
         - net_arr
         - order_type_name
-      - name: is_current
     latest_version: 1
 
   - name: fct_crm_opportunity_daily_snapshot
