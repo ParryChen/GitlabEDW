@@ -1,8 +1,11 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 WITH source AS (
-  
+
    SELECT *
    FROM {{ source('iterable','list_user_history') }}
- 
+
 ), final AS (
 
     SELECT

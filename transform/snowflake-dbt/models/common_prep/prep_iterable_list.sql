@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_list_source', 'iterable_list_source'),
     ('iterable_list_user_history_source', 'iterable_list_user_history_source')

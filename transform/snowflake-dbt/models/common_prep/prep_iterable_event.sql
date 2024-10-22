@@ -1,12 +1,15 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
-    ('iterable_event_source', 'iterable_event_source') 
+    ('iterable_event_source', 'iterable_event_source')
 ]) }}
 
 , final AS (
 
     SELECT
         {{ dbt_utils.generate_surrogate_key(['iterable_event_fivetran_id','iterable_user_fivetran_id']) }} AS iterable_event_unique_id,
-        iterable_event_fivetran_id, 
+        iterable_event_fivetran_id,
         iterable_user_fivetran_id,
         iterable_event_campaign_id,
         iterable_event_message_id,

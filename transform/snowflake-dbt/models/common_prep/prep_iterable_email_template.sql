@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_email_template_history_source', 'iterable_email_template_history_source'),
     ('iterable_template_history_source', 'iterable_template_history_source'),
@@ -33,7 +36,7 @@
         iterable_template_history_source.iterable_template_creator_user_id,
         iterable_template_history_source.iterable_template_name,
         iterable_template_history_source.iterable_template_type,
-        iterable_email_link_param_history_source.iterable_email_link_param_key, 
+        iterable_email_link_param_history_source.iterable_email_link_param_key,
         iterable_email_link_param_history_source.iterable_email_link_param_updated_at,
         iterable_email_link_param_history_source.iterable_email_link_param_updated_date,
         iterable_email_link_param_history_source.iterable_email_link_param_value,

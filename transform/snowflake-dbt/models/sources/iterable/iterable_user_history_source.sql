@@ -1,10 +1,13 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 WITH source AS (
-  
+
    SELECT *
    FROM {{ source('iterable','user_history') }}
- 
+
 ), final AS (
- 
+
     SELECT
         updated_at::TIMESTAMP                        AS iterable_user_updated_at,
         updated_at::DATE                             AS iterable_user_updated_date,

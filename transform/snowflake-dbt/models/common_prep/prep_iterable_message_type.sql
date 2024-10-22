@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_message_type_source', 'iterable_message_type_source'),
     ('iterable_user_unsubscribed_message_type_source', 'iterable_user_unsubscribed_message_type_source')

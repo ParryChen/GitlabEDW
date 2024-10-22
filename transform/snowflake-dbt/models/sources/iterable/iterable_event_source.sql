@@ -1,10 +1,13 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 WITH source AS (
-  
+
    SELECT *
    FROM {{ source('iterable','event') }}
- 
+
 ), final AS (
- 
+
     SELECT
         _fivetran_id::VARCHAR           AS iterable_event_fivetran_id,
         _fivetran_user_id::VARCHAR      AS iterable_user_fivetran_id,

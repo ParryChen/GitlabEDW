@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_l"
+) }}
 WITH base AS (
   SELECT --create date and close date
     dim_crm_opportunity_id,
@@ -136,7 +139,7 @@ opp_snap AS (
     created_date,
     stage0_date - created_date                                                        AS create_days,
     stage0_date,
-    -- Calculate days between stages; set to 0 if negative to handle unexpected stage transitions 
+    -- Calculate days between stages; set to 0 if negative to handle unexpected stage transitions
     CASE WHEN stage1_date - stage0_date < 0 THEN 0 ELSE stage1_date - stage0_date END AS stage0_days,
     stage1_date,
     CASE WHEN stage2_date - stage1_date < 0 THEN 0 ELSE stage2_date - stage1_date END AS stage1_days,

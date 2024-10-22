@@ -1,10 +1,13 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 WITH source AS (
-  
+
    SELECT *
    FROM {{ source('iterable','campaign_history') }}
- 
+
 ), final AS (
- 
+
     SELECT
         id::VARCHAR                      AS iterable_campaign_id,
         updated_at::TIMESTAMP            AS iterable_campaign_updated_at,

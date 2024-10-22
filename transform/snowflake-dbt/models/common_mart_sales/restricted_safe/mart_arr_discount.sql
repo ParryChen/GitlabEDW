@@ -1,6 +1,7 @@
 {{ config(
     materialized="table",
-    tags=["mnpi"]
+    tags=["mnpi"],
+    snowflake_warehouse="lab_transforming_xs"
 ) }}
 
 {{ simple_cte([
@@ -384,7 +385,7 @@ final AS (
       WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'
         THEN 'APJ'
       ELSE dim_crm_user_hierarchy.crm_user_geo
-    END                                           AS report_geo_updated, 
+    END                                           AS report_geo_updated,
     dim_crm_user_hierarchy.crm_user_area          AS report_area,
     dim_crm_user_hierarchy.crm_user_region        AS report_region,
     dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,

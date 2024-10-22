@@ -1,10 +1,13 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 WITH source AS (
-  
+
    SELECT *
    FROM {{ source('iterable','campaign_metrics') }}
- 
+
 ), final AS (
- 
+
     SELECT
         id::VARCHAR                                AS iterable_campaign_id,
         date::TIMESTAMP                            AS iterable_campaign_datetime,
@@ -14,7 +17,7 @@ WITH source AS (
         purchases::NUMBER                          AS iterable_campaign_purchases,
         revenue::NUMBER                            AS iterable_campaign_revenue,
         revenue_m::NUMBER                          AS iterable_campaign_revenue_m,
-        total_app_uninstalls::NUMBER               AS iterable_campaign_app_uninstalls_total, 
+        total_app_uninstalls::NUMBER               AS iterable_campaign_app_uninstalls_total,
         total_complaints::NUMBER                   AS iterable_campaign_complaints_total,
         total_email_bounced::NUMBER                AS iterable_campaign_email_bounced_total,
         total_email_clicked::NUMBER                AS iterable_campaign_email_clicked_total,

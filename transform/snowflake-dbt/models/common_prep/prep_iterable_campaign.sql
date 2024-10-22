@@ -1,10 +1,13 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_campaign_history_source', 'iterable_campaign_history_source'),
     ('iterable_campaign_list_history_source', 'iterable_campaign_list_history_source'),
     ('iterable_campaign_suppression_list_history_source', 'iterable_campaign_suppression_list_history_source')
 ]) }}
 
-, final AS ( 
+, final AS (
 
     SELECT
         {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_unique_id,

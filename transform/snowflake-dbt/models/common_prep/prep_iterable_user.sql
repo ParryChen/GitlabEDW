@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_user_history_source', 'iterable_user_history_source'),
     ('iterable_user_unsubscribed_channel_source', 'iterable_user_unsubscribed_channel_source'),
@@ -10,7 +13,7 @@
         {{ hash_sensitive_columns('iterable_user_history_source') }}
     FROM iterable_user_history_source
 
-), 
+),
 
 final AS (
 

@@ -1,6 +1,6 @@
 {{ config(
     materialized='incremental',
-    unique_key='assessment_attempt_id'
+    unique_key='assessment_attempt_id',
     snowflake_warehouse="lab_transforming_xs"
 ) }}
 

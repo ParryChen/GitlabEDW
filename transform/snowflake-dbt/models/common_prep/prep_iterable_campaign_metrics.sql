@@ -1,3 +1,6 @@
+{{ config(
+    snowflake_warehouse="lab_transforming_xs"
+) }}
 {{ simple_cte([
     ('iterable_campaign_metrics_source', 'iterable_campaign_metrics_source')
 ]) }}
