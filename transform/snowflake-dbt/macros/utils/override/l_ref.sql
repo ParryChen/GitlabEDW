@@ -1,4 +1,4 @@
-{% macro ref(model_name) %}
+{% macro l_ref(model_name) %}
 
   {% set relation = builtins.ref(model_name) %}
 

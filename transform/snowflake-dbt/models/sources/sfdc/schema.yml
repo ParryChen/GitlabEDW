@@ -786,3 +786,34 @@ models:
           - not_null
           - unique
 
+  - name: sfdc_opportunity_snapshots_source
+    versions:
+      - v: 1
+        config:
+          materialized: view
+        defined_in: sfdc_opportunity_snapshots_source.sql
+        description: This captures changes in SFDC Opportunities. 
+        columns:
+          - name: professional_services_value
+            description: Amount on an opportunity that is from Professional Services only
+          - name: edu_services_value
+            description: Amount on an opportunity that is from Educational Services only
+          - name: investment_services_value
+            description: Amount on an opportunity that is from Investment Services only
+      - v: 2
+        description: This is a new build for the downstream refactor of the opportunity data
+        columns:
+          - name: opportunity_id
+          - name: account_id
+          - name: close_date
+          - name: order_type_stamped
+          - name: opportunity_category
+          - name: stage_name
+          - name: user_segment
+          - name: net_incremental_acv
+          - name: incremental_acv
+          - name: net_arr
+          - name: dbt_valid_from
+          - name: dbt_valid_to
+
+    latest_version: 1
