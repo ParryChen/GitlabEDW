@@ -1,5 +1,13 @@
+{% set var_set%}
+ SET min_date = '2020-03-01';
+ SET date_id = (SELECT MAX(snapshot_id) FROM {% raw %}{{ this }}{% endraw %});
+ SET date_value = TO_DATE($date_id::VARCHAR, 'YYYYMMDD');
+{% endset %}
+
+
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    pre_hook=[var_set]
 ) }}
 
 {{ config({
@@ -11,20 +19,75 @@
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),
+    ('email_classification', 'driveload_email_domain_classification_source')
+
+]) }} ,
+
+/*
     ('users_snapshots', 'gitlab_dotcom_users_snapshots_source'),
-    ('email_classification', 'driveload_email_domain_classification_source'),
     ('identities_snapshots','gitlab_dotcom_identities_snapshots_source'),
     ('preferences_snapshots','gitlab_dotcom_user_preferences_snapshots_source'),
     ('details_snapshots','gitlab_dotcom_user_details_snapshots_source'),
     ('leads_snapshots','customers_db_leads_snapshots_source')
+    */
 
-]) }} 
+users_snapshots AS (
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_users_snapshots_source') }}
+  WHERE dbt_valid_from > $min_date
+  {% if is_incremental() %}
+  AND $date_value >= dbt_valid_from
+  AND $date_value < {{ coalesce_to_infinity('dbt_valid_to') }}
+  {% endif %}
+),
 
-,snapshot_dates AS (
+identities_snapshots AS (
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_identities_snapshots_source') }}
+  WHERE dbt_valid_from > $min_date
+  {% if is_incremental() %}
+  AND $date_value >= dbt_valid_from
+  AND $date_value < {{ coalesce_to_infinity('dbt_valid_to') }}
+  {% endif %}
+),
+
+preferences_snapshots AS (
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_user_preferences_snapshots_source') }}
+  WHERE dbt_valid_from > $min_date
+  {% if is_incremental() %}
+  AND $date_value >= dbt_valid_from
+  AND $date_value < {{ coalesce_to_infinity('dbt_valid_to') }}
+  {% endif %}
+),
+
+details_snapshots AS (
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_user_details_snapshots_source') }}
+  WHERE dbt_valid_from > $min_date
+  {% if is_incremental() %}
+  AND $date_value >= dbt_valid_from
+  AND $date_value < {{ coalesce_to_infinity('dbt_valid_to') }}
+  {% endif %}
+
+),
+
+leads_snapshots AS (
+  SELECT * 
+  FROM {{ source('snapshots','customers_db_leads_snapshots')}} -- {{ ref('customers_db_leads_snapshots_source') }}
+  WHERE dbt_valid_from > $min_date
+  {% if is_incremental() %}
+  AND $date_value >= dbt_valid_from
+  AND $date_value < {{ coalesce_to_infinity('dbt_valid_to') }}
+  {% endif %}
+
+),
+
+snapshot_dates AS (
 
     SELECT *
     FROM dim_date
-    WHERE date_actual >= '2020-03-01' and date_actual <= CURRENT_DATE
+    WHERE date_actual >= $min_date and date_actual <= CURRENT_DATE
  
 ), user_spined AS (
 
@@ -60,9 +123,7 @@
     {% if is_incremental() %}
 
     -- this filter will only be applied on an incremental run
-    WHERE snapshot_dates.date_id > (SELECT MAX(snapshot_id)
-                                    FROM {{ this }}
-                                   )
+    WHERE snapshot_dates.date_id > $date_id 
 
     {% endif %}    
 
