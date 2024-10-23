@@ -12,8 +12,6 @@
 -- initializations
 {% set timezone = var('snowplow:timezone', 'UTC') %}
 
-{% set use_perf_timing = (var('snowplow:context:performance_timing') != false) %}
-
 -- we are using 1-days window allowing us cover most of sessions
 -- but model become much faster comparing to selecting all events
 with all_events as (
@@ -71,12 +69,11 @@ web_events_scroll_depth as (
 
 ),
 
-{% if use_perf_timing != false %}
+web_timing_context as ( 
 
-    web_timing_context as ( select * from {{ ref('snowplow_web_timing_context') }} ),
+    select * from {{ ref('snowplow_web_timing_context') }} 
 
-{% endif %}
-
+),
 
 prep as (
 
@@ -219,33 +216,18 @@ prep as (
         a.os_manufacturer,
         a.os_timezone,
 
-        {% if use_perf_timing %}
-            e.redirect_time_in_ms,
-            e.unload_time_in_ms,
-            e.app_cache_time_in_ms,
-            e.dns_time_in_ms,
-            e.tcp_time_in_ms,
-            e.request_time_in_ms,
-            e.response_time_in_ms,
-            e.processing_time_in_ms,
-            e.dom_loading_to_interactive_time_in_ms,
-            e.dom_interactive_to_complete_time_in_ms,
-            e.onload_time_in_ms,
-            e.total_time_in_ms,
-        {% else %}
-            cast(null as bigint) as redirect_time_in_ms,
-            cast(null as bigint) as unload_time_in_ms,
-            cast(null as bigint) as app_cache_time_in_ms,
-            cast(null as bigint) as dns_time_in_ms,
-            cast(null as bigint) as tcp_time_in_ms,
-            cast(null as bigint) as request_time_in_ms,
-            cast(null as bigint) as response_time_in_ms,
-            cast(null as bigint) as processing_time_in_ms,
-            cast(null as bigint) as dom_loading_to_interactive_time_in_ms,
-            cast(null as bigint) as dom_interactive_to_complete_time_in_ms,
-            cast(null as bigint) as onload_time_in_ms,
-            cast(null as bigint) as total_time_in_ms,
-        {% endif %}
+        e.redirect_time_in_ms,
+        e.unload_time_in_ms,
+        e.app_cache_time_in_ms,
+        e.dns_time_in_ms,
+        e.tcp_time_in_ms,
+        e.request_time_in_ms,
+        e.response_time_in_ms,
+        e.processing_time_in_ms,
+        e.dom_loading_to_interactive_time_in_ms,
+        e.dom_interactive_to_complete_time_in_ms,
+        e.onload_time_in_ms,
+        e.total_time_in_ms,
 
         -- device
         a.br_renderengine as browser_engine,
@@ -257,14 +239,12 @@ prep as (
         {% endfor %}
 
     from web_events as a
-        inner join web_events_time as b on a.page_view_id = b.page_view_id
-        inner join web_events_scroll_depth as c on a.page_view_id = c.page_view_id
+    inner join web_events_time as b on a.page_view_id = b.page_view_id
+    inner join web_events_scroll_depth as c on a.page_view_id = c.page_view_id
 
-        {% if use_perf_timing %}
 
-            left outer join web_timing_context as e on a.page_view_id = e.page_view_id
+    left outer join web_timing_context as e on a.page_view_id = e.page_view_id
 
-        {% endif %}
 
     where (a.br_family != 'Robot/Spider' or a.br_family is null)
       and (

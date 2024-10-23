@@ -8,18 +8,33 @@
 
 WITH unioned_view AS (
 
-{{ schema_union_all('snowplow_', 'snowplow_page_views', database_name=env_var('SNOWFLAKE_PREP_DATABASE'), excluded_col = ['geo_zipcode', 'geo_latitude', 'geo_longitude', 'ip_address']) }}
+{{ schema_union_all(
+    'snowplow_', 
+    'snowplow_page_views', 
+    database_name=env_var('SNOWFLAKE_PREP_DATABASE'), 
+    excluded_col = [
+      'geo_zipcode',
+      'geo_latitude',
+      'geo_longitude',
+      'ip_address',
+      'page_view_index',
+      'page_view_in_session_index',
+      'max_session_page_view_index',
+      'last_page_view_in_session'
+      ]
+    ) 
+}}
 
 )
 
 SELECT 
   *,
-  row_number() over (partition by user_snowplow_domain_id order by min_tstamp) as page_view_index,
-  row_number() over (partition by session_id order by min_tstamp) as page_view_in_session_index,
-  count(*) over (partition by session_id) as max_session_page_view_index,
-  case
-      when max_session_page_view_index = page_view_in_session_index
-          then 1
-      else 0
-  end as last_page_view_in_session
+  ROW_NUMBER() OVER (PARTITION BY user_snowplow_domain_id ORDER BY min_tstamp)  AS page_view_index,
+  ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY min_tstamp)               AS page_view_in_session_index,
+  COUNT(*) OVER (PARTITION BY session_id)                                       AS max_session_page_view_index,
+  CASE
+      WHEN max_session_page_view_index = page_view_in_session_index
+          THEN 1
+      ELSE 0
+  END                                                                           AS last_page_view_in_session
 FROM unioned_view
