@@ -45,6 +45,7 @@ derived_fields AS (
     source.opportunity_category,
     source.net_incremental_acv,
     source.stage_name,
+    source.is_open,
     source.incremental_acv,
     source.live_order_type_stamped,
     source.order_type_stamped,
@@ -52,21 +53,20 @@ derived_fields AS (
     sfdc_opportunity_stage.is_won,
     IFF(
       sfdc_opportunity_stage.is_won = TRUE -- only consider won deals
-      AND source.opportunity_category
-      <> 'Contract Reset' -- contract resets have a special way of calculating net iacv -- sfdc_opportunity_live
+      AND source.opportunity_category <> 'Contract Reset' -- contract resets have a special way of calculating net iacv -- sfdc_opportunity_live
       AND raw_net_arr <> 0
       AND source.net_incremental_acv <> 0,
-      COALESCE(raw_net_arr / source.net_incremental_acv, 0),
+      raw_net_arr / source.net_incremental_acv,
       NULL
     )                                                     AS opportunity_based_iacv_to_net_arr_ratio,
     IFF(
       source.user_segment_stamped IS NULL
-      OR is_open = TRUE, account_owner.crm_user_sales_segment,
+      OR source.is_open = TRUE, account_owner.crm_user_sales_segment,
       source.user_segment_stamped
     )                                                     AS opportunity_owner_user_segment,
     net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr   AS segment_order_type_iacv_to_net_arr_ratio,
     DECODE(
-      net_arr_source,
+      source.net_arr_source,
       'Open Deal', source.incremental_acv * segment_order_type_iacv_to_net_arr_ratio,
       'Closed Lost no Net IACV', source.incremental_acv * segment_order_type_iacv_to_net_arr_ratio,
       'Rest of Closed Deal', source.net_incremental_acv * COALESCE(opportunity_based_iacv_to_net_arr_ratio, segment_order_type_iacv_to_net_arr_ratio),
@@ -91,7 +91,7 @@ derived_fields AS (
         THEN calculated_from_ratio_net_arr
       WHEN source.snapshot_date::DATE >= '2021-02-01'  -- After cutoff date, for all deals earlier than FY19 that are closed and have no net arr
         AND source.close_date::DATE < '2018-02-01'
-        AND source.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 'Closed Won', '10-Duplicate')
+        AND source.is_open = FALSE 
         AND raw_net_arr = 0
         THEN calculated_from_ratio_net_arr
       ELSE raw_net_arr -- Rest of deals after cut off date
