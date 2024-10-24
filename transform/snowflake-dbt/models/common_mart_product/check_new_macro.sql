@@ -1,0 +1,1 @@
+{{ count_distinct_rolling_window(source_table='mart_behavior_structured_event_service_ping_metrics', distinct_column='gsc_pseudonymized_user_id', date_column_name='behavior_at::DATE',other_columns_list=['metrics_path','ultimate_parent_namespace_id']) }}
