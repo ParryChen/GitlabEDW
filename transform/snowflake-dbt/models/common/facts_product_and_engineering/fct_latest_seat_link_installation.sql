@@ -20,7 +20,10 @@ WITH final AS (
       active_user_count,
       license_user_count,
       max_historical_user_count,
-      add_on_metrics_user_count
+      add_on_metrics_user_count,
+      add_on_type,
+      assigned_seats,
+      purchased_seats
     FROM {{ ref('prep_latest_seat_link_installation') }}
 
 )
@@ -30,5 +33,5 @@ WITH final AS (
     created_by="@mdrussell",
     updated_by="@utkarsh060",
     created_date="2024-03-07",
-    updated_date="2024-10-15"
+    updated_date="2024-10-24"
 ) }}
