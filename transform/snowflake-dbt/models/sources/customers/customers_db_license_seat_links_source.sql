@@ -47,7 +47,7 @@ SELECT
   flattened.assigned_seats,
   flattened.purchased_seats
 FROM renamed
-JOIN flattened 
+LEFT JOIN flattened 
   ON renamed.zuora_subscription_id = flattened.zuora_subscription_id
   AND renamed.hostname = flattened.hostname
   AND renamed.uuid = flattened.uuid
