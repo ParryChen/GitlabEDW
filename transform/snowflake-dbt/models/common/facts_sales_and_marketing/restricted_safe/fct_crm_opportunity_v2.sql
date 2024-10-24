@@ -11,6 +11,7 @@ order_type AS (
 
 fct AS (
   SELECT
+     {{ dbt_utils.generate_surrogate_key(['source.opportunity_id', 'source.snapshot_date_id','order_type.dim_order_type_id']) }} AS fct_crm_opportunity_sk,
     -- grain defining keys: these should all be converted to surrogate keys and the natural keys left to the dimension tables.
     source.opportunity_id   AS dim_crm_opportunity_id,
     source.snapshot_date_id AS dim_snapshot_date_id,
