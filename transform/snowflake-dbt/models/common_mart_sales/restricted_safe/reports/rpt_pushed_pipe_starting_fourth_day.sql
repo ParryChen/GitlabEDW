@@ -35,12 +35,10 @@ final AS (
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
   WHERE fiscal_year IN ('2024', '2025')
-    AND is_open = TRUE  -- is open
     AND is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
     AND close_fiscal_quarter_date IS NOT NULL                       -- has a close date
     AND day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
-    AND close_fiscal_quarter_date IS NOT NULL                       -- has a close date
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 )
 
