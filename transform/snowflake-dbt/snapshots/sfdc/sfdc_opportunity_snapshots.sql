@@ -5,7 +5,8 @@
           unique_key='id',
           strategy='timestamp',
           updated_at='systemmodstamp',
-          tags=['six_hourly']
+          tags=['six_hourly'],
+          invalidate_hard_deletes=True
         )
     }}
     

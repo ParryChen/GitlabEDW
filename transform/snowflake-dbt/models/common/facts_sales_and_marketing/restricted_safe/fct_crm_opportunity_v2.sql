@@ -21,7 +21,7 @@ fct AS (
     -- grain defining keys: these should all be converted to surrogate keys and the natural keys left to the dimension tables.
     source.opportunity_id   AS dim_crm_opportunity_id,
     source.snapshot_date_id AS dim_snapshot_date_id,
-    order_type.dim_order_type_id,
+    {{ get_keyed_nulls('order_type.dim_order_type_id') }} AS dim_order_type_id,
    
    -- degenerate dimensions
    --order_type.order_type_name, -- As part of a fct table this column should be excluded, but it was part of the initial spec.
