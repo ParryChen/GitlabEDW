@@ -69,8 +69,8 @@ base AS (
     AND (
       snapshot_date = last_day_of_fiscal_quarter -- last day of quarter
       OR day_of_fiscal_quarter_normalised = 4  --)-- fourth day of quarter)
-      OR (snapshot_day_of_fiscal_quarter % 5 = 0)
-    )   -- 5th day
+      OR (snapshot_day_of_fiscal_quarter % 5 = 0) -- days that are multiple of 5
+    )   
 ),
 
 day_ninety_four AS (
