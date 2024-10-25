@@ -80,7 +80,7 @@ models:
       - name: add_on_type
         data_tests:
           - accepted_values:
-              values: ['duo_pro', 'duo_enterprise']
+              values: ['duo_pro', 'duo_enterprise', 'product_analytics']
 
   - name: customers_db_licenses_source
     description: This table contains data from licenses in customers portal.

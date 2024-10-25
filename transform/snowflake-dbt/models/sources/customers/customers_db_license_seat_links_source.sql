@@ -21,7 +21,6 @@ WITH source AS (
       max_historical_user_count::NUMBER  AS max_historical_user_count,
       add_on_metrics::VARIANT            AS add_on_metrics_user_count
     FROM source
-    LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(add_on_metrics_user_count), OUTER => TRUE)
     QUALIFY ROW_NUMBER() OVER (PARTITION BY zuora_subscription_id, hostname, uuid, report_date ORDER BY updated_at DESC) = 1
 
 ),
