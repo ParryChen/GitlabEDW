@@ -6,7 +6,7 @@
 final AS (
   SELECT
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date                       AS starting_snapshot_fiscal_quarter_date,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_name.                      AS starting_snapshot_fiscal_quarter_name_fy,
+    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_name                      AS starting_snapshot_fiscal_quarter_name_fy,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.dim_crm_current_account_set_hierarchy_sk,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type_grouped,
@@ -32,9 +32,8 @@ final AS (
     COUNT(dim_crm_opportunity_id)                      AS count_starting_opps,
     COUNT(DISTINCT dim_crm_opportunity_id)             AS countd_starting_opps
   FROM prod.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity_daily_snapshot
-  LEFT JOIN prod.common.dim_date
-    ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
-  WHERE DIM_DATE.fiscal_year IN ('2024', '2025')
+  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
+             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.close_fiscal_quarter_date IS NOT NULL                       -- has a close date
