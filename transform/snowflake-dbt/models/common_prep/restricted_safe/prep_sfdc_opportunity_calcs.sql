@@ -1,3 +1,8 @@
+{{
+  config(
+    tags=['six_hourly']
+  )
+}}
 WITH source AS (
   SELECT *
   FROM {{ ref('sfdc_opportunity_snapshots_source', v=2) }}

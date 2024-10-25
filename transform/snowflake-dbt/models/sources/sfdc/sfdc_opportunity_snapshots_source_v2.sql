@@ -1,3 +1,9 @@
+{{
+  config(
+    tags=['six_hourly']
+  )
+}}
+
 WITH source AS (
 
   SELECT *
@@ -17,7 +23,7 @@ renamed AS (
     user_segment_o__c::VARCHAR                                         AS user_segment,
     COALESCE(net_iacv__c::FLOAT, 0)                                    AS net_incremental_acv,
     COALESCE(incremental_acv__c::FLOAT, 0)                             AS incremental_acv,
-    COALESCE(arr_net__c::INTEGER, 0)                                   AS net_arr,
+    COALESCE(arr_net__c::FLOAT, 0)                                     AS net_arr,
     dbt_valid_from::TIMESTAMP                                          AS dbt_valid_from,
     COALESCE(dbt_valid_to, {{ var('tomorrow') }})::TIMESTAMP AS dbt_valid_to
   FROM source

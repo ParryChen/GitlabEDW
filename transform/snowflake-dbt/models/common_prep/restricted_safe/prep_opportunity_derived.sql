@@ -1,3 +1,9 @@
+{{
+  config(
+    tags=['six_hourly']
+  )
+}}
+
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_opportunity_day_grain') }}
@@ -6,9 +12,9 @@ WITH source AS (
 net_iacv_to_net_arr_ratio AS (
 
   SELECT
-    user_segment_stamped::VARCHAR                 AS user_segment_stamped,
-    order_type::VARCHAR                           AS order_type,
-    COALESCE(ratio_net_iacv_to_net_arr::FLOAT, 0) AS ratio_net_iacv_to_net_arr
+    user_segment_stamped::VARCHAR                         AS user_segment_stamped,
+    order_type::VARCHAR                                   AS order_type,
+    COALESCE(ratio_net_iacv_to_net_arr::NUMBER(38,10), 0) AS ratio_net_iacv_to_net_arr
   FROM {{ ref('net_iacv_to_net_arr_ratio') }} -- "PREP".seed_sales.net_iacv_to_net_arr_ratio
 
 ),
@@ -61,10 +67,11 @@ derived_fields AS (
     )                                                     AS opportunity_based_iacv_to_net_arr_ratio,
     IFF(
       source.user_segment_stamped IS NULL
-      OR source.is_open = TRUE, account_owner.crm_user_sales_segment,
+      OR source.is_open = TRUE, 
+      account_owner.crm_user_sales_segment,
       source.user_segment_stamped
     )                                                     AS opportunity_owner_user_segment,
-    net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr   AS segment_order_type_iacv_to_net_arr_ratio,
+    COALESCE(net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr::FLOAT, 0)   AS segment_order_type_iacv_to_net_arr_ratio,
     DECODE(
       source.net_arr_source,
       'Open Deal', source.incremental_acv * segment_order_type_iacv_to_net_arr_ratio,
@@ -107,6 +114,7 @@ derived_fields AS (
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND source.snapshot_date_id = account_owner.snapshot_id
+  -- Can introduce NULL values as there is not always a matching records    
   LEFT JOIN net_iacv_to_net_arr_ratio
     ON opportunity_owner_user_segment = net_iacv_to_net_arr_ratio.user_segment_stamped
       AND source.order_type_stamped = net_iacv_to_net_arr_ratio.order_type

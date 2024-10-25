@@ -1,3 +1,9 @@
+{{
+  config(
+    tags=['six_hourly']
+  )
+}}
+
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_sfdc_opportunity_calcs') }}
