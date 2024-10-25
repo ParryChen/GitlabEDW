@@ -6,7 +6,7 @@
 final AS (
   SELECT
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date                       AS starting_snapshot_fiscal_quarter_date,
-    DIM_DATE.fiscal_quarter_name_fy                                                        AS starting_snapshot_fiscal_quarter_name_fy,
+    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_name.                      AS starting_snapshot_fiscal_quarter_name_fy,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.dim_crm_current_account_set_hierarchy_sk,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type,
     MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type_grouped,
@@ -38,7 +38,7 @@ final AS (
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.close_fiscal_quarter_date IS NOT NULL                       -- has a close date
-    AND DIM_DATE.day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
+    AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 )
 
