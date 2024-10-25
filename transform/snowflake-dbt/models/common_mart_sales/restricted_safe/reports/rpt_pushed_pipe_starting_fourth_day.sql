@@ -32,6 +32,8 @@ final AS (
     COUNT(dim_crm_opportunity_id)                      AS count_starting_opps,
     COUNT(DISTINCT dim_crm_opportunity_id)             AS countd_starting_opps
   FROM prod.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity_daily_snapshot
+  LEFT JOIN prod.common.dim_date 
+    ON dim_date.date_actual = MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_date
   WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
              OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
     AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
