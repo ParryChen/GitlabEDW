@@ -10,7 +10,8 @@ fourth_day_flag AS (
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
-  WHERE fiscal_year IN ('2024', '2025')
+  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
+             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
     AND is_open = TRUE  -- is open
     AND is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
@@ -74,7 +75,8 @@ base AS (
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
-  WHERE fiscal_year IN ('2024', '2025') --FISCAL_QUARTER_NAME_FY = 'FY25-Q1'
+  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
+             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
     AND (
       snapshot_date = last_day_of_fiscal_quarter -- last day of quarter
       OR day_of_fiscal_quarter_normalised = 4  --)-- fourth day of quarter)
@@ -152,7 +154,8 @@ final AS (
   LEFT JOIN unioned
     ON fourth_day_flag.starting_opp_id = unioned.dim_crm_opportunity_id
       AND fourth_day_flag.starting_snapshot_fiscal_quarter_date = unioned.snapshot_fiscal_quarter_date
-      AND fiscal_year IN ('2024', '2025')
+      AND (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
+             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
       AND COALESCE(reason_for_loss, '') NOT IN ('Debook at Renewal', 'Merged into another opportunity')
 
 )
