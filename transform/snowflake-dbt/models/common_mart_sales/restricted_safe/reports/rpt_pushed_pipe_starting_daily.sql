@@ -16,7 +16,6 @@ fourth_day_flag AS (
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
     AND close_fiscal_quarter_date IS NOT NULL                       -- has a close date
     AND day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
-    AND close_fiscal_quarter_date IS NOT NULL                       -- has a close date
 
 ),
 
