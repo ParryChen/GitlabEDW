@@ -22,5 +22,3 @@ models:
         description: Marks the end date for a location factor used for an employee
         data_tests:
           - not_null
-
-
