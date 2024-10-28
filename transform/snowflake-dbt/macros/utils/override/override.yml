@@ -7,3 +7,5 @@ macros:
     description: '{{ doc("generate_schema_name") }}'
   - name: generate_database_name
     description: '{{ doc("generate_database_name") }}'
+  - name: create_latest_version_view
+    description: '{{ doc("create_latest_version_view") }}'

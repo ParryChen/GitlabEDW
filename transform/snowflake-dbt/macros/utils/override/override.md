@@ -1,6 +1,14 @@
 {% docs ref %}
-This macro will return a the normal relation unless one of the following conditions are met:
-- The table is configured to be sampled, will return relation with the sample_suffix variable appended to the table name
+This macro will return a the normal relation unless one of the following conditions is met:
+
+- Versioning: This macro allows you to specify a model, with optional package and version arguments to control the reference:
+  - Basic Usage: Providing just the model name (e.g., {{ ref('model_name') }}) will default to the latest version of that model.
+  - Optional Arguments: You can also specify a package or version (or shorthand v). For example:
+    - {{ ref('model_name', version=2) }}: References version 2 of model_name.
+    - {{ ref('package_name', 'model_name') }}: References model_name within package_name, using the latest version.
+    - {{ ref('package_name', 'model_name', version=2) }}: References version 2 of model_name from package_name.
+If no version is specified, the latest version will be used by default. These options provide flexibility in managing cross-package references and version-specific models.
+- Sampling: If the table is configured to be sampled, the macro will return the relation with the sample_suffix variable appended to the table name.
 
 {% enddocs %}
 
@@ -53,5 +61,14 @@ This macro is hard to test, but here are some test cases and expected output.
 (prep, prod, prep) = prep
 (prep, ci, prep) = prep
 (prep, dev, tmurphy) = tmurphy_prep
+
+{% enddocs %}
+
+{% docs create_latest_version_view %}
+
+This macro creates or replaces a view for the latest version of a model, ensuring it always points to the most current data.
+
+- Latest Version Check: Only operates if the model is versioned and set as the latest; otherwise, it performs no action (no-op).
+- View Creation: If the model is the latest, it creates or replaces a view for that model. It will drop any existing relation that isn’t a view to avoid conflicts.
 
 {% enddocs %}
