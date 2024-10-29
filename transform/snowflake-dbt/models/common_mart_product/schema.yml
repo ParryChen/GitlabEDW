@@ -605,7 +605,7 @@ models:
       - name: data_source
         description: '{{ doc("data_source_ping_metric") }}'
       - name: dim_behavior_event_sk
-        description: ' {{ doc("service_ping_dim_behavior_event_sk") }} '
+        description: ' {{ doc("dim_behavior_event_sk") }} '
 
   - name: mart_behavior_structured_event_service_ping_metrics_7d
     description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_7d") }}'
@@ -624,7 +624,7 @@ models:
       - name: redis_event_name
         description: ' {{ doc("redis_event_name") }}'
       - name: dim_behavior_event_sk
-        description: ' {{ doc("service_ping_dim_behavior_event_sk") }} '
+        description: ' {{ doc("dim_behavior_event_sk") }} '
 
   - name: mart_behavior_structured_event_service_ping_metrics_28d
     description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_28d") }}'
@@ -643,4 +643,4 @@ models:
       - name: redis_event_name
         description: ' {{ doc("redis_event_name") }}'
       - name: dim_behavior_event_sk
-        description: ' {{ doc("service_ping_dim_behavior_event_sk") }} '
+        description: ' {{ doc("dim_behavior_event_sk") }} '
