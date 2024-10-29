@@ -13,6 +13,7 @@ WITH base AS (
          behavior_at,
          metrics_path,
          redis_event_name,
+         dim_behavior_event_sk
   FROM {{ ref('mart_behavior_structured_event_service_ping_metrics') }}
   WHERE time_frame = '7d'
   AND metrics_status = 'active'

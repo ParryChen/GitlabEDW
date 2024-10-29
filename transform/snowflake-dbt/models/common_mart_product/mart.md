@@ -123,3 +123,10 @@ Use filter:
 ```
 
 {% enddocs %}
+
+
+{% docs service_ping_dim_behavior_event_sk %}
+
+Surrogate key consisting of event, event_name, platform, gsc_environment, event_category, event_action, event_label, event_property, easily JOINed to dim_behavior_event. This ID in generated in [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all) using `event`, `event_name`, `platform`, `gsc_environment`, `se_category`, `se_action`, `se_label` and `se_property`.
+
+{% enddocs %}

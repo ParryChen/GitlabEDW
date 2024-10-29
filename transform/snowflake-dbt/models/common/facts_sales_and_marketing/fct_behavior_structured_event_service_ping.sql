@@ -17,7 +17,8 @@ WITH redis_clicks AS (
     gsc_plan,
     redis_event_name,
     key_path,
-    data_source
+    data_source,
+    dim_behavior_event_sk
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE has_gitlab_service_ping_context = TRUE
   AND is_staging_event = FALSE
@@ -47,7 +48,8 @@ final AS (
     namespaces_hist.ultimate_parent_id AS ultimate_parent_namespace_id,
     redis_clicks.redis_event_name,
     redis_clicks.key_path,
-    redis_clicks.data_source
+    redis_clicks.data_source,
+    redis_clicks.dim_behavior_event_sk,
   FROM redis_clicks
   LEFT JOIN namespaces_hist ON namespaces_hist.namespace_id = redis_clicks.dim_namespace_id
     AND redis_clicks.behavior_at BETWEEN namespaces_hist.lineage_valid_from AND namespaces_hist.lineage_valid_to

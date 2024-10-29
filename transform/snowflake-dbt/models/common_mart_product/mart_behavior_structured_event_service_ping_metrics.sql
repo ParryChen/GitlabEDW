@@ -43,7 +43,9 @@ joined AS (
     metric_bridge.metrics_path,
     metric_bridge.metrics_status,
     metric_bridge.time_frame,
-    metric_bridge.data_source
+    metric_bridge.data_source,
+    service_ping_events.dim_behavior_event_sk
+
   FROM service_ping_events
   /* 
     Inner join on redis event name only allows events to come through that have

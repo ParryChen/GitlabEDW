@@ -9980,8 +9980,8 @@ models:
         description: ' {{ doc("service_ping_key_path") }} '
       - name: data_source
         description: ' {{ doc("service_ping_data_source") }} '
-
-
+      - name: dim_behavior_event_sk
+        description: ' {{ doc("service_ping_dim_behavior_event_sk") }} '
   - name: fct_team_member_absence
     description: '{{ doc("fct_team_member_absence") }}'
     data_tests:
