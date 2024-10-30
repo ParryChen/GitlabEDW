@@ -12,11 +12,24 @@ sources:
 models:
     - name: data_type_mock_table
       description: This table with mock data used for development.
+      tests:
+         - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - the_float
+              - the_varchar
+            config:
+              meta:
+                warehouse_size: S
       columns:
         - name: the_float
           data_type: number
           meta: 
             masking_policy: analyst_engineering   
+          tests:
+            - unique:
+                config:
+                  meta:
+                    warehouse_name: DEV_S
         - name: the_varchar
           data_type: string
           meta:
