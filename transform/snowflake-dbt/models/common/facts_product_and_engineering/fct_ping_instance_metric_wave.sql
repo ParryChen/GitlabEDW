@@ -25,7 +25,10 @@
     FROM {{ ref('fct_ping_instance_metric') }}
     WHERE (license_md5 IS NOT NULL OR
            license_sha256 IS NOT NULL)
-      AND dim_ping_instance_id != '65260503' -- correcting for DQ issue: https://gitlab.com/gitlab-data/analytics/-/merge_requests/10180#note_1935896779
+      AND dim_ping_instance_id NOT IN (
+         '65260503', -- correcting for DQ issue: https://gitlab.com/gitlab-data/analytics/-/merge_requests/10180#note_1935896779
+         '70740778' -- correcting for DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/22053#note_2186557770
+    )
 )
 
 , final AS (
