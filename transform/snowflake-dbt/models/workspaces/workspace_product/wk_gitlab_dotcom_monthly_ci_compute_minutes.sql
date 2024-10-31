@@ -45,7 +45,7 @@ WITH pipeline_activity AS (
   SELECT
     date_trunc('month', effective_start_date) as reporting_month,
     namespace_id AS ultimate_parent_namespace_id,
-    COUNT(DISTINCT dim_charge.dim_charge_id) as total_purchases
+    SUM(quantity) as total_purchases
   FROM {{ref ('fct_charge') }}
   INNER JOIN {{ ref('dim_subscription') }}
     ON fct_charge.dim_subscription_id = dim_subscription.dim_subscription_id
@@ -91,6 +91,6 @@ SELECT
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2024-01-02",
-    updated_date="2024-05-22"
+    updated_date="2024-10-31"
 ) }}
 
