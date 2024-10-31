@@ -32,7 +32,7 @@
     
     {% endif %}
 
-    {{ dbt_utils.group_by(n=10) }}
+    {{ dbt_utils.group_by(n=11) }}
 )
 
 {{ dbt_audit(
