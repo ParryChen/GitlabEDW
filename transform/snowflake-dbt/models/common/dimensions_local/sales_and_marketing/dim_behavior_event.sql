@@ -20,6 +20,7 @@
       event_category,
       event_action,
       event_label,
+      event_value,
       clean_event_label,
       event_property,
       MAX(behavior_at)   AS max_timestamp
@@ -37,7 +38,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@chrissharp",
-    updated_by="@utkarsh060",
+    updated_by="@rbacovic",
     created_date="2022-09-20",
-    updated_date="2024-05-08"
+    updated_date="2024-10-31"
 ) }}

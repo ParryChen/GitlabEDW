@@ -6587,6 +6587,8 @@ models:
         description: '{{ doc("event_action") }}'
       - name: event_label
         description: '{{ doc("event_label") }}'
+      - name: event_value
+        description: '{{ doc("event_value") }}'
       - name: clean_event_label
         description: '{{ doc("clean_event_label") }}'
       - name: event_property

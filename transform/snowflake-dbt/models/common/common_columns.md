@@ -1557,6 +1557,16 @@ Note:
 
 {% enddocs %}
 
+{% docs event_value %}
+
+An optional number which identifies the specific object being actioned. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+
+Note: 
+- It is only populated for strutured events (`event=struct`)
+- The value of this field is not standardized and depends on implementing engineer
+
+{% enddocs %}
+
 {% enddocs %}
 
 {% docs clean_event_label %}
