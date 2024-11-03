@@ -37,7 +37,7 @@ def get_costs_overview():
         extraction_start_date = date_today.replace(day=1)
     extraction_end_date = date_today - timedelta(days=1)
     extraction_start_date = "2024-09-01"
-    extraction_end_date = "2024-09-15"
+    extraction_end_date = "2024-09-16"
     costs_endpoint_url = (
         f"/billing/costs/{org_id}?from={extraction_start_date}&to={extraction_end_date}"
     )
