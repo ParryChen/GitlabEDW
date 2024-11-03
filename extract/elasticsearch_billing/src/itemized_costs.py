@@ -33,6 +33,8 @@ def get_itemized_costs():
     else:
         extraction_start_date = date_today.replace(day=1)
     extraction_end_date = date_today - timedelta(days=1)
+    extraction_start_date = "2024-09-01"
+    extraction_end_date = "2024-09-15"
     itemised_costs_url = f"/billing/costs/{org_id}/items?from={extraction_start_date}&to={extraction_end_date}"
     get_response_and_upload(
         itemised_costs_url, extraction_start_date, extraction_end_date, table_name
