@@ -34,11 +34,12 @@ def get_itemized_costs():
         extraction_start_date = date_today.replace(day=1)
     extraction_end_date = date_today - timedelta(days=1)
     extraction_start_date = "2024-09-01"
-    extraction_end_date = "2024-09-15"
-    itemised_costs_url = f"/billing/costs/{org_id}/items?from={extraction_start_date}&to={extraction_end_date}"
-    get_response_and_upload(
-        itemised_costs_url, extraction_start_date, extraction_end_date, table_name
-    )
+    extraction_end_date = ["2024-09-15","2024-09-16","2024-09-17","2024-09-18","2024-09-19","2024-09-20","2024-09-21","2024-09-22","2024-09-23","2024-09-24","2024-09-25","2024-09-26","2024-09-27","2024-09-28","2024-09-29","2024-09-30"]
+    for date in extraction_end_date:
+        itemised_costs_url = f"/billing/costs/{org_id}/items?from={extraction_start_date}&to={date}"
+        get_response_and_upload(
+            itemised_costs_url, extraction_start_date, date, table_name
+        )
 
 
 def get_reconciliation_data():
