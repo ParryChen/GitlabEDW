@@ -32,7 +32,7 @@
 
     {% if is_incremental() %}
     
-    WHERE behavior_at > (SELECT MAX(max_timestamp) FROM {{this}})
+    AND behavior_at > (SELECT MAX(max_timestamp) FROM {{this}})
     
     {% endif %}
 
