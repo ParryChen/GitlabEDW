@@ -27,3 +27,5 @@ sources:
         identifier: instance_combined_metrics
       - name: internal_events_namespace_metrics
         identifier: internal_events_namespace_metrics
+      - name: internal_events_namespace_filter_keys
+        identifier: internal_events_namespace_filter_keys

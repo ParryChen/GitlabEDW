@@ -45,3 +45,13 @@ models:
             - unique:
                 config:
                   where: "ping_date >= DATEADD('day',-3,CURRENT_DATE())"
+    - name: internal_events_ping_namespace_filter_keys
+      tags: ["product", "service_ping"]
+      description: '{{ doc("internal_events_ping_namespace_filter_keys") }}'
+      columns:
+        - name: property_name
+          data_tests:
+            - not_null
+        - name: filter_name
+          data_tests:
+            - not_null
