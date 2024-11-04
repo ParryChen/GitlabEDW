@@ -1,6 +1,5 @@
 {{ config(
         materialized = "incremental",
-        unique_key = "dim_behavior_event_sk",
         tags=['product']
 ) }}
 

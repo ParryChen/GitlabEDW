@@ -20,5 +20,11 @@ Data is flattened and represent as a regular table.
 {% docs internal_events_ping_namespace_filter_keys %}
 
 Table with data we should filter when creating downstream model for creating properties.
+Properties are related to:
+- `properties`
+- `events`
+- `label`
+
+and it is used for the filtering for the calculation `internal_events_namespace_metrics`.
 
 {% enddocs %}
