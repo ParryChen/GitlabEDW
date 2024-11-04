@@ -9,7 +9,7 @@
     ('filter_keys', 'internal_events_ping_namespace_filter_keys')
     ])
 }}
-, filtered (
+, filtered AS (
 
     SELECT
       dim_behavior_event_sk,
