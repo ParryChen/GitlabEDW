@@ -254,6 +254,10 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - territory_mapping
+  - name: sfdc_source_buckets
+    owner: '@rkohnke'
+    tabs:
+      - sfdc_source_buckets
   - name: test_sheet
     owner: '@jjstark'
     tabs:
