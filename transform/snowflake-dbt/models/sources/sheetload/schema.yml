@@ -357,7 +357,7 @@ models:
     - name: target
       data_tests: 
         - not_null
-- name: sheetload_sfdc_source_buckets
+- name: sheetload_sfdc_source_buckets_source
   description: The grouping of Lead Source from SFDC into two different buckets. 
   columns: 
     - name: lead_source
