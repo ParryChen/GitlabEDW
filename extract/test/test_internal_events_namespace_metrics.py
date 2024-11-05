@@ -527,6 +527,7 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
     metrics_prepared = internal_events_namespace_metrics.filter_metrics(
         metrics=metrics_prepared
     )
+
     metrics_prepared = internal_events_namespace_metrics.generate_sql_metrics(
         metrics_data=metrics_prepared, backfill=True
     )
@@ -548,3 +549,60 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
 
     for metric in metrics_prepared:
         validate_metric(metric)
+
+
+def test_new_transform(sql_generate):
+    # metrics = {
+    #     "key_path": "redis_hll_counters.code_review.i_ee_code_review_merge_request_widget_license_compliance_expand_warning_monthly",
+    #     "description": "The count of unique users (monthly) who expanded the License Compliance widget extension in a warning state",
+    #     "product_group": "code_review",
+    #     "product_category": "code_review",
+    #     "value_type": "number",
+    #     "status": "active",
+    #     "milestone": "16.0",
+    #     "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119918",
+    #     "time_frame": "28d",
+    #     "data_source": "internal_events",
+    #     "data_category": "optional",
+    #     "events": [
+    #         {
+    #             "name": "expand_merge_request_widget",
+    #             "unique": "user.id",
+    #             "filter": {"label": "license_compliance", "property": "warning"},
+    #         }
+    #     ],
+    #     "distribution": ["ee"],
+    #     "tier": ["ultimate"],
+    # }
+    metrics = {
+        "key_path": "counts.count_total_resource_kind_from_open_kubernetes_resource_details_weekly",
+        "description": "Weekly count of openings of the Kubernetes resource details drawer per resource kind",
+        "product_group": "environments",
+        "performance_indicator_type": [],
+        "value_type": "number",
+        "status": "active",
+        "milestone": "17.4",
+        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165366",
+        "time_frame": "7d",
+        "data_source": "internal_events",
+        "data_category": "optional",
+        "distribution": ["ce", "ee"],
+        "tier": ["free", "premium", "ultimate"],
+        "events": [
+            {"name": "open_kubernetes_resource_details", "filter": {"label": "Pod"}},
+            {
+                "name": "open_kubernetes_resource_details",
+                "filter": {"label": "Service"},
+            },
+            {
+                "name": "open_kubernetes_resource_details",
+                "filter": {"label": "Kustomization"},
+            },
+            {
+                "name": "open_kubernetes_resource_details",
+                "filter": {"label": "HelmRelease"},
+            },
+        ],
+    }
+    res = sql_generate.transform(metrics=metrics, backfill=False)
+    print(res)
