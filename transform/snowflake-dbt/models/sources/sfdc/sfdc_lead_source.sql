@@ -143,8 +143,8 @@ renamed AS (
     lead_score_classification__c AS lead_score_classification,
     assignment_date__c AS assignment_date,
     assignment_type__c AS assignment_type,
-
-    {{ sfdc_source_buckets('leadsource') }}
+    source_buckets,
+    net_new_source_categories,
 
     -- worked by
     mql_worked_by_user_name__c AS mql_worked_by_user_id,
@@ -267,6 +267,8 @@ renamed AS (
     systemmodstamp
 
   FROM source
+  LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+    ON source.leadsource=sheetload_sfdc_source_buckets_source.lead_source
 
 )
 
