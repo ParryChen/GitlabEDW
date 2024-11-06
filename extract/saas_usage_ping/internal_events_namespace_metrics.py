@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 
 import yaml
 from fire import Fire
+
 from utils import Utils
 
 
@@ -19,7 +20,7 @@ class SQLGenerate:
     The get_time_frame method returns a
     """
 
-    def __init__(self):
+    def __init__(self, is_backfill: bool = False):
         """
         Initialize the SQLGenerate class with the table name and utility object.
         """
@@ -30,6 +31,7 @@ class SQLGenerate:
             else self.util.double_quoted(self.util.database)
         )
         self.schema = "common_mart_product"
+        self.is_backfill = is_backfill
 
     @staticmethod
     def get_time_frame(time_frame: Optional[Dict[Any, Any]] = None) -> str:
@@ -116,7 +118,7 @@ class SQLGenerate:
 
         return f"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
 
-    def get_additional_filters(self, metrics: dict, backfill: bool = False) -> str:
+    def get_additional_filters(self, metrics: dict) -> str:
         """
         Get additional filters for specific SQL
         1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
@@ -126,7 +128,7 @@ class SQLGenerate:
         data_source = self.util.quoted(metrics.get("data_source", ""))
         time_frame = self.util.quoted(metrics.get("time_frame", ""))
 
-        if backfill or metrics.get("time_frame") == "all":
+        if self.is_backfill or metrics.get("time_frame") == "all":
             res = f"AND data_source={data_source} AND time_frame={time_frame} "
 
         return res
@@ -158,14 +160,14 @@ class SQLGenerate:
             res += ") "
         return res
 
-    def transform(self, metrics: dict, backfill: bool = False) -> str:
+    def transform(self, metrics: dict) -> str:
         """
         Transform YML definition to SQL statement and template
         """
 
         # Generate SELECT part with columns
         table_name = self.get_table_name(
-            "backfill" if backfill else metrics.get("time_frame", "")
+            "backfill" if self.is_backfill else metrics.get("time_frame", "")
         )
 
         # if there is an extra filtering, need to add join with dim_internal_event_properties
@@ -190,7 +192,7 @@ class SQLGenerate:
         # generate filters to improve speed of the execution:
         # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
         # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
-        res += self.get_additional_filters(metrics=metrics, backfill=backfill)
+        res += self.get_additional_filters(metrics=metrics)
         res += ") "
         res += extra_filters
         # base extract - grouping
@@ -224,32 +226,30 @@ class InternalEventsNamespaceMetrics:
         self.metrics_status = ["active"]
         self.util = Utils()
         self.util.headers = {}
+        self.is_backfill: bool = False
 
-    @staticmethod
-    def get_sql_metrics_definition(metric: dict, backfill: bool = False) -> dict:
+    def get_sql_metrics_definition(self, metric: dict) -> dict:
         """
         Generate SQL template for internal events namespace metrics
         """
         template = {}
-        sql = SQLGenerate()
+        sql = SQLGenerate(self.is_backfill)
 
         template["counter_name"] = metric.get("key_path")
-        template["counter_query"] = sql.transform(metrics=metric, backfill=backfill)
+        template["counter_query"] = sql.transform(metrics=metric)
         template["time_window_query"] = metric.get("time_frame") in ("7d", "28d")
         template["level"] = "namespace"
         template["time_frame"] = metric.get("time_frame")
 
         return template
 
-    def generate_sql_metrics(self, metrics_data: dict, backfill: bool = False) -> list:
+    def generate_sql_metrics(self, metrics_data: dict) -> list:
         """
         Generate SQL metrics for internal events namespace metrics.
         """
         res = []
         for metric in metrics_data:
-            res.append(
-                self.get_sql_metrics_definition(metric=metric, backfill=backfill)
-            )
+            res.append(self.get_sql_metrics_definition(metric=metric))
 
         return res
 
@@ -264,7 +264,7 @@ class InternalEventsNamespaceMetrics:
             and metric.get("status") in self.metrics_status
         ]
 
-    def generate(self, backfill: bool = False):
+    def generate(self, is_backfill: bool = False):
         """
         1. Get metrics definition from API
         2. Transform YML to JSON
@@ -273,14 +273,13 @@ class InternalEventsNamespaceMetrics:
 
         """
         info("Start generating internal events namespace metrics")
+        self.is_backfill = is_backfill
 
         metrics_raw = self.util.get_response(url=self.url)
         metrics_prepared = yaml.safe_load(metrics_raw.text)
 
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
-        metrics_prepared = self.generate_sql_metrics(
-            metrics_data=metrics_prepared, backfill=backfill
-        )
+        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
         self.util.save_to_json_file(
             file_name=self.util.config["internal_events_namespace_metrics"][
