@@ -397,6 +397,12 @@ models:
           - unique
   - name: sfdc_opportunity_source
     description: Source model for SFDC Opportunities
+    versions:
+      - v: 1
+        defined_in: sfdc_opportunity_source.sql
+      - v: 2
+        defined_in: sfdc_opportunity_source_v2.sql
+    latest_version: 1
     columns:
       - name: account_id
         tags: ["tdf", "sfdc"]
