@@ -36,6 +36,10 @@ databases:
       shared: false
   - apiaseczna_prep:
       shared: false
+  - aruhaak_prod:
+      shared: false
+  - aruhaak_prep:
+      shared: false
   - testing_db:
       shared: false
   - cbraza_prod:
@@ -5036,6 +5040,7 @@ roles:
             - parmstrong_prod.*.*
   - pempey:
       member_of:
+        - adaptive
         - analytics_engineer_core
         - analyst_engineering
         - analyst_finance
@@ -5045,6 +5050,7 @@ roles:
         - analyst_sales
         - bamboohr
         - fivetran_log
+        - netsuite
         - prometheus
         - pto
         - snowflake_analyst_safe
@@ -6242,9 +6248,43 @@ roles:
         - dev_xs
   - aruhaak:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - netsuite
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
+      owns:
+        databases:
+          - aruhaak_prep
+          - aruhaak_prod
+        schemas:
+          - aruhaak_prep.*
+          - aruhaak_prod.*
+        tables:
+          - aruhaak_prep.*.*
+          - aruhaak_prod.*.*
+      privileges:
+        databases:
+          read:
+            - aruhaak_prep
+            - aruhaak_prod
+          write:
+            - aruhaak_prep
+            - aruhaak_prod
+        schemas:
+          read:
+            - aruhaak_prep.*
+            - aruhaak_prod.*
+          write:
+            - aruhaak_prep.*
+            - aruhaak_prod.*
+        tables:
+          read:
+            - aruhaak_prep.*.*
+            - aruhaak_prod.*.*
+          write:
+            - aruhaak_prep.*.*
+            - aruhaak_prod.*.*
   - testtableau:
       member_of:
         - reporter
