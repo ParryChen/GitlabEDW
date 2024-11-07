@@ -19,24 +19,23 @@ renamed AS (
 
   SELECT
     -- keys
-    accountid                                                                        AS account_id,
-    id                                                                               AS opportunity_id,
-    name                                                                             AS opportunity_name,
-    ownerid                                                                          AS owner_id,
+    accountid::VARCHAR                                                               AS account_id,
+    id::VARCHAR                                                                      AS opportunity_id,
+    name::VARCHAR                                                                    AS opportunity_name,
+    ownerid::VARCHAR                                                                 AS owner_id,
 
     -- logistical information
-    isclosed                                                                         AS is_closed,
-    iswon                                                                            AS is_won,
-    valid_deal_count__c                                                              AS valid_deal_count,
-    closedate                                                                        AS close_date,
-    createddate                                                                      AS created_date,
-    days_in_stage                                                                    AS days_in_stage,
+    isclosed::BOOLEAN                                                                AS is_closed,
+    iswon::BOOLEAN                                                                   AS is_won,
+    valid_deal_count__c::FLOAT                                                       AS valid_deal_count,
+    closedate::TIMESTAMP                                                             AS close_date,
+    createddate::TIMESTAMP                                                           AS created_date,
     deployment_preference__c                                                         AS deployment_preference,
-    sql_source__c                                                                    AS generated_source,
-    leadsource                                                                       AS lead_source,
-    merged_opportunity__c                                                            AS merged_opportunity_id,
-    duplicate_opportunity__c                                                         AS duplicate_opportunity_id,
-    contract_reset_opportunity__c                                                    AS contract_reset_opportunity_id,
+    sql_source__c::VARCHAR                                                           AS generated_source,
+    leadsource::VARCHAR                                                              AS lead_source,
+    merged_opportunity__c::VARCHAR                                                   AS merged_opportunity_id,
+    duplicate_opportunity__c::VARCHAR                                                AS duplicate_opportunity_id,
+    contract_reset_opportunity__c::VARCHAR                                           AS contract_reset_opportunity_id,
     account_owner__c                                                                 AS account_owner,
     opportunity_owner__c                                                             AS opportunity_owner,
     manager_current__c                                                               AS opportunity_owner_manager,
@@ -51,17 +50,15 @@ renamed AS (
     iqm_submitted_by_role__c                                                         AS iqm_submitted_by_role,
 
     type                                                                             AS sales_type,
-    {{ sfdc_source_buckets('leadsource') }}
     stagename                                                                        AS stage_name,
-    {{ deal_path_cleaning('deal_path__c') }}                                                                                  AS deal_path,
+    deal_path__c                                                                     AS deal_path,
 
     -- opportunity information
     acv_2__c                                                                         AS acv,
     amount                                                                           AS amount,
-    IFF(acv_2__c >= 0, 1, 0)                                                         AS is_closed_deals, -- so that you can exclude closed deals that had negative impact
     competitors__c                                                                   AS competitors,
     critical_deal_flag__c                                                            AS critical_deal_flag,
-    {{ sfdc_deal_size('arr_net__c', 'deal_size') }},
+    deal_size                                                                        AS deal_size,
     forecastcategoryname                                                             AS forecast_category_name,
     incremental_acv_2__c                                                             AS forecasted_iacv,
     iacv_created_date__c                                                             AS iacv_created_date,
@@ -85,13 +82,10 @@ renamed AS (
     downgrade_iacv__c                                                                AS downgrade_iacv,
     renewal_acv__c                                                                   AS renewal_acv,
     renewal_amount__c                                                                AS renewal_amount,
-    {{ sales_qualified_source_cleaning('sql_source__c') }}                           AS sales_qualified_source,
-    {{ sales_qualified_source_grouped('sales_qualified_source') }}                   AS sales_qualified_source_grouped,
-    {{ sqs_bucket_engagement('sales_qualified_source') }}                            AS sqs_bucket_engagement,
+    sales_qualified_source                                                           AS sales_qualified_source,
     sdr_pipeline_contribution__c                                                     AS sdr_pipeline_contribution,
     solutions_to_be_replaced__c                                                      AS solutions_to_be_replaced,
-    x3_technical_evaluation_date__c
-      AS technical_evaluation_date,
+    x3_technical_evaluation_date__c                                                  AS technical_evaluation_date,
     amount                                                                           AS total_contract_value,
     recurring_amount__c                                                              AS recurring_amount,
     true_up_amount__c                                                                AS true_up_amount,
@@ -107,17 +101,6 @@ renamed AS (
     NULL                                                                             AS true_up_value,
     order_type_live__c                                                               AS order_type_current,
     order_type_test__c                                                               AS order_type_stamped,
-    CASE
-      WHEN order_type_stamped = '1. New - First Order'
-        THEN '1) New - First Order'
-      WHEN order_type_stamped IN ('2. New - Connected', '3. Growth', '4. Contraction', '5. Churn - Partial', '6. Churn - Final')
-        THEN '2) Growth (Growth / New - Connected / Churn / Contraction)'
-      WHEN order_type_stamped IN ('7. PS / Other')
-        THEN '3) Consumption / PS / Other'
-      ELSE 'Missing order_type_name_grouped'
-    END                                                                              AS order_type_grouped,
-    {{ growth_type('order_type_test__c', 'arr_basis__c') }}
-      AS growth_type,
     arr_net__c                                                                       AS net_arr,
     arr_basis__c                                                                     AS arr_basis,
     arr__c                                                                           AS arr,
@@ -128,41 +111,19 @@ renamed AS (
     duo_net_arr__c                                                                   AS duo_net_arr,
     days_in_sao__c                                                                   AS days_in_sao,
     new_logo_count__c                                                                AS new_logo_count,
-    {{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }}
-      AS user_segment_stamped,
-    CASE
-      WHEN user_segment_stamped IN ('Large', 'PubSec') THEN 'Large'
-      ELSE user_segment_stamped
-    END                                                                              AS user_segment_stamped_grouped,
     stamped_user_geo__c                                                              AS user_geo_stamped,
     stamped_user_region__c                                                           AS user_region_stamped,
     stamped_user_area__c                                                             AS user_area_stamped,
-    {{ sales_segment_region_grouped('user_segment_stamped', 'user_geo_stamped', 'user_region_stamped') }}
-      AS user_segment_region_stamped_grouped,
-    CONCAT(
-      user_segment_stamped,
-      '-',
-      user_geo_stamped,
-      '-',
-      user_region_stamped,
-      '-',
-      user_area_stamped
-    )                                                                                AS user_segment_geo_region_area_stamped,
+    user_segment_stamped                                                             AS user_segment_stamped,
     stamped_opp_owner_user_role_type__c                                              AS crm_opp_owner_user_role_type_stamped,
     stamped_opp_owner_user_business_unit__c                                          AS user_business_unit_stamped,
     stamped_opportunity_owner__c                                                     AS crm_opp_owner_stamped_name,
     stamped_account_owner__c                                                         AS crm_account_owner_stamped_name,
     sao_user_segment__c                                                              AS sao_crm_opp_owner_sales_segment_stamped,
     NULL                                                                             AS sao_crm_opp_owner_sales_segment_geo_region_area_stamped,
-    CASE
-      WHEN sao_crm_opp_owner_sales_segment_stamped IN ('Large', 'PubSec') THEN 'Large'
-      ELSE sao_crm_opp_owner_sales_segment_stamped
-    END                                                                              AS sao_crm_opp_owner_sales_segment_stamped_grouped,
     sao_user_geo__c                                                                  AS sao_crm_opp_owner_geo_stamped,
     sao_user_region__c                                                               AS sao_crm_opp_owner_region_stamped,
     sao_user_area__c                                                                 AS sao_crm_opp_owner_area_stamped,
-    {{ sales_segment_region_grouped('sao_crm_opp_owner_sales_segment_stamped', 'sao_crm_opp_owner_geo_stamped', 'sao_crm_opp_owner_region_stamped') }}
-      AS sao_crm_opp_owner_segment_region_stamped_grouped,
     opportunity_category__c                                                          AS opportunity_category,
     opportunity_health__c                                                            AS opportunity_health,
     NULL                                                                             AS risk_type,
@@ -172,15 +133,6 @@ renamed AS (
     product_details__c                                                               AS product_details,
     product_category__c                                                              AS product_category,
     products_purchased__c                                                            AS products_purchased,
-    CASE
-      WHEN web_portal_purchase__c THEN 'Web Direct'
-      WHEN arr_net__c < 5000 THEN '<5K'
-      WHEN arr_net__c < 25000 THEN '5-25K'
-      WHEN arr_net__c < 100000 THEN '25-100K'
-      WHEN arr_net__c < 250000 THEN '100-250K'
-      WHEN arr_net__c > 250000 THEN '250K+'
-      ELSE 'Missing opportunity_deal_size'
-    END                                                                              AS opportunity_deal_size,
     payment_schedule__c                                                              AS payment_schedule,
     comp_new_logo_override__c                                                        AS comp_new_logo_override,
     is_pipeline_created_eligible_flag__c                                             AS is_pipeline_created_eligible,
@@ -223,18 +175,14 @@ renamed AS (
     x6_awaiting_signature_date__c                                                    AS stage_6_awaiting_signature_date,
     x6_closed_won_date__c                                                            AS stage_6_closed_won_date,
     x7_closed_lost_date__c                                                           AS stage_6_closed_lost_date,
-
-    -- sales segment fields
-    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees_o__c') }}, 'Unknown')
-      AS division_sales_segment_stamped,
+    sales_segmentation_employees_o__c                                                AS division_sales_segment,
     -- channel reporting
     -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6072
     dr_partner_deal_type__c                                                          AS dr_partner_deal_type,
     dr_partner_engagement__c                                                         AS dr_partner_engagement,
     vartopiadrs__dr_deal_reg_id__c                                                   AS dr_deal_id,
     vartopiadrs__primary_registration__c                                             AS dr_primary_registration,
-    {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}
-      AS channel_type,
+    sqs_bucket_engagement                                                            AS sqs_bucket_engagement,
     impartnerprm__partneraccount__c                                                  AS partner_account,
     vartopiadrs__dr_status1__c                                                       AS dr_status,
     distributor__c                                                                   AS distributor,
