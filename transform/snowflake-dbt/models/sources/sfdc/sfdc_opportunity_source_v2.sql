@@ -28,7 +28,7 @@ renamed AS (
     isclosed::BOOLEAN                                                                AS is_closed,
     iswon::BOOLEAN                                                                   AS is_won,
     valid_deal_count__c::FLOAT                                                       AS valid_deal_count,
-    closedate::TIMESTAMP                                                             AS close_date,
+    closedate::DATE                                                                  AS close_date,
     createddate::TIMESTAMP                                                           AS created_date,
     deployment_preference__c                                                         AS deployment_preference,
     sql_source__c::VARCHAR                                                           AS generated_source,
@@ -147,34 +147,23 @@ renamed AS (
     renewal_forecast_category__c                                                     AS renewal_forecast_health,
     startup_type__c                                                                  AS startup_type,
 
-
-
-    -- ************************************
-    -- sales segmentation deprecated fields - 2020-09-03
-    -- left temporary for the sake of MVC and avoid breaking SiSense existing charts
-    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees_o__c') }}, 'Unknown')
-      AS sales_segment,
-    {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp_o__c') }}
-      AS parent_segment,
-      -- ************************************
-
     -- dates in stage fields
-    days_in_0_pending_acceptance__c                                                  AS days_in_0_pending_acceptance,
-    days_in_1_discovery__c                                                           AS days_in_1_discovery,
-    days_in_2_scoping__c                                                             AS days_in_2_scoping,
-    days_in_3_technical_evaluation__c                                                AS days_in_3_technical_evaluation,
-    days_in_4_proposal__c                                                            AS days_in_4_proposal,
-    days_in_5_negotiating__c                                                         AS days_in_5_negotiating,
+    days_in_0_pending_acceptance__c::INT                                             AS days_in_0_pending_acceptance,
+    days_in_1_discovery__c::INT                                                      AS days_in_1_discovery,
+    days_in_2_scoping__c::INT                                                        AS days_in_2_scoping,
+    days_in_3_technical_evaluation__c::INT                                           AS days_in_3_technical_evaluation,
+    days_in_4_proposal__c::INT                                                       AS days_in_4_proposal,
+    days_in_5_negotiating__c::INT                                                    AS days_in_5_negotiating,
 
-    x0_pending_acceptance_date__c                                                    AS stage_0_pending_acceptance_date,
-    x1_discovery_date__c                                                             AS stage_1_discovery_date,
-    x2_scoping_date__c                                                               AS stage_2_scoping_date,
-    x3_technical_evaluation_date__c                                                  AS stage_3_technical_evaluation_date,
-    x4_proposal_date__c                                                              AS stage_4_proposal_date,
-    x5_negotiating_date__c                                                           AS stage_5_negotiating_date,
-    x6_awaiting_signature_date__c                                                    AS stage_6_awaiting_signature_date,
-    x6_closed_won_date__c                                                            AS stage_6_closed_won_date,
-    x7_closed_lost_date__c                                                           AS stage_6_closed_lost_date,
+    x0_pending_acceptance_date__c::DATE                                              AS stage_0_pending_acceptance_date,
+    x1_discovery_date__c::DATE                                                       AS stage_1_discovery_date,
+    x2_scoping_date__c::DATE                                                         AS stage_2_scoping_date,
+    x3_technical_evaluation_date__c::DATE                                            AS stage_3_technical_evaluation_date,
+    x4_proposal_date__c::DATE                                                        AS stage_4_proposal_date,
+    x5_negotiating_date__c::DATE                                                     AS stage_5_negotiating_date,
+    x6_awaiting_signature_date__c::DATE                                              AS stage_6_awaiting_signature_date,
+    x6_closed_won_date__c::DATE                                                      AS stage_6_closed_won_date,
+    x7_closed_lost_date__c::DATE                                                     AS stage_6_closed_lost_date,
     sales_segmentation_employees_o__c                                                AS division_sales_segment,
     -- channel reporting
     -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6072
