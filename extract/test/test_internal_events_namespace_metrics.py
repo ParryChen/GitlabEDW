@@ -557,6 +557,9 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
 
 
 def test_new_transform(sql_generate):
+    """
+    Testing new algorithm with more complex metrics
+    """
     # metrics = {
     #     "key_path": "redis_hll_counters.code_review.i_ee_code_review_merge_request_widget_license_compliance_expand_warning_monthly",
     #     "description": "The count of unique users (monthly) who expanded the License Compliance widget extension in a warning state",
