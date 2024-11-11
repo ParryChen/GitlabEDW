@@ -5,16 +5,16 @@
 
 final AS (
   SELECT
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date                       AS starting_snapshot_fiscal_quarter_date,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_name                      AS starting_snapshot_fiscal_quarter_name_fy,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.dim_crm_current_account_set_hierarchy_sk,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.order_type_grouped,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.sales_qualified_source_name,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.stage_name,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_stage_3_plus,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_stage_4_plus,
-    MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.report_role_level_1,
+    mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_date                       AS starting_snapshot_fiscal_quarter_date,
+    mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_name                      AS starting_snapshot_fiscal_quarter_name_fy,
+    mart_crm_opportunity_daily_snapshot.dim_crm_current_account_set_hierarchy_sk,
+    mart_crm_opportunity_daily_snapshot.order_type,
+    mart_crm_opportunity_daily_snapshot.order_type_grouped,
+    mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
+    mart_crm_opportunity_daily_snapshot.stage_name,
+    mart_crm_opportunity_daily_snapshot.is_stage_3_plus,
+    mart_crm_opportunity_daily_snapshot.is_stage_4_plus,
+    mart_crm_opportunity_daily_snapshot.report_role_level_1,
     COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
     CASE
       WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL
@@ -31,14 +31,14 @@ final AS (
     SUM(open_1plus_net_arr)                            AS starting_arr,
     COUNT(dim_crm_opportunity_id)                      AS count_starting_opps,
     COUNT(DISTINCT dim_crm_opportunity_id)             AS countd_starting_opps
-  FROM prod.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity_daily_snapshot
+  FROM {{ref('mart_crm_opportunity_daily_snapshot')}}
   LEFT JOIN prod.common.dim_date 
-    ON dim_date.date_actual = MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_date
-  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
-             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
-    AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
-    AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
-    AND MART_CRM_OPPORTUNITY_DAILY_SNAPSHOT.close_fiscal_quarter_date IS NOT NULL                       -- has a close date
+    ON dim_date.date_actual = mart_crm_opportunity_daily_snapshot.snapshot_date
+  WHERE (dim_date.fiscal_year = dim_date.current_fiscal_year
+             OR dim_date.fiscal_year = dim_date.current_fiscal_year-1)
+    AND mart_crm_opportunity_daily_snapshot.is_eligible_open_pipeline = TRUE                           -- is eligible open pipe
+    AND mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
+    AND mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date IS NOT NULL                       -- has a close date
     AND dim_date.day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 )
