@@ -154,8 +154,8 @@ final AS (
   LEFT JOIN unioned
     ON fourth_day_flag.starting_opp_id = unioned.dim_crm_opportunity_id
       AND fourth_day_flag.starting_snapshot_fiscal_quarter_date = unioned.snapshot_fiscal_quarter_date
-  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
-             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
+  WHERE (dim_date.fiscal_year = dim_date.current_fiscal_year
+             OR dim_date.fiscal_year = dim_date.current_fiscal_year-1)
       AND COALESCE(reason_for_loss, '') NOT IN ('Debook at Renewal', 'Merged into another opportunity')
 
 )
