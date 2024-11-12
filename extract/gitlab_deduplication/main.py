@@ -11,8 +11,6 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
-file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
-
 
 def build_table_name(
     table_prefix: str = None, table_name: str = None, table_suffix: str = None
@@ -188,18 +186,63 @@ def get_yaml_file(path: str):
             raise
 
 
-def main(table_name: str) -> None:
+def drop_old_backup_table(manifest_dict, table_name) -> None:
     """
+    This function is responsible for dropping the backup tables older than defined  days in manifest file
+    """
+    raw_database = manifest_dict["raw_database"]
+    backup_schema = manifest_dict["generic_info"]["backup_schema"]
+    table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    table_backup_retention = manifest_dict["generic_info"][
+        "backup_retention_policy_in_days"
+    ]
+    _, original_table_name = create_table_name(
+        table_prefix=table_prefix, table_name=table_name
+    )
+    # to replace the `"` from the raw_database as the raw_database is read from the manifest.
+    table_catalog_db = raw_database.replace('"', "")
+    drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.',TABLE_NAME,';')
+                                from {raw_database}.INFORMATION_SCHEMA.TABLES
+                                where TABLE_CATALOG = '{table_catalog_db}'
+                                and TABLE_SCHEMA = '{backup_schema}'
+                                and TABLE_NAME ilike '{original_table_name}%'
+                                and DATEDIFF(day,to_date(CREATED) ,to_date(CURRENT_DATE()) ) > {table_backup_retention}
+                                order by created ASC"""
+    logging.info(f"Drop table query:{drop_table_statement}")
+    # Execute the query
+    drop_query_result = query_executor(snowflake_engine, drop_table_statement)
+    logging.info(f"Tables to be droped: {drop_query_result}")
+    if drop_query_result:
+        for drop_query in drop_query_result:
+            logging.info(f"Dropping table: {drop_query[0]}")
+            drop_query_output = query_executor(snowflake_engine, drop_query[0])
+            logging.info(drop_query_output)
+    else:
+        logging.info(f"No backup tables found older than {table_backup_retention} days")
+
+
+def main(table_name: str, database_type: str) -> None:
+    """
+    Check based on database type and the table name passed in the args to identify which yaml file to read.
     Read table name FROM manifest file and decide if the table exist in the database. Check if the advance metadata column `_task_instance`
     is present in the table.
     Check for backup schema is present in snowflake.
-    Check for old backup table in snowflake and if present check if the creation date is older than 15 days. If yes drop backup table if not create a new backup table.
+    Check for old backup table in snowflake and if present check if the creation date is older than 7 days. If yes drop backup table if not create a new backup table.
     Once the backup is complete, create  table with deduplicate records.
     Swap the table with original table.
     Drop the swapped temp table.
     """
+    logging.info(f"Table name : {table_name}")
+    logging.info(f"Database type : {database_type}")
+
+    if database_type == "gitlab_com":
+        file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
+    else:
+        file_name = "gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml"
     # Process the manifest
-    logging.info(f"Proceeding with table {table_name} for deduplication")
+    logging.info(
+        f"Proceeding with table {table_name} and {file_name} for deduplication"
+    )
     manifest_dict = get_yaml_file(path=file_name)
 
     # Update database name to the manifest for in case of MR branch.
@@ -213,6 +256,11 @@ def main(table_name: str) -> None:
     if create_clone_table:
         create_temp_table(manifest_dict, table_name)
         swap_and_drop_temp_table(manifest_dict, table_name)
+        drop_old_backup_table(manifest_dict, table_name)
+    else:
+        logging.error(
+            f"Backup table creation failed for table: {table_name} and yaml file: {file_name}"
+        )
 
 
 if __name__ == "__main__":
