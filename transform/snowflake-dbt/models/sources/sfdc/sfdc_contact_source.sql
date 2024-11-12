@@ -136,7 +136,8 @@ renamed AS (
     ptp_past_score_group__c AS ptp_past_score_group,
     lead_score_classification__c AS lead_score_classification,
     is_defaulted_trial__c as is_defaulted_trial,
-    {{ sfdc_source_buckets('leadsource') }}
+    sheetload_sfdc_source_buckets_source.source_buckets,
+    sheetload_sfdc_source_buckets_source.net_new_source_categories,
 
     -- worked by
     mql_worked_by_user_name__c AS mql_worked_by_user_id,
@@ -233,6 +234,8 @@ renamed AS (
     systemmodstamp
 
   FROM source
+  LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+    ON source.leadsource = sheetload_sfdc_source_buckets_source.lead_source
 
 )
 
