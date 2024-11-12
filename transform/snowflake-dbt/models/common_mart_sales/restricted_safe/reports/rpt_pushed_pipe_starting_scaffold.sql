@@ -29,13 +29,15 @@ fourth_day AS (
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
-  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
-             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
-    AND is_eligible_open_pipeline = TRUE -- is eligible open pipe
-    AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date --is closing this snapshot quarter on day 4
-    AND close_fiscal_quarter_date IS NOT NULL -- has a close date
-    AND day_of_fiscal_quarter_normalised = 4 -- is four days after first day of quarter
-    AND close_fiscal_quarter_date IS NOT NULL -- has a close date
+  WHERE (
+    dim_date.fiscal_year = dim_date.current_fiscal_year
+    OR dim_date.fiscal_year = dim_date.current_fiscal_year - 1
+  )
+  AND is_eligible_open_pipeline = TRUE -- is eligible open pipe
+  AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date --is closing this snapshot quarter on day 4
+  AND close_fiscal_quarter_date IS NOT NULL -- has a close date
+  AND day_of_fiscal_quarter_normalised = 4 -- is four days after first day of quarter
+  AND close_fiscal_quarter_date IS NOT NULL -- has a close date
 
 ),
 
@@ -66,13 +68,15 @@ base AS (
   FROM mart_crm_opportunity_daily_snapshot
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
-  WHERE (DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR
-             OR DIM_DATE.fiscal_year = dim_date.CURRENT_FISCAL_YEAR-1)
-    AND (
-      snapshot_date = last_day_of_fiscal_quarter -- last day of quarter
-      OR day_of_fiscal_quarter_normalised = 4  --)-- fourth day of quarter)
-      OR (snapshot_day_of_fiscal_quarter % 5 = 0) -- days that are multiple of 5
-    )   
+  WHERE (
+    dim_date.fiscal_year = dim_date.current_fiscal_year
+    OR dim_date.fiscal_year = dim_date.current_fiscal_year - 1
+  )
+  AND (
+    snapshot_date = last_day_of_fiscal_quarter -- last day of quarter
+    OR day_of_fiscal_quarter_normalised = 4  --)-- fourth day of quarter)
+    OR (snapshot_day_of_fiscal_quarter % 5 = 0) -- days that are multiple of 5
+  )
 ),
 
 day_ninety_four AS (
