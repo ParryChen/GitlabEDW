@@ -18,7 +18,6 @@ TEST_PATH = [
 ]
 
 
-
 def create_test_path(folder_list: list) -> None:
     """
     Append test directories to the system path to enable test discovery and execution.
