@@ -96,9 +96,7 @@ class InternalEventsFilterUpload:
         info("Start processing")
         metrics = self.get_metrics()
         filter_keys = self.extract_filter_keys(metrics=metrics)
-        for f in filter_keys:
-            print(f)
-        # self.upload(data=filter_keys)
+        self.upload(data=filter_keys)
         info("Start processing")
 
 
