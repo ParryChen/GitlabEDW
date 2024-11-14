@@ -15,6 +15,10 @@ from utils import Utils
 
 
 class InternalEventsFilterUpload:
+    """
+    Class to upload the data to the internal_events_namespace_filter_keys table.
+    """
+
     def __init__(self):
         self.util = Utils()
         self.metrics_type = "internal_events_namespace_metrics"
@@ -39,13 +43,26 @@ class InternalEventsFilterUpload:
     def extract_filter_keys(self, metrics: list) -> list:
         """
         Extract filter keys from metrics events.
+
+        Args:
+            metrics (list): List of metric dictionaries containing events
+
+        Returns:
+            list: Unique list of tuples containing (property_name, filter_name)
         """
-        filter_keys = []
+        filter_keys = set()
+
         for metric in metrics:
-            for event in metric.get("events", []):
-                if event.get("filter"):
-                    filter_keys.extend(event.get("filter").items())
-        return list(set(filter_keys))
+            events = metric.get("events", [])
+            for event in events:
+                filter_dict = event.get("filter")
+                if filter_dict:
+                    filter_items = (
+                        (str(key), str(value)) for key, value in filter_dict.items()
+                    )
+                    filter_keys.update(filter_items)
+
+        return list(filter_keys)
 
     def list_to_dataframe(self, data: list) -> pd.DataFrame:
         """
@@ -79,8 +96,11 @@ class InternalEventsFilterUpload:
         info("Start processing")
         metrics = self.get_metrics()
         filter_keys = self.extract_filter_keys(metrics=metrics)
-        self.upload(data=filter_keys)
+        for f in filter_keys:
+            print(f)
+        # self.upload(data=filter_keys)
         info("Start processing")
+
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
