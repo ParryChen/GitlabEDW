@@ -50,7 +50,7 @@ class InternalEventsFilterUpload:
         Returns:
             list: Unique list of tuples containing (property_name, filter_name)
         """
-        filter_keys = set()
+        filter_keys: set = set()
 
         for metric in metrics:
             events = metric.get("events", [])
