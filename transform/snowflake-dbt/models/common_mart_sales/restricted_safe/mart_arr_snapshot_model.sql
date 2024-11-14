@@ -40,14 +40,14 @@ WITH snapshot_dates AS (
     SELECT
       arr_month,
       dim_parent_crm_account_id,
-      COALESCE(customer_band_level_1,CASE
+      COALESCE(customer_band_level_1, CASE
         WHEN arr > 5000 THEN 'ARR > $5K'
         WHEN arr <= 5000 THEN 'ARR <= $5K'
       END)                                       AS customer_band_level_1,
-      COALESCE(customer_band_level_2,CASE
+      COALESCE(customer_band_level_2, CASE
         WHEN arr <=5000 THEN '<=$5k'
-        WHEN arr >5000 and arr <=100000 THEN '$5k-$100K'
-        WHEN arr >100000 and arr <=1000000 THEN '$100K-$1M'
+        WHEN  arr <=100000 THEN '$5k-$100K'
+        WHEN  arr <=1000000 THEN '$100K-$1M'
         ELSE '>$1M'
       END)                                       AS customer_band_level_2
     FROM parent_arr
