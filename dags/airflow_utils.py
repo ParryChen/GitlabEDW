@@ -532,7 +532,7 @@ def get_backfill_command(metrics_type: str):
     """
     cmd = f"""
             {clone_repo_cmd} &&
-            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL --metrics_type={metrics_type}
+            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS --metrics_type={metrics_type}
         """
     return cmd
 
@@ -597,7 +597,7 @@ def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> N
     pod_env_vars = service_ping_default_pod_env_vars
     # override default parameters
     pod_env_vars["RUN_DATE"] = run_date.isoformat()
-    pod_env_vars["METRICS_BACKFILL"] = metrics
+    pod_env_vars["METRICS"] = metrics
 
     pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
 

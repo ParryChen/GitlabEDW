@@ -5,7 +5,7 @@ Name: INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR
 Content:
 {"start_date": "2022-10-01",
  "end_date": "2022-10-25",
- "metrics_backfill": ['metric_x_last_28_days','some_other_metrics','3rd.metrics'] # this is passed as a list of metrics
+ "metrics": ['metric_x_last_28_days','some_other_metrics','3rd.metrics'] # this is passed as a list of metrics
 }
 """
 
@@ -43,7 +43,7 @@ if BACKFILL_PARAMETERS:
     )
 
     for run_date in get_run_dates(start=start_date, end=end_date):
-        metrics = BACKFILL_PARAMETERS.get("metrics_backfill")
+        metrics = BACKFILL_PARAMETERS.get("metrics")
         generate_backfill_task(
             dag=dag, metrics_type=metrics_type, metrics=metrics, run_date=run_date
         )

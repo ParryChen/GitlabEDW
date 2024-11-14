@@ -150,11 +150,13 @@ class SQLGenerate:
                 "  WHERE 1=1 "
             )
             additional_filter = ""
+
             for filter in filters:
-                for column, value in filter.items():
-                    additional_filter += (
-                        f"AND event_{column} = {self.util.quoted(value)} "
-                    )
+                if filter:
+                    for column, value in filter.items():
+                        additional_filter += (
+                            f"AND event_{column} = {self.util.quoted(value)} "
+                        )
 
             res += additional_filter
             res += ") "
@@ -184,6 +186,9 @@ class SQLGenerate:
         )
 
         # Generate WHERE clause for metrics
+        if not metrics.get('key_path'):
+            raise KeyError("key_path is a mandatory item in the metrics definition")
+
         res += f"WHERE metrics_path = {self.util.quoted(metrics.get('key_path'))} "
         # Generate list of event, if any
         res += self.get_event_list(metrics=metrics)

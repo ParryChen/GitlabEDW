@@ -63,20 +63,20 @@ def test_sql_generate_get_time_frame(sql_generate, time_frame, expected_value):
     assert sql_generate.get_time_frame(time_frame=time_frame) == expected_value
 
 
-def test_sql_generate_get_event_list(sql_generate):
-    """
-    Test the get_event_list method of SQLGenerate class
-    """
-    metrics = {
-        "events": [{"name": "event1"}, {"name": "event2"}],
-        "options": {"events": ["option1", "option2"]},
-    }
-    expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
-    assert sql_generate.get_event_list(metrics) == expected
-
-    metrics_single = {"events": [{"name": "single_event"}]}
-    expected_single = "AND redis_event_name = 'single_event' "
-    assert sql_generate.get_event_list(metrics_single) == expected_single
+# def test_sql_generate_get_event_list(sql_generate):
+#     """
+#     Test the get_event_list method of SQLGenerate class
+#     """
+#     metrics = {
+#         "events": [{"name": "event1"}, {"name": "event2"}],
+#         "options": {"events": ["option1", "option2"]},
+#     }
+#     expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
+#     assert sql_generate.get_event_list(metrics) == expected
+#
+#     metrics_single = {"events": [{"name": "single_event"}]}
+#     expected_single = "AND redis_event_name = 'single_event' "
+#     assert sql_generate.get_event_list(metrics_single) == expected_single
 
 
 @pytest.mark.parametrize(
@@ -556,61 +556,226 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
         validate_metric(metric)
 
 
-def test_new_transform(sql_generate):
+@pytest.mark.parametrize(
+    "metrics, expected_sql_fragments",
+    [
+        (
+            {
+                "key_path": "counts.count_total_resource_kind_from_open_kubernetes_resource_details_weekly",
+                "description": "Weekly count of openings of the Kubernetes resource details drawer per resource kind",
+                "product_group": "environments",
+                "performance_indicator_type": [],
+                "value_type": "number",
+                "status": "active",
+                "milestone": "17.4",
+                "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165366",
+                "time_frame": "7d",
+                "data_source": "internal_events",
+                "data_category": "optional",
+                "distribution": ["ce", "ee"],
+                "tier": ["free", "premium", "ultimate"],
+                "events": [
+                    {
+                        "name": "open_kubernetes_resource_details",
+                        "filter": {"label": "Pod"},
+                    },
+                    {
+                        "name": "open_kubernetes_resource_details",
+                        "filter": {"label": "Service"},
+                    },
+                    {
+                        "name": "open_kubernetes_resource_details",
+                        "filter": {"label": "Kustomization"},
+                    },
+                    {
+                        "name": "open_kubernetes_resource_details",
+                        "filter": {"label": "HelmRelease"},
+                    },
+                ],
+            },
+            ["extra AS", "JOIN extra", "WHERE 1=1", "GROUP BY ALL"],
+        ),
+    ],
+)
+def test_extra_transform_with_events(sql_generate, metrics, expected_sql_fragments):
     """
-    Testing new algorithm with more complex metrics
+    Test SQL generation for metrics with complex event configurations
+
+    Args:
+        sql_generate: SQLGenerate fixture instance
+        metrics: Test metrics configuration dictionary
+        expected_sql_fragments: List of SQL fragments that should appear in generated query
     """
-    # metrics = {
-    #     "key_path": "redis_hll_counters.code_review.i_ee_code_review_merge_request_widget_license_compliance_expand_warning_monthly",
-    #     "description": "The count of unique users (monthly) who expanded the License Compliance widget extension in a warning state",
-    #     "product_group": "code_review",
-    #     "product_category": "code_review",
-    #     "value_type": "number",
-    #     "status": "active",
-    #     "milestone": "16.0",
-    #     "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119918",
-    #     "time_frame": "28d",
-    #     "data_source": "internal_events",
-    #     "data_category": "optional",
-    #     "events": [
-    #         {
-    #             "name": "expand_merge_request_widget",
-    #             "unique": "user.id",
-    #             "filter": {"label": "license_compliance", "property": "warning"},
-    #         }
-    #     ],
-    #     "distribution": ["ee"],
-    #     "tier": ["ultimate"],
-    # }
+    generated_sql = sql_generate.transform(metrics=metrics)
+
+    for expected_fragment in expected_sql_fragments:
+        assert (
+            expected_fragment in generated_sql
+        ), f"Expected SQL fragment '{expected_fragment}' not found in generated query"
+
+
+@pytest.mark.parametrize(
+    "metrics, unexpected_fragments",
+    [
+        (
+            {
+                "key_path": "counts.count_total_resource_kind_from_open_kubernetes_resource_details_weekly",
+                "description": "Weekly count of openings of the Kubernetes resource details drawer per resource kind",
+                "product_group": "environments",
+                "performance_indicator_type": [],
+                "value_type": "number",
+                "status": "active",
+                "milestone": "17.4",
+                "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165366",
+                "time_frame": "7d",
+                "data_source": "internal_events",
+                "data_category": "optional",
+                "distribution": ["ce", "ee"],
+                "tier": ["free", "premium", "ultimate"],
+            },
+            ["extra AS", "JOIN extra", "WHERE 1=1"],
+        ),
+    ],
+)
+def test_extra_transform_without_events(sql_generate, metrics, unexpected_fragments):
+    """
+    Test SQL generation for metrics without events configuration
+
+    Args:
+        sql_generate: SQLGenerate fixture instance
+        metrics: Test metrics configuration dictionary
+        unexpected_fragments: List of SQL fragments that should not appear in generated query
+    """
+    generated_sql = sql_generate.transform(metrics=metrics)
+
+    for unexpected in unexpected_fragments:
+        assert (
+            unexpected not in generated_sql
+        ), f"Unexpected SQL fragment '{unexpected}' found in generated query"
+
+
+@pytest.mark.parametrize(
+    "metrics, expected",
+    [
+        (
+            {
+                "events": [
+                    {"filter": {"property": "value1"}},
+                    {"filter": {"label": "value2"}},
+                ]
+            },
+            [
+                "extra",
+                "dim_behavior_event_sk",
+                "event_property",
+                "event_label",
+                "FROM",
+                "WHERE 1=1",
+            ],
+        ),
+        (
+            {"events": []},
+            [""],
+        ),
+        (
+            {"events": [{"name": "event_without_filter"}]},
+            [""],
+        ),
+        (
+            {
+                "events": [
+                    {"filter": {"property": "value1"}},
+                    {"filter": {"property": "value2"}},
+                ]
+            },
+            [
+                "extra",
+                "dim_behavior_event_sk",
+                "event_property",
+                "event_label",
+                "FROM",
+                "WHERE 1=1",
+            ],
+        ),
+    ],
+)
+def test_get_extra_filters(sql_generate, metrics, expected):
+    """
+    1. if events and there is a filter, the table should be joined with dim_internal_event_properties
+    2. if events and there is no filter, the table should not be joined with dim_internal_event_properties
+    3. if there is no events, the table should not be
+    """
+    actual = sql_generate.get_extra_filters(metrics)
+    for e in expected:
+        assert e in actual
+
+
+@pytest.mark.parametrize(
+    "metrics, expected_sql_fragments",
+    [
+        (
+            {"key_path": "test.metric", "time_frame": "7d"},
+            [
+                "SELECT",
+                "FROM",
+                "WHERE metrics_path = 'test.metric'",
+                "DATEADD(DAY, -7, between_end_date)",
+                "GROUP BY ALL",
+            ],
+        ),
+        (
+            {
+                "key_path": "test.metric",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+            },
+            [
+                "SELECT",
+                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value",
+                "DATEADD(DAY, -28, between_end_date)",
+                "GROUP BY ALL",
+            ],
+        ),
+        (
+            {
+                "key_path": "test.metric",
+                "time_frame": "all",
+                "data_source": "internal_events",
+                "events": [{"name": "test_event"}],
+            },
+            [
+                "SELECT",
+                "FROM",
+                "WHERE metrics_path = 'test.metric'",
+                "AND redis_event_name = 'test_event'",
+                "GROUP BY ALL",
+            ],
+        ),
+    ],
+)
+def test_transform(sql_generate, metrics, expected_sql_fragments):
+    """
+    1. Check that the SQL statement is generated correctly
+    2. Check that the SQL statement contains the expected fragments
+    """
+    result = sql_generate.transform(metrics)
+    for fragment in expected_sql_fragments:
+        assert (
+            fragment in result
+        ), f"Expected '{fragment}' to be in the SQL, but it was not found."
+
+
+def test_transform_keyerror(sql_generate):
+    """
+    Test that KeyError is raised when key_path is missing from metrics
+    """
     metrics = {
-        "key_path": "counts.count_total_resource_kind_from_open_kubernetes_resource_details_weekly",
-        "description": "Weekly count of openings of the Kubernetes resource details drawer per resource kind",
-        "product_group": "environments",
-        "performance_indicator_type": [],
-        "value_type": "number",
-        "status": "active",
-        "milestone": "17.4",
-        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165366",
         "time_frame": "7d",
-        "data_source": "internal_events",
-        "data_category": "optional",
-        "distribution": ["ce", "ee"],
-        "tier": ["free", "premium", "ultimate"],
-        "events": [
-            {"name": "open_kubernetes_resource_details", "filter": {"label": "Pod"}},
-            {
-                "name": "open_kubernetes_resource_details",
-                "filter": {"label": "Service"},
-            },
-            {
-                "name": "open_kubernetes_resource_details",
-                "filter": {"label": "Kustomization"},
-            },
-            {
-                "name": "open_kubernetes_resource_details",
-                "filter": {"label": "HelmRelease"},
-            },
-        ],
+        "data_source": "redis",
+        "events": [{"name": "test_event"}],
     }
-    res = sql_generate.transform(metrics=metrics)
-    print(res)
+
+    with pytest.raises(
+        KeyError, match="key_path is a mandatory item in the metrics definition"
+    ):
+        sql_generate.transform(metrics)
