@@ -16,6 +16,7 @@ from airflow_utils import (
     service_ping_default_args,
     service_ping_default_pod_env_vars,
 )
+from kubernetes_helpers import get_affinity, get_toleration
 
 metrics_type = "internal_events_namespace_metrics"
 config = service_ping_dag_config[metrics_type]
@@ -47,8 +48,8 @@ internal_events_filter_upload = KubernetesPodOperator(
     secrets=service_ping_dag_secrets,
     env_vars=pod_env_vars,
     arguments=[internal_events_filter_upload_cmd],
-    affinity=get_affinity(config["affinity"]["usage_ping"]),
-    tolerations=get_toleration(config["toleration"]["usage_ping"]),
+    affinity=get_affinity(config["affinity"]["namespace"]),
+    tolerations=get_toleration(config["toleration"]["namespace"]),
     dag=dag,
 )
 

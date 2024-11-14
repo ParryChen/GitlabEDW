@@ -3,7 +3,7 @@ Module to upload data to the internal_events_namespace_filter_keys table.
 """
 
 import sys
-from logging import basicConfig
+from logging import basicConfig, info
 
 import pandas as pd
 import yaml
@@ -27,9 +27,11 @@ class InternalEventsFilterUpload:
         2. Transform YML to JSON
         3. Transform JSON to SQL
         """
+        info("...Start get_metrics")
         metrics_raw = self.util.get_response(url=self.internal_events.url)
         metrics_prepared = yaml.safe_load(metrics_raw.text)
         metrics_prepared = self.internal_events.filter_metrics(metrics=metrics_prepared)
+        info("...End get_metrics")
 
         return metrics_prepared
 
@@ -58,12 +60,14 @@ class InternalEventsFilterUpload:
         2. Upload data to internal_events_namespace_filter_keys table
         3. Close connection
         """
+        info("...Start uploading data")
         connection = self.engine_factory.connect()
         self.engine_factory.upload_to_snowflake(
             connection, data=self.list_to_dataframe(data)
         )
         connection.close()
         self.engine_factory.dispose()
+        info("...End uploading data")
 
     def run(self):
         """
@@ -71,10 +75,11 @@ class InternalEventsFilterUpload:
         2. Extract filter keys from metrics
         3. Upload data to internal_events_namespace_filter_keys table
         """
+        info("Start processing")
         metrics = self.get_metrics()
         filter_keys = self.extract_filter_keys(metrics=metrics)
         self.upload(data=filter_keys)
-
+        info("Start processing")
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
