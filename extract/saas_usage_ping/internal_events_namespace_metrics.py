@@ -154,6 +154,7 @@ class SQLGenerate:
             for filter in filters:
                 if filter:
                     for column, value in filter.items():
+
                         additional_filter += (
                             f"AND event_{column} = {self.util.quoted(value)} "
                         )
