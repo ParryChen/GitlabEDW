@@ -36,14 +36,14 @@ dag = DAG(
 internal_events_filter_upload_cmd = f"""
     {clone_repo_cmd} &&
     cd analytics/extract/saas_usage_ping/ &&
-    python3 internal_events_filter_upload.py
+    python3 internal_events_filter_upload.py run
 """
 
 internal_events_filter_upload = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE,
-    task_id=config["task_name_usage_ping"],
-    name=config["task_name_usage_ping"],
+    task_id="internal_events_filter_upload",
+    name="internal_events_filter_upload",
     secrets=service_ping_dag_secrets,
     env_vars=pod_env_vars,
     arguments=[internal_events_filter_upload_cmd],

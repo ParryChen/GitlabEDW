@@ -1,14 +1,20 @@
+"""
+Module to upload data to the internal_events_namespace_filter_keys table.
+"""
+
+import sys
 from logging import basicConfig
 
 import pandas as pd
-from fire import Fire
-import sys
-from utils import Utils
-from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 import yaml
-from engine_factory import EngineFactory
+from fire import Fire
 
-class InternalEventsFilterUpload():
+from engine_factory import EngineFactory
+from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
+from utils import Utils
+
+
+class InternalEventsFilterUpload:
     def __init__(self):
         self.util = Utils()
         self.metrics_type = "internal_events_namespace_metrics"
@@ -16,6 +22,11 @@ class InternalEventsFilterUpload():
         self.engine_factory = EngineFactory()
 
     def get_metrics(self) -> dict:
+        """
+        1. Get metrics definition from API
+        2. Transform YML to JSON
+        3. Transform JSON to SQL
+        """
         metrics_raw = self.util.get_response(url=self.internal_events.url)
         metrics_prepared = yaml.safe_load(metrics_raw.text)
         metrics_prepared = self.internal_events.filter_metrics(metrics=metrics_prepared)
@@ -23,7 +34,9 @@ class InternalEventsFilterUpload():
         return metrics_prepared
 
     def extract_filter_keys(self, metrics: list) -> list:
-        """Extract filter keys from metrics events."""
+        """
+        Extract filter keys from metrics events.
+        """
         filter_keys = []
         for metric in metrics:
             for event in metric.get("events", []):
@@ -31,23 +44,38 @@ class InternalEventsFilterUpload():
                     filter_keys.extend(event.get("filter").items())
         return list(set(filter_keys))
 
-    def list_to_dataframe(self, data:list)->pd.DataFrame:
-        return pd.DataFrame(data, columns=['PROPERTY_NAME', "FILTER_NAME"])
+    def list_to_dataframe(self, data: list) -> pd.DataFrame:
+        """
+        Convert list to dataframe
+        Input: [1,2]
+        output df([1,2)]
+        """
+        return pd.DataFrame(data, columns=["PROPERTY_NAME", "FILTER_NAME"])
 
-
-    def upload(self, data:list) -> None:
+    def upload(self, data: list) -> None:
+        """
+        1. Generate connection
+        2. Upload data to internal_events_namespace_filter_keys table
+        3. Close connection
+        """
         connection = self.engine_factory.connect()
-        self.engine_factory.upload_to_snowflake(connection, data=self.list_to_dataframe(data))
+        self.engine_factory.upload_to_snowflake(
+            connection, data=self.list_to_dataframe(data)
+        )
         connection.close()
         self.engine_factory.dispose()
 
-
     def run(self):
+        """
+        1. Extract metrics from API
+        2. Extract filter keys from metrics
+        3. Upload data to internal_events_namespace_filter_keys table
+        """
         metrics = self.get_metrics()
         filter_keys = self.extract_filter_keys(metrics=metrics)
         self.upload(data=filter_keys)
 
+
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     Fire(InternalEventsFilterUpload)
-

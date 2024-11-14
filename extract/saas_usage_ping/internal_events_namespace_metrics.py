@@ -187,7 +187,7 @@ class SQLGenerate:
         )
 
         # Generate WHERE clause for metrics
-        if not metrics.get('key_path'):
+        if not metrics.get("key_path"):
             raise KeyError("key_path is a mandatory item in the metrics definition")
 
         res += f"WHERE metrics_path = {self.util.quoted(metrics.get('key_path'))} "
