@@ -18,6 +18,7 @@ class InternalEventsFilterUpload:
     def __init__(self):
         self.util = Utils()
         self.metrics_type = "internal_events_namespace_metrics"
+        self.table_name = "internal_events_namespace_filter_keys"
         self.internal_events = InternalEventsNamespaceMetrics()
         self.engine_factory = EngineFactory()
 
@@ -63,7 +64,7 @@ class InternalEventsFilterUpload:
         info("...Start uploading data")
         connection = self.engine_factory.connect()
         self.engine_factory.upload_to_snowflake(
-            connection, data=self.list_to_dataframe(data)
+            table_name=self.table_name, data=self.list_to_dataframe(data)
         )
         connection.close()
         self.engine_factory.dispose()
