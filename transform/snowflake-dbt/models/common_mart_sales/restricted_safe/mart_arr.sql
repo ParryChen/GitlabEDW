@@ -197,11 +197,11 @@ WITH dim_billing_account AS (
       WHEN arr > 5000 THEN 'ARR > $5K'
       WHEN arr <= 5000 THEN 'ARR <= $5K'
     END           AS arr_band_calc,
-    arr_band_calc AS customer_band_level_1,
+    arr_band_calc AS customer_band_level_1, -- we need to keep the originally names field for now, so we dont break things downstream.
     CASE
       WHEN arr <= 5000 THEN '<=$5k'
-      WHEN arr > 5000 AND arr <= 100000 THEN '$5k-$100K'
-      WHEN arr > 100000 AND arr <= 1000000 THEN '$100K-$1M'
+      WHEN arr <= 100000 THEN '$5k-$100K'
+      WHEN arr <= 1000000 THEN '$100K-$1M'
       ELSE '>$1M'
     END           AS customer_band_level_2
 
@@ -213,9 +213,9 @@ final_table AS (
 
   SELECT
     cohort_diffs.*,
-    arr_band_calc,
-    customer_band_level_1,
-    customer_band_level_2
+    parent_arr_band_calc.arr_band_calc,
+    parent_arr_band_calc.customer_band_level_1,
+    parent_arr_band_calc.customer_band_level_2
   FROM cohort_diffs
   LEFT JOIN parent_arr_band_calc
     ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
