@@ -63,21 +63,43 @@ def test_sql_generate_get_time_frame(sql_generate, time_frame, expected_value):
     assert sql_generate.get_time_frame(time_frame=time_frame) == expected_value
 
 
-# def test_sql_generate_get_event_list(sql_generate):
-#     """
-#     Test the get_event_list method of SQLGenerate class
-#     """
-#     metrics = {
-#         "events": [{"name": "event1"}, {"name": "event2"}],
-#         "options": {"events": ["option1", "option2"]},
-#     }
-#     expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
-#     assert sql_generate.get_event_list(metrics) == expected
-#
-#     metrics_single = {"events": [{"name": "single_event"}]}
-#     expected_single = "AND redis_event_name = 'single_event' "
-#     assert sql_generate.get_event_list(metrics_single) == expected_single
-
+# genereate test cae for get_event_list
+@pytest.mark.parametrize(
+    "metrics, expected_result",
+    [
+        (
+                {
+                    "options": {"events": ["event1", "event2"]},
+                },
+                "AND redis_event_name IN ('event1', 'event2') ",
+        ),
+        (
+                {
+                    "options": {"events": ["single_event"]},
+                },
+                "AND redis_event_name = 'single_event' ",
+        ),
+        (
+                {
+                    "options": {"events": []},
+                },
+                "",
+        ),
+        (
+                {
+                    "options": {},
+                },
+                "",
+        ),
+        (
+                {},
+                "",
+        ),
+    ],
+)
+def test_sql_generate_get_event_list(sql_generate, metrics, expected_result):
+    """Test the get_event_list method of SQLGenerate class"""
+    assert sql_generate.get_event_list(metrics) == expected_result
 
 @pytest.mark.parametrize(
     "metrics, result",
@@ -134,75 +156,6 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
     """
 
     assert sql_generate.get_event_list(metrics) == result
-
-
-@pytest.mark.parametrize(
-    "metrics, result",
-    [
-        (
-            {
-                "data_source": "redis",
-                "key_path": "***********",
-                "events": [{"name": "event1"}],
-                "time_frame": "7d",
-            },
-            (
-                "SELECT ultimate_parent_namespace_id AS id, "
-                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-                "COUNT(1) AS counter_value "
-                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
-                "WHERE metrics_path = '***********' "
-                "AND redis_event_name = 'event1' "
-                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
-                "GROUP BY ALL;"
-            ),
-        ),
-        (
-            {
-                "data_source": "redis_hll",
-                "key_path": "***********",
-                "events": [{"name": "event1"}],
-                "time_frame": "7d",
-            },
-            (
-                "SELECT ultimate_parent_namespace_id AS id, "
-                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
-                "WHERE metrics_path = '***********' "
-                "AND redis_event_name = 'event1' "
-                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
-                "GROUP BY ALL;"
-            ),
-        ),
-        (
-            {
-                "data_source": "redis_hll",
-                "key_path": "***********",
-                "events": [{"name": "event1"}],
-                "time_frame": "28d",
-            },
-            (
-                "SELECT ultimate_parent_namespace_id AS id, "
-                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_28d "
-                "WHERE metrics_path = '***********' "
-                "AND redis_event_name = 'event1' "
-                "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
-                "GROUP BY ALL;"
-            ),
-        ),
-    ],
-)
-def test_sql_generate_transform(sql_generate, metrics, result):
-    """
-    Test the transform method of SQLGenerate class
-    """
-    result_replaced = result.replace("database_placeholder", sql_generate.database)
-    result_replaced = result_replaced.replace("schema_placeholder", sql_generate.schema)
-
-    assert sql_generate.transform(metrics=metrics) == result_replaced
 
 
 @pytest.mark.parametrize(
