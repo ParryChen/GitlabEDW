@@ -68,38 +68,39 @@ def test_sql_generate_get_time_frame(sql_generate, time_frame, expected_value):
     "metrics, expected_result",
     [
         (
-                {
-                    "options": {"events": ["event1", "event2"]},
-                },
-                "AND redis_event_name IN ('event1', 'event2') ",
+            {
+                "options": {"events": ["event1", "event2"]},
+            },
+            "AND redis_event_name IN ('event1', 'event2') ",
         ),
         (
-                {
-                    "options": {"events": ["single_event"]},
-                },
-                "AND redis_event_name = 'single_event' ",
+            {
+                "options": {"events": ["single_event"]},
+            },
+            "AND redis_event_name = 'single_event' ",
         ),
         (
-                {
-                    "options": {"events": []},
-                },
-                "",
+            {
+                "options": {"events": []},
+            },
+            "",
         ),
         (
-                {
-                    "options": {},
-                },
-                "",
+            {
+                "options": {},
+            },
+            "",
         ),
         (
-                {},
-                "",
+            {},
+            "",
         ),
     ],
 )
 def test_sql_generate_get_event_list(sql_generate, metrics, expected_result):
     """Test the get_event_list method of SQLGenerate class"""
     assert sql_generate.get_event_list(metrics) == expected_result
+
 
 @pytest.mark.parametrize(
     "metrics, result",

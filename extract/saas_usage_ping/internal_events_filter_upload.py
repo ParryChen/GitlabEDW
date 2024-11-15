@@ -21,10 +21,10 @@ class InternalEventsFilterUpload:
 
     def __init__(self):
         self.util = Utils()
-        self.metrics_type = "internal_events_namespace_metrics"
-        self.table_name = "internal_events_namespace_filter_keys"
         self.internal_events = InternalEventsNamespaceMetrics()
         self.engine_factory = EngineFactory()
+        self.metrics_type = "internal_events_namespace_metrics"
+        self.table_name = self.util.config[self.metrics_type]
 
     def get_metrics(self) -> dict:
         """
