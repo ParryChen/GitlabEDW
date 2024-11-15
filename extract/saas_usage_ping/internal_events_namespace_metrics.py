@@ -60,13 +60,13 @@ class SQLGenerate:
         if options and options.get("events", None):
             events_list.extend(options.get("events"))
 
-        events_list = list(set(events_list))
+        events_list = sorted(list(set(events_list)))
 
         if events_list:
             if len(events_list) == 1:
                 res += f"AND redis_event_name = {self.util.quoted(events_list[0])} "
             else:
-                res += f"AND redis_event_name IN ({','.join([self.util.quoted(event) for event in events_list])}) "
+                res += f"AND redis_event_name IN ({', '.join([self.util.quoted(event) for event in events_list])}) "
         return res
 
     @staticmethod
