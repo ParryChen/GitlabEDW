@@ -72,7 +72,7 @@ WITH prep_merge_request AS (
       commits_count,
       hours_to_merged_status,
       is_deleted,
-      is_deleted_updated_at
+      is_deleted_updated_at AS new_alias
 
     FROM {{ ref('prep_merge_request') }}
 
