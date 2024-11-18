@@ -55,7 +55,8 @@ WITH source AS (
         iqm_submitted_by_role__c                        AS iqm_submitted_by_role,
 
         type                                            AS sales_type,
-        {{  sfdc_source_buckets('leadsource') }}
+        sheetload_sfdc_source_buckets_source.source_buckets,
+        sheetload_sfdc_source_buckets_source.net_new_source_categories,
         stagename                                       AS stage_name,
         {{ deal_path_cleaning('deal_path__c') }}        AS deal_path,
 
@@ -300,6 +301,8 @@ WITH source AS (
         recordtypeid                                    AS record_type_id
 
       FROM source
+      LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+        ON source.leadsource = sheetload_sfdc_source_buckets_source.lead_source
   )
 
 SELECT *

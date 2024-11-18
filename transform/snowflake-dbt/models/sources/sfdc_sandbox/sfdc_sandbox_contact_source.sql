@@ -124,7 +124,8 @@ renamed AS (
     pqlnamespaceusers__c AS pql_namespace_users,
     pql_product_qualified_lead__c AS is_product_qualified_lead,
     ptp_is_ptp_contact__c AS is_ptp_contact,
-    {{ sfdc_source_buckets('leadsource') }}
+    sheetload_sfdc_source_buckets_source.source_buckets,
+    sheetload_sfdc_source_buckets_source.net_new_source_categories,
 
 
     -- account demographics fields
@@ -173,6 +174,8 @@ renamed AS (
     systemmodstamp
 
   FROM source
+  LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+    ON source.leadsource = sheetload_sfdc_source_buckets_source.lead_source
 
 )
 

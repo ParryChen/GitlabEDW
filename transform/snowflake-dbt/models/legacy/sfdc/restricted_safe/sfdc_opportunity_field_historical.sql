@@ -126,7 +126,8 @@ WITH date_spine AS (
                 'Unknown')
                                          AS sales_segment,
       type                               AS sales_type,
-      {{  sfdc_source_buckets('leadsource') }}
+      sheetload_sfdc_source_buckets_source.source_buckets,
+      sheetload_sfdc_source_buckets_source.net_new_source_categories,
       stagename                          AS stage_name,
       {{sfdc_deal_size('incremental_acv_2__c::FLOAT', 'deal_size')}},
       forecastcategoryname               AS forecast_category_name,
@@ -162,6 +163,8 @@ WITH date_spine AS (
       AND (cleaned.valid_to::DATE > date_spine.date_actual OR cleaned.valid_to IS NULL)
     LEFT JOIN net_arr_net_iacv_conversion_factors
       ON cleaned.opportunity_id = net_arr_net_iacv_conversion_factors.opportunity_id
+    LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+      ON cleaned.leadsource = sheetload_sfdc_source_buckets_source.lead_source
 
 )
 

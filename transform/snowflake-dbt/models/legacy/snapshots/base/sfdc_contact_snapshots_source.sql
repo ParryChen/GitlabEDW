@@ -113,7 +113,8 @@ WITH source AS (
     last_transfer_date_time__c AS last_transfer_date_time,
     time_from_last_transfer_to_sequence__c AS time_from_last_transfer_to_sequence,
     time_from_mql_to_last_transfer__c AS time_from_mql_to_last_transfer,
-    {{ sfdc_source_buckets('leadsource') }}
+    sheetload_sfdc_source_buckets_source.source_buckets,
+    sheetload_sfdc_source_buckets_source.net_new_source_categories,
 
 
     -- account demographics fields
@@ -168,6 +169,9 @@ WITH source AS (
     dbt_valid_to
 
   FROM source
+  LEFT JOIN {{ ref('sheetload_sfdc_source_buckets_source') }}
+    ON source.leadsource = sheetload_sfdc_source_buckets_source.lead_source
+
 )
 
 SELECT *
