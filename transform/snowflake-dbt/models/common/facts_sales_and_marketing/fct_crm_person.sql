@@ -44,8 +44,8 @@ WITH account_dims_mapping AS (
       last_worked_by_datetime,
 
     -- six_qa_boost
-      6qa_score_boost_date_max,
-      6qa_score_boost_date_min,
+      six_qa_score_boost_date_max,
+      six_qa_score_boost_date_min,
       
     --Groove
       groove_last_engagement_datetime,

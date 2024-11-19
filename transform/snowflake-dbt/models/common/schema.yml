@@ -444,7 +444,7 @@ models:
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
-      - name: received_6qa_score_boost_flag
+      - name: received_six_qa_score_boost_flag
         description: Boolean field showing whether or not a record received a 6qa score boost
 
   - name: dim_crm_user
@@ -1665,9 +1665,9 @@ models:
         description: This field indicates the number of days that passed since this user started a trial.
       - name: is_partner_recalled
         description: A boolean field from Salesforce on the lead and contact, these are persons taken back by GitLab when the person was previously passed to partners. The partner had exceeded the time period in which they were supposed to qualify the lead, so they return to GitLab’s possession
-      - name: 6qa_score_boost_date_max
+      - name: six_qa_score_boost_date_max
         description: The most recent date that a record received a 6qa score boost
-      - name: 6qa_score_boost_date_min
+      - name: six_qa_score_boost_date_min
         description: The first date that a record received a 6qa score boost
 
   - name: fct_saas_product_usage_metrics_monthly

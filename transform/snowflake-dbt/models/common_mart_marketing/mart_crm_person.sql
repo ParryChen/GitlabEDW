@@ -260,9 +260,9 @@
       dim_crm_person.last_worked_by_user_id,
 
     -- six_qa_boost
-      dim_crm_person.received_6qa_score_boost_flag,
-      fct_crm_person.6qa_score_boost_date_max,
-      fct_crm_person.6qa_score_boost_date_min,
+      dim_crm_person.received_six_qa_score_boost_flag,
+      fct_crm_person.six_qa_score_boost_date_max,
+      fct_crm_person.six_qa_score_boost_date_min,
 
       --Groove
       dim_crm_person.groove_email,

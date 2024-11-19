@@ -161,7 +161,7 @@ WITH final AS (
       is_groove_converted,
 
     -- six_qa_boost
-      received_6qa_score_boost_flag,
+      received_six_qa_score_boost_flag,
        
     --MQL and Most Recent Touchpoint info
       bizible_mql_touchpoint_id,
