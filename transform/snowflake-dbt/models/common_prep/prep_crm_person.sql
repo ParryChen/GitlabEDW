@@ -37,6 +37,18 @@ WITH biz_person AS (
       six_sense_segments
     FROM {{ref('sfdc_account_source')}}
 
+), six_qa_boost AS (
+
+  SELECT
+    dim_marketo_person_id,
+    TRUE AS received_6qa_score_boost_flag,
+    MAX(activity_date) AS 6qa_score_boost_date_max,
+    MIN(activity_date) AS 6qa_score_boost_date_min
+  FROM {{ref('prep_marketo_activity')}}
+  WHERE activity_type = '6QA Boost'
+    AND scored_action = '6QA Boost'
+  GROUP BY 1,2
+
 ), crm_tasks AS (
 
     SELECT 
@@ -602,6 +614,11 @@ WITH biz_person AS (
         ELSE FALSE
       END AS is_exclude_from_reporting,
 
+    -- six_qa_boost
+      six_qa_boost.received_6qa_score_boost_flag,
+      six_qa_boost.6qa_score_boost_date_max,
+      six_qa_boost.6qa_score_boost_date_min,
+
     --MQL and Most Recent Touchpoint info
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_date,
@@ -626,6 +643,8 @@ WITH biz_person AS (
       ON two_letter_person_first_country = LOWER(prep_location_country.iso_2_country_code)
       -- Only join when the value is 2 letters
       AND LEN(two_letter_person_first_country) = 2
+    LEFT JOIN six_qa_boost
+      ON crm_person_final.marketo_lead_id=six_qa_boost.dim_marketo_person_id
     WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 
 )
@@ -635,5 +654,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-10-07"
+    updated_date="2024-11-19"
 ) }}

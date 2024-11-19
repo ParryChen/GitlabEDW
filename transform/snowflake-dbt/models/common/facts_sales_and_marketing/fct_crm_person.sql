@@ -42,6 +42,10 @@ WITH account_dims_mapping AS (
       propensity_to_purchase_score_date,
       last_worked_by_date,
       last_worked_by_datetime,
+
+    -- six_qa_boost
+      6qa_score_boost_date_max,
+      6qa_score_boost_date_min,
       
     --Groove
       groove_last_engagement_datetime,
@@ -348,6 +352,10 @@ WITH account_dims_mapping AS (
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
 
+    -- six_qa_boost
+      crm_person.6qa_score_boost_date_max,
+      crm_person.6qa_score_boost_date_min,
+
     --Groove
       crm_person.groove_last_engagement_datetime,
       crm_person.groove_active_flows_count,
@@ -506,5 +514,5 @@ WITH account_dims_mapping AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-01",
-    updated_date="2024-10-07"
+    updated_date="2024-11-19"
 ) }}

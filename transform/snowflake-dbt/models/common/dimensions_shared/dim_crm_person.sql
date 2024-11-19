@@ -159,6 +159,9 @@ WITH final AS (
       groove_create_opportunity_url,
       groove_email_domain,
       is_groove_converted,
+
+    -- six_qa_boost
+      received_6qa_score_boost_flag,
        
     --MQL and Most Recent Touchpoint info
       bizible_mql_touchpoint_id,
@@ -183,5 +186,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-10-07"
+    updated_date="2024-11-19"
 ) }}

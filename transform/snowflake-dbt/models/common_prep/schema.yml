@@ -559,6 +559,12 @@ models:
         description: The Person's 6QA segment. 
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: received_6qa_score_boost_flag
+        description: Boolean field showing whether or not a record received a 6qa score boost
+      - name: 6qa_score_boost_date_max
+        description: The most recent date that a record received a 6qa score boost
+      - name: 6qa_score_boost_date_min
+        description: The first date that a record received a 6qa score boost
 
   - name: prep_bizible_touchpoint_information
     description: Touchpoint information from key marketing and sales milestones.

@@ -259,6 +259,11 @@
       dim_crm_person.last_worked_by_user_manager_id,
       dim_crm_person.last_worked_by_user_id,
 
+    -- six_qa_boost
+      dim_crm_person.received_6qa_score_boost_flag,
+      fct_crm_person.6qa_score_boost_date_max,
+      fct_crm_person.6qa_score_boost_date_min,
+
       --Groove
       dim_crm_person.groove_email,
       dim_crm_person.is_created_by_groove,
@@ -402,5 +407,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-10-10",
+    updated_date="2024-11-19",
   ) }}  
