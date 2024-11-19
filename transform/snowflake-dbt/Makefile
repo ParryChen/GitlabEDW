@@ -51,6 +51,8 @@ DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SE
 DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
 DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
+# DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select +$(DBT_DEV_CHANGES) --output json > upstream_models.json 
+DBT_UPSTREAM_CHECK_COMMAND = dbt list --select +$(DBT_DEV_CHANGES)
 
 SQLFLUFF_COMMAND= sqlfluff $(SQLFLUFF_DEV_COMMAND) $(SQLFLUFF_DEV_MODELS) $(SQLFLUFF_DEV_CONFIG)
 
@@ -116,3 +118,9 @@ safe-check:
 	@$(DBT_DEV_SAFE_CHECK_COMMAND) || (echo "Error collecting non-SAFE list in dbt"; exit 1)
 	@echo "\n***** Checking List of un-SAFE Models *******\n"
 	@python3 safe_model_check.py
+test-changes:
+	@echo "\n***** Resultant Values *******\n"
+	@echo $(GIT_CHANGES_ROOT) 
+	@echo Changes: $(DBT_DEV_CHANGES)
+	@echo $(DBT_UPSTREAM_CHECK_COMMAND)
+	@$(DBT_UPSTREAM_CHECK_COMMAND)
