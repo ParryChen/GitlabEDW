@@ -614,9 +614,9 @@ WITH biz_person AS (
       END AS is_exclude_from_reporting,
 
     -- six_qa_boost
-      six_qa_boost.received_6qa_score_boost_flag,
-      six_qa_boost.6qa_score_boost_date_max,
-      six_qa_boost.6qa_score_boost_date_min,
+      six_qa_boost.received_six_qa_score_boost_flag,
+      six_qa_boost.six_qa_score_boost_date_max,
+      six_qa_boost.six_qa_score_boost_date_min,
 
     --MQL and Most Recent Touchpoint info
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
