@@ -46,7 +46,7 @@ WITH snapshot_dates AS (
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%duo%' THEN 'Duo Pro'
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
-        WHEN product_name ILIKE '%Ultimate%' THEN 'Ultimate'
+        WHEN product_tier_name ILIKE '%Ultimate%' THEN 'Ultimate'
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Gitlab%Storage%' THEN 'Storage'
         WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
@@ -61,10 +61,10 @@ WITH snapshot_dates AS (
     SELECT DISTINCT
       DIM_PARENT_CRM_ACCOUNT_ID, 
       arr_month,
-    CASE WHEN product_name_modified IN ('Dedicated-Ultimate','Ultimate') THEN 4
-      WHEN product_name_modified IN ('Premium') THEN 3
-      WHEN product_name_modified IN ('Duo Pro') THEN 2
-      WHEN product_name_modified IN ('Bronze/Starter') THEN 1
+    CASE WHEN product_tier_name IN ('Dedicated-Ultimate','Ultimate') THEN 4
+      WHEN product_tier_name IN ('Premium') THEN 3
+      WHEN product_tier_name IN ('Duo Pro') THEN 2
+      WHEN product_tier_name IN ('Bronze/Starter') THEN 1
      ELSE 0
    END                                          AS product_ranking
 FROM product_additions
