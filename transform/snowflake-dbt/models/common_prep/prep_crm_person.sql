@@ -40,13 +40,12 @@ WITH biz_person AS (
 ), six_qa_boost AS (
 
   SELECT
-    dim_marketo_person_id,
-    TRUE AS received_6qa_score_boost_flag,
+    lead_id            AS dim_marketo_person_id,
+    TRUE               AS received_6qa_score_boost_flag,
     MAX(activity_date) AS 6qa_score_boost_date_max,
     MIN(activity_date) AS 6qa_score_boost_date_min
-  FROM {{ref('prep_marketo_activity')}}
-  WHERE activity_type = '6QA Boost'
-    AND scored_action = '6QA Boost'
+  FROM {{ref('marketo_activity_change_score_source')}}
+  WHERE reason = 'Changed by Smart Campaign OP-Scoring_2020.6QA Identified action Change Score'
   GROUP BY 1,2
 
 ), crm_tasks AS (
