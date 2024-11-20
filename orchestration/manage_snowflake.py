@@ -208,6 +208,13 @@ class SnowflakeManager:
         logging.info(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
 
+        get_clone_objects_query = f"""
+            SELECT
+              table_schema,
+              table_name
+            FROM {clone}.information_schema.tables
+            """
+
         get_grants_query = f"""
             SELECT
               'GRANT SELECT ON ' ||
@@ -240,9 +247,12 @@ class SnowflakeManager:
 
         try:
             connection = self.engine.connect()
+            logging.info("Executing Query: {}".format(get_clone_objects_query))
+            clone_objects = connection.execute(get_clone_objects_query).fetchall()
+            logging.info(f"Found {clone_objects}")
             logging.info("Executing Query: {}".format(get_grants_query))
             grants = connection.execute(get_grants_query).fetchall()
-            logging.info("Found {} grants".format(len(grants)))
+            logging.info(f"Found {len(grants)} grants")
 
             if len(grants) > 0:
                 logging.info(f"Granting database usage via {grant_usage_on_db}")
