@@ -75,6 +75,7 @@
       last_utm_content,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
 
   --Person Dates
       mart_crm_person.true_inquiry_date_pt,
@@ -315,6 +316,7 @@
       mart_crm_person.partner_prospect_status,
       mart_crm_person.lead_score_classification,
       mart_crm_person.is_defaulted_trial,
+      mart_crm_person.is_exclude_from_reporting,
 
   --Person Dates
       mart_crm_person.true_inquiry_date_pt,
@@ -423,7 +425,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=201)}}
+  {{dbt_utils.group_by(n=202)}}
     
 ), cohort_base_combined AS (
   
@@ -489,6 +491,7 @@
       partner_prospect_status,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
 
   --Person Dates
       true_inquiry_date_pt,
@@ -565,8 +568,8 @@
       NULL AS closed_buckets,
       NULL AS opportunity_category,
       NULL AS opp_source_buckets,
-      NULL AS opportunity_sales_development_representative,
-      NULL AS opportunity_business_development_representative,
+      NULL AS crm_sales_dev_rep_id,
+      NULL AS crm_business_dev_rep_id,
       NULL AS opportunity_development_representative,
       NULL AS sdr_or_bdr,
       NULL AS sdr_pipeline_contribution,
@@ -721,6 +724,7 @@
       partner_prospect_status,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
     
     --Person Dates
       true_inquiry_date_pt,
@@ -797,8 +801,8 @@
       closed_buckets,
       opportunity_category,
       opp_source_buckets,
-      opportunity_sales_development_representative,
-      opportunity_business_development_representative,
+      crm_sales_dev_rep_id,
+      crm_business_dev_rep_id,
       opportunity_development_representative,
       sdr_or_bdr,
       sdr_pipeline_contribution,
@@ -969,6 +973,8 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      dim_campaign.series_campaign_id,
+      dim_campaign.series_campaign_name,
       CASE  
         WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
           THEN TRUE
@@ -1107,7 +1113,7 @@
 
 ), final AS (
 
-    SELECT  *
+    SELECT *
     FROM intermediate
 
 )
@@ -1118,5 +1124,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-09-19",
+    updated_date="2024-11-05",
   ) }}

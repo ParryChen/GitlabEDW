@@ -27,7 +27,7 @@
         is_defaulted_trial,
 
     --Person Dates
-         true_inquiry_date_pt,
+        true_inquiry_date_pt,
         mql_date_first_pt,
         mql_date_latest_pt,
 
@@ -78,9 +78,9 @@
 
     SELECT
         date_base.*,
-         true_inquiry_date_pt,
+        true_inquiry_date_pt,
         CASE 
-            WHEN  true_inquiry_date_pt IS NOT NULL 
+            WHEN true_inquiry_date_pt IS NOT NULL 
                 THEN email_hash
             ELSE NULL
         END AS actual_inquiry,
@@ -322,5 +322,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-06-21",
-    updated_date="2024-09-03",
+    updated_date="2024-10-07",
   ) }}
