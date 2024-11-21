@@ -34,8 +34,6 @@
       mql_date_latest_pt.fiscal_quarter_name_fy
                                                AS mql_fiscal_quarter_name_fy,
       mql_date_latest.date_day                 AS mql_date_latest,
-      mql_date_latest_pt.fiscal_quarter_name_fy
-                                               AS mql_fiscal_quarter_name_fy,
       initial_mql_date_first_pt.date_day       AS initial_mql_date_first_pt,
       initial_mql_date_first.first_day_of_month
                                                AS initial_mql_month_first,
@@ -404,5 +402,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-10-10",
+    updated_date="2024-11-21",
   ) }}  
