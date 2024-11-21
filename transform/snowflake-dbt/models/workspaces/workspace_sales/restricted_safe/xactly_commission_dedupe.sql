@@ -11,7 +11,7 @@ deduped_source AS (
     *,
     ROW_NUMBER() OVER(
       PARTITION BY
-        order_code, position_name, earning_group_name
+        order_code, position_id, earning_group_id, rule_id
       ORDER BY modified_date DESC
     ) AS row_number
   FROM source
