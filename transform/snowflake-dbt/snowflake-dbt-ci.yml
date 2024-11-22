@@ -354,3 +354,7 @@
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     - dbt deps $CI_PROFILE_TARGET
     - make lint-models MODE="CI"
+
+test_vars:
+  script:
+    - echo "hello world"
