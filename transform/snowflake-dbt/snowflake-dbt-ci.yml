@@ -356,5 +356,6 @@
     - make lint-models MODE="CI"
 
 test_vars:
+  stage: 🛠 dbt Misc 
   script:
     - echo "hello world"
