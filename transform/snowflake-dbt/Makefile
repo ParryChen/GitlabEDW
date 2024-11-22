@@ -117,8 +117,12 @@ safe-check:
 	@echo "$(DBT_DEV_SAFE_CHECK_COMMAND)"
 	@$(DBT_DEV_SAFE_CHECK_COMMAND) || (echo "Error collecting non-SAFE list in dbt"; exit 1)
 	@echo "\n***** Checking List of un-SAFE Models *******\n"
-	@python3 safe_model_check.py
+	@python3 dbt_ci_utils.py clean_up_json --file safe_models.json
+	@python3 dbt_ci_utils.py check_safe_models --file safe_models.json
 run-grants:
 	@echo "\n***** Granting Access to Clones *******\n"
 	@echo $(DBT_UPSTREAM_CHECK_COMMAND)
 	@$(DBT_UPSTREAM_CHECK_COMMAND)
+	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
+	@python3 dbt_ci_utils.py get_upstream_objects --file upstream_models.json
+	
