@@ -359,4 +359,4 @@ test_vars:
   image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
   stage: 🛠 dbt Misc 
   script:
-    - echo "hello world"
+    - echo $CI_MERGE_REQUEST_ASSIGNEES
