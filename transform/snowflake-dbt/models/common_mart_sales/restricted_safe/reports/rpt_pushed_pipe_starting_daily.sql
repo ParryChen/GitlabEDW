@@ -158,10 +158,14 @@ final AS (
   LEFT JOIN unioned
     ON fourth_day_flag.starting_opp_id = unioned.dim_crm_opportunity_id
       AND fourth_day_flag.starting_snapshot_fiscal_quarter_date = unioned.snapshot_fiscal_quarter_date
+  LEFT JOIN dim_date
+    ON unioned.snapshot_date = dim_date.date_actual
+  --past two years
   WHERE (
-    dim_date.fiscal_year = dim_date.current_fiscal_year
-    OR dim_date.fiscal_year = dim_date.current_fiscal_year - 1
+    unioned.fiscal_year = dim_date.current_fiscal_year
+    OR unioned.fiscal_year = dim_date.current_fiscal_year - 1
   )
+  --filter out irrelevant opps
   AND COALESCE(reason_for_loss, '') NOT IN ('Debook at Renewal', 'Merged into another opportunity')
 
 )
