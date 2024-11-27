@@ -1,5 +1,6 @@
 {{ config(
         materialized = "incremental",
+        full_refresh= only_force_full_refresh(),
         tags=['product']
 ) }}
 
