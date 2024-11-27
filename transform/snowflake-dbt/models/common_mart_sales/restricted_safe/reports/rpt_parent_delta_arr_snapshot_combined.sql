@@ -5,13 +5,15 @@
 parent_arr AS (
 
   SELECT
-    arr_month,
-    fiscal_quarter_name_fy,
-    dim_parent_crm_account_id,
-    dim_parent_crm_account_name,
-    SUM(arr)      AS parent_arr,
-    SUM(quantity) AS parent_quantity
+    rpt_arr_snapshot_combined.arr_month,
+    rpt_arr_snapshot_combined.fiscal_quarter_name_fy,
+    rpt_arr_snapshot_combined.dim_parent_crm_account_id,
+    mart_arr.dim_parent_crm_account_name,
+    SUM(rpt_arr_snapshot_combined.arr)      AS parent_arr,
+    SUM(rpt_arr_snapshot_combined.quantity) AS parent_quantity
   FROM rpt_arr_snapshot_combined
+  LEFT JOIN mart_arr
+  ON rpt_arr_snapshot_combined.dim_parent_crm_account_id = mart_arr.dim_parent_crm_account_id
   {{ dbt_utils.group_by(n=4) }}
 ),
 
