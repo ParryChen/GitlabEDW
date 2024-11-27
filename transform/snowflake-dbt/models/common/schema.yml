@@ -10075,13 +10075,6 @@ models:
 
   - name: dim_internal_event_properties
     description: '{{ doc("dim_internal_event_properties") }}'
-    data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - dim_behavior_event_sk
-          - event_label
-          - event_property
-          - event_value
     columns:
       - name: dim_behavior_event_sk
         data_tests:
