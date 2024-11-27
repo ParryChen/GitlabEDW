@@ -5,19 +5,25 @@
 parent_arr AS (
 
   SELECT
-    arr_month,
-    dim_parent_crm_account_id,
-    SUM(arr)      AS parent_arr,
-    SUM(quantity) AS parent_quantity
+    rpt_arr_snapshot_combined.arr_month,
+    rpt_arr_snapshot_combined.fiscal_quarter_name_fy,
+    rpt_arr_snapshot_combined.dim_parent_crm_account_id as dim_parent_crm_account_name_live,
+    mart_arr.dim_parent_crm_account_name,
+    SUM(rpt_arr_snapshot_combined.arr)      AS parent_arr,
+    SUM(rpt_arr_snapshot_combined.quantity) AS parent_quantity
   FROM rpt_arr_snapshot_combined
-  {{ dbt_utils.group_by(n=2) }}
+  LEFT JOIN mart_arr
+  ON rpt_arr_snapshot_combined.dim_parent_crm_account_id = mart_arr.dim_parent_crm_account_id
+  {{ dbt_utils.group_by(n=4) }}
 ),
 
 delta_changes AS (
 
   SELECT
     main.arr_month,
+    main.fiscal_quarter_name_fy,
     main.dim_parent_crm_account_id,
+    main.dim_parent_crm_account_name_live,
     main.parent_arr,
     main.parent_quantity,
     (main.parent_arr - month.parent_arr)             AS parent_arr_delta_month,
