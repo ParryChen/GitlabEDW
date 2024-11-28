@@ -144,7 +144,7 @@ WITH biz_person AS (
       bizible_person_id                             AS bizible_person_id,
       'contact'                                     AS sfdc_record_type,
       contact_email_hash                            AS email_hash,
-      email_domain,
+      email_domain                                  AS email_domain,
       email_domain_type,
       marketo_lead_id,
 
