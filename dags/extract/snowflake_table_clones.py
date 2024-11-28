@@ -81,6 +81,7 @@ clone_table_config = [
         "target_schema": "full_table_clones",
         "target_database": "RAW",
     },
+    
 ]
 
 for config in clone_table_config:
