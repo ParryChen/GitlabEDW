@@ -303,8 +303,6 @@
   script:
     - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
     - echo $DIFF
-    - DIFF="dim_crm_opportunity prep_crm_person"
-    - echo $DIFF
     - python3 orchestration/tableau_dependency_query/src/tableau_query.py $DIFF
   variables:
     LOGURU_COLORIZE: "true"

@@ -94,6 +94,7 @@ def get_response(payload: dict) -> dict:
             f"Error fetching data from Monte Carlo API. Status code: {response.status_code}"
         )
     response_content = response.json()
+    logging.info(response_content)
     return response_content
 
 
