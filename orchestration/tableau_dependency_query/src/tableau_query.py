@@ -48,9 +48,11 @@ class TableauDependecyCheck:
             else:
                 logging.info(f"Dependencies returned for model {format(line)}")
                 source_table_mcon = query_table(full_table_path)
+                logging.info(source_table_mcon)
                 response_downstream_node_dependencies = (
                     get_downstream_node_dependencies(source_table_mcon)
                 )
+                logging.info(response_downstream_node_dependencies)
                 if response_downstream_node_dependencies is None:
                     logging.info(
                         f"No downstream dependencies returned for model {format(line)}"
