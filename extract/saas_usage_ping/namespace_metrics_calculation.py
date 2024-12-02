@@ -80,11 +80,6 @@ class NamespaceMetricsCalculation:
 
         return self.utils.load_from_json_file(file_name=full_path)
 
-    def get_filter(self) -> list:
-        """
-        getter for metrics filter
-        """
-        return self.metrics_backfill_filter
 
     @staticmethod
     def filter_metrics(filter_list: list):
@@ -352,7 +347,7 @@ class NamespaceMetricsCalculation:
 
         # pick up metrics from the parameter list
         # and only if time_window_query == False
-        namespace_filter_list = self.get_filter()
+        namespace_filter_list = self.metrics_backfill_filter
 
         namespace_filter = self.filter_metrics(filter_list=namespace_filter_list)
 

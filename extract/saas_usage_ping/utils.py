@@ -85,14 +85,14 @@ class Utils:
         """
         Returns input string with single quote
         """
-        return "'" + input_str + "'"
+        return "'" + str(input_str) + "'"
 
     @staticmethod
     def double_quoted(input_str: str) -> str:
         """
         Returns input string with double quote
         """
-        return '"' + input_str + '"'
+        return '"' + str(input_str) + '"'
 
     @staticmethod
     def convert_response_to_json(response: requests.Response):

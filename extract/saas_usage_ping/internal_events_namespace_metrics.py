@@ -60,11 +60,13 @@ class SQLGenerate:
         if options and options.get("events", None):
             events_list.extend(options.get("events"))
 
+        events_list = sorted(list(set(events_list)))
+
         if events_list:
             if len(events_list) == 1:
                 res += f"AND redis_event_name = {self.util.quoted(events_list[0])} "
             else:
-                res += f"AND redis_event_name IN ({','.join([self.util.quoted(event) for event in events_list])}) "
+                res += f"AND redis_event_name IN ({', '.join([self.util.quoted(event) for event in events_list])}) "
         return res
 
     @staticmethod
@@ -111,6 +113,7 @@ class SQLGenerate:
             "28d": f"{table_name_prefix}_28d",
             "all": f"{table_name_prefix}",
             "backfill": f"{table_name_prefix}",
+            "detail_table": "dim_internal_event_properties",
         }
 
         return f"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
@@ -130,6 +133,36 @@ class SQLGenerate:
 
         return res
 
+    def get_extra_filters(self, metrics: dict) -> str:
+        """
+        Generate detail table in case there is an additional filtering
+
+        """
+        res = ""
+        filters = [event.get("filter") for event in metrics.get("events", {})]
+        if filters:
+            res = (
+                ", extra AS ("
+                "  SELECT dim_behavior_event_sk,"
+                "         event_property,"
+                "         event_label"
+                f"    FROM {self.get_table_name(time_frame='detail_table')}"
+                "  WHERE 1=1 "
+            )
+            additional_filter = ""
+
+            for filter in filters:
+                if filter:
+                    for column, value in filter.items():
+
+                        additional_filter += (
+                            f"AND event_{column} = {self.util.quoted(value)} "
+                        )
+
+            res += additional_filter
+            res += ") "
+        return res
+
     def transform(self, metrics: dict) -> str:
         """
         Transform YML definition to SQL statement and template
@@ -140,15 +173,23 @@ class SQLGenerate:
             "backfill" if self.is_backfill else metrics.get("time_frame", "")
         )
 
+        # if there is an extra filtering, need to add join with dim_internal_event_properties
+        extra_filters = self.get_extra_filters(metrics=metrics)
+
         res = (
+            f"WITH base AS ("
             f"SELECT "
             f"ultimate_parent_namespace_id AS id, "
             f"ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-            f"{self.determine_count_type(metrics=metrics)} AS counter_value "
+            f"gsc_pseudonymized_user_id "
+            f"{', dim_behavior_event_sk' if extra_filters else ''} "
             f"FROM {table_name} "
         )
 
         # Generate WHERE clause for metrics
+        if not metrics.get("key_path"):
+            raise KeyError("key_path is a mandatory item in the metrics definition")
+
         res += f"WHERE metrics_path = {self.util.quoted(metrics.get('key_path'))} "
         # Generate list of event, if any
         res += self.get_event_list(metrics=metrics)
@@ -158,6 +199,17 @@ class SQLGenerate:
         # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
         # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
         res += self.get_additional_filters(metrics=metrics)
+        res += ") "
+        res += extra_filters
+        # base extract - grouping
+        res += (
+            f"SELECT id, "
+            f"namespace_ultimate_parent_id, "
+            f"{self.determine_count_type(metrics=metrics)} AS counter_value "
+            f"FROM base "
+        )
+        if extra_filters:
+            res += "JOIN extra WHERE base.dim_behavior_event_sk = extra.dim_behavior_event_sk "
         # Generate GROUP BY clause
         res += "GROUP BY ALL;"
 

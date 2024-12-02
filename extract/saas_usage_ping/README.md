@@ -152,7 +152,7 @@ The example how variable `NAMESPACE_BACKFILL_VAR` should look like:
 {
  "start_date": "2022-10-01",
  "end_date": "2022-11-25",
- "metrics_backfill": "['usage_activity_by_stage_monthly.manage.project_imports.git','usage_activity_by_stage_monthly.manage.groups_with_event_streaming_destinations','usage_activity_by_stage_monthly.manage.audit_event_destinations','counts.boards']"
+ "metrics": "['usage_activity_by_stage_monthly.manage.project_imports.git','usage_activity_by_stage_monthly.manage.groups_with_event_streaming_destinations','usage_activity_by_stage_monthly.manage.audit_event_destinations','counts.boards']"
 }
 ```
 
@@ -260,7 +260,7 @@ The example how variable `INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR` should look li
 {
  "start_date": "2022-10-01",
  "end_date": "2022-11-25",
- "metrics_backfill": "['usage_activity_by_stage_monthly.manage.project_imports.git','usage_activity_by_stage_monthly.manage.groups_with_event_streaming_destinations','usage_activity_by_stage_monthly.manage.audit_event_destinations','counts.boards']"
+ "metrics": "['usage_activity_by_stage_monthly.manage.project_imports.git','usage_activity_by_stage_monthly.manage.groups_with_event_streaming_destinations','usage_activity_by_stage_monthly.manage.audit_event_destinations','counts.boards']"
 }
 ```
 
