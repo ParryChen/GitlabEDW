@@ -508,6 +508,8 @@ sources:
         identifier: gitlab_db_work_item_parent_links
       - name: work_item_progresses
         identifier: gitlab_db_work_item_progresses
+      - name: work_item_progresses_internal_only
+        identifier: gitlab_db_work_item_progresses_internal_only
       - name: work_item_types
         identifier: gitlab_db_work_item_types
       - name: workspaces
