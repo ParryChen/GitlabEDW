@@ -1,3 +1,7 @@
+{{ config(
+    tags=["mnpi_exception"]
+) }}
+
 WITH biz_person AS (
 
     SELECT *
@@ -25,6 +29,13 @@ WITH biz_person AS (
 
     SELECT *
     FROM {{ ref('prep_location_country') }}
+
+), sfdc_account_source AS (
+
+    SELECT
+      account_id,
+      six_sense_segments
+    FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (
 
@@ -119,6 +130,9 @@ WITH biz_person AS (
       sfdc_lead_id,
       sfdc_contact_id
     FROM {{ ref('marketo_lead_source') }}
+    LEFT JOIN {{ ref('marketo_activity_delete_lead_source') }}
+      ON marketo_lead_source.marketo_lead_id=marketo_activity_delete_lead_source.lead_id
+    WHERE marketo_activity_delete_lead_source.activity_date IS NULL
     QUALIFY ROW_NUMBER() OVER(PARTITION BY sfdc_lead_id,sfdc_contact_id  ORDER BY updated_at DESC) = 1
 
 ),  crm_person_final AS (
@@ -138,7 +152,7 @@ WITH biz_person AS (
       master_record_id,
       owner_id,
       record_type_id,
-      account_id                                    AS dim_crm_account_id,
+      sfdc_contacts.account_id                      AS dim_crm_account_id,
       reports_to_id,
       owner_id                                      AS dim_crm_user_id,
 
@@ -155,6 +169,7 @@ WITH biz_person AS (
       contact_status                                AS status,
       lead_source,
       lead_source_type,
+      inactive_contact,
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
@@ -267,6 +282,48 @@ WITH biz_person AS (
       ptp_namespace_id                               AS propensity_to_purchase_namespace_id,
       ptp_past_insights                              AS propensity_to_purchase_past_insights,
       ptp_past_score_group                           AS propensity_to_purchase_past_score_group,
+      has_account_six_sense_6_qa,
+      six_sense_account_6_qa_end_date,
+      six_sense_account_6_qa_start_date,
+      six_sense_account_buying_stage,
+      six_sense_account_profile_fit,
+      six_sense_contact_grade                        AS six_sense_person_grade,
+      six_sense_contact_profile                      AS six_sense_person_profile,
+      six_sense_contact_update_date                  AS six_sense_person_update_date,
+      sfdc_account_source.six_sense_segments, 
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_date,
+      last_worked_by_datetime,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      NULL AS groove_email,
+      groove_flow_completed_date,
+      is_created_by_groove,
+      groove_last_engagement_datetime,
+      groove_last_engagement_type,
+      groove_last_flow_name,
+      groove_last_flow_status,
+      groove_last_flow_step_number,
+      groove_last_flow_step_type,
+      groove_last_step_completed_datetime,
+      groove_last_step_skipped,
+      groove_last_touch_datetime,
+      groove_last_touch_type,
+      groove_log_a_call_url,
+      groove_next_step_due_date,
+      groove_mobile_number,
+      groove_phone_number,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_removed_from_flow_reason,
+      groove_create_opportunity_url,
+      NULL AS groove_email_domain,
+      groove_engagement_score,
+      groove_outbound_email_counter,
+      NULL AS is_groove_converted,  
       lead_score_classification,
       is_defaulted_trial,
       NULL                                           AS zoominfo_company_employee_count,
@@ -277,6 +334,8 @@ WITH biz_person AS (
           THEN TRUE
         ELSE FALSE
       END AS is_bdr_sdr_worked,
+      NULL AS assignment_date,
+      NULL AS assignment_type,
       created_date
 
 
@@ -289,6 +348,8 @@ WITH biz_person AS (
       ON sfdc_contacts.contact_id = marketo_persons.sfdc_contact_id and sfdc_type = 'Contact'
     LEFT JOIN crm_activity
       ON sfdc_contacts.contact_id=crm_activity.sfdc_record_id
+    LEFT JOIN sfdc_account_source
+      ON sfdc_contacts.account_id=sfdc_account_source.account_id
 
     UNION
 
@@ -324,6 +385,7 @@ WITH biz_person AS (
       lead_status                                AS status,
       lead_source,
       lead_source_type,
+      NULL                                       AS inactive_contact,
       0                                          AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
@@ -436,6 +498,48 @@ WITH biz_person AS (
       ptp_namespace_id                               AS propensity_to_purchase_namespace_id,
       ptp_past_insights                              AS propensity_to_purchase_past_insights,
       ptp_past_score_group                           AS propensity_to_purchase_past_score_group,
+      has_account_six_sense_6_qa,
+      six_sense_account_6_qa_end_date,
+      six_sense_account_6_qa_start_date,
+      six_sense_account_buying_stage,
+      six_sense_account_profile_fit,
+      six_sense_lead_grade,
+      six_sense_lead_profile_fit,
+      six_sense_lead_update_date,
+      six_sense_segments,
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_date,
+      last_worked_by_datetime,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      NULL AS groove_email,
+      groove_flow_completed_date,
+      is_created_by_groove,
+      groove_last_engagement_datetime,
+      groove_last_engagement_type,
+      groove_last_flow_name,
+      groove_last_flow_status,
+      groove_last_flow_step_number,
+      groove_last_flow_step_type,
+      groove_last_step_completed_datetime,
+      groove_last_step_skipped,
+      groove_last_touch_datetime,
+      groove_last_touch_type,
+      groove_log_a_call_url,
+      groove_next_step_due_date,
+      groove_mobile_number,
+      groove_phone_number,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_removed_from_flow_reason,
+      NULL AS groove_create_opportunity_url,
+      NULL AS groove_email_domain,
+      NULL AS groove_engagement_score,
+      NULL AS groove_outbound_email_counter,
+      is_groove_converted,
       lead_score_classification,
       is_defaulted_trial,
       zoominfo_company_employee_count,
@@ -446,6 +550,8 @@ WITH biz_person AS (
           THEN TRUE
         ELSE FALSE
       END AS is_bdr_sdr_worked,
+      assignment_date,
+      assignment_type,
       created_date
 
     FROM sfdc_leads
@@ -491,6 +597,13 @@ WITH biz_person AS (
         '-',
         prep_date.fiscal_year
       ) AS dim_account_demographics_hierarchy_sk,
+      CASE
+        WHEN LOWER(email_domain) = 'gitlab.com'
+          THEN TRUE
+        WHEN LOWER(account_demographics_geo) = 'jihu'
+          THEN TRUE
+        ELSE FALSE
+      END AS is_exclude_from_reporting,
 
     --MQL and Most Recent Touchpoint info
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
@@ -525,5 +638,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-07-09"
+    updated_date="2024-10-07"
 ) }}

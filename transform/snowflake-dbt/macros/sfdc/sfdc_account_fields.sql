@@ -215,6 +215,15 @@ WITH map_merged_crm_account AS (
       --executive sponsor field
       executive_sponsor.name AS executive_sponsor,
 
+      --D&B Fields
+      sfdc_account.dnb_match_confidence_score,
+      sfdc_account.dnb_match_grade,
+      sfdc_account.dnb_connect_company_profile_id,
+      sfdc_account.dnb_duns,
+      sfdc_account.dnb_global_ultimate_duns,
+      sfdc_account.dnb_domestic_ultimate_duns,
+      sfdc_account.dnb_exclude_company,
+
       --6 sense fields
       sfdc_account.has_six_sense_6_qa,
       sfdc_account.risk_rate_guid,
@@ -229,6 +238,20 @@ WITH map_merged_crm_account AS (
       sfdc_account.six_sense_account_6_qa_start_date,
       sfdc_account.six_sense_account_intent_score,
       sfdc_account.six_sense_segments, 
+
+       --Qualified Fields
+      sfdc_account.qualified_days_since_last_activity,
+      sfdc_account.qualified_signals_active_session_time,
+      sfdc_account.qualified_signals_bot_conversation_count,
+      sfdc_account.qualified_condition,
+      sfdc_account.qualified_score,
+      sfdc_account.qualified_trend,
+      sfdc_account.qualified_meetings_booked,
+      sfdc_account.qualified_signals_rep_conversation_count,
+      sfdc_account.qualified_signals_research_state,
+      sfdc_account.qualified_signals_research_score,
+      sfdc_account.qualified_signals_session_count,
+      sfdc_account.qualified_visitors_count,
 
       --descriptive attributes
       sfdc_account.account_name                                           AS crm_account_name,
@@ -364,7 +387,7 @@ WITH map_merged_crm_account AS (
       END                                                                 AS crm_account_employee_count_band,
       sfdc_account.partner_vat_tax_id,
       sfdc_account.account_manager,
-      sfdc_account.business_development_rep,
+      sfdc_account.crm_business_dev_rep_id,
       sfdc_account.dedicated_service_engineer,
       sfdc_account.account_tier,
       sfdc_account.account_tier_notes,
@@ -382,6 +405,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.demandbase_sessions,
       sfdc_account.demandbase_trending_offsite_intent,
       sfdc_account.demandbase_trending_onsite_engagement,
+      sfdc_account.account_domains,
       sfdc_account.is_locally_managed_account,
       sfdc_account.is_strategic_account,
       sfdc_account.partner_track,
@@ -413,7 +437,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.zoom_info_total_funding                                AS crm_account_zoom_info_total_funding,
       sfdc_account.forbes_2000_rank,
       sfdc_account.parent_account_industry_hierarchy,
-      sfdc_account.sales_development_rep,
+      sfdc_account.crm_sales_dev_rep_id,
       sfdc_account.admin_manual_source_number_of_employees,
       sfdc_account.admin_manual_source_account_address,
       sfdc_account.eoa_sentiment,
@@ -432,6 +456,12 @@ WITH map_merged_crm_account AS (
       sfdc_account.bdr_account_research,
       sfdc_account.bdr_account_strategy,
       sfdc_account.account_bdr_assigned_user_role,
+      sfdc_account.gs_csm_compensation_pool,
+      sfdc_account.groove_notes,
+      sfdc_account.groove_engagement_status,
+      sfdc_account.groove_inferred_status,
+      sfdc_account.compensation_target_account,
+      sfdc_account.pubsec_type,
 
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,
@@ -589,6 +619,9 @@ WITH map_merged_crm_account AS (
       ptc_scores.score                                               AS ptc_score,
       ptc_scores.decile                                              AS ptc_decile,
       ptc_scores.score_group                                         AS ptc_score_group,
+      sfdc_account.ptp_insights                                      AS ptp_insights,
+      sfdc_account.ptp_score_value                                   AS ptp_score_value,
+      sfdc_account.ptp_score                                         AS ptp_score,
 
 
       --metadata

@@ -8,21 +8,91 @@
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_arr', 'mart_arr'),
     ('dim_date', 'dim_date'),
-    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
     ('dim_product_detail', 'dim_product_detail'),
     ('mart_charge', 'mart_charge'),
     ('mart_crm_account', 'mart_crm_account'),
+    ('dim_crm_opportunity','dim_crm_opportunity'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_billing_account', 'dim_billing_account'),
     ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly'),
-    ('dim_subscription_snapshot_bottom_up', 'dim_subscription_snapshot_bottom_up'),
     ('mart_crm_task', 'mart_crm_task'),
     ('prep_billing_account_user','prep_billing_account_user'),
-    ('sfdc_contact_snapshots_source','sfdc_contact_snapshots_source'),
-    ('case_data','gds_case_inputs')
+    ('case_data','wk_sales_sfdc_subscription_renewal_case_creation'),
+    ('zuora_subscription_source', 'zuora_subscription_source'),
+    ('wk_sales_gds_cases','wk_sales_gds_cases'),
+    ('customers_db_customers_source','customers_db_customers_source'),
+    ('zuora_subscription_source' ,'zuora_subscription_source')
     ]) 
 
 }},
+
+mart_arr_all AS (
+  SELECT * FROM prod.restricted_safe_common_mart_sales.mart_arr_all
+),
+
+dim_crm_account_daily_snapshot AS (
+  SELECT * FROM prod.restricted_safe_common.dim_crm_account_daily_snapshot
+  WHERE snapshot_date = CURRENT_DATE
+    AND crm_account_owner IN ('AMER SMB Sales', 'EMEA SMB Sales', 'APAC SMB Sales')
+),
+
+dim_subscription_snapshot_bottom_up AS (
+  SELECT * FROM prod.common.dim_subscription_snapshot_bottom_up
+  WHERE snapshot_id >= 20240201
+),
+
+sfdc_contact_snapshots_source AS (
+  SELECT * FROM prod.legacy.sfdc_contact_snapshots_source
+  WHERE dbt_valid_from::DATE >= '2024-02-01'
+),
+
+mart_behavior_structured_event AS (
+  SELECT *
+  FROM prod.common_mart.mart_behavior_structured_event
+  WHERE behavior_date >= '2024-07-20'
+    AND event_category = 'Webstore'
+),
+
+smb_advocates AS (
+  SELECT
+    COALESCE(user_name IN ('Deepika Raj', 'Katie Wilkinson', 'Matthew Wyman Jr', 'Amanda Shim', 'Erica Wilson', 'Joseph Hudson', 'Rasheed Power', 'Ellie Hickson', 'Luis Hernandez Calixto', 'Barbara Schreuder', 'Tom Elliott', 'Sarah Van Damme', 'Bastien Escudé', 'Hugo Barennes', 'Emma Szász', 'Nga Nguyen', 'Corey Lund', 'Devon Speth', 'Arthur Gabor'), FALSE) AS advocate_flag
+    ,
+    *
+  FROM prod.common.dim_crm_user
+  WHERE
+    (crm_user_sales_segment = 'SMB' OR user_name LIKE '%SMB Sales' OR title LIKE '%SMB%')
+    AND is_active
+    AND user_name NOT IN ('Sales Admin [DO NOT CHATTER THIS USER]', 'System', 'Automated Process', 'Platform Integration User')
+    --and user_name like '%SMB%'
+    AND ((title NOT LIKE '%Manager%' AND title NOT LIKE '%VP%') OR title IS NULL)
+),
+
+current_leave AS (
+  SELECT DISTINCT employee_id FROM prod.common.fct_team_member_absence
+  WHERE CURRENT_DATE >= fct_team_member_absence.absence_start
+    AND CURRENT_DATE <= fct_team_member_absence.absence_end
+),
+
+advocate_assignment AS (
+  SELECT
+    smb_advocates.*,
+    ROW_NUMBER() OVER (PARTITION BY smb_advocates.manager_name ORDER BY smb_advocates.employee_number ASC) AS advocate_number,
+    COUNT(DISTINCT smb_advocates.employee_number) OVER (PARTITION BY smb_advocates.manager_name)           AS team_advocate_count,
+    CASE WHEN smb_advocates.manager_name = 'Taylor Lund' THEN 'AMER' ELSE 'EMEA' END                       AS smb_team
+  FROM smb_advocates
+  LEFT JOIN current_leave
+    ON smb_advocates.employee_number = current_leave.employee_id
+  WHERE smb_advocates.advocate_flag
+    AND current_leave.employee_id IS NULL
+  ORDER BY smb_advocates.employee_number ASC
+),
+
+team_totals AS (
+  SELECT
+    COUNT(DISTINCT CASE WHEN advocate_assignment.manager_name = 'Taylor Lund' THEN advocate_assignment.employee_number END)  AS amer_count,
+    COUNT(DISTINCT CASE WHEN advocate_assignment.manager_name = 'Miguel Nunes' THEN advocate_assignment.employee_number END) AS emea_count
+  FROM advocate_assignment
+),
 
 --Pulls all current High Value account cases
 high_value_case_one AS (
@@ -32,14 +102,14 @@ high_value_case_one AS (
     COALESCE(
       LOWER(subject) = 'high value account check in'
       OR CONTAINS(LOWER(case_type), 'inbound request')
-      OR (LOWER(subject) = 'fy25 high value account' AND status IN ('Open', 'In Progress') AND DATEDIFF('day', created_date, CURRENT_DATE) <= 90),
+      OR (LOWER(subject) = 'fy25 high value account' AND status LIKE ANY ('Open', 'In Progress%') AND DATEDIFF('day', created_date, CURRENT_DATE) <= 90),
       FALSE
     ) AS high_value_last_90
   FROM prep_crm_case
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
     OR (DATEDIFF('day', closed_date, CURRENT_DATE) <= 90 AND status = 'Closed: Resolved')
-    OR status IN ('Open', 'In Progress')
+    OR status LIKE ANY ('Open', 'In Progress%')
   )
   AND record_type_id IN ('0128X000001pPRkQAM')
 ),
@@ -62,7 +132,7 @@ any_case_last_90 AS (
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
     OR (DATEDIFF('day', closed_date, CURRENT_DATE) <= 90 AND status = 'Closed: Resolved')
-    OR status IN ('Open', 'In Progress')
+    OR status LIKE ANY ('Open', 'In Progress%')
   )
   AND record_type_id IN ('0128X000001pPRkQAM')
 ),
@@ -169,11 +239,15 @@ qsr_failed_last_75 AS (
 --Retrieves the most recent case 
 last_case_data_one AS (
   SELECT
-    *,
-    ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY created_date DESC) AS rn
+    prep_crm_case.*,
+    dim_crm_user.user_name,
+    ROW_NUMBER() OVER (PARTITION BY prep_crm_case.dim_crm_account_id ORDER BY prep_crm_case.created_date DESC) AS rn
   FROM prep_crm_case
-  WHERE record_type_id IN ('0128X000001pPRkQAM')
-    AND status IN ('Open', 'In Progress')
+  LEFT JOIN dim_crm_user
+    ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+  WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
+    AND prep_crm_case.status LIKE ANY ('Open', 'In Progress%')
+    AND LOWER(prep_crm_case.subject) != 'fy25 high value account'
 ),
 
 last_case_data AS (
@@ -205,7 +279,7 @@ open_cases AS (
     COUNT(DISTINCT case_id) AS count_cases
   FROM prep_crm_case
   WHERE record_type_id IN ('0128X000001pPRkQAM')
-    AND status IN ('Open', 'In Progress')
+    AND status LIKE ANY ('Open', 'In Progress%')
   GROUP BY 1
 ),
 
@@ -259,7 +333,7 @@ existing_duo_trial AS (
   SELECT dim_crm_account_id
   FROM prep_crm_case
   WHERE record_type_id IN ('0128X000001pPRkQAM')
-    AND subject = 'Duo Trial Started' OR (subject = 'Customer MQL' AND dim_crm_account_id IN ('0014M00001sEismQAC', '001PL000004lgERYAY'))
+    AND subject = 'Duo Trial Started'
 ),
 
 --Identifies which subscriptions have Duo on them
@@ -273,7 +347,7 @@ duo_on_sub AS (
     COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS duo_flag
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
-  FROM mart_arr
+  FROM mart_arr_all
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
     AND duo_flag = TRUE
 ),
@@ -281,21 +355,21 @@ duo_on_sub AS (
 --Pulls information about the most recent First Order on each account
 first_order AS (
   SELECT DISTINCT
-    mart_crm_opportunity.dim_parent_crm_account_id,
+    mart_crm_opportunity.dim_crm_account_id,
     LAST_VALUE(mart_crm_opportunity.net_arr)
-      OVER (PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+      OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
       AS net_arr,
     LAST_VALUE(mart_crm_opportunity.close_date)
-      OVER (PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+      OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
       AS close_date,
     LAST_VALUE(dim_date.fiscal_year)
-      OVER (PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+      OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
       AS fiscal_year,
     LAST_VALUE(mart_crm_opportunity.sales_qualified_source_name)
-      OVER (PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+      OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
       AS sqs,
     LAST_VALUE(mart_crm_opportunity.opportunity_name)
-      OVER (PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+      OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
       AS fo_opp_name
   FROM mart_crm_opportunity
   LEFT JOIN dim_date
@@ -340,10 +414,10 @@ high_value_case_prep AS (
     MAX(prep_crm_case.created_date) OVER (PARTITION BY prep_crm_case.dim_crm_account_id) AS last_high_value_date
   FROM prep_crm_case
   LEFT JOIN dim_crm_user
-    ON dim_crm_user.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
     --    and account_id = '0014M00001gTGESQA4'
-    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
 ),
 
 --Duplicative - gets most recent High Value case
@@ -385,7 +459,7 @@ first_high_value_case_one AS (
   LEFT JOIN dim_crm_user
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
 ),
 
 first_high_value_case AS (
@@ -394,62 +468,64 @@ first_high_value_case AS (
   WHERE created_date = first_high_value_date
 ),
 
-eoa_cohorts_prep AS (
-  SELECT
-    mart_arr.arr_month,
-        --,ping_created_at
-    mart_arr.subscription_end_month,
-    mart_arr.dim_crm_account_id,
-    mart_arr.crm_account_name,
-        --,MART_CRM_ACCOUNT.CRM_ACCOUNT_OWNER
-    mart_arr.dim_subscription_id,
-    mart_arr.dim_subscription_id_original,
-    mart_arr.subscription_name,
-    mart_arr.subscription_sales_type,
-    mart_arr.auto_pay,
-    mart_arr.default_payment_method_type,
-    mart_arr.contract_auto_renewal,
-    mart_arr.turn_on_auto_renewal,
-    mart_arr.turn_on_cloud_licensing,
-    mart_arr.contract_seat_reconciliation,
-    mart_arr.turn_on_seat_reconciliation,
-    COALESCE(mart_arr.contract_seat_reconciliation = 'Yes' AND mart_arr.turn_on_seat_reconciliation = 'Yes', FALSE) AS qsr_enabled_flag,
-    mart_arr.product_tier_name,
-    mart_arr.product_delivery_type,
-    mart_arr.product_rate_plan_name,
-    mart_arr.arr,
-        --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
-    (mart_arr.arr / NULLIFZERO(mart_arr.quantity))                                                                  AS arr_per_user,
-    arr_per_user
-    / 12                                                                                                            AS monthly_price_per_user,
-    mart_arr.mrr / NULLIFZERO(mart_arr.quantity)                                                                    AS mrr_check
-  FROM mart_arr
-      -- LEFT JOIN RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_ACCOUNT
-      --     ON mart_arr.DIM_CRM_ACCOUNT_ID = MART_CRM_ACCOUNT.DIM_CRM_ACCOUNT_ID
-  WHERE mart_arr.arr_month = '2023-01-01'
-    AND mart_arr.quantity > 0
-    AND mart_arr.product_tier_name LIKE '%Premium%'
-    AND ((
-      monthly_price_per_user >= 14
-      AND monthly_price_per_user <= 16
-    ) OR (monthly_price_per_user >= 7.5 AND monthly_price_per_user <= 9.5
-    ))
-    AND mart_arr.dim_crm_account_id IN
-    (
-      SELECT dim_crm_account_id
-          --,product_rate_plan_name
-      FROM mart_arr
-      WHERE arr_month >= '2020-02-01'
-        AND arr_month <= '2022-02-01'
-        AND product_rate_plan_name LIKE ANY ('%Bronze%', '%Starter%')
-    )
-),
 
---Identifies accounts that had EoA pricing in the past few years
-eoa_cohorts AS (
-  SELECT DISTINCT dim_crm_account_id FROM
-    eoa_cohorts_prep
-),
+
+-- eoa_cohorts_prep AS (
+--   SELECT
+--     mart_arr.arr_month,
+--     --,ping_created_at
+--     mart_arr.subscription_end_month,
+--     mart_arr.dim_crm_account_id,
+--     mart_arr.crm_account_name,
+--     --,MART_CRM_ACCOUNT.CRM_ACCOUNT_OWNER
+--     mart_arr.dim_subscription_id,
+--     mart_arr.dim_subscription_id_original,
+--     mart_arr.subscription_name,
+--     mart_arr.subscription_sales_type,
+--     mart_arr.auto_pay,
+--     mart_arr.default_payment_method_type,
+--     mart_arr.contract_auto_renewal,
+--     mart_arr.turn_on_auto_renewal,
+--     mart_arr.turn_on_cloud_licensing,
+--     mart_arr.contract_seat_reconciliation,
+--     mart_arr.turn_on_seat_reconciliation,
+--     COALESCE(mart_arr.contract_seat_reconciliation = 'Yes' AND mart_arr.turn_on_seat_reconciliation = 'Yes', FALSE) AS qsr_enabled_flag,
+--     mart_arr.product_tier_name,
+--     mart_arr.product_delivery_type,
+--     mart_arr.product_rate_plan_name,
+--     mart_arr.arr,
+--     --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
+--     DIV0(mart_arr.arr, mart_arr.quantity)                                                                           AS arr_per_user,
+--     arr_per_user
+--     / 12                                                                                                            AS monthly_price_per_user,
+--     DIV0(mart_arr.mrr, mart_arr.quantity)                                                                           AS mrr_check
+--   FROM mart_arr
+--   -- LEFT JOIN RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_ACCOUNT
+--   --     ON mart_arr.DIM_CRM_ACCOUNT_ID = MART_CRM_ACCOUNT.DIM_CRM_ACCOUNT_ID
+--   WHERE mart_arr.arr_month = '2023-01-01'
+--     AND mart_arr.quantity > 0
+--     AND mart_arr.product_tier_name LIKE '%Premium%'
+--     AND ((
+--       monthly_price_per_user >= 14
+--       AND monthly_price_per_user <= 16
+--     ) OR (monthly_price_per_user >= 7.5 AND monthly_price_per_user <= 9.5
+--     ))
+--     AND mart_arr.dim_crm_account_id IN
+--     (
+--       SELECT dim_crm_account_id
+--       --,product_rate_plan_name
+--       FROM mart_arr
+--       WHERE arr_month >= '2020-02-01'
+--         AND arr_month <= '2022-02-01'
+--         AND product_rate_plan_name LIKE ANY ('%Bronze%', '%Starter%')
+--     )
+-- ),
+
+-- --Identifies accounts that had EoA pricing in the past few years
+-- eoa_cohorts AS (
+--   SELECT DISTINCT dim_crm_account_id FROM
+--     eoa_cohorts_prep
+-- ),
 
 --Identifies accounts that had their First Order discounted 70% as part of the Free User limits promotion
 free_promo AS (
@@ -462,8 +538,8 @@ free_promo AS (
 price_increase_prep AS (
   SELECT
     mart_charge.*,
-    mart_charge.arr / NULLIFZERO(mart_charge.quantity) AS actual_price,
-    prod.annual_billing_list_price                     AS list_price
+    DIV0(mart_charge.arr, mart_charge.quantity) AS actual_price,
+    prod.annual_billing_list_price              AS list_price
   FROM mart_charge
   INNER JOIN dim_product_detail AS prod
     ON mart_charge.dim_product_detail_id = prod.dim_product_detail_id
@@ -485,11 +561,15 @@ price_increase AS (
 --Identifies any accounts with Ultimate ARR
 ultimate AS (
   SELECT DISTINCT
-    dim_parent_crm_account_id,
-    arr_month
+    dim_crm_account_id,
+    arr_month,
+    MAX(arr_month) OVER (PARTITION BY dim_crm_account_id ORDER BY arr_month DESC) AS last_ultimate_arr_month
   FROM mart_arr
   WHERE product_tier_name LIKE '%Ultimate%'
     AND arr > 0
+  QUALIFY
+    (arr_month = last_ultimate_arr_month AND arr_month <= DATE_TRUNC('month', CURRENT_DATE))
+    OR (last_ultimate_arr_month > DATE_TRUNC('month', CURRENT_DATE) AND arr_month = DATE_TRUNC('month', CURRENT_DATE))
 ),
 
 --All AMER/APJ team accounts
@@ -497,7 +577,7 @@ amer_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('AMER SMB Sales', 'APAC SMB Sales')
+    ('AMER SMB Sales')
     OR owner_role = 'Advocate_SMB_AMER'
 ),
 
@@ -506,8 +586,8 @@ emea_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('EMEA SMB Sales')
-    OR owner_role = 'Advocate_SMB_EMEA'
+    ('EMEA SMB Sales', 'APAC SMB Sales')
+    OR (owner_role = 'Advocate_SMB_EMEA' OR owner_role = 'Advocate_SMB_APAC')
 ),
 
 --Full set of account data, calculates Tier based on CARR/LAM Dev Count, identifies Team, and labels historical snapshots with the GDS_ACCOUNT_FLAG 
@@ -524,20 +604,20 @@ account_base AS (
             WHEN acct.carr_this_account < 3000 AND acct.parent_crm_account_lam_dev_count < 10 THEN 'Tier 3'
             ELSE 'Tier 2'
           END
-    END                                                             AS calculated_tier,
+    END                                                            AS calculated_tier,
     CASE
       WHEN (acct.snapshot_date >= '2024-02-01' AND amer_accounts.dim_crm_account_id IS NOT NULL)
         OR (
           acct.snapshot_date < '2024-02-01'
-          AND (acct.parent_crm_account_geo IN ('AMER', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('AMER', 'APJ', 'APAC'))
+          AND (acct.parent_crm_account_geo IN ('AMER') OR acct.parent_crm_account_region IN ('AMER'))
         )
-        THEN 'AMER/APJ'
+        THEN 'AMER'
       WHEN
         (acct.snapshot_date >= '2024-02-01' AND emea_accounts.dim_crm_account_id IS NOT NULL)
-        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA') OR acct.parent_crm_account_region IN ('EMEA')))
+        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('EMEA', 'APJ', 'APAC')))
         THEN 'EMEA'
       ELSE 'Other'
-    END                                                             AS team,
+    END                                                            AS team,
     COALESCE(
       (acct.snapshot_date >= '2024-02-01' AND (emea_accounts.dim_crm_account_id IS NOT NULL OR amer_accounts.dim_crm_account_id IS NOT NULL))
       OR
@@ -545,44 +625,46 @@ account_base AS (
         acct.snapshot_date < '2024-02-01'
         AND (acct.carr_account_family <= 30000)
         AND (acct.parent_crm_account_max_family_employee <= 100 OR acct.parent_crm_account_max_family_employee IS NULL)
-        AND ultimate.dim_parent_crm_account_id IS NULL
+        AND ultimate.dim_crm_account_id IS NULL
         AND acct.parent_crm_account_sales_segment IN ('SMB', 'Mid-Market', 'Large')
         AND acct.parent_crm_account_upa_country != 'JP'
         AND acct.is_jihu_account = FALSE
       ), FALSE
-    )                                                               AS gds_account_flag,
-    first_order.fiscal_year                                         AS fo_fiscal_year,
-    first_order.close_date                                          AS fo_close_date,
-    first_order.net_arr                                             AS fo_net_arr,
-    first_order.sqs                                                 AS fo_sqs,
+    )                                                              AS gds_account_flag,
+    first_order.fiscal_year                                        AS fo_fiscal_year,
+    first_order.close_date                                         AS fo_close_date,
+    first_order.net_arr                                            AS fo_net_arr,
+    first_order.sqs                                                AS fo_sqs,
     first_order.fo_opp_name,
-    churn.close_date                                                AS churn_close_date,
-    churn.net_arr                                                   AS churn_net_arr,
-    NOT COALESCE(fo_fiscal_year <= 2024, FALSE)                     AS new_fy25_fo_flag,
-    first_high_value_case.created_date                              AS first_high_value_case_created_date,
-    high_value_case.case_owner_name                                 AS high_value_case_owner,
-    high_value_case.owner_id                                        AS high_value_case_owner_id,
-    high_value_case.case_id                                         AS high_value_case_id,
-    high_value_case.team                                            AS high_value_case_owner_team,
-    high_value_case.manager_name                                    AS high_value_case_owner_manager,
-    start_values.carr_account_family                                AS starting_carr_account_family,
-    start_values.carr_this_account                                  AS starting_carr_this_account,
+    churn.close_date                                               AS churn_close_date,
+    churn.net_arr                                                  AS churn_net_arr,
+    NOT COALESCE(fo_fiscal_year <= 2024, FALSE)                    AS new_fy25_fo_flag,
+    first_high_value_case.created_date                             AS first_high_value_case_created_date,
+    high_value_case.case_owner_name                                AS high_value_case_owner,
+    high_value_case.owner_id                                       AS high_value_case_owner_id,
+    high_value_case.case_id                                        AS high_value_case_id,
+    high_value_case.team                                           AS high_value_case_owner_team,
+    high_value_case.manager_name                                   AS high_value_case_owner_manager,
+    start_values.carr_account_family                               AS starting_carr_account_family,
+    start_values.carr_this_account                                 AS starting_carr_this_account,
     CASE
       WHEN start_values.carr_this_account > 7000 THEN 'Tier 1'
       WHEN start_values.carr_this_account < 3000 AND start_values.parent_crm_account_lam_dev_count < 10 THEN 'Tier 3'
       ELSE 'Tier 2'
-    END                                                             AS starting_calculated_tier,
-    start_values.pte_score                                          AS starting_pte_score,
-    start_values.ptc_score                                          AS starting_ptc_score,
-    start_values.parent_crm_account_lam_dev_count                   AS starting_parent_crm_account_lam_dev_count,
-    COALESCE(eoa_cohorts.dim_crm_account_id IS NOT NULL, FALSE)     AS eoa_flag,
-    COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE)      AS free_promo_flag,
-    COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE)  AS price_increase_promo_flag,
-    COALESCE(ultimate.dim_parent_crm_account_id IS NOT NULL, FALSE) AS ultimate_customer_flag
+    END                                                            AS starting_calculated_tier,
+    start_values.pte_score                                         AS starting_pte_score,
+    start_values.ptc_score                                         AS starting_ptc_score,
+    start_values.parent_crm_account_lam_dev_count                  AS starting_parent_crm_account_lam_dev_count,
+    -- COALESCE(eoa_cohorts.dim_crm_account_id IS NOT NULL, FALSE)     AS eoa_flag,
+    COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE)     AS free_promo_flag,
+    COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE) AS price_increase_promo_flag,
+    COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE)       AS ultimate_customer_flag,
+    team_totals.amer_count,
+    team_totals.emea_count
   FROM dim_crm_account_daily_snapshot AS acct
   ------subquery that gets latest FO data
   LEFT JOIN first_order
-    ON acct.dim_parent_crm_account_id = first_order.dim_parent_crm_account_id
+    ON acct.dim_crm_account_id = first_order.dim_crm_account_id
   ---------subquery that gets latest churn data
   LEFT JOIN latest_churn AS churn
     ON acct.dim_crm_account_id = churn.dim_crm_account_id
@@ -596,8 +678,8 @@ account_base AS (
   LEFT JOIN first_high_value_case
     ON acct.dim_crm_account_id = first_high_value_case.account_id
   -----EOA cohort accounts
-  LEFT JOIN eoa_cohorts
-    ON acct.dim_crm_account_id = eoa_cohorts.dim_crm_account_id
+  -- LEFT JOIN eoa_cohorts
+  --   ON acct.dim_crm_account_id = eoa_cohorts.dim_crm_account_id
   ------free limit promo cohort accounts
   LEFT JOIN free_promo
     ON acct.dim_crm_account_id = free_promo.dim_crm_account_id
@@ -605,16 +687,25 @@ account_base AS (
   LEFT JOIN price_increase
     ON acct.dim_crm_account_id = price_increase.dim_crm_account_id
   LEFT JOIN ultimate
-    ON acct.dim_parent_crm_account_id = ultimate.dim_parent_crm_account_id
-      AND ultimate.arr_month = DATE_TRUNC('month', acct.snapshot_date)
+    ON acct.dim_crm_account_id = ultimate.dim_crm_account_id
+      AND (
+        ultimate.arr_month = DATE_TRUNC('month', acct.snapshot_date)
+        OR
+        (
+          ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', acct.snapshot_date))
+          AND ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
+        )
+      )
   ----- amer and apac accounts
   LEFT JOIN amer_accounts
     ON acct.dim_crm_account_id = amer_accounts.dim_crm_account_id
   ----- emea emea accounts
   LEFT JOIN emea_accounts
     ON acct.dim_crm_account_id = emea_accounts.dim_crm_account_id
+  LEFT JOIN team_totals
   -------filtering to get current account data
   WHERE acct.snapshot_date = CURRENT_DATE
+    AND (amer_accounts.dim_crm_account_id IS NOT NULL OR emea_accounts.dim_crm_account_id IS NOT NULL)
 ),
 
 billing_accounts AS (
@@ -633,6 +724,10 @@ account_blended AS (
       'day', 30, CURRENT_DATE
     )
       AS current_date_30_days,
+    DATEADD(
+      'day', 60, CURRENT_DATE
+    )
+      AS current_date_60_days,
     DATEADD(
       'day', 80, CURRENT_DATE
     )
@@ -714,6 +809,10 @@ account_blended AS (
     mart_crm_opportunity.net_arr,
     mart_crm_opportunity.arr_basis,
     mart_crm_opportunity.ptc_predicted_renewal_risk_category,
+    CASE WHEN
+        dim_crm_opportunity.payment_schedule LIKE 'AWS%' THEN 'AWS'
+      WHEN dim_crm_opportunity.payment_schedule LIKE 'GCP%' THEN 'GCP'
+    END                                                       AS private_offer_flag,
     COALESCE(
       mart_crm_opportunity.deal_path_name = 'Partner',
       FALSE
@@ -726,6 +825,8 @@ account_blended AS (
       AS sub_subscription_id,
     dim_subscription.dim_subscription_id_original
       AS sub_subscription_id_original,
+    dim_subscription.subscription_name
+      AS sub_subscription_name,
     dim_subscription.subscription_status,
     dim_subscription.term_start_date
       AS current_subscription_start_date,
@@ -740,7 +841,7 @@ account_blended AS (
     last_case_data.created_date
       AS last_case_created_date,
     DATEDIFF(
-      'day', CAST(last_case_data.created_date AS DATE), CURRENT_DATE
+      'day', (last_case_data.created_date)::DATE, CURRENT_DATE
     )
       AS days_since_last_case_created,
     last_case_data.case_id
@@ -751,8 +852,10 @@ account_blended AS (
       AS last_case_status,
     last_case_data.dim_crm_user_id
       AS last_case_owner_id,
+    last_case_data.user_name
+      AS last_case_owner,
     DATEDIFF(
-      'day', CAST(last_renewal_case_data.created_date AS DATE), CURRENT_DATE
+      'day', (last_renewal_case_data.created_date)::DATE, CURRENT_DATE
     )
       AS days_since_last_renewal_case_created,
     last_renewal_case_data.case_id
@@ -802,7 +905,7 @@ account_blended AS (
       mart_crm_opportunity.sales_type = 'Renewal',
       FALSE
     )                                                         AS renewal_flag,
-    account_base.eoa_flag,
+    --    account_base.eoa_flag,
     billing_accounts.po_required,
     mart_crm_opportunity.auto_renewal_status,
     COALESCE(
@@ -832,11 +935,15 @@ account_blended AS (
   LEFT JOIN mart_crm_opportunity
     ON account_base.dim_crm_account_id = mart_crm_opportunity.dim_crm_account_id
       AND DATEDIFF('day', CURRENT_DATE, mart_crm_opportunity.close_date) <= 365
+      AND mart_crm_opportunity.is_closed = FALSE
   LEFT JOIN dim_subscription
     ON mart_crm_opportunity.dim_crm_opportunity_id = dim_subscription.dim_crm_opportunity_id_current_open_renewal
-      AND dim_subscription.subscription_status = 'Active'
+      AND mart_crm_opportunity.is_closed = FALSE
+  --     AND dim_subscription.subscription_status = 'Active'
   LEFT JOIN billing_accounts
     ON account_base.dim_crm_account_id = billing_accounts.dim_crm_account_id
+  LEFT JOIN dim_crm_opportunity
+    ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN last_case_data
     ON account_base.dim_crm_account_id = last_case_data.dim_crm_account_id
   LEFT JOIN last_renewal_case_data
@@ -866,19 +973,19 @@ account_blended AS (
   LEFT JOIN duo_on_sub
     ON account_base.dim_crm_account_id = duo_on_sub.dim_crm_account_id
       AND dim_subscription.dim_subscription_id = duo_on_sub.dim_subscription_id
-  WHERE (account_base.gds_account_flag = TRUE AND mart_crm_opportunity.sales_type != 'Renewal')
+  WHERE (
+    mart_crm_opportunity.sales_type != 'Renewal'
     OR (
       (
-        account_base.gds_account_flag = TRUE
-        AND mart_crm_opportunity.sales_type = 'Renewal'
+        mart_crm_opportunity.sales_type = 'Renewal'
         AND LOWER(mart_crm_opportunity.opportunity_name) NOT LIKE '%edu program%'
       )
       OR (
-        account_base.gds_account_flag = TRUE
-        AND mart_crm_opportunity.sales_type = 'Renewal'
+        mart_crm_opportunity.sales_type = 'Renewal'
         AND LOWER(mart_crm_opportunity.opportunity_name) NOT LIKE '%oss program%'
       )
     )
+  ) AND mart_crm_opportunity.is_closed = FALSE
 ),
 
 --Current month basic user count information
@@ -918,26 +1025,48 @@ utilization AS (
     mart_arr.turn_on_cloud_licensing,
     mart_arr.contract_seat_reconciliation,
     mart_arr.turn_on_seat_reconciliation,
-    COALESCE(mart_arr.contract_seat_reconciliation = 'Yes' AND mart_arr.turn_on_seat_reconciliation = 'Yes', FALSE)           AS qsr_enabled_flag,
+    COALESCE(mart_arr.contract_seat_reconciliation = 'Yes' AND mart_arr.turn_on_seat_reconciliation = 'Yes', FALSE)  AS qsr_enabled_flag,
     mart_arr.product_tier_name,
     mart_arr.product_delivery_type,
     mart_arr.product_rate_plan_name,
     mart_arr.arr,
-    (mart_arr.arr / NULLIFZERO(mart_arr.quantity))                                                                            AS arr_per_user,
+    DIV0(mart_arr.arr, mart_arr.quantity)                                                                            AS arr_per_user,
     monthly_mart.max_billable_user_count,
     monthly_mart.license_user_count,
     monthly_mart.subscription_start_date,
     monthly_mart.subscription_end_date,
     monthly_mart.term_end_date,
-    monthly_mart.max_billable_user_count - monthly_mart.license_user_count                                                    AS overage_count,
-    (mart_arr.arr / NULLIFZERO(mart_arr.quantity)) * (monthly_mart.max_billable_user_count - monthly_mart.license_user_count) AS overage_amount,
-    MAX(monthly_mart.snapshot_month) OVER (PARTITION BY monthly_mart.dim_subscription_id_original)                            AS latest_overage_month
+    monthly_mart.max_billable_user_count - monthly_mart.license_user_count                                           AS overage_count,
+    DIV0(mart_arr.arr, mart_arr.quantity) * (monthly_mart.max_billable_user_count - monthly_mart.license_user_count) AS overage_amount,
+    MAX(monthly_mart.snapshot_month) OVER (PARTITION BY monthly_mart.dim_subscription_id_original)                   AS latest_overage_month
   FROM mart_arr
   LEFT JOIN monthly_mart
     ON mart_arr.dim_subscription_id_original = monthly_mart.dim_subscription_id_original
   WHERE mart_arr.arr_month = monthly_mart.snapshot_month
     AND mart_arr.product_tier_name NOT LIKE '%Storage%'
     AND mart_arr.quantity > 0
+),
+
+cancel_events AS (
+  SELECT
+    *,
+    contexts['data'][0]['data']['customer_id'] AS customer_id
+  FROM mart_behavior_structured_event
+  WHERE behavior_date >= '2024-07-20'
+    AND event_category = 'Webstore'
+    AND event_action LIKE 'cancel%'
+    AND event_property != 'Testing Purpose'
+),
+
+portal_cancel_reasons AS (
+  SELECT
+    cancel_events.*,
+    customers_db_customers_source.sfdc_account_id AS dim_crm_account_id
+  FROM
+    cancel_events
+  LEFT JOIN customers_db_customers_source
+    ON
+      cancel_events.customer_id = customers_db_customers_source.customer_id
 ),
 
 --Identifies accounts where a user has manually switched off autorenew (canceled subscription)
@@ -956,10 +1085,13 @@ auto_renew_switch_one AS (
     LEAD(dim_subscription_snapshot_bottom_up.turn_on_auto_renewal, 1)
       OVER (PARTITION BY dim_subscription_snapshot_bottom_up.subscription_name ORDER BY dim_date.date_actual ASC)
       AS future_auto_renewal,
-    dim_subscription_snapshot_bottom_up.*
+    dim_subscription_snapshot_bottom_up.*,
+    portal_cancel_reasons.event_label                                                                             AS cancel_reason,
+    portal_cancel_reasons.event_property                                                                          AS cancel_comments
   FROM dim_subscription_snapshot_bottom_up
   INNER JOIN dim_date ON dim_subscription_snapshot_bottom_up.snapshot_id = dim_date.date_id
   INNER JOIN prep_billing_account_user ON dim_subscription_snapshot_bottom_up.updated_by_id = prep_billing_account_user.zuora_user_id
+  LEFT JOIN portal_cancel_reasons ON dim_subscription_snapshot_bottom_up.dim_crm_account_id = portal_cancel_reasons.dim_crm_account_id
   WHERE snapshot_date >= '2023-02-01'
     AND snapshot_date < CURRENT_DATE
     AND dim_subscription_snapshot_bottom_up.subscription_status = 'Active'
@@ -974,11 +1106,13 @@ autorenew_switch AS (
     dim_subscription_id,
     active_autorenew_status,
     prior_auto_renewal,
+    cancel_reason,
+    cancel_comments,
     MAX(snapshot_date) AS latest_switch_date
   FROM auto_renew_switch_one
   WHERE
     ((active_autorenew_status = 'No' AND update_user = 'svc_zuora_fulfillment_int@gitlab.com') AND prior_auto_renewal = 'Yes')
-  GROUP BY 1, 2, 3, 4
+  GROUP BY 1, 2, 3, 4, 5, 6
 ),
 
 bronze_starter_accounts AS (
@@ -989,7 +1123,7 @@ bronze_starter_accounts AS (
     AND product_rate_plan_name LIKE ANY ('%Bronze%', '%Starter%')
 ),
 
---Duplicative - identifies EOA accounts
+--identifies EOA accounts - replaces above EOA flag
 eoa_accounts_fy24_one AS (
   SELECT
     mart_arr.arr_month,
@@ -1012,10 +1146,10 @@ eoa_accounts_fy24_one AS (
     mart_arr.product_delivery_type,
     mart_arr.product_rate_plan_name,
     mart_arr.arr,
-    (mart_arr.arr / NULLIFZERO(mart_arr.quantity))                                                                  AS arr_per_user,
+    DIV0(mart_arr.arr, mart_arr.quantity)                                                                           AS arr_per_user,
     arr_per_user
     / 12                                                                                                            AS monthly_price_per_user,
-    mart_arr.mrr / NULLIFZERO(mart_arr.quantity)                                                                    AS mrr_check
+    DIV0(mart_arr.mrr, mart_arr.quantity)                                                                           AS mrr_check
   FROM mart_arr
   LEFT JOIN bronze_starter_accounts
     ON mart_arr.dim_crm_account_id = bronze_starter_accounts.dim_crm_account_id
@@ -1042,14 +1176,14 @@ prior_sub_25_eoa_prep AS (
     mart_charge.*,
     dim_subscription.dim_crm_opportunity_id,
     dim_subscription.dim_crm_opportunity_id_current_open_renewal,
-    mart_charge.previous_mrr / NULLIFZERO(mart_charge.previous_quantity) AS previous_price,
-    mart_charge.mrr / NULLIFZERO(mart_charge.quantity)                   AS price_after_renewal
+    DIV0(mart_charge.previous_mrr, mart_charge.previous_quantity) AS previous_price,
+    DIV0(mart_charge.mrr, mart_charge.quantity)                   AS price_after_renewal
   FROM mart_charge
   LEFT JOIN dim_subscription
     ON mart_charge.dim_subscription_id = dim_subscription.dim_subscription_id
   INNER JOIN eoa_accounts_fy24 ON mart_charge.dim_crm_account_id = eoa_accounts_fy24.dim_crm_account_id
-      -- left join PROD.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity on 
-      -- dim_subscription.dim_crm_opportunity_id_current_open_renewal = mart_crm_opportunity.dim_crm_opportunity_id
+  -- left join PROD.RESTRICTED_SAFE_COMMON_MART_SALES.mart_crm_opportunity on 
+  -- dim_subscription.dim_crm_opportunity_id_current_open_renewal = mart_crm_opportunity.dim_crm_opportunity_id
   WHERE mart_charge.rate_plan_name LIKE '%Premium%'
     AND mart_charge.type_of_arr_change != 'New'
     AND mart_charge.term_start_date >= '2023-02-01'
@@ -1081,7 +1215,8 @@ duo_trials_one_prep AS (
     account_id,
     marketo_last_interesting_moment_date
   FROM sfdc_contact_snapshots_source
-  WHERE marketo_last_interesting_moment LIKE '%Duo Pro SaaS Trial%'
+  WHERE marketo_last_interesting_moment LIKE '%Duo%'
+    AND marketo_last_interesting_moment LIKE '%Trial%'
     AND marketo_last_interesting_moment_date >= '2024-02-01'
 ),
 
@@ -1099,39 +1234,45 @@ duo_trials AS (
   WHERE order_number = 1
 ),
 
-payment_failure_tasks AS (
-  SELECT DISTINCT
-    dim_crm_account_id,
-    task_id,
-    task_date,
-      --dim_crm_opportunity_id, 
-    RIGHT(REGEXP_SUBSTR(full_comments, 'GitLab subscription.{12}'), 11) AS extracted_subscription_name
-  FROM mart_crm_task
-  WHERE (task_subject LIKE '%Payment Failed%' OR task_subject LIKE '%Payment failed%')
-    --AND task_id = '00TPL000006KMiV2AW'
-    AND task_date >= '2024-02-01'
-),
+-- payment_failure_tasks AS (
+--   SELECT DISTINCT
+--     dim_crm_account_id,
+--     task_id,
+--     task_date,
+--       --dim_crm_opportunity_id, 
+--     RIGHT(REGEXP_SUBSTR(full_comments, 'GitLab subscription.{12}'), 11) AS extracted_subscription_name
+--   FROM mart_crm_task
+--   WHERE (task_subject LIKE '%Payment Failed%' OR task_subject LIKE '%Payment failed%')
+--     --AND task_id = '00TPL000006KMiV2AW'
+--     AND task_date >= '2024-02-01'
+-- ),
 
 
 --Identifies subscriptions with payment failures
 failure_sub AS (
   SELECT
-    payment_failure_tasks.*,
-    dim_subscription.dim_subscription_id                         AS failure_subscription_id,
-    dim_subscription.dim_crm_opportunity_id                      AS failed_sub_oppty,
-    dim_subscription.dim_crm_opportunity_id_current_open_renewal AS failed_sub_renewal_opp,
-    dim_subscription.dim_crm_opportunity_id_closed_lost_renewal  AS failed_sub_closed_opp
-  FROM payment_failure_tasks
-  LEFT JOIN dim_subscription
-    ON payment_failure_tasks.extracted_subscription_name = dim_subscription.subscription_name
-  WHERE dim_subscription.subscription_status = 'Active'
+    dim_subscription.dim_subscription_id                                                    AS failure_subscription_id,
+    dim_subscription.subscription_name                                                      AS failure_subscription_name,
+    dim_subscription.dim_crm_opportunity_id                                                 AS failed_sub_oppty,
+    dim_subscription.dim_crm_opportunity_id_current_open_renewal                            AS failed_sub_renewal_opp,
+    dim_subscription.dim_crm_opportunity_id_closed_lost_renewal                             AS failed_sub_closed_opp,
+    dim_subscription.dim_crm_account_id,
+    (RIGHT(REGEXP_SUBSTR(zuora_subscription_source.notes, 'RENEWAL_ERROR.{12}'), 10))::DATE AS failure_date
+  FROM dim_subscription
+  LEFT JOIN zuora_subscription_source
+    ON dim_subscription.dim_subscription_id = zuora_subscription_source.subscription_id
+  WHERE LOWER(zuora_subscription_source.notes) LIKE '%renewal_error%'
+    AND REGEXP_SUBSTR(zuora_subscription_source.notes, 'RENEWAL_ERROR.{12}') LIKE '%(20%'
 ),
 
 -----------brings together account blended date, utilization data, and autorenewal switch data 
 all_data AS (
   SELECT
     account_blended.*,
-    CASE WHEN utilization.subscription_end_month > '2024-04-01' THEN 29 ELSE 23.78 END AS future_price,
+    CASE WHEN utilization.subscription_end_month > '2024-04-01' AND utilization.product_tier_name LIKE '%Premium%' THEN 29
+      WHEN utilization.product_tier_name LIKE '%Ultimate%' THEN 1188
+      ELSE 0
+    END                                                                AS future_price,
     utilization.overage_count,
     utilization.overage_amount,
     utilization.latest_overage_month,
@@ -1143,17 +1284,22 @@ all_data AS (
     utilization.turn_on_seat_reconciliation,
     --turn_on_auto_renewal,
     autorenew_switch.latest_switch_date,
-    DATEDIFF('day', autorenew_switch.latest_switch_date, CURRENT_DATE)                 AS days_since_autorenewal_switch,
-    COALESCE(prior_sub_25_eoa.dim_crm_account_id IS NOT NULL, FALSE)                   AS prior_year_eoa_under_25_flag,
-    COALESCE(duo_trials.contact_id IS NOT NULL, FALSE)                                 AS duo_trial_on_account_flag,
-    duo_trials.marketo_last_interesting_moment_date                                    AS duo_trial_start_date,
+    DATEDIFF('day', autorenew_switch.latest_switch_date, CURRENT_DATE) AS days_since_autorenewal_switch,
+    COALESCE(prior_sub_25_eoa.dim_crm_account_id IS NOT NULL, FALSE)   AS prior_year_eoa_under_25_flag,
+    COALESCE(duo_trials.contact_id IS NOT NULL, FALSE)                 AS duo_trial_on_account_flag,
+    (duo_trials.marketo_last_interesting_moment_date)::DATE            AS duo_trial_start_date,
     duo_trials.contact_id,
     duo_trials.order_number,
-    COALESCE(failure_sub.dim_crm_account_id IS NOT NULL, FALSE)                        AS payment_failure_flag,
+    COALESCE(failure_sub.dim_crm_account_id IS NOT NULL, FALSE)        AS payment_failure_flag,
     failure_sub.failed_sub_oppty,
     failure_sub.failed_sub_renewal_opp,
     failure_sub.failed_sub_closed_opp,
-    failure_sub.task_date
+    failure_sub.failure_date,
+    autorenew_switch.cancel_reason,
+    autorenew_switch.cancel_comments,
+    COALESCE(eoa_accounts_fy24.dim_crm_account_id IS NOT NULL, FALSE)  AS eoa_flag,
+    team_totals.amer_count,
+    team_totals.emea_count
   FROM account_blended
   LEFT JOIN utilization
     ON utilization.dim_crm_account_id = account_blended.account_id
@@ -1168,21 +1314,24 @@ all_data AS (
     ON account_blended.account_id = duo_trials.account_id
   LEFT JOIN failure_sub
     ON account_blended.account_id = failure_sub.dim_crm_account_id
-      AND account_blended.sub_subscription_id = failure_sub.failure_subscription_id
+      AND (account_blended.sub_subscription_name = failure_sub.failure_subscription_name OR (account_blended.sub_subscription_name IS NULL AND failure_sub.failure_date >= DATEADD('day', -7, CURRENT_DATE)))
+  LEFT JOIN eoa_accounts_fy24
+    ON account_blended.account_id = eoa_accounts_fy24.dim_crm_account_id
+  LEFT JOIN team_totals
 ),
 
 ------------flags each account/opportunity with any applicable flags
 case_flags AS (
   SELECT
     *,
-    COALESCE(
-      calculated_tier = 'Tier 1' AND high_value_last_90 = FALSE AND tier1_full_churn_flag = FALSE,
-      FALSE
-    ) AS check_in_case_needed_flag,
-    COALESCE(
-      calculated_tier IN ('Tier 2', 'Tier 3') AND any_case_last_90 = FALSE AND (future_price * max_billable_user_count) * 12 >= 7000,
-      FALSE
-    ) AS future_tier_1_account_flag,
+    -- COALESCE(
+    --   calculated_tier = 'Tier 1' AND high_value_last_90 = FALSE AND tier1_full_churn_flag = FALSE AND ((future_price * license_user_count) - (arr_per_user * license_user_count) < 3000),
+    --   FALSE
+    -- ) AS check_in_case_needed_flag,
+    -- COALESCE(
+    --   calculated_tier IN ('Tier 2', 'Tier 3') AND any_case_last_90 = FALSE AND (future_price * max_billable_user_count) * 12 >= 7000,
+    --   FALSE
+    -- ) AS future_tier_1_account_flag,
     COALESCE(
       sales_type = 'Renewal' AND po_required = 'YES',
       FALSE
@@ -1197,17 +1346,17 @@ case_flags AS (
       FALSE
     ) AS eoa_auto_renewal_will_fail_flag,
     COALESCE(
-      ((auto_renewal_status IS NOT NULL OR auto_renewal_status NOT IN ('On', 'Off')) AND eoa_auto_renewal_will_fail_flag = FALSE),
+      ((auto_renewal_status IS NULL OR auto_renewal_status NOT IN ('On', 'Off')) AND eoa_auto_renewal_will_fail_flag = FALSE),
       FALSE
     ) AS auto_renewal_will_fail_flag,
     COALESCE(
       auto_renew_will_fail_mult_products = TRUE,
       FALSE
     ) AS auto_renewal_will_fail_logic_flag,
-    COALESCE(
-      (eoa_flag = TRUE AND prior_year_eoa_under_25_flag = TRUE AND max_billable_user_count >= 25) OR (eoa_flag = TRUE AND turn_on_auto_renewal = 'No'),
-      FALSE
-    ) AS eoa_renewal_flag,
+    -- COALESCE(
+    --   (eoa_flag = TRUE AND prior_year_eoa_under_25_flag = TRUE AND max_billable_user_count >= 25) OR (eoa_flag = TRUE AND turn_on_auto_renewal = 'No'),
+    --   FALSE
+    -- ) AS eoa_renewal_flag,
     COALESCE(
       qsr_flag = TRUE AND qsr_status = 'Failed' AND qsr_notes LIKE '%card%' AND is_closed = FALSE AND close_date >= '2024-02-01',
       FALSE
@@ -1220,14 +1369,15 @@ case_flags AS (
       latest_switch_date IS NOT NULL,
       FALSE
     ) AS auto_renew_recently_turned_off_flag,
-    COALESCE(
-      calculated_tier IN ('Tier 2', 'Tier 3')
-      AND overage_count > 0
-      AND overage_amount > 0
-      AND latest_overage_month = DATE_TRUNC('month', CURRENT_DATE)
-      AND qsr_enabled_flag = FALSE,
-      FALSE
-    ) AS overage_qsr_off_flag,
+    --This is old logic and should have been removed
+    -- COALESCE(
+    --   calculated_tier IN ('Tier 2', 'Tier 3')
+    --   AND overage_count > 0
+    --   AND overage_amount > 0
+    --   AND latest_overage_month = DATE_TRUNC('month', CURRENT_DATE)
+    --   AND qsr_enabled_flag = FALSE,
+    --   FALSE
+    -- ) AS overage_qsr_off_flag,
     COALESCE(
       duo_trial_on_account_flag = TRUE,
       FALSE
@@ -1237,7 +1387,7 @@ case_flags AS (
       FALSE
     ) AS duo_renewal_flag,
     COALESCE(
-      calculated_tier IN ('Tier 2') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
+      calculated_tier IN ('Tier 2', 'Tier 1') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
       FALSE
     ) AS renewal_payment_failure,
     COALESCE(
@@ -1262,48 +1412,48 @@ case_flags AS (
 cases AS (
   SELECT
     *,
-    CASE
-      WHEN
-        check_in_case_needed_flag = TRUE
-        AND (
-          (current_subscription_end_date = current_date_80_days)
-          OR (current_subscription_end_date = current_date_180_days)
-          OR (current_subscription_end_date = current_date_270_days)
-        )
-        THEN 'High Value Account Check In'
-    END AS check_in_trigger_name,
-    CASE WHEN duo_renewal_flag = TRUE AND (current_subscription_end_date = current_date_30_days) THEN 'Renewal with Duo'
-      WHEN
-        future_tier_1_account_flag = TRUE AND (current_subscription_end_date = current_date_90_days) AND any_case_last_90 = FALSE
-        THEN 'Future Tier 1 Account Check In'
+    -- CASE
+    --   WHEN
+    --     check_in_case_needed_flag = TRUE
+    --     AND (
+    --       (current_subscription_end_date = current_date_60_days)
+    --       OR (current_subscription_end_date = current_date_180_days)
+    --       OR (current_subscription_end_date = current_date_270_days)
+    --     )
+    --     THEN 'High Value Account Check In'
+    -- END AS check_in_trigger_name,
+    CASE WHEN duo_renewal_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) THEN 'Renewal with Duo'
+    -- WHEN
+    --   future_tier_1_account_flag = TRUE AND (current_subscription_end_date = current_date_90_days) AND any_case_last_90 = FALSE
+    -- THEN 'Future Tier 1 Account Check In'
     END AS future_tier_1_trigger_name,
-    CASE WHEN po_required_flag = TRUE AND (current_subscription_end_date = current_date_90_days) AND arr_basis > 3000 THEN 'PO Required'
-      WHEN multiyear_renewal_flag = TRUE AND (current_subscription_end_date = current_date_90_days) AND arr_basis > 3000 THEN 'Multiyear Renewal'
-      WHEN eoa_auto_renewal_will_fail_flag = TRUE AND (current_subscription_end_date = current_date_90_days) THEN 'Auto-Renewal Will Fail'
-      WHEN auto_renewal_will_fail_flag = TRUE AND (current_subscription_end_date = current_date_90_days) AND arr_basis > 3000 THEN 'Auto-Renewal Will Fail'
-      WHEN auto_renewal_will_fail_logic_flag = TRUE AND (current_subscription_end_date = current_date_90_days) THEN 'Auto-Renewal Will Fail'
-      WHEN eoa_renewal_flag = TRUE AND (current_subscription_end_date = current_date_90_days) THEN 'EOA Renewal'
-      WHEN will_churn_flag = TRUE AND (current_subscription_end_date = current_date_90_days) THEN 'Renewal Risk: Will Churn'
-      WHEN renewal_payment_failure = TRUE AND task_date = DATEADD('day', -1, CURRENT_DATE) THEN 'Renewal with Payment Failure'
+    CASE WHEN po_required_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) AND arr_basis > 3000 THEN 'PO Required'
+      WHEN multiyear_renewal_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) AND arr_basis > 3000 THEN 'Multiyear Renewal'
+      WHEN eoa_auto_renewal_will_fail_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) THEN 'Auto-Renewal Will Fail'
+      WHEN auto_renewal_will_fail_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) AND arr_basis > 3000 THEN 'Auto-Renewal Will Fail'
+      WHEN auto_renewal_will_fail_logic_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) THEN 'Auto-Renewal Will Fail'
+      --      WHEN eoa_renewal_flag = TRUE AND (current_subscription_end_date = current_date_60_days) THEN 'EOA Renewal'
+      WHEN will_churn_flag = TRUE AND (close_date <= current_date_60_days AND close_date >= DATEADD('day', 50, CURRENT_DATE)) THEN 'Renewal Risk: Will Churn'
+      WHEN renewal_payment_failure = TRUE AND close_date <= CURRENT_DATE THEN 'Renewal with Payment Failure'
       WHEN
-        auto_renew_recently_turned_off_flag = TRUE AND latest_switch_date = DATEADD('day', -1, CURRENT_DATE) AND (eoa_flag = FALSE AND arr_basis > 3000)
+        auto_renew_recently_turned_off_flag = TRUE AND latest_switch_date <= CURRENT_DATE AND latest_switch_date >= DATEADD('day', -7, CURRENT_DATE) AND (eoa_flag = FALSE AND arr_basis > 3000)
         THEN 'Auto-Renew Recently Turned Off'
       WHEN
-        auto_renew_recently_turned_off_flag = TRUE AND latest_switch_date = DATEADD('day', -1, CURRENT_DATE) AND eoa_flag = TRUE
+        auto_renew_recently_turned_off_flag = TRUE AND latest_switch_date <= CURRENT_DATE AND latest_switch_date >= DATEADD('day', -7, CURRENT_DATE) AND eoa_flag = TRUE
         THEN 'EOA Account - Auto-Renew Recently Turned Off'
       WHEN qsr_failed_flag = TRUE AND qsr_failed_last_75 = FALSE AND net_arr > 1000 THEN 'Failed QSR'
     END
       AS renewal_trigger_name,
-    CASE WHEN
-        overage_with_qsr_off_19_offer = TRUE
-        AND (
-          (current_subscription_end_date = current_date_80_days)
-          OR (current_subscription_end_date = current_date_180_days)
-          OR (current_subscription_end_date = current_date_270_days)
-        )
-        THEN 'Overage and QSR Off'
-      WHEN overage_with_qsr_off AND ha_last_90 = TRUE THEN 'Overage and QSR Off'
-      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -1, CURRENT_DATE) THEN 'Duo Trial Started'
+    CASE --WHEN
+      -- overage_with_qsr_off_19_offer = TRUE
+      -- AND (
+      --   (current_subscription_end_date = current_date_80_days)
+      --   OR (current_subscription_end_date = current_date_180_days)
+      --   OR (current_subscription_end_date = current_date_270_days)
+      -- )
+      -- THEN 'Overage and QSR Off'
+      WHEN overage_with_qsr_off AND ha_last_90 = FALSE THEN 'Overage and QSR Off'
+      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -90, CURRENT_DATE) THEN 'Duo Trial Started'
     END
       AS high_adoption_case_trigger_name
   FROM case_flags
@@ -1313,8 +1463,8 @@ cases AS (
 final AS (
   SELECT
     *,
-    CASE WHEN check_in_trigger_name IS NOT NULL THEN check_in_trigger_name
-      WHEN future_tier_1_trigger_name IS NOT NULL THEN future_tier_1_trigger_name
+    CASE --WHEN check_in_trigger_name IS NOT NULL THEN check_in_trigger_name
+      -- WHEN future_tier_1_trigger_name IS NOT NULL THEN future_tier_1_trigger_name
       WHEN renewal_trigger_name IS NOT NULL THEN renewal_trigger_name
       WHEN (renewal_trigger_name IS NULL AND high_adoption_case_trigger_name IS NOT NULL) THEN high_adoption_case_trigger_name
       --WHEN (renewal_trigger_name IS NULL and low_adoption_case_trigger_name IS NULL and high_adoption_case_trigger_name IS NOT NULL) 
@@ -1328,193 +1478,193 @@ final AS (
 distinct_cases AS (
   SELECT DISTINCT
     final.case_trigger,
+    final.amer_count,
+    final.emea_count,
     final.account_id,
     final.calculated_tier
       AS account_tier,
+    final.team,
+    final.current_open_cases,
+    COALESCE(ROUND(final.arr_per_user, 2), 0)
+      AS current_price,
+    COALESCE(final.future_price * 12, 0)
+      AS renewal_price,
     case_data.case_trigger_id,
     case_data.status,
     case_data.case_origin,
     case_data.type,
+    final.high_value_case_owner_id,
+    final.last_case_owner_id,
     CASE WHEN case_data.case_trigger_id IN (6, 26) THEN COALESCE(CONCAT(case_data.case_subject, ' ', final.latest_switch_date), case_data.case_subject)
       WHEN case_data.case_trigger_id IN (28) THEN COALESCE(CONCAT(case_data.case_subject, ' ', final.duo_trial_start_date), case_data.case_subject)
-      WHEN final.renewal_case = TRUE THEN COALESCE(CONCAT(case_data.case_subject, ' ', final.current_subscription_end_date), case_data.case_subject) ELSE
-        case_data.case_subject
-    END                   AS case_subject,
-    CASE WHEN final.calculated_tier = 'Tier 1' THEN final.high_value_case_owner_id
-      WHEN final.current_open_cases > 0 THEN final.last_case_owner_id
-      ELSE case_data.owner_id
-    END
-      AS owner_id,
+      WHEN case_data.case_trigger_id IN (31) THEN CONCAT(case_data.case_subject, ' ', final.failure_date)
+      WHEN case_data.case_trigger_id IN (32) THEN CONCAT(case_data.case_subject, ' ', final.close_date)
+      WHEN renewal_case = TRUE AND case_data.case_trigger_id NOT IN (31, 32) THEN CONCAT(case_data.case_subject, ' ', final.close_date) ELSE case_data.case_subject
+    END                                       AS case_subject,
+    -- CASE WHEN final.calculated_tier = 'Tier 1' THEN final.high_value_case_owner_id
+    --   WHEN final.current_open_cases > 0 THEN final.last_case_owner_id
+    --   ELSE case_data.owner_id
+    -- END
+    --   AS owner_id,
     case_data.case_reason,
     case_data.record_type_id,
     case_data.priority,
     CASE
       WHEN case_data.case_trigger_id IN (10, 11, 12, 28) OR final.case_trigger = 'Duo Trial Started' THEN NULL ELSE final.opportunity_id
-    END                   AS case_opportunity_id,
+    END                                       AS case_opportunity_id,
     CASE
       WHEN case_data.case_trigger_id IN (28) THEN final.contact_id
-    END                   AS case_contact_id,
+    END                                       AS case_contact_id,
     case_data.case_cta,
     CASE
-        -- WHEN case_data.case_trigger_id = 9 then CONCAT(case_data.CASE_CONTEXT, ' ', ptc_insights, ' EOA Account:', eoa_flag)
-        -- WHEN case_data.case_trigger_id = 11 then CONCAT(case_data.CASE_CONTEXT, ' ', pte_insights, ' EOA Account:', eoa_flag)
-      WHEN
-        case_data.case_trigger_id IN (6, 26)
-        THEN CONCAT(
-            case_data.case_context,
-            ' ',
-            final.latest_switch_date,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
+      WHEN case_data.case_trigger_id = 1 THEN '- Criteria: PO Required checked on Billing Account (may have Partner)'
+      WHEN case_data.case_trigger_id = 3 THEN '- Criteria: Subscription term > 12 months or opportunity name contains "2 Years" or "3 Years"'
+      WHEN case_data.case_trigger_id = 4 THEN '- Criteria: Auto-renewal status IS NOT NULL and is not "On" or "Off" and is not going to fail due to EOA'
+      WHEN case_data.case_trigger_id = 6 THEN '- Criteria: Customer turned off autorenew in the last few days, with CARR > $3000'
+      WHEN case_data.case_trigger_id = 10 THEN '- Criteria: QSRs off (Turn On Seat Reconciliation <> Yes) and $1000+ overage'
+      WHEN case_data.case_trigger_id = 26 THEN '- Criteria: Customer turned off autorenew in the last few days and is an EoA customer'
+      WHEN case_data.case_trigger_id = 27 THEN '- Criteria: Tier 2 customer whose renewal is scored as Will Churn'
+      WHEN case_data.case_trigger_id = 28 THEN '- Criteria: Customer started a Duo Trial recently'
+      WHEN case_data.case_trigger_id = 29 THEN '- Criteria: Any renewal with Duo has to be manually processed'
+      WHEN case_data.case_trigger_id = 31 THEN '- Criteria: Tier 1 or 2 customer (>$3000 CARR) whose renewal payment failed in the last few days'
+      WHEN case_data.case_trigger_id = 32 THEN '- Criteria: QSR with "Failed" status and error code indicating a card charge failed'
+      ELSE 'FIX CRITERIA'
+    END                                       AS case_criteria,
+    CONCAT(
+      '- AWS/GCP Private Offer: ',
+      COALESCE(final.private_offer_flag::VARCHAR, ''),
+      ' | Renewal Date: ',
+      COALESCE(final.close_date::VARCHAR, ''),
+      ' | Current Price: ',
+      COALESCE(current_price, 0),
+      ' | Renewal Price: ',
+      COALESCE(future_price, 0),
+      ' | Current Licenses: ',
+      COALESCE(final.license_user_count, 0),
+      ' | Billable Users: ',
+      COALESCE(final.max_billable_user_count, 0),
+      ' | EoA: ',
+      COALESCE(final.eoa_flag::VARCHAR, 'n/a'),
+      ' | ARR increase due to price/quantity: $',
+      COALESCE(future_price * final.max_billable_user_count - current_price * final.license_user_count, 0)::INT
+    )                                         AS renewal_standard_context,
+    CONCAT(
+      '- QSR Date: ',
+      COALESCE(final.close_date::VARCHAR, ''),
+      ' | Current Licenses: ',
+      COALESCE(final.license_user_count, 0),
+      ' | Billable Users: ',
+      COALESCE(final.max_billable_user_count, 0)
+    )                                         AS qsr_standard_context,
+    CONCAT(
+      '- Most Recent Open Case Date: ',
+      COALESCE(final.last_case_created_date::VARCHAR, ''),
+      ' | Case Owner: ',
+      COALESCE(final.last_case_owner, '')
+    )                                         AS most_recent_case_context,
+    CONCAT(
+      '- Autorenewal: ',
+      COALESCE(final.turn_on_auto_renewal, ''),
+      ' | Autorenewal Status (indicates issue): ',
+      COALESCE(final.auto_renewal_status, ''),
+      ' | Date autorenewal canceled: ',
+      COALESCE(final.latest_switch_date::VARCHAR, ''),
+      ' | Cancellation Reason: ',
+      COALESCE(final.cancel_reason, ''),
+      ' | Cancellation Comments: ',
+      COALESCE(final.cancel_comments, '')
+    )                                         AS autorenewal_context,
+    CASE
+      WHEN case_data.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 27, 29, 30, 31)
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            renewal_standard_context,
+            CHAR(10),
+            autorenewal_context,
+            CHAR(10),
+            most_recent_case_context
           )
-      WHEN
-        case_data.case_trigger_id IN (5, 25)
-        THEN CONCAT(
-            case_data.case_context,
-            ' ',
-            final.current_subscription_end_date,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
+      WHEN case_data.case_trigger_id IN (8, 9, 10, 11, 12, 14)
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            renewal_standard_context,
+            CHAR(10),
+            most_recent_case_context
           )
-      WHEN
-        case_data.case_trigger_id = 7
-        THEN CONCAT(
-            case_data.case_context,
-            ' ',
-            final.opportunity_id,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
+      WHEN case_data.case_trigger_id IN (32)
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            qsr_standard_context,
+            CHAR(10),
+            most_recent_case_context
           )
-      WHEN
-        case_data.case_trigger_id = 4 AND final.auto_renewal_will_fail_logic_flag = FALSE
-        THEN CONCAT(
-            case_data.case_context,
-            ' ',
-            COALESCE(final.auto_renewal_status, 'Null'),
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
+      WHEN case_data.case_trigger_id IN (28)
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            most_recent_case_context
           )
-      WHEN
-        case_data.case_trigger_id = 4 AND final.auto_renewal_will_fail_logic_flag = TRUE
-        THEN CONCAT(
-            'Auto Renewal Will Fail Due to Multiple Products on Subscription ',
-            case_data.case_context,
-            ' ',
-            COALESCE(final.auto_renewal_status, 'Null'),
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
-          )
-      WHEN
-        case_data.case_trigger_id = 12
-        THEN CONCAT(
-            case_data.case_context,
-            ' ',
-            final.six_sense_account_intent_score,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
-          )
-      WHEN
-        case_data.case_trigger_id = 16
-        THEN CONCAT(
-            'Current Billable Quantity: ',
-            final.max_billable_user_count,
-            ' Current Price: ',
-            ROUND(final.arr_per_user, 2),
-            ' Renewal Price: ',
-            final.future_price * 12,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
-          )
-      WHEN
-        case_data.case_trigger_id = 10
-        THEN CONCAT(
-            case_data.case_context,
-            '$19 Promo:',
-            final.overage_with_qsr_off_19_offer,
-            ' EOA Account:',
-            final.eoa_flag,
-            ' Partner Opp:',
-            final.partner_opp_flag,
-            ' Free Promo Flag:',
-            final.free_promo_flag,
-            ' Price Increase Flag:',
-            final.price_increase_promo_flag
-          )
-      ELSE CONCAT(
-          case_data.case_context,
-          ' EOA Account:',
-          final.eoa_flag,
-          ' Partner Opp:',
-          final.partner_opp_flag,
-          ' Free Promo Flag:',
-          final.free_promo_flag,
-          ' Price Increase Flag:',
-          final.price_increase_promo_flag
-        )
-    END                   AS context
+      ELSE 'FIX CONTEXT'
+    END                                       AS context
   FROM final
   LEFT JOIN case_data
     ON final.case_trigger = case_data.case_trigger
+  WHERE
+    case_data.case_trigger_id NOT IN (5, 8, 9, 11, 12, 13, 14, 15, 16)
 ),
 
 case_output AS (
   SELECT
-    * EXCLUDE (context),
-    CASE WHEN owner_id != '00G8X000006WmU3' THEN CONCAT(context, ' Skip Queue Flag: True')
-      ELSE CONCAT(context, ' Skip Queue Flag: False')
-    END                                                                                AS context_final,
-    COALESCE(owner_id IS NULL AND case_trigger = 'High Value Account Check In', FALSE) AS remove_flag,
-    CURRENT_DATE                                                                       AS query_run_date
+    distinct_cases.*,
+    --    COALESCE(distinct_cases.owner_id IS NULL AND distinct_cases.case_trigger = 'High Value Account Check In', FALSE) AS remove_flag,
+    CURRENT_DATE AS query_run_date,
+    CASE WHEN distinct_cases.team = 'AMER' THEN FLOOR(ABS(RANDOM() % POW(2, 24) / POW(2, 24)) * (distinct_cases.amer_count)) + 1
+      ELSE FLOOR(ABS(RANDOM() % POW(2, 24) / POW(2, 24)) * (distinct_cases.emea_count)) + 1
+    END          AS advocate_number_assignment,
+    COALESCE(
+      distinct_cases.high_value_case_owner_id,
+      (CASE WHEN distinct_cases.current_open_cases > 0 THEN distinct_cases.last_case_owner_id END),
+      advocate_assignment.dim_crm_user_id
+    )            AS owner_id
   FROM distinct_cases
-  WHERE remove_flag = FALSE
+  LEFT JOIN prep_crm_case
+    ON distinct_cases.account_id = prep_crm_case.dim_crm_account_id
+      AND distinct_cases.case_subject = prep_crm_case.subject
+      -- AND (
+      --   distinct_cases.case_opportunity_id = prep_crm_case.dim_crm_opportunity_id OR (distinct_cases.case_opportunity_id IS NULL AND prep_crm_case.created_date >= DATEADD('day', -30, CURRENT_DATE))
+      --   OR
+      --   (prep_crm_case.dim_crm_opportunity_id IS NULL AND prep_crm_case.created_date >= DATEADD('day', -30, CURRENT_DATE))
+      -- )
+  INNER JOIN advocate_assignment
+    ON advocate_number_assignment = advocate_assignment.advocate_number
+      AND distinct_cases.team = advocate_assignment.smb_team
+  WHERE prep_crm_case.dim_crm_account_id IS NULL
+    AND distinct_cases.case_subject NOT LIKE '%2023%'
+    AND distinct_cases.case_subject IS NOT NULL
+    AND (
+      (
+        distinct_cases.current_open_cases = 0
+        OR
+        (
+          distinct_cases.current_open_cases = 1
+          AND distinct_cases.high_value_case_owner_id IS NOT NULL
+        )
+      )
+      OR distinct_cases.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 29, 30, 31)
+    )
 )
 
 {{ dbt_audit(
     cte_ref="case_output",
     created_by="@sglad",
-    updated_by="@sglad",
+    updated_by="@mfleisher",
     created_date="2024-07-02",
-    updated_date="2024-07-02"
+    updated_date="2024-11-14"
 ) }}

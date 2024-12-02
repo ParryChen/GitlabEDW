@@ -83,11 +83,16 @@ models:
   - name: gitlab_dotcom_vulnerability_reads
     description: Workspace model of the source data (deduplicated).
 
+  - name: gitlab_dotcom_vulnerability_identifiers
+    description: Workspace model of the source data (deduplicated).
+
   - name: gitlab_dotcom_vulnerability_state_transitions
     description: Workspace model of the source data (deduplicated).
 
+  - name: gitlab_dotcom_group_audit_events
+    description: Workspace model of the source data (deduplicated).
+
   - name: customers_db_provisions
-    description: Workspace model of the customers.gitlab.com provisions table. The table used to track the provision of SM and SaaS subscriptions through its entire life cycle.
     description: '{{ doc("customers_db_provisions_source") }}'  
     columns:
       - name: subscription_name

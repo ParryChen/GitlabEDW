@@ -237,7 +237,7 @@ models:
       includes relevant and common flags that are used in engineering metrics.
     columns:
       - name: merge_request_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: merge_request_iid
@@ -893,7 +893,6 @@ models:
         description: the identifier for the ci_pipeline
         data_tests:
           - not_null
-    columns:
       - name: pipeline_finished_date
         description: the date the pipeline finished
         data_tests:
@@ -933,3 +932,6 @@ models:
 
   - name: main_test_stats_e2e_metrics
     description: A model containing data for main_test_stats generated from end-to-end test metrics.
+
+  - name: hackerone
+    description: A model containing data from HackerOne bug bounty program
