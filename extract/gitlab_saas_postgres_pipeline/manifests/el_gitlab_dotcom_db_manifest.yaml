@@ -227,7 +227,7 @@ tables:
       FROM ci_pipeline_schedules
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
-  p_ci_pipelines:
+  ci_pipelines:
     dbt_source_model: true
     is_incremental: True
     database_type: ci
@@ -276,7 +276,7 @@ tables:
       , updated_at
       , ref
       , project_id
-      FROM ci_pipelines
+      FROM p_ci_pipelines
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   ci_runner_projects:
@@ -3279,6 +3279,7 @@ tables:
       , base_type
       , created_at
       , updated_at
+      , correct_id
       FROM work_item_types
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3327,6 +3328,9 @@ tables:
       SELECT id
       , created_at
       , updated_at
+      , project_id
+      , desired_state
+      , actual_state
       FROM workspaces
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

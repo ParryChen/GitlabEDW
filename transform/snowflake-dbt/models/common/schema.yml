@@ -444,6 +444,14 @@ models:
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'
@@ -976,9 +984,9 @@ models:
         description: The score field that was changed
       - name: scoring_rule
         description: The scoring rule invoked for he score change
-      - name: old_score
+      - name: score_change_original_value
         description: The lead score before change
-      - name: new_score
+      - name: score_change_new_value
         description: The lead score after change
       - name: clicked_url
         description: The URL clicked from the email
@@ -1043,6 +1051,8 @@ models:
         description: The previous score value of the activity
       - name: test_score
         description: A test score value of the activity
+      - name: score_change_net_value
+        description: The delta between old and new scores for score change activities
     
   - name: dim_order
     description: '{{ doc("dim_order") }}'
@@ -1556,6 +1566,64 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common"]
+
+  - name: fct_available_to_renew
+    description: '{{ doc("fct_available_to_renew") }}'
+    columns:
+      - name: primary_key
+        description: Composite key for the model combining the unique identifier of the charge
+        data_tests:
+          - not_null
+          - unique
+      - name: fiscal_year
+        description: Fiscal year when the subscription will be available to renew.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: fiscal_quarter_name_fy
+        description: Fiscal quarter when the subscription will be available to renew.
+      - name: dim_charge_id
+        description: Unique identifier of a rate plan charge associated with the subscription.
+      - name: dim_crm_opportunity_id
+        description: Unique identifier of the crm opportunity associated with the subscription.
+      - name: dim_crm_account_id
+        description: Unique identifier of the crm account associated with the subscription.
+      - name: dim_billing_account_id
+        description: Unique identifier of the billing account associated with the subscription.
+      - name: dim_subscription_id
+        description: Unique identifier of a subscription.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: subscription_name
+        description: Name applied to the subscription.
+      - name: renewal_subscription_name
+        description: Name of a renewal subscription associated with the current subscription.
+      - name: parent_crm_account_name
+        description: Name of the ultimate parent crm account associated with the subscription.
+      - name: atr_term_start_date
+        description: The minimum term start date of the Subscription
+      - name: atr_term_end_date
+        description: The maximum term end date of the Subscription
+      - name: dim_crm_user_id
+        description: Unique identifier of the account owner associated with the subscription.
+      - name: user_name
+        description: Name of the account owner associated with the subscription.
+      - name: user_role_id
+        description: Unique identifier of the role of the account owner associated with the subscription.
+      - name: crm_user_sales_segment
+        description: Segment of the account owner associated with the subscription.
+      - name: crm_user_geo
+        description: Geo of the account owner associated with the subscription.
+      - name: crm_user_region
+        description: Region of the account owner associated with the subscription.
+      - name: crm_user_area
+        description: Area of the account owner associated with the subscription.
+      - name: quantity
+        description: Sum of the quantity where the unit of measurement is 'Seats'.
+      - name: arr
+        description: Annual recurring revenue associated with the subscription. 
+      
 
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
@@ -5087,6 +5155,14 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'

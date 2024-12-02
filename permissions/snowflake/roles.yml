@@ -545,6 +545,8 @@ roles:
         - version_db
         - workday_hcm
         - workday_hcm_sandbox
+        - workday_hcm_sandbox_workday
+        - workday_hcm_sandbox_stg_workday
         - zendesk
         - zuora
         - zuora_central_sandbox
@@ -1014,6 +1016,7 @@ roles:
             - prod.restricted_safe_common_mart_sales.*
             - prod.common_mart_sales.*
             - prod.restricted_safe_common.*
+            - prod.restricted_safe_workspace_finance.*
             - prod.restricted_safe_workspace_sales.*
             - prod.common_mart_marketing.*
             - prod.pumps_sensitive.*
@@ -1489,6 +1492,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa_sandbox
+        tables:
+          read:
+            - raw.coupa_sandbox.*
   - customers_db:
       privileges:
         databases:
@@ -2851,6 +2865,32 @@ roles:
         tables:
           read:
             - raw.workday_hcm_sandbox.*
+  - workday_hcm_sandbox_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_workday.*
+  - workday_hcm_sandbox_stg_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday.*
   - xactly:
       warehouses:
         - dev_xs
@@ -4189,11 +4229,6 @@ roles:
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
-  - kpaizee:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - kmagda:
       member_of:
         - analyst_marketing
@@ -4490,6 +4525,11 @@ roles:
       member_of:
         - analyst_sales
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - mgill:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - mnohr:
@@ -4929,6 +4969,7 @@ roles:
         - analyst_people
         - analyst_sales
         - bamboohr
+        - coupa_sandbox
         - fivetran_log
         - prometheus
         - pto
@@ -5730,6 +5771,11 @@ roles:
         - analyst_engineering
       warehouses:
         - dev_xs
+  - stkerr:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - acunskis:
       member_of:
         - snowflake_analyst
@@ -5772,6 +5818,20 @@ roles:
   - nleonard:
       member_of:
         - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - vmishra:
+      member_of:
+        - analyst_core
+        - data_team_analyst 
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - apesta:
+      member_of:
+        - analyst_core
+        - data_team_analyst 
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - sdevries:
@@ -5846,6 +5906,8 @@ roles:
             - prod.workspace_customer_success.mart_product_usage_health_score
   - gsodhi:
       member_of:
+        - postgres_pipeline
+        - sensitive_marketing
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6001,6 +6063,7 @@ roles:
   - aruhaak:
       member_of:
         - snowflake_analyst
+        - coupa_sandbox
       warehouses:
         - dev_xs
   - testtableau:
@@ -6015,20 +6078,20 @@ roles:
         - dev_xs
   - dnel:
       member_of:
-       - analyst_finance
-       - analytics_engineer_core
-       - data_science_readonly
-       - data_team_analyst
-       - marketo
-       - snowflake_analyst_safe
-       - salesforce_sandbox
-       - hightouch_role
-       - snowflake_analyst_safe
-       - salesforce
-       - zuora_api_sandbox_stitch
-       - zuora_stitch_rest_api
-       - zuora_query_api_sandbox
-       - zuora
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - snowflake_analyst_safe
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
       warehouses:
         - dev_xs
       owns:
@@ -6463,10 +6526,6 @@ users:
       can_login: true
       member_of:
         - kgliksman
-  - kpaizee:
-      can_login: true
-      member_of:
-        - kpaizee
   - kmagda:
       can_login: true
       member_of:
@@ -6529,6 +6588,10 @@ users:
       can_login: true
       member_of:
         - mgilgalindo
+  - mgill:
+      can_login: true
+      member_of:
+        - mgill
   - mnohr:
       can_login: true
       member_of:
@@ -7001,6 +7064,14 @@ users:
       can_login: true
       member_of:
         - ahaider
+  - vmishra:
+      can_login: true
+      member_of:
+        - vmishra
+  - apesta:
+      can_login: true
+      member_of:
+        - apesta
   - ajammers:
       can_login: true
       member_of:
@@ -7009,6 +7080,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - stkerr:
+      can_login: true
+      member_of:
+        - stkerr
   - kgeorgeson:
       can_login: true
       member_of:
