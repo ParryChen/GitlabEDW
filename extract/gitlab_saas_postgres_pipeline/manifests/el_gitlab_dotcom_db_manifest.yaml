@@ -3316,6 +3316,25 @@ tables:
       FROM work_item_progresses
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  work_item_progresses_internal_only:
+    additional_filtering: AND (project_id in {INTERNAL_PROJECT_IDS} OR group_id in {INTERNAL_NAMESPACE_IDS})
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'work_item_progresses_internal_only'
+    export_table_primary_key: issue_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT 
+      , work_item_progresses.issue_id
+      , work_item_progresses.progress
+      FROM work_item_progresses
+      LEFT OUTER JOIN issues
+        ON work_item_progresses.issue_id = issues.id
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   workspaces:
     deletes_exempt: True
     is_incremental: True
