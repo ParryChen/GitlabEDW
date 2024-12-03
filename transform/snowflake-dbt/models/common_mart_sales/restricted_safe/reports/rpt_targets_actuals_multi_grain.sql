@@ -37,14 +37,13 @@ final AS (
     OR created_deals_in_snapshot_quarter IS NOT NULL
     OR open_1plus_deal_count_in_snapshot_quarter IS NOT NULL
     OR closed_deals_in_snapshot_quarter IS NOT NULL
-    OR created_arr_in_snapshot_quarter IS NOT NULL)
+)
 
 )
 
 SELECT final.*,
   fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name_fy,
-  fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name,
-  first_day_of_fiscal_quarter AS most_recent_snapshot_date_fiscal_quarter_date
+  fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name
 FROM final
 LEFT JOIN {{ ref('dim_date') }} dim_date
 ON final.max_snapshot_date = dim_date.date_actual
