@@ -1235,57 +1235,6 @@ roles:
             - raw.gcp_billing.*
             - raw.google_analytics_4_bigquery.*
             - raw.dbt_artifacts.*
-  - sales_analytics:
-      warehouses:
-        - dev_xs
-        - loading
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-            - prod
-            - prep
-          write:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-            - prod.workspace_sales
-            - prep.tableau_cloud
-            - prep.seed_sales
-          write:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
-            - prod.workspace_sales.*
-            - prep.tableau_cloud.*
-            - prep.seed_sales.*
-          write:
-            - raw.sales_analytics.*
-  - sales_analytics_read:
-      warehouses:
-        - dev_xs
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
   - sales_systems_snowflake_api_role:
       warehouses:
         - reporting
@@ -1492,6 +1441,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa_sandbox
+        tables:
+          read:
+            - raw.coupa_sandbox.*
   - customers_db:
       privileges:
         databases:
@@ -3306,7 +3266,6 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - bbutterfield:
@@ -4218,11 +4177,6 @@ roles:
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
-  - kpaizee:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - kmagda:
       member_of:
         - analyst_marketing
@@ -4867,7 +4821,6 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - xactly
-        - sales_analytics
         - data_science_readonly
         - marketo
         - static_sensitive
@@ -4909,7 +4862,6 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - parmstrong:
@@ -4955,6 +4907,7 @@ roles:
             - parmstrong_prod.*.*
   - pempey:
       member_of:
+        - adaptive
         - analytics_engineer_core
         - analyst_engineering
         - analyst_finance
@@ -4963,6 +4916,7 @@ roles:
         - analyst_people
         - analyst_sales
         - bamboohr
+        - coupa_sandbox
         - fivetran_log
         - prometheus
         - pto
@@ -5218,7 +5172,6 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - xactly
-        - sales_analytics
         - data_science_readonly
         - marketo
         - static_sensitive
@@ -5813,6 +5766,20 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - vmishra:
+      member_of:
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - apesta:
+      member_of:
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - sdevries:
       member_of:
         - snowflake_analyst
@@ -6041,12 +6008,32 @@ roles:
         - dev_xs
   - aruhaak:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analytics_engineer_core
+        - snowflake_analyst        
+        - netsuite
+        - coupa_sandbox
       warehouses:
         - dev_xs
   - testtableau:
       member_of:
         - reporter
+      warehouses:
+        - dev_xs
+  - sgladchun:
+      member_of:
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - analyst_sales_sensitive
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - alasch:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - lmcandrew:
@@ -6225,7 +6212,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - airflow_test:
       can_login: true
@@ -6236,7 +6222,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - data_science_loader:
       can_login: true
@@ -6504,10 +6489,6 @@ users:
       can_login: true
       member_of:
         - kgliksman
-  - kpaizee:
-      can_login: true
-      member_of:
-        - kpaizee
   - kmagda:
       can_login: true
       member_of:
@@ -7042,10 +7023,26 @@ users:
       can_login: true
       member_of:
         - lionel
+  - sgladchun:
+      can_login: true
+      member_of:
+        - sgladchun
+  - alasch:
+      can_login: true
+      member_of:
+        - alasch
   - ahaider:
       can_login: true
       member_of:
         - ahaider
+  - vmishra:
+      can_login: true
+      member_of:
+        - vmishra
+  - apesta:
+      can_login: true
+      member_of:
+        - apesta
   - ajammers:
       can_login: true
       member_of:

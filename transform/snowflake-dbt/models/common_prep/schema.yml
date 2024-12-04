@@ -559,6 +559,14 @@ models:
         description: The Person's 6QA segment. 
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: prep_bizible_touchpoint_information
     description: Touchpoint information from key marketing and sales milestones.
@@ -2680,6 +2688,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.

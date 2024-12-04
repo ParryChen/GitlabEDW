@@ -3279,6 +3279,7 @@ tables:
       , base_type
       , created_at
       , updated_at
+      , correct_id
       FROM work_item_types
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3327,6 +3328,9 @@ tables:
       SELECT id
       , created_at
       , updated_at
+      , project_id
+      , desired_state
+      , actual_state
       FROM workspaces
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
