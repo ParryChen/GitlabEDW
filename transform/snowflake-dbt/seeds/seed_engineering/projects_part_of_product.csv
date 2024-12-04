@@ -338,7 +338,7 @@ gitlab-org/fleeting/plugins/azure, 41087686
 gitlab-org/fleeting/plugins/googlecloud, 39455486
 gitlab-org/fleeting/fleeting-plugin-static, 46698207
 gitlab-org/fleeting/nesting, 40957133
-gitlab-org/step-runner, gitlab-org/step-runner, 52469398
+gitlab-org/step-runner, 52469398
 gitlab-org/ci-cd/runner-tools/runner-linters, 19533665
 gitlab-org/language-tools/go/linters/goargs, 19486292
 gitlab-org/ci-cd/tests/saas-runners-tests, 19486292
