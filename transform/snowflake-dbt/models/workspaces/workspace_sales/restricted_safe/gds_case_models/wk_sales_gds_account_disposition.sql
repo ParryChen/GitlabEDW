@@ -175,7 +175,7 @@ team_totals AS (
 case_summary_prep AS (
   SELECT
     dim_crm_account_id,
-    COUNT(DISTINCT CASE WHEN is_closed = FALSE AND subject NOT LIKE '%High Value%' THEN case_id END) AS open_nonhva_case_count,
+    COUNT(DISTINCT CASE WHEN is_closed = FALSE AND subject NOT LIKE '%FY25 High Value Account%' THEN case_id END) AS open_nonhva_case_count,
     COUNT(DISTINCT CASE WHEN is_closed THEN case_id END)                                             AS closed_case_count,
     COUNT(DISTINCT CASE WHEN is_closed AND status = 'Closed: Resolved' THEN case_id END)             AS resolved_case_count,
     MAX(created_date)::DATE                                                                          AS most_recent_case_created_date,
