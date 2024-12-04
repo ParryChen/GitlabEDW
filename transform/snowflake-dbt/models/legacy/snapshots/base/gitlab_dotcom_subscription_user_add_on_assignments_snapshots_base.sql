@@ -12,7 +12,7 @@ WITH source AS (
     created_at                                AS created_at,
     updated_at                                AS updated_at,
     pgp_is_deleted                            AS pgp_is_deleted,
-    pgp_is_deleted_updated_at                 AS pgp_is_deleted_updated_at
+    pgp_is_deleted_updated_at                 AS pgp_is_deleted_updated_at,
     dbt_valid_from::TIMESTAMP                 AS valid_from,
     dbt_valid_to::TIMESTAMP                   AS valid_to
   FROM source
