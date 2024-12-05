@@ -1235,6 +1235,31 @@ roles:
             - raw.gcp_billing.*
             - raw.google_analytics_4_bigquery.*
             - raw.dbt_artifacts.*
+  - sales_analytics:
+    warehouses:
+      - dev_xs
+      - loading
+    member_of:
+      - restricted_safe
+    owns:
+      schemas:
+        - raw.sales_analytics
+    privileges:
+      databases:
+        read:
+          - raw
+        write:
+          - raw
+      schemas:
+        read:
+          - raw.sales_analytics
+        write:
+          - raw.sales_analytics
+      tables:
+        read:
+          - raw.sales_analytics.*
+        write:
+          - raw.sales_analytics.*
   - sales_systems_snowflake_api_role:
       warehouses:
         - reporting
@@ -6010,7 +6035,7 @@ roles:
       member_of:
         - adaptive
         - analytics_engineer_core
-        - snowflake_analyst        
+        - snowflake_analyst
         - netsuite
         - coupa_sandbox
       warehouses:
@@ -6212,6 +6237,7 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
+        - sales_analytics
         - reporter
   - airflow_test:
       can_login: true
