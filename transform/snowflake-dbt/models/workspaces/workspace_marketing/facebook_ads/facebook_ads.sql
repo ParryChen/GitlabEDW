@@ -29,31 +29,47 @@ WITH find_current_ads AS (
   WHERE is_latest
 
 ), basic_all_levels as (
-    select * FROM {{ ref('facebook_ads_basic_all_levels_source') }}
+    
+    SELECT * 
+    FROM {{ ref('facebook_ads_basic_all_levels_source') }}
+
 )
 
-select
-    /* Account Info */
+SELECT
+    --IDs
+    current_ads.id AS ad_id,
     basic_all_levels.account_id,
-    
-    /* Campaign Info */
     current_ads.campaign_id,
+    current_ads.ad_set_id AS ad_group_id,
+
+
+    --Campaign Info
     basic_all_levels.campaign_name,
     basic_all_levels.adset_name,
     current_ads.ad_name              AS ad_name,
     current_ads.ad_status            AS ad_status,
+    current_ads.effective_status     AS campaign_status,
     
+    --Ad Info
+    current_ads.updated_time::DATE AS ad_date,
+    current_ads.status             AS ad_status,
 
-    /* Creative Info */
-
+    --Creative Info
     current_creatives.creative_name,
-    current_creatives.OBJECT_TYPE      AS creative_type,
+    current_creatives.object_type      AS creative_type,
     current_creatives.creative_status  AS creative_status,
     current_creatives.page_link,
     current_creatives.body        AS text_ad_text,
     current_creatives.title       AS text_ad_title,
     
-    /* Creative Stats */
+    --Creative Stats
+    --conversion
+    --conversion_value
+    --views
+    --impression_device
+    --daily_budget
+    --country
+    --region
     basic_all_levels.ad_date         AS campaign_day,
     basic_all_levels.impressions,
     basic_all_levels.inline_link_clicks,
