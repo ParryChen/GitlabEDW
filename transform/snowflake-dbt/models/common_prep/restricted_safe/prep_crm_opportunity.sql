@@ -503,7 +503,20 @@ LEFT JOIN cw_base
               AND COALESCE(sfdc_opportunity.raw_net_arr,0) = 0
           THEN calculated_from_ratio_net_arr
         ELSE COALESCE(sfdc_opportunity.raw_net_arr,0) -- Rest of deals after cut off date
-      END                                                                     AS net_arr,
+      END                                                                     AS net_arr_base,
+
+      CASE
+        WHEN net_arr_base >= 30000000 THEN LAG(net_arr_base) OVER (
+          PARTITION BY sfdc_opportunity.dim_crm_opportunity_id 
+          ORDER BY sfdc_opportunity.snapshot_date ASC)
+        ELSE net_arr_base
+      END AS net_arr_lag_logic,
+
+      CASE 
+        WHEN net_arr_lag_logic IS NULL THEN NULL
+        WHEN net_arr_lag_logic >= 30000000 THEN NULL
+        ELSE net_arr_lag_logic
+      END AS net_arr,
 
       -- opportunity flags
       is_abm_tier_sao,
