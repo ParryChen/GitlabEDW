@@ -19,7 +19,8 @@
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
     ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
-    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids')
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
+    ('wk_license_billable_users', 'wk_license_billable_users')
 
 ]) }}
 
@@ -182,6 +183,51 @@
       *
     FROM redis_metrics_28d_user
     WHERE metrics_path = 'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly'
+
+), duo_license_billable_users AS (
+    
+    SELECT 
+      DATE_TRUNC('month', reporting_date) AS reporting_month,
+      dim_installation_id, 
+      dim_namespace_id,
+      
+      FIRST_VALUE(duo_pro_license_users_coalesced) OVER (
+        PARTITION BY reporting_month, dim_installation_id, dim_namespace_id
+        ORDER BY 
+          -- Prioritize rows where both license and billable users are not null for the add-on to ensure same day data is selected
+          CASE WHEN duo_pro_license_users_coalesced IS NOT NULL AND duo_pro_billable_users_coalesced IS NOT NULL THEN 0 ELSE 1 END,
+          reporting_date DESC
+      ) AS duo_pro_license_users,
+      
+      FIRST_VALUE(duo_pro_billable_users_coalesced) OVER (
+        PARTITION BY reporting_month, dim_installation_id, dim_namespace_id
+        ORDER BY 
+          CASE WHEN duo_pro_license_users_coalesced IS NOT NULL AND duo_pro_billable_users_coalesced IS NOT NULL THEN 0 ELSE 1 END,
+          reporting_date DESC
+      ) AS duo_pro_billable_users,
+      
+      FIRST_VALUE(duo_enterprise_license_users_coalesced) OVER (
+        PARTITION BY reporting_month, dim_installation_id, dim_namespace_id
+        ORDER BY 
+          CASE WHEN duo_enterprise_license_users_coalesced IS NOT NULL AND duo_enterprise_billable_users_coalesced IS NOT NULL THEN 0 ELSE 1 END,
+          reporting_date DESC
+      ) AS duo_enterprise_license_users,
+      
+      FIRST_VALUE(duo_enterprise_billable_users_coalesced) OVER (
+        PARTITION BY reporting_month, dim_installation_id, dim_namespace_id
+        ORDER BY 
+          CASE WHEN duo_enterprise_license_users_coalesced IS NOT NULL AND duo_enterprise_billable_users_coalesced IS NOT NULL THEN 0 ELSE 1 END,
+          reporting_date DESC
+      ) AS duo_enterprise_billable_users
+      FROM wk_license_billable_users
+      WHERE -- Exclude EAP records, at least one of the four fields are not null
+        (duo_pro_license_users_coalesced IS NOT NULL OR duo_pro_billable_users_coalesced IS NOT NULL
+        OR duo_enterprise_license_users_coalesced IS NOT NULL OR duo_enterprise_billable_users_coalesced IS NOT NULL) 
+    QUALIFY 
+      ROW_NUMBER() OVER (
+        PARTITION BY reporting_month, COALESCE(dim_installation_id, dim_namespace_id)
+        ORDER BY reporting_date DESC
+      ) = 1
 
 ), sm_paid_user_metrics AS (
 
@@ -417,6 +463,13 @@
       monthly_sm_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_user,
+
+      -- Duo Add-On
+      duo_license_billable_users.duo_pro_license_users,
+      duo_license_billable_users.duo_pro_billable_users,
+      duo_license_billable_users.duo_enterprise_license_users,
+      duo_license_billable_users.duo_enterprise_billable_users,
+
       -- Data Quality Flag
       monthly_sm_metrics.is_latest_data
     FROM monthly_sm_metrics
@@ -433,6 +486,10 @@
     LEFT JOIN zuora_licenses_per_subscription 
       ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
+    LEFT JOIN duo_license_billable_users
+      ON duo_license_billable_users.reporting_month = monthly_sm_metrics.snapshot_month
+      AND duo_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
+      AND duo_license_billable_users.dim_installation_id IS NOT NULL
 
 ), saas_paid_user_metrics AS (
 
@@ -654,6 +711,13 @@
       monthly_saas_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_user,
+
+      -- Duo Add-On
+      duo_license_billable_users.duo_pro_license_users,
+      duo_license_billable_users.duo_pro_billable_users,
+      duo_license_billable_users.duo_enterprise_license_users,
+      duo_license_billable_users.duo_enterprise_billable_users,
+
       -- Data Quality Flag
       monthly_saas_metrics.is_latest_data
     FROM monthly_saas_metrics
@@ -713,6 +777,10 @@
     LEFT JOIN issues_edit_users
       ON issues_edit_users.date_month = monthly_saas_metrics.snapshot_month
       AND issues_edit_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
+    LEFT JOIN duo_license_billable_users
+      ON duo_license_billable_users.reporting_month = monthly_saas_metrics.snapshot_month
+      AND duo_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
+      AND duo_license_billable_users.dim_namespace_id IS NOT NULL
 
 ), unioned AS (
 
@@ -757,7 +825,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@mdrussell",
+    updated_by="@utkarsh060",
     created_date="2021-06-11",
-    updated_date="2024-11-01"
+    updated_date="2024-12-10"
 ) }}
