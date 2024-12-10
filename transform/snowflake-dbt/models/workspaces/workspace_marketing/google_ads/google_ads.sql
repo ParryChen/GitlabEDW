@@ -76,9 +76,13 @@ ad_stats AS (
 )
 
 SELECT
-  /* Campaign Info */
-
+  --Ids
+  current_ads.ad_id,
+  current_ad_group.ad_group_id,
   current_campaigns.campaign_id,
+  ad_stats.customer_id,
+  
+  --Campaign Info
   current_campaigns.campaign_ad_serving_optimization_status,
   current_campaigns.campaign_advertising_channel_subtype,
   current_campaigns.campaign_advertising_channel_type,
@@ -91,13 +95,17 @@ SELECT
   current_campaigns.campaign_status,
   current_campaigns.campaign_end_date,
   current_campaigns.campaign_start_date,
+  --objective
+  --country
+  --region
 
-  /* Ad Group Info */
+  --Ad Group Info
   current_ad_group.ad_group_name,
   current_ad_group.ad_group_status,
   current_ad_group.ad_group_type,
 
-  /* Ad Info */
+  --Ad Info
+  current_ads.ad_name,
   current_ads.ad_action_items,
   current_ads.ad_display_url,
   current_ads.ad_final_url_suffix,
@@ -108,7 +116,7 @@ SELECT
   current_ads.ad_type,
 
 
-  /* Ad Stats */
+  --Ad Stats
   ad_stats.ad_stats_date,
   ad_stats.device,
   ad_stats.conversions,
@@ -123,7 +131,7 @@ SELECT
   ad_stats.cost_micros,
 
 
-  /* Ad Text */
+  --Ad Text
   current_ad_text.ad_text_description,
   current_ad_text.ad_text_description_2,
   current_ad_text.ad_text_headline_part_1,

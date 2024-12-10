@@ -49,24 +49,36 @@ creative_stats AS (
 )
 
 SELECT
-
-  -- Account Info
+  -- IDs
+  current_creatives.creative_id,
   current_campaigns.account_id,
+  current_campaigns.campaign_id,
+
+  -- AD Info
+  --ad_name,
+  --ad_status,
+  --country
+  --region
+  
+
 
   -- Campaign Info
-  current_campaigns.campaign_id,
   current_campaigns.name               AS campaign_name,
   current_campaigns.status             AS campaign_status,
   current_campaigns.run_schedule_end   AS campaign_end_date,
   current_campaigns.run_schedule_start AS campaign_start_date,
-  current_campaigns.objective_type     AS ad_type,
+  current_campaigns.objective_type     AS objective_type,
+  --campaign_daily_budget
+  --campaign_country
 
   -- Creative Info
   current_creatives.type               AS creative_type,
   current_creatives.status             AS creative_status,
-  current_creatives.click_uri,
+  current_creatives.click_uri          AS click_url,
   current_creatives.text_ad_text,
   current_creatives.text_ad_title,
+  --conversions?
+  --video_views?
 
   --Creative Stats
   creative_stats.day                   AS campaign_day,
