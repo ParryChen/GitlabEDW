@@ -360,3 +360,4 @@ test_vars:
   stage: 🛠 dbt Misc 
   script:
     - echo $CI_MERGE_REQUEST_ASSIGNEES
+    - make run-grants
