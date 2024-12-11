@@ -1,0 +1,3 @@
+[0m11:12:00  Encountered an error:
+Compilation Error
+  Documentation for 'source.gitlab_snowflake.workday_hcm.organization' depends on doc 'organization'  which was not found
