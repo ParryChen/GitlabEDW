@@ -47,6 +47,7 @@ def write_json_objects(json_objects, output_file):
                 first_object = False
             json.dump(obj, f, separators=(",", ":"))
 
+
 def get_upstream_objects(file):
     upstream_modelsList = []
     with open(file) as f:
@@ -58,12 +59,15 @@ def get_upstream_objects(file):
         for model in upstream_modelsList:
             print(f"'{model['config']['schema']}.{model['alias']}',")
 
+
 if __name__ == "__main__":
     logging.basicConfig(level=20)
 
     # file = "safe_models.json"
-    Fire({
-        'clean_up_json': clean_up_json,
-        'check_safe_models': check_safe_models,
-        'get_upstream_objects': get_upstream_objects
-    })
+    Fire(
+        {
+            "clean_up_json": clean_up_json,
+            "check_safe_models": check_safe_models,
+            "get_upstream_objects": get_upstream_objects,
+        }
+    )
