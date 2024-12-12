@@ -16,7 +16,7 @@
     ('prep_namespace', 'prep_namespace'),
     ('prep_crm_account', 'prep_crm_account'),
     ('dim_installation', 'dim_installation'),
-    ('fct_ping_instance_metric', 'fct_ping_instance_metric')
+    ('fct_ping_instance', 'fct_ping_instance')
 ]) }},
 
 code_suggestion_context AS (
@@ -204,19 +204,19 @@ context_with_installation_id AS (
 bdg_latest_instance_subscription AS (
 
   SELECT
-    fct_ping_instance_metric.dim_installation_id,
-    fct_ping_instance_metric.dim_subscription_id,
+    fct_ping_instance.dim_installation_id,
+    fct_ping_instance.dim_subscription_id,
     prep_subscription.subscription_name,
     prep_subscription.dim_crm_account_id,
     prep_crm_account.dim_parent_crm_account_id,
     prep_crm_account.crm_account_name,
     prep_crm_account.parent_crm_account_name
-  FROM fct_ping_instance_metric
+  FROM fct_ping_instance
   LEFT JOIN prep_subscription
-    ON fct_ping_instance_metric.dim_subscription_id = prep_subscription.dim_subscription_id
+    ON fct_ping_instance.dim_subscription_id = prep_subscription.dim_subscription_id
   LEFT JOIN prep_crm_account
     ON prep_subscription.dim_crm_account_id = prep_crm_account.dim_crm_account_id
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY fct_ping_instance_metric.dim_installation_id ORDER BY fct_ping_instance_metric.dim_ping_date_id DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY fct_ping_instance.dim_installation_id ORDER BY fct_ping_instance.dim_ping_date_id DESC) = 1
 
 ),
 
@@ -302,7 +302,7 @@ combined AS (
 {{ dbt_audit(
     cte_ref="combined",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@mdrussell",
     created_date="2024-04-09",
-    updated_date="2024-08-23"
+    updated_date="2024-12-12"
 ) }}
