@@ -355,9 +355,12 @@
     - dbt deps $CI_PROFILE_TARGET
     - make lint-models MODE="CI"
 
-test_vars:
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
+test_grants:
+  <<: *snowflake_dbt_jobs
+  script:
   stage: 🛠 dbt Misc 
   script:
     - echo $CI_MERGE_REQUEST_ASSIGNEES
     - make run-grants
+    - python3 --version
+    - pwd
