@@ -360,3 +360,4 @@ run_grants:
   stage: 🛠 dbt Misc 
   script:
     - set +e
+    - dbt deps $CI_PROFILE_TARGET
