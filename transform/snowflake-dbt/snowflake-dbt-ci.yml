@@ -360,7 +360,7 @@ test_grants:
   script:
   stage: 🛠 dbt Misc 
   script:
+    - set +e
+    - dbt deps $CI_PROFILE_TARGET
     - echo $CI_MERGE_REQUEST_ASSIGNEES
     - make run-grants
-    - python3 --version
-    - pwd
