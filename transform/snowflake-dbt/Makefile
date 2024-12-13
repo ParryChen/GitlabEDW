@@ -78,6 +78,7 @@ help:
 		 - MODEL: overrides the list of changed files for the provided file name \n \
 		 - FIX: defaults to false, providing any value will set to true and make possible changes to files \n \
     - safe-check: will check for models downstream of SAFE data not properly tagged \n \
+	- run-grants: runs grants to clone for selected users \n \
 	 \n \
 	------------------------------------------------------------"
 
@@ -119,6 +120,7 @@ safe-check:
 	@echo "\n***** Checking List of un-SAFE Models *******\n"
 	@python3 dbt_ci_utils.py clean_up_json --file safe_models.json
 	@python3 dbt_ci_utils.py check_safe_models --file safe_models.json
+
 run-grants:
 	@echo "\n***** Granting Access to Clones *******\n"
 	@echo $(DBT_UPSTREAM_CHECK_COMMAND)
