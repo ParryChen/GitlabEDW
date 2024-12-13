@@ -359,4 +359,4 @@ run_grants:
   <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc 
   script:
-    - echo "hello world"
+    - set +e
