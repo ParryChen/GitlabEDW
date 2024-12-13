@@ -357,7 +357,6 @@
 
 run_grants:
   <<: *snowflake_dbt_jobs
-  script:
   stage: 🛠 dbt Misc 
   script:
     - set +e
