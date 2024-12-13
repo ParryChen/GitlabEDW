@@ -189,6 +189,85 @@ class SnowflakeManager:
             for inherited in self.get_role_inheritances(direct, roles_list)
         ]
 
+    def grant_clones(self, role, database):
+        """
+        Grant privileges on a clone based on existing grants in production databases.
+        """
+
+        if database == "prep":
+            clone = self.prep_database
+        elif database == "prod":
+            clone = self.prod_database
+
+        roles = self.get_roles()
+
+        logging.info(f"running for role {role}")
+
+        role = role.lower()
+        inherited_roles = self.get_role_inheritances(role, roles)
+        logging.info(f"found inherited roles: {inherited_roles}")
+        inherited_roles_in = "', '".join(inherited_roles)
+
+        get_grants_query = f"""
+            SELECT
+              'GRANT SELECT ON ' ||
+              '"{clone}"' ||
+              '.' ||
+              "TABLE_SCHEMA" ||
+              '.' ||
+              "NAME" ||
+              ' TO ROLE {role};'
+            FROM snowflake.account_usage.grants_to_roles
+            WHERE table_catalog = UPPER('{database}')
+            AND privilege = 'SELECT'
+            AND table_schema ||'.'|| name in (
+                SELECT
+                  table_schema ||'.'|| table_name
+                FROM "{clone}".information_schema.tables
+              )
+            AND (grantee_name = UPPER('{role}')
+            OR LOWER(grantee_name) in ('{inherited_roles_in}')
+            );
+        """
+
+        grant_usage_on_db = f"""
+            GRANT USAGE ON DATABASE "{clone}" TO ROLE {role};
+        """
+
+        grant_usage_on_schema = f"""
+            GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
+        """
+
+        try:
+            # connection = self.engine.connect()
+            logging.info("Executing Query: {}".format(get_grants_query))
+            # grants = connection.execute(get_grants_query).fetchall()
+            logging.info("Found {} grants".format(len(grants)))
+
+            if len(grants) > 0:
+                logging.info(f"Granting database usage via {grant_usage_on_db}")
+                # [result] = connection.execute(grant_usage_on_db).fetchone()
+                logging.info("Command Result: {}".format(result))
+
+                logging.info(f"Granting schema usage via {grant_usage_on_schema}")
+                # [result] = connection.execute(grant_usage_on_schema).fetchone()
+                logging.info("Command Result: {}".format(result))
+
+            else:
+                logging.info(
+                    f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
+                )
+
+            for (grant,) in grants:
+                logging.info("Running: {}".format(grant))
+                # [result] = connection.execute(grant).fetchone()
+                logging.info("Command Result: {}".format(result))
+
+        finally:
+            logging.info('done')
+            # connection.close()
+            # self.engine.dispose()
+###
     def delete_clones(self):
         """
         Delete a clone.
