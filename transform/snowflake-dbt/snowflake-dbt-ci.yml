@@ -356,10 +356,10 @@
     - make lint-models MODE="CI"
 
 run_grants:
-  <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc 
+  <<: *snowflake_dbt_jobs
   script:
     - set +e
     - dbt deps $CI_PROFILE_TARGET
     - echo $CI_MERGE_REQUEST_ASSIGNEES
-    - make run-grants PROFILE_TARGET="$CI_PROFILE_TARGET"
+    - make run-grants
