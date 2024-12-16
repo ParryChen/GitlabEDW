@@ -125,6 +125,7 @@ run-grants:
 	@echo "\n***** Granting Access to Clones *******\n"
 	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA: $(CI_MERGE_REQUEST_DIFF_BASE_SHA)"
 	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD: $(CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD)"
+	@echo "CI_CHANGES: $(CI_CHANGES)"
 	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
 	@echo "DBT_UPSTREAM_CHECK_COMMAND: $(DBT_UPSTREAM_CHECK_COMMAND)"
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
