@@ -34,6 +34,7 @@ class SnowflakeConnection:
                     account=account,
                     role=role,  # needs to be passed in, can be securityadmin/sysadmin
                     warehouse=warehouse,
+                    echo=True,
                 )
             )
 
