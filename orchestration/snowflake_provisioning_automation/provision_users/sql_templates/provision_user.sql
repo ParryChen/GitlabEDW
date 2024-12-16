@@ -1,9 +1,12 @@
 -- assumes securityadmin role and admin warehouse are being used
 
+SET username = (select upper(:username_str));
+SET email = (select lower(:email_str));
+
 CREATE USER :username_literal
-  LOGIN_NAME = :email_str
-  DISPLAY_NAME = :username_str
-  EMAIL = :email_str
+  LOGIN_NAME = $email
+  DISPLAY_NAME = $username
+  EMAIL = $email
   DEFAULT_WAREHOUSE = 'DEV_XS'
   TYPE = 'PERSON';
 
