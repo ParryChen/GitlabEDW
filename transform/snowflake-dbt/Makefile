@@ -123,6 +123,7 @@ safe-check:
 
 run-grants:
 	@echo "\n***** Granting Access to Clones *******\n"
+	@echo "MODE: $(MODE)"
 	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA: $(CI_MERGE_REQUEST_DIFF_BASE_SHA)"
 	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD: $(CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD)"
 	@echo "CI_CHANGES: $(CI_CHANGES)"
