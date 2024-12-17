@@ -34,6 +34,7 @@ class SnowflakeConnection:
                     account=account,
                     role=role,  # needs to be passed in, can be securityadmin/sysadmin
                     warehouse=warehouse,
+                    echo=True,
                 )
             )
 
@@ -42,8 +43,8 @@ class SnowflakeConnection:
         Execute DB queries safely.
         """
 
+        query_text = text(query)
         with self.engine.connect() as connection:
-            query_text = text(query)
             results = connection.execute(query_text, query_params).fetchall()
         return results
 
@@ -51,6 +52,7 @@ class SnowflakeConnection:
         """run individual sql statement"""
         action = "Printing" if self.is_test_run else "Running"
         info(f"{action} sql_statement: {sql_statement}")
+
         if self.is_test_run:
             return
 

@@ -28,6 +28,7 @@ from snowflake_connection import (
     get_sysadmin_connection,
 )
 from convert_sql_templates import convert_to_sql_statements
+from sqlalchemy import literal_column
 
 # needed to import shared utils module
 abs_path = os.path.dirname(os.path.realpath(__file__))
@@ -68,11 +69,13 @@ def _provision(
     Each sql statement is then run in Snowflake.
     """
     sql_statements = convert_to_sql_statements(template_filename)
-    for i in range(len(usernames)):
-        logging.info(f"username: {usernames[i]}")
+    for i, username in enumerate(usernames):
+        username = username.upper()
+        logging.info(f"username: {username}")
         query_params = {
-            "username": usernames[i],
-            "email": emails[i] if emails else None,
+            "username_str": username,
+            "username_literal": literal_column(username),
+            "email_str": emails[i].lower() if emails else None,
         }
         connection.run_sql_statements(sql_statements, query_params)
 
