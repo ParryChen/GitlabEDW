@@ -186,25 +186,39 @@ WITH dim_billing_account AS (
     FROM joined
     {{ dbt_utils.group_by(n=2) }}
 
-), parent_arr_band_calc AS (
+)
 
-    SELECT
-      arr_month,
-      dim_parent_crm_account_id,
-      CASE
-        WHEN arr > 5000 THEN 'ARR > $5K'
-        WHEN arr <= 5000 THEN 'ARR <= $5K'
-      END                                        AS arr_band_calc
-    FROM parent_arr
+,parent_arr_band_calc AS (
 
-), final_table AS (
+  SELECT
+    arr_month,
+    dim_parent_crm_account_id,
+    CASE
+      WHEN arr > 5000 THEN 'ARR > $5K'
+      WHEN arr <= 5000 THEN 'ARR <= $5K'
+    END           AS arr_band_calc,
+    arr_band_calc AS customer_band_level_1, -- we need to keep the originally names field for now, so we dont break things downstream.
+    CASE
+      WHEN arr <= 5000 THEN '<=$5k'
+      WHEN arr <= 100000 THEN '$5k-$100K'
+      WHEN arr <= 1000000 THEN '$100K-$1M'
+      ELSE '>$1M'
+    END           AS customer_band_level_2
 
-    SELECT
-      cohort_diffs.*,
-      arr_band_calc
-    FROM cohort_diffs
-    LEFT JOIN parent_arr_band_calc
-      ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
+  FROM parent_arr
+
+),
+
+final_table AS (
+
+  SELECT
+    cohort_diffs.*,
+    parent_arr_band_calc.arr_band_calc,
+    parent_arr_band_calc.customer_band_level_1,
+    parent_arr_band_calc.customer_band_level_2
+  FROM cohort_diffs
+  LEFT JOIN parent_arr_band_calc
+    ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
       AND cohort_diffs.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
 
 )
