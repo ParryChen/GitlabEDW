@@ -363,3 +363,12 @@ gitlab-org/ci-cd/shared-runners/images/aws/grit-images, 54252315
 gitlab-cookbooks/cookbook-gitlab-runner, 1755725
 components/action-runner, 56112534
 components/script, 55022069
+gitlab-org/ci-cd/tests/runner-incept, 24519238
+gitlab-org/ci-cd/tests/runner-qemu-env, 25036868
+gitlab-org/ci-cd/shared-runners/macos, 25567144
+gitlab-org/ci-cd/shared-runners/images/gcp/linux-cos, 45971951
+gitlab-org/ci-cd/runner-tools/grit-e2e, 52010278
+gitlab-org/ci-cd/runner-tools/echo-step, 52701382
+gitlab-org/ci-cd/shared-runners/images/aws/grit-images, 54252315
+gitlab-org/ci-cd/shared-runners/images/macos-image-inventory, 61539293
+gitlab-org/ci-cd/runner-tools/base-images, 62859555
