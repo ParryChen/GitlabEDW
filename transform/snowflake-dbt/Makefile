@@ -9,7 +9,8 @@ CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
 DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_DEV_CHANGES_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_DEV_CHANGES_UPSTREAM)\""; fi)
-DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 basename | grep '\.sql\|\.csv'  | sed -E "s/(.sql|.csv)/$(DOWNSTREAM)/g")
+DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 basename | grep '\.sql\|\.csv'  | sed -E "s/(.sql|.csv)//g")
+DBT_DEV_CHANGES_OPERATORS = $(addprefix $(UPSTREAM),$(addsuffix $(DOWNSTREAM),$(DBT_DEV_CHANGES)))
 DBT_DEV_CHANGES_DOWNSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
 | xargs -n1 basename \
 | grep '\.sql\|\.csv' \
@@ -25,7 +26,7 @@ DBT_DEV_CHANGES_UPSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
 | sed "s/\(.*\),/\1/g")
 
 
-DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_DEV_CHANGES)"; else echo "--selector contiguous_list"; fi)
+DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_DEV_CHANGES_OPERATORS)"; else echo "--selector contiguous_list"; fi)
 DBT_DEV_FAIL_FAST= $$(if [ -z "$(FAIL_FAST)" ]; then echo "--fail-fast"; fi)
 DBT_DEV_EXCLUDE= $$(if [ ! -z "$(EXCLUDE)" ]; then echo "--exclude $(EXCLUDE)"; fi)
 DBT_DEV_FULL_REFRESH=$$(if [ ! -z "$(FULL_REFRESH)" ]; then echo "--full-refresh"; fi)
@@ -51,7 +52,7 @@ DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SE
 DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
 DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
-DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select 1+$(DBT_DEV_CHANGES) --output json > upstream_models.json 
+DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_DEV_CHANGES_OPERATORS) --resource-type=model --output json > upstream_models.json 
 
 
 SQLFLUFF_COMMAND= sqlfluff $(SQLFLUFF_DEV_COMMAND) $(SQLFLUFF_DEV_MODELS) $(SQLFLUFF_DEV_CONFIG)
@@ -128,10 +129,12 @@ run-grants:
 	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD: $(CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD)"
 	@echo "CI_CHANGES: $(CI_CHANGES)"
 	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
+	@echo "DBT_DEV_CHANGES: $(DBT_DEV_CHANGES)"
+	@echo "DBT_DEV_CHANGES_LINEAGE: $(DBT_DEV_CHANGES_LINEAGE)"
 	@echo "DBT_UPSTREAM_CHECK_COMMAND: $(DBT_UPSTREAM_CHECK_COMMAND)"
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
-	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
-	@python3 dbt_ci_utils.py get_upstream_objects --file upstream_models.json
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role jstark
+	# @python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
+	# @python3 dbt_ci_utils.py get_upstream_objects --file upstream_models.json
+	# @python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark
+	# @python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role jstark
 	
