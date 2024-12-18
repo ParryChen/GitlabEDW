@@ -361,5 +361,5 @@ run_grants:
   script:
     - set +e
     - dbt deps $CI_PROFILE_TARGET
-    - dbt --quiet list --select 1+dim_date 1+test_lineage --resource-type=model --output json > upstream_models.json
+    - pwd
     - make run-grants MODE="CI" UPSTREAM="1+"
