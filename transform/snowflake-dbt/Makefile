@@ -130,7 +130,7 @@ run-grants:
 	@echo "CI_CHANGES: $(CI_CHANGES)"
 	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
 	@echo "DBT_DEV_CHANGES: $(DBT_DEV_CHANGES)"
-	@echo "DBT_DEV_CHANGES_LINEAGE: $(DBT_DEV_CHANGES_LINEAGE)"
+	@echo "DBT_DEV_CHANGES_OPERATORS: $(DBT_DEV_CHANGES_OPERATORS)"
 	@echo "DBT_UPSTREAM_CHECK_COMMAND: $(DBT_UPSTREAM_CHECK_COMMAND)"
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
 	# @python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
