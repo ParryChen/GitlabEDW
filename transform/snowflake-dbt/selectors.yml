@@ -164,6 +164,8 @@ selectors:
     description: "Non-incremental Salesforce opportunity models"
     definition:
       union:
+        - method: selector
+          value: sfdc_source_models
         - method: tag
           value: six_hourly
 
