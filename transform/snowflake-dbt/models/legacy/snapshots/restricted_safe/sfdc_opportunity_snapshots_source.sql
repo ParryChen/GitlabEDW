@@ -22,7 +22,7 @@ WITH source AS (
         WHEN stagename = '6-Awaiting Signature'     THEN x6_awaiting_signature_date__c
       END                                                                                   AS calculation_days_in_stage_date,
       DATEDIFF(days,calculation_days_in_stage_date::DATE,CURRENT_DATE::DATE) + 1            AS days_in_stage
-    FROM {{ source('snapshots', 'sfdc_opportunity_snapshots') }}  AS opportunity
+    FROM {{ ref('sfdc_opportunity_snapshots') }}  AS opportunity
 
     QUALIFY ROW_NUMBER() OVER (
     PARTITION BY 
