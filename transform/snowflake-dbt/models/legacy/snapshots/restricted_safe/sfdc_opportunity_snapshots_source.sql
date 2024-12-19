@@ -59,8 +59,8 @@ WITH source AS (
         sales_market__c                                                                     AS opportunity_owner_department,
         SDR_LU__c                                                                           AS crm_sales_dev_rep_id,
         business_development_representative__c                                              AS crm_business_dev_rep_id,
-        NULL                                                                                AS crm_business_dev_rep_id_lookup,
-        NULL                                                                                AS opportunity_development_representative,
+        BDR_LU__c                                                                           AS crm_business_dev_rep_id_lookup,
+        BDR_SDR__c                                                                          AS opportunity_development_representative,
 
         sales_accepted_date__c                                                              AS sales_accepted_date,
         engagement_type__c                                                                  AS sales_path,
