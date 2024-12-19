@@ -57,7 +57,7 @@ def get_upstream_objects(file):
             upstream_modelsList.append(upstream_modelsDict)
 
         for model in upstream_modelsList:
-            print(f"'{model['config']['schema']}.{model['alias']}',")
+            logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
 
 
 if __name__ == "__main__":
