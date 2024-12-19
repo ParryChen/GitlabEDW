@@ -171,6 +171,17 @@ class SnowflakeManager:
 
         return roles
 
+    def get_upstream_objects(file):
+        upstream_modelsList = []
+        with open(file) as f:
+
+            for jsonObj in f:
+                upstream_modelsDict = json.loads(jsonObj)
+                upstream_modelsList.append(upstream_modelsDict)
+
+            for model in upstream_modelsList:
+                logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
+
     def get_role_inheritances(self, role_name: str, roles_list: list) -> list:
         """
         Traverse list of dictionaries with snowflake roles to compile role inheritances
