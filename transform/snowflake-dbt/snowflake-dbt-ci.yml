@@ -355,7 +355,7 @@
     - dbt deps $CI_PROFILE_TARGET
     - make lint-models MODE="CI"
 
-run_grants:
+prepare_grants:
   <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc 
   script:

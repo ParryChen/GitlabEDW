@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import logging
+import json
 import sys
 from os import environ as env
 from typing import Dict, List
@@ -171,7 +172,7 @@ class SnowflakeManager:
 
         return roles
 
-    def get_upstream_objects(file):
+    def get_upstream_objects(self, file: str):
         upstream_modelsList = []
         with open(file) as f:
 
