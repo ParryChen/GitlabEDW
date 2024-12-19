@@ -74,6 +74,7 @@ final AS (
     dim_crm_opportunity.vsa_readout,
     dim_crm_opportunity.vsa_start_date,
     dim_crm_opportunity.vsa_end_date,
+    dim_crm_opportunity.renewal_start_date,
     dim_crm_opportunity.vsa_url,
     dim_crm_opportunity.vsa_status,
     dim_crm_opportunity.intended_product_tier,
