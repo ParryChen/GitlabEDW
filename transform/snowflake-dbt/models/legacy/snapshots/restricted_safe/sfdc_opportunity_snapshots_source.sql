@@ -117,7 +117,7 @@ WITH source AS (
         upside_swing_deal_iacv__c                                                           AS upside_swing_deal_iacv,
         web_portal_purchase__c                                                              AS is_web_portal_purchase,
         opportunity_term_new__c                                                             AS opportunity_term,
-        NULL                                                                                AS partner_initiated_opportunity,
+        pio__c                                                                              AS partner_initiated_opportunity,
         user_segment_o__c                                                                   AS user_segment,
         start_date__c::DATE                                                                 AS subscription_start_date,
         end_date__c::DATE                                                                   AS subscription_end_date,
