@@ -222,7 +222,7 @@ class SnowflakeManager:
 
         get_grants_query = f"""
             SELECT
-              table_schema || ',' || name AS schema_table_name
+              table_schema || '.' || name AS schema_table_name
             FROM snowflake.account_usage.grants_to_roles
             WHERE table_catalog = UPPER('{database}')
             AND privilege = 'SELECT'
