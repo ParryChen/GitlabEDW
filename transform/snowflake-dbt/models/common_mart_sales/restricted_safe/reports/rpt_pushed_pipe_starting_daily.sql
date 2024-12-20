@@ -134,6 +134,7 @@ day_ninety_four AS (
 ),
 
 unioned AS (
+
   SELECT *
   FROM base
 
