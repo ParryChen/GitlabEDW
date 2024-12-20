@@ -423,8 +423,7 @@ LEFT JOIN cw_base
       {{ get_date_id('sfdc_opportunity.subscription_start_date') }}                               AS subscription_start_date_id,
       {{ get_date_id('sfdc_opportunity.subscription_end_date') }}                                 AS subscription_end_date_id,
       {{ get_date_id('sfdc_opportunity.sales_qualified_date') }}                                  AS sales_qualified_date_id,
-      {{ get_date_id('sfdc_opportunity.subscription_renewal_date') }}                             AS subscription_renewal_date,
-
+    
       sfdc_opportunity_live.close_date                                                            AS close_date_live,
       close_date.first_day_of_fiscal_quarter                                                      AS close_fiscal_quarter_date,
       90 - DATEDIFF(DAY, sfdc_opportunity.snapshot_date, close_date.last_day_of_fiscal_quarter)   AS close_day_of_fiscal_quarter_normalised,
