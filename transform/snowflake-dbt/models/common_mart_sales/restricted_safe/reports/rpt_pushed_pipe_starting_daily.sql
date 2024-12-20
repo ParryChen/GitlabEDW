@@ -146,6 +146,7 @@ unioned AS (
 ),
 
 final AS (
+
   SELECT
     *,
     -- movement categories - since we are only looking at opps that were open and predicted to close this quarter, we can use the predicted close quarter on future days to categorize
