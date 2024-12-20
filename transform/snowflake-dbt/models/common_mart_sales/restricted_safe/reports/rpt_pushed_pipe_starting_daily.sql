@@ -91,6 +91,7 @@ base AS (
 ),
 
 day_ninety_four AS (
+
   SELECT
     dim_crm_opportunity_id,
     opportunity_name,
