@@ -222,13 +222,7 @@ class SnowflakeManager:
 
         get_grants_query = f"""
             SELECT
-              'GRANT SELECT ON ' ||
-              '"{clone}"' ||
-              '.' ||
-              "TABLE_SCHEMA" ||
-              '.' ||
-              "NAME" ||
-              ' TO ROLE {role};'
+              table_schema || ',' || name AS schema_table_name
             FROM snowflake.account_usage.grants_to_roles
             WHERE table_catalog = UPPER('{database}')
             AND privilege = 'SELECT'
@@ -256,29 +250,33 @@ class SnowflakeManager:
             grants = connection.execute(get_grants_query).fetchall()
             logging.info("Found {} grants".format(len(grants)))
 
-            # if len(grants) > 0:
-            #     logging.info(f"Granting database usage via {grant_usage_on_db}")
-            #     # [result] = connection.execute(grant_usage_on_db).fetchone()
-            #     # logging.info("Command Result: {}".format(result))
+            if len(grants) > 0:
+                logging.info(f"Granting database usage via {grant_usage_on_db}")
+                [result] = connection.execute(grant_usage_on_db).fetchone()
+                logging.info("Command Result: {}".format(result))
 
-            #     logging.info(f"Granting schema usage via {grant_usage_on_schema}")
-            #     # [result] = connection.execute(grant_usage_on_schema).fetchone()
-            #     # logging.info("Command Result: {}".format(result))
+                logging.info(f"Granting schema usage via {grant_usage_on_schema}")
+                [result] = connection.execute(grant_usage_on_schema).fetchone()
+                logging.info("Command Result: {}".format(result))
 
-            # else:
-            #     logging.info(
-            #         f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
-            #     )
+            else:
+                logging.info(
+                    f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
+                )
 
-            # # for (grant,) in grants:
-            #     logging.info("Running: {}".format(grant))
-            #     # [result] = connection.execute(grant).fetchone()
-            #     # logging.info("Command Result: {}".format(result))
+            for (schema_table_name) in grants:
+                fully_qualified_object_name = f'"{clone}".{schema_table_name}'
+                logging.info(f"Running grant on : {fully_qualified_object_name}")
+                grant_select_on_object = f"""
+                    SELECT SELECT ON {fully_qualified_object_name} TO ROLE {role}
+                """
+                [result] = connection.execute(grant_select_on_object).fetchone()
+                logging.info(f"Command Result: {result}")
 
         finally:
             logging.info('done')
-            # connection.close()
-            # self.engine.dispose()
+            connection.close()
+            self.engine.dispose()
 ###
     def delete_clones(self):
         """
