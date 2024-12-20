@@ -5,7 +5,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('snapshots', 'sfdc_account_snapshots') }}
+  FROM {{ ref('sfdc_account_snapshots') }}
 
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
