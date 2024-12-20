@@ -83,10 +83,7 @@ base AS (
     dim_date.fiscal_year = dim_date.current_fiscal_year
     OR dim_date.fiscal_year = dim_date.current_fiscal_year - 1
   )
-  AND (
-    snapshot_date = last_day_of_fiscal_quarter -- last day of quarter
-    OR day_of_fiscal_quarter_normalised = 4  -- fourth day of quarter
-    OR (snapshot_day_of_fiscal_quarter % 5 = 0) -- every 5 days
+  AND (day_of_fiscal_quarter_normalised >= 4  -- fourth day of quarter
   )
 ),
 
