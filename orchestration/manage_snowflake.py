@@ -268,7 +268,7 @@ class SnowflakeManager:
                 fully_qualified_object_name = f'"{clone}".{schema_table_name}'
                 logging.info(f"Running grant on : {fully_qualified_object_name}")
                 grant_select_on_object = f"""
-                    SELECT SELECT ON {fully_qualified_object_name} TO ROLE {role}
+                    GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
                 """
                 [result] = connection.execute(grant_select_on_object).fetchone()
                 logging.info(f"Command Result: {result}")
