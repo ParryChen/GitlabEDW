@@ -270,8 +270,9 @@ class SnowflakeManager:
                 grant_select_on_object = f"""
                     GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
                 """
-                [result] = connection.execute(grant_select_on_object).fetchone()
-                logging.info(f"Command Result: {result}")
+                logging.info(f"Running grant: {grant_select_on_object}")
+                # [result] = connection.execute(grant_select_on_object).fetchone()
+                # logging.info(f"Command Result: {result}")
 
         finally:
             logging.info('done')
