@@ -4,6 +4,7 @@
 ]) }},
 
 fourth_day_flag AS (
+
   SELECT DISTINCT
     dim_crm_opportunity_id       AS starting_opp_id,
     snapshot_fiscal_quarter_date AS starting_snapshot_fiscal_quarter_date
