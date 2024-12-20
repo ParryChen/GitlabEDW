@@ -31,7 +31,7 @@ models:
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
 
   - name: rpt_pushed_pipe_starting_fourth_day
-    description: A report table with data from the fourth day of each quarter for use with the Pushed Pipe dashboard.
+    description: A report table that contains the starting Open Pipeline ($ARR) for eligible opportunities on the fourth day of each quarter, grouped by dimensional categories. The purpose is to give us a baseline for what the total Open Pipeline value was that each area started out with. This will get compared against the daily snapshot data, using the scaffold in between the two, so that we can get a rolling view throughout the quarter of what happened to the open pipeline we started the quarter with.
 
   - name: rpt_pushed_pipe_starting_daily
     description: A report table with daily data for the Pushed Pipe dashboard.
