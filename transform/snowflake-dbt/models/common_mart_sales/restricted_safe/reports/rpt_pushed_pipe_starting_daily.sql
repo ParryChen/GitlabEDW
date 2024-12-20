@@ -24,6 +24,7 @@ fourth_day_flag AS (
 
 -- this just filters down mart_crm_opportunity
 base AS (
+
   SELECT
     dim_crm_opportunity_id,
     opportunity_name,
