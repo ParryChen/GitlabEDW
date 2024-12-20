@@ -4,6 +4,7 @@
 ]) }},
 
 final AS (
+
   SELECT
     mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_date AS starting_snapshot_fiscal_quarter_date,
     mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_name AS starting_snapshot_fiscal_quarter_name_fy,
