@@ -43,7 +43,7 @@ final AS (
   AND mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_date = close_fiscal_quarter_date    --is closing this snapshot quarter on day 4
   AND mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date IS NOT NULL                       -- has a close date
   AND dim_date.day_of_fiscal_quarter_normalised = 4              -- is four days after first day of quarter
-  GROUP BY {{ dbt_utils.group_by(n=12)}}
+  {{ dbt_utils.group_by(n=12)}}
 )
 
 SELECT *
