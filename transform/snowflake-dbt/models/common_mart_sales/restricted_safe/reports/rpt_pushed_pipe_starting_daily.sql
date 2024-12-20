@@ -71,7 +71,7 @@ base AS (
       WHEN report_role_level_3 LIKE ('APJ_JAPAN%') THEN 'APJ_JAPAN'
       ELSE report_role_level_3
     END                                                AS report_role_level_3,
-    fiscal_year,
+    dim_date.fiscal_year,
     day_of_fiscal_quarter_normalised                   AS snapshot_day_of_fiscal_quarter,
     -- join keys
     dim_crm_current_account_set_hierarchy_sk,
@@ -83,7 +83,7 @@ base AS (
     dim_date.fiscal_year = dim_date.current_fiscal_year
     OR dim_date.fiscal_year = dim_date.current_fiscal_year - 1
   )
-  AND (day_of_fiscal_quarter_normalised >= 4  -- fourth day of quarter
+  AND (day_of_fiscal_quarter_normalised >= 4  -- greater than the fourth day of quarter
   )
 ),
 
