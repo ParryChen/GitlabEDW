@@ -251,10 +251,10 @@ class SnowflakeManager:
         """
 
         try:
-            # connection = self.engine.connect()
+            connection = self.engine.connect()
             logging.info("Executing Query: {}".format(get_grants_query))
-            # grants = connection.execute(get_grants_query).fetchall()
-            # logging.info("Found {} grants".format(len(grants)))
+            grants = connection.execute(get_grants_query).fetchall()
+            logging.info("Found {} grants".format(len(grants)))
 
             # if len(grants) > 0:
             #     logging.info(f"Granting database usage via {grant_usage_on_db}")
