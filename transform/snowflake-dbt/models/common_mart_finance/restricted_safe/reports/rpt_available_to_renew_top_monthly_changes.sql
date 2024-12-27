@@ -3,6 +3,7 @@
     ('dim_date', 'dim_date')
 ]) }},
 
+
 atr_daily AS (
 
   SELECT
