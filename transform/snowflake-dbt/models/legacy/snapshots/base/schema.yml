@@ -122,12 +122,22 @@ models:
     description: Source model for Gitlab.com namespace details snapshot
 
   - name: gitlab_dotcom_subscription_add_on_purchases_snapshots_base
-    description: Source model for Gitlab.com namespace details snapshot
+    description: Source model for Gitlab.com add-on purchases snapshot
     columns:
       - name: id
         data_tests:
           - not_null
       - name: subscription_add_on_id
+        data_tests:
+          - not_null
+  
+  - name: gitlab_dotcom_subscription_user_add_on_assignments_snapshots_base
+    description: Source model for Gitlab.com user add-on assignments snapshot
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+      - name: add_on_purchase_id
         data_tests:
           - not_null
 
