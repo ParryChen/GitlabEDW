@@ -1,3 +1,4 @@
+
 WITH snapshot_dates AS (
     --Use the 8th calendar day to snapshot ATR
     SELECT DISTINCT
