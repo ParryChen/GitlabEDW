@@ -2079,3 +2079,17 @@ The grain of this table is one row per pto_uuid per absence_date per dim_team_me
 Contains the team members' employment history.
 
 {% enddocs %}
+
+{% docs dim_internal_event_properties %}
+
+**Description:** Dimensional model containing distinct events types from Snowplow. The columns are filtered and determinated only for Internal Events Namespace Metrics calculation. 
+
+**Data Grain:** dim_behavior_event_sk
+
+This ID is generated in [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all) using `event`, `event_name`, `platform`, `gsc_environment`, `se_category`, `se_action`, `se_label` and `se_property`.
+
+
+**Other Comments:**
+- [Snowplow column definitions](https://docs.snowplow.io/docs/understanding-your-pipeline/canonical-event/)
+
+{% enddocs %}

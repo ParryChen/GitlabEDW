@@ -10329,8 +10329,8 @@ models:
         description: ' {{ doc("service_ping_key_path") }} '
       - name: data_source
         description: ' {{ doc("service_ping_data_source") }} '
-
-
+      - name: dim_behavior_event_sk
+        description: ' {{ doc("dim_behavior_event_sk") }} '
   - name: fct_team_member_absence
     description: '{{ doc("fct_team_member_absence") }}'
     data_tests:
@@ -10421,3 +10421,27 @@ models:
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: dim_internal_event_properties
+    description: '{{ doc("dim_internal_event_properties") }}'
+    columns:
+      - name: dim_behavior_event_sk
+        data_tests:
+          - not_null
+        description: '{{ doc("dim_behavior_event_sk") }}'
+      - name: event_label
+        description: '{{ doc("event_label") }}'
+      - name: event_property
+        description: '{{ doc("event_property") }}'
+      - name: event_value
+        description: '{{ doc("event_value") }}'
+      - name: max_timestamp
+        description: '{{ doc("max_timestamp_behavior_model") }}'
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'

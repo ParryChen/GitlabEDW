@@ -16,3 +16,15 @@ Data is flattened and represented as a regular table.
 Source table for the `RAW.SAAS_USAGE_PING.INTERNAL_EVENTS_NAMESPACE_METRICS` table representing internal events namespace level metrics.
 Data is flattened and represent as a regular table.
 {% enddocs %}
+
+{% docs internal_events_ping_namespace_filter_keys %}
+
+Table with data we should filter when creating downstream model for creating properties.
+Properties are related to:
+- `properties`
+- `events`
+- `label`
+
+and it is used for the filtering for the calculation `internal_events_namespace_metrics`.
+
+{% enddocs %}
