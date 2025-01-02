@@ -74,9 +74,9 @@ databases:
       shared: false
   - dvanrooijen_prep:
       shared: false
-  - eneuberger_prod:
+  - efergen_prod:
       shared: false
-  - eneuberger_prep:
+  - efergen_prep:
       shared: false
   - iweeks_prod:
       shared: false
@@ -3610,7 +3610,7 @@ roles:
           write:
             - dvanrooijen_prep.*.*
             - dvanrooijen_prod.*.*
-  - eneuberger:
+  - efergen:
       member_of:
         - analyst_growth
         - dbt_local_developer
@@ -3619,36 +3619,36 @@ roles:
         - dev_xs
       owns:
         databases:
-          - eneuberger_prep
-          - eneuberger_prod
+          - efergen_prep
+          - efergen_prod
         schemas:
-          - eneuberger_prep.*
-          - eneuberger_prod.*
+          - efergen_prep.*
+          - efergen_prod.*
         tables:
-          - eneuberger_prep.*.*
-          - eneuberger_prod.*.*
+          - efergen_prep.*.*
+          - efergen_prod.*.*
       privileges:
         databases:
           read:
-            - eneuberger_prep
-            - eneuberger_prod
+            - efergen_prep
+            - efergen_prod
           write:
-            - eneuberger_prep
-            - eneuberger_prod
+            - efergen_prep
+            - efergen_prod
         schemas:
           read:
-            - eneuberger_prep.*
-            - eneuberger_prod.*
+            - efergen_prep.*
+            - efergen_prod.*
           write:
-            - eneuberger_prep.*
-            - eneuberger_prod.*
+            - efergen_prep.*
+            - efergen_prod.*
         tables:
           read:
-            - eneuberger_prep.*.*
-            - eneuberger_prod.*.*
+            - efergen_prep.*.*
+            - efergen_prod.*.*
           write:
-            - eneuberger_prep.*.*
-            - eneuberger_prod.*.*
+            - efergen_prep.*.*
+            - efergen_prod.*.*
   - fivetran_role:
       warehouses:
         - loading
@@ -6456,10 +6456,10 @@ users:
       member_of:
         - dvanrooijen
         - accountadmin
-  - eneuberger:
+  - efergen:
       can_login: true
       member_of:
-        - eneuberger
+        - efergen
   - fivetran:
       can_login: true
       member_of:
