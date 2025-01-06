@@ -903,10 +903,12 @@ def is_resume_export(
             last_extracted_id,
             last_upload_date,
         ) = results[0]
-        time_since_last_upload = datetime.utcnow() - last_upload_date
+        # time_since_last_upload = datetime.utcnow() - last_upload_date
 
         if not is_export_completed:
             is_resume_export_needed = True
+            # Comment out temporarily logic to start over on stale backfill
+            """
             # if more than 24 HR (plus some wiggle room) since last upload, start backfill over
             if time_since_last_upload > timedelta(hours=26):
                 logging.info(
@@ -915,8 +917,9 @@ def is_resume_export(
 
             # else proceed with last extracted_id
             else:
-                start_pk = last_extracted_id + 1
-                initial_load_start_date = prev_initial_load_start_date
+            """
+            start_pk = last_extracted_id + 1
+            initial_load_start_date = prev_initial_load_start_date
 
     return is_resume_export_needed, initial_load_start_date, start_pk
 
