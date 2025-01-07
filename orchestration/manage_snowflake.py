@@ -182,8 +182,12 @@ class SnowflakeManager:
                 upstream_modelsList.append(upstream_modelsDict)
 
             for model in upstream_modelsList:
-                upstream_objectsList.append(f"{model['config']['schema']}.{model['alias']}")
-                logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
+                upstream_objectsList.append(
+                    f"{model['config']['schema']}.{model['alias']}"
+                )
+                logging.info(
+                    f"found upstream: '{model['config']['schema']}.{model['alias']}',"
+                )
 
         return upstream_objectsList
 
@@ -226,7 +230,7 @@ class SnowflakeManager:
         inherited_roles_in = "', '".join(inherited_roles)
 
         # get objects in clone
-        get_cloned_objects   =f"""
+        get_cloned_objects = f"""
             SELECT
                 table_schema ||'.'|| table_name
             FROM "{clone}".information_schema.tables
@@ -270,16 +274,17 @@ class SnowflakeManager:
             GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
         """
 
-        try: # this should just compile a list, not run a grant for each existing grant 
+        try:  # this should just compile a list, not run a grant for each existing grant
             connection = self.engine.connect()
             logging.info(f"Executing Query: {get_prod_grants_on_upstream_query}")
-            upstream_grants = connection.execute(get_prod_grants_on_upstream_query).fetchall()
+            upstream_grants = connection.execute(
+                get_prod_grants_on_upstream_query
+            ).fetchall()
             logging.info(f"Found {len(upstream_grants)} grants")
             logging.info(f"Checking intersection with upstream models")
-            if len(upstream_grants) ==  len(upstream_objects):
+            if len(upstream_grants) == len(upstream_objects):
 
                 # find appropriate grants
-                
 
                 [result] = connection.execute(grant_usage_on_db).fetchone()
                 logging.info("Command Result: {}".format(result))
@@ -293,7 +298,7 @@ class SnowflakeManager:
                     f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
                 )
 
-            for (schema_table_name) in grants:
+            for schema_table_name in grants:
                 fully_qualified_object_name = f'"{clone}".{schema_table_name}'
                 logging.info(f"Running grant on : {fully_qualified_object_name}")
                 grant_select_on_object = f"""
@@ -304,10 +309,11 @@ class SnowflakeManager:
                 # logging.info(f"Command Result: {result}")
 
         finally:
-            logging.info('done')
+            logging.info("done")
             connection.close()
             self.engine.dispose()
-###
+
+    ###
     def delete_clones(self):
         """
         Delete a clone.
