@@ -239,12 +239,12 @@ class SnowflakeManager:
 
         # get prod grants for objects in upstream of changed models for the specified role
         get_prod_grants_on_upstream_query = f"""
-            SELECT
+            SELECT DISTINCT
               table_schema || '.' || name AS schema_table_name
             FROM snowflake.account_usage.grants_to_roles
             WHERE table_catalog = UPPER('{database}')
             AND privilege = 'SELECT'
-            AND table_schema ||'.'|| name in ('{upstream_objects_in}')
+            AND LOWER(table_schema) ||'.'|| LOWER(name) IN ('{upstream_objects_in}')
             AND (grantee_name = UPPER('{role}')
             OR LOWER(grantee_name) in ('{inherited_roles_in}')
             );
