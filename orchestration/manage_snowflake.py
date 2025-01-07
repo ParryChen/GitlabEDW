@@ -172,8 +172,9 @@ class SnowflakeManager:
 
         return roles
 
-    def get_upstream_objects(self, file: str):
+    def get_upstream_objects(self, file: str) -> list:
         upstream_modelsList = []
+        upstream_objectsList = []
         with open(file) as f:
 
             for jsonObj in f:
@@ -181,7 +182,10 @@ class SnowflakeManager:
                 upstream_modelsList.append(upstream_modelsDict)
 
             for model in upstream_modelsList:
+                upstream_objectsList.append(f"{model['config']['schema']}.{model['alias']}")
                 logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
+
+        return upstream_objectsList
 
     def get_role_inheritances(self, role_name: str, roles_list: list) -> list:
         """
@@ -201,7 +205,7 @@ class SnowflakeManager:
             for inherited in self.get_role_inheritances(direct, roles_list)
         ]
 
-    def grant_clones(self, role, database):
+    def grant_clones(self, role, database, file):
         """
         Grant privileges on a clone based on existing grants in production databases.
         """
@@ -212,6 +216,7 @@ class SnowflakeManager:
             clone = self.prod_database
 
         roles = self.get_roles()
+        upstream_objects = self.get_upstream_objects(self, file)
 
         logging.info(f"running for role {role}")
 
@@ -220,7 +225,28 @@ class SnowflakeManager:
         logging.info(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
 
-        get_grants_query = f"""
+        # get objects in clone
+        get_cloned_objects   =f"""
+            SELECT
+                table_schema ||'.'|| table_name
+            FROM "{clone}".information_schema.tables
+        """
+
+        # get prod grants for objects in upstream of changed models for the specified role
+        get_prod_grants_on_upstream_query = f"""
+            SELECT
+              table_schema || '.' || name AS schema_table_name
+            FROM snowflake.account_usage.grants_to_roles
+            WHERE table_catalog = UPPER('{database}')
+            AND privilege = 'SELECT'
+            AND table_schema ||'.'|| name in ({upstream_objects})
+            AND (grantee_name = UPPER('{role}')
+            OR LOWER(grantee_name) in ('{inherited_roles_in}')
+            );
+        """
+
+        # get prod grants for objects in clone for the specified role
+        get_prod_grants_on_clone_query = f"""
             SELECT
               table_schema || '.' || name AS schema_table_name
             FROM snowflake.account_usage.grants_to_roles
@@ -244,14 +270,17 @@ class SnowflakeManager:
             GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
         """
 
-        try:
+        try: # this should just compile a list, not run a grant for each existing grant 
             connection = self.engine.connect()
-            logging.info("Executing Query: {}".format(get_grants_query))
-            grants = connection.execute(get_grants_query).fetchall()
-            logging.info("Found {} grants".format(len(grants)))
+            logging.info(f"Executing Query: {get_prod_grants_on_upstream_query}")
+            upstream_grants = connection.execute(get_prod_grants_on_upstream_query).fetchall()
+            logging.info(f"Found {len(upstream_grants)} grants")
+            logging.info(f"Checking intersection with upstream models")
+            if len(upstream_grants) ==  len(upstream_objects):
 
-            if len(grants) > 0:
-                logging.info(f"Granting database usage via {grant_usage_on_db}")
+                # find appropriate grants
+                
+
                 [result] = connection.execute(grant_usage_on_db).fetchone()
                 logging.info("Command Result: {}".format(result))
 

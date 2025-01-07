@@ -135,7 +135,6 @@ prepare-grants:
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
 	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
 	@echo "\n***** Getting upstream *******\n"
-	@python3 ../../orchestration/manage_snowflake.py get_upstream_objects --file upstream_models.json
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark
+	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark --file upstream_models.json
 	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role jstark
 	
