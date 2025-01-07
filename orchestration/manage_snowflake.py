@@ -228,6 +228,7 @@ class SnowflakeManager:
         inherited_roles = self.get_role_inheritances(role, roles)
         logging.info(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
+        upstream_objects_in ="', '".join(upstream_objects)
 
         # get objects in clone
         get_cloned_objects   =f"""
@@ -243,7 +244,7 @@ class SnowflakeManager:
             FROM snowflake.account_usage.grants_to_roles
             WHERE table_catalog = UPPER('{database}')
             AND privilege = 'SELECT'
-            AND table_schema ||'.'|| name in ({upstream_objects})
+            AND table_schema ||'.'|| name in ({upstream_objects_in})
             AND (grantee_name = UPPER('{role}')
             OR LOWER(grantee_name) in ('{inherited_roles_in}')
             );
