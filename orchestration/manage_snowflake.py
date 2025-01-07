@@ -244,7 +244,7 @@ class SnowflakeManager:
             FROM snowflake.account_usage.grants_to_roles
             WHERE table_catalog = UPPER('{database}')
             AND privilege = 'SELECT'
-            AND table_schema ||'.'|| name in ({upstream_objects_in})
+            AND table_schema ||'.'|| name in ('{upstream_objects_in}')
             AND (grantee_name = UPPER('{role}')
             OR LOWER(grantee_name) in ('{inherited_roles_in}')
             );
