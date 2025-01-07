@@ -175,6 +175,7 @@ class SnowflakeManager:
     def get_upstream_objects(self, file: str) -> list:
         upstream_modelsList = []
         upstream_objectsList = []
+        existing_models = []
         with open(file) as f:
 
             for jsonObj in f:
@@ -182,8 +183,11 @@ class SnowflakeManager:
                 upstream_modelsList.append(upstream_modelsDict)
 
             for model in upstream_modelsList:
-                upstream_objectsList.append(f"{model['config']['schema']}.{model['alias']}")
-                logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
+                existing_models.extend(model['depends_on']['nodes'])
+            for model in upstream_modelsList:
+                if model['unique_id'] in existing_models:
+                    upstream_objectsList.append(f"{model['config']['schema']}.{model['alias']}")
+                    logging.info(f"found upstream: '{model['config']['schema']}.{model['alias']}',")
 
         return upstream_objectsList
 
@@ -205,7 +209,7 @@ class SnowflakeManager:
             for inherited in self.get_role_inheritances(direct, roles_list)
         ]
 
-    def grant_clones(self, role, database, file, dbt_changes):
+    def grant_clones(self, role, database, file):
         """
         Grant privileges on a clone based on existing grants in production databases.
         """
@@ -216,10 +220,9 @@ class SnowflakeManager:
             clone = self.prod_database
 
         roles = self.get_roles()
-        upstream_objects = self.get_upstream_objects(self, file)
+        upstream_objects = self.get_upstream_objects(file)
 
         logging.info(f"running for role {role}")
-        logging.info(f"changes: {dbt_changes}")
 
         role = role.lower()
         inherited_roles = self.get_role_inheritances(role, roles)
