@@ -221,7 +221,11 @@ class SnowflakeManager:
         inherited_roles = self.get_role_inheritances(role, roles)
         logging.info(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
-        upstream_objects_in ="', '".join(upstream_objects)
+
+        object_list = []
+        for model in upstream_objects:
+            object_list.append(f"{model['config']['schema']}.{model['alias']}")
+        upstream_objects_in ="', '".join(object_list)
 
         try:
             connection = self.engine.connect()            
