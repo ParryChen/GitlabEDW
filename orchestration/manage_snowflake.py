@@ -172,7 +172,7 @@ class SnowflakeManager:
 
         return roles
 
-    def get_upstream_objects(file: str) -> list:
+    def get_upstream_objects(self, file: str) -> list:
         modelsList = []
         upstream_objectsList = []
         existing_models = []
