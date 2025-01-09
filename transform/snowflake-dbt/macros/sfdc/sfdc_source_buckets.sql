@@ -31,7 +31,7 @@
       WHEN {{ lead_source }} in ('AE Generated', 'Clearbit','Datanyze','DiscoverOrg','Gemnasium','GitLab Hosted','Gitorious','gmail','Leadware','LinkedIn','Live Event','Prospecting','Prospecting - General','Prospecting - LeadIQ','SDR Generated','seamless.ai','Zoominfo')
         THEN 'outbound'
       WHEN {{ lead_source }} in ('Advertisement', 'Conference', 'Field Event', 'Owned Event','Promotion','Virtual Sponsorship')
-        THEN 'paid demand gen'
+        THEN 'event'
       WHEN {{ lead_source }} in ('Purchased List')
         THEN 'purchased list'
       WHEN {{ lead_source }} in ('Employee Referral', 'Event Partner', 'Existing Client', 'External Referral','Partner','Seminar - Partner','Word of mouth')
