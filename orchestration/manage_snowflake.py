@@ -251,7 +251,7 @@ class SnowflakeManager:
                 ;
             """
             logging.info(f"Executing Query: {get_existing_objects_query}")
-            [existing_objects] = connection.execute(get_existing_objects_query).fetchall()
+            existing_objects = connection.execute(get_existing_objects_query).fetchall()
             logging.info(f"Found {existing_objects} objects")
 
             # get grants on existing objects
