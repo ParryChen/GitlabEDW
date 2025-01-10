@@ -295,7 +295,8 @@ class SnowflakeManager:
             logging.info(f"upstream_grants: {upstream_grants}")
             if set(upstream_grants) ==  set(existing_objects):
 
-                grantable_objects = set(object_list).intersection([item for t in cloned_objects for item in t])
+                cloned_objects_list = [item.lower() for t in cloned_objects for item in t]
+                grantable_objects = set(cloned_objects_list).intersection(set(object_list))
                 logging.info(f"grantable_objects: {grantable_objects}")
 
                 for (schema_table_name) in grantable_objects:
