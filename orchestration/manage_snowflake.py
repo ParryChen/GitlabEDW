@@ -226,6 +226,7 @@ class SnowflakeManager:
         for model in upstream_models:
             object_list.append(f"{model['config']['schema']}.{model['alias']}")
         upstream_objects_in ="', '".join(object_list)
+        logging.info(f"object_list: {object_list}")
 
         try:
             connection = self.engine.connect()            
@@ -294,8 +295,7 @@ class SnowflakeManager:
             logging.info(f"upstream_grants: {upstream_grants}")
             if set(upstream_grants) ==  set(existing_objects):
 
-                grantable_objects = set(object_list).intersection(cloned_objects)
-                grantable_objects = [item for t in grantable_objects for item in t]
+                grantable_objects = set(object_list).intersection([item for t in cloned_objects for item in t])
                 logging.info(f"grantable_objects: {grantable_objects}")
 
                 for (schema_table_name) in grantable_objects:
