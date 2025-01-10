@@ -231,10 +231,11 @@ class SnowflakeManager:
             connection = self.engine.connect()            
             
             # get cloned objects
+            
             get_cloned_objects_query   =f"""
                 SELECT
                     table_schema ||'.'|| table_name
-                FROM "{clone}".information_schema.tables
+                FROM "{upper(clone)}".information_schema.tables
                 ;
             """
             logging.info(f"Executing Query: {get_cloned_objects_query}")
@@ -245,7 +246,7 @@ class SnowflakeManager:
             get_cloned_objects_query   =f"""
                 SELECT
                     table_schema ||'.'|| table_name
-                FROM "{database}".information_schema.tables
+                FROM "{upper(database)}".information_schema.tables
                 WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in}')
                 ;
             """
