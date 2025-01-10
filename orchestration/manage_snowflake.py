@@ -243,16 +243,16 @@ class SnowflakeManager:
             logging.info(f"Found {len(get_cloned_objects_query)} objects in clone")
 
             # get objects existing in prod
-            get_cloned_objects_query   =f"""
+            get_existing_objects_query   =f"""
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{database.upper()}".information_schema.tables
                 WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in.upper()}')
                 ;
             """
-            logging.info(f"Executing Query: {get_cloned_objects_query}")
-            existing_objects = connection.execute(get_cloned_objects_query).fetchall()
-            logging.info(f"Found {len(existing_objects)} objects")
+            logging.info(f"Executing Query: {get_existing_objects_query}")
+            [existing_objects] = connection.execute(get_existing_objects_query).fetchall()
+            logging.info(f"Found {existing_objects} objects")
 
             # get grants on existing objects
             existing_objects_in ="', '".join(existing_objects)
@@ -260,10 +260,10 @@ class SnowflakeManager:
                 SELECT DISTINCT
                 table_schema || '.' || name AS schema_table_name
                 FROM snowflake.account_usage.grants_to_roles
-                WHERE table_catalog = UPPER('{database}')
+                WHERE table_catalog = '{database.upper()}'
                 AND privilege = 'SELECT'
                 AND LOWER(table_schema) ||'.'|| LOWER(name) IN ('{existing_objects_in}')
-                AND (grantee_name = UPPER('{role}')
+                AND (grantee_name = '{role.upper()}'
                 OR LOWER(grantee_name) in ('{inherited_roles_in}')
                 );
             """
