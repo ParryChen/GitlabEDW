@@ -235,7 +235,7 @@ class SnowflakeManager:
             get_cloned_objects_query   =f"""
                 SELECT
                     table_schema ||'.'|| table_name
-                FROM "{upper(clone)}".information_schema.tables
+                FROM "{clone.upper()}".information_schema.tables
                 ;
             """
             logging.info(f"Executing Query: {get_cloned_objects_query}")
@@ -246,7 +246,7 @@ class SnowflakeManager:
             get_cloned_objects_query   =f"""
                 SELECT
                     table_schema ||'.'|| table_name
-                FROM "{upper(database)}".information_schema.tables
+                FROM "{database.upper()}".information_schema.tables
                 WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in}')
                 ;
             """
