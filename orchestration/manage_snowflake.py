@@ -172,7 +172,7 @@ class SnowflakeManager:
 
         return roles
 
-    def get_upstream_objects(self, file: str) -> list:
+    def get_upstream_models(self, file: str) -> list:
         modelsList = []
         upstream_objectsList = []
         existing_models = []
@@ -213,7 +213,7 @@ class SnowflakeManager:
             clone = self.prod_database
 
         roles = self.get_roles()
-        upstream_objects = self.get_upstream_objects(file)
+        upstream_models = self.get_upstream_models(file)
 
         logging.info(f"running for role {role}")
 
@@ -223,7 +223,7 @@ class SnowflakeManager:
         inherited_roles_in = "', '".join(inherited_roles)
 
         object_list = []
-        for model in upstream_objects:
+        for model in upstream_models:
             object_list.append(f"{model['config']['schema']}.{model['alias']}")
         upstream_objects_in ="', '".join(object_list)
 
@@ -241,7 +241,7 @@ class SnowflakeManager:
             """
             logging.info(f"Executing Query: {get_cloned_objects_query}")
             cloned_objects = connection.execute(get_cloned_objects_query).fetchall()
-            logging.info(f"Found {len(get_cloned_objects_query)} objects in clone")
+            logging.info(f"cloned_objects: {cloned_objects}")
 
             # get objects existing in prod
             get_existing_objects_query  = f"""
@@ -292,9 +292,13 @@ class SnowflakeManager:
             logging.info("comparing objects to grants")
             logging.info(f"existing_objects: {existing_objects}")
             logging.info(f"upstream_grants: {upstream_grants}")
-            if len(upstream_grants) ==  len(existing_objects):
+            if set(upstream_grants) ==  set(existing_objects):
 
-                for (schema_table_name) in grants:
+                grantable_objects = set(object_list).intersection(cloned_objects)
+                grantable_objects = [item for t in grantable_objects for item in t]
+                logging.info(f"grantable_objects: {grantable_objects}")
+
+                for (schema_table_name) in grantable_objects:
                     fully_qualified_object_name = f'"{clone}".{schema_table_name}'
                     logging.info(f"Running grant on : {fully_qualified_object_name}")
                     grant_select_on_object = f"""
