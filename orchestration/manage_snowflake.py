@@ -262,7 +262,7 @@ class SnowflakeManager:
                 FROM snowflake.account_usage.grants_to_roles
                 WHERE table_catalog = '{database.upper()}'
                 AND privilege = 'SELECT'
-                AND LOWER(table_schema) ||'.'|| LOWER(name) IN ('{existing_objects_in}')
+                AND table_schema ||'.'|| name IN ('{existing_objects_in}')
                 AND (grantee_name = '{role.upper()}'
                 OR LOWER(grantee_name) in ('{inherited_roles_in}')
                 );
@@ -301,7 +301,7 @@ class SnowflakeManager:
 
 
             else:
-                cloned_objects_in ="', '".join(cloned_objects)
+                cloned_objects_in ="', '".join([item for t in cloned_objects for item in t])
 
                 get_prod_grants_on_clone_query = f"""
                     SELECT
