@@ -236,6 +236,7 @@ class SnowflakeManager:
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{clone.upper()}".information_schema.tables
+                where table_schema !='INFORMATION_SCHEMA'
                 ;
             """
             logging.info(f"Executing Query: {get_cloned_objects_query}")
@@ -252,7 +253,7 @@ class SnowflakeManager:
             """
             logging.info(f"Executing Query: {get_existing_objects_query}")
             existing_objects = connection.execute(get_existing_objects_query).fetchall()
-            logging.info(f"Found {existing_objects} objects")
+            logging.info(f"existing_objects: {existing_objects}")
 
             # get grants on existing objects
             existing_objects_in ="', '".join([item for t in existing_objects for item in t])
@@ -269,24 +270,28 @@ class SnowflakeManager:
             """
             logging.info(f"Executing Query: {get_prod_grants_on_upstream_query}")
             upstream_grants = connection.execute(get_prod_grants_on_upstream_query).fetchall()
-            logging.info(f"Found {len(upstream_grants)} grants")
+            logging.info(f"upstream_grants: {upstream_grants}")
             logging.info(f"Checking intersection with upstream models")
 
-            # INCOMPLETE should these grants happen somewhere else?
-            grant_usage_on_db = f"""
-                GRANT USAGE ON DATABASE "{clone}" TO ROLE {role};
-            """
-            logging.info(f"Granting db usage via {grant_usage_on_db}")
-            [result] = connection.execute(grant_usage_on_db).fetchone()
-            logging.info("Command Result: {result}")
+            # # INCOMPLETE should these grants happen somewhere else?
+            # grant_usage_on_db = f"""
+            #     GRANT USAGE ON DATABASE "{clone}" TO ROLE {role};
+            # """
+            # logging.info(f"Granting db usage via {grant_usage_on_db}")
+            # [result] = connection.execute(grant_usage_on_db).fetchone()
+            # logging.info("Command Result: {result}")
 
-            grant_usage_on_schema = f"""
-                GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
-            """
-            logging.info(f"Granting schema usage via {grant_usage_on_schema}")
-            [result] = connection.execute(grant_usage_on_schema).fetchone()
-            logging.info("Command Result: {result}")
+            # grant_usage_on_schema = f"""
+            #     GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
+            # """
+            # logging.info(f"Granting schema usage via {grant_usage_on_schema}")
+            # [result] = connection.execute(grant_usage_on_schema).fetchone()
+            # logging.info("Command Result: {result}")
 
+            logging.info("comparing objects to grants")
+            logging.info("comparing objects to grants")
+            logging.info(f"existing_objects: {existing_objects}")
+            logging.info(f"upstream_grants: {upstream_grants}")
             if len(upstream_grants) ==  len(existing_objects):
 
                 for (schema_table_name) in grants:
@@ -307,7 +312,7 @@ class SnowflakeManager:
                     SELECT
                     table_schema || '.' || name AS schema_table_name
                     FROM snowflake.account_usage.grants_to_roles
-                    WHERE table_catalog = UPPER('{database}')
+                    WHERE table_catalog = ('{database}.upper()')
                     AND privilege = 'SELECT'
                     AND table_schema ||'.'|| name in ('{cloned_objects_in}')
                     AND (grantee_name = UPPER('{role}')
