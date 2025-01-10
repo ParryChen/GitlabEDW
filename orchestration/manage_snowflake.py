@@ -247,7 +247,7 @@ class SnowflakeManager:
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{database.upper()}".information_schema.tables
-                WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in}')
+                WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in.upper()}')
                 ;
             """
             logging.info(f"Executing Query: {get_cloned_objects_query}")
