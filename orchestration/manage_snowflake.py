@@ -243,7 +243,7 @@ class SnowflakeManager:
             logging.info(f"Found {len(get_cloned_objects_query)} objects in clone")
 
             # get objects existing in prod
-            get_existing_objects_query   =f"""
+            get_existing_objects_query  = f"""
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{database.upper()}".information_schema.tables
@@ -255,7 +255,7 @@ class SnowflakeManager:
             logging.info(f"Found {existing_objects} objects")
 
             # get grants on existing objects
-            existing_objects_in ="', '".join(existing_objects)
+            existing_objects_in ="', '".join([item for t in existing_objects for item in t])
             get_prod_grants_on_upstream_query = f"""
                 SELECT DISTINCT
                 table_schema || '.' || name AS schema_table_name
