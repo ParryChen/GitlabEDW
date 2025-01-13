@@ -219,7 +219,7 @@ class SnowflakeManager:
         """
         logging.info(f"Executing: {command}=")
         results = connection.execute(command).fetchone()
-        logging.info(f"{results=}")
+        logging.info(f"{results}")
 
     def grant_clones(self, role: str, database: str, file: str):
         """
