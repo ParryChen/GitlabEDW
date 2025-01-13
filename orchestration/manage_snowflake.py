@@ -206,10 +206,10 @@ class SnowflakeManager:
         """
         run snowflake query with existing connection with logging and parsing results to list
         """
-        logging.debug(f"Executing: {query}=")
+        logging.info(f"Executing: {query}=")
         results = connection.execute(query).fetchall()
         results_list = [row for t in results for row in t]
-        logging.debug(f"{results_list}")
+        logging.info(f"{results_list}")
 
         return results_list
 
@@ -217,9 +217,9 @@ class SnowflakeManager:
         """
         run snowflake command with existing connection with logging
         """
-        logging.debug(f"Executing: {command}=")
+        logging.info(f"Executing: {command}=")
         results = connection.execute(command).fetchone()
-        logging.debug(f"{results}=")
+        logging.info(f"{results}=")
 
     def grant_clones(self, role: str, database: str, file: str):
         """
@@ -306,8 +306,8 @@ class SnowflakeManager:
             self.run_sql_cmd(connection, grant_usage_on_schema)
 
             logging.info("comparing upstream objects to existing grants")
-            logging.debug(f"{upstream_objects}=")
-            logging.debug(f"{grants_on_upstream_objects}=")
+            logging.info(f"{upstream_objects}=")
+            logging.info(f"{grants_on_upstream_objects}=")
 
             if set(upstream_objects) == set(grants_on_upstream_objects):
 
@@ -315,7 +315,7 @@ class SnowflakeManager:
                 grantable_objects = set(cloned_objects_lower).intersection(
                     set(upstream_model_object_list)
                 )
-                logging.debug(f"grantable_objects: {grantable_objects}")
+                logging.info(f"grantable_objects: {grantable_objects}")
 
                 for schema_table_name in grantable_objects:
                     fully_qualified_object_name = f'"{clone}".{schema_table_name}'

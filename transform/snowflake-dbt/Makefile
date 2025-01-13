@@ -79,7 +79,7 @@ help:
 		 - MODEL: overrides the list of changed files for the provided file name \n \
 		 - FIX: defaults to false, providing any value will set to true and make possible changes to files \n \
     - safe-check: will check for models downstream of SAFE data not properly tagged \n \
-	- run-grants: runs grants to clone for selected users \n \
+	- run-grants: runs grants to clone for selected user using varibale GRANT_TO_ROLE \n \
 	 \n \
 	------------------------------------------------------------"
 
@@ -123,18 +123,10 @@ safe-check:
 	@python3 dbt_ci_utils.py check_safe_models --file safe_models.json
 
 prepare-grants:
-	@echo "\n***** Granting Access to Clones *******\n"
-	@echo "MODE: $(MODE)"
-	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA: $(CI_MERGE_REQUEST_DIFF_BASE_SHA)"
-	@echo "CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD: $(CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD)"
-	@echo "CI_CHANGES: $(CI_CHANGES)"
-	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
-	@echo "DBT_DEV_CHANGES: $(DBT_DEV_CHANGES)"
-	@echo "DBT_DEV_CHANGES_OPERATORS: $(DBT_DEV_CHANGES_OPERATORS)"
-	@echo "DBT_UPSTREAM_CHECK_COMMAND: $(DBT_UPSTREAM_CHECK_COMMAND)"
+	@echo "\n***** Getting upstream *******\n"
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
 	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
-	@echo "\n***** Getting upstream *******\n"
+	@echo "\n***** Granting Access to Clones *******\n"
 	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark --file upstream_models.json
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role jstark
+	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $GRANT_TO_ROLE
 	
