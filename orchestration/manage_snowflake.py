@@ -219,7 +219,7 @@ class SnowflakeManager:
         """
         logging.info(f"Executing: {command}=")
         results = connection.execute(command).fetchone()
-        logging.info(f"{results}")
+        logging.info(f"{results}=")
 
     def grant_clones(self, role: str, database: str, file: str):
         """
@@ -247,7 +247,7 @@ class SnowflakeManager:
                 f"{model['config']['schema']}.{model['alias']}"
             )
         upstream_model_object_list_in = "', '".join(upstream_model_object_list)
-        logging.info(f"object_list: {upstream_model_object_list=}")
+        logging.info(f"object_list: {upstream_model_object_list}=")
 
         try:
             connection = self.engine.connect()
