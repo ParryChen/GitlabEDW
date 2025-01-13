@@ -202,9 +202,28 @@ class SnowflakeManager:
             for inherited in self.get_role_inheritances(direct, roles_list)
         ]
 
-    def grant_clones(self, role, database, file):
+    def get_query_results(self, connection, query: str) -> list:
         """
-        Grant privileges on a clone based on existing grants in production databases.
+        run snowflake query with existing connection with logging and parsing results to list
+        """
+        logging.info(f"Executing: {query}=")
+        results = connection.execute(query).fetchall()
+        results_list = [row for t in results for row in t]
+        logging.info(f"{results_list}")
+
+        return results_list
+
+    def run_sql_cmd(self, connection, command: str) -> list:
+        """
+        run snowflake command with existing connection with logging
+        """
+        logging.info(f"Executing: {command}=")
+        results = connection.execute(query).fetchone()
+        logging.info(f"{results=}")
+
+    def grant_clones(self, role: str, database: str, file: str):
+        """
+        Grant privileges on a clone based on existing grants in production databases or upstream dependencies for new objects.
         """
 
         if database == "prep":
@@ -222,42 +241,43 @@ class SnowflakeManager:
         logging.info(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
 
-        object_list = []
+        upstream_model_object_list = []
         for model in upstream_models:
-            object_list.append(f"{model['config']['schema']}.{model['alias']}")
-        upstream_objects_in ="', '".join(object_list)
-        logging.info(f"object_list: {object_list}")
+            upstream_model_object_list.append(
+                f"{model['config']['schema']}.{model['alias']}"
+            )
+        upstream_model_object_list_in = "', '".join(upstream_model_object_list)
+        logging.info(f"object_list: {upstream_model_object_list=}")
 
         try:
-            connection = self.engine.connect()            
-            
+            connection = self.engine.connect()
+
             # get cloned objects
-            
-            get_cloned_objects_query   =f"""
+            get_cloned_objects_query = f"""
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{clone.upper()}".information_schema.tables
                 where table_schema !='INFORMATION_SCHEMA'
                 ;
             """
-            logging.info(f"Executing Query: {get_cloned_objects_query}")
-            cloned_objects = connection.execute(get_cloned_objects_query).fetchall()
-            logging.info(f"cloned_objects: {cloned_objects}")
+            cloned_objects = self.get_query_results(
+                connection, get_cloned_objects_query
+            )
 
             # get objects existing in prod
-            get_existing_objects_query  = f"""
+            get_existing_objects_query = f"""
                 SELECT
                     table_schema ||'.'|| table_name
                 FROM "{database.upper()}".information_schema.tables
-                WHERE table_schema ||'.'|| table_name IN ('{upstream_objects_in.upper()}')
+                WHERE table_schema ||'.'|| table_name IN ('{upstream_model_object_list_in.upper()}')
                 ;
             """
-            logging.info(f"Executing Query: {get_existing_objects_query}")
-            existing_objects = connection.execute(get_existing_objects_query).fetchall()
-            logging.info(f"existing_objects: {existing_objects}")
+            prod_existing_objects = self.get_query_results(
+                connection, get_existing_objects_query
+            )
 
             # get grants on existing objects
-            existing_objects_in ="', '".join([item for t in existing_objects for item in t])
+            existing_objects_in = "', '".join(prod_existing_objects)
             get_prod_grants_on_upstream_query = f"""
                 SELECT DISTINCT
                 table_schema || '.' || name AS schema_table_name
@@ -269,49 +289,45 @@ class SnowflakeManager:
                 OR LOWER(grantee_name) in ('{inherited_roles_in}')
                 );
             """
-            logging.info(f"Executing Query: {get_prod_grants_on_upstream_query}")
-            upstream_grants = connection.execute(get_prod_grants_on_upstream_query).fetchall()
-            logging.info(f"upstream_grants: {upstream_grants}")
-            logging.info(f"Checking intersection with upstream models")
+            grants_on_upstream_objects = self.get_query_results(
+                connection, get_prod_grants_on_upstream_query
+            )
 
-            # # INCOMPLETE should these grants happen somewhere else?
-            # grant_usage_on_db = f"""
-            #     GRANT USAGE ON DATABASE "{clone}" TO ROLE {role};
-            # """
-            # logging.info(f"Granting db usage via {grant_usage_on_db}")
-            # [result] = connection.execute(grant_usage_on_db).fetchone()
-            # logging.info("Command Result: {result}")
+            # grant usage
 
-            # grant_usage_on_schema = f"""
-            #     GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
-            # """
-            # logging.info(f"Granting schema usage via {grant_usage_on_schema}")
-            # [result] = connection.execute(grant_usage_on_schema).fetchone()
-            # logging.info("Command Result: {result}")
+            grant_usage_on_db = f"""
+                GRANT USAGE ON DATABASE "{clone}" TO ROLE {role};
+            """
+            self.run_sql_cmd(connection, grant_usage_on_db)
+
+            grant_usage_on_schema = f"""
+                GRANT USAGE ON ALL SCHEMAS IN DATABASE "{clone}" TO ROLE {role};
+            """
+            self.run_sql_cmd(connection, grant_usage_on_schema)
 
             logging.info("comparing objects to grants")
-            logging.info("comparing objects to grants")
-            logging.info(f"existing_objects: {existing_objects}")
-            logging.info(f"upstream_grants: {upstream_grants}")
-            if set(upstream_grants) ==  set(existing_objects):
+            logging.info(f"existing_objects: {prod_existing_objects}")
+            logging.info(f"upstream_grants: {grants_on_upstream_objects}")
 
-                cloned_objects_list = [item.lower() for t in cloned_objects for item in t]
-                grantable_objects = set(cloned_objects_list).intersection(set(object_list))
+            if set(prod_existing_objects) == set(grants_on_upstream_objects):
+
+                cloned_objects_lower = [item.lower() for item in cloned_objects]
+                grantable_objects = set(cloned_objects_lower).intersection(
+                    set(upstream_model_object_list)
+                )
                 logging.info(f"grantable_objects: {grantable_objects}")
 
-                for (schema_table_name) in grantable_objects:
+                for schema_table_name in grantable_objects:
                     fully_qualified_object_name = f'"{clone}".{schema_table_name}'
-                    logging.info(f"Running grant on : {fully_qualified_object_name}")
                     grant_select_on_object = f"""
                         GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
                     """
-                    logging.info(f"Running grant: {grant_select_on_object}")
-                    [result] = connection.execute(grant_select_on_object).fetchone()
-                    logging.info(f"Command Result: {result}")
-
+                    self.run_sql_cmd(connection, grant_select_on_object)
 
             else:
-                cloned_objects_in ="', '".join([item for t in cloned_objects for item in t])
+                cloned_objects_in = "', '".join(
+                    [item for t in cloned_objects for item in t]
+                )
 
                 get_prod_grants_on_clone_query = f"""
                     SELECT
@@ -325,26 +341,30 @@ class SnowflakeManager:
                     );
                 """
 
-                logging.info(f"get_prod_grants_on_clone_query: {get_prod_grants_on_clone_query}")
+                logging.info(
+                    f"get_prod_grants_on_clone_query: {get_prod_grants_on_clone_query}"
+                )
+
+                for schema_table_name in grants:
+                    fully_qualified_object_name = f'"{clone}".{schema_table_name}'
+                    logging.info(f"Running grant on : {fully_qualified_object_name}")
+                    grant_select_on_object = f"""
+                        GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
+                    """
+                    logging.info(f"Running grant: {grant_select_on_object}")
+                    result = connection.execute(grant_select_on_object).fetchone()
+                    logging.info(f"Command Result: {result}")
+
                 # logging.info(
                 #     f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
                 # )
 
-            # for (schema_table_name) in grants:
-            #     fully_qualified_object_name = f'"{clone}".{schema_table_name}'
-            #     logging.info(f"Running grant on : {fully_qualified_object_name}")
-            #     grant_select_on_object = f"""
-            #         GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
-            #     """
-            #     logging.info(f"Running grant: {grant_select_on_object}")
-            #     # [result] = connection.execute(grant_select_on_object).fetchone()
-            #     # logging.info(f"Command Result: {result}")
-
         finally:
-            logging.info('done')
+            logging.info("done")
             connection.close()
             self.engine.dispose()
-###
+
+    ###
     def delete_clones(self):
         """
         Delete a clone.
