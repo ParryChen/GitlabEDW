@@ -122,11 +122,11 @@ safe-check:
 	@python3 dbt_ci_utils.py clean_up_json --file safe_models.json
 	@python3 dbt_ci_utils.py check_safe_models --file safe_models.json
 
-prepare-grants:
+run-grants:
 	@echo "\n***** Getting upstream *******\n"
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
 	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
 	@echo "\n***** Granting Access to Clones *******\n"
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role jstark --file upstream_models.json
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $GRANT_TO_ROLE
+	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $GRANT_TO_ROLE --file upstream_models.json
+	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $GRANT_TO_ROLE --file upstream_models.json
 	
