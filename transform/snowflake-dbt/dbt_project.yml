@@ -837,7 +837,7 @@ snapshots:
       +tags: ["daily", "customers_db"]
 
     gitlab_dotcom:
-      +tags: ["daily"]
+      +tags: ["daily","twelve_hour"]
 
     marts:
       +tags: ["edm_snapshot"]
@@ -861,7 +861,8 @@ snapshots:
       +tags: ["daily"]
 
     zuora:
-      +tags: ["daily", "zuora"]
+      +tags: ["daily", "zuora","twelve_hour"]
+      +frequency: twelve_hour
 
     zuora_revenue:
       +tags: [ "daily", "zuora_revenue" ]
