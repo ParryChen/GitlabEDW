@@ -218,7 +218,7 @@ class SnowflakeManager:
         run snowflake command with existing connection with logging
         """
         logging.info(f"Executing: {command}=")
-        results = connection.execute(query).fetchone()
+        results = connection.execute(command).fetchone()
         logging.info(f"{results=}")
 
     def grant_clones(self, role: str, database: str, file: str):
