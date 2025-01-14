@@ -5,6 +5,8 @@ GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
 DBT_DEV_STATE=--state reference_state
 DEV_LOCAL_CHANGES:=$(shell { git diff --name-only $(GIT_BRANCH_BASE) ; git ls-files --other --exclude-standard ; })
 CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
+ROLES = jstark abubakar
+
 
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
@@ -124,9 +126,12 @@ safe-check:
 
 run-grants:
 	@echo "\n***** Getting upstream *******\n"
+	@echo $(DBT_UPSTREAM_CHECK_COMMAND)
 	@$(DBT_UPSTREAM_CHECK_COMMAND) || (echo "Error collecting upstream list in dbt"; exit 1)
 	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
 	@echo "\n***** Granting Access to Clones *******\n"
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(GRANT_TO_ROLE) --file upstream_models.json
-	@python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(GRANT_TO_ROLE) --file upstream_models.json
+	@echo granting to roles: $(GRANT_TO_ROLES)
+	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json;)
+	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
+
 	
