@@ -129,7 +129,7 @@ run-grants:
 	@python3 dbt_ci_utils.py clean_up_json --file upstream_models.json
 	@echo "\n***** Granting Access to Clones *******\n"
 	@echo granting to roles: $(GRANT_TO_ROLES)
-	@$(foreach role,$(GRANT_TO_ROLES), echo " ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json";)
-	@$(foreach role,$(GRANT_TO_ROLES), echo " ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json";)
+	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json;)
+	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
 
 	
