@@ -12,16 +12,18 @@ DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNST
 DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 basename | grep '\.sql\|\.csv'  | sed -E "s/(.sql|.csv)//g")
 DBT_DEV_CHANGES_OPERATORS = $(addprefix $(UPSTREAM),$(addsuffix $(DOWNSTREAM),$(DBT_DEV_CHANGES)))
 DBT_DEV_CHANGES_DOWNSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
+| xargs -n1 \
+| grep '\.sql\|\.csv\|models/.*\.py' \
 | xargs -n1 basename \
-| grep '\.sql\|\.csv' \
-| sed -E "s/(.sql|.csv)/+/g" \
+| sed -E "s/(.sql|.csv|.py)/+/g" \
 | tr '\n' ',' \
 | sed "s/\(.*\),/\1/g")
 DBT_DEV_CHANGES_UPSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
+| xargs -n1 \
+| grep '\.sql\|\.csv\|models/.*\.py' \
 | xargs -n1 basename \
-| grep '\.sql\|\.csv' \
 | sed "s/^/+/g" \
-| sed -E "s/(.sql|.csv)//g" \
+| sed -E "s/(.sql|.csv|.py)//g" \
 | tr '\n' ',' \
 | sed "s/\(.*\),/\1/g")
 
