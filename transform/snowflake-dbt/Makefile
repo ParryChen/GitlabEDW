@@ -5,8 +5,6 @@ GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
 DBT_DEV_STATE=--state reference_state
 DEV_LOCAL_CHANGES:=$(shell { git diff --name-only $(GIT_BRANCH_BASE) ; git ls-files --other --exclude-standard ; })
 CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
-ROLES = jstark abubakar
-
 
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
