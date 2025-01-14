@@ -177,34 +177,40 @@ selectors:
           
   - name: twelve_hour
     definition:
-      intersection:
+      union:
         - method: config.frequency
           value: twelve_hour
-          parents: true
-        - method: config.frequency
-          value: twelve_hour
-          children: true
+        - intersection:
+            - method: config.frequency
+              value: twelve_hour
+              parents: true
+            - method: config.frequency
+              value: twelve_hour
+              children: true
 
   - name: fifteen_minute
     definition:
-      intersection:
-        - method: tag
-          value: fifteen_minute
-          parents: true
-        - method: tag
-          value: fifteen_minute
-          children: true
+      union:
+        - method: config.frequency
+          value: six_hour
+        - intersection:
+            - method: config.frequency
+              value: fifteen_minute
+              parents: true
+            - method: config.frequency
+              value: fifteen_minute
+              children: true
 
   - name: six_hour
     definition:
       union:
-        - method: tag
+        - method: config.frequency
           value: six_hour
         - intersection:
-            - method: tag
+            - method: config.frequency
               value: six_hour
               parents: true
-            - method: tag
+            - method: config.frequency
               value: six_hour
               children: true
  

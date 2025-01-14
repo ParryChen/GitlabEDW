@@ -2,7 +2,7 @@
 
 import os
 from datetime import datetime, timedelta
-from cronsim import CronSim
+from croniter import croniter
 from typing import Dict, Tuple, List, Callable
 from functools import partial
 from dataclasses import dataclass
@@ -176,7 +176,7 @@ def create_dbt_tasks(
     return (create_operator(task_type="build"), create_operator(task_type="test"))
 
 
-def should_run_full_refresh(  # it may only be sudo code from Duo at the moment
+def should_run_full_refresh(
     timestamp: datetime, refresh_schedule: str, dbt_schedule: str
 ) -> bool:
     """
@@ -193,14 +193,14 @@ def should_run_full_refresh(  # it may only be sudo code from Duo at the moment
         bool: True if both conditions are met
     """
     # Check if it's the first Sunday of the month
-    sunday_cron = CronSim(refresh_schedule)
-    next_sunday = sunday_cron.next_date(timestamp)
+    sunday_iter = croniter(refresh_schedule, timestamp)
+    next_sunday = sunday_iter.get_next(datetime)
     is_first_sunday = next_sunday.date() == timestamp.date()
 
     # Check if it's the first instance of the schedule interval
-    schedule_cron = CronSim(dbt_schedule)
-    previous_run = schedule_cron.prev_date(timestamp)
-    next_run = schedule_cron.next_date(timestamp)
+    schedule_iter = croniter(dbt_schedule, timestamp)
+    previous_run = schedule_iter.get_prev(datetime)
+    next_run = schedule_iter.get_next(datetime)
 
     # If this is the first instance in the schedule interval,
     # the previous run will be in a different interval than the next run
@@ -208,7 +208,6 @@ def should_run_full_refresh(  # it may only be sudo code from Duo at the moment
         previous_run.minute != next_run.minute
         or previous_run.hour != next_run.hour
         or previous_run.day != next_run.day
-        or previous_run.month != next_run.month
     )
 
     return is_first_sunday and is_first_instance
