@@ -113,6 +113,9 @@ subscription_level_calculations AS (
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                  AS subscription_ci_utilization_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                 AS subscription_cd_utilization_dollars,
     IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
+    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.secure_scanners_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_secure_scanners_utilization_dollars,
+    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.average_scans_per_pipeline) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_average_scans_per_pipeline_utilization_dollars,
+    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.number_of_scanner_types) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_number_of_scanner_types_utilization_dollars,
     production_usage_data.duo_pro_license_user_count,        
     production_usage_data.duo_pro_billable_user_count,   
     production_usage_data.duo_enterprise_license_user_count,
@@ -155,6 +158,9 @@ account_rollup_calculations AS (
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_ci_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_ci_utilization,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_cd_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_cd_utilization,
     IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_security_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_security_utilization,
+    IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_secure_scanners_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_secure_scanners_utilization,
+    IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_average_scans_per_pipeline_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_average_scans_per_pipeline_utilization,
+    IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_number_of_scanner_types_utilization_dollars), account_arr_reporting_usage_data)) AS account_weighted_number_of_scanner_types_utilization,
     (CASE WHEN account_age_months < 3 THEN NULL
       WHEN account_age_months >= 3 AND account_age_months < 7
         THEN (CASE WHEN account_weighted_license_utilization <= 0.10 THEN 25
@@ -201,6 +207,21 @@ account_rollup_calculations AS (
       WHEN account_weighted_security_utilization <= 50 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_security_color,
+    CASE WHEN account_weighted_secure_scanners_utilization >= .2 THEN 'Green'
+      WHEN account_weighted_secure_scanners_utilization > .05 AND account_weighted_secure_scanners_utilization < .2 THEN 'Yellow'
+      WHEN account_weighted_secure_scanners_utilization <= .05 THEN 'Red'
+      ELSE 'No Data'
+    END                                                                                                                                                              AS account_level_secure_scanners_color,
+    CASE WHEN account_weighted_average_scans_per_pipeline_utilization >= .5 THEN 'Green'
+      WHEN account_weighted_average_scans_per_pipeline_utilization > .1 AND account_weighted_average_scans_per_pipeline_utilization < .5 THEN 'Yellow'
+      WHEN account_weighted_average_scans_per_pipeline_utilization <= .1 THEN 'Red'
+      ELSE 'No Data'
+    END                                                                                                                                                              AS account_level_average_scans_per_pipeline_color,
+    CASE WHEN account_weighted_number_of_scanner_types_utilization >= 3 THEN 'Green'
+      WHEN account_weighted_number_of_scanner_types_utilization > 1 AND account_weighted_number_of_scanner_types_utilization < 3 THEN 'Yellow'
+      WHEN account_weighted_number_of_scanner_types_utilization <= 1 THEN 'Red'
+      ELSE 'No Data'
+    END                                                                                                                                                              AS account_level_number_of_scanner_types_color,
     MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at,
     MAX(duo_pro_license_user_count)                                                                                                                                  AS max_duo_pro_license_user_count,
     MAX(duo_pro_billable_user_count)                                                                                                                                 AS max_duo_pro_billable_user_count,
@@ -252,12 +273,18 @@ final AS (
     account_rollup_calculations.account_weighted_ci_utilization,
     account_rollup_calculations.account_weighted_cd_utilization,
     account_rollup_calculations.account_weighted_security_utilization,
+    account_rollup_calculations.account_weighted_secure_scanners_utilization,
+    account_rollup_calculations.account_weighted_average_scans_per_pipeline_utilization,
+    account_rollup_calculations.account_weighted_number_of_scanner_types_utilization,
     account_rollup_calculations.account_level_license_utilization_color,
     account_rollup_calculations.account_level_user_engagement_color,
     account_rollup_calculations.account_level_scm_color,
     account_rollup_calculations.account_level_ci_color,
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
+    account_rollup_calculations.account_level_secure_scanners_color,
+    account_rollup_calculations.account_level_average_scans_per_pipeline_color,
+    account_rollup_calculations.account_level_number_of_scanner_types_color,
     account_rollup_calculations.max_ping_created_at,
     account_rollup_calculations.max_duo_pro_license_user_count,
     account_rollup_calculations.max_duo_pro_billable_user_count,
