@@ -52,4 +52,4 @@ if __name__ == "__main__":
     logging.info("File found... ")
 
     clean_up_json(file)
-    check_safe_models(file) # comment for change
+    check_safe_models(file)  # comment for change
