@@ -387,19 +387,19 @@
 
 ), abm_tier_unioned AS (
   
-SELECT
-  abm_tier_id.dim_crm_opportunity_id,
-  is_abm_tier_sao,
-  is_abm_tier_closed_won
-FROM abm_tier_id
-LEFT JOIN sao_base
-  ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
-LEFT JOIN cw_base
-  ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
+  SELECT DISTINCT
+    abm_tier_id.dim_crm_opportunity_id,
+    is_abm_tier_sao,
+    is_abm_tier_closed_won
+  FROM abm_tier_id
+  LEFT JOIN sao_base
+    ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
+  LEFT JOIN cw_base
+    ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
 
 ), final AS (
 
-    SELECT DISTINCT
+    SELECT
       -- opportunity information
       sfdc_opportunity.*,
       sfdc_opportunity.crm_opportunity_snapshot_id||'-'||sfdc_opportunity.is_live                  AS primary_key,
