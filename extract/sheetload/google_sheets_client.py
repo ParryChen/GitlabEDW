@@ -1,28 +1,14 @@
-import sys
-import re
-import json
 import time
 import random
-from io import StringIO
 from logging import error, info, basicConfig, getLogger
 from os import environ as env
-from typing import Dict, List, Tuple
-from yaml import load, safe_load, YAMLError
+from typing import List
+from yaml import load, FullLoader
 
-import boto3
 import gspread
 import pandas as pd
-from fire import Fire
-from gitlabdata.orchestration_utils import (
-    postgres_engine_factory,
-    snowflake_engine_factory,
-    query_executor,
-)
-from google.cloud import storage
-from google.oauth2 import service_account
 from gspread.exceptions import APIError
 from oauth2client.service_account import ServiceAccountCredentials
-from sqlalchemy.engine.base import Engine
 
 
 class GoogleSheetsClient:
@@ -39,7 +25,7 @@ class GoogleSheetsClient:
         Returns the dataframe.
         """
         n = 0
-        while maximum_backoff_sec > (2 ** n):
+        while maximum_backoff_sec > (2**n):
             try:
                 sheets_client = self.get_client(key_file)
                 sheet = (
@@ -50,13 +36,8 @@ class GoogleSheetsClient:
                 sheet_df = pd.DataFrame(sheet[1:], columns=sheet[0])
                 return sheet_df
             except APIError as gspread_error:
-                if gspread_error.response.status_code == 429:
-                    # Start for waiting at least
-                    wait_sec = (2 ** n) + (random.randint(0, 1000) / 1000)
-                    info(
-                        f"Received API rate limit error. Wait for {wait_sec} seconds before trying again."
-                    )
-                    time.sleep(wait_sec)
+                if gspread_error.response.status_code in (429, 500, 502, 503):
+                    self.wait_exponential_backoff(n)
                     n = n + 1
                 else:
                     raise
@@ -71,7 +52,7 @@ class GoogleSheetsClient:
             "https://spreadsheets.google.com/feeds",
             "https://www.googleapis.com/auth/drive",
         ]
-        keyfile = load(gapi_keyfile or env["GCP_SERVICE_CREDS"])
+        keyfile = load(gapi_keyfile or env["GCP_SERVICE_CREDS"], Loader=FullLoader)
         return gspread.authorize(
             ServiceAccountCredentials.from_json_keyfile_dict(keyfile, scope)
         )
@@ -98,3 +79,11 @@ class GoogleSheetsClient:
                 }
             }
         )
+
+    def wait_exponential_backoff(self, n):
+        # Start for waiting at least
+        wait_sec = (2**n) + (random.randint(0, 1000) / 1000)
+        info(
+            f"Received API rate limit error. Wait for {wait_sec} seconds before trying again."
+        )
+        time.sleep(wait_sec)

@@ -1,28 +1,31 @@
+"""
+## Info about DAG
+This DAG is responsible for doing incremental model refresh for both product, non product model,workspace model followed by dbt-test and dbt-result from Monday to Saturday.
+"""
+
 import os
 from datetime import datetime, timedelta
-import json
 
+from croniter import croniter
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
-from airflow.operators.python_operator import BranchPythonOperator
+from airflow.operators.python_operator import ShortCircuitOperator
 from airflow.utils.trigger_rule import TriggerRule
 from airflow_utils import (
     DBT_IMAGE,
-    clone_repo_cmd,
-    clone_and_setup_dbt_cmd,
-    dbt_install_deps_and_seed_cmd,
     dbt_install_deps_cmd,
     gitlab_defaults,
     gitlab_pod_env_vars,
-    l_warehouse,
     slack_failed_task,
-    xs_warehouse,
 )
 from kube_secrets import (
+    GIT_DATA_TESTS_PRIVATE_KEY,
+    GIT_DATA_TESTS_CONFIG,
     SALT,
     SALT_EMAIL,
     SALT_IP,
     SALT_NAME,
+    SALT_PASSWORD,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_TRANSFORM_ROLE,
@@ -33,7 +36,12 @@ from kube_secrets import (
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
+    MCD_DEFAULT_API_ID,
+    MCD_DEFAULT_API_TOKEN,
+    SNOWFLAKE_STATIC_DATABASE,
 )
+
+from kubernetes_helpers import get_affinity, get_toleration
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
@@ -41,19 +49,14 @@ GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 # This value is set based on the commit hash setter task in dbt_snapshot
-pull_commit_hash = """export GIT_COMMIT="{{ ti.xcom_pull(dag_id="dbt_snapshots", 
-include_prior_dates=True, task_ids="dbt-commit-hash-setter", key="return_value")["commit_hash"] }}" """
+pull_commit_hash = """export GIT_COMMIT="{{ var.value.dbt_hash }}" """
 
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
-    "params": {
-        "slack_channel_override": "#dbt-runs"
-    },  # Overriden for dbt-source-freshness in airflow_utils.py
     "retries": 0,
     "sla": timedelta(hours=8),
     "sla_miss_callback": slack_failed_task,
@@ -62,183 +65,99 @@ default_args = {
     "dagrun_timeout": timedelta(hours=6),
 }
 
+# Define all the  required secret
+secrets_list = [
+    GIT_DATA_TESTS_PRIVATE_KEY,
+    GIT_DATA_TESTS_CONFIG,
+    SALT,
+    SALT_EMAIL,
+    SALT_IP,
+    SALT_NAME,
+    SALT_PASSWORD,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_USER,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_WAREHOUSE,
+    SNOWFLAKE_TRANSFORM_ROLE,
+    SNOWFLAKE_TRANSFORM_WAREHOUSE,
+    SNOWFLAKE_TRANSFORM_SCHEMA,
+    MCD_DEFAULT_API_ID,
+    MCD_DEFAULT_API_TOKEN,
+    SNOWFLAKE_STATIC_DATABASE,
+]
+
 # Create the DAG
-dag = DAG("dbt", default_args=default_args, schedule_interval="45 */8 * * *")
+dag = DAG(
+    "dbt",
+    description="This DAG is responsible for doing incremental model refresh",
+    default_args=default_args,
+    schedule_interval="45 8 * * *",
+    catchup=False,
+)
+dag.doc_md = __doc__
 
-# BranchPythonOperator functions
-def dbt_run_or_refresh(timestamp: datetime, dag: DAG) -> str:
+
+def dbt_evaluate_run_date(timestamp: datetime, exclude_schedule: str) -> bool:
     """
-    Use the current date to determine whether to do a full-refresh or a
-    normal run.
-
-    If it is a Sunday and the current hour is less than the schedule_interval
-    for the DAG, then run a full_refresh. This ensures only one full_refresh is
-    run every week.
+    Simple function written to exclude a given schedule, currently only checking against dates.
+    Designed to exclude the first Sundays of a given month from the schedule as this is the only date
+    the full refresh now runs on.
+    :param timestamp: Current run date
+    :param exclude_schedule: Cron schedule to exclude
+    :return: Bool, false if it is the first Sunday of the month.
     """
+    next_run = croniter(exclude_schedule).get_next(datetime)
+    # Excludes the first sunday of every month, this is captured by the regular full refresh.
+    if next_run.date() == timestamp.date():
+        return False
 
-    ## TODO: make this not hardcoded
-    SCHEDULE_INTERVAL_HOURS = 8
-    current_weekday = timestamp.isoweekday()
-    current_seconds = timestamp.hour * 3600
-    dag_interval = SCHEDULE_INTERVAL_HOURS * 3600
-
-    # run a full-refresh once per week (on sunday early AM)
-    if current_weekday == 7 and dag_interval > current_seconds:
-        return "dbt-full-refresh"
-    else:
-        return "dbt-non-product-models-run"
+    return True
 
 
-branching_dbt_run = BranchPythonOperator(
-    task_id="branching-dbt-run",
-    python_callable=lambda: dbt_run_or_refresh(datetime.now(), dag),
+# NB - Only the date is needed from this schedule, this is configured to exclude the first Sunday of the month
+exclusion_schedule = "* * * * SUN#1"
+
+dbt_evaluate_run_date_task = ShortCircuitOperator(
+    task_id="evaluate_dbt_run_date",
+    python_callable=lambda: dbt_evaluate_run_date(datetime.now(), exclusion_schedule),
     dag=dag,
 )
-
-# run non-product models on small warehouse
-dbt_non_product_models_command = f"""
-    {pull_commit_hash} &&
-    {dbt_install_deps_and_seed_cmd} &&
-    dbt run --profiles-dir profile --target prod --exclude tag:product snapshots arr_data_mart_incr sources.sheetload+ --vars {xs_warehouse}; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-
-dbt_non_product_models_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-non-product-models-run",
-    name="dbt-non-product-models-run",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-    ],
-    env_vars=pod_env_vars,
-    arguments=[dbt_non_product_models_command],
-    dag=dag,
-)
-
 
 # run product models on large warehouse
-dbt_product_models_command = f"""
-    {pull_commit_hash} &&
-    {dbt_install_deps_and_seed_cmd} &&
-    dbt run --profiles-dir profile --target prod --models tag:product --vars {l_warehouse}; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-
-dbt_product_models_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-product-models-run",
-    name="dbt-product-models-run",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-    ],
-    env_vars=pod_env_vars,
-    arguments=[dbt_product_models_command],
-    dag=dag,
-)
-
-
-# dbt-full-refresh
-dbt_full_refresh_cmd = f"""
-    {pull_commit_hash} &&
-    {dbt_install_deps_and_seed_cmd} &&
-    dbt run --profiles-dir profile --target prod --full-refresh; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-dbt_full_refresh = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-full-refresh",
-    name="dbt-full-refresh",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-    ],
-    env_vars=pod_env_vars,
-    arguments=[dbt_full_refresh_cmd],
-    dag=dag,
-)
-
-""" 
-    dbt-source-freshness
-    The ret=$? part preserves the return value of the dbt command which is then used as the final return value of the command
-"""
-dbt_source_cmd = f"""
+dbt_combined_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
-    dbt source snapshot-freshness --profiles-dir profile; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py sources; exit $ret
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
-dbt_source_freshness = KubernetesPodOperator(
+
+dbt_combined_product_models_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DBT_IMAGE,
-    task_id="dbt-source-freshness",
-    name="dbt-source-freshness",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-    ],
+    task_id="dbt-combined-product-models-run",
+    name="dbt-combined-product-models-run",
+    secrets=secrets_list,
     env_vars=pod_env_vars,
-    arguments=[dbt_source_cmd],
+    arguments=[dbt_combined_product_models_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     dag=dag,
 )
+
 
 # dbt-test
 dbt_test_cmd = f"""
     {pull_commit_hash} &&
-    {dbt_install_deps_and_seed_cmd} &&
-    dbt test --profiles-dir profile --target prod --vars {xs_warehouse} --exclude snowplow snapshots; ret=$?;
+    {dbt_install_deps_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_S" &&
+    dbt --no-use-colors test --profiles-dir profile --target prod --exclude snowplow legacy.snapshots source:gitlab_dotcom source:salesforce source:zuora workspaces.* config.severity:warn ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py manifest_reduce;
     python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
 """
 dbt_test = KubernetesPodOperator(
@@ -247,32 +166,111 @@ dbt_test = KubernetesPodOperator(
     task_id="dbt-test",
     name="dbt-test",
     trigger_rule="all_done",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-    ],
+    secrets=secrets_list,
     env_vars=pod_env_vars,
     arguments=[dbt_test_cmd],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+# dbt-results
+dbt_results_cmd = f"""
+    {pull_commit_hash} &&
+    {dbt_install_deps_cmd} &&
+    dbt --no-use-colors run --profiles-dir profile --target prod --models sources.dbt+ ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+"""
+dbt_results = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt-results",
+    name="dbt-results",
+    trigger_rule="all_done",
+    secrets=secrets_list,
+    env_vars=pod_env_vars,
+    arguments=[dbt_results_cmd],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+# dbt-workspaces
+dbt_workspaces_command = f"""
+    {pull_commit_hash} &&
+    {dbt_install_deps_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector workspaces ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+"""
+dbt_workspaces = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt-workspaces",
+    name="dbt-workspaces",
+    trigger_rule="all_done",
+    secrets=secrets_list,
+    env_vars=pod_env_vars,
+    arguments=[dbt_workspaces_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+# dbt-workspaces-xl
+dbt_workspaces_xl_command = f"""
+    {pull_commit_hash} &&
+    {dbt_install_deps_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector workspaces_xl ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+"""
+dbt_workspaces_xl = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt-workspaces-xl",
+    name="dbt-workspaces-xl",
+    trigger_rule="all_done",
+    secrets=secrets_list,
+    env_vars=pod_env_vars,
+    arguments=[dbt_workspaces_xl_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+# dbt-workspaces-test
+dbt_workspaces_test_command = f"""
+    {pull_commit_hash} &&
+    {dbt_install_deps_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_S" &&
+    dbt --no-use-colors test --profiles-dir profile --target prod --models workspaces.* --exclude config.severity:warn ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
+"""
+dbt_workspaces_test = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt-workspaces-test",
+    name="dbt-workspaces-test",
+    trigger_rule="all_done",
+    secrets=secrets_list,
+    env_vars=pod_env_vars,
+    arguments=[dbt_workspaces_test_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     dag=dag,
 )
 
 
-# Source Freshness
-dbt_source_freshness >> branching_dbt_run
-
-# Branching for run
-branching_dbt_run >> dbt_non_product_models_task >> dbt_product_models_task >> dbt_test
-
-branching_dbt_run >> dbt_full_refresh >> dbt_test
+dbt_evaluate_run_date_task >> dbt_combined_product_models_task
+dbt_combined_product_models_task >> dbt_test >> dbt_results
+(
+    dbt_combined_product_models_task
+    >> [dbt_workspaces, dbt_workspaces_xl]
+    >> dbt_workspaces_test
+    >> dbt_results
+)

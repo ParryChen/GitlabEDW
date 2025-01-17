@@ -19,6 +19,9 @@ sources:
       - name: grants_to_user
       - name: grants_to_role
       - name: roles
+      - name: task_history
+        identifier: task_history_view
+        freshness: null
       - name: users
 
   - name: snowflake_account_usage
@@ -31,4 +34,10 @@ sources:
       identifier: false
     
     tables:
+      - name: access_history
       - name: query_history
+      - name: warehouse_metering_history
+      - name: tables
+      - name: tag_references
+      - name: databases
+

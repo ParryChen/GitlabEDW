@@ -24,15 +24,14 @@ from kubernetes_helpers import get_affinity, get_toleration
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-    "SNOWFLAKE_LOAD_DATABASE": "RAW"
-    if GIT_BRANCH == "master"
-    else f"{GIT_BRANCH.upper()}_RAW",
+    "SNOWFLAKE_LOAD_DATABASE": (
+        "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH.upper()}_RAW"
+    ),
     "CI_PROJECT_DIR": "/analytics",
 }
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
@@ -52,7 +51,10 @@ container_cmd = f"""
 
 # Create the DAG
 dag = DAG(
-    "greenhouse_extract", default_args=default_args, schedule_interval="0 22 */1 * *"
+    "greenhouse_extract",
+    default_args=default_args,
+    schedule_interval="0 22 */1 * *",
+    catchup=False,
 )
 
 # Task 1
@@ -71,8 +73,8 @@ greenhouse_run = KubernetesPodOperator(
         SNOWFLAKE_LOAD_PASSWORD,
     ],
     env_vars=pod_env_vars,
-    affinity=get_affinity(False),
-    tolerations=get_toleration(False),
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
     arguments=[container_cmd],
     dag=dag,
 )

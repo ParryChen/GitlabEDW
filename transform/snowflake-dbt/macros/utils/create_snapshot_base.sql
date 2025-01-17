@@ -18,7 +18,7 @@ WITH date_spine AS (
 ), final AS (
 
     SELECT
-      {{ dbt_utils.surrogate_key([primary_key, 'date_actual']) }}       AS unique_key,
+      {{ dbt_utils.generate_surrogate_key([primary_key, 'date_actual']) }}       AS unique_key,
       dbt_scd_id                                                        AS {{ snapshot_id_name }},
       date_actual,
       dbt_valid_from                                                    AS valid_from,
@@ -28,8 +28,7 @@ WITH date_spine AS (
     FROM base
     INNER JOIN date_spine
       ON base.dbt_valid_from::DATE <= date_spine.date_actual
-      AND (base.dbt_valid_to::DATE > date_spine.date_actual OR base.dbt_valid_to IS NULL)
-    ORDER BY 2,3      
+      AND (base.dbt_valid_to::DATE > date_spine.date_actual OR base.dbt_valid_to IS NULL)     
       
 
 )

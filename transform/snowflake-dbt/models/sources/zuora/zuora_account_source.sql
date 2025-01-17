@@ -1,5 +1,8 @@
--- depends_on: {{ ref('zuora_excluded_accounts') }}
+{{ config({
+    "alias": "zuora_account_source"
+}) }}
 
+-- depends_on: {{ ref('zuora_excluded_accounts') }}
 WITH source AS (
 
     SELECT *
@@ -11,7 +14,7 @@ WITH source AS (
       id                                                     AS account_id,
       -- keys
       communicationprofileid                                 AS communication_profile_id,
-      nullif({{target.schema}}_staging.id15to18(crmid), '')  AS crm_id,
+      nullif("{{this.database}}".{{target.schema}}.id15to18(crmid), '')          AS crm_id,
       defaultpaymentmethodid                                 AS default_payment_method_id,
       invoicetemplateid                                      AS invoice_template_id,
       parentid                                               AS parent_id,
@@ -49,6 +52,8 @@ WITH source AS (
       --billtocontact                   as bill_to_contact,
       parent__c                                              AS sfdc_parent,
 
+      sspchannel__c                                          AS ssp_channel,
+      porequired__c                                          AS po_required,
 
       -- financial info
       lastinvoicedate                                        AS last_invoice_date,

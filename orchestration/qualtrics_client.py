@@ -18,14 +18,18 @@ class QualtricsClient:
     def get(self, url_path, query_params={}):
         """
         Should only be called within the qualtrics client.
-        Does a GET on the passed in url_path on the v3 API.  
-        Is a generator for the elements returned from the GET.  
+        Does a GET on the passed in url_path on the v3 API.
+        Is a generator for the elements returned from the GET.
         Implemented as a generator in case there are multiple pages of results.
         """
         url = self.base_url + url_path
         headers = {"X-API-TOKEN": self.api_token}
+        first_time_through = True
         while True:
-            response = requests.get(url, headers=headers, params=query_params)
+            if first_time_through:
+                response = requests.get(url, headers=headers, params=query_params)
+            else:
+                response = requests.get(url, headers=headers)
             response_body = response.json()
             if "result" not in response_body:
                 logging.warn(
@@ -37,6 +41,7 @@ class QualtricsClient:
                 yield element
             if "nextPage" in result and result["nextPage"]:
                 url = result["nextPage"]
+                first_time_through = False
             else:
                 break
 
@@ -54,7 +59,7 @@ class QualtricsClient:
 
     def get_mailing_lists(self):
         """
-        Returns a generator of all visible mailing lists in Qualtrics. 
+        Returns a generator of all visible mailing lists in Qualtrics.
         """
         return self.get("mailinglists")
 

@@ -1,3 +1,7 @@
+{{ config(
+    tags=["mnpi"]
+) }}
+
 WITH source AS (
 
     SELECT *
@@ -83,6 +87,7 @@ WITH source AS (
       partner_fulfillment__c::VARCHAR                        AS partner_fulfillment,
       po_required__c::BOOLEAN                                AS po_required,
       professional_services_description__c::VARCHAR          AS professional_services_description,
+      proserv_exception_approval_notes__c::VARCHAR           AS professional_services_exception_approval_notes,
       pub_sec_owner__c::VARCHAR                              AS pub_sec_owner,
       quote_amendment_count__c::FLOAT                        AS quote_amendment_count,
       quote_entity_contact_information__c::VARCHAR           AS quote_entity_contact_information,
@@ -102,11 +107,11 @@ WITH source AS (
       required_approvals_from_cs__c::VARCHAR                 AS required_approvals_from_cs,
       required_approvals_from_legal__c::VARCHAR              AS required_approvals_from_legal,
       required_approvals_from_vp_of_channel__c::VARCHAR      AS required_approvals_from_vp_of_channel,
+      required_approvals_from_enterprise_vp__c::VARCHAR      AS required_approvals_from_enterprise_vp,
       requires_deal_desk_review__c::BOOLEAN                  AS requires_deal_desk_review,
       resellerbilltocountry__c::VARCHAR                      AS reseller_bill_to_country,
       resellerbilltopostalcode__c::VARCHAR                   AS reseller_bill_to_postal_code,
       resellerbilltostreet__c::VARCHAR                       AS reseller_bill_to_street,
-      reseller_entity_bank_information__c::VARCHAR           AS reseller_entity_bank_information,
       click_through_eula_test__c::VARCHAR                    AS click_through_eula_test,
       gitlab_terms_url__c::VARCHAR                           AS gitlab_terms_url,
       invoice_owner_account_id__c::VARCHAR                   AS invoice_owner_account_id,
@@ -123,9 +128,6 @@ WITH source AS (
       license_amount__c::FLOAT                               AS license_amount,
       required_approvals_from_rd__c::VARCHAR                 AS required_approvals_from_rd,
       reseller_account_name__c::VARCHAR                      AS reseller_account_name,
-      reseller_entity_beneficiary_information__c::VARCHAR    AS reseller_entity_beneficiary_information,
-      reseller_entity_contact_information__c::VARCHAR        AS reseller_entity_contact_information,
-      reseller_entity_legal_name__c::VARCHAR                 AS reseller_entity_legal_name,
       reseller_po_status__c::VARCHAR                         AS reseller_po_status,
       saas_addendum_existing_agreement_lang__c::VARCHAR      AS saas_addendum_existing_agreement_lang,
       send_githost_email_to_support__c::BOOLEAN              AS send_githost_email_to_support,
@@ -148,7 +150,6 @@ WITH source AS (
       total_partner_discount__c::FLOAT                       AS total_partner_discount,
       trigger_workflow__c::BOOLEAN                           AS trigger_workflow,
       true_up_amount__c::FLOAT                               AS true_up_amount,
-      uses_reseller__c::BOOLEAN                              AS uses_reseller,
       vat_tax_id__c::VARCHAR                                 AS vat_tax_id,
       vp_of_sales__c::VARCHAR                                AS vp_of_sales,
       wip_arr_iacv_delta__c::FLOAT                           AS wip_arr_iacv_delta,
@@ -253,8 +254,8 @@ WITH source AS (
       lastmodifiedbyid::VARCHAR                              AS last_modified_by_id,
       lastactivitydate::TIMESTAMP_TZ                         AS last_activity_date,
       lastmodifieddate::TIMESTAMP_TZ                         AS last_modified_date,
-      lastvieweddate::TIMESTAMP_TZ                           AS last_viewed_date,
-      lastreferenceddate::TIMESTAMP_TZ                       AS last_referenced_date,
+      NULL                           AS last_viewed_date,
+      NULL                       AS last_referenced_date,
       isdeleted::BOOLEAN                                     AS is_deleted,
       _sdc_extracted_at::TIMESTAMP_TZ                        AS sdc_extracted_at,
       _sdc_received_at::TIMESTAMP_TZ                         AS sdc_received_at,

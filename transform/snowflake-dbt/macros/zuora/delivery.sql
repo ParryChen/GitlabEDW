@@ -1,11 +1,15 @@
 {%- macro delivery(product_category_column, output_column_name = 'delivery') -%}
 
 CASE 
-  WHEN {{product_category_column}} IN ('Gold', 'Silver', 'Bronze')
+  WHEN LOWER({{product_category_column}}) LIKE ANY ('%saas%', 'storage', 'standard', 'basic', 'plus', 'githost', '%dedicated - ultimate%')
     THEN 'SaaS'
-  WHEN {{product_category_column}} IN ('Ultimate', 'Premium', 'Starter')
+  WHEN LOWER({{product_category_column}}) LIKE '%self-managed%'
     THEN 'Self-Managed'
-  WHEN {{product_category_column}} IN ('Basic', 'GitHost', 'Other', 'Plus', 'Standard', 'Support', 'Trueup')
+  WHEN {{product_category_column}} IN (
+                                        'Other'
+                                      , 'Support'
+                                      , 'Trueup'
+                                      )
     THEN 'Others'
   ELSE NULL
 END AS {{output_column_name}}

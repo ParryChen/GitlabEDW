@@ -3,117 +3,159 @@
   including changes to dbt models, tests, seeds, and docs.
 --->
 
-## Issue
+
+Please see the [dbt change workflow](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/dbt-change-workflow/) handbook page for details on these sections.
+
+## Plan
+
+Fill in the subsequent planning sections as part of the preparatory work for these changes.
+
+### Scope
+
 <!--- Link the Issue this MR closes --->
 Closes #
 
-## Solution
+This step describes the changes that will be made. Details can be deferred to an issue or epic. Include links to any related MRs and/or issues.
 
-Describe the solution. Include links to any related MRs and/or issues.
+### Tests
 
-## Stakeholder Checklist
-<details>
-<summary><i>Click to toggle Stakeholder Checklist</i></summary>
-If you are the person who will be using this data and/or the dashboard it depends on, please fill out this section.
+Define the tests to check if the changes have the intended impact and the extent of testing and reviews.
 
-- [ ] Does the dbt model change provide the requested data? 
-- [ ] Does the dbt model change provide accurate data?
-</details>
+### Environment
 
-## Submitter Checklist
+Define the models that will be needed to construct and test the changes.
 
-#### Style & Structure
-<details>
-<summary><i>Click to toggle Style & Structure</i></summary>
+## Create
 
-- [ ] Field names should all be lowercased.
-- [ ] Function names should all be capitalized.
-- [ ] Ensure source tables/views are only referenced within [base models](https://about.gitlab.com/handbook/business-ops/data-team/platform/sql-style-guide/#base-models).
-- [ ] All references to existing tables/views/sources (i.e. `{{ ref('...') }}` statements) should be placed in CTEs at the top of the file.
-- [ ] If you are using [custom schemas](https://docs.getdbt.com/docs/using-custom-schemas) or modifying [materializations](https://docs.getdbt.com/docs/materializations), ensure these attributes are specified in the model.
-</details>
+Using the defined plan, set up the local environment, perform the scoped changes, and perform the local testing.
+Add any results from the local testing here for documentation.
 
-#### Macros
+## Verify
 
-<details>
-<summary><i>Click to toggle Macros</i></summary>
+The database and tables created as part of the CI process will act as the remove environment for the changes. 
+Using the defined plan, set up the remote environment and perform the remote testing.
 
-  - [ ] Does this MR utilize [macros](https://docs.getdbt.com/docs/macros)?
-  - [ ] This MR contains new macros. Follow the naming convention (file name matches macro name) and document in the macros.yml file
-</details>
-</details>
+### Remote Testing
 
-#### Incremental Models
+Add the results of the testing in the remote environment here for review and documentation.
 
-<details>
-<summary><i>Click to toggle Incremental Models</i></summary>
+### Review
 
-- [ ] Does this MR contain an [incremental model](https://docs.getdbt.com/docs/configuring-incremental-models#section-how-do-i-use-the-incremental-materialization-)?
-  - [ ] If the MR adds/renames columns to a specific model, a `dbt run --full-refresh` will be needed after merging the MR. Please, add it to the Reviewer Checklist to warn them that this step is required.
-</details>
+Before requesting a review consider the following:
+- Do the changes require a change to the existing Entity Relationship Diagrams?
+- Have the changes been tested sufficiently to have confidence in the effect of the change?
+- Have all of the required CI Jobs been run?
+- Do the changes meet the team's style and structure standards?
+- Have the changes' impact on performance been evaluated?
+- Have Masking Policies on columns and their dependencies been considered?
+- Has the impact on downstream tables and reports been considered?
 
-#### Schema or Model Name Changes
-<details>
-<summary><i>Click to toggle Schema or Model Name Changes</i></summary>
+#### Accuracy and Effects Review
+To be completed by Stakeholders, Subject Matter Experts and Code Owners. Items may be added for user acceptance testing as needed.
 
-- [ ] Does this MR change the **schema** or **model name** of any existing models?
-  - [ ] Create an issue to change all existing periscope reporting to reference the new schema/name.
-  - [ ] After merging, ensure the old model is dropped from snowflake. This can be done by creating an issue specifying the tables/models to be dropped and assiging to a snowflake admin. 
-</details>
+- [ ] Checked if a dbt full refresh is needed.
+- [ ] Checked if the changes have been tested sufficiently.
+- [ ] Checked if the changes have a downstream impact.
 
-#### Auditing
-<details>
-<summary><i>Click to toggle Auditing</i></summary>
-What are you using to audit your results are accurate If you have an existing report/dashboard/dataset as reference, please provide your query used to validate the results of your model changes. If this is the first iteration of a model or validation is otherwise out of scope, please provide additional context.
+
+#### Compliance Review
+
+To be completed by Maintainers
+
+- [ ] Checked if pipelines have been run and passed.
+- [ ] Checked for proper documentation.
+- [ ] Checked for impact on performance.
+- [ ] Checked changes for alignment to SQL style and structure.
+- [ ] Checked if the stated testing has been performed.
+
+## References
 
 <details>
-<summary> Paste query and results here </summary>
+<summary><i>EDM Documentation</i></summary>
 
-<pre><code>
+Change to EDM models should be reflected on an ERD in the [Lead to Cash ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#lead-to-cash-erds), [Product Release to Adoption ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#product-release-to-adoption-erds), or the [Team Member ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#team-member-erds). Additionally, all columns should be added and defined in the reliant `schema.yml` file.
 
-Example: You might be looking at the count of opportunities before and after, if you're editing the opportunity model.
-
-</code></pre>
 </details>
-</details>
-
-#### Testing
 
 <details>
-<summary><i>Click to toggle Testing</i></summary>
+<summary><i>Testing</i></summary>
 
-- [ ] Every model should be [tested](https://docs.getdbt.com/docs/testing-and-documentation) AND documented in a `schema.yml` file. At minimum, unique, not nullable fields, and foreign key constraints should be tested, if applicable.
-- [ ] Run the appropriate pipeline for the model changes in this MR
-- [ ] If the periscope_query job failed, validate that the changes you've made don't affect the grain of the table or the expected output in Periscope.
-- [ ] If you are on the Data Team, please paste the output of `dbt test` when run locally below. Any failing tests should be fixed or explained prior to requesting a review.
+[Component testing](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/dbt-change-workflow/#component-tests) should be implemented and documented for every model in a `schema.yml` file. At minimum, unique, not nullable fields, and foreign key constraints should be tested, if applicable.
+Integration testing should be sufficient to be confident of the effect and impact of the changes. System testing should be used to show the effect and impact of the changes. Acceptance testing should be used to show that the changes meet the needs of the requestor requirements.
+
+
+</details>
 
 <details>
-<summary> dbt test results </summary>
+<summary><i>Style & Structure</i></summary>
 
-<pre><code>
+- Field names should all be lowercase.
+- Function names should all be capitalized.
+- All references to existing tables/views/sources (i.e. `{{ ref('...') }}` statements) should be placed in CTEs at the top of the file.
+- [dbt Style Guide](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#style-and-usage-guide)
+- [SQL Style Guide](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/sql-style-guide/#sql-style-guide)
 
-Paste the results of dbt test here, including the command.
-
-</code></pre>
 </details>
 
-**Which pipeline job do I run?** See our [handbook page](https://about.gitlab.com/handbook/business-ops/data-team/platform/ci-jobs/) on our CI jobs to better understand which job to run.
+<details>
+<summary><i>Pipelines and Remote Environment Set Up</i></summary>
+
+- The `generate_dbt_docs` job can be used when only the documentation is changed.
+- The `build_changes` job should be used for most changes.
+- Variables can be added to the `build_changes` job to capture more nuance in the build.
+- The `custom_invocation` job can be used to capture anything not covered by the `build_changes` job.
+- [dbt CI Jobs](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#-dbt-run)
+
+**Which pipeline job do I run?** See the crosswalk our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#build_changes) on our CI jobs to better understand which job to run base on what changes are being made.
+
+**What to do for failed pipelines** See our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#what-to-do-if-a-pipeline-fails) 
+
+
 </details>
 
-## All MRs Checklist
-- [ ] This MR follows the coding conventions laid out in the [SQL style guide](https://about.gitlab.com/handbook/business-ops/data-team/platform/sql-style-guide/), including the [dbt guidelines](https://about.gitlab.com/handbook/business-ops/data-team/platform/sql-style-guide/#dbt-guidelines).
-- [ ] [Label hygiene](https://about.gitlab.com/handbook/business-ops/data-team/how-we-work/#issue-labeling) on issue.
-- [ ] Branch set to delete. (Leave commits unsquashed)
-- [ ] Latest CI pipeline passes.
-  - [ ] If not, an explanation has been provided.
-- [ ] This MR is ready for final review and merge.
-- [ ] All threads are resolved.
-- [ ] Remove the `Draft:` prefix in the MR title before assigning to reviewer.
-- [ ] Assigned to reviewer.
+<details>
+<summary><i>Performance</i></summary>
 
-## Reviewer Checklist
-- [ ]  Check before setting to merge
 
-## Further changes requested
-* [ ]  AUTHOR: Uncheck all boxes before taking further action.
+- The [dbt Model Performance runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/dbt_performance/model_build_performance.md) will retrieve the performance categories for any changed or new models.
+- The [guidelines](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#guidance-for-checking-model-performance) in the handbook provide information for improving the performance as needed.
 
+</details>
+
+<details>
+<summary><i>Incremental Models</i></summary>
+
+Incremental Models may require a full refresh of the model if the structure of the data or the business logic has changed.  If a full refresh is needed this should be made clear to the reviewer.
+
+</details>
+
+<details>
+<summary><i>Salesforce Models</i></summary>
+
+
+- [ ] Does this MR add, remove, or update logic in `sfdc_account_source`?
+  - [ ] Mirror the changes in `sfdc_account_snapshots_source`.
+- [ ] Does this MR add, remove, or update logic in `sfdc_opportunity_source`?
+  - [ ] Mirror the changes in `sfdc_opportunity_snapshots_source`.
+- [ ] Does this MR add, remove, or update logic in `sfdc_users_source`?
+  - [ ] Mirror the changes in `sfdc_user_snapshots_source`.
+- [ ] Does this MR add, remove, or update logic in `sfdc_account_fields`, `sfdc_user_fields`, or `prep_crm_opportunity`?
+  - [ ]If the MR updates these models, a `dbt run --full-refresh` will be needed after merging the MR. Please, add it to the Reviewer Checklist to warn them that this step is required.
+
+</details>
+
+<details>
+<summary><i>Schema or Model Name Changes</i></summary>
+
+- If the change introduces a change to the name of a **schema** or **model**, then the impact the the downstream reporting should be evaluated. Also the table with the old model name will need to be dropped from the database, this task can be assigned to the Data Platform team.
+- New schemas may require an update to the `data_observability` role permissions that Monte Carlo uses. Guidance for the permissions can be found in the [handbook](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/monte-carlo/#note-on-dwh-permissions) and in MC's official docs.
+
+</details>
+
+<details>
+
+<summary><i>Snapshot Models</i></summary>
+
+If a snapshot model concerns GitLab.com data, make sure it is captured in the selection criteria of the [GDPR deletion macro](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/macros/warehouse/gdpr_delete_gitlab_dotcom.sql) for GitLab.com data.
+
+</details>

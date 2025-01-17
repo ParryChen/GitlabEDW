@@ -1,8 +1,29 @@
-from airflow.contrib.kubernetes.secret import Secret
+""" This file contains k8s secrets used in all DAGs """
+
+from airflow.kubernetes.secret import Secret
 
 # BambooHR
 BAMBOOHR_API_TOKEN = Secret(
     "env", "BAMBOOHR_API_TOKEN", "airflow", "BAMBOOHR_API_TOKEN"
+)
+
+DISCOURSE_API_TOKEN = Secret(
+    "env", "DISCOURSE_API_TOKEN", "airflow", "DISCOURSE_API_TOKEN"
+)
+
+# gemnasium data token
+GEMNASIUM_DB_DATA_TOKEN = Secret(
+    "env", "GEMNASIUM_DB_DATA_TOKEN", "airflow", "GEMNASIUM_DB_DATA_TOKEN"
+)
+
+# gitlab_analytics user private token
+GITLAB_ANALYTICS_PRIVATE_TOKEN = Secret(
+    "env", "GITLAB_ANALYTICS_PRIVATE_TOKEN", "airflow", "GITLAB_ANALYTICS_PRIVATE_TOKEN"
+)
+
+# gitlab internal handbook  private token
+GITLAB_INTERNAL_HANDBOOK_TOKEN = Secret(
+    "env", "GITLAB_INTERNAL_HANDBOOK_TOKEN", "airflow", "GITLAB_INTERNAL_HANDBOOK_TOKEN"
 )
 
 # GCP Related
@@ -22,6 +43,13 @@ GCP_BILLING_ACCOUNT_CREDENTIALS = Secret(
     "GCP_BILLING_ACCOUNT_CREDENTIALS",
 )
 
+GCP_MKTG_GOOG_ANALYTICS4_5E6DC7D6_CREDENTIALS = Secret(
+    "env",
+    "GCP_MKTG_GOOG_ANALYTICS4_5E6DC7D6_CREDENTIALS",
+    "airflow",
+    "GCP_MKTG_GOOG_ANALYTICS4_5E6DC7D6_CREDENTIALS",
+)
+
 # Stitch
 STITCH_CONFIG = Secret("volume", "/secrets", "airflow", "STITCH_CONFIG")
 
@@ -33,30 +61,33 @@ GREENHOUSE_SECRET_ACCESS_KEY = Secret(
     "env", "GREENHOUSE_SECRET_ACCESS_KEY", "airflow", "GREENHOUSE_SECRET_ACCESS_KEY"
 )
 
-# Postgres
-PG_USERNAME = Secret("env", "PG_USERNAME", "airflow", "PG_USERNAME")
-PG_ADDRESS = Secret("env", "PG_ADDRESS", "airflow", "PG_ADDRESS")
-PG_PASSWORD = Secret("env", "PG_PASSWORD", "airflow", "PG_PASSWORD")
-PG_DATABASE = Secret("env", "PG_DATABASE", "airflow", "PG_DATABASE")
-PG_PORT = Secret("env", "PG_PORT", "airflow", "PG_PORT")
+# Gainsight S3 Bucket
+GAINSIGHT_ACCESS_KEY_ID = Secret(
+    "env", "GAINSIGHT_ACCESS_KEY_ID", "airflow", "GAINSIGHT_ACCESS_KEY_ID"
+)
+GAINSIGHT_SECRET_ACCESS_KEY = Secret(
+    "env", "GAINSIGHT_SECRET_ACCESS_KEY", "airflow", "GAINSIGHT_SECRET_ACCESS_KEY"
+)
+GAINSIGHT_BUCKET_NAME = Secret(
+    "env", "GAINSIGHT_BUCKET_NAME", "airflow", "GAINSIGHT_BUCKET_NAME"
+)
 
-# Version DB
-VERSION_DB_USER = Secret("env", "VERSION_DB_USER", "airflow", "VERSION_DB_USER")
-VERSION_DB_PASS = Secret("env", "VERSION_DB_PASS", "airflow", "VERSION_DB_PASS")
-VERSION_DB_HOST = Secret("env", "VERSION_DB_HOST", "airflow", "VERSION_DB_HOST")
-VERSION_DB_NAME = Secret("env", "VERSION_DB_NAME", "airflow", "VERSION_DB_NAME")
+# HackerOne
+HACKERONE_API_USERNAME = Secret(
+    "env", "HACKERONE_API_USERNAME", "airflow", "HACKERONE_API_USERNAME"
+)
+HACKERONE_API_TOKEN = Secret(
+    "env", "HACKERONE_API_TOKEN", "airflow", "HACKERONE_API_TOKEN"
+)
+
+# Postgres
+PG_PORT = Secret("env", "PG_PORT", "airflow", "PG_PORT")
 
 # Customers DB
 CUSTOMERS_DB_USER = Secret("env", "CUSTOMERS_DB_USER", "airflow", "CUSTOMERS_DB_USER")
 CUSTOMERS_DB_PASS = Secret("env", "CUSTOMERS_DB_PASS", "airflow", "CUSTOMERS_DB_PASS")
 CUSTOMERS_DB_HOST = Secret("env", "CUSTOMERS_DB_HOST", "airflow", "CUSTOMERS_DB_HOST")
 CUSTOMERS_DB_NAME = Secret("env", "CUSTOMERS_DB_NAME", "airflow", "CUSTOMERS_DB_NAME")
-
-# License DB
-LICENSE_DB_USER = Secret("env", "LICENSE_DB_USER", "airflow", "LICENSE_DB_USER")
-LICENSE_DB_PASS = Secret("env", "LICENSE_DB_PASS", "airflow", "LICENSE_DB_PASS")
-LICENSE_DB_HOST = Secret("env", "LICENSE_DB_HOST", "airflow", "LICENSE_DB_HOST")
-LICENSE_DB_NAME = Secret("env", "LICENSE_DB_NAME", "airflow", "LICENSE_DB_NAME")
 
 
 # GitLab Profiler DB
@@ -73,6 +104,44 @@ GITLAB_COM_DB_NAME = Secret(
     "env", "GITLAB_COM_DB_NAME", "airflow", "GITLAB_COM_DB_NAME"
 )
 
+GITLAB_COM_PG_PORT = Secret(
+    "env", "GITLAB_COM_PG_PORT", "airflow", "GITLAB_COM_PG_PORT"
+)
+
+GITLAB_COM_SCD_PG_PORT = Secret(
+    "env", "GITLAB_COM_SCD_PG_PORT", "airflow", "GITLAB_COM_SCD_PG_PORT"
+)
+
+GITLAB_OPS_DB_USER = Secret(
+    "env", "GITLAB_OPS_DB_USER", "airflow", "GITLAB_OPS_DB_USER"
+)
+GITLAB_OPS_DB_PASS = Secret(
+    "env", "GITLAB_OPS_DB_PASS", "airflow", "GITLAB_OPS_DB_PASS"
+)
+GITLAB_OPS_DB_HOST = Secret(
+    "env", "GITLAB_OPS_DB_HOST", "airflow", "GITLAB_OPS_DB_HOST"
+)
+GITLAB_OPS_DB_NAME = Secret(
+    "env", "GITLAB_OPS_DB_NAME", "airflow", "GITLAB_OPS_DB_NAME"
+)
+
+# Gitlab CI* table DB variable
+GITLAB_COM_CI_DB_NAME = Secret(
+    "env", "GITLAB_COM_CI_DB_NAME", "airflow", "GITLAB_COM_CI_DB_NAME"
+)
+GITLAB_COM_CI_DB_HOST = Secret(
+    "env", "GITLAB_COM_CI_DB_HOST", "airflow", "GITLAB_COM_CI_DB_HOST"
+)
+GITLAB_COM_CI_DB_PASS = Secret(
+    "env", "GITLAB_COM_CI_DB_PASS", "airflow", "GITLAB_COM_CI_DB_PASS"
+)
+GITLAB_COM_CI_DB_PORT = Secret(
+    "env", "GITLAB_COM_CI_DB_PORT", "airflow", "GITLAB_COM_CI_DB_PORT"
+)
+GITLAB_COM_CI_DB_USER = Secret(
+    "env", "GITLAB_COM_CI_DB_USER", "airflow", "GITLAB_COM_CI_DB_USER"
+)
+
 # GitLab Profiler DB
 GITLAB_PROFILER_DB_USER = Secret(
     "env", "GITLAB_PROFILER_DB_USER", "airflow", "GITLAB_PROFILER_DB_USER"
@@ -87,12 +156,26 @@ GITLAB_PROFILER_DB_NAME = Secret(
     "env", "GITLAB_PROFILER_DB_NAME", "airflow", "GITLAB_PROFILER_DB_NAME"
 )
 
-# CI Stats DB
-CI_STATS_DB_USER = Secret("env", "CI_STATS_DB_USER", "airflow", "CI_STATS_DB_USER")
-CI_STATS_DB_PASS = Secret("env", "CI_STATS_DB_PASS", "airflow", "CI_STATS_DB_PASS")
-CI_STATS_DB_HOST = Secret("env", "CI_STATS_DB_HOST", "airflow", "CI_STATS_DB_HOST")
-CI_STATS_DB_NAME = Secret("env", "CI_STATS_DB_NAME", "airflow", "CI_STATS_DB_NAME")
+# dbt
+GIT_DATA_TESTS_PRIVATE_KEY = Secret(
+    "env", "GIT_DATA_TESTS_PRIVATE_KEY", "airflow", "GIT_DATA_TESTS_PRIVATE_KEY"
+)
+GIT_DATA_TESTS_CONFIG = Secret(
+    "env", "GIT_DATA_TESTS_CONFIG", "airflow", "GIT_DATA_TESTS_CONFIG"
+)
 
+# graphite
+GRAPHITE_HOST = Secret("env", "GRAPHITE_HOST", "airflow", "GRAPHITE_HOST")
+GRAPHITE_PASSWORD = Secret("env", "GRAPHITE_PASSWORD", "airflow", "GRAPHITE_PASSWORD")
+GRAPHITE_USERNAME = Secret("env", "GRAPHITE_USERNAME", "airflow", "GRAPHITE_USERNAME")
+
+# hyperproof
+HYPERPROOF_CLIENT_ID = Secret(
+    "env", "HYPERPROOF_CLIENT_ID", "airflow", "HYPERPROOF_CLIENT_ID"
+)
+HYPERPROOF_CLIENT_SECRET = Secret(
+    "env", "HYPERPROOF_CLIENT_SECRET", "airflow", "HYPERPROOF_CLIENT_SECRET"
+)
 
 # Snowflake Generic
 SNOWFLAKE_ACCOUNT = Secret("env", "SNOWFLAKE_ACCOUNT", "airflow", "SNOWFLAKE_ACCOUNT")
@@ -117,6 +200,17 @@ SNOWFLAKE_LOAD_WAREHOUSE = Secret(
     "env", "SNOWFLAKE_LOAD_WAREHOUSE", "airflow", "SNOWFLAKE_LOAD_WAREHOUSE"
 )
 
+SNOWFLAKE_LOAD_WAREHOUSE_MEDIUM = Secret(
+    "env",
+    "SNOWFLAKE_LOAD_WAREHOUSE_MEDIUM",
+    "airflow",
+    "SNOWFLAKE_LOAD_WAREHOUSE_MEDIUM",
+)
+
+# Snowflake Static
+SNOWFLAKE_STATIC_DATABASE = Secret(
+    "env", "SNOWFLAKE_STATIC_DATABASE", "airflow", "SNOWFLAKE_STATIC_DATABASE"
+)
 # Snowflake Transform
 SNOWFLAKE_TRANSFORM_ROLE = Secret(
     "env", "SNOWFLAKE_TRANSFORM_ROLE", "airflow", "SNOWFLAKE_TRANSFORM_ROLE"
@@ -129,6 +223,12 @@ SNOWFLAKE_TRANSFORM_USER = Secret(
 )
 SNOWFLAKE_TRANSFORM_WAREHOUSE = Secret(
     "env", "SNOWFLAKE_TRANSFORM_WAREHOUSE", "airflow", "SNOWFLAKE_TRANSFORM_WAREHOUSE"
+)
+SNOWFLAKE_PREP_WAREHOUSE = Secret(
+    "env", "SNOWFLAKE_PREP_WAREHOUSE", "airflow", "SNOWFLAKE_PREP_WAREHOUSE"
+)
+SNOWFLAKE_PROD_WAREHOUSE = Secret(
+    "env", "SNOWFLAKE_PROD_WAREHOUSE", "airflow", "SNOWFLAKE_PROD_WAREHOUSE"
 )
 SNOWFLAKE_USER = Secret("env", "SNOWFLAKE_USER", "airflow", "SNOWFLAKE_USER")
 
@@ -176,10 +276,183 @@ QUALTRICS_POOL_ID = Secret("env", "QUALTRICS_POOL_ID", "airflow", "QUALTRICS_POO
 
 QUALTRICS_NPS_ID = Secret("env", "QUALTRICS_NPS_ID", "airflow", "QUALTRICS_NPS_ID")
 
-SALT_NAME = Secret("env", "SALT_NAME", "airflow", "SALT_NAME")
+QUALTRICS_POST_PURCHASE_ID = Secret(
+    "env", "QUALTRICS_POST_PURCHASE_ID", "airflow", "QUALTRICS_POST_PURCHASE_ID"
+)
+
+SALT = Secret("env", "SALT", "airflow", "SALT")
 
 SALT_EMAIL = Secret("env", "SALT_EMAIL", "airflow", "SALT_EMAIL")
 
 SALT_IP = Secret("env", "SALT_IP", "airflow", "SALT_IP")
 
-SALT = Secret("env", "SALT", "airflow", "SALT")
+SALT_NAME = Secret("env", "SALT_NAME", "airflow", "SALT_NAME")
+
+SALT_PASSWORD = Secret("env", "SALT_PASSWORD", "airflow", "SALT_PASSWORD")
+
+
+# Bizible extract
+BIZIBLE_SNOWFLAKE_DATABASE = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_DATABASE", "airflow", "BIZIBLE_SNOWFLAKE_DATABASE"
+)
+BIZIBLE_SNOWFLAKE_ROLE = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_ROLE", "airflow", "BIZIBLE_SNOWFLAKE_ROLE"
+)
+BIZIBLE_SNOWFLAKE_PASSWORD = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_PASSWORD", "airflow", "BIZIBLE_SNOWFLAKE_PASSWORD"
+)
+BIZIBLE_SNOWFLAKE_USER = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_USER", "airflow", "BIZIBLE_SNOWFLAKE_USER"
+)
+BIZIBLE_SNOWFLAKE_WAREHOUSE = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_WAREHOUSE", "airflow", "BIZIBLE_SNOWFLAKE_WAREHOUSE"
+)
+BIZIBLE_SNOWFLAKE_ACCOUNT = Secret(
+    "env", "BIZIBLE_SNOWFLAKE_ACCOUNT", "airflow", "BIZIBLE_SNOWFLAKE_ACCOUNT"
+)
+
+
+ZUORA_API_CLIENT_ID = Secret(
+    "env", "ZUORA_API_CLIENT_ID", "airflow", "ZUORA_API_CLIENT_ID"
+)
+ZUORA_API_CLIENT_SECRET = Secret(
+    "env", "ZUORA_API_CLIENT_SECRET", "airflow", "ZUORA_API_CLIENT_SECRET"
+)
+
+ZUORA_DEV_API_CLIENT_ID = Secret(
+    "env", "ZUORA_DEV_API_CLIENT_ID", "airflow", "ZUORA_DEV_API_CLIENT_ID"
+)
+ZUORA_DEV_API_CLIENT_SECRET = Secret(
+    "env", "ZUORA_DEV_API_CLIENT_SECRET", "airflow", "ZUORA_DEV_API_CLIENT_SECRET"
+)
+
+# Data observability
+MCD_DEFAULT_API_ID = Secret(
+    "env", "MCD_DEFAULT_API_ID", "airflow", "MCD_DEFAULT_API_ID"
+)
+MCD_DEFAULT_API_TOKEN = Secret(
+    "env", "MCD_DEFAULT_API_TOKEN", "airflow", "MCD_DEFAULT_API_TOKEN"
+)
+# Data Science Load Role
+SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE = Secret(
+    "env",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE",
+    "airflow",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE",
+)
+
+CLARI_API_KEY = Secret("env", "CLARI_API_KEY", "airflow", "CLARI_API_KEY")
+# Zendesk GCP bucket details.
+ZENDESK_SENSITIVE_EXTRACTION_BUCKET_NAME = Secret(
+    "env",
+    "ZENDESK_SENSITIVE_EXTRACTION_BUCKET_NAME",
+    "airflow",
+    "ZENDESK_SENSITIVE_EXTRACTION_BUCKET_NAME",
+)
+
+# Elastic Search API Key and Org ID
+ELASTIC_SEARCH_BILLING_API_KEY = Secret(
+    "env",
+    "ELASTIC_SEARCH_BILLING_API_KEY",
+    "airflow",
+    "ELASTIC_SEARCH_BILLING_API_KEY",
+)
+
+ELASTIC_CLOUD_ORG_ID = Secret(
+    "env",
+    "ELASTIC_CLOUD_ORG_ID",
+    "airflow",
+    "ELASTIC_CLOUD_ORG_ID",
+)
+
+# Writing to GSheets from Jupyter notebooks
+GSHEETS_SERVICE_ACCOUNT_CREDENTIALS = Secret(
+    "env",
+    "GSHEETS_SERVICE_ACCOUNT_CREDENTIALS",
+    "airflow",
+    "GSHEETS_SERVICE_ACCOUNT_CREDENTIALS",
+)
+
+LEVEL_UP_THOUGHT_INDUSTRIES_API_KEY = Secret(
+    "env",
+    "LEVEL_UP_THOUGHT_INDUSTRIES_API_KEY",
+    "airflow",
+    "LEVEL_UP_THOUGHT_INDUSTRIES_API_KEY",
+)
+
+ADAPTIVE_USERNAME = Secret(
+    "env",
+    "ADAPTIVE_USERNAME",
+    "airflow",
+    "ADAPTIVE_USERNAME",
+)
+
+ADAPTIVE_PASSWORD = Secret(
+    "env",
+    "ADAPTIVE_PASSWORD",
+    "airflow",
+    "ADAPTIVE_PASSWORD",
+)
+
+# Kantata reports extraction credentials
+KANTATA_OAUTH_TOKEN = Secret(
+    "env",
+    "KANTATA_OAUTH_TOKEN",
+    "airflow",
+    "KANTATA_OAUTH_TOKEN",
+)
+
+
+GITLAB_METADATA_DB_NAME = Secret(
+    "env", "GITLAB_METADATA_DB_NAME", "airflow", "GITLAB_METADATA_DB_NAME"
+)
+GITLAB_METADATA_DB_HOST = Secret(
+    "env", "GITLAB_METADATA_DB_HOST", "airflow", "GITLAB_METADATA_DB_HOST"
+)
+GITLAB_METADATA_DB_PASS = Secret(
+    "env", "GITLAB_METADATA_DB_PASS", "airflow", "GITLAB_METADATA_DB_PASS"
+)
+GITLAB_METADATA_PG_PORT = Secret(
+    "env", "GITLAB_METADATA_PG_PORT", "airflow", "GITLAB_METADATA_PG_PORT"
+)
+GITLAB_METADATA_DB_USER = Secret(
+    "env", "GITLAB_METADATA_DB_USER", "airflow", "GITLAB_METADATA_DB_USER"
+)
+GITLAB_METADATA_SCHEMA = Secret(
+    "env", "GITLAB_METADATA_SCHEMA", "airflow", "GITLAB_METADATA_SCHEMA"
+)
+GITLAB_BACKFILL_BUCKET = Secret(
+    "env", "GITLAB_BACKFILL_BUCKET", "airflow", "GITLAB_BACKFILL_BUCKET"
+)
+
+GITLAB_BACKFILL_BUCKET_CELLS = Secret(
+    "env", "GITLAB_BACKFILL_BUCKET_CELLS", "airflow", "GITLAB_BACKFILL_BUCKET_CELLS"
+)
+
+# Data Science related credentials
+SNOWFLAKE_DATA_SCIENCE_LOAD_USER = Secret(
+    "env",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_USER",
+    "airflow",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_USER",
+)
+SNOWFLAKE_DATA_SCIENCE_LOAD_PASSWORD = Secret(
+    "env",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_PASSWORD",
+    "airflow",
+    "SNOWFLAKE_DATA_SCIENCE_LOAD_PASSWORD",
+)
+
+LEVEL_UP_METADATA_DB_NAME = Secret(
+    "env",
+    "LEVEL_UP_METADATA_DB_NAME",
+    "airflow",
+    "LEVEL_UP_METADATA_DB_NAME",
+)
+
+LEVEL_UP_METADATA_SCHEMA = Secret(
+    "env",
+    "LEVEL_UP_METADATA_SCHEMA",
+    "airflow",
+    "LEVEL_UP_METADATA_SCHEMA",
+)

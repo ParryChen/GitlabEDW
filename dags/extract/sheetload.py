@@ -13,14 +13,17 @@ from airflow_utils import (
     gitlab_defaults,
     gitlab_pod_env_vars,
     slack_failed_task,
-    xs_warehouse,
+    REPO_BASE_PATH,
 )
 from kube_secrets import (
     GCP_SERVICE_CREDS,
+    GIT_DATA_TESTS_PRIVATE_KEY,
+    GIT_DATA_TESTS_CONFIG,
     SALT,
     SALT_EMAIL,
     SALT_IP,
     SALT_NAME,
+    SALT_PASSWORD,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
@@ -31,6 +34,9 @@ from kube_secrets import (
     SNOWFLAKE_TRANSFORM_SCHEMA,
     SNOWFLAKE_TRANSFORM_WAREHOUSE,
     SNOWFLAKE_USER,
+    MCD_DEFAULT_API_ID,
+    MCD_DEFAULT_API_TOKEN,
+    SNOWFLAKE_STATIC_DATABASE,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
@@ -41,7 +47,6 @@ pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
@@ -51,9 +56,7 @@ default_args = {
     "dagrun_timeout": timedelta(hours=2),
 }
 
-airflow_home = env["AIRFLOW_HOME"]
-
-with open(f"{airflow_home}/analytics/extract/sheetload/sheets.yml", "r") as file:
+with open(f"{REPO_BASE_PATH}/extract/sheetload/sheets.yml", "r") as file:
     try:
         stream = safe_load(file)
     except YAMLError as exc:
@@ -73,10 +76,10 @@ dag = DAG(
     default_args=default_args,
     schedule_interval="0 1 */1 * *",
     concurrency=1,
+    catchup=False,
 )
 
 for sheet in sheets:
-
     # Set the command for the container
     container_cmd = f"""
         {clone_and_setup_extraction_cmd} &&
@@ -101,8 +104,8 @@ for sheet in sheets:
             SNOWFLAKE_LOAD_PASSWORD,
         ],
         env_vars=pod_env_vars,
-        affinity=get_affinity(False),
-        tolerations=get_toleration(False),
+        affinity=get_affinity("extraction"),
+        tolerations=get_toleration("extraction"),
         arguments=[container_cmd],
         dag=dag,
     )
@@ -112,7 +115,8 @@ for sheet in sheets:
 dbt_sheetload_cmd = f"""
     export snowflake_load_database="RAW" &&
     {dbt_install_deps_and_seed_nosha_cmd} &&
-    dbt run --profiles-dir profile --target prod --models sources.sheetload+ --vars {xs_warehouse}; ret=$?;
+    dbt run --profiles-dir profile --target prod --models sources.sheetload legacy.sheetload; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 dbt_sheetload = KubernetesPodOperator(
@@ -121,10 +125,13 @@ dbt_sheetload = KubernetesPodOperator(
     task_id="dbt-sheetload",
     name="dbt-sheetload",
     secrets=[
+        GIT_DATA_TESTS_PRIVATE_KEY,
+        GIT_DATA_TESTS_CONFIG,
         SALT,
         SALT_EMAIL,
         SALT_IP,
         SALT_NAME,
+        SALT_PASSWORD,
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,
         SNOWFLAKE_LOAD_USER,
@@ -135,10 +142,13 @@ dbt_sheetload = KubernetesPodOperator(
         SNOWFLAKE_TRANSFORM_WAREHOUSE,
         SNOWFLAKE_TRANSFORM_SCHEMA,
         SNOWFLAKE_USER,
+        MCD_DEFAULT_API_ID,
+        MCD_DEFAULT_API_TOKEN,
+        SNOWFLAKE_STATIC_DATABASE,
     ],
     env_vars=pod_env_vars,
-    affinity=get_affinity(False),
-    tolerations=get_toleration(False),
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     arguments=[dbt_sheetload_cmd],
     dag=dag,
 )

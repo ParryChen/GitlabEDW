@@ -3,24 +3,32 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
+from airflow.operators.python_operator import (
+    BranchPythonOperator,
+    ShortCircuitOperator,
+    PythonOperator,
+)
+from airflow.models import Variable
 from airflow.utils.trigger_rule import TriggerRule
 from airflow_utils import (
     DBT_IMAGE,
+    dbt_install_deps_cmd,
     dbt_install_deps_nosha_cmd,
     gitlab_defaults,
     gitlab_pod_env_vars,
     slack_failed_task,
-    slack_snapshot_failed_task,
-    l_warehouse,
-    xs_warehouse,
     dbt_install_deps_and_seed_cmd,
     clone_repo_cmd,
+    run_command_test_exclude,
 )
 from kube_secrets import (
+    GIT_DATA_TESTS_PRIVATE_KEY,
+    GIT_DATA_TESTS_CONFIG,
     SALT,
     SALT_EMAIL,
     SALT_IP,
     SALT_NAME,
+    SALT_PASSWORD,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_TRANSFORM_ROLE,
@@ -31,21 +39,47 @@ from kube_secrets import (
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
+    MCD_DEFAULT_API_ID,
+    MCD_DEFAULT_API_TOKEN,
+    SNOWFLAKE_STATIC_DATABASE,
 )
+
+from kubernetes_helpers import get_affinity, get_toleration
 
 # Load the env vars into a dict and set Secrets
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
+task_secrets = [
+    GIT_DATA_TESTS_PRIVATE_KEY,
+    GIT_DATA_TESTS_CONFIG,
+    SALT,
+    SALT_EMAIL,
+    SALT_IP,
+    SALT_NAME,
+    SALT_PASSWORD,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_TRANSFORM_ROLE,
+    SNOWFLAKE_TRANSFORM_SCHEMA,
+    SNOWFLAKE_TRANSFORM_WAREHOUSE,
+    SNOWFLAKE_USER,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_WAREHOUSE,
+    MCD_DEFAULT_API_ID,
+    MCD_DEFAULT_API_TOKEN,
+    SNOWFLAKE_STATIC_DATABASE,
+]
 
 
-pull_commit_hash = """export GIT_COMMIT="{{ ti.xcom_pull(task_ids="dbt-commit-hash-setter", key="return_value")["commit_hash"] }}" """
+pull_commit_hash = """export GIT_COMMIT="{{ var.value.dbt_hash }}" """
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
-    "on_failure_callback": slack_snapshot_failed_task,
+    "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "sla": timedelta(hours=12),
     "sla_miss_callback": slack_failed_task,
@@ -55,13 +89,22 @@ default_args = {
 
 # Create the DAG
 # Runs 3x per day
-dag = DAG("dbt_snapshots", default_args=default_args, schedule_interval="0 */8 * * *")
+dag = DAG(
+    "dbt_snapshots",
+    default_args=default_args,
+    schedule_interval="0 7 * * *",
+    catchup=False,
+)
 
 # dbt-snapshot for daily tag
+# manifest only uploaded to MC from this dag
+# run results from every dag
 dbt_snapshot_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt snapshot -s tag:daily --profiles-dir profile; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
+    dbt snapshot -s tag:daily --profiles-dir profile --exclude path:snapshots/zuora path:snapshots/sfdc path:snapshots/gitlab_dotcom ; ret=$?;
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py snapshots; exit $ret
 """
 
 dbt_snapshot = KubernetesPodOperator(
@@ -69,20 +112,11 @@ dbt_snapshot = KubernetesPodOperator(
     image=DBT_IMAGE,
     task_id="dbt-snapshots",
     name="dbt-snapshots",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-    ],
+    secrets=task_secrets,
     env_vars=pod_env_vars,
     arguments=[dbt_snapshot_cmd],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     dag=dag,
 )
 
@@ -100,7 +134,25 @@ dbt_commit_hash_setter = KubernetesPodOperator(
         """
     ],
     do_xcom_push=True,
-    xcom_push=True,
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+
+def commit_hash_exporter(**context):
+    Variable.set(
+        "dbt_hash",
+        context["ti"].xcom_pull(task_ids="dbt-commit-hash-setter", key="return_value")[
+            "commit_hash"
+        ],
+    )
+
+
+dbt_commit_hash_exporter = PythonOperator(
+    task_id="dbt-commit-hash-exporter",
+    provide_context=True,
+    python_callable=commit_hash_exporter,
     dag=dag,
 )
 
@@ -108,7 +160,8 @@ dbt_commit_hash_setter = KubernetesPodOperator(
 dbt_snapshot_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_and_seed_cmd} &&
-    dbt run --profiles-dir profile --target prod --models snapshots --vars {l_warehouse}; ret=$?;
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
+    dbt run --profiles-dir profile --target prod --models +legacy.snapshots --exclude tag:edm_snapshot; ret=$?;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 
@@ -118,32 +171,19 @@ dbt_snapshot_models_run = KubernetesPodOperator(
     task_id="dbt-run-model-snapshots",
     name="dbt-run-model-snapshots",
     trigger_rule="all_done",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-    ],
+    secrets=task_secrets,
     env_vars=pod_env_vars,
     arguments=[dbt_snapshot_models_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     dag=dag,
 )
 
 # dbt-test
 dbt_test_snapshots_cmd = f"""
     {pull_commit_hash} &&
-    {dbt_install_deps_and_seed_cmd} &&
-    dbt test --profiles-dir profile --target prod --vars {xs_warehouse} --models snapshots; ret=$?;
+    {dbt_install_deps_cmd} &&
+    dbt test --profiles-dir profile --target prod --models +legacy.snapshots {run_command_test_exclude}; ret=$?;
     python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
 """
 
@@ -153,26 +193,18 @@ dbt_test_snapshot_models = KubernetesPodOperator(
     task_id="dbt-test-snapshots",
     name="dbt-test-snapshots",
     trigger_rule="all_done",
-    secrets=[
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_USER,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-    ],
+    secrets=task_secrets,
     env_vars=pod_env_vars,
     arguments=[dbt_test_snapshots_cmd],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
     dag=dag,
 )
 
-
-dbt_commit_hash_setter >> dbt_snapshot >> dbt_snapshot_models_run >> dbt_test_snapshot_models
+(
+    dbt_commit_hash_setter
+    >> dbt_commit_hash_exporter
+    >> dbt_snapshot
+    >> dbt_snapshot_models_run
+    >> dbt_test_snapshot_models
+)

@@ -25,15 +25,14 @@ from kubernetes_helpers import get_affinity, get_toleration
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-    "SNOWFLAKE_LOAD_DATABASE": "RAW"
-    if GIT_BRANCH == "master"
-    else f"{GIT_BRANCH.upper()}_RAW",
+    "SNOWFLAKE_LOAD_DATABASE": (
+        "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH.upper()}_RAW"
+    ),
     "CI_PROJECT_DIR": "/analytics",
 }
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
@@ -54,6 +53,7 @@ dag = DAG(
     "snowflake_roles_snapshot",
     default_args=default_args,
     schedule_interval="0 1 */1 * *",
+    catchup=False,
 )
 
 # Task 1
@@ -72,8 +72,8 @@ snowflake_roles_snapshot = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
     ],
-    affinity=get_affinity(False),
-    tolerations=get_toleration(False),
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
     env_vars=pod_env_vars,
     arguments=[container_cmd],
     dag=dag,

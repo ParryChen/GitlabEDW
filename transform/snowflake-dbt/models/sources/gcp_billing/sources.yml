@@ -4,7 +4,7 @@ sources:
   - name: gcp_billing
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gcp_billing
-    loaded_at_field: DATEADD(sec, uploaded_at, '1970-01-01')
+    loaded_at_field: uploaded_at
     loader: Airflow, gcp_billing
     description: GCP Billing Data from Bigquery [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/5268)
 
@@ -13,11 +13,26 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
-      - name: gcp_billing_export_combined
-        identifier: gcp_billing_export_combined
-
+      - name: detail_gcp_billing
+        description: "GCP Billing detail table exported from bigQuery"
+        external:
+          location: "@raw.gcp_billing.GCP_BILLING_GCS_EXPORT/detail"
+          file_format: "( type = parquet )"
+          auto_refresh: false
+          partitions:
+            - name: date_part
+              data_type: date
+              expression: to_date(split_part(metadata$filename, '/', 2),'YYYY-MM-DD')
+       
+      - name: summary_gcp_billing
+        description: "GCP Billing detail table exported from bigQuery"
+        external:
+          location: "@raw.gcp_billing.GCP_BILLING_GCS_EXPORT/summary"
+          file_format: "( type = parquet )"
+          auto_refresh: false
+          partitions:
+            - name: date_part
+              data_type: varchar
+              expression: split_part(metadata$filename, '/', 2)

@@ -26,10 +26,26 @@ WITH source AS (
         region__c                                                           AS region,
         sub_region__c                                                       AS sub_region,
         budget_holder__c                                                    AS budget_holder,
+        will_there_be_mdf_funding__c                                        AS will_there_be_mdf_funding,
+        mdf_request__c                                                      AS mdf_request_id,
+        vartopiadrs__partner_account__c                                     AS campaign_partner_crm_id,
+
         --projections
         budgetedcost                                                        AS budgeted_cost,
         expectedresponse                                                    AS expected_response,
         expectedrevenue                                                     AS expected_revenue,
+        bizible2__bizible_attribution_synctype__c                           AS bizible_touchpoint_enabled_setting,
+        allocadia_id__c                                                     AS allocadia_id,
+        is_a_channel_partner_involved__c                                    AS is_a_channel_partner_involved,
+        is_an_alliance_partner_involved__c                                  AS is_an_alliance_partner_involved,
+        in_person_virtual__c                                                AS is_this_an_in_person_event,
+        alliance_partner_name__c                                            AS alliance_partner_name,
+        channel_partner_name__c                                             AS channel_partner_name,
+        sales_play__c                                                       AS sales_play,
+        gtm_motion__c                                                       AS gtm_motion,
+        total_planned_mql__c                                                AS total_planned_mqls,
+        registration_goal__c                                                AS registration_goal,
+        attendance_goal__c                                                  AS attendance_goal,
 
         --results
         actualcost                                                          AS actual_cost,
@@ -43,6 +59,8 @@ WITH source AS (
         numberofwonopportunities                                            AS count_won_opportunities,
         numbersent                                                          AS count_sent,
         strat_contribution__c                                               AS strategic_marketing_contribution,
+        large_bucket__c                                                     AS large_bucket,
+        NULL                                                                AS reporting_type,
 
         --metadata
         createddate                                                         AS created_date,

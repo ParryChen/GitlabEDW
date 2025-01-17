@@ -8,12 +8,15 @@ WITH source AS (
     SELECT
       --Keys
       visit_id::FLOAT                               AS visit_id, 
-      visitor_id::VARCHAR                           AS visitor_id, 
+      visitor_id::VARCHAR                           AS visitor_id,
+      visit_start_time::TIMESTAMP_TZ                AS visit_start_time, 
 
       --Info
-      date::DATE                                    AS session_date,
-      visit_start_time::TIMESTAMP_TZ                AS visit_start_time,
+      visit_start_time::DATE                        AS session_date, 
+      date::DATE                                    AS export_date,
+      client_id::VARCHAR                            AS client_id,      
       visit_number::FLOAT                           AS visit_number,
+      channel_grouping::VARCHAR                     AS channel_grouping,
       total_visits::FLOAT                           AS total_visits,
       total_pageviews::FLOAT                        AS total_pageviews,
       total_screenviews::FLOAT                      AS total_screenviews,

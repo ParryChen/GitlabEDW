@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_and_setup_extraction_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -24,15 +24,14 @@ from kubernetes_helpers import get_affinity, get_toleration
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {
-    "SNOWFLAKE_LOAD_DATABASE": "RAW"
-    if GIT_BRANCH == "master"
-    else f"{GIT_BRANCH.upper()}_RAW",
+    "SNOWFLAKE_LOAD_DATABASE": (
+        "RAW" if GIT_BRANCH == "master" else f"{GIT_BRANCH.upper()}_RAW"
+    ),
     "CI_PROJECT_DIR": "/analytics",
 }
 
 # Default arguments for the DAG
 default_args = {
-    "catchup": False,
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
@@ -51,12 +50,18 @@ container_cmd = f"""
 """
 
 # Create the DAG
-dag = DAG("handbook_mrs", default_args=default_args, schedule_interval="0 2 * * *")
+dag = DAG(
+    "handbook_mrs",
+    default_args=default_args,
+    schedule_interval="0 2 * * *",
+    catchup=True,
+    max_active_runs=4,
+)
 
 # Task 1
 part_of_product_mrs_run = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="handbook-mrs",
     name="handbook-mrs",
     secrets=[
@@ -70,12 +75,12 @@ part_of_product_mrs_run = KubernetesPodOperator(
     env_vars={
         **pod_env_vars,
         **{
-            "START": "{{ execution_date.isoformat() }}",
+            "START": "{{ logical_date.isoformat() }}",
             "END": "{{ next_execution_date.isoformat() }}",
         },
     },  # merge the dictionaries into one
-    affinity=get_affinity(False),
-    tolerations=get_toleration(False),
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
     arguments=[container_cmd],
     dag=dag,
 )

@@ -24,6 +24,7 @@ sources:
       - name: budget_category
       - name: classes
       - name: consolidated_exchange_rates
+      - name: currency_exchange_rates
       - name: currencies
       - name: customers
       - name: departments
@@ -33,7 +34,7 @@ sources:
       - name: transaction_lines
         columns:
           - name: transaction_id
-            tests:
+            data_tests:
               - relationships:
                   to: source('netsuite', 'transactions')
                   field: transaction_id
