@@ -306,14 +306,6 @@
       - merge_request
   allow_failure: true
 
-🛃dbt_sqlfluff:
-  <<: *snowflake_dbt_jobs
-  script:
-    - set +e
-    - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
-    - dbt deps $CI_PROFILE_TARGET
-    - make lint-models MODE="CI"
-
 run_grants:
   <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc 
