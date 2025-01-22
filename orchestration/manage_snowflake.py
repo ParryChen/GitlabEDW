@@ -343,16 +343,20 @@ class SnowflakeManager:
                         OR LOWER(grantee_name) in ('{inherited_roles_in}')
                         );
                     """
-                    prod_grants_on_clone = self.get_query_results(connection, get_prod_grants_on_clone_query)
+                    prod_grants_on_clone = self.get_query_results(
+                        connection, get_prod_grants_on_clone_query
+                    )
 
                     for clone_object in prod_grants_on_clone:
                         fully_qualified_object_name = f'"{clone}".{clone_object}'
-                        logging.info(f"Running grant on : {fully_qualified_object_name}")
+                        logging.info(
+                            f"Running grant on : {fully_qualified_object_name}"
+                        )
                         grant_select_on_object = f"""
                             GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
                         """
                         self.run_sql_cmd(connection, grant_select_on_object)
-                    
+
                     else:
                         logging.info(
                             f"🚨🚨 No matching object permissions found. Have you built the database objects for {database} yet?🚨🚨"
