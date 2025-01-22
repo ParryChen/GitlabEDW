@@ -307,7 +307,7 @@
   allow_failure: true
 
 🛃dbt_sqlfluff:
-  <<: *dbt_sql_lint
+  <<: *snowflake_dbt_jobs
   script:
     - set +e
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
