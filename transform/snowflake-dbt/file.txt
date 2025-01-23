@@ -1,0 +1,471 @@
+[0m09:09:40  Running with dbt=1.8.0
+[0m09:09:42  Registered adapter: snowflake=1.8.0
+[0m09:09:54  Found 2953 models, 99 snapshots, 8 analyses, 43 seeds, 6 operations, 5102 data tests, 1086 sources, 12 exposures, 894 macros
+[0m09:09:54  
+        SET email_sha = '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+        
+Initiating login request with your identity provider. A browser window should have opened for you to complete the login. If you can't see it, check existing browser windows, or your OS settings. Press CTRL+C to abort and try again...
+Going to open: https://gitlab.okta.com/app/snowflake/exkkqsu0ldC0PIccs356/sso/saml?SAMLRequest=jZJfb9owFMW%2FSuQ9Ezvhz4pFqAKoayYKFELV7c0khlo4dvB1CN2nnwll6h5aVfKDZZ%2Fj%2B7s%2Bd3B7KqR35AaEVhEKfII8rjKdC7WL0Dq9a90gDyxTOZNa8Qi9ckC3wwGwQpY0ruyLWvJDxcF67iEFtLmIUGUU1QwEUMUKDtRmdBU%2FTGnoE1oabXWmJXpn%2BdzBALixjvBqyUE4vBdrS4pxXdd%2B3fa12eGQEIJJHzvVWfLtqj%2B5nj7QB5h0znqncPLFG9tIqMsXfIa1uYiA3qfporWYr1LkxVfUsVZQFdysuDmKjK%2BX0wsAOIIfSTqNRz4oXW8l2%2FNMF2Vl3VO%2B2%2BEtz7HUO%2BG6TSYRKvci33ZMVT3%2FLE6TeX%2F257Q%2B%2Flrdbw5sPnq%2BieExZflsuWo%2FFj2p1xnynq5xhuc4E4CKJ%2BoconVHJOy0AtIKuynpU7e6Pf97EPxG3sSFKBSzjfNKuhNWso2v95Y1bKws8T9szE%2F7%2FQEqIvMxWSRZBu1uDwNofI4UXaaENvXN8Eu9D%2FB7y9uUzdzHJ5OFliJ79e60KZj9OJfAD5oTkbe2jZTyggkZ57nhAC4fKXU9NpxZN8zWVBzh4aXq%2F%2BM8%2FAs%3D&RelayState=ver%3A1-hint%3A44654845615622-ETMsDgAAAZLC8IlnABRBRVMvQ0JDL1BLQ1M1UGFkZGluZwEAABAAEDkiBvlecZ3cn3jqf%2FKoF4wAAABwMXFCgAPy%2BiZqQ6JLcErE49v1FZsTjnaRWbA1Ks7oecz%2FCZtVmfFXByrH%2FbRkbi2BU%2FYZxD%2BLusD78zyUzzvccEE58pZpyW9TfNeYPAyiaqZeMYcAWXGzJ%2BIRQzY6rJosAlPah2MW%2FacqQPyXz1LI0gAU9EkAhIL030FzGUqloNJ2d9HIi%2B0%3D to authenticate...
+[0m09:10:06  
+                DELETE FROM raw.tap_postgres."VERSION_DB_USAGE_DATA" WHERE SHA2(TRIM(LOWER("REPLY_BY_EMAIL_ENABLED"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:10:09  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_MERGE_REQUEST_DIFF_COMMIT_USERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                   21 |
+[0m09:11:40  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_MEMBERS" WHERE SHA2(TRIM(LOWER("INVITE_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:41  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_TEMPORARY_EXTENSION_HISTORIES" WHERE SHA2(TRIM(LOWER("REQUESTER_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:41  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_BILLING_ACCOUNT_CONTACTS" WHERE SHA2(TRIM(LOWER("WORK_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:43  
+                DELETE FROM raw.tap_postgres."VERSION_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:43  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("NOTIFICATION_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:44  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("PUBLIC_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:45  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("ADMIN_EMAIL_UNSUBSCRIBED_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:45  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("COMMIT_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:46  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:47  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:47  
+                DELETE FROM raw.tap_postgres."GITLAB_OPS_DB_USERS" WHERE SHA2(TRIM(LOWER("UNCONFIRMED_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:11:48  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_LICENSES" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:11  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_MEMBERS" WHERE SHA2(TRIM(LOWER("INVITE_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:13  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_LEADS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                   10 |
+[0m09:12:21  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_TRIAL_ACCOUNTS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:22  
+                DELETE FROM raw.tap_postgres."LICENSE_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:23  
+                DELETE FROM raw.tap_postgres."CUSTOMERS_DB_CUSTOMERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                   10 |
+[0m09:12:34  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("UNCONFIRMED_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:37  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("ADMIN_EMAIL_UNSUBSCRIBED_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:38  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("COMMIT_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:39  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("PUBLIC_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:40  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("NOTIFICATION_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:42  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    2 |
+[0m09:12:49  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:50  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:51  
+                DELETE FROM raw.tap_postgres."GITLAB_DB_USERS" WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN_SOURCE_ID"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:51  
+                DELETE FROM raw.tap_postgres."LICENSE_DB_LICENSES" WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+            
+| number of rows de... |
+| -------------------- |
+|                    0 |
+[0m09:12:57  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("UNCONFIRMED_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:01  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("ADMIN_EMAIL_UNSUBSCRIBED_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:03  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    2 |                    0 |
+[0m09:13:11  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("NOTIFICATION_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:15  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("COMMIT_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:17  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("PUBLIC_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:19  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                CURRENT_SIGN_IN_IP =  'GDPR Redacted', 
+                NOTE =  'GDPR Redacted', 
+                AVATAR =  'GDPR Redacted', 
+                ORGANIZATION =  'GDPR Redacted', 
+                WEBSITE_URL =  'GDPR Redacted', 
+                PREFERRED_LANGUAGE =  'GDPR Redacted', 
+                STATE =  'GDPR Redacted', 
+                USERNAME =  'GDPR Redacted', 
+                FIRST_NAME =  'GDPR Redacted', 
+                LAST_NAME =  'GDPR Redacted', 
+                LOCATION =  'GDPR Redacted', 
+                NAME =  'GDPR Redacted', 
+                LAST_SIGN_IN_IP =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:21  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("UNCONFIRMED_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:22  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("ADMIN_EMAIL_UNSUBSCRIBED_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:23  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    2 |                    0 |
+[0m09:13:30  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("NOTIFICATION_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:33  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("COMMIT_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:35  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("PUBLIC_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:36  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_USERS_SNAPSHOTS" SET
+                UNCONFIRMED_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                ADMIN_EMAIL_UNSUBSCRIBED_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                NOTIFICATION_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                COMMIT_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                PUBLIC_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40', 
+                EMAIL_OPTED_IN_AT =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("EMAIL_OPTED_IN_AT"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:38  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_MEMBERS_SNAPSHOTS" SET
+                INVITE_TOKEN =  'GDPR Redacted', 
+                SOURCE_TYPE =  'GDPR Redacted', 
+                TYPE =  'GDPR Redacted'
+                
+                WHERE SHA2(TRIM(LOWER("INVITE_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:39  
+                UPDATE raw.snapshots."GITLAB_DOTCOM_MEMBERS_SNAPSHOTS" SET
+                INVITE_EMAIL =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40'
+                
+                WHERE SHA2(TRIM(LOWER("INVITE_EMAIL"))) =  '5e24ec1d8039477e9c070124c63c1723ba5cdbe966a4aa916b1cc75952e6af40';
+
+            
+| number of rows up... | number of multi-j... |
+| -------------------- | -------------------- |
+|                    0 |                    0 |
+[0m09:13:40  Removal Complete!
