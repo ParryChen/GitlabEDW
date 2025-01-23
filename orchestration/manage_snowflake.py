@@ -16,7 +16,7 @@ from gitlabdata.orchestration_utils import query_executor
 
 
 # Set logging defaults
-logging.basicConfig(stream=sys.stdout, level=20)
+logging.basicConfig(stream=sys.stdout, level=20) # set level=10 for DEBUG
 
 
 class SnowflakeManager:
@@ -173,6 +173,9 @@ class SnowflakeManager:
         return roles
 
     def get_upstream_models(self, file: str) -> list:
+        """
+        parse json for dbt models
+        """
         modelsList = []
         upstream_objectsList = []
         existing_models = []
@@ -206,10 +209,10 @@ class SnowflakeManager:
         """
         run snowflake query with existing connection with logging and parsing results to list
         """
-        logging.info(f"Executing: {query}=")
+        logging.debug(f"Executing: {query}=")
         results = connection.execute(query).fetchall()
         results_list = [row for t in results for row in t]
-        logging.info(f"{results_list}")
+        logging.debug(f"{results_list}")
 
         return results_list
 
@@ -217,9 +220,9 @@ class SnowflakeManager:
         """
         run snowflake command with existing connection with logging
         """
-        logging.info(f"Executing: {command}=")
+        logging.debug(f"Executing: {command}=")
         results = connection.execute(command).fetchone()
-        logging.info(f"{results}=")
+        logging.debug(f"{results}=")
 
     def grant_clones(self, role: str, database: str, file: str):
         """
@@ -238,7 +241,7 @@ class SnowflakeManager:
 
         role = role.lower()
         inherited_roles = self.get_role_inheritances(role, roles)
-        logging.info(f"found inherited roles: {inherited_roles}")
+        logging.debug(f"found inherited roles: {inherited_roles}")
         inherited_roles_in = "', '".join(inherited_roles)
 
         upstream_model_object_list = []
@@ -247,7 +250,7 @@ class SnowflakeManager:
                 f"{model['config']['schema']}.{model['alias']}"
             )
         upstream_model_object_list_in = "', '".join(upstream_model_object_list)
-        logging.info(f"object_list: {upstream_model_object_list}=")
+        logging.info(f"Found upstream models: {upstream_model_object_list}")
 
         try:
             connection = self.engine.connect()
