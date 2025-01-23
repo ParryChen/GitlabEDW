@@ -111,47 +111,6 @@ for sheet in sheets:
     )
     runs.append(sheetload_run)
 
-# dbt-sheetload
-dbt_sheetload_cmd = f"""
-    export snowflake_load_database="RAW" &&
-    {dbt_install_deps_and_seed_nosha_cmd} &&
-    dbt run --profiles-dir profile --target prod --models sources.sheetload legacy.sheetload; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-dbt_sheetload = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-sheetload",
-    name="dbt-sheetload",
-    secrets=[
-        GIT_DATA_TESTS_PRIVATE_KEY,
-        GIT_DATA_TESTS_CONFIG,
-        SALT,
-        SALT_EMAIL,
-        SALT_IP,
-        SALT_NAME,
-        SALT_PASSWORD,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_PASSWORD,
-        SNOWFLAKE_PASSWORD,
-        SNOWFLAKE_TRANSFORM_ROLE,
-        SNOWFLAKE_TRANSFORM_WAREHOUSE,
-        SNOWFLAKE_TRANSFORM_SCHEMA,
-        SNOWFLAKE_USER,
-        MCD_DEFAULT_API_ID,
-        MCD_DEFAULT_API_TOKEN,
-        SNOWFLAKE_STATIC_DATABASE,
-    ],
-    env_vars=pod_env_vars,
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    arguments=[dbt_sheetload_cmd],
-    dag=dag,
-)
 
 # Order
-runs >> dbt_sheetload
+runs

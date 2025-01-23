@@ -192,7 +192,7 @@ selectors:
     definition:
       union:
         - method: config.frequency
-          value: six_hour
+          value: fifteen_minute
         - intersection:
             - method: config.frequency
               value: fifteen_minute

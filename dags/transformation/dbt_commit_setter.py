@@ -1,16 +1,25 @@
 import os
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
-from airflow.operators.dummy_operator import DummyOperator
+from airflow.operators.python_operator import (
+    BranchPythonOperator,
+    ShortCircuitOperator,
+    PythonOperator,
+)
+from airflow.models import Variable
+from airflow.utils.trigger_rule import TriggerRule
 from airflow_utils import (
     DBT_IMAGE,
+    dbt_install_deps_cmd,
     dbt_install_deps_nosha_cmd,
     gitlab_defaults,
     gitlab_pod_env_vars,
-    partitions,
     slack_failed_task,
+    dbt_install_deps_and_seed_cmd,
+    clone_repo_cmd,
+    run_command_test_exclude,
 )
 from kube_secrets import (
     GIT_DATA_TESTS_PRIVATE_KEY,
@@ -64,41 +73,65 @@ task_secrets = [
     SNOWFLAKE_STATIC_DATABASE,
 ]
 
+
+pull_commit_hash = """export GIT_COMMIT="{{ var.value.dbt_hash }}" """
+
 # Default arguments for the DAG
 default_args = {
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
-    "start_date": datetime(2021, 2, 17, 0, 0, 0),
+    "sla": timedelta(hours=12),
+    "sla_miss_callback": slack_failed_task,
+    "start_date": datetime(2019, 1, 1, 0, 0, 0),
+    "dagrun_timeout": timedelta(hours=6),
 }
 
-# Runs every 3 hours at half past the hour
-dag_schedule = "30 */3 * * *"
-
 # Create the DAG
+# Runs 3x per day
 dag = DAG(
-    "monitor_dbt_source_freshness",
+    "dbt_commit_setter",
     default_args=default_args,
-    schedule_interval=dag_schedule,
+    schedule_interval="0 7 * * *",
     catchup=False,
 )
 
-monitor_dbt_source_freshness_cmd = f"""
-    {dbt_install_deps_nosha_cmd} &&
-    dbt source snapshot-freshness --profiles-dir profile ; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py freshness; exit $ret
-    """
 
-monitor_dbt_source_freshness = KubernetesPodOperator(
+dbt_commit_hash_setter = KubernetesPodOperator(
     **gitlab_defaults,
     image=DBT_IMAGE,
-    task_id=f"monitor-dbt-source-freshness",
-    name=f"monitor-dbt-source-freshness",
-    secrets=task_secrets,
+    task_id="dbt-commit-hash-setter",
+    name="dbt-commit-hash-setter",
     env_vars=pod_env_vars,
-    arguments=[monitor_dbt_source_freshness_cmd],
+    arguments=[
+        f"""{clone_repo_cmd} &&
+            cd analytics/transform/snowflake-dbt/ &&
+            mkdir -p /airflow/xcom/ &&
+            echo "{{\\"commit_hash\\": \\"$(git rev-parse HEAD)\\"}}" >> /airflow/xcom/return.json
+        """
+    ],
+    do_xcom_push=True,
     affinity=get_affinity("dbt"),
     tolerations=get_toleration("dbt"),
     dag=dag,
 )
+
+
+def commit_hash_exporter(**context):
+    Variable.set(
+        "dbt_hash",
+        context["ti"].xcom_pull(task_ids="dbt-commit-hash-setter", key="return_value")[
+            "commit_hash"
+        ],
+    )
+
+
+dbt_commit_hash_exporter = PythonOperator(
+    task_id="dbt-commit-hash-exporter",
+    provide_context=True,
+    python_callable=commit_hash_exporter,
+    dag=dag,
+)
+
+
+(dbt_commit_hash_setter >> dbt_commit_hash_exporter)

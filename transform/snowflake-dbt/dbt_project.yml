@@ -381,6 +381,7 @@ models:
       omamori:
         +materialized: table
         +schema: omamori
+        +frequency: fifteen_minute
 
       pajamas_adoption_scanner:
         +materialized: table
@@ -749,6 +750,8 @@ models:
           secure: true
         zengrc:
           +materialized: view
+        omamori:
+          +frequency: fifteen_minute
 
       workspace_people:
         +schema: workspace_people
@@ -837,7 +840,7 @@ snapshots:
       +tags: ["daily", "customers_db"]
 
     gitlab_dotcom:
-      +tags: ["daily","twelve_hour"]
+      +frequency: twelve_hour
 
     marts:
       +tags: ["edm_snapshot"]
@@ -861,7 +864,6 @@ snapshots:
       +tags: ["daily"]
 
     zuora:
-      +tags: ["daily", "zuora","twelve_hour"]
       +frequency: twelve_hour
 
     zuora_revenue:
