@@ -16,8 +16,8 @@ from gitlabdata.orchestration_utils import query_executor
 
 
 # Set logging defaults
-logging.basicConfig(stream=sys.stdout, level=20) # set level=10 for DEBUG
-logging.getLogger('sqlalchemy').setLevel(logging.ERROR)
+logging.basicConfig(stream=sys.stdout, level=20)  # set level=10 for DEBUG
+logging.getLogger("sqlalchemy").setLevel(logging.ERROR)
 
 
 class SnowflakeManager:
@@ -332,19 +332,19 @@ class SnowflakeManager:
 
                 else:
 
-                    logging.info("🚨  upstream objects did not match upstream grants 🚨")
-                    logging.info("🚨  cannot securely run grants to cloned objects   🚨")
+                    logging.info(
+                        f"🚨 upstream objects in {clone} did not match upstream grants for {role} 🚨"
+                    )
                     raise
-
 
             else:
                 logging.info(
-                    f"🚨🚨 No objects found in clone. Have you built the database objects for {clone} yet?🚨🚨"
+                    f"🚨🚨 No objects found in clone: {clone}. Have you built the database objects for {clone} yet?🚨🚨"
                 )
                 raise
 
         finally:
-            logging.info("done")
+            logging.info(f"✅ Completed grants for {role} on {clone} ✅")
             connection.close()
             self.engine.dispose()
 
