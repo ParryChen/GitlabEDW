@@ -17,7 +17,6 @@ from gitlabdata.orchestration_utils import query_executor
 
 # Set logging defaults
 logging.basicConfig(stream=sys.stdout, level=20)  # set level=10 for DEBUG
-logging.getLogger("sqlalchemy").setLevel(logging.ERROR)
 
 
 class SnowflakeManager:
