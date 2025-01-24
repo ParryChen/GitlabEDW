@@ -311,8 +311,8 @@ class SnowflakeManager:
                 self.run_sql_cmd(connection, grant_usage_on_schema)
 
                 logging.info("comparing upstream objects to existing grants")
-                logging.info(f"{upstream_objects}=")
-                logging.info(f"{grants_on_upstream_objects}=")
+                logging.info(f"found {len(upstream_objects)} objects in {database}: {upstream_objects}")
+                logging.info(f"found grants for: {grants_on_upstream_objects}")
 
                 if set(upstream_objects) == set(grants_on_upstream_objects):
 
@@ -320,13 +320,13 @@ class SnowflakeManager:
                     grantable_objects = set(cloned_objects_lower).intersection(
                         set(upstream_model_object_list)
                     )
-                    logging.info(f"grantable_objects: {grantable_objects}")
 
                     for schema_table_name in grantable_objects:
                         fully_qualified_object_name = f'"{clone}".{schema_table_name}'
                         grant_select_on_object = f"""
                             GRANT SELECT ON {fully_qualified_object_name} TO ROLE {role}
                         """
+                        logging.info(f"Running: {grant_select_on_object}")
                         self.run_sql_cmd(connection, grant_select_on_object)
 
                     logging.info(f"✅ Completed grants for {role} on {clone} ✅")
