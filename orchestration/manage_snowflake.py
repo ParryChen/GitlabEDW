@@ -311,8 +311,8 @@ class SnowflakeManager:
                 self.run_sql_cmd(connection, grant_usage_on_schema)
 
                 logging.info("comparing upstream objects to existing grants")
-                logging.info(f"found {len(upstream_objects)} objects in {database}: {upstream_objects.sort()}")
-                logging.info(f"found grants on {database} for: {grants_on_upstream_objects.sort()}")
+                logging.info(f"found {len(upstream_objects)} objects in {database}: {upstream_objects}")
+                logging.info(f"found grants on {database} for: {grants_on_upstream_objects}")
 
                 if set(upstream_objects) == set(grants_on_upstream_objects):
 
