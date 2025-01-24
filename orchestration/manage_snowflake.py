@@ -329,6 +329,8 @@ class SnowflakeManager:
                         """
                         self.run_sql_cmd(connection, grant_select_on_object)
 
+                    logging.info(f"✅ Completed grants for {role} on {clone} ✅")
+
                 else:
 
                     logging.info(
@@ -343,7 +345,6 @@ class SnowflakeManager:
                 raise
 
         finally:
-            logging.info(f"✅ Completed grants for {role} on {clone} ✅")
             connection.close()
             self.engine.dispose()
 
