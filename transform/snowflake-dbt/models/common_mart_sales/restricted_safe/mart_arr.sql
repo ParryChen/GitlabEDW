@@ -187,34 +187,82 @@ WITH dim_billing_account AS (
 
 ), parent_arr AS (
 
-    SELECT
-      arr_month,
-      dim_parent_crm_account_id,
-      SUM(arr)                                   AS arr
-    FROM joined
-    {{ dbt_utils.group_by(n=2) }}
+  SELECT
+    arr_month,
+    dim_parent_crm_account_id,
+    SUM(arr)                                   AS arr
+  FROM joined
+  {{ dbt_utils.group_by(n=2) }}
 
 ), parent_arr_band_calc AS (
 
-    SELECT
+  SELECT
+    arr_month,
+    dim_parent_crm_account_id,
+    CASE
+      WHEN arr > 5000 THEN 'ARR > $5K'
+      WHEN arr <= 5000 THEN 'ARR <= $5K'
+    END                                        AS arr_band_calc
+  FROM parent_arr
+
+), product_additions AS (
+
+  SELECT
+    cohort_diffs.*,
+    CASE
+      WHEN product_tier_name ILIKE '%Premium%' THEN 'Premium'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%duo%' THEN 'Duo Pro'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
+      WHEN product_tier_name ILIKE '%Ultimate%' THEN 'Ultimate'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Gitlab%Storage%' THEN 'Storage'
+      WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+      WHEN product_tier_name ILIKE '%Bronze%'
+      OR product_tier_name ILIKE '%Starter%' THEN 'Bronze/Starter'
+      ELSE 'Others'
+    END AS product_tier_add_on_name
+    FROM cohort_diffs
+
+), parent_product_ranking AS (
+    SELECT DISTINCT
+      DIM_PARENT_CRM_ACCOUNT_ID, 
       arr_month,
-      dim_parent_crm_account_id,
-      CASE
-        WHEN arr > 5000 THEN 'ARR > $5K'
-        WHEN arr <= 5000 THEN 'ARR <= $5K'
-      END                                        AS arr_band_calc
-    FROM parent_arr
+    CASE WHEN product_tier_add_on_name IN ('Dedicated-Ultimate','Ultimate') THEN 4
+      WHEN product_tier_add_on_name IN ('Premium') THEN 3
+      WHEN product_tier_add_on_name IN ('Duo Pro') THEN 2
+      WHEN product_tier_add_on_name IN ('Bronze/Starter') THEN 1
+     ELSE 0
+   END                                          AS product_ranking
+FROM product_additions
+
+), max_ranking as (
+Select 
+   DIM_PARENT_CRM_ACCOUNT_ID,
+   arr_month,
+   MAX(product_ranking) as highest_rank,
+   CASE WHEN highest_rank =4 THEN 'Ultimate'
+     WHEN highest_rank =3 THEN 'Premium'
+     WHEN highest_rank =2 THEN 'Duo Pro'
+     WHEN highest_rank =1 THEN 'Bronze/Starter'
+     ELSE 'Others'
+   END AS parent_highest_product
+FROM parent_product_ranking
+group by 1,2
 
 ), final_table AS (
 
     SELECT
-      cohort_diffs.*,
-      arr_band_calc
-    FROM cohort_diffs
+      product_additions.*,
+      parent_arr_band_calc.arr_band_calc,
+      max_ranking.parent_highest_product
+    FROM product_additions
     LEFT JOIN parent_arr_band_calc
-      ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
-      AND cohort_diffs.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
-
+      ON product_additions.arr_month = parent_arr_band_calc.arr_month
+      AND product_additions.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
+    LEFT JOIN max_ranking
+      ON product_additions.arr_month = max_ranking.arr_month
+      AND product_additions.dim_parent_crm_account_id = max_ranking.dim_parent_crm_account_id
 )
 
 {{ dbt_audit(
