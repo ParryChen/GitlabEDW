@@ -3089,34 +3089,8 @@ tables:
     export_table_primary_key: user_id
     import_db: GITLAB_DB
     import_query: |-
-      SELECT user_id
-      , issue_notes_filter
-      , merge_request_notes_filter
-      , created_at
-      , updated_at
-      , epics_sort
-      , roadmap_epics_state
-      , epic_notes_filter
-      , issues_sort
-      , merge_requests_sort
-      , roadmaps_sort
-      , first_day_of_week
-      , NULL AS timezone
-      , time_display_relative
-      , NULL AS time_format_in_24h
-      , projects_sort
-      , show_whitespace_in_diffs
-      , sourcegraph_enabled
-      , setup_for_company
-      , render_whitespace_in_code
-      , tab_width
-      , NULL AS experience_level
-      , view_diffs_file_by_file
-      , id
-      , gitpod_enabled
-      , use_new_navigation
-      , early_access_program_participant
-      , use_legacy_web_ide
+      SELECT 
+      *
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
