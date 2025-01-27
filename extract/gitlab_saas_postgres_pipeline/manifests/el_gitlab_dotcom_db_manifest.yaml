@@ -3116,6 +3116,7 @@ tables:
       , gitpod_enabled
       , use_new_navigation
       , early_access_program_participant
+      , use_legacy_web_ide
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
