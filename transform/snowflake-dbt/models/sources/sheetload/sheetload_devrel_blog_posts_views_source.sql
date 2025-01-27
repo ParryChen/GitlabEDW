@@ -10,7 +10,7 @@ WITH source AS (
     url::VARCHAR     as url,
     author::VARCHAR  as author,
     team::VARCHAR    as team,
-    topic::VARCHAR   as topic
+    gitlab_topic::VARCHAR   as topic
 
   FROM source
 )
