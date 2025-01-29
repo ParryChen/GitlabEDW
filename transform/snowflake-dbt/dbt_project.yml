@@ -109,14 +109,15 @@ vars:
 
   snowplow:pass_through_columns: ['glm_source','gsc_environment','gsc_extra','gsc_namespace_id','gsc_plan','gsc_google_analytics_client_id','gsc_project_id','gsc_pseudonymized_user_id','gsc_source','gsc_is_gitlab_team_member','cf_formid','cf_elementid','cf_nodename','cf_type','cf_elementclasses','cf_value','sf_formid','sf_formclasses','sf_elements','ff_formid','ff_elementid','ff_nodename','ff_elementtype','ff_elementclasses','ff_value','lc_elementid','lc_elementclasses','lc_elementtarget','lc_targeturl','lc_elementcontent','tt_category','tt_variable','tt_timing','tt_label','page_referrer', 'page_url AS page_url_original']
   snowplow:page_view_lookback_days: 7
+  snowplow:context:useragent: false
+  snowplow:context:performance_timing: "{{ ref('snowplow_performance_timing_metrics') }}"
+  snowplow:timezone: 'America/New_York'
 
   snowplow:
     'snowplow:use_fivetran_interface': false
     'snowplow:events': "{{ ref('snowplow_unnested_events') }}"
     'snowplow:context:web_page': "{{ ref('snowplow_web_page') }}"
-    'snowplow:context:performance_timing': "{{ ref('snowplow_performance_timing_metrics') }}"
-    'snowplow:context:useragent': false
-    'snowplow:timezone': 'America/New_York'
+    
     'snowplow:page_ping_frequency': 30
     'snowplow:app_ids': ['gitlab', 'about', 'gitlab_customers', 'docs', 'gitlab-staging', 'gitlab_customers_stg']
 
@@ -146,6 +147,8 @@ models:
     page_views:
       default:
         snowplow_web_events:
+          +enabled: false
+        snowplow_page_views:
           +enabled: false
   # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
   # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
