@@ -145,9 +145,16 @@ issues_first_associated_with_milestones AS (
   LEFT JOIN milestones
     ON milestones.is_product_relevant_milestone = TRUE
     AND internal_issues.first_associated_with_milestone_at::DATE BETWEEN milestones.start_date AND milestones.due_date
+    AND internal_issues.ultimate_parent_id = milestones.group_id
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY issue_id ORDER BY next_milestone_start_date)=1 --to get the earliest associated milestones when multiple milestones have overlapping start-end dates
 
-),
+)
 
+select *
+from issues_first_associated_with_milestones
+qualify count(*) over (partition by issue_id)>1
+order by 1
+/*
 workflow_labels AS (
 
   SELECT *
@@ -348,3 +355,4 @@ final AS (
 
 SELECT *
 FROM final
+*/
