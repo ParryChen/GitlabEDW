@@ -100,24 +100,39 @@ milestones AS (
 
   SELECT
     *,
-    CASE
-      WHEN group_id in (9970,6543)
+    case when group_id in (9970,6543)
         AND start_date <= DATEADD('month', 1, CURRENT_DATE)
-        AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+') THEN
+        AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+') then true else false end as is_product_relevant_milestone,
+    CASE
+      WHEN is_product_relevant_milestone=True THEN
         DENSE_RANK() OVER (
           PARTITION BY
-            IFF(
-              group_id in (9970,6543)
-              AND start_date <= DATEADD('month', 1, CURRENT_DATE)
-              AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+'),
-              1,
-              0
-            )
+              is_product_relevant_milestone
           ORDER BY
             start_date DESC
         )
-    END AS milestone_recency
+    END AS milestone_recency,
+    case when is_product_relevant_milestone=true then 
+    lead(milestone_title) over (partition by group_id,is_product_relevant_milestone order by start_date) end as next_milestone_title,
+    case when is_product_relevant_milestone=true then 
+    lead(start_date) over (partition by group_id,is_product_relevant_milestone order by start_date) end as next_milestone_start_date,
+    case when is_product_relevant_milestone=true then 
+    lead(due_date) over (partition by group_id,is_product_relevant_milestone order by start_date) end as next_milestone_due_date
   FROM {{ ref('gitlab_dotcom_milestones') }}
+
+),
+
+issues_first_associated_with_milestones as (
+/*
+This is assuming that an issue is always planned for the next milestone and not the current one
+*/
+
+select distinct issue_id,first_associated_with_milestone_at,
+milestones.next_milestone_title as first_milestone_title,
+milestones.next_milestone_start_date as first_milestone_start_date,
+milestones.next_milestone_due_date as first_milestone_due_date
+from internal_issues
+left join milestones on milestones.is_product_relevant_milestone=True and internal_issues.first_associated_with_milestone_at::date between milestones.start_date and milestones.due_date
 
 ),
 
@@ -182,11 +197,16 @@ final AS (
     IFF(internal_issues.issue_closed_at > internal_issues.issue_created_at, ROUND(TIMESTAMPDIFF(HOURS, internal_issues.issue_created_at, internal_issues.issue_closed_at) / 24, 2), 0)                                                                                                                  AS days_to_close,
     internal_issues.issue_title                                                                                                                                                                                                                                                                         AS issue_title,
     internal_issues.issue_description                                                                                                                                                                                                                                                                   AS issue_description,
-    internal_issues.milestone_id                                                                                                                                                                                                                                                                        AS milestone_id,
+    internal_issues.milestone_id                                                                                                                                                                                                                                                                        AS milestone_id, --latest milestone
     milestones.milestone_title                                                                                                                                                                                                                                                                          AS milestone_title,
     milestones.milestone_description                                                                                                                                                                                                                                                                    AS milestone_description,
     milestones.start_date                                                                                                                                                                                                                                                                               AS milestone_start_date,
     milestones.due_date                                                                                                                                                                                                                                                                                 AS milestone_due_date,
+    internal_issues.first_associated_with_milestone_at as first_associated_with_milestone_at, --first milestone added at 
+    issues_first_associated_with_milestones.first_milestone_title,
+    issues_first_associated_with_milestones.first_milestone_start_date,
+    issues_first_associated_with_milestones.first_milestone_due_date,
+
     internal_issues.weight                                                                                                                                                                                                                                                                              AS weight,
     internal_issues.namespace_id                                                                                                                                                                                                                                                                        AS namespace_id,
     internal_issues.ultimate_parent_id                                                                                                                                                                                                                                                                  AS ultimate_parent_id,
@@ -278,6 +298,8 @@ final AS (
     ON internal_issues.milestone_id = milestones.milestone_id
   LEFT JOIN issue_note_move
     ON internal_issues.issue_id = issue_note_move.noteable_id
+  left join issues_first_associated_with_milestones
+  on internal_issues.issue_id = issues_first_associated_with_milestones.issue_id
 )
 
 SELECT *
