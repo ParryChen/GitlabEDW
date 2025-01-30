@@ -135,7 +135,7 @@ issues_first_associated_with_milestones AS (
   This is assuming that an issue is always planned for the next milestone and not the current one
   */
 
-  SELECT DISTINCT
+  SELECT
     issue_id,
     first_associated_with_milestone_at,
     milestones.next_milestone_title                     AS first_milestone_title,
