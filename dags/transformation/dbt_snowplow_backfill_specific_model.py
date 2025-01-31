@@ -97,13 +97,15 @@ dag = DAG(
 
 
 def generate_dbt_command(vars_dict):
+    vars_dict.update({"is_backfill": True, "full_refresh_force": True})
     json_dict = json.dumps(vars_dict)
 
     dbt_generate_command = f""" 
         {dbt_install_deps_nosha_cmd} &&
-        export SNOWFLAKE_TRANSFORM_WAREHOUSE="DEV_S" &&
-        echo "dbt run --profiles-dir profile --target {target} --models {snowplow_model_to_full_refresh} --full-refresh --vars '{json_dict}'" &&
-        dbt run --profiles-dir profile --target {target} --models {snowplow_model_to_full_refresh} --full-refresh --vars '{json_dict}' ; ret=$?;
+        export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_4XL" &&
+        dbt run --profiles-dir profile --target {target} --models {snowplow_model_to_full_refresh} --full-refresh  --vars '{json_dict}' ; ret=$?;
+        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+        python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
         """
 
     return KubernetesPodOperator(
