@@ -11,3 +11,8 @@ SELECT
 
 
   --  {{ source('mock_source','mock_source_table') }}
+  -- full_refresh_force: {{ var('full_refresh_force') }}
+  -- is_backfill: {{ var('is_backfill') }}
+  -- month: {{ var('month') }}
+  -- year: {{ var('year') }}
+  -- part: {{ var('part') }}
