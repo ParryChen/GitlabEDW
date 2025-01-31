@@ -23,5 +23,6 @@ sources:
     - name: ptpf_scores
     - name: churn_forecasting_scores
     - name: ptpl_scores
+    - name: ptpf_self_managed_scores
     - name: opportunity_forecasting_scores
     - name: icp_successful_accounts_scores

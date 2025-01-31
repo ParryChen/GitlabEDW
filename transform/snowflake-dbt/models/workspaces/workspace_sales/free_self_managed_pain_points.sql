@@ -17,158 +17,158 @@ WITH mart_ping_instance_metric_monthly AS (
         dim_installation_id,
 
         -- Security scanning metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.secret_detection_jobs' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as secret_detection_jobs,
-        MAX(CASE WHEN METRICS_PATH = 'counts.sast_jobs' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as sast_jobs,
-        MAX(CASE WHEN METRICS_PATH = 'counts.container_scanning_jobs' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as container_scanning_jobs,
-        MAX(CASE WHEN METRICS_PATH = 'counts.dependency_scanning_jobs' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as dependency_scanning_jobs,
+        MAX(CASE WHEN metrics_path = 'counts.secret_detection_jobs' 
+            THEN monthly_metric_value ELSE 0 END) as secret_detection_jobs,
+        MAX(CASE WHEN metrics_path = 'counts.sast_jobs' 
+            THEN monthly_metric_value ELSE 0 END) as sast_jobs,
+        MAX(CASE WHEN metrics_path = 'counts.container_scanning_jobs' 
+            THEN monthly_metric_value ELSE 0 END) as container_scanning_jobs,
+        MAX(CASE WHEN metrics_path = 'counts.dependency_scanning_jobs' 
+            THEN monthly_metric_value ELSE 0 END) as dependency_scanning_jobs,
         
         -- Security review metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.i_code_review_merge_request_widget_security_reports_count_view' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as security_report_views,
+        MAX(CASE WHEN metrics_path = 'counts.i_code_review_merge_request_widget_security_reports_count_view' 
+            THEN monthly_metric_value ELSE 0 END) as security_report_views,
             
         -- Additional security indicators
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_sonarqube_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as sonarqube_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_with_repositories_enabled' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as repos_with_security,
+        MAX(CASE WHEN metrics_path = 'counts.projects_sonarqube_active' 
+            THEN monthly_metric_value ELSE 0 END) as sonarqube_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_with_repositories_enabled' 
+            THEN monthly_metric_value ELSE 0 END) as repos_with_security,
 
         -- Pipeline volume metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_internal_pipelines' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as internal_pipelines,
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_builds' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as ci_builds,
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_external_pipelines' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as external_pipelines,
+        MAX(CASE WHEN metrics_path = 'counts.ci_internal_pipelines' 
+            THEN monthly_metric_value ELSE 0 END) as internal_pipelines,
+        MAX(CASE WHEN metrics_path = 'counts.ci_builds' 
+            THEN monthly_metric_value ELSE 0 END) as ci_builds,
+        MAX(CASE WHEN metrics_path = 'counts.ci_external_pipelines' 
+            THEN monthly_metric_value ELSE 0 END) as external_pipelines,
         
         -- Multi-project complexity metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_triggers' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as ci_triggers,
-        MAX(CASE WHEN METRICS_PATH = 'counts.web_hooks' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as webhooks,
+        MAX(CASE WHEN metrics_path = 'counts.ci_triggers' 
+            THEN monthly_metric_value ELSE 0 END) as ci_triggers,
+        MAX(CASE WHEN metrics_path = 'counts.web_hooks' 
+            THEN monthly_metric_value ELSE 0 END) as webhooks,
         
         -- Runner infrastructure metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_runners_project_type_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as project_runners,
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_runners_instance_type_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as instance_runners,
+        MAX(CASE WHEN metrics_path = 'counts.ci_runners_project_type_active' 
+            THEN monthly_metric_value ELSE 0 END) as project_runners,
+        MAX(CASE WHEN metrics_path = 'counts.ci_runners_instance_type_active' 
+            THEN monthly_metric_value ELSE 0 END) as instance_runners,
         
         -- Deployment metrics
-        -- MAX(CASE WHEN METRICS_PATH = 'counts.environments' 
-        --     THEN MONTHLY_METRIC_VALUE ELSE 0 END) as environment_count,
-        MAX(CASE WHEN METRICS_PATH = 'counts.successful_deployments' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as successful_deployments,
+        -- MAX(CASE WHEN metrics_path = 'counts.environments' 
+        --     THEN monthly_metric_value ELSE 0 END) as environment_count,
+        MAX(CASE WHEN metrics_path = 'counts.successful_deployments' 
+            THEN monthly_metric_value ELSE 0 END) as successful_deployments,
         
         -- Configuration complexity indicators
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_pipeline_config_repository' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_configs,
-        MAX(CASE WHEN METRICS_PATH = 'counts.ci_pipeline_schedules' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pipeline_schedules,
+        MAX(CASE WHEN metrics_path = 'counts.ci_pipeline_config_repository' 
+            THEN monthly_metric_value ELSE 0 END) as pipeline_configs,
+        MAX(CASE WHEN metrics_path = 'counts.ci_pipeline_schedules' 
+            THEN monthly_metric_value ELSE 0 END) as pipeline_schedules,
 
         -- User activity metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.notes' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as total_notes,
-        MAX(CASE WHEN METRICS_PATH = 'counts.merge_requests' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as total_merge_requests,
+        MAX(CASE WHEN metrics_path = 'counts.notes' 
+            THEN monthly_metric_value ELSE 0 END) as total_notes,
+        MAX(CASE WHEN metrics_path = 'counts.merge_requests' 
+            THEN monthly_metric_value ELSE 0 END) as total_merge_requests,
             
         -- Code review metrics
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.code_review.i_code_review_user_reviewers_changed_monthly' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as unique_reviewers,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_with_repositories_enabled' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as active_projects,
-        MAX(CASE WHEN METRICS_PATH = 'counts.protected_branches' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as protected_branches,
+        MAX(CASE WHEN metrics_path = 'redis_hll_counters.code_review.i_code_review_user_reviewers_changed_monthly' 
+            THEN monthly_metric_value ELSE 0 END) as unique_reviewers,
+        MAX(CASE WHEN metrics_path = 'counts.projects_with_repositories_enabled' 
+            THEN monthly_metric_value ELSE 0 END) as active_projects,
+        MAX(CASE WHEN metrics_path = 'counts.protected_branches' 
+            THEN monthly_metric_value ELSE 0 END) as protected_branches,
             
         -- Team collaboration metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.merge_requests_with_approval_rules' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as mr_with_approval_rules,
-        MAX(CASE WHEN METRICS_PATH = 'counts.unique_users_all' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as monthly_active_users,
+        MAX(CASE WHEN metrics_path = 'counts.merge_requests_with_approval_rules' 
+            THEN monthly_metric_value ELSE 0 END) as mr_with_approval_rules,
+        MAX(CASE WHEN metrics_path = 'counts.unique_users_all' 
+            THEN monthly_metric_value ELSE 0 END) as monthly_active_users,
             
         -- Review complexity metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.open_merge_requests' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as open_merge_requests,
-        MAX(CASE WHEN METRICS_PATH = 'counts.merged_merge_requests' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as merged_merge_requests,
+        MAX(CASE WHEN metrics_path = 'counts.open_merge_requests' 
+            THEN monthly_metric_value ELSE 0 END) as open_merge_requests,
+        MAX(CASE WHEN metrics_path = 'counts.merged_merge_requests' 
+            THEN monthly_metric_value ELSE 0 END) as merged_merge_requests,
 
         -- Deployment metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.deployments' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as total_deployments,
-        MAX(CASE WHEN METRICS_PATH = 'counts.successful_deployments' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as successful_deployments,
-        MAX(CASE WHEN METRICS_PATH = 'counts.failed_deployments' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as failed_deployments,
+        MAX(CASE WHEN metrics_path = 'counts.deployments' 
+            THEN monthly_metric_value ELSE 0 END) as total_deployments,
+        MAX(CASE WHEN metrics_path = 'counts.successful_deployments' 
+            THEN monthly_metric_value ELSE 0 END) as successful_deployments,
+        MAX(CASE WHEN metrics_path = 'counts.failed_deployments' 
+            THEN monthly_metric_value ELSE 0 END) as failed_deployments,
         
         -- Environment and cluster metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.environments' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as environment_count,
-        MAX(CASE WHEN METRICS_PATH = 'counts.clusters' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as cluster_count,
-        MAX(CASE WHEN METRICS_PATH = 'counts.clusters_enabled' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as enabled_clusters,
+        MAX(CASE WHEN metrics_path = 'counts.environments' 
+            THEN monthly_metric_value ELSE 0 END) as environment_count,
+        MAX(CASE WHEN metrics_path = 'counts.clusters' 
+            THEN monthly_metric_value ELSE 0 END) as cluster_count,
+        MAX(CASE WHEN metrics_path = 'counts.clusters_enabled' 
+            THEN monthly_metric_value ELSE 0 END) as enabled_clusters,
         
         -- Infrastructure integration metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.clusters_applications_prometheus' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as prometheus_enabled,
-        MAX(CASE WHEN METRICS_PATH = 'counts.clusters_applications_runner' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as runner_enabled,
+        MAX(CASE WHEN metrics_path = 'counts.clusters_applications_prometheus' 
+            THEN monthly_metric_value ELSE 0 END) as prometheus_enabled,
+        MAX(CASE WHEN metrics_path = 'counts.clusters_applications_runner' 
+            THEN monthly_metric_value ELSE 0 END) as runner_enabled,
         
         -- Usage pattern metrics
-        MAX(CASE WHEN METRICS_PATH = 'redis_hll_counters.ci_users.ci_users_executing_deployment_job_monthly' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as active_deployers,
+        MAX(CASE WHEN metrics_path = 'redis_hll_counters.ci_users.ci_users_executing_deployment_job_monthly' 
+            THEN monthly_metric_value ELSE 0 END) as active_deployers,
         
         -- Business critical features
-        MAX(CASE WHEN METRICS_PATH = 'counts.terraform_states' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as terraform_states,
-        MAX(CASE WHEN METRICS_PATH = 'counts.kubernetes_agents' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as k8s_agents,
+        MAX(CASE WHEN metrics_path = 'counts.terraform_states' 
+            THEN monthly_metric_value ELSE 0 END) as terraform_states,
+        MAX(CASE WHEN metrics_path = 'counts.kubernetes_agents' 
+            THEN monthly_metric_value ELSE 0 END) as k8s_agents,
 
         -- Integration volume metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.web_hooks' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as webhook_count,
+        MAX(CASE WHEN metrics_path = 'counts.web_hooks' 
+            THEN monthly_metric_value ELSE 0 END) as webhook_count,
         
         -- CI/CD tool metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_jenkins_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as jenkins_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_bamboo_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as bamboo_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_teamcity_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as teamcity_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_drone_ci_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as droneci_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_jenkins_active' 
+            THEN monthly_metric_value ELSE 0 END) as jenkins_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_bamboo_active' 
+            THEN monthly_metric_value ELSE 0 END) as bamboo_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_teamcity_active' 
+            THEN monthly_metric_value ELSE 0 END) as teamcity_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_drone_ci_active' 
+            THEN monthly_metric_value ELSE 0 END) as droneci_active,
         
         -- Package registry metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.package_events_i_package_npm_pull_package' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as npm_packages,
-        MAX(CASE WHEN METRICS_PATH = 'counts.package_events_i_package_maven_pull_package' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as maven_packages,
-        MAX(CASE WHEN METRICS_PATH = 'counts.package_events_i_package_pypi_pull_package' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as pypi_packages,
-        MAX(CASE WHEN METRICS_PATH = 'counts.package_events_i_container_registry_pull_package' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as container_images,
-        MAX(CASE WHEN METRICS_PATH = 'counts.package_events_i_package_helm_pull_chart' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as helm_charts,
+        MAX(CASE WHEN metrics_path = 'counts.package_events_i_package_npm_pull_package' 
+            THEN monthly_metric_value ELSE 0 END) as npm_packages,
+        MAX(CASE WHEN metrics_path = 'counts.package_events_i_package_maven_pull_package' 
+            THEN monthly_metric_value ELSE 0 END) as maven_packages,
+        MAX(CASE WHEN metrics_path = 'counts.package_events_i_package_pypi_pull_package' 
+            THEN monthly_metric_value ELSE 0 END) as pypi_packages,
+        MAX(CASE WHEN metrics_path = 'counts.package_events_i_container_registry_pull_package' 
+            THEN monthly_metric_value ELSE 0 END) as container_images,
+        MAX(CASE WHEN metrics_path = 'counts.package_events_i_package_helm_pull_chart' 
+            THEN monthly_metric_value ELSE 0 END) as helm_charts,
         
         -- Communication tool metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_slack_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as slack_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_microsoft_teams_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as teams_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_discord_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as discord_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_mattermost_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as mattermost_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_slack_active' 
+            THEN monthly_metric_value ELSE 0 END) as slack_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_microsoft_teams_active' 
+            THEN monthly_metric_value ELSE 0 END) as teams_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_discord_active' 
+            THEN monthly_metric_value ELSE 0 END) as discord_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_mattermost_active' 
+            THEN monthly_metric_value ELSE 0 END) as mattermost_active,
         
         -- Project management tool metrics
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_jira_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as jira_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_youtrack_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as youtrack_active,
-        MAX(CASE WHEN METRICS_PATH = 'counts.projects_asana_active' 
-            THEN MONTHLY_METRIC_VALUE ELSE 0 END) as asana_active
+        MAX(CASE WHEN metrics_path = 'counts.projects_jira_active' 
+            THEN monthly_metric_value ELSE 0 END) as jira_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_youtrack_active' 
+            THEN monthly_metric_value ELSE 0 END) as youtrack_active,
+        MAX(CASE WHEN metrics_path = 'counts.projects_asana_active' 
+            THEN monthly_metric_value ELSE 0 END) as asana_active
             
     FROM mart_ping_instance_metric_monthly
     GROUP BY dim_installation_id
