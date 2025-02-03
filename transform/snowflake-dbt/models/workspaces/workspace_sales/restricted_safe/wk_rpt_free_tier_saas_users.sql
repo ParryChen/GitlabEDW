@@ -120,346 +120,81 @@ active_namespaces AS (
       subs.namespace_id IS NULL  -- No subscription record
       OR subs.gitlab_subscription_end_date < CURRENT_DATE  -- Expired subscription
     )  
-    AND domain NOT IN (
-      'gmail.com',
-      'hotmail.com',
-      'outlook.com',
-      'yahoo.com',
-      'qq.com',
-      'icloud.com',
-      'mail.ru',
-      'protonmail.com',
-      '163.com',
-      'yandex.ru',
-      'proton.me',
-      'rambler.ru',
-      'live.com',
-      'googlemail.com',
-      'yahoo.fr',
-      'me.com',
-      'hotmail.fr',
-      'gmx.de',
-      'naver.com',
-      'web.de',
-      'aol.com',
-      'outlook.fr',
-      'hotmail.co.uk',
-      'msn.com',
-      'yahoo.co.uk',
-      '126.com',
-      '126.com',
-      'yahoo.co.jp',
-      'bk.ru',
-      'comcast.net',
-      'mail.com',
-      'free.fr',
-      'live.fr',
-      'outlook.de',
-      'foxmail.com',
-      'ymail.com',
-      'gmx.net',
-      'ya.ru',
-      'orange.fr',
-      'mac.com',
-      'yandex.com',
-      'libero.it',
-      'yahoo.co.in',
-      'btinternet.com',
-      'wp.pl',
-      'laposte.net',
-      't-online.de',
-      'inbox.ru',
-      'seznam.cz',
-      'gmx.com',
-      'list.ru',
-      'ukr.net',
-      'hotmail.it',
-      'yahoo.com.br',
-      'outlook.co.id',
-      'yahoo.de',
-      'comcast.com',
-      'live.co.uk',
-      'hanmail.net',
-      'hotmail.de',
-      'gmx.at',
-      'sky.com',
-      'yahoo.es',
-      'verizon.net',
-      'outlook.es',
-      'fastmail.com',
-      'fastmail.com',
-      'yahoo.ca',
-      'live.nl',
-      'outlook.jp',
-      'telenet.be',
-      'rediffmail.com',
-      'hotmail.es',
-      'yahoo.it',
-      'outlook.it',
-      'rogers.com',
-      'rocketmail.com',
-      'cable.comcast.com',
-      'phantom-mail.io',
-      'wanadoo.fr',
-      'att.net',
-      'shaw.ca',
-      'bvrithyderabad.edu.in',
-      'live.de',
-      'email.com',
-      'yahoo.com.tw',
-      'yopmail.com',
-      'yopmail.com',
-      'outlook.com.br',
-      'abc.com',
-      'windowslive.com',
-      '139.com',
-      'sbcglobal.net',
-      'yahoo.com.sg',
-      'yahoo.in',
-      'cox.com',
-      'live.it',
-      'vip.qq.com',
-      'tiscali.it',
-      'yahoo.com.au',
-      'email.cz',
-      'op.pl',
-      'xs4all.nl',
-      'yeah.net',
-      'interia.pl',
-      'cox.net',
-      'yahoo.co.id',
-      'live.ca',
-      'live.cn',
-      'mail.de',
-      'sina.com',
-      'hotmail.co.jp',
-      'aliyun.com',
-      'ntlworld.com',
-      'ziggo.nl',
-      'live.in',
-      'live.se',
-      'freenet.de',
-      'live.com.au',
-      'skynet.be',
-      'ancestry.com',
-      'alice.it',
-      'live.dk',
-      'zoho.com',
-      'centrum.cz',
-      'yahoo.com.hk',
-      'hotmail.ca',
-      'outlook.com.au',
-      'bellsouth.net',
-      'onet.pl',
-      'tut.by',
-      'videotron.ca',
-      'yahoo.com.ar',
-      'nus.edu.sg',
-      'bigpond.com',
-      'blueyonder.co.uk',
-      'hotmail.com.br',
-      'live.com.mx',
-      'mail7.io',
-      'outlook.in',
-      'yahoo.com.mx',
-      'charter.net',
-      'telstra.com.au',
-      'yahoo.gr',
-      'earthlink.net',
-      'home.nl',
-      'outlook.pt',
-      'consultant.com',
-      'saudia.com',
-      'virginmedia.com',
-      'outlook.com.vn',
-      'sina.cn',
-      'test.com',
-      'test.com',
-      'usa.com',
-      'engineer.com',
-      'vp.pl',
-      'arcor.de',
-      'hotmail.nl',
-      'hotmail.ch',
-      'iinet.net.au',
-      'kpnmail.nl',
-      'live.be',
-      'live.ru',
-      'outlook.sg',
-      'buzblox.com',
-      'netscape.net',
-      'uol.com.br',
-      'outlook.be',
-      'outlook.com.tr',
-      'sapo.pt',
-      'em2lab.com',
-      'virgilio.it',
-      'funvane.com',
-      '189.cn',
-      'i.ua',
-      'runbox.com',
-      'xtra.co.nz',
-      'aon.at',
-      'bell.net',
-      'live.jp',
-      'live.no',
-      'onet.eu',
-      'optonline.net',
-      'optusnet.com.au',
-      'ro.ru',
-      'dxice.com',
-      'outlook.at',
-      'frontier.com',
-      'live.com.ar',
-      'mail.bg',
-      'yahoo.ro',
-      'outlook.dk',
-      'outlook.ie',
-      'internode.on.net',
-      'live.at',
-      'live.com.pt',
-      'telefonica.net',
-      'terra.com.br',
-      'yahoo.se',
-      'aim.com',
-      'poczta.fm',
-      'post.cz',
-      'programmer.net',
-      'planet.nl',
-      'upcmail.nl',
-      'prevcure.com',
-      'kolumbus.fi',
-      'mindspring.com',
-      'outlook.sa',
-      'poczta.onet.pl',
-      'nespressopixie.com',
-      'googlegroups.com',
-      'y7mail.com',
-      'yahoo.ie',
-      'bol.com.br',
-      'outlook.kr',
-      'live.com.sg',
-      'live.ie',
-      'twc.com',
-      'sdf.com',
-      '123.com',
-      'chacuo.net',
-      'name.com',
-      'null.net',
-      'oath.com',
-      'outlook.co.th',
-      'outlook.cz',
-      'quicknet.nl',
-      'singnet.com.sg',
-      'yahoo.co.nz',
-      'casema.nl',
-      'chello.nl',
-      'fastmail.fm',
-      'hetnet.nl',
-      'inwind.it',
-      'live.cl',
-      'nc.rr.com',
-      'netcourrier.com',
-      'pacbell.net',
-      'telstra.com',
-      'sharklasers.com',
-      'sharklasers.com',
-      'getnada.com',
-      'dr.com',
-      'gazeta.pl',
-      'hotmail.co.nz',
-      'live.co.za',
-      'rediff.com',
-      'usa.net',
-      'yahoo.com.ph',
-      'juno.com',
-      'my.com',
-      'post.com',
-      'sohu.com',
-      'talk21.com',
-      'hotmail.com.au',
-      'linuxmail.org',
-      'mail.ee',
-      'myself.com',
-      'outlook.my',
-      'thraml.com',
-      'yahoo.dk',
-      'mailinator.com',
-      'asdf.com',
-      'mailinator.com',
-      'address.com',
-      'bigpond.net.au',
-      'cs.com',
-      'fastmail.net',
-      'techie.com',
-      'tiscali.co.uk',
-      'yahoo.no',
-      'bluemail.ch',
-      'email.it',
-      'freemail.hu',
-      'korea.com',
-      'outlook.co.nz',
-      'outlook.hu',
-      'sent.com',
-      'spoko.pl',
-      'swbell.net',
-      'tpg.com.au',
-      'yahoo.com.vn',
-      'yahoo.pl',
-      'elisanet.fi',
-      'eml.cc',
-      'iname.com',
-      'outlook.cl',
-      'outlook.co.il',
-      'ozemail.com.au',
-      'q.com',
-      'tom.com',
-      'adam.com.au',
-      'caramail.com',
-      'earthcam.net',
-      'europe.com',
-      'gmx.li',
-      'hotmail.fi',
-      'hushmail.com',
-      'lenta.ru',
-      'msn.cn',
-      'naseej.com',
-      'netc.fr',
-      'outlook.ph',
-      'ptd.net',
-      'sudomail.com',
-      'telfort.nl',
-      'workmail.com',
-      'trash-mail.com',
-      'maildrop.cc',
-      'ameritech.net',
-      'btconnect.com',
-      'cyberservices.com',
-      'detik.com',
-      'eircom.net',
-      'facebook.com',
-      'mchsi.com',
-      'netzero.net',
-      'ua.fm',
-      'unitybox.de',
-      'virgin.net',
-      'worldnet.att.net',
-      'yahoo.co.kr',
-      'bigmir.net',
-      'eurosport.com',
-      'inbox.com',
-      'mm.st',
-      'mydomain.com',
-      'netspace.net.au',
-      'online.nl',
-      'quantentunnel.de',
-      'rcn.com',
-      'roadrunner.com',
-      'snkmail.com',
-      'tech-center.com',
-      'technologist.com',
-      'tx.rr.com'
-    )
+
+    AND creator_email NOT LIKE '%@gmail.%'     -- Covers gmail.com
+    AND creator_email NOT LIKE '%@yahoo.%'     -- Covers yahoo.com, yahoo.fr, yahoo.co.uk, yahoo.co.jp, yahoo.co.in, yahoo.com.br, yahoo.de, yahoo.es, yahoo.ca, yahoo.it, etc.
+    AND creator_email NOT LIKE '%@outlook.%'   -- Covers outlook.com, outlook.fr, outlook.de, outlook.co.id, outlook.es, outlook.jp, outlook.it, etc.
+    AND creator_email NOT LIKE '%@hotmail.%'   -- Covers hotmail.com, hotmail.fr, hotmail.co.uk, hotmail.it, hotmail.de, hotmail.es, etc.
+    AND creator_email NOT LIKE '%@live.%'      -- Covers live.com, live.fr, live.co.uk, live.nl, live.de, live.it, live.ca, etc.
+    AND creator_email NOT LIKE '%@icloud.%'    -- Covers icloud.com
+    AND creator_email NOT LIKE '%@mail.%'      -- Covers mail.ru, mail.com, mail.de, mail.bg, mail.ee
+    AND creator_email NOT LIKE '%@msn.%'       -- Covers msn.com, msn.cn
+    AND creator_email NOT LIKE '%@windowslive.%' -- Covers windowslive.com
+
+    AND creator_email NOT LIKE '%@protonmail.%' -- Covers protonmail.com
+    AND creator_email NOT LIKE '%@proton.%'    -- Covers proton.me
+    AND creator_email NOT LIKE '%@fastmail.%'  -- Covers fastmail.com, fastmail.fm, fastmail.net
+    AND creator_email NOT LIKE '%@hushmail.%'  -- Covers hushmail.com
+    AND creator_email NOT LIKE '%@zoho.%'      -- Covers zoho.com
+    AND creator_email NOT LIKE '%@runbox.%'    -- Covers runbox.com
+
+    AND creator_email NOT LIKE '%@qq.%'        -- Covers qq.com, vip.qq.com
+    AND creator_email NOT LIKE '%@163.%'       -- Covers 163.com
+    AND creator_email NOT LIKE '%@126.%'       -- Covers 126.com
+    AND creator_email NOT LIKE '%@sina.%'      -- Covers sina.com, sina.cn
+    AND creator_email NOT LIKE '%@naver.%'     -- Covers naver.com
+    AND creator_email NOT LIKE '%@hanmail.%'   -- Covers hanmail.net
+    AND creator_email NOT LIKE '%@yeah.%'      -- Covers yeah.net
+    AND creator_email NOT LIKE '%@aliyun.%'    -- Covers aliyun.com
+    AND creator_email NOT LIKE '%@sohu.%'      -- Covers sohu.com
+
+    AND creator_email NOT LIKE '%@web.%'       -- Covers web.de
+    AND creator_email NOT LIKE '%@gmx.%'       -- Covers gmx.de, gmx.net, gmx.com, gmx.at, gmx.li
+    AND creator_email NOT LIKE '%@t-online.%'  -- Covers t-online.de
+    AND creator_email NOT LIKE '%@freenet.%'   -- Covers freenet.de
+    AND creator_email NOT LIKE '%@orange.%'    -- Covers orange.fr
+    AND creator_email NOT LIKE '%@libero.%'    -- Covers libero.it
+    AND creator_email NOT LIKE '%@tiscali.%'   -- Covers tiscali.it, tiscali.co.uk
+    AND creator_email NOT LIKE '%@laposte.%'   -- Covers laposte.net
+    AND creator_email NOT LIKE '%@seznam.%'    -- Covers seznam.cz
+    AND creator_email NOT LIKE '%@wp.%'        -- Covers wp.pl
+    AND creator_email NOT LIKE '%@onet.%'      -- Covers onet.pl, onet.eu
+
+    AND creator_email NOT LIKE '%@comcast.%'   -- Covers comcast.net, comcast.com
+    AND creator_email NOT LIKE '%@verizon.%'   -- Covers verizon.net
+    AND creator_email NOT LIKE '%@att.%'       -- Covers att.net
+    AND creator_email NOT LIKE '%@cox.%'       -- Covers cox.com, cox.net
+    AND creator_email NOT LIKE '%@shaw.%'      -- Covers shaw.ca
+    AND creator_email NOT LIKE '%@rogers.%'    -- Covers rogers.com
+    AND creator_email NOT LIKE '%@telenet.%'   -- Covers telenet.be
+    AND creator_email NOT LIKE '%@bigpond.%'   -- Covers bigpond.com, bigpond.net.au
+    AND creator_email NOT LIKE '%@telstra.%'   -- Covers telstra.com.au, telstra.com
+    AND creator_email NOT LIKE '%@virginmedia.%' -- Covers virginmedia.com
+    AND creator_email NOT LIKE '%@sbcglobal.%' -- Covers sbcglobal.net
+    AND creator_email NOT LIKE '%@bellsouth.%' -- Covers bellsouth.net
+
+    AND creator_email NOT LIKE '%@yopmail.%'   -- Covers yopmail.com
+    AND creator_email NOT LIKE '%@mailinator.%' -- Covers mailinator.com
+    AND creator_email NOT LIKE '%@sharklasers.%' -- Covers sharklasers.com
+    AND creator_email NOT LIKE '%@trash-mail.%' -- Covers trash-mail.com
+    AND creator_email NOT LIKE '%@getnada.%'   -- Covers getnada.com
+    AND creator_email NOT LIKE '%@maildrop.%'  -- Covers maildrop.cc
+
+    AND creator_email NOT LIKE '%@aol.%'       -- Covers aol.com
+    AND creator_email NOT LIKE '%@mac.%'       -- Covers mac.com
+    AND creator_email NOT LIKE '%@me.%'        -- Covers me.com
+    AND creator_email NOT LIKE '%@googlcreator_email.%' -- Covers googlcreator_email.com
+    AND creator_email NOT LIKE '%@rediffmail.%' -- Covers rediffmail.com
+    AND creator_email NOT LIKE '%@ymail.%'     -- Covers ymail.com
+    AND creator_email NOT LIKE '%@rocketmail.%' -- Covers rocketmail.com
+
+    AND creator_email NOT LIKE '%@test.%'      -- Covers test.com
+    AND creator_email NOT LIKE '%@asdf.%'      -- Covers asdf.com
+    AND creator_email NOT LIKE '%@abc.%'       -- Covers abc.com
+    AND creator_email NOT LIKE '%@usa.%'       -- Covers usa.com, usa.net
+    AND creator_email NOT LIKE '%@engineer.%'   -- Covers engineer.com
+    AND creator_email NOT LIKE '%@consultant.%' -- Covers consultant.com
+
 )
 
 SELECT
