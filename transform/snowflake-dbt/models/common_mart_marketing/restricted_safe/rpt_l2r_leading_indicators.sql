@@ -53,10 +53,16 @@
         is_mql,
         is_sao
     FROM rpt_lead_to_revenue
+    LEFT JOIN dim_date inquiry_date 
+        ON rpt_lead_to_revenue.true_inquiry_date_pt = inquiry_date.date_actual
+    LEFT JOIN dim_date mql_date 
+        ON rpt_lead_to_revenue.mql_date_first_pt=mql_date.date_actual
+    LEFT JOIN dim_date sao_date 
+        ON rpt_lead_to_revenue.sales_accepted_date=sao_date.date_actual
     WHERE (account_demographics_geo != 'JIHU'
-        OR account_demographics_geo IS NULL) 
+     OR account_demographics_geo IS NULL) 
      AND (report_geo != 'JIHU'
-        OR report_geo IS NULL)
+     OR report_geo IS NULL)
 
 ), date_base AS (
 
