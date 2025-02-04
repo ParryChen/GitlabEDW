@@ -3,6 +3,7 @@
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
 ]) }},
 
+-- find all of the opportunities that are open and projected to close as of day 4
 fourth_day_flag AS (
 
   SELECT DISTINCT
@@ -23,7 +24,7 @@ fourth_day_flag AS (
 
 ),
 
--- this just filters down mart_crm_opportunity
+-- this filters down mart_crm_opportunity to the fields we need, which will create the daily snapshot data
 base AS (
 
   SELECT
@@ -87,6 +88,7 @@ base AS (
   )
 ),
 
+-- here is where we create 'day 94' which is data from the fourth day of next quarter, we need this snapshot day because deals sometimes close on the first few days of the next quarter & get attributed to the prior quarter
 day_ninety_four AS (
 
   SELECT
@@ -130,6 +132,7 @@ day_ninety_four AS (
   WHERE snapshot_day_of_fiscal_quarter = 4 -- creates day 94
 ),
 
+-- bring together the daily snapshot data with snapshot day 94
 unioned AS (
 
   SELECT *
@@ -142,10 +145,12 @@ unioned AS (
 
 ),
 
+-- add on the movement categories to the daily data
 final AS (
 
   SELECT
-    *,
+    fourth_day_flag.*,
+    unioned.*,
     -- movement categories - since we are only looking at opps that were open and predicted to close this quarter, we can use the predicted close quarter on future days to categorize
     CASE
       WHEN close_fiscal_quarter_date > snapshot_fiscal_quarter_date AND is_eligible_open_pipeline THEN 'push'
@@ -160,6 +165,7 @@ final AS (
   LEFT JOIN unioned
     ON fourth_day_flag.starting_opp_id = unioned.dim_crm_opportunity_id
       AND fourth_day_flag.starting_snapshot_fiscal_quarter_date = unioned.snapshot_fiscal_quarter_date
+  -- this enables us to bring in the current fiscal year information to filter the data
   LEFT JOIN dim_date
     ON unioned.snapshot_date = dim_date.date_actual
   --past two years
