@@ -37,7 +37,7 @@ daily_spine AS (
     More information https://gitlab.com/gitlab-data/analytics/-/issues/14418#note_1134521216
   */
   WHERE date_actual::DATE >= '2020-02-01'
-    AND date_actual <= CURRENT_DATE
+    AND date_actual < CURRENT_DATE
     {% if is_incremental() %}
       AND date_actual >= (SELECT MAX(snapshot_date) FROM {{ this }})
     {% endif %}
