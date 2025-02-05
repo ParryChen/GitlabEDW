@@ -16,7 +16,7 @@ from gitlabdata.orchestration_utils import query_executor, execute_query_str
 
 
 # Set logging defaults
-logging.basicConfig(stream=sys.stdout, level=10)  # set level=10 for DEBUG
+logging.basicConfig(stream=sys.stdout, level=20)  # set level=10 for DEBUG
 
 
 class SnowflakeManager:
