@@ -4,6 +4,7 @@
     )
 }}
 
+-- some comment
 WITH
 source AS (
   SELECT * FROM
