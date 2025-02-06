@@ -34,5 +34,5 @@ WITH prep_namespace_plan_hist AS (
     created_by="@mpeychet_",
     updated_by="@mpeychet_",
     created_date="2021-05-30",
-    updated_date="2021-05-30"
+    updated_date="2011-05-30"
 ) }}
