@@ -4,7 +4,8 @@ DBT_REFERENCE= "curl https://dbt.gitlabdata.com/manifest.json -o reference_state
 GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
 DBT_DEV_STATE=--state reference_state
 DEV_LOCAL_CHANGES:=$(shell { git diff --name-only $(GIT_BRANCH_BASE) ; git ls-files --other --exclude-standard ; })
-CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
+CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD )
+
 
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
