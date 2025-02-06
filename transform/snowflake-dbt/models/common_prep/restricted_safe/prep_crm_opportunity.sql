@@ -1470,7 +1470,7 @@ LEFT JOIN cw_base
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@jonglee1218",
+    updated_by="@rkohnke",
     created_date="2022-02-23",
-    updated_date="2025-02-05"
+    updated_date="2024-09-20"
 ) }}
