@@ -319,4 +319,4 @@ test-diff:
   stage: 🛠 dbt Misc 
   script:
     - set +e
-    - make make show-diff
+    - make show-diff
