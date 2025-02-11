@@ -11,10 +11,10 @@ cte_ns_explode AS (
     namespace_id,
     ultimate_parent_id,
     upstream_lineage,
-    s.value AS lineage_namespace,
-    s.index AS rn
+    s.value                                             AS lineage_namespace,
+    s.index                                             AS rn
   FROM {{ ref('gitlab_dotcom_namespace_lineage_scd') }},
-    LATERAL FLATTEN(upstream_lineage, OUTER => TRUE) AS s
+    LATERAL FLATTEN(upstream_lineage, OUTER => TRUE)    AS s
   WHERE is_current
 
 ),
@@ -29,7 +29,8 @@ cte_ns_get_path AS (
     rn,
     b.namespace_path
   FROM cte_ns_explode AS a
-  LEFT JOIN {{ ref('dim_namespace') }} AS b ON a.lineage_namespace = b.dim_namespace_id
+  LEFT JOIN {{ ref('dim_namespace') }} AS b
+    ON a.lineage_namespace = b.dim_namespace_id
 
 ),
 
@@ -54,7 +55,7 @@ namespaces AS (
     namespace_id,
     ultimate_parent_id,
     upstream_lineage,
-    ARRAY_TO_STRING(regroup, '/') AS full_group_path
+    ARRAY_TO_STRING(regroup, '/')                       AS full_group_path
   FROM cte_ns_restructure
 
 ),
@@ -62,9 +63,9 @@ namespaces AS (
 product_categories_yml_base AS (
 
   SELECT DISTINCT
-    LOWER(group_name)                                                         AS group_name,
-    REPLACE(LOWER(stage_section) ,'_',' ')                                    AS section_name,
-    LOWER(stage_display_name)                                                 AS stage_name,
+    LOWER(group_name)                                   AS group_name,
+    REPLACE(LOWER(stage_section), '_', ' ')             AS section_name,
+    LOWER(stage_display_name)                           AS stage_name,
     IFF(group_name LIKE '%::%', SPLIT_PART(LOWER(group_name), '::', 1), NULL) AS root_name
   FROM {{ ref('stages_groups_yaml_source') }}
   WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM {{ ref('stages_groups_yaml_source') }})
@@ -80,7 +81,7 @@ product_categories_yml AS (
   FROM product_categories_yml_base
   UNION ALL
   SELECT DISTINCT
-    root_name AS group_name,
+    root_name                                           AS group_name,
     section_name,
     stage_name
   FROM product_categories_yml_base
@@ -101,34 +102,31 @@ milestones AS (
   SELECT
     *,
     CASE
-      WHEN group_id in (9970,6543)
+      WHEN group_id IN (9970, 6543)
         AND start_date <= DATEADD('month', 1, CURRENT_DATE)
-        AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+') THEN
+        AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+') THEN TRUE
+      ELSE FALSE
+    END                                                 AS is_product_relevant_milestone,
+    CASE
+      WHEN is_product_relevant_milestone = TRUE THEN
         DENSE_RANK() OVER (
-          PARTITION BY
-            IFF(
-              group_id in (9970,6543)
-              AND start_date <= DATEADD('month', 1, CURRENT_DATE)
-              AND REGEXP_LIKE(milestone_title, '\\d+\.\\d+'),
-              1,
-              0
-            )
-          ORDER BY
-            start_date DESC
+          PARTITION BY is_product_relevant_milestone
+          ORDER BY start_date DESC
         )
-    END AS milestone_recency
+    END                                                 AS milestone_recency
   FROM {{ ref('gitlab_dotcom_milestones') }}
 
 ),
 
 workflow_labels AS (
 
-  SELECT * FROM {{ ref('engineering_analytics_workflow_labels') }}
+  SELECT *
+  FROM {{ ref('engineering_analytics_workflow_labels') }}
 
 ),
 
 excluded_project_path AS (
-  SELECT 'team-tasks' AS project_path
+  SELECT 'team-tasks'                                   AS project_path
   UNION
   SELECT 'ux-research'
   UNION
@@ -165,66 +163,84 @@ issue_note_move AS (
 final AS (
 
   SELECT
-    internal_issues.issue_id                                                                                                                                                                                                                                                                            AS issue_id,
-    internal_issues.issue_iid                                                                                                                                                                                                                                                                           AS issue_iid,
-    internal_issues.author_id                                                                                                                                                                                                                                                                           AS author_id,
+    internal_issues.issue_id                            AS issue_id,
+    internal_issues.issue_iid                           AS issue_iid,
+    internal_issues.author_id                           AS author_id,
     IFF(
-      bots.dim_user_id IS NOT NULL OR internal_issues.author_id = 1786152 OR ARRAY_CONTAINS('automation:bot-authored'::VARIANT, internal_issues.labels),
-      TRUE, FALSE
-    )                                                                                                                                                                                                                                                                                                   AS is_created_by_bot,
-    internal_issues.project_id                                                                                                                                                                                                                                                                          AS project_id,
-    internal_issues.issue_created_at                                                                                                                                                                                                                                                                    AS created_at,
-    internal_issues.issue_updated_at                                                                                                                                                                                                                                                                    AS updated_at,
-    internal_issues.issue_closed_at                                                                                                                                                                                                                                                                     AS closed_at,
+      bots.dim_user_id IS NOT NULL
+      OR internal_issues.author_id = 1786152
+      OR ARRAY_CONTAINS('automation:bot-authored'::VARIANT, internal_issues.labels),
+      TRUE,
+      FALSE
+    )                                                   AS is_created_by_bot,
+    internal_issues.project_id                          AS project_id,
+    internal_issues.issue_created_at                    AS created_at,
+    internal_issues.issue_updated_at                    AS updated_at,
+    internal_issues.issue_closed_at                     AS closed_at,
     internal_issues.state,
-    DATE_TRUNC('month', internal_issues.issue_created_at)::DATE                                                                                                                                                                                                                                         AS created_month,
-    DATE_TRUNC('month', internal_issues.issue_closed_at)::DATE                                                                                                                                                                                                                                          AS closed_month,
-    IFF(internal_issues.issue_closed_at > internal_issues.issue_created_at, ROUND(TIMESTAMPDIFF(HOURS, internal_issues.issue_created_at, internal_issues.issue_closed_at) / 24, 2), 0)                                                                                                                  AS days_to_close,
-    internal_issues.issue_title                                                                                                                                                                                                                                                                         AS issue_title,
-    internal_issues.issue_description                                                                                                                                                                                                                                                                   AS issue_description,
-    internal_issues.milestone_id                                                                                                                                                                                                                                                                        AS milestone_id,
-    milestones.milestone_title                                                                                                                                                                                                                                                                          AS milestone_title,
-    milestones.milestone_description                                                                                                                                                                                                                                                                    AS milestone_description,
-    milestones.start_date                                                                                                                                                                                                                                                                               AS milestone_start_date,
-    milestones.due_date                                                                                                                                                                                                                                                                                 AS milestone_due_date,
-    internal_issues.weight                                                                                                                                                                                                                                                                              AS weight,
-    internal_issues.namespace_id                                                                                                                                                                                                                                                                        AS namespace_id,
-    internal_issues.ultimate_parent_id                                                                                                                                                                                                                                                                  AS ultimate_parent_id,
+    DATE_TRUNC('month', internal_issues.issue_created_at)::DATE AS created_month,
+    DATE_TRUNC('month', internal_issues.issue_closed_at)::DATE AS closed_month,
+    IFF(
+      internal_issues.issue_closed_at > internal_issues.issue_created_at,
+      ROUND(TIMESTAMPDIFF(HOURS, internal_issues.issue_created_at, internal_issues.issue_closed_at) / 24, 2),
+      0
+    )                                                   AS days_to_close,
+    internal_issues.issue_title                         AS issue_title,
+    internal_issues.issue_description                   AS issue_description,
+    internal_issues.milestone_id                        AS milestone_id, --latest milestone
+    milestones.milestone_title                          AS milestone_title,
+    milestones.milestone_description                    AS milestone_description,
+    milestones.start_date                               AS milestone_start_date,
+    milestones.due_date                                 AS milestone_due_date,
+    internal_issues.weight                              AS weight,
+    internal_issues.namespace_id                        AS namespace_id,
+    internal_issues.ultimate_parent_id                  AS ultimate_parent_id,
     internal_issues.sprint_id,
-    internal_issues.labels                                                                                                                                                                                                                                                                              AS labels,
-    ARRAY_TO_STRING(internal_issues.labels, '|')                                                                                                                                                                                                                                                        AS masked_label_title,
-    ARRAY_CONTAINS('community contribution'::VARIANT, internal_issues.labels)                                                                                                                                                                                                                           AS is_community_contribution,
-    ARRAY_CONTAINS('sus::impacting'::VARIANT, internal_issues.labels)                                                                                                                                                                                                                                   AS is_sus_impacting,
-    ARRAY_CONTAINS('corrective action'::VARIANT, internal_issues.labels)                                                                                                                                                                                                                                AS is_corrective_action,
-    internal_issues.priority_tag                                                                                                                                                                                                                                                                        AS priority_label,
-    internal_issues.severity_tag                                                                                                                                                                                                                                                                        AS severity_label,
+    internal_issues.labels                              AS labels,
+    ARRAY_TO_STRING(internal_issues.labels, '|')        AS masked_label_title,
+    ARRAY_CONTAINS('community contribution'::VARIANT, internal_issues.labels) AS is_community_contribution,
+    ARRAY_CONTAINS('sus::impacting'::VARIANT, internal_issues.labels) AS is_sus_impacting,
+    ARRAY_CONTAINS('corrective action'::VARIANT, internal_issues.labels) AS is_corrective_action,
+    internal_issues.priority_tag                        AS priority_label,
+    internal_issues.severity_tag                        AS severity_label,
     CASE
-      WHEN ARRAY_CONTAINS('group::gitaly::cluster'::VARIANT, internal_issues.labels)
-        THEN 'gitaly::cluster'
-      WHEN ARRAY_CONTAINS('group::gitaly::git'::VARIANT, internal_issues.labels)
-        THEN 'gitaly::git'
-      WHEN ARRAY_CONTAINS('group::distribution::build'::VARIANT, internal_issues.labels)
-        THEN 'distribution::build'
-      WHEN ARRAY_CONTAINS('group::distribution::deploy'::VARIANT, internal_issues.labels)
-        THEN 'distribution::deploy'
-      WHEN ARRAY_CONTAINS('group::distribution::operate'::VARIANT, internal_issues.labels)
-        THEN 'distribution::operate'
+      WHEN ARRAY_CONTAINS('group::gitaly::cluster'::VARIANT, internal_issues.labels) THEN 'gitaly::cluster'
+      WHEN ARRAY_CONTAINS('group::gitaly::git'::VARIANT, internal_issues.labels) THEN 'gitaly::git'
+      WHEN ARRAY_CONTAINS('group::distribution::build'::VARIANT, internal_issues.labels) THEN 'distribution::build'
+      WHEN ARRAY_CONTAINS('group::distribution::deploy'::VARIANT, internal_issues.labels) THEN 'distribution::deploy'
+      WHEN ARRAY_CONTAINS('group::distribution::operate'::VARIANT, internal_issues.labels) THEN 'distribution::operate'
       ELSE
-        IFF(REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bgroup::*([^,]*)'), 'group::', '') IN (SELECT group_name FROM product_categories_yml), REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bgroup::*([^,]*)'), 'group::', ''), 'undefined')
-    END                                                                                                                                                                                                                                                                                                 AS group_label,
-    IFF(REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bsection::*([^,]*)'), 'section::', '') IN (SELECT section_name FROM product_categories_yml), REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bsection::*([^,]*)'), 'section::', ''), 'undefined') AS section_label,
-    IFF(REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bdevops::*([^,]*)'), 'devops::', '') IN (SELECT stage_name FROM product_categories_yml), REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bdevops::*([^,]*)'), 'devops::', ''), 'undefined')       AS stage_label,
-    IFF(REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\btype::*([^,]*)'), 'type::', '') IN ('bug', 'feature', 'maintenance'), REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\btype::*([^,]*)'), 'type::', ''), 'undefined')
-      AS type_label,
+        IFF(
+          REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bgroup::*([^,]*)'), 'group::', '')
+          IN (SELECT group_name FROM product_categories_yml),
+          REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bgroup::*([^,]*)'), 'group::', ''),
+          'undefined'
+        )
+    END                                                 AS group_label,
+    IFF(
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bsection::*([^,]*)'), 'section::', '')
+      IN (SELECT section_name FROM product_categories_yml),
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bsection::*([^,]*)'), 'section::', ''),
+      'undefined'
+    )                                                   AS section_label,
+    IFF(
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bdevops::*([^,]*)'), 'devops::', '')
+      IN (SELECT stage_name FROM product_categories_yml),
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bdevops::*([^,]*)'), 'devops::', ''),
+      'undefined'
+    )                                                   AS stage_label,
+    IFF(
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\btype::*([^,]*)'), 'type::', '')
+      IN ('bug', 'feature', 'maintenance'),
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\btype::*([^,]*)'), 'type::', ''),
+      'undefined'
+    )                                                   AS type_label,
     CASE
-      WHEN type_label = 'bug'
-        THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bbug::*([^,]*)'), 'undefined')
-      WHEN type_label = 'maintenance'
-        THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bmaintenance::*([^,]*)'), 'undefined')
-      WHEN type_label = 'feature'
-        THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bfeature::*([^,]*)'), 'undefined')
+      WHEN type_label = 'bug' THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bbug::*([^,]*)'), 'undefined')
+      WHEN type_label = 'maintenance' THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bmaintenance::*([^,]*)'), 'undefined')
+      WHEN type_label = 'feature' THEN COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bfeature::*([^,]*)'), 'undefined')
       ELSE 'undefined'
-    END                                                                                                                                                                                                                                                                                                 AS subtype_label,
+    END                                                 AS subtype_label,
     COALESCE(
       COALESCE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bbug::*([^,]*)'), 'undefined') = 'bug::vulnerability' --change requested by James & Darva correct way to label vulnerability issues
       AND internal_issues.namespace_id NOT IN (5821789, 1819570, 1986712, 2139148, 4955423, 3786502)
@@ -239,32 +255,46 @@ final AS (
       AND NOT ARRAY_CONTAINS('vulnerability::vendor package::fix unavailable'::VARIANT, internal_issues.labels)
       AND NOT ARRAY_CONTAINS('vulnerability::vendor base container::will not be fixed'::VARIANT, internal_issues.labels)
       AND NOT ARRAY_CONTAINS('vulnerability::vendor base container::fix unavailable'::VARIANT, internal_issues.labels)
-      AND NOT ARRAY_CONTAINS('featureflag::disabled'::VARIANT, internal_issues.labels), FALSE
-    )                                                                                                                                                                                                                                                                                                   AS is_security,
-    IFF(REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bworkflow::*([^,]*)'), 'workflow::', '') IN (SELECT workflow_label FROM workflow_labels), REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bworkflow::*([^,]*)'), 'workflow::', ''), 'undefined')  AS workflow_label,
-    IFF(ARRAY_CONTAINS('infradev'::VARIANT, internal_issues.labels), TRUE, FALSE)                                                                                                                                                                                                                       AS is_infradev,
-    IFF(ARRAY_CONTAINS('fedramp::vulnerability'::VARIANT, internal_issues.labels), TRUE, FALSE)                                                                                                                                                                                                         AS fedramp_vulnerability,
-    projects.visibility_level                                                                                                                                                                                                                                                                           AS visibility_level,
-    projects.project_path                                                                                                                                                                                                                                                                               AS project_path,
-    ns.full_group_path                                                                                                                                                                                                                                                                                  AS full_group_path,
-
+      AND NOT ARRAY_CONTAINS('featureflag::disabled'::VARIANT, internal_issues.labels),
+      FALSE
+    )                                                   AS is_security,
+    IFF(
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bworkflow::*([^,]*)'), 'workflow::', '')
+      IN (SELECT workflow_label FROM workflow_labels),
+      REPLACE(REGEXP_SUBSTR(ARRAY_TO_STRING(internal_issues.labels, ','), '\\bworkflow::*([^,]*)'), 'workflow::', ''),
+      'undefined'
+    )                                                   AS workflow_label,
+    IFF(ARRAY_CONTAINS('infradev'::VARIANT, internal_issues.labels), TRUE, FALSE) AS is_infradev,
+    IFF(ARRAY_CONTAINS('fedramp::vulnerability'::VARIANT, internal_issues.labels), TRUE, FALSE) AS fedramp_vulnerability,
+    projects.visibility_level                           AS visibility_level,
+    projects.project_path                               AS project_path,
+    ns.full_group_path                                  AS full_group_path,
     CASE
-      WHEN projects.visibility_level = 'public' AND internal_issues.issue_is_confidential = FALSE
-        THEN '[' || REPLACE(REPLACE(LEFT(internal_issues.issue_title, 64), '[', ''), ']', '') || '](https://gitlab.com/' || full_group_path || '/' || projects.project_path || '/-/issues/' || internal_issues.issue_iid || ')'
+      WHEN projects.visibility_level = 'public' AND internal_issues.issue_is_confidential = FALSE THEN
+        '[' || REPLACE(REPLACE(LEFT(internal_issues.issue_title, 64), '[', ''), ']', '') || '](https://gitlab.com/'
+        || full_group_path || '/' || projects.project_path || '/-/issues/' || internal_issues.issue_iid || ')'
       ELSE 'https://gitlab.com/' || full_group_path || '/' || projects.project_path || '/-/issues/' || internal_issues.issue_iid
-    END                                                                                                                                                                                                                                                                                                 AS url,
+    END                                                 AS url,
     internal_issues.is_part_of_product,
-    milestones.milestone_recency                                                                                                                                                                                                                                                                        AS milestone_recency,
+    milestones.milestone_recency                        AS milestone_recency,
     --this logic comes from [issues_by_milestone] sisense snippet
-    COALESCE(internal_issues.is_part_of_product AND internal_issues.namespace_id IN (6543, 9970) AND projects.project_path NOT IN (SELECT * FROM excluded_project_path) AND masked_label_title NOT LIKE '%type::ignore%' AND is_part_of_product AND group_label != 'undefined', FALSE)                  AS is_milestone_issue_reporting,
-    IFF(issue_note_move.note_id IS NOT NULL, TRUE, FALSE)                                                                                                                                                                                                                                               AS issue_is_moved,
-    issue_note_move.created_at                                                                                                                                                                                                                                                                          AS issue_moved_at,
+    COALESCE(
+      internal_issues.is_part_of_product
+      AND internal_issues.namespace_id IN (6543, 9970)
+      AND projects.project_path NOT IN (SELECT * FROM excluded_project_path)
+      AND masked_label_title NOT LIKE '%type::ignore%'
+      AND is_part_of_product
+      AND group_label != 'undefined',
+      FALSE
+    )                                                   AS is_milestone_issue_reporting,
+    IFF(issue_note_move.note_id IS NOT NULL, TRUE, FALSE) AS issue_is_moved,
+    issue_note_move.created_at                          AS issue_moved_at,
     internal_issues.epic_id,
     internal_issues.epic_title,
-    ARRAY_TO_STRING(internal_issues.epic_labels, '|')                                                                                                                                                                                                                                                   AS epic_labels,
+    ARRAY_TO_STRING(internal_issues.epic_labels, '|')   AS epic_labels,
     internal_issues.epic_state,
     internal_issues.issue_assignee_user_name,
-    ARRAY_CONTAINS('customer'::VARIANT, internal_issues.labels)                                                                                                                                                                                                                                         AS is_customer_related,
+    ARRAY_CONTAINS('customer'::VARIANT, internal_issues.labels) AS is_customer_related,
     internal_issues.issue_type,
     internal_issues.due_date
   FROM internal_issues
@@ -278,6 +308,7 @@ final AS (
     ON internal_issues.milestone_id = milestones.milestone_id
   LEFT JOIN issue_note_move
     ON internal_issues.issue_id = issue_note_move.noteable_id
+
 )
 
 SELECT *
