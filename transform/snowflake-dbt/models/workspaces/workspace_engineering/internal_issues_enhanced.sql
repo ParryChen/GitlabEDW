@@ -113,40 +113,8 @@ milestones AS (
           PARTITION BY is_product_relevant_milestone
           ORDER BY start_date DESC
         )
-    END                                                 AS milestone_recency,
-    CASE
-      WHEN is_product_relevant_milestone = TRUE THEN
-        LEAD(milestone_title) OVER (PARTITION BY group_id, is_product_relevant_milestone ORDER BY start_date)
-    END                                                 AS next_milestone_title,
-    CASE
-      WHEN is_product_relevant_milestone = TRUE THEN
-        LEAD(start_date) OVER (PARTITION BY group_id, is_product_relevant_milestone ORDER BY start_date)
-    END                                                 AS next_milestone_start_date,
-    CASE
-      WHEN is_product_relevant_milestone = TRUE THEN
-        LEAD(due_date) OVER (PARTITION BY group_id, is_product_relevant_milestone ORDER BY start_date)
-    END                                                 AS next_milestone_due_date
+    END                                                 AS milestone_recency
   FROM {{ ref('gitlab_dotcom_milestones') }}
-
-),
-
-issues_first_associated_with_milestones AS (
-  /*
-  This is assuming that an issue is always planned for the next milestone and not the current one
-  */
-
-  SELECT
-    issue_id,
-    first_associated_with_milestone_at,
-    milestones.next_milestone_title                     AS first_milestone_title,
-    milestones.next_milestone_start_date                AS first_milestone_start_date,
-    milestones.next_milestone_due_date                  AS first_milestone_due_date
-  FROM internal_issues
-  LEFT JOIN milestones
-    ON milestones.is_product_relevant_milestone = TRUE
-    AND internal_issues.first_associated_with_milestone_at::DATE BETWEEN milestones.start_date AND milestones.due_date
-    AND internal_issues.ultimate_parent_id = milestones.group_id
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY issue_id ORDER BY next_milestone_start_date)=1 --to get the earliest associated milestones when multiple milestones have overlapping start-end dates
 
 ),
 
@@ -224,10 +192,6 @@ final AS (
     milestones.milestone_description                    AS milestone_description,
     milestones.start_date                               AS milestone_start_date,
     milestones.due_date                                 AS milestone_due_date,
-    internal_issues.first_associated_with_milestone_at  AS first_associated_with_milestone_at, --first milestone added at 
-    issues_first_associated_with_milestones.first_milestone_title,
-    issues_first_associated_with_milestones.first_milestone_start_date,
-    issues_first_associated_with_milestones.first_milestone_due_date,
     internal_issues.weight                              AS weight,
     internal_issues.namespace_id                        AS namespace_id,
     internal_issues.ultimate_parent_id                  AS ultimate_parent_id,
@@ -344,8 +308,7 @@ final AS (
     ON internal_issues.milestone_id = milestones.milestone_id
   LEFT JOIN issue_note_move
     ON internal_issues.issue_id = issue_note_move.noteable_id
-  LEFT JOIN issues_first_associated_with_milestones
-    ON internal_issues.issue_id = issues_first_associated_with_milestones.issue_id
+
 )
 
 SELECT *
