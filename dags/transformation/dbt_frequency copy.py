@@ -2,6 +2,7 @@
 
 import os
 from datetime import datetime
+from croniter import croniter
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
@@ -73,29 +74,37 @@ dbt_secrets = [
 # DBs for which we need to run DBT snapshots,
 # De dupe model and DBT test on source and model.
 config_dict = {
-    "t_gitlab_customers_db": {
-        "dag_name": "t_gitlab_customers_db_dbt",
-        "dbt_name": "customers",
+    "dbt_24_hour": {
+        "dag_name": "dbt_24_hour",
+        "dbt_selector": "24_hour",
         "start_date": datetime(2022, 9, 12),
         "dbt_schedule_interval": "30 6 * * *",
-        "task_name": "t_customers",
+        "task_name": "dbt_24_hour",
         "description": "This DAG does incremental refresh of the gitlab customer database,run snapshot on source table and DBT test",
     },
-    "t_gitlab_com_db": {
-        "dag_name": "t_gitlab_com_db_dbt",
-        "dbt_name": "gitlab_dotcom",
+    "dbt_12_hour": {
+        "dag_name": "dbt_12_hour",
+        "dbt_selector": "12_hour",
         "start_date": datetime(2022, 9, 12),
-        "dbt_schedule_interval": "0 7,19 * * *",
-        "task_name": "t_gitlab_dotcom",
-        "description": "This DAG does Incremental Refresh gitlab.com source table,run snapshot on source table and DBT test ",
+        "dbt_schedule_interval": "30 6,18 * * *",
+        "task_name": "dbt_12_hour",
+        "description": "This DAG does incremental refresh of the gitlab customer database,run snapshot on source table and DBT test",
     },
-    "t_gitlab_ops_db": {
-        "dag_name": "t_gitlab_ops_db_dbt",
-        "dbt_name": "gitlab_ops",
+    "dbt_6_hour": {
+        "dag_name": "dbt_6_hour",
+        "dbt_selector": "6_hour",
         "start_date": datetime(2022, 9, 12),
-        "dbt_schedule_interval": "30 6 * * *",
-        "task_name": "t_gitlab_ops_db",
-        "description": "This DAG does Incremental Refresh gitlab ops database source table ,run snapshot on source table and DBT test",
+        "dbt_schedule_interval": "30 0,6,12,18 * * *",
+        "task_name": "dbt_6_hour",
+        "description": "This DAG does incremental refresh of the gitlab customer database,run snapshot on source table and DBT test",
+    },
+    "dbt_15_min": {
+        "dag_name": "dbt_15_min",
+        "dbt_selector": "15_min",
+        "start_date": datetime(2022, 9, 12),
+        "dbt_schedule_interval": "*/15 * * * *",
+        "task_name": "dbt_15_min",
+        "description": "This DAG does incremental refresh of the gitlab customer database,run snapshot on source table and DBT test",
     },
 }
 
@@ -109,46 +118,50 @@ dbt_dag_args = {
 }
 
 
-def dbt_tasks(dbt_module_name, dbt_task_name):
-    """Define all the DBT Task"""
-    # Snapshot source data
-    snapshot_cmd = f"""
-        {dbt_install_deps_nosha_cmd} &&
-        export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-        dbt snapshot --profiles-dir profile --target prod --select path:snapshots/{dbt_module_name} ; ret=$?;
-        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-        python ../../orchestration/upload_dbt_file_to_snowflake.py snapshots; exit $ret
+def dbt_evaluate_run_date(timestamp: datetime, exclude_schedule: str) -> bool:
     """
-    snapshot_task = KubernetesPodOperator(
-        **gitlab_defaults,
-        image=DBT_IMAGE,
-        task_id=f"{dbt_task_name}-source-snapshot",
-        trigger_rule="all_done",
-        name=f"{dbt_task_name}-source-snapshot",
-        secrets=dbt_secrets,
-        env_vars=gitlab_pod_env_vars,
-        arguments=[snapshot_cmd],
-        affinity=get_affinity("dbt"),
-        tolerations=get_toleration("dbt"),
-    )
+    Simple function written to exclude a given schedule, currently only checking against dates.
+    Designed to exclude the first Sundays of a given month from the schedule as this is the only date
+    the full refresh now runs on.
+    :param timestamp: Current run date
+    :param exclude_schedule: Cron schedule to exclude
+    :return: Bool, false if it is the first Sunday of the month.
+    """
+    next_run = croniter(exclude_schedule).get_next(datetime)
+    # Excludes the first sunday of every month, this is captured by the regular full refresh.
+    if next_run.date() == timestamp.date():
+        return True
+
+    return False
+
+
+# NB - Only the date is needed from this schedule, this is configured to exclude the first Sunday of the month
+exclusion_schedule = "* * * * SUN#1"
+
+
+def dbt_tasks(dbt_selector, dbt_task_name, dbt_full_refresh):
+    """Define all the DBT Task"""
 
     # Run de dupe / rename /scd model
-    model_run_cmd = f"""
+    model_build_cmd = f"""
         {dbt_install_deps_nosha_cmd} &&
         export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-        dbt run --profiles-dir profile --target prod --models +sources.{dbt_module_name} ; ret=$?;
-        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-        python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+        export DBT_EXCLUDE_RESOURCE_TYPES="test" &&
+        export DBT_PROFILES_DIR="profile" &&
+        export DBT_TARGET="prod" &&
+        export DBT_FULL_REFRESH={dbt_full_refresh} &&
+        dbt build --selector {dbt_selector} ; ret=$?;
+        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis; exit $ret
     """
-    dedupe_dbt_model_task = KubernetesPodOperator(
+    build_task = KubernetesPodOperator(
         **gitlab_defaults,
         image=DBT_IMAGE,
-        task_id=f"{dbt_task_name}-source-model-run",
+        task_id=f"{dbt_task_name}-build",
         trigger_rule="all_done",
-        name=f"{dbt_task_name}-source-model-run",
+        name=f"{dbt_task_name}-build",
         secrets=dbt_secrets,
         env_vars=gitlab_pod_env_vars,
-        arguments=[model_run_cmd],
+        arguments=[model_build_cmd],
         affinity=get_affinity("dbt"),
         tolerations=get_toleration("dbt"),
     )
@@ -156,11 +169,12 @@ def dbt_tasks(dbt_module_name, dbt_task_name):
     # Test all source models
     model_test_cmd = f"""
         {dbt_install_deps_nosha_cmd} &&
-        dbt test --profiles-dir profile --target prod --models +sources.{dbt_module_name} {run_command_test_exclude} ; ret=$?;
-        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-        python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
+        export DBT_PROFILES_DIR="profile" &&
+        export DBT_TARGET="prod" &&
+        dbt test --selector {dbt_selector} ; ret=$?;
+        montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis; exit $ret
     """
-    source_schema_model_test = KubernetesPodOperator(
+    test_task = KubernetesPodOperator(
         **gitlab_defaults,
         image=DBT_IMAGE,
         task_id=f"{dbt_task_name}-model-test",
@@ -173,7 +187,7 @@ def dbt_tasks(dbt_module_name, dbt_task_name):
         tolerations=get_toleration("dbt"),
     )
 
-    return snapshot_task, dedupe_dbt_model_task, source_schema_model_test
+    return build_task, test_task
 
 
 # Loop through each config_dict and generate a DAG
@@ -189,15 +203,15 @@ for source_name, config in config_dict.items():
     )
 
     with dbt_transform_dag:
-        dbt_name = f"{config['dbt_name']}"
+        dbt_selector = f"{config['dbt_selector']}"
         dbt_task_identifier = f"{config['task_name']}"
+        dbt_full_refresh = dbt_evaluate_run_date(datetime.now(), exclusion_schedule)
         (
-            dbt_snapshot_task,
-            dbt_dedupe_model_run,
-            dbt_source_schema_model_test,
-        ) = dbt_tasks(dbt_name, dbt_task_identifier)
+            dbt_build_task,
+            dbt_test_task,
+        ) = dbt_tasks(dbt_selector, dbt_task_identifier, dbt_full_refresh)
 
     # DAG flow using 3 DBT steps
-    dbt_snapshot_task >> dbt_dedupe_model_run >> dbt_source_schema_model_test
+    dbt_build_task >> dbt_test_task
 
     globals()[f"{config['dag_name']}"] = dbt_transform_dag
