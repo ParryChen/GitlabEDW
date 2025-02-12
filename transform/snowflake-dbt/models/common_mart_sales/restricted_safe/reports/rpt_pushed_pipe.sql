@@ -1,7 +1,7 @@
 WITH mart_crm_opportunity_daily_snapshot AS (
 
     SELECT *
-    FROM prod.restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot
+    FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
     WHERE snapshot_fiscal_year >= current_fiscal_year - 1
         AND close_fiscal_year >= current_fiscal_year - 2
 )
@@ -9,7 +9,7 @@ WITH mart_crm_opportunity_daily_snapshot AS (
    , dim_date AS (
 
     SELECT *
-    FROM prod.common.dim_date
+    FROM {{ ref('dim_date') }}
 )
 
 -- find all of the opportunities that are open and projected to close as of day 4
