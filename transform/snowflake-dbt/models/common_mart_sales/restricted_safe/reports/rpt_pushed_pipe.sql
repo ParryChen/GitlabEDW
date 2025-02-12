@@ -267,4 +267,4 @@ WITH mart_crm_opportunity_daily_snapshot AS (
 )
 
 SELECT *
-FROM movement_categories;
+FROM movement_categories
