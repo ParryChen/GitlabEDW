@@ -115,7 +115,7 @@ day_nintey_four AS (
 ),
 
 -- this provides one more row for each opportunity, per quarter, so we always have a 'day 94' for every opportunity in the spine
-day_ninetey_four_spine AS (
+day_ninety_four_spine AS (
 
   SELECT
     fourth_day_opportunities.starting_opp_id  AS opportunity_id,
@@ -154,7 +154,7 @@ opp_day_spine AS (
   UNION ALL
 
   SELECT *
-  FROM day_ninetey_four_spine
+  FROM day_ninety_four_spine
 ),
 
 -- creating the daily data to join with the spine - it needs to be its own CTE to handle opps that get deleted. Need to filter out the debook opps before the data gets joined to the spine, so we dont lose those records in the spine
