@@ -1,7 +1,6 @@
 """ This file contains common operators/functions to be used across multiple DAGs """
 
 import os
-import pathlib
 import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Dict, List
@@ -30,31 +29,9 @@ else:
 SSH_REPO = "git@gitlab.com:gitlab-data/analytics.git"
 HTTP_REPO = "https://gitlab.com/gitlab-data/analytics.git"
 DATA_IMAGE = "registry.gitlab.com/gitlab-data/data-image/data-image:v1.0.31"
-DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
+DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12"
 DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
-ANALYST_IMAGE = "registry.gitlab.com/gitlab-data/analyst-image:v0.0.2"
-
-SALES_ANALYTICS_NOTEBOOKS_PATH = "analytics/sales_analytics_notebooks"
-# Needed to find the correct drives as the path when running in cloud in the latest Airflow is different
-AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH = f"{REPO_BASE_PATH}/sales_analytics_notebooks"
-
-
-def get_sales_analytics_notebooks(frequency: str) -> Dict:
-    notebooks = []
-    fileNames = []
-
-    path = pathlib.Path(f"{AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH}/{frequency}/")
-
-    for file in path.rglob("*.ipynb"):
-        relative_path = file.relative_to(AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH)
-        notebooks.append(relative_path.as_posix())
-        expanded_name = (
-            str(relative_path.parent).replace("/", "_") + "_" + relative_path.stem
-        )
-        fileNames.append(expanded_name)
-
-    return dict(zip(notebooks, fileNames))
 
 
 analytics_pipelines_dag = [
@@ -66,14 +43,7 @@ analytics_pipelines_dag = [
     "dbt_snowplow_backfill_specific_model",
     "dbt_snowplow_full_refresh",
     "t_prep_dotcom_usage_events_backfill",
-    "dbt_six_hourly",
-]
-
-sales_analytics_pipelines_dag = [
-    "sales_analytics_daily_notebooks",
-    "sales_analytics_weekly_notebooks",
-    "sales_analytics_monthly_notebooks",
-    "sales_analytics_quarterly_notebooks",
+    "dbt_sfdc_validation_and_run",
 ]
 
 
@@ -175,8 +145,6 @@ def slack_defaults(context, task_type):
     if task_type == "failure":
         if dag_id in analytics_pipelines_dag:
             slack_channel = "#analytics-pipelines"
-        elif dag_id in sales_analytics_pipelines_dag:
-            slack_channel = "#sales-analytics-pipelines"
         else:
             slack_channel = dag_context.params.get(
                 "slack_channel_override", "#data-pipelines"
@@ -222,8 +190,6 @@ def slack_webhook_conn(slack_channel):
         slack_webhook = Variable.get("AIRFLOW_VAR_ANALYTICS_PIPELINES")
     elif slack_channel == "#data-science-pipelines":
         slack_webhook = Variable.get("AIRFLOW_VAR_DATA_SCIENCE_PIPELINES")
-    elif slack_channel == "#sales-analytics-pipelines":
-        slack_webhook = Variable.get("AIRFLOW_VAR_SALES_ANALYTICS_PIPELINES")
     else:
         slack_webhook = Variable.get("AIRFLOW_VAR_DATA_PIPELINES")
     airflow_http_con_id = Variable.get("AIRFLOW_VAR_SLACK_CONNECTION")
@@ -277,7 +243,8 @@ def number_of_dbt_threads_argument(number_of_threads):
 
 
 container_resources = k8s.V1ResourceRequirements(
-    requests={"memory": "1Gi", "cpu": "500m"}
+    requests={"memory": "2Gi", "cpu": "1000m"},
+    limits={"memory": "10Gi", "cpu": "2000m"},
 )
 
 # GitLab default settings for all DAGs
@@ -507,7 +474,7 @@ def generate_namespace_task(
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,
@@ -588,7 +555,6 @@ def get_date(parameters, date_param: str) -> datetime:
 
 
 def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
-
     """
     Generate tasks for back-filling DAG start from Monday,
     as the original pipeline run on Monday
@@ -609,7 +575,7 @@ def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> N
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,

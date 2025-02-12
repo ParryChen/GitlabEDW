@@ -20,6 +20,15 @@ clean-targets:
     - "target"
     - "dbt_packages"
 
+# =====
+# dbt Flags
+# =====
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: true
+  partial_parse: true
+
 # ======
 # Snowflake Configs
 # ======
@@ -249,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -357,6 +370,12 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      mailgun:
+        +schema: sensitive
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       marketo:
         +schema: marketo
         sensitive:
@@ -426,6 +445,9 @@ models:
 
       tableau_cloud:
         +schema: tableau_cloud
+
+      tableau_fivetran:
+        +schema: tableau_fivetran
 
       thanos:
         +materialized: table
@@ -840,6 +862,9 @@ snapshots:
       +tags: ["daily"]
 
     sheetload:
+      +tags: ["daily"]
+
+    tableau_cloud:
       +tags: ["daily"]
 
     workday:

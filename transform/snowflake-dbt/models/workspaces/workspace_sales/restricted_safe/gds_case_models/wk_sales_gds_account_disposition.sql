@@ -9,7 +9,7 @@ mart_arr_all AS (
   SELECT * 
   FROM {{ ref('mart_arr_with_zero_dollar_charges') }}
 ),
-
+--test
 billing_accounts AS (
   SELECT DISTINCT
     dim_crm_account_id,
@@ -74,10 +74,10 @@ existing_duo_trial AS (
 duo_on_sub AS (
   SELECT DISTINCT
     dim_crm_account_id,
-    dim_subscription_id,
-    product_rate_plan_name,
-    subscription_end_month                                          AS auto_renewal_sub_end_month,
-    turn_on_auto_renewal,
+    -- dim_subscription_id,
+    -- product_rate_plan_name,
+    -- subscription_end_month                                          AS auto_renewal_sub_end_month,
+    -- turn_on_auto_renewal,
     COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS is_duo
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
@@ -258,7 +258,7 @@ opportunity_renewal_prep AS (
     RANK() OVER (PARTITION BY dim_crm_account_id, close_date,arr_basis_for_clari ORDER BY created_date DESC) AS
 duplicate_renewal_order
   FROM wk_sales_gds_opportunities
-  WHERE sales_type = 'Renewal'
+  WHERE subscription_type = 'Renewal'
     AND is_closed = FALSE
     AND close_date > CURRENT_DATE
     AND arr_basis_for_clari > 0
@@ -278,7 +278,7 @@ opportunity_renewal_output AS (
 --     RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date DESC)          AS close_date_rank_order,
 --     RANK() OVER (PARTITION BY dim_crm_account_id, close_date ORDER BY net_arr DESC) AS close_date_multiple_narr_order
 --   FROM wk_sales_gds_opportunities
---   WHERE sales_type = 'Add-On Business'
+--   WHERE subscription_type = 'Add-On Business'
 --     AND is_closed
 --     AND is_won
 --     AND net_arr > 0
@@ -365,7 +365,7 @@ final_disposition AS (
     ON account_case_flags.dim_crm_account_id = existing_duo_trial.dim_crm_account_id
   LEFT JOIN duo_on_sub
     ON account_case_flags.dim_crm_account_id = duo_on_sub.dim_crm_account_id
-      AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
+--      AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
 )
 
 {{ dbt_audit(

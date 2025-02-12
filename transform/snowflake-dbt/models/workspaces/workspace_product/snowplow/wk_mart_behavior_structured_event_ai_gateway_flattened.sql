@@ -262,8 +262,14 @@ Filters:
     flattened_with_installation_id.gsc_correlation_id,
     flattened_with_installation_id.gsc_extra,
     flattened_with_installation_id.gsc_instance_version,
-    dim_app_release_major_minor.major_minor_version                           AS enabled_by_major_minor_version_at_event_time, 
-    dim_app_release_major_minor.major_minor_version_num                       AS enabled_by_major_minor_version_num_at_event_time, 
+    dim_app_release_major_minor.major_minor_version                           AS enabled_by_major_minor_version_at_event_time,
+    dim_app_release_major_minor.major_minor_version_num                       AS enabled_by_major_minor_version_num_at_event_time,
+    flattened_with_installation_id.interface,
+    flattened_with_installation_id.client_type,
+    flattened_with_installation_id.client_name,
+    flattened_with_installation_id.client_version,
+    flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.gsc_is_gitlab_team_member,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -374,6 +380,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2024-10-23"
+    updated_date="2025-01-21"
 ) }}
 

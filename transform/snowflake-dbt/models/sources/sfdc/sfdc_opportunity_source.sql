@@ -1,5 +1,5 @@
 {{ config(
-    tags=["mnpi", "six_hourly"]
+    tags=["mnpi"]
 ) }}
 
 /*
@@ -62,9 +62,10 @@ renamed AS (
     iqm_submitted_by_role__c                                                         AS iqm_submitted_by_role,
 
     type                                                                             AS sales_type,
+    type                                                                             AS subscription_type,
     {{ sfdc_source_buckets('leadsource') }}
     stagename                                                                        AS stage_name,
-    {{ deal_path_cleaning('deal_path__c') }}                                                                                  AS deal_path,
+    {{ deal_path_cleaning('deal_path__c') }}                                         AS deal_path,
 
     -- opportunity information
     acv_2__c                                                                         AS acv,
@@ -115,6 +116,7 @@ renamed AS (
     user_segment_o__c                                                                AS user_segment,
     start_date__c::DATE                                                              AS subscription_start_date,
     end_date__c::DATE                                                                AS subscription_end_date,
+    subscription_renewal_date__c::DATE                                               AS subscription_renewal_date,
     NULL                                                                             AS true_up_value,
     order_type_live__c                                                               AS order_type_current,
     order_type_test__c                                                               AS order_type_stamped,
@@ -146,6 +148,7 @@ renamed AS (
       ELSE user_segment_stamped
     END                                                                              AS user_segment_stamped_grouped,
     stamped_user_geo__c                                                              AS user_geo_stamped,
+    IFF(LOWER({{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }}) = LOWER('pubsec'),CONCAT(stamped_user_geo__c, '-', UPPER({{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }})), stamped_user_geo__c) AS user_geo_pubsec_segment_stamped,
     stamped_user_region__c                                                           AS user_region_stamped,
     stamped_user_area__c                                                             AS user_area_stamped,
     {{ sales_segment_region_grouped('user_segment_stamped', 'user_geo_stamped', 'user_region_stamped') }}

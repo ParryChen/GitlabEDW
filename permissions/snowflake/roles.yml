@@ -1,11 +1,11 @@
 version: '1.0'
 databases:
   - atlan_pov_prep:
-      shared: true
+      shared: false
   - atlan_pov_prod:
-      shared: true
+      shared: false
   - atlan_pov_raw:
-      shared: true
+      shared: false
   - covid19:
       shared: true
   - prep:
@@ -20,6 +20,8 @@ databases:
       shared: false
   - zoominfo_inbound:
       shared: true
+  - zuora_snow_usw2_prod_001_zuora_inhevie:
+      shared: true
   - monte_carlo:
       shared: true
   - feature_store:
@@ -27,6 +29,10 @@ databases:
   - abright_prod:
       shared: false
   - abright_prep:
+      shared: false
+  - ajammers_prod:
+      shared: false
+  - ajammers_prep:
       shared: false
   - anelson_prod:
       shared: false
@@ -62,6 +68,10 @@ databases:
       shared: false
   - dpeterson_prep:
       shared: false
+  - dnel_prod:
+      shared: false
+  - dnel_prep:
+      shared: false
   - dvanrooijen_prod:
       shared: false
   - dvanrooijen_prep:
@@ -77,6 +87,10 @@ databases:
   - jcaine_prod:
       shared: false
   - jcaine_prep:
+      shared: false
+  - jkim_prod:
+      shared: false
+  - jkim_prep:
       shared: false
   - jpeguero_prod:
       shared: false
@@ -137,10 +151,6 @@ databases:
   - mvilain_prod:
       shared: false
   - mvilain_prep:
-      shared: false
-  - mwawrzyniak_prod:
-      shared: false
-  - mwawrzyniak_prep:
       shared: false
   - nhervas_prod:
       shared: false
@@ -208,10 +218,6 @@ databases:
       shared: false
   - usinghal_prep:
       shared: false
-  - vhempel_prod:
-      shared: false
-  - vhempel_prep:
-      shared: false
   - vmaheshwari_prod:
       shared: false
   - vmaheshwari_prep:
@@ -220,12 +226,12 @@ databases:
       shared: false
   - vprakash_prep:
       shared: false
-  - snowplow_stg_test_ved_prep:
-      shared: true
-  - snowplow_stg_test_ved_prod:
-      shared: true
-  - snowplow_stg_test_ved_raw:
-      shared: true
+  - snowplow_stg_prep:
+      shared: false
+  - snowplow_stg_prod:
+      shared: false
+  - snowplow_stg_raw:
+      shared: false
   - kvasireddy_prod:
       shared: false
   - kvasireddy_prep:
@@ -366,6 +372,7 @@ roles:
         - snapshots
         - snowflake_db
         - static
+        - tableau_backend
         - tableau_cloud
         - airflow_stitch
         - entitlement
@@ -450,9 +457,7 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -529,10 +534,8 @@ roles:
         - dbt_analytics_sensitive
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -541,6 +544,8 @@ roles:
         - version_db
         - workday_hcm
         - workday_hcm_sandbox
+        - workday_hcm_sandbox_workday
+        - workday_hcm_sandbox_stg_workday
         - zendesk
         - zuora
         - zuora_central_sandbox
@@ -556,8 +561,6 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -605,7 +608,10 @@ roles:
   - data_manager:
       warehouses:
         - dev_xs
+        - dev_s
+        - dev_m
         - dev_l
+        - dev_xl
       member_of:
         - analyst_core
         - analyst_engineering
@@ -684,6 +690,7 @@ roles:
         - transformer
         - snowflake_db
         - static_admin
+        - zuora_revenue_secure_share
         - zoominfo
       warehouses:
         - dev_l
@@ -771,6 +778,7 @@ roles:
           - raw.tap_postgres
           - raw.qualtrics_mailing_list
           - raw.version_db
+          - snowplow_stg_raw.snowplow
         tables:
           - raw.bamboohr.*
           - raw.demandbase.*
@@ -785,6 +793,7 @@ roles:
           - raw.snowflake_imports.*
           - raw.qualtrics_mailing_list.*
           - raw.version_db.*
+          - snowplow_stg_raw.snowplow.*
       privileges:
         databases:
           read:
@@ -794,6 +803,7 @@ roles:
           write:
             - prod
             - raw
+            - snowplow_stg_raw
         schemas:
           read:
             - prep.gitlab_dotcom
@@ -811,6 +821,7 @@ roles:
           write:
             - prod.boneyard
             - raw.*
+            - snowplow_stg_raw.snowplow
         tables:
           read:
             - prep.gitlab_dotcom.*
@@ -831,11 +842,14 @@ roles:
           write:
             - prod.boneyard.*
             - raw.*.*
+            - snowplow_stg_raw.snowplow.*
   - data_science:
       warehouses:
-        - dev_s
         - dev_xs
+        - dev_s
+        - dev_m
         - dev_l
+        - dev_xl
       privileges:
         databases:
           read:
@@ -961,12 +975,14 @@ roles:
             - prod.common
             - prod.common_prep
             - prod.common_mapping
+            - prod.common_mart
             - prod.legacy
             - prod.specific
             - prod.common_mart_product
             - prod.restricted_safe_common_mart_sales
             - prod.common_mart_sales
             - prod.common_mart_marketing
+            - prod.restricted_safe_workspace_finance
             - prod.restricted_safe_workspace_sales
             - prod.restricted_safe_common
             - prod.pumps_sensitive
@@ -998,12 +1014,14 @@ roles:
             - prod.common.*
             - prod.common_prep.*
             - prod.common_mapping.*
+            - prod.common_mart.*
             - prod.legacy.*
             - prod.specific.*
             - prod.common_mart_product.*
             - prod.restricted_safe_common_mart_sales.*
             - prod.common_mart_sales.*
             - prod.restricted_safe_common.*
+            - prod.restricted_safe_workspace_finance.*
             - prod.restricted_safe_workspace_sales.*
             - prod.common_mart_marketing.*
             - prod.pumps_sensitive.*
@@ -1045,7 +1063,6 @@ roles:
         - bamboohr_analytics
         - boneyard
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - sheetload
         - snapshots
@@ -1144,6 +1161,7 @@ roles:
         - dev_l
         - dev_xl
         - transforming_s
+        - transforming_m
         - transforming_l
         - transforming_xl
         - transforming_xs
@@ -1164,6 +1182,7 @@ roles:
         - snowflake_db
         - zoominfo
         - static_sensitive_readonly
+        - zuora_revenue_secure_share
       owns:
         schemas:
           - prod.common
@@ -1222,57 +1241,6 @@ roles:
             - raw.gcp_billing.*
             - raw.google_analytics_4_bigquery.*
             - raw.dbt_artifacts.*
-  - sales_analytics:
-      warehouses:
-        - dev_xs
-        - loading
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-            - prod
-            - prep
-          write:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-            - prod.workspace_sales
-            - prep.tableau_cloud
-            - prep.seed_sales
-          write:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
-            - prod.workspace_sales.*
-            - prep.tableau_cloud.*
-            - prep.seed_sales.*
-          write:
-            - raw.sales_analytics.*
-  - sales_analytics_read:
-      warehouses:
-        - dev_xs
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
   - sales_systems_snowflake_api_role:
       warehouses:
         - reporting
@@ -1479,6 +1447,28 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa
+        tables:
+          read:
+            - raw.coupa.*
+  - coupa_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa_sandbox
+        tables:
+          read:
+            - raw.coupa_sandbox.*
   - customers_db:
       privileges:
         databases:
@@ -1721,6 +1711,13 @@ roles:
         tables:
           read:
             - prep.sensitive.*
+  - dbt_local_developer:
+      warehouses:
+        - dev_xs
+        - dev_s
+        - dev_m
+        - dev_l
+        - dev_xl
   - demandbase:
       warehouses:
         - dev_xs
@@ -2238,6 +2235,7 @@ roles:
             - prod.workspace_marketing.user_unsubscribed_channel
             - prod.workspace_marketing.user_unsubscribed_message_type
             - prod.restricted_safe_workspace_marketing.rpt_create_partner_touchpoints
+            - prod.workspace_marketing.wk_rpt_giltab_16_expiring_tokens
   - influx_db:
       privileges:
         databases:
@@ -2449,12 +2447,14 @@ roles:
             - raw.rally_initial_export
             - raw.rally_webhook_stitch
             - prep.sensitive
+            - prep.rally_initial_export
         tables:
           read:
             - raw.rally_initial_export.*
             - raw.rally_webhook_stitch.*
             - prep.sensitive.rally_optouts
             - prep.sensitive.rally_marketing_list
+            - prep.rally_initial_export.*
   - restricted_safe:
       warehouses:
         - reporting
@@ -2649,19 +2649,19 @@ roles:
           read:
             - prep
             - raw
-            - snowplow_stg_test_ved_raw
+            - snowplow_stg_raw
         schemas:
           read:
             - prep.snowplow
             - prep.snowplow_*
             - raw.snowplow
-            - snowplow_stg_test_ved_raw.snowplow
+            - snowplow_stg_raw.snowplow
         tables:
           read:
             - prep.snowplow.*
             - prep.snowplow_*.*
             - raw.snowplow.*
-            - snowplow_stg_test_ved_raw.snowplow.*
+            - snowplow_stg_raw.snowplow.*
   - static:
       privileges:
         databases:
@@ -2761,12 +2761,15 @@ roles:
       privileges:
         databases:
           read:
+            - prep
             - raw
         schemas:
           read:
+            - prep.tableau_fivetran
             - raw.tableau_fivetran
         tables:
           read:
+            - prep.tableau_fivetran.*
             - raw.tableau_fivetran.*
   - version_db:
       privileges:
@@ -2841,6 +2844,32 @@ roles:
         tables:
           read:
             - raw.workday_hcm_sandbox.*
+  - workday_hcm_sandbox_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_workday.*
+  - workday_hcm_sandbox_stg_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday.*
   - xactly:
       warehouses:
         - dev_xs
@@ -3048,6 +3077,19 @@ roles:
           read:
             - raw.zuora_revenue.*
             - prep.zuora_revenue.*
+  - zuora_revenue_secure_share:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie
+        schemas:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie
+        tables:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie.*
   - clari:
       warehouses:
         - dev_xs
@@ -3064,11 +3106,6 @@ roles:
           read:
             - raw.clari.*
             - prep.clari.*
-  - aadesanya:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - airflow:
       warehouses:
         - dev_l
@@ -3105,11 +3142,11 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
-        - orgadmin
         - snowflake_analyst
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -3147,12 +3184,6 @@ roles:
   - aghosh:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ahan:
-      member_of:
-        - snowflake_analyst_safe
-        - salesforce
       warehouses:
         - dev_xs
   - akramer:
@@ -3193,6 +3224,8 @@ roles:
   - anelson:
       member_of:
         - analyst_core
+        - salesforce
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3231,7 +3264,10 @@ roles:
   - apiaseczna:
       member_of:
         - analyst_engineering
+        - salesforce
+        - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
       warehouses:
@@ -3272,12 +3308,12 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - bbutterfield:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -3304,6 +3340,7 @@ roles:
   - cbraza:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
         - data_team_analyst
       warehouses:
@@ -3412,6 +3449,7 @@ roles:
   - ddeng:
       member_of:
         - analyst_engineering
+        - dbt_local_developer
         - prometheus
         - snowflake_analyst_safe
         - hackerone
@@ -3459,6 +3497,7 @@ roles:
         - analyst_marketing
         - snowflake_analyst_safe
         - data_science_readonly
+        - dbt_local_developer
         - facebook_ads
         - hightouch_role
         - linkedin_ads
@@ -3504,42 +3543,20 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - dgupta:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - zuora_query_api_sandbox
-      warehouses:
-        - dev_xs
-  - dmack:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
-        - static_sensitive
-      warehouses:
-        - reporting
   - dmicovic:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
         - linkedin_ads
       warehouses:
         - dev_xs
-  - dmurphy:
-      member_of:
-        - commonroom_sensitive
-        - snowflake_analyst
-      warehouses:
-        - reporting
   - dpeterson:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3624,6 +3641,7 @@ roles:
   - eneuberger:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3678,12 +3696,6 @@ roles:
             - raw.netsuite_fivetran.*
           write:
             - raw.netsuite_fivetran.*
-  - fkhalid:
-      member_of:
-        - commonroom_sensitive
-        - snowflake_analyst
-      warehouses:
-        - reporting
   - frose:
       member_of:
         - snowflake_analyst
@@ -3692,11 +3704,6 @@ roles:
   - fstein:
       warehouses:
         - admin
-  - gdoud:
-      member_of:
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - gitlab_ci:
       member_of:
         - loader
@@ -3729,6 +3736,7 @@ roles:
   - hselim:
       member_of:
         - adaptive
+        - entitlement
         - snowflake_analyst_safe
         - salesforce
         - xactly
@@ -3790,15 +3798,11 @@ roles:
   - jahye:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
         - linkedin_ads
-      warehouses:
-        - dev_xs
-  - james:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - jbudreski:
@@ -3810,6 +3814,7 @@ roles:
   - jcaine:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3845,34 +3850,11 @@ roles:
           write:
             - jcaine_prep.*.*
             - jcaine_prod.*.*
-  - jcoghlan:
-      member_of:
-        - commonroom_sensitive
-        - snowflake_analyst
-      warehouses:
-        - reporting
-  - jcolyer:
-      member_of:
-        - gitlab_dotcom
-        - snowflake_analyst
-        - zendesk
-      warehouses:
-        - dev_xs
   - jenshin:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - jgarcia:
-      member_of:
-        - data_science
-        - salesforce
-        - snapshots
-        - snowflake_analyst
-        - zendesk
-      warehouses:
-        - dev_xs
-        - dev_l
   - jhackamack:
       member_of:
         - analyst_sales
@@ -3893,20 +3875,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - jmartinez:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jmccure:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jonglee:
       member_of:
         - data_science_readonly
         - data_team_analyst
+        - dbt_local_developer
         - driveload
         - gainsight
         - gainsight_customer_success
@@ -4024,11 +3997,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - jrubi:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jsingh:
       member_of:
         - engineer
@@ -4117,6 +4085,7 @@ roles:
         - dev_xs
   - juwong:
       member_of:
+        - data_team_analyst
         - engineer
         - snowflake_analyst_safe
       warehouses:
@@ -4215,6 +4184,7 @@ roles:
   - kgliksman:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
         - zuora_query_api
       warehouses:
@@ -4234,6 +4204,7 @@ roles:
           read:
             - kgliksman_prep
             - kgliksman_prod
+            - raw
           write:
             - kgliksman_prep
             - kgliksman_prod
@@ -4241,6 +4212,7 @@ roles:
           read:
             - kgliksman_prep.*
             - kgliksman_prod.*
+            - raw.data_science
           write:
             - kgliksman_prep.*
             - kgliksman_prod.*
@@ -4248,14 +4220,10 @@ roles:
           read:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
+            - raw.data_science.ptpf_self_managed_scores
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
-  - kpaizee:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - kmagda:
       member_of:
         - analyst_marketing
@@ -4313,13 +4281,6 @@ roles:
   - kkarthikeyan:
       member_of: []
       warehouses: []
-  - ksu:
-      member_of:
-        - data_team_analyst
-        - analyst_core
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - lchilamakuru:
       member_of:
         - snowflake_analyst
@@ -4377,30 +4338,18 @@ roles:
   - lstahlman:
       member_of: []
       warehouses: []
-  - ltickett:
-      member_of:
-        - commonroom_sensitive
-        - snowflake_analyst
-      warehouses:
-        - reporting
   - lvinueza:
       member_of:
         - analyst_finance
-        - analyst_people
         - analytics_engineer_core
-        - analyst_people
         - analyst_engineering
-        - bamboohr
-        - bamboohr_analytics
         - customers_db
         - data_science_readonly
         - data_team_analyst
         - marketo
         - prometheus
-        - pto
         - snowflake_analyst_safe
         - salesforce_sandbox
-        - workday
         - zengrc
       warehouses:
         - dev_xs
@@ -4436,9 +4385,15 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - marin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - marntz:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -4467,6 +4422,7 @@ roles:
         - data_team_analyst
         - data_science_readonly
         - gainsight_customer_success
+        - gcp_billing
         - snowflake_analyst_safe
         - salesforce_sandbox
         - workday
@@ -4566,6 +4522,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - mgill:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - mnohr:
       member_of:
         - snowflake_analyst
@@ -4575,6 +4536,7 @@ roles:
       member_of:
         - analyst_growth
         - customers_db
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -4613,6 +4575,7 @@ roles:
   - mramirez:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -4656,9 +4619,10 @@ roles:
   - mvilain:
       member_of:
         - analyst_sales
-        - xactly
-        - snowflake_analyst_safe
         - clari
+        - dbt_local_developer
+        - snowflake_analyst_safe
+        - xactly
         - zendesk
       warehouses:
         - dev_xs
@@ -4694,43 +4658,6 @@ roles:
           write:
             - mvilain_prep.*.*
             - mvilain_prod.*.*
-  - mwawrzyniak:
-      member_of:
-        - analyst_growth
-      warehouses:
-        - dev_xs
-      owns:
-        databases:
-          - mwawrzyniak_prep
-          - mwawrzyniak_prod
-        schemas:
-          - mwawrzyniak_prep.*
-          - mwawrzyniak_prod.*
-        tables:
-          - mwawrzyniak_prep.*.*
-          - mwawrzyniak_prod.*.*
-      privileges:
-        databases:
-          read:
-            - mwawrzyniak_prep
-            - mwawrzyniak_prod
-          write:
-            - mwawrzyniak_prep
-            - mwawrzyniak_prod
-        schemas:
-          read:
-            - mwawrzyniak_prep.*
-            - mwawrzyniak_prod.*
-          write:
-            - mwawrzyniak_prep.*
-            - mwawrzyniak_prod.*
-        tables:
-          read:
-            - mwawrzyniak_prep.*.*
-            - mwawrzyniak_prod.*.*
-          write:
-            - mwawrzyniak_prep.*.*
-            - mwawrzyniak_prod.*.*
   - mwielich:
       member_of:
         - analyst_growth
@@ -4739,6 +4666,8 @@ roles:
         - dev_xs
   - mxiao:
       member_of:
+        - data_team_analyst
+        - dbt_local_developer
         - commonroom_sensitive
         - snowflake_analyst_safe
       warehouses:
@@ -4806,7 +4735,9 @@ roles:
   - nhervas:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
+        - sensitive_marketing
       warehouses:
         - dev_xs
       owns:
@@ -4895,8 +4826,9 @@ roles:
   - nraisinghani:
       member_of:
         - analyst_growth
-        - snowflake_analyst_safe
         - customers_db
+        - dbt_local_developer
+        - snowflake_analyst_safe
         - zuora_query_api
       warehouses:
         - dev_xs
@@ -4941,13 +4873,13 @@ roles:
   - nwingfield:
       member_of:
         - analyst_sales
-        - snowflake_analyst_safe
         - data_team_analyst
-        - xactly
-        - sales_analytics
         - data_science_readonly
+        - dbt_local_developer
         - marketo
         - static_sensitive
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
       owns:
@@ -4986,7 +4918,6 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - parmstrong:
@@ -5032,6 +4963,7 @@ roles:
             - parmstrong_prod.*.*
   - pempey:
       member_of:
+        - adaptive
         - analytics_engineer_core
         - analyst_engineering
         - analyst_finance
@@ -5040,6 +4972,8 @@ roles:
         - analyst_people
         - analyst_sales
         - bamboohr
+        - coupa_sandbox
+        - coupa
         - fivetran_log
         - prometheus
         - pto
@@ -5048,6 +4982,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5105,9 +5040,21 @@ roles:
         - analyst_people
         - bamboohr
         - bamboohr_analytics
+        - commonroom_sensitive
+        - customers_db
+        - gainsight
+        - gainsight_customer_success
+        - gitlab_dotcom
+        - iterable
+        - level_up_sensitive
+        - marketo
         - pto
+        - qualtrics
+        - rally
         - workday
         - prod_reporting_safe
+        - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5229,27 +5176,31 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - rhook:
-      member_of:
-        - commonroom_sensitive
-        - snowflake_analyst
-      warehouses:
-        - reporting
   - rkohnke:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - bizible
         - commonroom_sensitive
         - data_team_analyst
         - data_science_readonly
+        - dbt_local_developer
         - facebook_ads
         - iterable
         - linkedin_ads
+        - rally
         - snowflake_analyst_safe
         - snowplow
         - zuora_order
         - zuora_stitch_rest_api
         - sensitive_marketing
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5301,15 +5252,9 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - xactly
-        - sales_analytics
         - data_science_readonly
         - marketo
         - static_sensitive
-      warehouses:
-        - dev_xs
-  - rpereira:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - rrosu:
@@ -5362,20 +5307,10 @@ roles:
           write:
             - schaturvedi_prep.*.*
             - schaturvedi_prod.*.*
-  - sgladchun:
-      member_of:
-        - analyst_finance
-        - bamboohr_analytics
-        - customers_db
-        - analyst_marketing
-        - analyst_sales_sensitive
-        - data_team_analyst
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - skhan:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -5430,6 +5365,7 @@ roles:
         - analytics_engineer_core
         - analyst_engineering
         - analyst_growth
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - gitlab_dotcom
@@ -5437,6 +5373,7 @@ roles:
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
+        - rally
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox
@@ -5445,6 +5382,13 @@ roles:
         - zuora_query_api
         - zuora_revenue
         - zuora_stitch_rest_api
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5525,6 +5469,12 @@ roles:
           write:
             - srehm_prep.*.*
             - srehm_prod.*.*
+  - ssuman:
+      member_of:
+        - snowflake_analyst
+        - snowplow
+      warehouses:
+        - dev_xs
   - stitch:
       warehouses:
         - loading
@@ -5552,11 +5502,6 @@ roles:
             - raw.salesforce_v2_stitch.*
             - raw.stitch_google_sheets.*
             - raw.zuora_stitch.*
-  - stseng:
-      member_of:
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - svistas:
       member_of:
         - snowflake_analyst
@@ -5565,6 +5510,7 @@ roles:
   - syasonik:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -5650,12 +5596,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - lanzures:
-      member_of:
-        - snowflake_account_usage
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trizzi:
       member_of:
         - snowflake_analyst
@@ -5666,11 +5606,6 @@ roles:
         - analyst_sales
         - data_team_analyst
         - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - ahohenner:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - usinghal:
@@ -5730,11 +5665,6 @@ roles:
         - zuora_query_api_sandbox
       warehouses:
         - dev_xs
-  - vburton:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vlu:
       member_of:
         - data_team_analyst
@@ -5743,20 +5673,9 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - gyoung:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vmairet:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - vhempel:
-      member_of:
-        - analyst_marketing
-        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - vnagy:
@@ -5805,11 +5724,6 @@ roles:
           write:
             - vprakash_prep.*.*
             - vprakash_prod.*.*
-  - bwilkerson:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vwilson:
       member_of:
         - snowflake_analyst
@@ -5824,27 +5738,8 @@ roles:
   - ekim:
       member_of:
         - analyst_finance
+        - salesforce
         - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - nprabakaran:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jroodnick:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - gengel:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jbaumgardner:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - wleidheiser:
@@ -5859,17 +5754,7 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - mek:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - rchong:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - tgao:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5880,21 +5765,6 @@ roles:
       warehouses:
         - dev_xs
   - dbernardi:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - dchevalier:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - aregnery:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - vshushlin:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5915,6 +5785,7 @@ roles:
       member_of:
         - analyst_support
         - gitlab_dotcom
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - tganga:
@@ -5923,17 +5794,7 @@ roles:
         - analyst_engineering
       warehouses:
         - dev_xs
-  - alejandro:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - ddavison:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jmcdonnell:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5942,6 +5803,11 @@ roles:
       member_of:
         - snowflake_analyst
         - analyst_engineering
+      warehouses:
+        - dev_xs
+  - stkerr:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - acunskis:
@@ -5955,11 +5821,6 @@ roles:
       warehouses:
         - dev_xs
   - sguyon:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - aspringfield:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5993,9 +5854,18 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - seanhall:
+  - vmishra:
       member_of:
-        - snowflake_analyst
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - apesta:
+      member_of:
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - sdevries:
@@ -6003,15 +5873,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - bslee:
+  - tlee:
       member_of:
+        - analyst_core
+        - data_team_analyst
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - ballam:
+  - bslee:
       member_of:
-        - snowflake_account_usage
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - kvasireddy:
@@ -6027,6 +5898,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -6076,46 +5948,14 @@ roles:
             - prod.workspace_customer_success.mart_product_usage_health_score
   - gsodhi:
       member_of:
+        - postgres_pipeline
+        - sensitive_marketing
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - avpfestin:
+  - jjanes:
       member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - acook:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - tmccaslin:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - azubov:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - arivera:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ecarey:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ebenson:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jslaughter:
-      member_of:
+        - analyst_core
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6124,17 +5964,83 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jkim:
+      member_of:
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
+      warehouses:
+        - dev_xs
+      owns:
+        databases:
+          - jkim_prep
+          - jkim_prod
+        schemas:
+          - jkim_prep.*
+          - jkim_prod.*
+        tables:
+          - jkim_prep.*.*
+          - jkim_prod.*.*
+      privileges:
+        databases:
+          read:
+            - jkim_prep
+            - jkim_prod
+          write:
+            - jkim_prep
+            - jkim_prod
+        schemas:
+          read:
+            - jkim_prep.*
+            - jkim_prod.*
+          write:
+            - jkim_prep.*
+            - jkim_prod.*
+        tables:
+          read:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
+          write:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
   - julee:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - kjamoralin:
+  - ndular:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - ndular:
+  - bfulton:
+      member_of:
+        - analyst_sales
+        - dbt_local_developer
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - kinsingh:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sbeckham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - kjamoralin:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6159,12 +6065,69 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ajammers:
+      member_of:
+        - analytics_engineer_core
+      owns:
+        databases:
+          - ajammers_prep
+          - ajammers_prod
+        schemas:
+          - ajammers_prep.*
+          - ajammers_prod.*
+        tables:
+          - ajammers_prep.*.*
+          - ajammers_prod.*.*
+      privileges:
+        databases:
+          read:
+            - ajammers_prep
+            - ajammers_prod
+          write:
+            - ajammers_prep
+            - ajammers_prod
+        schemas:
+          read:
+            - ajammers_prep.*
+            - ajammers_prod.*
+          write:
+            - ajammers_prep.*
+            - ajammers_prod.*
+        tables:
+          read:
+            - ajammers_prep.*.*
+            - ajammers_prod.*.*
+          write:
+            - ajammers_prep.*.*
+            - ajammers_prod.*.*
+      warehouses:
+        - dev_xs
   - tvik:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - ichernikov:
+  - eludaway:
+      member_of:
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - gholtz:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mshaw:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - ebajao:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - dkim:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6188,101 +6151,26 @@ roles:
         - dev_xs
   - aruhaak:
       member_of:
+        - adaptive
+        - analytics_engineer_core
         - snowflake_analyst
+        - netsuite
+        - coupa_sandbox
+        - coupa
       warehouses:
         - dev_xs
-  - testtableau:
+  - sgladchun:
       member_of:
-        - reporter
-      warehouses:
-        - dev_xs
-  - lmcandrew:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - nscoville:
-      member_of:
-        - snowflake_analyst_safe
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - analyst_sales_sensitive
         - data_team_analyst
-        - tableau_backend
-        - atlan_user
-      warehouses:
-        - dev_xs
-  - jaltherr:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ahaider:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - plopez:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - eludaway:
-      member_of:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - devo:
-      member_of:
-        - snowflake_db
-      warehouses:
-        - reporting
-  - nisong:
-      member_of:
-        - analyst_growth
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - wmeek:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - nwestbury:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - judume:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - jlouw:
-      member_of:
-        - analyst_growth
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ttavares:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - vpatel:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - kli:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - mvanremmerden:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - vmaheshwari:
+  - tgupta:
       member_of:
         - adaptive
         - analyst_finance
@@ -6297,15 +6185,229 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - lsalmas:
+      member_of:
+        - analyst_marketing_sensitive
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - alasch:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - lmcandrew:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - dnel:
+      member_of:
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - snowflake_analyst_safe
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
+      warehouses:
+        - dev_xs
+      owns:
+        databases:
+          - dnel_prep
+          - dnel_prod
+        schemas:
+          - dnel_prep.*
+          - dnel_prod.*
+        tables:
+          - dnel_prep.*.*
+          - dnel_prod.*.*
+      privileges:
+        databases:
+          read:
+            - dnel_prep
+            - dnel_prod
+          write:
+            - dnel_prep
+            - dnel_prod
+        schemas:
+          read:
+            - dnel_prep.*
+            - dnel_prod.*
+          write:
+            - dnel_prep.*
+            - dnel_prod.*
+        tables:
+          read:
+            - dnel_prep.*.*
+            - dnel_prod.*.*
+          write:
+            - dnel_prep.*.*
+            - dnel_prod.*.*
+  - kkolpakova:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - lvarathan:
+      member_of:
+        - snowflake_analyst_safe
+        - zuora
+        - zuora_central_sandbox
+        - zuora_dev_sandbox
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora_query_api
+        - zuora_revenue
+        - zuora_revenue_secure_share
+      warehouses:
+        - dev_xs
+  - kgeorgeson:
+      member_of:
+        - analyst_sales
+        - snowflake_analyst_safe
+        - static_sensitive
+      warehouses:
+        - dev_xs
+        - dev_l
+        - dev_xl
+  - vli:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
+  - nscoville:
+      member_of:
+        - atlan_user
+        - data_team_analyst
+        - salesforce
+        - snowflake_analyst_safe
+        - tableau_backend
+      warehouses:
+        - dev_xs
+  - ahaider:
+      member_of:
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - mwortschack:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mbruemmer:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - plopez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jconrad:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - devo:
+      member_of:
+        - snowflake_db
+      warehouses:
+        - reporting
+  - ltickett:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - karmstrong:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - nisong:
+      member_of:
+        - analyst_growth
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - stejacks:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - dgonzalez:
+      member_of:
+        - analyst_sales
+        - level_up_sensitive
+        - snowflake_analyst_safe
+        - static_sensitive
+      warehouses:
+        - reporting
+  - judume:
+      member_of:
+        - analyst_sales
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - jlouw:
+      member_of:
+        - analyst_growth
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mvanremmerden:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - vmaheshwari:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - commonroom_sensitive
+        - customers_db
+        - data_science_readonly
+        - data_team_analyst
+        - dbt_local_developer
+        - marketo
+        - rally
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - xactly
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
+        - sensitive_pii_data_viewer
+      warehouses:
+        - dev_xs
+  - vtatarintev:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ogonzalez:
       member_of:
         - snowflake_analyst
         - analyst_engineering
-      warehouses:
-        - dev_xs
-  - clohr:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - adwivedi:
@@ -6320,10 +6422,13 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
-        - snowflake_analyst
+        - analyst_marketing_sensitive
+        - entitlement
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - bparkhomchuk:
+        - dev_l
+  - dpoosarla:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6340,10 +6445,6 @@ roles:
       warehouses:
         - dev_xs
 users:
-  - aadesanya:
-      can_login: true
-      member_of:
-        - aadesanya
   - atlan_user:
       can_login: true
       member_of:
@@ -6357,7 +6458,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - airflow_test:
       can_login: true
@@ -6368,7 +6468,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - data_science_loader:
       can_login: true
@@ -6382,16 +6481,10 @@ users:
       can_login: true
       member_of:
         - abright
-        - accountadmin
-        - securityadmin
   - aghosh:
       can_login: true
       member_of:
         - aghosh
-  - ahan:
-      can_login: true
-      member_of:
-        - ahan
   - akramer:
       can_login: false
       member_of: []
@@ -6489,14 +6582,6 @@ users:
       can_login: true
       member_of:
         - dfrey
-  - dgupta:
-      can_login: true
-      member_of:
-        - dgupta
-  - dmack:
-      can_login: true
-      member_of:
-        - dmack
   - dmicovic:
       can_login: true
       member_of:
@@ -6514,7 +6599,6 @@ users:
       member_of:
         - dvanrooijen
         - accountadmin
-        - securityadmin
   - eneuberger:
       can_login: true
       member_of:
@@ -6535,10 +6619,6 @@ users:
       can_login: true
       member_of:
         - gainsight_pump
-  - gdoud:
-      can_login: true
-      member_of:
-        - gdoud
   - gitlab_ci:
       can_login: true
       member_of:
@@ -6576,10 +6656,6 @@ users:
       can_login: true
       member_of:
         - jahye
-  - james:
-      can_login: true
-      member_of:
-        - james
   - jbudreski:
       can_login: false
       member_of: []
@@ -6590,18 +6666,10 @@ users:
       can_login: true
       member_of:
         - jcaine
-  - jcolyer:
-      can_login: true
-      member_of:
-        - jcolyer
   - jenshin:
       can_login: true
       member_of:
         - jenshin
-  - jgarcia:
-      can_login: true
-      member_of:
-        - jgarcia
   - jhackamack:
       can_login: true
       member_of:
@@ -6614,14 +6682,6 @@ users:
       can_login: true
       member_of:
         - jlongo
-  - jmartinez:
-      can_login: true
-      member_of:
-        - jmartinez
-  - jmccure:
-      can_login: true
-      member_of:
-        - jmccure
   - jonglee:
       can_login: true
       member_of:
@@ -6634,10 +6694,6 @@ users:
       can_login: true
       member_of:
         - jpereira
-  - jrubi:
-      can_login: true
-      member_of:
-        - jrubi
   - jsingh:
       can_login: true
       member_of:
@@ -6648,8 +6704,6 @@ users:
       member_of:
         - accountadmin
         - jstark
-        - securityadmin
-        - sysadmin
   - jtucker:
       can_login: true
       member_of:
@@ -6668,10 +6722,6 @@ users:
       can_login: true
       member_of:
         - kgliksman
-  - kpaizee:
-      can_login: true
-      member_of:
-        - kpaizee
   - kmagda:
       can_login: true
       member_of:
@@ -6683,10 +6733,6 @@ users:
   - kkarthikeyan:
       can_login: false
       member_of: []
-  - ksu:
-      can_login: true
-      member_of:
-        - ksu
   - lchilamakuru:
       can_login: true
       member_of:
@@ -6706,6 +6752,10 @@ users:
       can_login: true
       member_of:
         - lvinueza
+  - marin:
+      can_login: true
+      member_of:
+        - marin
   - marntz:
       can_login: true
       member_of:
@@ -6734,6 +6784,10 @@ users:
       can_login: true
       member_of:
         - mgilgalindo
+  - mgill:
+      can_login: true
+      member_of:
+        - mgill
   - mnohr:
       can_login: true
       member_of:
@@ -6754,10 +6808,6 @@ users:
       can_login: true
       member_of:
         - mvilain
-  - mwawrzyniak:
-      can_login: true
-      member_of:
-        - mwawrzyniak
   - mwielich:
       can_login: true
       member_of:
@@ -6816,7 +6866,6 @@ users:
       can_login: true
       member_of:
         - parmstrong
-        - accountadmin
   - pempey:
       can_login: true
       member_of:
@@ -6851,8 +6900,6 @@ users:
       can_login: true
       member_of:
         - rdemiri
-        - accountadmin
-        - securityadmin
   - remy:
       can_login: true
       member_of:
@@ -6873,10 +6920,6 @@ users:
       can_login: true
       member_of:
         - rohara
-  - rpereira:
-      can_login: true
-      member_of:
-        - rpereira
   - rrosu:
       can_login: false
       member_of: []
@@ -6890,10 +6933,6 @@ users:
       can_login: true
       member_of:
         - schaturvedi
-  - sgladchun:
-      can_login: true
-      member_of:
-        - sgladchun
   - skhan:
       can_login: true
       member_of:
@@ -6918,14 +6957,14 @@ users:
       can_login: true
       member_of:
         - srehm
+  - ssuman:
+      can_login: true
+      member_of:
+        - ssuman
   - stitch:
       can_login: true
       member_of:
         - stitch
-  - stseng:
-      can_login: true
-      member_of:
-        - stseng
   - svistas:
       can_login: true
       member_of:
@@ -6970,10 +7009,6 @@ users:
       can_login: true
       member_of:
         - vagrawal
-  - vburton:
-      can_login: true
-      member_of:
-        - vburton
   - vlu:
       can_login: true
       member_of:
@@ -6982,15 +7017,10 @@ users:
       can_login: true
       member_of:
         - vmairet
-  - vhempel:
-      can_login: true
-      member_of:
-        - vhempel
   - vprakash:
       can_login: true
       member_of:
         - accountadmin
-        - securityadmin
         - vprakash
   - vnagy:
       can_login: true
@@ -7014,10 +7044,6 @@ users:
       can_login: true
       member_of:
         - workato
-  - alejandro:
-      can_login: true
-      member_of:
-        - alejandro
   - aluis:
       can_login: true
       member_of:
@@ -7030,10 +7056,6 @@ users:
       can_login: true
       member_of:
         - dbernardi
-  - aregnery:
-      can_login: true
-      member_of:
-        - aregnery
   - ateclemariam:
       can_login: true
       member_of:
@@ -7046,26 +7068,14 @@ users:
       can_login: true
       member_of:
         - jblevins
-  - gyoung:
-      can_login: true
-      member_of:
-        - gyoung
   - sguyon:
       can_login: true
       member_of:
         - sguyon
-  - aspringfield:
-      can_login: true
-      member_of:
-        - aspringfield
   - kkloss:
       can_login: true
       member_of:
         - kkloss
-  - vpatel:
-      can_login: true
-      member_of:
-        - vpatel
   - mdunleavy:
       can_login: true
       member_of:
@@ -7082,38 +7092,14 @@ users:
       can_login: true
       member_of:
         - tganga
-  - seanhall:
-      can_login: true
-      member_of:
-        - seanhall
-  - ahohenner:
-      can_login: true
-      member_of:
-        - ahohenner
-  - ichernikov:
-      can_login: true
-      member_of:
-        - ichernikov
   - kvasireddy:
       can_login: true
       member_of:
         - kvasireddy
-  - jroodnick:
-      can_login: true
-      member_of:
-        - jroodnick
-  - ballam:
-      can_login: true
-      member_of:
-        - ballam
   - zapier:
       can_login: true
       member_of:
         - zapier
-  - mek:
-      can_login: true
-      member_of:
-        - mek
   - ddavison:
       can_login: true
       member_of:
@@ -7126,30 +7112,10 @@ users:
       can_login: true
       member_of:
         - acunskis
-  - ltickett:
-      can_login: true
-      member_of:
-        - ltickett
-  - dmurphy:
-      can_login: true
-      member_of:
-        - dmurphy
-  - avpfestin:
-      can_login: true
-      member_of:
-        - avpfestin
-  - tgao:
-      can_login: true
-      member_of:
-        - tgao
   - trea:
       can_login: true
       member_of:
         - trea
-  - acook:
-      can_login: true
-      member_of:
-        - acook
   - nveenhof:
       can_login: true
       member_of:
@@ -7158,18 +7124,10 @@ users:
       can_login: true
       member_of:
         - judume
-  - jcoghlan:
-      can_login: true
-      member_of:
-        - jcoghlan
   - ekim:
       can_login: true
       member_of:
         - ekim
-  - wmeek:
-      can_login: true
-      member_of:
-        - wmeek
   - lzhao:
       can_login: true
       member_of:
@@ -7178,54 +7136,18 @@ users:
       can_login: true
       member_of:
         - rchong
-  - nwestbury:
-      can_login: true
-      member_of:
-        - nwestbury
-  - vshushlin:
-      can_login: true
-      member_of:
-        - vshushlin
-  - tmccaslin:
-      can_login: true
-      member_of:
-        - tmccaslin
   - adwivedi:
       can_login: true
       member_of:
         - adwivedi
-  - bwilkerson:
-      can_login: true
-      member_of:
-        - bwilkerson
-  - lanzures:
-      can_login: true
-      member_of:
-        - lanzures
-  - gengel:
-      can_login: true
-      member_of:
-        - gengel
-  - rhook:
-      can_login: true
-      member_of:
-        - rhook
   - ndular:
       can_login: true
       member_of:
         - ndular
-  - fkhalid:
-      can_login: true
-      member_of:
-        - fkhalid
   - jdleon:
       can_login: true
       member_of:
         - jdleon
-  - nprabakaran:
-      can_login: true
-      member_of:
-        - nprabakaran
   - vwolanyk:
       can_login: true
       member_of:
@@ -7238,26 +7160,42 @@ users:
       can_login: true
       member_of:
         - nisong
-  - testtableau:
+  - jkim:
       can_login: true
       member_of:
-        - testtableau
+        - jkim
+  - eludaway:
+      can_login: true
+      member_of:
+        - eludaway
+  - gholtz:
+      can_login: true
+      member_of:
+        - gholtz
+  - mshaw:
+      can_login: true
+      member_of:
+        - mshaw
+  - ebajao:
+      can_login: true
+      member_of:
+        - ebajao
+  - dkim:
+      can_login: true
+      member_of:
+        - dkim
+  - vtatarintev:
+      can_login: true
+      member_of:
+        - vtatarintev
   - nscoville:
       can_login: true
       member_of:
         - nscoville
-  - clohr:
-      can_login: true
-      member_of:
-        - clohr
   - vmaheshwari:
       can_login: true
       member_of:
         - vmaheshwari
-  - jaltherr:
-      can_login: true
-      member_of:
-        - jaltherr
   - swiskow:
       can_login: true
       member_of:
@@ -7266,10 +7204,6 @@ users:
       can_login: true
       member_of:
         - aruhaak
-  - dchevalier:
-      can_login: true
-      member_of:
-        - dchevalier
   - ghickman:
       can_login: true
       member_of:
@@ -7282,70 +7216,42 @@ users:
       can_login: true
       member_of:
         - ogonzalez
-  - eludaway:
-      can_login: true
-      member_of:
-        - eludaway
   - jlouw:
       can_login: true
       member_of:
         - jlouw
-  - jbaumgardner:
-      can_login: true
-      member_of:
-        - jbaumgardner
   - devo:
       can_login: true
       member_of:
         - devo
-  - ttavares:
+  - stejacks:
       can_login: true
       member_of:
-        - ttavares
-  - kli:
+        - stejacks
+  - dpoosarla:
       can_login: true
       member_of:
-        - kli
+        - dpoosarla
   - mvanremmerden:
       can_login: true
       member_of:
         - mvanremmerden
+  - vli:
+      can_login: true
+      member_of:
+        - vli
   - lmcandrew:
       can_login: true
       member_of:
         - lmcandrew
-  - jmcdonnell:
-      can_login: true
-      member_of:
-        - jmcdonnell
-  - bparkhomchuk:
-      can_login: true
-      member_of:
-        - bparkhomchuk
-  - azubov:
-      can_login: true
-      member_of:
-        - azubov
   - sdevries:
       can_login: true
       member_of:
         - sdevries
-  - arivera:
+  - mbruemmer:
       can_login: true
       member_of:
-        - arivera
-  - ecarey:
-      can_login: true
-      member_of:
-        - ecarey
-  - ebenson:
-      can_login: true
-      member_of:
-        - ebenson
-  - jslaughter:
-      can_login: true
-      member_of:
-        - jslaughter
+        - mbruemmer
   - jgdoyon:
       can_login: true
       member_of:
@@ -7354,42 +7260,118 @@ users:
       can_login: true
       member_of:
         - bslee
+  - kkolpakova:
+      can_login: true
+      member_of:
+        - kkolpakova
   - julee:
       can_login: true
       member_of:
         - julee
-  - kjamoralin:
-      can_login: true
-      member_of:
-        - kjamoralin
   - krichardson:
       can_login: true
       member_of:
         - krichardson
+  - jconrad:
+      can_login: true
+      member_of:
+        - jconrad
+  - tlee:
+      can_login: true
+      member_of:
+        - tlee
+  - jjanes:
+      can_login: true
+      member_of:
+        - jjanes
   - akanwar:
       can_login: true
       member_of:
         - akanwar
+  - lvarathan:
+      can_login: true
+      member_of:
+        - lvarathan
+  - karmstrong:
+      can_login: true
+      member_of:
+        - karmstrong
+  - dgonzalez:
+      can_login: true
+      member_of:
+        - dgonzalez
   - lionel:
       can_login: true
       member_of:
         - lionel
+  - bfulton:
+      can_login: true
+      member_of:
+        - bfulton
+  - sbeckham:
+      can_login: true
+      member_of:
+        - sbeckham
+  - mwortschack:
+      can_login: true
+      member_of:
+        - mwortschack
+  - sgladchun:
+      can_login: true
+      member_of:
+        - sgladchun
+  - alasch:
+      can_login: true
+      member_of:
+        - alasch
   - ahaider:
       can_login: true
       member_of:
         - ahaider
-  - ohoralkoretska:
+  - vmishra:
       can_login: true
       member_of:
-        - ohoralkoretska
-  - tread:
+        - vmishra
+  - apesta:
       can_login: true
       member_of:
-        - tread
-  - tvik:
+        - apesta
+  - ajammers:
       can_login: true
       member_of:
-        - tvik
+        - ajammers
+  - dnel:
+      can_login: true
+      member_of:
+        - dnel
+  - kinsingh:
+      can_login: true
+      member_of:
+        - kinsingh
+  - lsalmas:
+      can_login: true
+      member_of:
+        - lsalmas
+  - stkerr:
+      can_login: true
+      member_of:
+        - stkerr
+  - kgeorgeson:
+      can_login: true
+      member_of:
+        - kgeorgeson
+  - tgupta:
+      can_login: true
+      member_of:
+        - tgupta
+  - kjamoralin:
+      can_login: true
+      member_of:
+        - kjamoralin
+  - ltickett:
+      can_login: true
+      member_of:
+        - ltickett
 warehouses:
   - admin:
       size: x-small
@@ -7441,6 +7423,8 @@ warehouses:
       size: small
   - transforming_l:
       size: large
+  - transforming_m:
+      size: medium
   - transforming_xl:
       size: x-large
   - transforming_xs:

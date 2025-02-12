@@ -877,6 +877,44 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
+{% docs prep_seat_link_installation_daily %}
+
+Contains a Seat Link record for every installation and day from the source Seat Link model. We exclude records that have no add_on_type, host_id and instance_id information.
+
+{% enddocs %}
+
+{% docs add_on_metrics_user_count %}
+
+A JSON array continaing the latest add_on_type, purchased_seats and assigned_seats from the source Seat Link model.
+
+{% enddocs %}
+
+{% docs add_on_type_original %}
+
+Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
+
+This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
+
+Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+
+{% enddocs %}
+
+{% docs purchased_seats %}
+
+Number of seats purchased for the specified product. Also known as "licensed users".
+
+{% enddocs %}
+
+{% docs assigned_seats %}
+
+Number of seats assigned in the installation for the specified product. 
+Importantly, a license code can be applied to multiple installations, 
+so a single license can have assigned seats greater than purchased seats. 
+For the main GitLab application, we do not prevent customers from 
+assigning more seats than seats purchased. Also known as "billable users".
+
+{% enddocs %}
+
 {% docs prep_pto %}
 
 Prep table to store approved absences that fall on a working day and an additional absence_status column. 
@@ -935,5 +973,90 @@ Note: The column `subscription_name_slugify` has been anonymised.
 
 This order exemplifies perfectly what is happening in the table `customers_db_orders`. When the order starts, 17th Aug, 2019, it is a trial. That means that the flag `order_is_trial` is set to TRUE. But it doesn't have either a subscription_id or a subscription_name (`subscription_name_slugify` is null). When it converts, 2nd Nov, 2019, the `order_is_trial` flag is set to `FALSE`, the order_start_date (and order_end_date) is changed and a `subscription_name` and `subscription_id` are set! (last row of the table)
 
+
+{% enddocs %}
+
+{% docs prep_ping_instance_date_flags %}
+
+A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
+
+{% enddocs %}
+
+{% docs prep_ramp_subscription %}
+
+A table to show the ramps booked - union of the legacy and new ramp structure.
+
+{% enddocs %}
+
+{% docs prep_repo_storage_ratio_daily %}
+
+**prep_repo_storage_ratio_daily**
+
+    Mission: Map daily repository storage usage to Profit & Loss categories.
+    Objective: Provide daily repository storage usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: repository storage usage per day and per namespace plan type
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    repo_size_gb: float - Repository size in GB
+    percent_repo_size_gb: float - Percentage of repository size
+
+{% enddocs %}
+
+{% docs prep_container_registry_ratio_daily %}
+
+**prep_container_registry_ratio_daily**
+
+    Mission: Map daily container registry usage to Profit & Loss categories.
+    Objective: Provide daily container registry usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: Container registry usage per namespace per day
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    container_registry_gb: float - Container registry size in GB
+    percent_container_registry_size: float - Percentage of container registry size
+
+{% enddocs %}
+
+{% docs prep_ci_runner_ratio_daily %}
+
+**prep_ci_runner_ratio_daily**
+
+    Mission: Map daily CI runner usage to Profit & Loss categories.
+    Objective: Provide daily CI runner usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: ci_minutes consumption per type of customer and plan over time
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    reporting_day: date - Date of the report
+    mapping: varchar - Mapping data
+    finance_pl_category: varchar - Profit & Loss category
+    total_ci_minutes: number - Total CI minutes used
+    pct_ci_minutes: number - Percentage of CI minutes used
+
+{% enddocs %}
+
+{% docs prep_ci_build_artifact_ratio_daily %}
+
+**prep_ci_build_artifact_ratio_daily**
+
+    Mission: Map daily build artifacts usage to Profit & Loss categories.
+    Objective: Provide daily build artifacts usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab Storage per namespace statistics, namespace_pl_daily
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    build_artifacts_gb: float - Build artifacts size in GB
+    percent_build_artifacts_size: float - Percentage of build artifacts size
 
 {% enddocs %}
