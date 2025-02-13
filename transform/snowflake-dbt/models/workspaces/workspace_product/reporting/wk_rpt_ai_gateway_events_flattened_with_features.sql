@@ -50,6 +50,7 @@ base AS (
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
         c.feature_name
             AS feature,
+        c.bundled_with_addon_name,
         -- returning usage prep calculations below
         DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id 
                       ORDER BY behavior_date) 

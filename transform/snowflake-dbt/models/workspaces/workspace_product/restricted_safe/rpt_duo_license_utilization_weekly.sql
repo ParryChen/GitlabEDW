@@ -169,6 +169,8 @@ final AS (
     a.dim_parent_crm_account_id,
     a.product_deployment, 
     a.add_on_name,
+    COUNT(DISTINCT a.add_on_name) OVER (PARTITION BY a.dim_subscription_id) 
+      AS add_on_count, --count duo add ons per subscription - useful info for debugging nuances
     a.clean_paired_tier  
       AS paired_tier,                                                                          
     a.is_product_entity_associated_w_subscription,
@@ -212,6 +214,16 @@ final AS (
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
     AND a.product_deployment = aigw_events.enabled_by_product_deployment_type
     AND DATE_TRUNC(week, aigw_events.behavior_date)::DATE = a.reporting_week
+    AND (
+        CASE 
+            WHEN COUNT(DISTINCT a.add_on_name) OVER (PARTITION BY a.subscription_name) > 1 THEN --if more than one add on occurs per subscription join on add on associated with request to avoid over counting duo active users
+                CASE 
+                    WHEN aigw_events.bundled_with_addon = 'duo_enterprise' THEN 'GitLab Duo Enterprise'
+                    WHEN aigw_events.bundled_with_addon = 'duo_pro' THEN 'GitLab Duo Pro'
+                END = a.add_on_name
+            ELSE TRUE
+        END
+    )
   GROUP BY ALL
 
 )
@@ -221,5 +233,5 @@ final AS (
     created_by="@eneuberger",
     updated_by="@eneuberger",
     created_date="2024-07-22",
-    updated_date="2024-02-03"
+    updated_date="2024-02-13"
 ) }}
