@@ -217,6 +217,29 @@ Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_s
 
 * [ ] Done </td>
 </tr>
+
+<tr>
+<td colspan="2">
+
+Triage open, unassigned [issues](https://gitlab.com/groups/gitlab-data/-/boards/9050723?label_name[]=Team%3A%3AData%20Platform&label_name[]=workflow%3A%3A1%20-%20triage&assignee_id=None) labeled "Data Platform Team" and "workflow::1 - triage".
+</td>
+<td>
+
+* [ ] Done </td>
+<td>
+
+* [ ] Done </td>
+<td>
+
+* [ ] Done </td>
+<td>
+
+* [ ] Done </td>
+<td>
+
+* [ ] Done </td>
+</tr>
+
 <tr>
 <td colspan="2">
 
