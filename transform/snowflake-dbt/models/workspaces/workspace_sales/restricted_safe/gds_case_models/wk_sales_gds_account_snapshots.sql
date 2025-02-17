@@ -252,16 +252,6 @@ account_base AS (
   SELECT
     acct.* EXCLUDE (model_created_date, model_updated_date, created_by, updated_by, dbt_updated_at, dbt_created_at),
     CASE
-      WHEN first_high_value_case.case_id IS NOT NULL THEN 'Tier 1'
-      WHEN first_high_value_case.case_id IS NULL
-        THEN
-          CASE
-            WHEN acct.carr_this_account > 7000 THEN 'Tier 1'
-            WHEN acct.carr_this_account < 3000 AND acct.parent_crm_account_lam_dev_count < 10 THEN 'Tier 3'
-            ELSE 'Tier 2'
-          END
-    END                                                             AS calculated_tier,
-    CASE
       WHEN (acct.snapshot_date >= '2024-02-01' AND amer_accounts.dim_crm_account_id IS NOT NULL)
         OR (
           acct.snapshot_date < '2024-02-01'
