@@ -101,7 +101,7 @@ day_nintey_four AS (
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = current_quarter.date_actual
   LEFT JOIN dim_date AS prior_quarter
     ON current_quarter.date_actual = DATEADD('month', 3, prior_quarter.date_actual)
-  WHERE prior_quarter.day_of_fiscal_quarter_normalised = 4
+  WHERE current_quarter.day_of_fiscal_quarter_normalised = 4
     AND current_quarter.fiscal_year > current_quarter.current_fiscal_year - 2
     AND current_quarter.fiscal_year <= current_quarter.current_fiscal_year
 ),
