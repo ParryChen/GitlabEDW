@@ -32,16 +32,8 @@ fourth_day_opportunities AS (
     deal_path_name,
     product_category,
     report_role_level_1,
-    COALESCE(report_role_level_2, report_role_level_1) AS report_role_level_2,
-    CASE
-      WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NULL THEN report_role_level_1
-      WHEN report_role_level_3 IS NULL AND report_role_level_2 IS NOT NULL THEN report_role_level_2
-      WHEN report_role_level_3 IS NOT NULL AND report_role_level_3 LIKE ('emea_comm_neur%') THEN report_role_level_4
-      WHEN report_role_level_3 LIKE ('emea_meta%') THEN 'emea_meta'
-      WHEN report_role_level_3 LIKE ('emea_telco%') THEN 'emea_telco'
-      WHEN report_role_level_3 LIKE ('apj_japan%') THEN 'apj_japan'
-      ELSE report_role_level_3
-    END                                                AS report_role_level_3,
+    report_role_level_2,
+    report_role_level_3,
     dim_date.fiscal_year,
     -- join keys
     dim_crm_current_account_set_hierarchy_sk,
