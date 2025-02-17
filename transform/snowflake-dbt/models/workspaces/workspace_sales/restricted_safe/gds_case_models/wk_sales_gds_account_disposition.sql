@@ -288,9 +288,6 @@ final_disposition AS (
     CASE WHEN account_case_flags.crm_account_owner = 'EMEA SMB Sales' OR account_case_flags.crm_account_owner = 'APAC SMB Sales' THEN 'EMEA'
       ELSE 'AMER'
     END                                                              AS team_name_for_join,
-    team_totals.amer_count,
-    team_totals.emea_count,
-    RANDOM()                                                         AS random_seed,
     billing_accounts.po_required,
     COALESCE(
       auto_renew_will_fail.dim_crm_account_id IS NOT NULL,
@@ -309,7 +306,6 @@ final_disposition AS (
       FALSE
     )                                                         AS qsr_failed_last_75
   FROM account_case_flags
-  LEFT JOIN team_totals
   LEFT JOIN opportunity_renewal_output
     ON account_case_flags.dim_crm_account_id = opportunity_renewal_output.dim_crm_account_id
   -- LEFT JOIN opportunity_growth_output
