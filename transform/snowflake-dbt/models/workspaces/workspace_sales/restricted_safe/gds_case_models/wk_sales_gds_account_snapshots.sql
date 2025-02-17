@@ -13,7 +13,7 @@
     ])
 
 }},
-
+--
 usage_data AS (
   SELECT
     rpt_product_usage_health_score.snapshot_month,
