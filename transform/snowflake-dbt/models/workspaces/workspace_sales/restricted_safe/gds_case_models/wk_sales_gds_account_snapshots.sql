@@ -87,6 +87,7 @@ high_value_case_prep AS (
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
     --    and account_id = '0014M00001gTGESQA4'
     AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE 'fy%'
 ),
 
 high_value_case AS (
