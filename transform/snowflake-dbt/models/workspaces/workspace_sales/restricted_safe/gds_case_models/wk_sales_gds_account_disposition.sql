@@ -86,10 +86,6 @@ duo_on_sub AS (
     AND is_duo = TRUE
 ),
 
-fct_team_member_absence AS (
-  SELECT *
-  FROM {{ ref('fct_team_member_absence') }}
-),
 
 wk_sales_gds_cases AS (
   SELECT * FROM {{ ref('wk_sales_gds_cases') }}
@@ -137,39 +133,6 @@ smb_only_opportunities AS (
 dim_subscription AS (
   SELECT * 
   FROM {{ ref('dim_subscription') }}
-),
-
-smb_advocates AS (
-  SELECT
-    true AS advocate_flag
-    ,
-    *
-  FROM dim_crm_user
-  WHERE
-    (crm_user_sales_segment = 'SMB' OR user_name LIKE '%SMB Sales' OR title LIKE '%SMB%')
-    AND is_active
-    AND user_name NOT IN ('Sales Admin [DO NOT CHATTER THIS USER]', 'System', 'Automated Process', 'Platform Integration User')
-    --AND user_name LIKE '%SMB%'
-    AND department like 'Global Digital%'
-    AND ((title NOT LIKE '%Manager%' AND title NOT LIKE '%VP%' AND title NOT LIKE '%Director%') OR title IS NULL)
-),
-
-current_leave AS (
-  SELECT DISTINCT employee_id 
-  FROM fct_team_member_absence
-  WHERE CURRENT_DATE >= fct_team_member_absence.absence_start
-    AND CURRENT_DATE <= fct_team_member_absence.absence_end
-),
-
-team_totals AS (
-  SELECT DISTINCT
-    COUNT(DISTINCT CASE WHEN department = 'Global Digital - AMER' THEN employee_number END)  AS amer_count,
-    COUNT(DISTINCT CASE WHEN department = 'Global Digital - EMEA' THEN employee_number END) AS emea_count
-  FROM smb_advocates
-  LEFT JOIN current_leave
-    ON smb_advocates.employee_number = current_leave.employee_id
-  WHERE advocate_flag
-    AND current_leave.employee_id IS NULL
 ),
 
 case_summary_prep AS (
