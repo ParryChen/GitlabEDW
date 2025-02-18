@@ -1231,7 +1231,7 @@ models:
     description: Table to split the department_full_name into a separate column for department, ex. G&A, and for subdepartment, ex. Procurement.
     columns:
       - name: department_id
-        description:
+        description: Netsuite's department ID that ties to segment 2 of the Coupa Account Code
         data_tests:
           - not_null
           - unique
