@@ -114,25 +114,40 @@ def get_response(params, page, table_name) -> Any:
 
     """
     Get response from the Zip API.
+    Args:
+        params: Query parameters for the request
+        page: Current page number being requested
+        table_name: Name of the table to query
+    
+    Returns:
+        Response object if successful, None if all retries fail
     """
+    max_retries = 3
+    retries = 0
     info(f"Getting reports, extracting page {page}")
-    try:
-        response = requests.get(
-            f"{BASE_URL}{table_name}",
-            headers=HEADERS,
-            params=params,
-            timeout=TIMEOUT,
-        )
-        response.raise_for_status()
-        return response
-    except requests.RequestException as exp:
-        if response.status_code == 429:
-            info(
-                f"Rate limit exceeded: {response.status_code}, waiting for 60 seconds before sending another request"
+    while retries <= max_retries:
+        try:
+            response = requests.get(
+                f"{BASE_URL}{table_name}",
+                headers=HEADERS,
+                params=params,
+                timeout=TIMEOUT,
             )
-            sleep(60)
-        error(f"Error occurred: {exp}")
-        return None
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exp:
+            if response.status_code == 429 and retries < max_retries:
+                retries += 1
+                wait_time = 60 * retries # Increase wait time with each retry
+                info(
+                    f"Rate limit exceeded: {response.status_code}, waiting for {wait_time} seconds before sending another request"
+                )
+                sleep(wait_time)
+                continue
+            error(f"Error occurred: {exp}, retrying {retries} of {max_retries} attempts")
+    
+    error(f"Max retries ({max_retries}) exceeded for rate limit")
+    return None
 
 
 def extract_json_and_next_page_token(response) -> Any:
