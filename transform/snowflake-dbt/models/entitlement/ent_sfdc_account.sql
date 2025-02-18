@@ -22,7 +22,8 @@ with geo_table AS (
     ON accounts.account_id = account_team_members.account_id
   LEFT JOIN {{ ref('dim_crm_user') }} AS users
     ON account_team_members.user_id = users.dim_crm_user_id
-  WHERE is_split_geo = TRUE
+  WHERE is_split_hierarchy = TRUE
+      AND is_split_geo = TRUE
 )
 
 SELECT DISTINCT
