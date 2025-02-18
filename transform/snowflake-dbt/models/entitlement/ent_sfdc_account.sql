@@ -14,7 +14,7 @@ with geo_table AS (
     IFF(accounts.account_geo != users.crm_user_geo, TRUE, FALSE) AS is_split_geo,
     -- troubleshooting fields, may be usful to keep for later
     account_team_members.user_id,
-    users.crm_user_geo,
+    users.crm_user_geo_pubsec_segment,
     accounts.account_geo
   FROM {{ ref('sfdc_account_source') }} AS accounts
   LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
@@ -30,7 +30,7 @@ SELECT DISTINCT
   split_geo_account_users.account_id,
   -- for troubleshooting 
   geo_table.entitlement_basis,
-  split_geo_account_users.crm_user_geo
+  split_geo_account_users.crm_user_geo_pubsec_segment
 FROM split_geo_account_users
 LEFT JOIN geo_table
   ON split_geo_account_users.user_email = geo_table.user_email
