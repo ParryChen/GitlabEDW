@@ -118,7 +118,7 @@ def get_response(params, page, table_name) -> Any:
         params: Query parameters for the request
         page: Current page number being requested
         table_name: Name of the table to query
-    
+
     Returns:
         Response object if successful, None if all retries fail
     """
@@ -138,14 +138,16 @@ def get_response(params, page, table_name) -> Any:
         except requests.RequestException as exp:
             if response.status_code == 429 and retries < max_retries:
                 retries += 1
-                wait_time = 60 * retries # Increase wait time with each retry
+                wait_time = 60 * retries  # Increase wait time with each retry
                 info(
                     f"Rate limit exceeded: {response.status_code}, waiting for {wait_time} seconds before sending another request"
                 )
                 sleep(wait_time)
                 continue
-            error(f"Error occurred: {exp}, retrying {retries} of {max_retries} attempts")
-    
+            error(
+                f"Error occurred: {exp}, retrying {retries} of {max_retries} attempts"
+            )
+
     error(f"Max retries ({max_retries}) exceeded for rate limit")
     return None
 
