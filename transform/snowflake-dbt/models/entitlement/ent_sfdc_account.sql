@@ -11,7 +11,6 @@ with geo_table AS (
   SELECT
     accounts.account_id,
     users.user_email,
-    -- again, we only need to include UPAs when there is a difference in the (child) account geo and user's geo. Otherwise, we defer to the existing geo model
     IFF(accounts.account_geo != users.crm_user_geo, TRUE, FALSE) AS is_split_geo,
     -- troubleshooting fields, may be usful to keep for later
     account_team_members.user_id,
