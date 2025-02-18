@@ -72,6 +72,59 @@ override_pubsec_user_roles AS (
     ) AS geos (crm_user_role_id)
 ),
 
+smb_user_roles AS (
+-- This table is the list of user roles who have access to SMB opps and accounts
+SELECT *
+  FROM (
+    VALUES
+      ('00E8X000001vajDUAQ'),
+      ('00E4M000001IXMjUAO'),
+      ('00E4M0000012H3KUAU'),
+      ('00E4M000001IXMtUAO'),
+      ('00EPL000001AikW2AS'),
+      ('00EPL000001NIbb2AG'),
+      ('00E4M000001IXMZUA4'),
+      ('00EPL000001Aikd2AC'),
+      ('00EPL000001AioQ2AS'),
+      ('00E8X000001vcEQUAY'),
+      ('00EPL000001AikO2AS'),
+      ('00EPL000001AioT2AS'),
+      ('00EPL000001Aiof2AC'),
+      ('00EPL000001AioO2AS'),
+      ('00EPL000001AioW2AS'),
+      ('00EPL000001Aiog2AC'),
+      ('00EPL000001AikE2AS'),
+      ('00EPL000001AioY2AS'),
+      ('00EPL000001AioX2AS'),
+      ('00E8X000001vcDKUAY'),
+      ('00EPL000001AioV2AS'),
+      ('00E8X000001vcDXUAY'),
+      ('00EPL000001Aik72AC'),
+      ('00E4M000001IXMeUAO'),
+      ('00EPL000001AikI2AS'),
+      ('00E4M0000012H3FUAU'),
+      ('00E8X000001vcDJUAY'),
+      ('00EPL000001Aioe2AC'),
+      ('00E4M000001IXMyUAO'),
+      ('00EPL000001Aioj2AC'),
+      ('00EPL000001Aioa2AC'),
+      ('00EPL000001Aikw2AC'),
+      ('00EPL000001AioZ2AS'),
+      ('00E8X0000026msBUAQ'),
+      ('00E4M000000uTtoUAE'),
+      ('00EPL000001Aioh2AC'),
+      ('00E4M000001IXN3UAO'),
+      ('00E4M000001IXLvUAO'),
+      ('00EPL000001Kr612AC'),
+      ('00EPL000001Aioc2AC'),
+      ('00E4M000001ReyiUAC'),
+      ('00E8X000001vcEfUAI'),
+      ('00EPL000001Aiob2AC'),
+      ('00EPL000001NIba2AG'),
+      ('00E4M000001IXMoUAO')
+    ) AS geos (crm_user_role_id)
+),
+
 pubsec_user_group AS (
   SELECT 
     DISTINCT 
@@ -111,6 +164,7 @@ sfdc_filtered AS (
     IFF(target_user_roles.target_roles IS NOT NULL AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE) AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
+    IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
     IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
   FROM sfdc_user_source
   LEFT JOIN target_geos
@@ -121,6 +175,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   LEFT JOIN override_pubsec_user_roles
     ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
+  LEFT JOIN smb_user_roles
+    ON sfdc_user_source.user_role_id = smb_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
@@ -288,6 +344,17 @@ pubsec_override AS (
   WHERE sfdc_filtered.has_pubsec_user_role_override = TRUE
 ),
 
+smb_access AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'smb_user_role' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'SMB'
+  WHERE  sfdc_filtered.has_smb_user_role = TRUE    
+),
+
 pubsec_user_group_override AS (
   SELECT
     sfdc_filtered.user_email,
@@ -380,6 +447,14 @@ combined AS (
     entitlement_basis
   FROM pubsec_override
   
+  UNION ALL
+  
+  SELECT DISTINCT
+    smb_access.crm_geo,
+    smb_access.user_email,
+    entitlement_basis
+  FROM smb_access
+
   UNION ALL
 
   SELECT DISTINCT
