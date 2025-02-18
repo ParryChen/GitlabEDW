@@ -30,14 +30,8 @@ models:
   - name: rpt_gtm_scaffold
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
 
-  - name: rpt_pushed_pipe_starting_fourth_day
-    description: A report table that contains the starting Open Pipeline ($ARR) for eligible opportunities on the fourth day of each quarter, grouped by dimensional categories. The purpose is to give us a baseline for what the total Open Pipeline value was that each area started out with. This will get compared against the daily snapshot data, using the scaffold in between the two, so that we can get a rolling view throughout the quarter of what happened to the open pipeline we started the quarter with.
-
-  - name: rpt_pushed_pipe_starting_daily
-    description: A report table with daily data on the opportunities that were open and projected to close within the same quarter on day 4 of the quarter. This table is filtered to only those opportunities for the rest of the quarter and allows us to see what happened to those opportunities (if they closed, or pushed for example) as the quarter progressed. This data is joined with data from the 4th day in Tableau using a scaffold table.
-
-  - name: rpt_pushed_pipe_starting_scaffold
-    description: A scaffold table that gets the sales role and territory hierarchy for the first and last day of each quarter for opportunities that were projected to close within the quarter on the 4th day (counting the 94th day as the last day). This dimensional combination allows us to "join" the 4th day and daily data (4th-94th days) onto eachother in Tableau without losing any data, even if some opportunities (dimensional combinations) are deleted fom the daily data and no longer exist by the 94th day of data. The "join" in this case is a Tableau relationship, which allows us to maintain the grain of the other two tables, respectively.
+  - name: rpt_pushed_pipe
+    description: A report table that looks at all of the pipeline that is open and projected to close in the same quarter, as of the beginning of each quarter. It then tracks what happens to these opportunities throughout the quarter (specifically looking to see how many push the close date to a future quarter). Sometimes opportunities get deleted before the end of the quarter (ex. debooking), and so this table includes an opp-day spine with all of the opportunities on each day of the quarter, so we have a full picture of what our starting pipeline was on day 1 of the quarter.
 
   - name: rpt_stage_progression
     description: '{{ doc("rpt_stage_progression") }}' 
