@@ -1287,6 +1287,7 @@ distinct_cases AS (
   FROM auto_renew_cases
   LEFT JOIN case_data
     ON auto_renew_cases.case_trigger = case_data.case_trigger
+    WHERE auto_renew_cases.case_trigger IS NOT NULL
 ),
 
 case_output AS (
