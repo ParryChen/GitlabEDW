@@ -1226,3 +1226,18 @@ models:
     description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
     columns:
       - name: arr
+
+  - name: wk_rpt_netsuite_dept_subdept
+    description: Table to split the department_full_name into a separate column for department, ex. G&A, and for subdepartment, ex. Procurement.
+    columns:
+      - name: department_id
+        description: Netsuite's department ID that ties to segment 2 of the Coupa Account Code
+        data_tests:
+          - not_null
+          - unique
+      - name: department_full_name
+        description: full text string of department and subdepartment
+      - name: department
+        description: only the first segment of department_full_name, ex. Sales, Marketing, G&A, R&D
+      - name: subdepartment
+        description: only the second segment of department_full_name, ex. Procurement
