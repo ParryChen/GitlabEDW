@@ -13,14 +13,10 @@ accounts_with_opps_boq AS (
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
   LEFT JOIN dim_date
     ON snap.snapshot_date = dim_date.date_actual
-  WHERE dim_date.day_of_fiscal_quarter_normalised = 4
+  WHERE dim_date.is_third_business_day_of_fiscal_quarter = TRUE 
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-    AND snap.is_open = TRUE
-    AND snap.is_edu_oss = FALSE
-    AND snap.is_jihu_account = FALSE
-    AND LOWER(snap.order_type_grouped) LIKE ANY ('%growth%', '%new%')
-    AND snap.is_stage_1_plus = TRUE
-    AND snap.forecast_category_name != 'Omitted'
+    AND snap.is_eligible_open_pipeline = TRUE
+    AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
 
 ),
 
@@ -33,14 +29,10 @@ accounts_with_future_opps AS (
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
   LEFT JOIN dim_date
     ON snap.snapshot_date = dim_date.date_actual
-  WHERE dim_date.day_of_fiscal_quarter_normalised = 4
+  WHERE dim_date.is_third_business_day_of_fiscal_quarter = TRUE 
     AND close_fiscal_quarter_date > snapshot_fiscal_quarter_date
-    AND snap.is_open = TRUE
-    AND snap.is_edu_oss = FALSE
-    AND snap.is_jihu_account = FALSE
-    AND LOWER(snap.order_type_grouped) LIKE ANY ('%growth%', '%new%')
-    AND snap.is_stage_1_plus = TRUE
-    AND snap.forecast_category_name != 'Omitted'
+    AND snap.is_eligible_open_pipeline = TRUE
+    AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
 
 ),
 
@@ -54,6 +46,9 @@ all_booked_accounts AS (
     net_arr AS bookings,
     order_type,
     opportunity_category,
+    report_role_level_1 AS role_level_1,
+    report_role_level_2 AS role_level_2,
+    report_role_level_3 AS role_level_3,
     close_date,
     CONCAT(dim_crm_account_id, close_fiscal_quarter_name) AS concatenation,
     COALESCE(
@@ -84,6 +79,9 @@ final AS (
     all_accs.dim_crm_account_id,
     all_accs.close_fiscal_quarter_name,
     all_accs.close_fiscal_quarter_date,
+    all_accs.role_level_1,
+    all_accs.role_level_2,
+    all_accs.role_level_3,
     CASE
       WHEN all_accs.bad_debt_flag = TRUE THEN 'Bad Debt'
       WHEN all_accs.order_type LIKE ANY ('%4%', '%5%', '%6%')
