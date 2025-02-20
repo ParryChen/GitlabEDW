@@ -21,7 +21,6 @@ final AS (
 
 
     -- surrogate keys
-    fct_crm_opportunity.snapshot_id,
     fct_crm_opportunity.dim_crm_opportunity_id,
     dim_crm_account.dim_parent_crm_account_id,
     fct_crm_opportunity.dim_crm_account_id,
