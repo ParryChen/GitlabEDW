@@ -56,7 +56,9 @@ output AS (
     --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
     (arr / NULLIFZERO(quantity))                                                                                                          AS arr_per_user,
     NULLIFZERO(quantity) AS quantity_on_subscription,
-    arr / NULLIFZERO(quantity_on_subscription) AS sub_arr_per_user,
+    NULLIFZERO(quantity) AS quantity_on_subscription,
+    (arr / quantity_on_subscription) AS arr_per_user, 
+    arr / quantity_on_subscription AS sub_arr_per_user,
         GREATEST(NULLIFZERO(max_billable_user_count), quantity)                                                                                                    AS current_user_count,
     SUM(arr) OVER(PARTITION BY subscription_name) / NULLIFZERO(current_user_count) AS blended_price_per_user,
 
