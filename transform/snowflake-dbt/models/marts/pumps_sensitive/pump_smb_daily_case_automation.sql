@@ -1200,10 +1200,10 @@ FROM all_data
 WHERE is_closed = False
 ), 
 
-auto_renew_cases as(
+auto_renew_cases AS(
 SELECT *, 
-    CASE when auto_renew_recently_turned_off_flag = True AND latest_switch_date <= CURRENT_DATE AND latest_switch_date >= DATEADD('day', -7, CURRENT_DATE) AND arr_basis > 3000 then 'Auto-Renew Recently Turned Off' end as case_trigger
-from auto_renew_off_case_flag
+    CASE WHEN auto_renew_recently_turned_off_flag = True AND latest_switch_date <= CURRENT_DATE AND latest_switch_date >= DATEADD('day', -7, CURRENT_DATE) AND arr_basis > 3000 THEN 'Auto-Renew Recently Turned Off' END AS case_trigger
+FROM auto_renew_off_case_flag
 ),
 
 distinct_cases AS (
@@ -1282,7 +1282,7 @@ distinct_cases AS (
           )
       ELSE 'FIX CONTEXT'
     END                                       AS context
-  FROM auto_renew_cases as final
+  FROM auto_renew_cases AS final
   LEFT JOIN case_data
     ON final.case_trigger = case_data.case_trigger
     WHERE final.case_trigger IS NOT NULL
