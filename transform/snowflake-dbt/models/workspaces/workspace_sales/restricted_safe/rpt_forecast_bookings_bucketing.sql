@@ -17,6 +17,14 @@ accounts_with_opps_boq AS (
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date
     AND snap.is_eligible_open_pipeline = TRUE
     AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
+    AND LOWER(opportunity_name) NOT LIKE '%bad debt%'
+    AND LOWER(opportunity_name) NOT LIKE '% bd %'
+    AND LOWER(opportunity_name) NOT LIKE '% bdd %'
+    AND order_type NOT LIKE '%4%'
+    AND order_type NOT LIKE '%5%'
+    AND order_type NOT LIKE '%6%'
+    AND opportunity_category NOT LIKE '%Decom%'
+    AND opportunity_category NOT LIKE '%Internal%'
 
 ),
 
@@ -33,6 +41,14 @@ accounts_with_future_opps AS (
     AND close_fiscal_quarter_date > snapshot_fiscal_quarter_date
     AND snap.is_eligible_open_pipeline = TRUE
     AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
+    AND LOWER(opportunity_name) NOT LIKE '%bad debt%'
+    AND LOWER(opportunity_name) NOT LIKE '% bd %'
+    AND LOWER(opportunity_name) NOT LIKE '% bdd %'
+    AND order_type NOT LIKE '%4%'
+    AND order_type NOT LIKE '%5%'
+    AND order_type NOT LIKE '%6%'
+    AND opportunity_category NOT LIKE '%Decom%'
+    AND opportunity_category NOT LIKE '%Internal%'
 
 ),
 
