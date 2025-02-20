@@ -1209,8 +1209,6 @@ from auto_renew_off_case_flag
 distinct_cases AS (
   SELECT DISTINCT
     final.case_trigger,
-    final.amer_count,
-    final.emea_count,
     final.account_id,
     final.team,
     final.current_open_cases,
@@ -1284,10 +1282,10 @@ distinct_cases AS (
           )
       ELSE 'FIX CONTEXT'
     END                                       AS context
-  FROM auto_renew_cases
+  FROM auto_renew_cases as final
   LEFT JOIN case_data
-    ON auto_renew_cases.case_trigger = case_data.case_trigger
-    WHERE auto_renew_cases.case_trigger IS NOT NULL
+    ON final.case_trigger = case_data.case_trigger
+    WHERE final.case_trigger IS NOT NULL
 ),
 
 case_output AS (
