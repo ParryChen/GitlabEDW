@@ -590,8 +590,7 @@
         failure_sub.failed_sub_closed_opp,
         failure_sub.failure_date,
         autorenew_switch.cancel_reason,
-        autorenew_switch.cancel_comments,
-        COALESCE(eoa_accounts_fy24.dim_crm_account_id IS NOT NULL, FALSE) AS eoa_flag
+        autorenew_switch.cancel_comments
     FROM account_blended
     LEFT JOIN utilization
         ON utilization.dim_crm_account_id = account_blended.account_id
@@ -678,7 +677,6 @@
             ' | Billable Users: ',
             COALESCE(final.max_billable_user_count, 0),
             ' | EoA: ',
-            COALESCE(final.eoa_flag::VARCHAR, 'n/a'),
             ' | ARR increase due to price/quantity: $',
             COALESCE(future_price * final.max_billable_user_count - current_price * final.license_user_count, 0)::INT
         ) AS renewal_standard_context,
