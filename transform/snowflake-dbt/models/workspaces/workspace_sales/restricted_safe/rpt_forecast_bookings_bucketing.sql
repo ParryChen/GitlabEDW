@@ -90,9 +90,9 @@ all_booked_accounts AS (
       dim_date.first_day_of_fiscal_quarter = o.close_fiscal_quarter_date 
       AND o.close_date <= d.third_day, FALSE
     ) AS already_booked_flag
-  FROM {{ ref('mart_crm_opportunity') }} AS opportunity
+  FROM {{ ref('mart_crm_opportunity') }} AS o
   LEFT JOIN dim_date
-    ON opportunity.close_date = dim_date.date_actual
+    ON o.close_date = dim_date.date_actual
   LEFT JOIN dates_less_equal_third_biz_day AS d
        ON o.close_fiscal_quarter_date = d.first_day_of_fiscal_quarter
   WHERE fpa_master_bookings_flag = TRUE
