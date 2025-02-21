@@ -676,7 +676,6 @@
             COALESCE(final.license_user_count, 0),
             ' | Billable Users: ',
             COALESCE(final.max_billable_user_count, 0),
-            ' | EoA: ',
             ' | ARR increase due to price/quantity: $',
             COALESCE(future_price * final.max_billable_user_count - current_price * final.license_user_count, 0)::INT
         ) AS renewal_standard_context,
