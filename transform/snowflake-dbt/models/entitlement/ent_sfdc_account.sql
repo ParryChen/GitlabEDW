@@ -26,7 +26,7 @@ with geo_table AS (
       AND account_team_members.is_deleted = FALSE
 )
 
-SELECT DISTINCT
+SELECT
   split_geo_account_users.user_email,
   split_geo_account_users.account_id,
   -- for troubleshooting 
