@@ -23,6 +23,7 @@ with geo_table AS (
     ON account_team_members.user_id = users.dim_crm_user_id
   WHERE is_split_hierarchy = TRUE
       AND is_split_geo = TRUE
+      AND account_team_members.is_deleted = FALSE
 )
 
 SELECT DISTINCT
