@@ -163,7 +163,7 @@ models:
       - name: license_type
         description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 
-- name: rpt_feature_request_comments_from_crm_accounts
+  - name: rpt_feature_request_comments_from_crm_accounts
     description: Workspace model for reporting on customer sentiment and issue prioritization. Analyzes customer-related issues, filters out automated comments, and calculates a priority score.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
