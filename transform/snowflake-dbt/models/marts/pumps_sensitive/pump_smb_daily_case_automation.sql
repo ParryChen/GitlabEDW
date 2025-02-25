@@ -3,7 +3,6 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_crm_case', 'prep_crm_case'),
     ('dim_crm_user', 'dim_crm_user'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_arr', 'mart_arr'),
@@ -11,7 +10,6 @@
     ('dim_date', 'dim_date'),
     ('dim_product_detail', 'dim_product_detail'),
     ('mart_charge', 'mart_charge'),
-    ('mart_crm_account', 'mart_crm_account'),
     ('dim_crm_opportunity', 'dim_crm_opportunity'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_billing_account', 'dim_billing_account'),
@@ -25,10 +23,24 @@
     ('zuora_subscription_source', 'zuora_subscription_source')
 ]) }}
 
+, prep_crm_cases AS (
+    SELECT * FROM common_prep.prep_crm_case
+    WHERE is_deleted = FALSE)
+
+, sfdc_case AS (
+    SELECT * FROM PROD.WORKSPACE_SALES.SFDC_CASE
+    WHERE is_deleted = FALSE)
+
+, mart_crm_account AS (
+    SELECT * FROM restricted_safe_common_mart_sales.mart_crm_account
+    WHERE is_deleted = FALSE)
+
+
 , dim_crm_account_daily_snapshot AS (
     SELECT *
     FROM PROD.RESTRICTED_SAFE_COMMON.DIM_CRM_ACCOUNT_DAILY_SNAPSHOT
     WHERE snapshot_date = CURRENT_DATE
+    and Is_deleted = FALSE
 )
 
 , dim_subscription_snapshot_bottom_up AS (
@@ -50,7 +62,6 @@
         AND event_category = 'Webstore'
 )
 
--- Identifies subscriptions where autorenew will fail due to having multiple non-Storage products
 , auto_renew_will_fail_one AS (
     SELECT
         dim_crm_account_id,
@@ -157,18 +168,7 @@
         AND snapshot_date > last_carr_date
 )
 
--- Information about the account from the beginning of the fiscal year
-, start_values AS (
-    SELECT
-        dim_crm_account_id,
-        carr_account_family,
-        carr_this_account,
-        parent_crm_account_lam_dev_count,
-        pte_score,
-        ptc_score
-    FROM dim_crm_account_daily_snapshot
-    WHERE snapshot_date = '2025-02-10'
-)
+
 
 -- Identifies accounts that had their First Order discounted 70% as part of the Free User limits promotion
 , free_promo AS (
@@ -246,11 +246,7 @@
         churn.close_date AS churn_close_date,
         churn.net_arr AS churn_net_arr,
         NOT COALESCE(fo_fiscal_year <= 2025, FALSE) AS new_fy26_fo_flag,
-        start_values.carr_account_family AS starting_carr_account_family,
-        start_values.carr_this_account AS starting_carr_this_account,
-        start_values.pte_score AS starting_pte_score,
-        start_values.ptc_score AS starting_ptc_score,
-        start_values.parent_crm_account_lam_dev_count AS starting_parent_crm_account_lam_dev_count,
+    
         COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE) AS free_promo_flag,
         COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE) AS price_increase_promo_flag,
         COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE) AS ultimate_customer_flag
@@ -259,8 +255,7 @@
         ON acct.dim_crm_account_id = first_order.dim_crm_account_id
     LEFT JOIN latest_churn AS churn
         ON acct.dim_crm_account_id = churn.dim_crm_account_id
-    LEFT JOIN start_values
-        ON acct.dim_crm_account_id = start_values.dim_crm_account_id
+
     LEFT JOIN free_promo
         ON acct.dim_crm_account_id = free_promo.dim_crm_account_id
     LEFT JOIN price_increase
