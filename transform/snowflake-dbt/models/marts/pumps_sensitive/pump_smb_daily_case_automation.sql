@@ -615,7 +615,7 @@
         ON eoa_accounts_fy24.dim_crm_account_id = account_blended.account_id
 )
 
--- Flags each account/opportunity with any applicable flags
+---this CTE functions as the case_flag CTE but for auto-renew-off cases only. This is where any additional case flags should be added in if more cases are going to be added to this query
 , auto_renew_off_case_flag AS (
     SELECT
         *,
@@ -627,6 +627,7 @@
     WHERE is_closed = FALSE
 )
 
+-----this CTE functions as the "final" CTE in previous version - this is where the final case outputs will come out based on the case flags in the previous CTE. If there needs to be any prioritization done between case types it should be done here. Additional cases can be added into this CTE
 , auto_renew_cases AS (
     SELECT
         *,
@@ -640,6 +641,7 @@
     FROM auto_renew_off_case_flag
 )
 
+----this CTE will get the fields needed in the final output
 , distinct_cases AS (
     SELECT DISTINCT
         final.case_trigger,
