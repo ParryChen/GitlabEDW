@@ -16,7 +16,7 @@ with geo_table AS (
     account_team_members.user_id,
     users.crm_user_geo_pubsec_segment,
     accounts.account_geo
-  FROM {{ ref('sfdc_account_source') }} AS accounts
+  FROM {{ ref('dim_crm_account') }} AS accounts
   LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
     ON accounts.account_id = account_team_members.account_id
   LEFT JOIN {{ ref('dim_crm_user') }} AS users

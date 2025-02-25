@@ -174,6 +174,7 @@ final AS (
     prep_crm_account.groove_inferred_status,
     prep_crm_account.compensation_target_account,
     prep_crm_account.pubsec_type,
+    prep_crm_account.is_split_hierarchy,
 
     --measures (maintain for now to not break reporting)
     prep_crm_account.parent_crm_account_lam,
@@ -289,7 +290,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@fmcwilliams",
+    updated_by="@annie-analyst",
     created_date="2020-06-01",
     updated_date="2024-11-21"
 ) }}
