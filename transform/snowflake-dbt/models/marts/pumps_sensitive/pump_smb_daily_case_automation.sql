@@ -3,7 +3,7 @@
 ) }}
 
 {{ simple_cte([
-    ('dim_crm_user', 'dim_crm_user'),
+
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_arr', 'mart_arr'),
     ('mart_arr_all', 'mart_arr_all'),
@@ -14,13 +14,9 @@
     ('dim_subscription', 'dim_subscription'),
     ('dim_billing_account', 'dim_billing_account'),
     ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly'),
-    ('mart_crm_task', 'mart_crm_task'),
     ('prep_billing_account_user', 'prep_billing_account_user'),
-    ('case_data', 'wk_sales_sfdc_subscription_renewal_case_creation'),
-    ('zuora_subscription_source', 'zuora_subscription_source'),
     ('wk_sales_gds_cases', 'wk_sales_gds_cases'),
     ('customers_db_customers_source', 'customers_db_customers_source'),
-    ('zuora_subscription_source', 'zuora_subscription_source')
 ]) }}
 
 , prep_crm_cases AS (
