@@ -711,6 +711,7 @@
         AND distinct_cases.case_subject = prep_crm_case.subject
     WHERE prep_crm_case.dim_crm_account_id IS NULL
         AND distinct_cases.case_subject NOT LIKE '%2023%'
+         AND distinct_cases.case_subject NOT LIKE '%2024%'
         AND distinct_cases.case_subject IS NOT NULL
 )
 
