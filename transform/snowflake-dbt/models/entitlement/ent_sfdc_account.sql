@@ -9,13 +9,13 @@ with geo_table AS (
 
 , split_geo_account_users AS (
   SELECT
-    accounts.account_id,
+    accounts.dim_crm_account_id as account_id,
     users.user_email,
-    IFF(accounts.account_geo != users.crm_user_geo, TRUE, FALSE) AS is_split_geo,
+    IFF(accounts.parent_crm_account_geo != users.crm_user_geo, TRUE, FALSE) AS is_split_geo,
     -- troubleshooting fields, may be usful to keep for later
     account_team_members.user_id,
     users.crm_user_geo_pubsec_segment,
-    accounts.account_geo
+    accounts.parent_crm_account_geo AS account_geo,
   FROM {{ ref('dim_crm_account') }} AS accounts
   LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
     ON accounts.account_id = account_team_members.account_id
