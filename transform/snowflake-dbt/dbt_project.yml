@@ -63,6 +63,9 @@ seeds:
   +post-hook:
     - "{{ mask_model() }}"
   +query_tag: dbt
+  +persist_docs:
+      relation: true
+      columns: true
 
   gitlab_snowflake:
 
@@ -134,6 +137,9 @@ models:
     - "{{ mask_model() }}"
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
+  +persist_docs:
+      relation: true
+      columns: true
 
   # ------------------
   # Snowplow Package https://hub.getdbt.com/fishtown-analytics/snowplow/latest/
@@ -830,6 +836,9 @@ snapshots:
     - "{{ mask_model() }}"
     - "alter table {{ this }} set DATA_RETENTION_TIME_IN_DAYS = 30"
   +query_tag: dbt
+  +persist_docs:
+      relation: true
+      columns: true
   gitlab_snowflake:
     target_database: "{{ env_var('SNOWFLAKE_SNAPSHOT_DATABASE') }}" #RAW in production
     target_schema: "snapshots"
