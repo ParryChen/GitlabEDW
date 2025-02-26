@@ -238,49 +238,54 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
     """
     Load data from csv files stored in an S3 Bucket into a DataFrame and pass it to dw_uploader
     for loading into Snowflake.
-
     Loader will iterate through all files in the provided bucket that have the `.csv` extension.
-
     python sheetload.py s3 --bucket datateam-greenhouse-extract --schema greenhouse
-
     """
-
     # Create Snowflake engine
     engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
-
     # Set S3 Client variable
     aws_access_key_id, aws_secret_access_key, path_prefix = get_s3_credentials(schema)
-
     session = boto3.Session(
         aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key
     )
     s3_client = session.client("s3")
     s3_bucket = s3_client.list_objects(Bucket=bucket, Prefix=path_prefix)
 
+    CHUNK_SIZE = 1_000_000
+
     # Iterate through files and upload
     for obj in s3_bucket["Contents"]:
         file = obj["Key"]
-
-        if (
-            file != "application_question_answers.csv"
-        ):  # Temporary hotfix to address https://gitlab.com/gitlab-data/analytics/-/issues/19972#note_1806135779
+        # Temporary hotfix to address https://gitlab.com/gitlab-data/analytics/-/issues/19972#note_1806135779
+        if file != "application_question_answers.csv":
             info(f"Working on {file}...")
-
             if re.search(r"\.csv", file):
-                csv_obj = s3_client.get_object(Bucket=bucket, Key=file)
-                body = csv_obj["Body"]
-                csv_string = body.read().decode("utf-8")
                 try:
-                    sheet_df = pd.read_csv(
-                        StringIO(csv_string), engine="c", low_memory=False
-                    )
-
                     table_name, extension = file.split(".")[0:2]
-                    # To pick up the file name alone  not the whole path to the file for as table name
+                    # To pick up the file name alone not the whole path to the file for as table name
                     table = table_name.split("/")[-1]
 
-                    dw_uploader(engine, table, sheet_df, truncate=True)
+                    # Process and upload in chunks
+                    csv_obj = s3_client.get_object(Bucket=bucket, Key=file)
+                    body = csv_obj["Body"]
 
+                    # Stream the data in chunks
+                    chunk_iter = pd.read_csv(
+                        body,
+                        engine="c",
+                        low_memory=False,
+                        chunksize=CHUNK_SIZE,
+                        iterator=True,
+                    )
+
+                    # Process each chunk
+                    for i, chunk_df in enumerate(chunk_iter):
+                        info(f"Processing chunk {i+1} of {file}...")
+                        # Use truncate for first chunk, append mode for subsequent chunks
+                        truncate = i == 0
+                        dw_uploader(engine, table, chunk_df, truncate=truncate)
+
+                    # Verify count integrity after all chunks are processed
                     check_s3_csv_count_integrity(bucket, file, s3_client, engine, table)
 
                 except ParserError:
