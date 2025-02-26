@@ -18,7 +18,7 @@ with geo_table AS (
     accounts.parent_crm_account_geo AS account_geo,
   FROM {{ ref('dim_crm_account') }} AS accounts
   LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
-    ON accounts.account_id = account_team_members.account_id
+    ON accounts.dim_crm_account__id = account_team_members.account_id
   LEFT JOIN {{ ref('dim_crm_user') }} AS users
     ON account_team_members.user_id = users.dim_crm_user_id
   WHERE is_split_hierarchy = TRUE
