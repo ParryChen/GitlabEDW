@@ -243,8 +243,7 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
 
     # List files in bucket
     session = boto3.Session(
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key
+        aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key
     )
     s3_client = session.client("s3")
     s3_bucket = s3_client.list_objects(Bucket=bucket, Prefix=path_prefix)
@@ -264,7 +263,7 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
             FROM 's3://{bucket}/{file}'
             CREDENTIALS = (AWS_KEY_ID='{aws_access_key_id}' AWS_SECRET_KEY='{aws_secret_access_key}')
             FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = ',' SKIP_HEADER = 1 FIELD_OPTIONALLY_ENCLOSED_BY = '"')
-            ON_ERROR = 'CONTINUE'
+            ON_ERROR = 'abort_statement'
             PURGE = FALSE;
             """
 
@@ -272,7 +271,7 @@ def s3_loader(bucket: str, schema: str, conn_dict: Dict[str, str] = None) -> Non
                 # Execute the COPY command
                 with engine.connect() as conn:
                     conn.execute(f"TRUNCATE TABLE IF EXISTS {schema}.{table}")
-                    result = conn.execute(copy_query)
+                    result = conn.execute(copy_query).fetchall()
 
                 info(f"Successfully loaded {file} into {table}, {result}")
 
