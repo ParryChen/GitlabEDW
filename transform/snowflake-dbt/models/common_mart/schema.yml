@@ -1630,3 +1630,51 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: resolution_strategy
       description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+
+- name: mart_ping_namespace_metric
+  description: '{{ doc("mart_ping_namespace_metric") }}'
+  columns:
+    - name: ping_namespace_metric_pk
+      data_tests:
+        - unique:
+            config:
+              where: "ping_created_at >= DATEADD('day', -7, CURRENT_DATE())"
+        - not_null
+    - name: dim_namespace_id
+      description: '{{ doc("dim_namespace_id") }}'
+    - name: ping_created_at
+      description: '{{ doc("ping_created_at") }}'
+    - name: metrics_path
+      description: '{{ doc("metrics_path") }}'
+    - name: metric_value
+      description: '{{ doc("metric_value") }}'
+    - name: ping_created_date_month
+      description: '{{ doc("ping_created_date_month") }}'
+    - name: has_timed_out
+      description: Boolean flag which is set to True if the metric timed out during Service Ping generation. In this model, it will always be false.
+    - name: last_ping_of_month_flag
+      description: '{{ doc("is_last_ping_of_month") }}'
+    - name: last_ping_of_week_flag
+      description: '{{ doc("is_last_ping_of_week") }}'
+    - name: section_name
+      description: '{{ doc("section_name") }}'
+    - name: stage_name
+      description: '{{ doc("stage_name") }}'
+    - name: group_name
+      description: '{{ doc("group_name") }}'
+    - name: time_frame
+      description: '{{ doc("time_frame") }}'
+    - name: is_smau
+      description: '{{ doc("is_smau") }}'
+    - name: is_gmau
+      description: '{{ doc("is_gmau") }}'
+    - name: is_paid_gmau
+      description: '{{ doc("is_paid_gmau") }}'
+    - name: is_umau
+      description: '{{ doc("is_umau") }}'
+    - name: is_health_score_metric
+      description: '{{ doc("is_health_score_metric") }}'
+    - name: is_lighthouse_metric
+      description: '{{ doc("is_lighthouse_metric") }}'
+    - name: is_leading_indicator_metric
+      description: '{{ doc("is_leading_indicator_metric") }}'

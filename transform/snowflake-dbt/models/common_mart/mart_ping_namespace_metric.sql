@@ -2,7 +2,8 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     unique_key = "ping_namespace_metric_pk",
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    on_schema_change = "sync_all_columns"
 ) }}
 
 {{ simple_cte([
