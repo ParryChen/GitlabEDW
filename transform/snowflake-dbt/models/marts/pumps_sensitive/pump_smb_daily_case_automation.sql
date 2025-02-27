@@ -20,7 +20,7 @@
 ]) }}
 
 , prep_crm_case AS (
-    SELECT * FROM common_prep.prep_crm_case
+    SELECT * FROM PROD.COMMON_PREP.PREP_CRM_CASE
     WHERE is_deleted = FALSE)
 
 , sfdc_case AS (
