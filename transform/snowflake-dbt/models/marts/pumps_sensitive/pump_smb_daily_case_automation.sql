@@ -513,7 +513,7 @@
         account_blended.*,
         CASE
             WHEN utilization.subscription_end_month > '2024-04-01' AND utilization.product_tier_name LIKE '%Premium%' THEN 29
-            WHEN utilization.product_tier_name LIKE '%Ultimate%' THEN 1188
+            WHEN utilization.product_tier_name LIKE '%Ultimate%' THEN 1188 / 12
             ELSE 0
         END AS future_price,
         utilization.overage_count,
