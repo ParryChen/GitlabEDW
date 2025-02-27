@@ -4,7 +4,7 @@
 
 {{ simple_cte([
 
-    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity_v2'),
     ('mart_arr', 'mart_arr'),
     ('mart_arr_all', 'mart_arr_with_zero_dollar_charges'),
     ('dim_date', 'dim_date'),
