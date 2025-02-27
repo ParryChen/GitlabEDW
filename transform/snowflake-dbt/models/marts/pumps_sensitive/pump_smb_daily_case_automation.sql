@@ -83,15 +83,6 @@
     FROM auto_renew_will_fail_one
 )
 
--- Identifies which High Value accounts have had their cases closed due to churn
-, tier1_full_churns AS (
-    SELECT dim_crm_account_id
-    FROM prep_crm_case
-    WHERE record_type_id IN ('0128X000001pPRkQAM')
-        AND subject = 'FY26 High Value Account'
-        AND status = 'Closed: Resolved'
-        AND resolution_action = 'Request Not Possible'
-)
 
 -- Pulls existing Duo Trial lead cases
 , existing_duo_trial AS (
@@ -223,7 +214,7 @@
     SELECT dim_crm_account_id
     FROM mart_crm_account
     WHERE crm_account_owner IN ('EMEA SMB Sales', 'APAC SMB Sales', 'APJ SMB Sales')
-        OR (owner_role = 'Advocate_SMB_EMEA' OR owner_role = 'Advocate_SMB_APAC' OR 'Advocate_SMB_APJ')
+        OR (owner_role = 'Advocate_SMB_EMEA' OR owner_role = 'Advocate_SMB_APAC' OR owner_role = 'Advocate_SMB_APJ')
 )
 
 , account_base AS (
@@ -234,38 +225,7 @@
             WHEN emea_accounts.dim_crm_account_id IS NOT NULL THEN 'EMEA'
             ELSE 'Other'
         END AS team
-        -- ,
-        -- first_order.fiscal_year AS fo_fiscal_year,
-        -- first_order.close_date AS fo_close_date,
-        -- first_order.net_arr AS fo_net_arr,
-        -- first_order.sqs AS fo_sqs,
-        -- first_order.fo_opp_name,
-        -- churn.close_date AS churn_close_date,
-        -- churn.net_arr AS churn_net_arr,
-        -- NOT COALESCE(fo_fiscal_year <= 2025, FALSE) AS new_fy26_fo_flag,
-    
-        -- COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE) AS free_promo_flag,
-        -- COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE) AS price_increase_promo_flag,
-        -- COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE) AS ultimate_customer_flag
     FROM dim_crm_account_daily_snapshot AS acct
-    -- LEFT JOIN first_order
-    --     ON acct.dim_crm_account_id = first_order.dim_crm_account_id
-    -- LEFT JOIN latest_churn AS churn
-    --     ON acct.dim_crm_account_id = churn.dim_crm_account_id
-
-    -- LEFT JOIN free_promo
-    --     ON acct.dim_crm_account_id = free_promo.dim_crm_account_id
-    -- LEFT JOIN price_increase
-    --     ON acct.dim_crm_account_id = price_increase.dim_crm_account_id
-    -- LEFT JOIN ultimate
-    --     ON acct.dim_crm_account_id = ultimate.dim_crm_account_id
-    --     AND (
-    --         ultimate.arr_month = DATE_TRUNC('month', acct.snapshot_date)
-    --         OR (
-    --             ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', acct.snapshot_date))
-    --             AND ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
-    --         )
-    --     )
     LEFT JOIN amer_accounts
         ON acct.dim_crm_account_id = amer_accounts.dim_crm_account_id
     LEFT JOIN emea_accounts
@@ -299,7 +259,6 @@
         account_base.next_renewal_date,
         account_base.team,
         account_base.count_active_subscriptions,
-        account_base.fo_opp_name,
         DATEDIFF('day', CURRENT_DATE, account_base.next_renewal_date) AS days_till_next_renewal,
         account_base.carr_account_family,
         account_base.carr_this_account,
@@ -370,7 +329,6 @@
             ),
             FALSE
         ) AS ultimate_upgrade_oppty_flag,
-        COALESCE(tier1_full_churns.dim_crm_account_id IS NOT NULL, FALSE) AS tier1_full_churn_flag,
         COALESCE(existing_duo_trial.dim_crm_account_id IS NOT NULL, FALSE) AS existing_duo_trial_flag
     FROM account_base
     LEFT JOIN mart_crm_opportunity
@@ -387,8 +345,6 @@
     LEFT JOIN auto_renew_will_fail
         ON account_base.dim_crm_account_id = auto_renew_will_fail.dim_crm_account_id
         AND dim_subscription.dim_subscription_id = auto_renew_will_fail.dim_subscription_id
-    -- LEFT JOIN tier1_full_churns
-    --     ON account_base.dim_crm_account_id = tier1_full_churns.dim_crm_account_id
     LEFT JOIN existing_duo_trial
         ON account_base.dim_crm_account_id = existing_duo_trial.dim_crm_account_id
     LEFT JOIN duo_on_sub
@@ -571,16 +527,6 @@
         utilization.turn_on_seat_reconciliation,
         autorenew_switch.latest_switch_date,
         DATEDIFF('day', autorenew_switch.latest_switch_date, CURRENT_DATE) AS days_since_autorenewal_switch,
-        COALESCE(prior_sub_25_eoa.dim_crm_account_id IS NOT NULL, FALSE) AS prior_year_eoa_under_25_flag,
-        COALESCE(duo_trials.contact_id IS NOT NULL, FALSE) AS duo_trial_on_account_flag,
-        CAST(duo_trials.marketo_last_interesting_moment_date AS DATE) AS duo_trial_start_date,
-        duo_trials.contact_id,
-        duo_trials.order_number,
-        COALESCE(failure_sub.dim_crm_account_id IS NOT NULL, FALSE) AS payment_failure_flag,
-        failure_sub.failed_sub_oppty,
-        failure_sub.failed_sub_renewal_opp,
-        failure_sub.failed_sub_closed_opp,
-        failure_sub.failure_date,
         autorenew_switch.cancel_reason,
         autorenew_switch.cancel_comments
     FROM account_blended
@@ -590,21 +536,6 @@
     LEFT JOIN autorenew_switch
         ON account_blended.account_id = autorenew_switch.dim_crm_account_id
         AND account_blended.sub_subscription_id = autorenew_switch.dim_subscription_id
-    LEFT JOIN prior_sub_25_eoa
-        ON account_blended.account_id = prior_sub_25_eoa.dim_crm_account_id
-    LEFT JOIN duo_trials
-        ON account_blended.account_id = duo_trials.account_id
-    LEFT JOIN failure_sub
-        ON account_blended.account_id = failure_sub.dim_crm_account_id
-        AND (
-            failure_sub.failure_subscription_name = account_blended.sub_subscription_name
-            OR (
-                account_blended.sub_subscription_name IS NULL
-                AND failure_sub.failure_date >= DATEADD('day', -7, CURRENT_DATE)
-            )
-        )
-    LEFT JOIN eoa_accounts_fy24
-        ON eoa_accounts_fy24.dim_crm_account_id = account_blended.account_id
 )
 
 ---this CTE functions as the case_flag CTE but for auto-renew-off cases only. This is where any additional case flags should be added in if more cases are going to be added to this query
@@ -697,7 +628,7 @@
             ELSE 'FIX CONTEXT'
         END AS context
     FROM auto_renew_cases AS final
-    LEFT JOIN case_data
+    LEFT JOIN PROD.BONEYARD.CASE_DATA case_data
         ON final.case_trigger = case_data.case_trigger
     WHERE final.case_trigger IS NOT NULL
 )
