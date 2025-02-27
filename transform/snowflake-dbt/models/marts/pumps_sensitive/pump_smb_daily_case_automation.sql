@@ -19,7 +19,7 @@
     ('customers_db_customers_source', 'customers_db_customers_source'),
 ]) }}
 
-, prep_crm_cases AS (
+, prep_crm_case AS (
     SELECT * FROM common_prep.prep_crm_case
     WHERE is_deleted = FALSE)
 
