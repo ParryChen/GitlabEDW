@@ -119,96 +119,96 @@
 )
 
 -- Pulls information about the most recent First Order on each account
-, first_order AS (
-    SELECT DISTINCT
-        mart_crm_opportunity.dim_crm_account_id,
-        LAST_VALUE(mart_crm_opportunity.net_arr)
-            OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
-            AS net_arr,
-        LAST_VALUE(mart_crm_opportunity.close_date)
-            OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
-            AS close_date,
-        LAST_VALUE(dim_date.fiscal_year)
-            OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
-            AS fiscal_year,
-        LAST_VALUE(mart_crm_opportunity.sales_qualified_source_name)
-            OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
-            AS sqs,
-        LAST_VALUE(mart_crm_opportunity.opportunity_name)
-            OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
-            AS fo_opp_name
-    FROM mart_crm_opportunity
-    LEFT JOIN dim_date
-        ON mart_crm_opportunity.close_date = dim_date.date_actual
-    WHERE mart_crm_opportunity.is_won
-        AND mart_crm_opportunity.order_type = '1. New - First Order'
-)
+-- , first_order AS (
+--     SELECT DISTINCT
+--         mart_crm_opportunity.dim_crm_account_id,
+--         LAST_VALUE(mart_crm_opportunity.net_arr)
+--             OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+--             AS net_arr,
+--         LAST_VALUE(mart_crm_opportunity.close_date)
+--             OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+--             AS close_date,
+--         LAST_VALUE(dim_date.fiscal_year)
+--             OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+--             AS fiscal_year,
+--         LAST_VALUE(mart_crm_opportunity.sales_qualified_source_name)
+--             OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+--             AS sqs,
+--         LAST_VALUE(mart_crm_opportunity.opportunity_name)
+--             OVER (PARTITION BY mart_crm_opportunity.dim_crm_account_id ORDER BY mart_crm_opportunity.close_date ASC)
+--             AS fo_opp_name
+--     FROM mart_crm_opportunity
+--     LEFT JOIN dim_date
+--         ON mart_crm_opportunity.close_date = dim_date.date_actual
+--     WHERE mart_crm_opportunity.is_won
+--         AND mart_crm_opportunity.order_type = '1. New - First Order'
+-- )
 
 -- Pulls information about the most recent Churn on each account
-, latest_churn AS (
-    SELECT
-        snapshot_date AS close_date,
-        dim_crm_account_id,
-        carr_this_account,
-        LAG(carr_this_account, 1) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date ASC) AS prior_carr,
-        -prior_carr AS net_arr,
-        MAX(CASE
-            WHEN carr_this_account > 0 THEN snapshot_date
-        END) OVER (PARTITION BY dim_crm_account_id) AS last_carr_date
-    FROM dim_crm_account_daily_snapshot
-    WHERE snapshot_date >= '2019-02-01'
-        AND snapshot_date = DATE_TRUNC('month', snapshot_date)
-    QUALIFY
-        prior_carr > 0
-        AND carr_this_account = 0
-        AND snapshot_date > last_carr_date
-)
+-- , latest_churn AS (
+--     SELECT
+--         snapshot_date AS close_date,
+--         dim_crm_account_id,
+--         carr_this_account,
+--         LAG(carr_this_account, 1) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date ASC) AS prior_carr,
+--         -prior_carr AS net_arr,
+--         MAX(CASE
+--             WHEN carr_this_account > 0 THEN snapshot_date
+--         END) OVER (PARTITION BY dim_crm_account_id) AS last_carr_date
+--     FROM dim_crm_account_daily_snapshot
+--     WHERE snapshot_date >= '2019-02-01'
+--         AND snapshot_date = DATE_TRUNC('month', snapshot_date)
+--     QUALIFY
+--         prior_carr > 0
+--         AND carr_this_account = 0
+--         AND snapshot_date > last_carr_date
+-- )
 
 
 
 -- Identifies accounts that had their First Order discounted 70% as part of the Free User limits promotion
-, free_promo AS (
-    SELECT DISTINCT dim_crm_account_id
-    FROM mart_charge
-    WHERE subscription_start_date >= '2023-02-01'
-        AND rate_plan_charge_description = 'fo-discount-70-percent'
-)
+-- , free_promo AS (
+--     SELECT DISTINCT dim_crm_account_id
+--     FROM mart_charge
+--     WHERE subscription_start_date >= '2023-02-01'
+--         AND rate_plan_charge_description = 'fo-discount-70-percent'
+-- )
 
-, price_increase_prep AS (
-    SELECT
-        mart_charge.*,
-        DIV0(mart_charge.arr, mart_charge.quantity) AS actual_price,
-        prod.annual_billing_list_price AS list_price
-    FROM mart_charge
-    INNER JOIN dim_product_detail AS prod
-        ON mart_charge.dim_product_detail_id = prod.dim_product_detail_id
-    WHERE mart_charge.subscription_start_date >= '2023-04-01'
-        AND mart_charge.subscription_start_date <= '2023-07-01'
-        AND mart_charge.type_of_arr_change = 'New'
-        AND mart_charge.quantity > 0
-        AND actual_price > 228
-        AND actual_price < 290
-        AND mart_charge.rate_plan_charge_name LIKE '%Premium%'
-)
+-- , price_increase_prep AS (
+--     SELECT
+--         mart_charge.*,
+--         DIV0(mart_charge.arr, mart_charge.quantity) AS actual_price,
+--         prod.annual_billing_list_price AS list_price
+--     FROM mart_charge
+--     INNER JOIN dim_product_detail AS prod
+--         ON mart_charge.dim_product_detail_id = prod.dim_product_detail_id
+--     WHERE mart_charge.subscription_start_date >= '2023-04-01'
+--         AND mart_charge.subscription_start_date <= '2023-07-01'
+--         AND mart_charge.type_of_arr_change = 'New'
+--         AND mart_charge.quantity > 0
+--         AND actual_price > 228
+--         AND actual_price < 290
+--         AND mart_charge.rate_plan_charge_name LIKE '%Premium%'
+-- )
 
 -- Identifies accounts that received a First Order discount as part of the Premium price increase promotion
-, price_increase AS (
-    SELECT DISTINCT dim_crm_account_id
-    FROM price_increase_prep
-)
+-- , price_increase AS (
+--     SELECT DISTINCT dim_crm_account_id
+--     FROM price_increase_prep
+-- )
 
 -- Identifies any accounts with Ultimate ARR
-, ultimate AS (
-    SELECT DISTINCT
-        dim_crm_account_id,
-        arr_month,
-        MAX(arr_month) OVER (PARTITION BY dim_crm_account_id ORDER BY arr_month DESC) AS last_ultimate_arr_month
-    FROM mart_arr
-    WHERE product_tier_name LIKE '%Ultimate%'
-        AND arr > 0
-    QUALIFY (arr_month = last_ultimate_arr_month AND arr_month <= DATE_TRUNC('month', CURRENT_DATE))
-        OR (last_ultimate_arr_month > DATE_TRUNC('month', CURRENT_DATE) AND arr_month = DATE_TRUNC('month', CURRENT_DATE))
-)
+-- , ultimate AS (
+--     SELECT DISTINCT
+--         dim_crm_account_id,
+--         arr_month,
+--         MAX(arr_month) OVER (PARTITION BY dim_crm_account_id ORDER BY arr_month DESC) AS last_ultimate_arr_month
+--     FROM mart_arr
+--     WHERE product_tier_name LIKE '%Ultimate%'
+--         AND arr > 0
+--     QUALIFY (arr_month = last_ultimate_arr_month AND arr_month <= DATE_TRUNC('month', CURRENT_DATE))
+--         OR (last_ultimate_arr_month > DATE_TRUNC('month', CURRENT_DATE) AND arr_month = DATE_TRUNC('month', CURRENT_DATE))
+-- )
 
 -- All AMER accounts
 , amer_accounts AS (
@@ -233,38 +233,39 @@
             WHEN amer_accounts.dim_crm_account_id IS NOT NULL THEN 'AMER'
             WHEN emea_accounts.dim_crm_account_id IS NOT NULL THEN 'EMEA'
             ELSE 'Other'
-        END AS team,
-        first_order.fiscal_year AS fo_fiscal_year,
-        first_order.close_date AS fo_close_date,
-        first_order.net_arr AS fo_net_arr,
-        first_order.sqs AS fo_sqs,
-        first_order.fo_opp_name,
-        churn.close_date AS churn_close_date,
-        churn.net_arr AS churn_net_arr,
-        NOT COALESCE(fo_fiscal_year <= 2025, FALSE) AS new_fy26_fo_flag,
+        END AS team
+        -- ,
+        -- first_order.fiscal_year AS fo_fiscal_year,
+        -- first_order.close_date AS fo_close_date,
+        -- first_order.net_arr AS fo_net_arr,
+        -- first_order.sqs AS fo_sqs,
+        -- first_order.fo_opp_name,
+        -- churn.close_date AS churn_close_date,
+        -- churn.net_arr AS churn_net_arr,
+        -- NOT COALESCE(fo_fiscal_year <= 2025, FALSE) AS new_fy26_fo_flag,
     
-        COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE) AS free_promo_flag,
-        COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE) AS price_increase_promo_flag,
-        COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE) AS ultimate_customer_flag
+        -- COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE) AS free_promo_flag,
+        -- COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE) AS price_increase_promo_flag,
+        -- COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE) AS ultimate_customer_flag
     FROM dim_crm_account_daily_snapshot AS acct
-    LEFT JOIN first_order
-        ON acct.dim_crm_account_id = first_order.dim_crm_account_id
-    LEFT JOIN latest_churn AS churn
-        ON acct.dim_crm_account_id = churn.dim_crm_account_id
+    -- LEFT JOIN first_order
+    --     ON acct.dim_crm_account_id = first_order.dim_crm_account_id
+    -- LEFT JOIN latest_churn AS churn
+    --     ON acct.dim_crm_account_id = churn.dim_crm_account_id
 
-    LEFT JOIN free_promo
-        ON acct.dim_crm_account_id = free_promo.dim_crm_account_id
-    LEFT JOIN price_increase
-        ON acct.dim_crm_account_id = price_increase.dim_crm_account_id
-    LEFT JOIN ultimate
-        ON acct.dim_crm_account_id = ultimate.dim_crm_account_id
-        AND (
-            ultimate.arr_month = DATE_TRUNC('month', acct.snapshot_date)
-            OR (
-                ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', acct.snapshot_date))
-                AND ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
-            )
-        )
+    -- LEFT JOIN free_promo
+    --     ON acct.dim_crm_account_id = free_promo.dim_crm_account_id
+    -- LEFT JOIN price_increase
+    --     ON acct.dim_crm_account_id = price_increase.dim_crm_account_id
+    -- LEFT JOIN ultimate
+    --     ON acct.dim_crm_account_id = ultimate.dim_crm_account_id
+    --     AND (
+    --         ultimate.arr_month = DATE_TRUNC('month', acct.snapshot_date)
+    --         OR (
+    --             ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', acct.snapshot_date))
+    --             AND ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
+    --         )
+    --     )
     LEFT JOIN amer_accounts
         ON acct.dim_crm_account_id = amer_accounts.dim_crm_account_id
     LEFT JOIN emea_accounts
@@ -315,8 +316,8 @@
         account_base.gs_health_scm,
         account_base.gs_first_value_date,
         account_base.gs_last_csm_activity_date,
-        account_base.free_promo_flag,
-        account_base.price_increase_promo_flag,
+        -- account_base.free_promo_flag,
+        -- account_base.price_increase_promo_flag,
         DATEDIFF('day', account_base.six_sense_account_update_date, CURRENT_DATE) AS days_since_6sense_account_update,
         mart_crm_opportunity.dim_crm_opportunity_id AS opportunity_id,
         mart_crm_opportunity.owner_id AS opportunity_owner_id,
@@ -386,8 +387,8 @@
     LEFT JOIN auto_renew_will_fail
         ON account_base.dim_crm_account_id = auto_renew_will_fail.dim_crm_account_id
         AND dim_subscription.dim_subscription_id = auto_renew_will_fail.dim_subscription_id
-    LEFT JOIN tier1_full_churns
-        ON account_base.dim_crm_account_id = tier1_full_churns.dim_crm_account_id
+    -- LEFT JOIN tier1_full_churns
+    --     ON account_base.dim_crm_account_id = tier1_full_churns.dim_crm_account_id
     LEFT JOIN existing_duo_trial
         ON account_base.dim_crm_account_id = existing_duo_trial.dim_crm_account_id
     LEFT JOIN duo_on_sub
