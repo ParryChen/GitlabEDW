@@ -6,7 +6,7 @@
 
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_arr', 'mart_arr'),
-    ('mart_arr_all', 'mart_arr_all'),
+    ('mart_arr_all', 'mart_arr_with_zero_dollar_charges'),
     ('dim_date', 'dim_date'),
     ('dim_product_detail', 'dim_product_detail'),
     ('mart_charge', 'mart_charge'),
