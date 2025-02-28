@@ -28,7 +28,7 @@
     WHERE is_deleted = FALSE)
 
 , mart_crm_account AS (
-    SELECT * FROM restricted_safe_common_mart_sales.mart_crm_account
+    SELECT * FROM {{ref('mart_crm_account')}
     WHERE is_deleted = FALSE)
 
 
