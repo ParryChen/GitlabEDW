@@ -31,14 +31,14 @@
 
 , dim_crm_account_daily_snapshot AS (
     SELECT *
-    FROM {{ref('dim_crm_account_daily_snapshotT')}}
+    FROM {{ref('dim_crm_account_daily_snapshot')}}
     WHERE snapshot_date = CURRENT_DATE
     and Is_deleted = FALSE
 )
 
 , dim_subscription_snapshot_bottom_up AS (
     SELECT *
-    FROM {{ref('dim_subscription_snapshot_bottom_upP')}}
+    FROM {{ref('dim_subscription_snapshot_bottom_up')}}
     WHERE snapshot_id >= 20240201
 )
 
@@ -414,7 +414,7 @@
         DIV0(mart_arr.arr, mart_arr.quantity) * (monthly_mart.max_billable_user_count - monthly_mart.license_user_count) AS overage_amount,
         MAX(snapshot_month) OVER (PARTITION BY monthly_mart.dim_subscription_id_original) AS latest_overage_month,
         MAX(arr_month) OVER (PARTITION BY mart_arr.dim_crm_account_id) AS latest_arr_month
-    FROM {{ref('Mmart_arr')}}
+    FROM {{ref('mart_arr')}}
     LEFT JOIN (
         SELECT DISTINCT
             snapshot_month,
