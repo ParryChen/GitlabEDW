@@ -20,7 +20,7 @@
 ]) }}
 
 , prep_crm_case AS (
-    SELECT * FROM PROD.COMMON_PREP.PREP_CRM_CASE
+    SELECT * FROM {{ref('prep_crm_case')}
     WHERE is_deleted = FALSE)
 
 , sfdc_case AS (
