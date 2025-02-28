@@ -24,7 +24,7 @@
     WHERE is_deleted = FALSE)
 
 , sfdc_case AS (
-    SELECT * FROM PROD.WORKSPACE_SALES.SFDC_CASE
+    SELECT * FROM {{ref('sfdc_case')}
     WHERE is_deleted = FALSE)
 
 , mart_crm_account AS (
