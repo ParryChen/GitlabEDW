@@ -31,26 +31,26 @@
 
 , dim_crm_account_daily_snapshot AS (
     SELECT *
-    FROM {{ref('DIM_CRM_ACCOUNT_DAILY_SNAPSHOT')}}
+    FROM {{ref('dim_crm_account_daily_snapshotT')}}
     WHERE snapshot_date = CURRENT_DATE
     and Is_deleted = FALSE
 )
 
 , dim_subscription_snapshot_bottom_up AS (
     SELECT *
-    FROM {{ref('DIM_SUBSCRIPTION_SNAPSHOT_BOTTOM_UP')}}
+    FROM {{ref('dim_subscription_snapshot_bottom_upP')}}
     WHERE snapshot_id >= 20240201
 )
 
 , sfdc_contact_snapshots_source AS (
     SELECT *
-    FROM {{ref('SFDC_CONTACT_SNAPSHOTS_SOURCE')}}
+    FROM {{ref('sfdc_contact_snapshots_source')}}
     WHERE dbt_valid_from::DATE >= '2024-02-01'
 )
 
 , mart_behavior_structured_event AS (
     SELECT *
-     FROM {{ref('MART_BEHAVIOR_STRUCTURED_EVENT')}}
+     FROM {{ref('mart_behavior_structured_event')}}
     WHERE behavior_date >= '2024-07-20'
         AND event_category = 'Webstore'
 )
@@ -414,7 +414,7 @@
         DIV0(mart_arr.arr, mart_arr.quantity) * (monthly_mart.max_billable_user_count - monthly_mart.license_user_count) AS overage_amount,
         MAX(snapshot_month) OVER (PARTITION BY monthly_mart.dim_subscription_id_original) AS latest_overage_month,
         MAX(arr_month) OVER (PARTITION BY mart_arr.dim_crm_account_id) AS latest_arr_month
-    FROM {{ref('MART_ARR')}}
+    FROM {{ref('Mmart_arr')}}
     LEFT JOIN (
         SELECT DISTINCT
             snapshot_month,
@@ -427,7 +427,7 @@
             license_user_count,
             MAX(billable_user_count) OVER (PARTITION BY dim_subscription_id_original) AS max_billable_user_count,
             MAX(ping_created_at) OVER (PARTITION BY dim_crm_account_id) AS latest_ping
-        FROM {{ref('MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY')}}
+        FROM {{ref('mart_product_usage_paid_user_metrics_monthly')}}
         WHERE instance_type = 'Production'
             AND subscription_status = 'Active'
             AND is_latest_data
