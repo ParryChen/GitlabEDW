@@ -23,9 +23,6 @@
     SELECT * FROM {{ref('prep_crm_case')}}
     WHERE is_deleted = FALSE)
 
-, sfdc_case AS (
-    SELECT * FROM {{ref('sfdc_case')}}
-    WHERE is_deleted = FALSE)
 
 , mart_crm_account AS (
     SELECT * FROM {{ref('mart_crm_account')}}
