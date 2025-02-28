@@ -812,6 +812,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1182,6 +1184,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1732,6 +1736,8 @@ models:
       description: The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
     - name: ci_pipelines_28_days_user
       description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: ci_pipeline_utilization
       description: The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
     - name: ci_pipeline_utilization_score
@@ -2075,6 +2081,10 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2186,6 +2196,8 @@ models:
       description: '{{ doc("contexts") }}'
     - name: code_suggestions_context
       description: '{{ doc("code_suggestions_context") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
 
 - name: rpt_product_usage_health_score_account_roll_up
   description: Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granularity from one record per _installation/namespace_ and subscription per month to one record per _account_ per month. This table is the SSOT for Use Case Adoption scores in the Gainsight scorecard.

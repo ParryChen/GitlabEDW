@@ -222,11 +222,10 @@ models:
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
     data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - dim_crm_opportunity_id
-          - snapshot_id
-          - is_live
+      - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - snapshot_id
     columns:
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
@@ -271,7 +270,7 @@ models:
           indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise.
       - name: closed_won_opps_in_snapshot_quarter
         description: >
-         This field counts the number of opportunities that were closed as won (is_closed_won = TRUE) and are eligible for win rate
+          This field counts the number of opportunities that were closed as won (is_closed_won = TRUE) and are eligible for win rate
           calculation (is_win_rate_calc = TRUE) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
           If these conditions are not met, the value is set to 0. 
       - name: closed_opps_in_snapshot_quarter
@@ -361,6 +360,8 @@ models:
           Amount on an opportunity that is from Investment Services only
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: number_of_sa_activity_tasks
+        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
 
   - name: prep_crm_opportunity_live
     description: '{{ doc("prep_crm_opportunity_live") }}'
@@ -597,7 +598,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -916,7 +917,7 @@ models:
       - name: sales_qualified_source_live
       - name: sales_segment
       - name: sales_segmentation_employees
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -996,7 +997,6 @@ models:
           - not_null
           - unique
       - name: snapshot_date
-      - name: snapshot_date_id
       - name: account_id
       - name: account_owner
       - name: acv
@@ -1224,7 +1224,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -1664,13 +1664,6 @@ models:
   
   - name: prep_sales_funnel_target
     description: Prep model for SSOT sales funnel targets
-    columns:
-      - name: dim_crm_user_hierarchy_sk
-        data_tests:
-          - not_null
-
-  - name: prep_sales_funnel_partner_alliance_target
-    description: Prep model for sales funnel partner targets
     columns:
       - name: dim_crm_user_hierarchy_sk
         data_tests:
