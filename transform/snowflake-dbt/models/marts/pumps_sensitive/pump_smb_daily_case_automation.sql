@@ -16,7 +16,7 @@
     ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly'),
     ('prep_billing_account_user', 'prep_billing_account_user'),
     ('wk_sales_gds_cases', 'wk_sales_gds_cases'),
-    ('customers_db_customers_source', 'customers_db_customers_source'),
+    ('customers_db_customers_source', 'customers_db_customers_source')
 ]) }}
 
 , prep_crm_case AS (
