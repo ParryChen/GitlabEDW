@@ -20,40 +20,40 @@
 ]) }}
 
 , prep_crm_case AS (
-    SELECT * FROM {{ref('prep_crm_case')}
+    SELECT * FROM {{ref('prep_crm_case')}}
     WHERE is_deleted = FALSE)
 
 , sfdc_case AS (
-    SELECT * FROM {{ref('sfdc_case')}
+    SELECT * FROM {{ref('sfdc_case')}}
     WHERE is_deleted = FALSE)
 
 , mart_crm_account AS (
-    SELECT * FROM {{ref('mart_crm_account')}
+    SELECT * FROM {{ref('mart_crm_account')}}
     WHERE is_deleted = FALSE)
 
 
 , dim_crm_account_daily_snapshot AS (
     SELECT *
-    FROM {{ref('DIM_CRM_ACCOUNT_DAILY_SNAPSHOT')}
+    FROM {{ref('DIM_CRM_ACCOUNT_DAILY_SNAPSHOT')}}
     WHERE snapshot_date = CURRENT_DATE
     and Is_deleted = FALSE
 )
 
 , dim_subscription_snapshot_bottom_up AS (
     SELECT *
-    FROM {{ref('DIM_SUBSCRIPTION_SNAPSHOT_BOTTOM_UP')}
+    FROM {{ref('DIM_SUBSCRIPTION_SNAPSHOT_BOTTOM_UP')}}
     WHERE snapshot_id >= 20240201
 )
 
 , sfdc_contact_snapshots_source AS (
     SELECT *
-    FROM {{ref('SFDC_CONTACT_SNAPSHOTS_SOURCE')}
+    FROM {{ref('SFDC_CONTACT_SNAPSHOTS_SOURCE')}}
     WHERE dbt_valid_from::DATE >= '2024-02-01'
 )
 
 , mart_behavior_structured_event AS (
     SELECT *
-     FROM {{ref('MART_BEHAVIOR_STRUCTURED_EVENT')}
+     FROM {{ref('MART_BEHAVIOR_STRUCTURED_EVENT')}}
     WHERE behavior_date >= '2024-07-20'
         AND event_category = 'Webstore'
 )
