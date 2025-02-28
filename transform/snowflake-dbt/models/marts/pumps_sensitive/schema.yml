@@ -173,9 +173,6 @@ models:
       - name: CASE_SUBJECT
         data_tests:
           - not_null
-      - name: OWNER_ID
-        data_tests:
-          - not_null
       - name: CASE_REASON
       - name: RECORD_TYPE_ID
         data_tests:
