@@ -8,7 +8,8 @@
 
 {{ simple_cte([
     ('dim_ping_metric', 'dim_ping_metric'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_namespace', 'dim_namespace')
     ])
 
 }},
@@ -70,9 +71,14 @@ SELECT
   dim_ping_metric.is_umau,
   dim_ping_metric.is_health_score_metric,
   dim_ping_metric.is_lighthouse_metric,
-  dim_ping_metric.is_leading_indicator_metric
+  dim_ping_metric.is_leading_indicator_metric,
+
+  -- Namespace data
+  dim_namespace.namespace_is_internal
 FROM fct_ping_namespace_metric
 JOIN dim_ping_metric
   ON fct_ping_namespace_metric.ping_metric_id = dim_ping_metric.ping_metric_id
 JOIN dim_date
   ON dim_date.date_id = fct_ping_namespace_metric.dim_ping_date_id
+JOIN dim_namespace
+  ON dim_namespace.dim_namespace_id::VARCHAR = fct_ping_namespace_metric.dim_namespace_id

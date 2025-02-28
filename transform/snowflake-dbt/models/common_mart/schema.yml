@@ -1678,3 +1678,5 @@ models:
       description: '{{ doc("is_lighthouse_metric") }}'
     - name: is_leading_indicator_metric
       description: '{{ doc("is_leading_indicator_metric") }}'
+    - name: namespace_is_internal
+      description: '{{ doc("namespace_is_internal") }}'
