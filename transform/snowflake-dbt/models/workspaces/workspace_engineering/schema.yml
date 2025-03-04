@@ -944,3 +944,22 @@ models:
 
   - name: demo_labs
     description: A model containing data from demo labs
+
+  - name: issue_notes_with_sentiment
+    description: This model extracts non-automated issue notes from active product issues and calculates 
+      sentiment ratings using Snowflake's CORTEX.SENTIMENT function.
+    config:
+      materialized: table
+      schema: analytics
+    columns:
+      - name: note_id
+        description: Unique identifier for the note
+        tests:
+          - unique
+          - not_null
+      - name: comment_sentiment_rating
+        description: Sentiment score of the comment calculated using Snowflake's CORTEX.SENTIMENT function.
+          Scores range from -1 (negative) to 1 (positive).
+      - name: is_automated_comment
+        description: Boolean flag indicating if a comment was generated automatically.
+          All records in this model will have this set to FALSE based on the filtering.
