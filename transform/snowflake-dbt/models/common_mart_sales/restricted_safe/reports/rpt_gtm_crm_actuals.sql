@@ -19,8 +19,30 @@ created_actuals AS (
         AND arr_created_date IS NOT NULL
         THEN net_arr
     END              AS net_arr_pipeline_created,
+    CASE
+      WHEN new_logo_count >= 0 AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
+        THEN 1
+      WHEN new_logo_count = -1  AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
+        THEN -1
+    END              AS pipeline_created_deal_ids_count,
+    -- We want an easy way to calculate # New Logos Created, but right now new_logo_count only applies to closed deals. 
+    -- This is being changed, but for now we need to use the same logic for generated pipeline (general) and apply the First Order = New filter, which is an imperfect solution becuase it will include edo/oss deals and some other random, free deals that do not count as new logos.
+    CASE
+      WHEN new_logo_count >= 0 AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
+          AND order_type = '1. New - First Order' AND is_edu_oss = FALSE
+        THEN 1
+      WHEN new_logo_count = -1  AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
+          AND order_type = '1. New - First Order' AND is_edu_oss = FALSE
+        THEN -1
+    END              AS pipeline_created_new_logos_count,
+    CASE
+      WHEN  is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
+          AND order_type = '1. New - First Order' AND is_edu_oss = FALSE
+        THEN net_arr
+    END              AS pipeline_created_new_logos_net_arr,
     NULL             AS net_arr_closed,
     NULL             AS new_logo_count_closed,
+    NULL             AS new_logo_arr_closed,
     NULL             AS deal_ids_count,
     NULL             AS sao_net_arr,
     NULL             AS sao_opportunity_id_count
@@ -37,14 +59,21 @@ closed_actuals AS (
     dim_crm_current_account_set_hierarchy_sk,
     close_date AS actual_date,
     NULL       AS net_arr_pipeline_created,
+    NULL       AS pipeline_created_deal_ids_count,
+    NULL       AS pipeline_created_new_logos_count,
+    NULL       AS pipeline_created_new_logos_net_arr,
     CASE
       WHEN fpa_master_bookings_flag = TRUE
         THEN booked_net_arr
     END        AS net_arr_closed,
     CASE
-      WHEN is_new_logo_first_order = TRUE
+      WHEN new_logo_count <> 0 AND is_won = TRUE
         THEN new_logo_count
     END        AS new_logo_count_closed,
+    CASE
+      WHEN new_logo_count <> 0 AND is_won = TRUE
+        THEN net_arr
+    END        AS new_logo_arr_closed,
     CASE
       WHEN new_logo_count >= 0
         THEN 1
@@ -64,8 +93,12 @@ sao_actuals AS (
     dim_crm_current_account_set_hierarchy_sk,
     sales_accepted_date AS actual_date,
     NULL                AS net_arr_pipeline_created,
+    NULL                AS pipeline_created_deal_ids_count,
+    NULL                AS pipeline_created_new_logos_count,
+    NULL                AS pipeline_created_new_logos_net_arr,
     NULL                AS net_arr_closed,
     NULL                AS new_logo_count_closed,
+    NULL                AS new_logo_arr_closed,
     NULL                AS deal_ids_count,
     CASE WHEN fpa_master_bookings_flag = TRUE
         THEN net_arr
@@ -101,8 +134,12 @@ main_actuals AS (
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
     unioned_actuals.actual_date,
     unioned_actuals.net_arr_pipeline_created,
+    unioned_actuals.pipeline_created_deal_ids_count,  
+    unioned_actuals.pipeline_created_new_logos_count,
+    unioned_actuals.pipeline_created_new_logos_net_arr, 
     unioned_actuals.net_arr_closed,
     unioned_actuals.new_logo_count_closed,
+    unioned_actuals.new_logo_arr_closed,
     unioned_actuals.deal_ids_count,
     unioned_actuals.sao_net_arr,
     unioned_actuals.sao_opportunity_id_count AS sao_count,
