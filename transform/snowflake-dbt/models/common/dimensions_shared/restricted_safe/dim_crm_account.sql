@@ -174,6 +174,7 @@ final AS (
     prep_crm_account.groove_inferred_status,
     prep_crm_account.compensation_target_account,
     prep_crm_account.pubsec_type,
+    prep_crm_account.is_base_prospect_account,
 
     --measures (maintain for now to not break reporting)
     prep_crm_account.parent_crm_account_lam,

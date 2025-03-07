@@ -106,6 +106,7 @@ renamed AS (
     dascoopcomposer__domain_2__c                                                      AS account_domain_2,
     fy22_new_logo_target_list__c                                                      AS compensation_target_account,
     split_hierarchy__c                                                                AS is_split_hierarchy,
+    base_prospect_account__c                                                          AS is_base_prospect_account,
 
     -- account demographics fields
 
