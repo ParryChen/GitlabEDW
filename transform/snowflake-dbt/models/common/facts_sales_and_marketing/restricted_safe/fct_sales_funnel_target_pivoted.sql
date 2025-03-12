@@ -77,6 +77,30 @@ pivoted_targets_quarter AS (
 
 ),
 
+pivoted_targets_year AS (
+
+  SELECT
+    fiscal_year,
+    dim_crm_user_hierarchy_sk,
+    dim_sales_qualified_source_id,
+    dim_order_type_id,
+    -- need a date to join on for the fiscal quarter
+    MIN(target_month_date_id)                                AS target_year_date_id,
+    SUM(deals_created_monthly_allocated_target)              AS deals_yearly_allocated_target,
+    SUM(new_logos_created_monthly_allocated_target)          AS new_logos_yearly_allocated_target,
+    SUM(saos_created_monthly_allocated_target)               AS saos_yearly_allocated_target,
+    SUM(net_arr_monthly_allocated_target)                    AS net_arr_yearly_allocated_target,
+    SUM(atr_created_monthly_allocated_target)                AS atr_yearly_allocated_target,
+    SUM(partner_net_arr_monthly_allocated_target)            AS partner_net_arr_yearly_allocated_target,
+    SUM(ps_value_monthly_allocated_target)                   AS ps_value_yearlyallocated_target,
+    SUM(ps_value_pipeline_created_monthly_allocated_target)  AS ps_value_pipeline_created_yearly_allocated_target,
+    SUM(net_arr_pipeline_created_monthly_allocated_target)   AS net_arr_pipeline_created_yearly_allocated_target,
+    SUM(churn_contraction_amount_monthly_allocated_target)   AS churn_contraction_amount_yearly_allocated_target
+  FROM pivoted_targets
+  GROUP BY 1, 2, 3, 4
+
+),
+
 final AS (
 
 SELECT
@@ -90,13 +114,28 @@ SELECT
     ps_value_quarterly_allocated_target,
     ps_value_pipeline_created_quarterly_allocated_target,
     net_arr_pipeline_created_quarterly_allocated_target,
-    churn_contraction_amount_quarterly_allocated_target
+    churn_contraction_amount_quarterly_allocated_target,
+    deals_yearly_allocated_target,
+    new_logos_yearly_allocated_target,
+    saos_yearly_allocated_target,
+    net_arr_yearly_allocated_target,
+    atr_yearly_allocated_target,
+    partner_net_arr_yearly_allocated_target,
+    ps_value_yearlyallocated_target,
+    ps_value_pipeline_created_yearly_allocated_target,
+    net_arr_pipeline_created_yearly_allocated_target,
+    churn_contraction_amount_yearly_allocated_target
 FROM pivoted_targets
 LEFT JOIN pivoted_targets_quarter
 ON pivoted_targets.DIM_ORDER_TYPE_ID = pivoted_targets_quarter.DIM_ORDER_TYPE_ID
 AND pivoted_targets.dim_crm_user_hierarchy_sk = pivoted_targets_quarter.dim_crm_user_hierarchy_sk
 AND pivoted_targets.dim_sales_qualified_source_id = pivoted_targets_quarter.dim_sales_qualified_source_id
 AND pivoted_targets.target_month_date_id = pivoted_targets_quarter.target_quarter_date_id
+LEFT JOIN pivoted_targets_year
+ON pivoted_targets.DIM_ORDER_TYPE_ID = pivoted_targets_year.DIM_ORDER_TYPE_ID
+AND pivoted_targets.dim_crm_user_hierarchy_sk = pivoted_targets_year.dim_crm_user_hierarchy_sk
+AND pivoted_targets.dim_sales_qualified_source_id = pivoted_targets_year.dim_sales_qualified_source_id
+AND pivoted_targets.target_month_date_id = pivoted_targets_year.target_year_date_id
 
 )
 
