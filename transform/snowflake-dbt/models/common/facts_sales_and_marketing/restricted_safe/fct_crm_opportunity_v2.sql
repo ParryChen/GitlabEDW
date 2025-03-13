@@ -9,7 +9,8 @@
     ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
     ('dim_deal_path', 'dim_deal_path'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
-    ('dim_channel_type','dim_channel_type')
+    ('dim_channel_type','dim_channel_type'),
+    ('dim_date', 'dim_date')
 
 ]) }},
 
@@ -63,18 +64,36 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
     prep_crm_opportunity.dim_crm_opportunity_partner_sk, 
 
+
+    {# -- TBD if we can move this logic into fct_sales_funnel_actual
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_sales_segment_id, dim_crm_opp_owner_sales_segment_stamped_id)  AS dim_crm_current_account_set_sales_segment_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_geo_id, dim_crm_opp_owner_geo_stamped_id)                      AS dim_crm_current_account_set_geo_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_region_id, dim_crm_opp_owner_region_stamped_id)                AS dim_crm_current_account_set_region_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_area_id, dim_crm_opp_owner_area_stamped_id)                    AS dim_crm_current_account_set_area_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_business_unit_id, dim_crm_opp_owner_business_unit_stamped_id)  AS dim_crm_current_account_set_business_unit_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_name_id, dim_crm_opp_owner_role_name_id)                  AS dim_crm_current_account_set_role_name_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_1_id, dim_crm_opp_owner_role_level_1_id)            AS dim_crm_current_account_set_role_level_1_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_2_id, dim_crm_opp_owner_role_level_2_id)            AS dim_crm_current_account_set_role_level_2_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_3_id, dim_crm_opp_owner_role_level_3_id)            AS dim_crm_current_account_set_role_level_3_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_4_id, dim_crm_opp_owner_role_level_4_id)            AS dim_crm_current_account_set_role_level_4_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)            AS dim_crm_current_account_set_role_level_5_id, #}
+
     -- Key Process Dates
     created_date_id,
+    created_date,
     sales_accepted_date_id,
     sales_qualified_date_id,
     close_date_id,
+    close_date,
     arr_created_date_id,
+    arr_created_date,
     last_activity_date_id,
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
     {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
+
 
     -- Stage info 
     stage_name,
@@ -84,14 +103,23 @@ prep_crm_opportunity AS (
 
     -- Stage Progression Dates
     stage_0_pending_acceptance_date_id,
+    stage_0_pending_acceptance_date,
     stage_1_discovery_date_id,
+    stage_1_discovery_date,
     stage_2_scoping_date_id,
+    stage_2_scoping_date,
     stage_3_technical_evaluation_date_id,
+    stage_3_technical_evaluation_date,
     stage_4_proposal_date_id,
+    stage_4_proposal_date,
     stage_5_negotiating_date_id,
+    stage_5_negotiating_date,
     stage_6_awaiting_signature_date_id,
+    stage_6_awaiting_signature_date,
     stage_6_closed_won_date_id,
+    stage_6_closed_won_date,
     stage_6_closed_lost_date_id,
+    stage_6_closed_lost_date,
 
     -- Stage Duration Metrics
     days_in_0_pending_acceptance,
@@ -204,6 +232,8 @@ prep_crm_opportunity AS (
     ON prep_crm_opportunity.alliance_type_current = dim_alliance_type_current.alliance_type_name
   LEFT JOIN dim_channel_type
     ON prep_crm_opportunity.channel_type = dim_channel_type.channel_type_name
+  LEFT JOIN dim_date
+      ON dim_date.date_id = prep_crm_opportunity.close_date_id
 )
 SELECT *
 FROM final

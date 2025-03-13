@@ -25,7 +25,9 @@ created_actuals AS (
     NULL             AS sao_net_arr,
     NULL             AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  WHERE is_net_arr_pipeline_created = TRUE
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags_sk.is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
 ),
 
@@ -53,6 +55,8 @@ closed_actuals AS (
     NULL       AS sao_net_arr,
     NULL       AS sao_opportunity_id_count
   FROM fct_crm_opportunity
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE fpa_master_bookings_flag = TRUE
 ),
 
@@ -74,6 +78,8 @@ sao_actuals AS (
         THEN 1
     END                 AS sao_opportunity_id_count
   FROM fct_crm_opportunity
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
 ),
 
 --union

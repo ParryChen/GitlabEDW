@@ -127,7 +127,7 @@
               THEN 'Stage 5'
             WHEN dim_crm_touchpoint.bizible_touchpoint_date >= fct_crm_opportunity.stage_6_awaiting_signature_date AND ((dim_crm_touchpoint.bizible_touchpoint_date < fct_crm_opportunity.stage_6_closed_won_date OR dim_crm_touchpoint.bizible_touchpoint_date < fct_crm_opportunity.stage_6_closed_lost_date) OR (fct_crm_opportunity.stage_6_closed_won_date IS NULL AND fct_crm_opportunity.stage_6_closed_lost_date IS NULL))
               THEN 'Stage 6 - Awaiting Signature'
-            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= fct_crm_opportunity.stage_6_closed_won_date AND fct_crm_opportunity.is_closed_won = TRUE
+            WHEN dim_crm_touchpoint.bizible_touchpoint_date >= fct_crm_opportunity.stage_6_closed_won_date AND dim_crm_opportunity_flags.is_closed_won = TRUE
               THEN 'Stage 6 - Closed Won'
             WHEN dim_crm_touchpoint.bizible_touchpoint_date >= fct_crm_opportunity.stage_6_closed_lost_date
               THEN 'Stage 6 - Closed Lost'
@@ -287,18 +287,18 @@
       fct_crm_opportunity.close_date                                       AS opportunity_close_date,
       fct_crm_opportunity.created_date                                     AS opportunity_created_date,
       fct_crm_opportunity.arr_created_date                                 AS pipeline_created_date,
-      dim_crm_opportunity.is_won,
-      fct_crm_opportunity.is_net_arr_pipeline_created,
-      fct_crm_opportunity.is_net_arr_closed_deal,
-      fct_crm_opportunity.is_closed,
+      dim_crm_opportunity_flags.is_won,
+      dim_crm_opportunity_flags.is_net_arr_pipeline_created,
+      dim_crm_opportunity_flags.is_net_arr_closed_deal,
+      dim_crm_opportunity_flags.is_closed,
       fct_crm_opportunity.days_in_sao,
       fct_crm_opportunity.iacv,
       fct_crm_opportunity.net_arr,
       fct_crm_opportunity.amount,
-      dim_crm_opportunity.is_edu_oss,
+      dim_crm_opportunity_flags.is_edu_oss,
       dim_crm_opportunity.stage_name,
       dim_crm_opportunity.reason_for_loss,
-      fct_crm_opportunity.is_sao,
+      dim_crm_opportunity_flags.is_sao,
       fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.is_mgp_channel_based,
       dim_crm_opportunity.deal_path AS deal_path_name,
@@ -363,6 +363,8 @@
       ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN dim_crm_opportunity
       ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+    LEFT JOIN dim_crm_opportunity_flags
+      ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
 
 ), linear_base AS ( --the number of touches a given opp has in total
     --linear attribution Net_Arr of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
