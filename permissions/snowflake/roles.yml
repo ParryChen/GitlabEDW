@@ -5723,11 +5723,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - vnagy:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vprakash:
       member_of:
         - engineer
@@ -7109,10 +7104,6 @@ users:
       member_of:
         - accountadmin
         - vprakash
-  - vnagy:
-      can_login: true
-      member_of:
-        - vnagy
   - vwilson:
       can_login: true
       member_of:
