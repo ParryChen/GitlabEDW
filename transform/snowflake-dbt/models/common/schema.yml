@@ -6454,7 +6454,6 @@ models:
     description: '{{ doc("fct_crm_opportunity") }}'
     versions:
       - v: 1
-        defined_in: fct_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             description: A dbt generated surrogate key combining the sfdc_record_id and the sales_accepted_date.
@@ -7040,7 +7039,7 @@ models:
           description: '{{ doc("arr_basis_for_clari") }}'
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
-    latest_version: 1
+    latest_version: 2
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
