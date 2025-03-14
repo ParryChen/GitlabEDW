@@ -11,10 +11,12 @@ echo "Setting up path links for your new version of python"
 export PATH="$HOME/Library/Python/3.10/bin":"$PATH" >> ~/.zshrc
 export PATH="$HOME/bin:/usr/local/bin:$PATH" >> ~/.zshrc
 export PATH="$HOME/.poetry/bin:$PATH" >> ~/.zshrc
-## export PATH=/Library/Frameworks/Python.framework/Versions/3.10/bin:$PATH ##Resolves the Poetry installation in DBT
+export PATH="/Library/Frameworks/Python.framework/Versions/3.10/bin:$PATH" >> ~/.zshrc ## Exports poetry for future use in our make commands
 
 rm python-3.10.3-macos11.pkg
 echo "Python succesfully installed"
+
+pip3 install --upgrade pip ## Ensure we are using the latest pip due to incompatabilities with the default version in 3.10.3
 
 ## Install homebrew
 ## Check if exists
