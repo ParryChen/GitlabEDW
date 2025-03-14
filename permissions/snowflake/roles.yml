@@ -1413,6 +1413,19 @@ roles:
         tables:
           read:
             - prod.boneyard.*
+  - claude_handbook:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prod
+        schemas:
+          read:
+            - prod.embeddings
+        tables:
+          read:
+            - prod.embeddings.*
   - bizible:
       warehouses:
         - dev_xs
