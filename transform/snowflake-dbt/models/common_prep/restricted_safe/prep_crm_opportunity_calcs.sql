@@ -44,6 +44,23 @@ updated_source_with_net_arr_logic AS (
 
 ),
 
+-- order_type_of_decommissioned_opportunity is required to re-calculate new_logo_count for historic records
+order_type_of_decommissioned_opportunity AS (
+
+  SELECT
+    source.opportunity_id,
+    source.dbt_valid_from,
+    source.dbt_valid_to,
+    decommissioned_opportunity.order_type_stamped                                                                  AS order_type_of_decommissioned_opportunity
+
+  FROM source
+  LEFT JOIN source AS decommissioned_opportunity
+    ON source.opportunity_id = decommissioned_opportunity.opportunity_id
+    AND source.dbt_valid_from = decommissioned_opportunity.dbt_valid_from
+    AND source.dbt_valid_to = decommissioned_opportunity.dbt_valid_to
+
+),
+
 calculations AS (
 
   SELECT
