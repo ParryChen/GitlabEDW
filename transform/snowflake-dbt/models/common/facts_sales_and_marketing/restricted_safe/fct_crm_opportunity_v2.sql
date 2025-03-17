@@ -89,23 +89,14 @@ prep_crm_opportunity AS (
 
     -- Stage Progression Dates
     stage_0_pending_acceptance_date_id,
-    stage_0_pending_acceptance_date,
     stage_1_discovery_date_id,
-    stage_1_discovery_date,
     stage_2_scoping_date_id,
-    stage_2_scoping_date,
     stage_3_technical_evaluation_date_id,
-    stage_3_technical_evaluation_date,
     stage_4_proposal_date_id,
-    stage_4_proposal_date,
     stage_5_negotiating_date_id,
-    stage_5_negotiating_date,
     stage_6_awaiting_signature_date_id,
-    stage_6_awaiting_signature_date,
     stage_6_closed_won_date_id,
-    stage_6_closed_won_date,
     stage_6_closed_lost_date_id,
-    stage_6_closed_lost_date,
 
     -- Stage Duration Metrics
     days_in_0_pending_acceptance,
