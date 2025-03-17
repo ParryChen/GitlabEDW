@@ -815,8 +815,8 @@
       dim_subscription.dim_subscription_id,
       dim_crm_opportunity.dim_crm_opportunity_id,
       CASE
-        WHEN close_date IS NULL THEN '1951-01-01'
-        ELSE DATE_TRUNC('month',close_date)
+        WHEN dim_date_close.date_actual IS NULL THEN '1951-01-01'
+        ELSE DATE_TRUNC('month',dim_date_close.date_actual)
       END                                     AS close_month,
       CASE
         WHEN dim_crm_opportunity.opportunity_term = 0
@@ -839,6 +839,8 @@
       ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN fct_crm_opportunity
       ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+    LEFT JOIN dim_date as dim_date_close
+      ON fct_crm_opportunity.close_date_id = dim_date_close.date_id
 
 ), renewal_report_{{renewal_fiscal_year}} AS (--create the renewal report for the applicable fiscal year.
 
