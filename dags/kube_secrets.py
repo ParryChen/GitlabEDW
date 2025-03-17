@@ -475,3 +475,10 @@ ZIP_SANDBOX_API_KEY = Secret(
     "airflow",
     "ZIP_SANDBOX_API_KEY",
 )
+
+ZIP_API_KEY = Secret(
+    "env",
+    "ZIP_API_KEY",
+    "airflow",
+    "ZIP_API_KEY",
+)
