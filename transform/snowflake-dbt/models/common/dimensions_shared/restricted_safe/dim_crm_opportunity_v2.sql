@@ -48,7 +48,6 @@ WITH prep_crm_opportunity AS (
     intended_product_tier,
 
     -- Risk, loss and downgrades
-    probability,
     opportunity_health,
     risk_type,
     risk_reasons,

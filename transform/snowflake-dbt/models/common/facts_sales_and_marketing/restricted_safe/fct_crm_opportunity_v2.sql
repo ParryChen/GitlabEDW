@@ -179,6 +179,7 @@ prep_crm_opportunity AS (
     booked_churned_contraction_deal_count,
     booked_churned_contraction_net_arr,
     forecasted_churn_for_clari,
+    probability,
 
     -- Incremental AND Ratio Metrics
     incremental_acv                                                                    AS iacv,
