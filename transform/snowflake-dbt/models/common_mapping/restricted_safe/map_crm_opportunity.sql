@@ -23,24 +23,27 @@ WITH crm_account_dimensions AS (
     SELECT *
     FROM {{ ref('dim_sales_segment') }}
 
-), opportunity_fields AS(
+), opportunity_fields AS (
 
-    SELECT
-    dim_crm_opportunity_id,
-    dim_crm_account_id,
-    dim_crm_user_id,
-    deal_path,
-    order_type,
-    sales_segment,
-    sales_qualified_source
-  FROM {{ ref('dim_crm_opportunity') }}
+    SELECT 
+      fct_crm_opportunity_v2.dim_crm_opportunity_id,
+      fct_crm_opportunity_v2.dim_crm_account_id,
+      fct_crm_opportunity_v2.dim_crm_user_id,
+      dim_crm_opportunity_deal.deal_path,
+      fct_crm_opportunity_v2.dim_order_type_id AS order_type_id,
+      dim_crm_opportunity_source_and_path.sales_qualified_source
+    FROM {{ ref('fct_crm_opportunity') }} fct_crm_opportunity_v2
+    LEFT JOIN {{ ref('dim_crm_opportunity_deal') }} dim_crm_opportunity_deal
+      ON fct_crm_opportunity_v2.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+    LEFT JOIN {{ ref('dim_crm_opportunity_source_and_path') }} dim_crm_opportunity_source_and_path
+      ON fct_crm_opportunity_v2.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
 
 ), opportunities_with_keys AS (
 
     SELECT
       opportunity_fields.dim_crm_opportunity_id,
       {{ get_keyed_nulls('opportunity_fields.dim_crm_user_id') }}                                                       AS dim_crm_user_id,
-      {{ get_keyed_nulls('order_type.dim_order_type_id') }}                                                             AS dim_order_type_id,
+      {{ get_keyed_nulls('opportunity_fields.order_type_id') }}                                                         AS dim_order_type_id,
       {{ get_keyed_nulls('sales_qualified_source.dim_sales_qualified_source_id') }}                                     AS dim_sales_qualified_source_id,
       {{ get_keyed_nulls('deal_path.dim_deal_path_id') }}                                                               AS dim_deal_path_id,
       crm_account_dimensions.dim_parent_crm_account_id,
@@ -60,11 +63,11 @@ WITH crm_account_dimensions AS (
     LEFT JOIN sales_qualified_source
       ON opportunity_fields.sales_qualified_source = sales_qualified_source.sales_qualified_source_name
     LEFT JOIN order_type
-      ON opportunity_fields.order_type = order_type.order_type_name
+      ON opportunity_fields.order_type_id = order_type.dim_order_type_id
     LEFT JOIN deal_path
       ON opportunity_fields.deal_path = deal_path.deal_path_name
     LEFT JOIN sales_segment
-      ON opportunity_fields.sales_segment = sales_segment.sales_segment_name
+      ON opportunity_fields.dim_crm_account_id = crm_account_dimensions.dim_crm_account_id
 
 )
 
