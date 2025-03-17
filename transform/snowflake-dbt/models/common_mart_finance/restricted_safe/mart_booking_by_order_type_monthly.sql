@@ -16,7 +16,7 @@ basis AS (
 /* Booking amount and count by subscription type */
 
   SELECT
-    DATE(DATE_TRUNC('month', dim_date.date_actual)) AS period,
+    DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
     dim_crm_opportunity_source_and_path.subscription_type AS subscription_type,
     SUM(fct_crm_opportunity.amount)                 AS opportunity_amount,
     COUNT(fct_crm_opportunity.amount)               AS opportunity_count
@@ -27,8 +27,6 @@ basis AS (
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   LEFT JOIN dim_crm_opportunity_source_and_path
     ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-  LEFT JOIN dim_date
-    ON fct_crm_opportunity.close_date_id = dim_date.date_id
   WHERE dim_crm_opportunity_flags.is_won = TRUE
   {{ dbt_utils.group_by(n=2)}}
   ORDER BY period, subscription_type
