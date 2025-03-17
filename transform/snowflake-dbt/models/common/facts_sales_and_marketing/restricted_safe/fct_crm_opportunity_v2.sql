@@ -64,20 +64,6 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
     prep_crm_opportunity.dim_crm_opportunity_partner_sk, 
 
-
-    {# -- TBD if we can move this logic into fct_sales_funnel_actual
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_sales_segment_id, dim_crm_opp_owner_sales_segment_stamped_id)  AS dim_crm_current_account_set_sales_segment_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_geo_id, dim_crm_opp_owner_geo_stamped_id)                      AS dim_crm_current_account_set_geo_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_region_id, dim_crm_opp_owner_region_stamped_id)                AS dim_crm_current_account_set_region_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_area_id, dim_crm_opp_owner_area_stamped_id)                    AS dim_crm_current_account_set_area_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_business_unit_id, dim_crm_opp_owner_business_unit_stamped_id)  AS dim_crm_current_account_set_business_unit_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_name_id, dim_crm_opp_owner_role_name_id)                  AS dim_crm_current_account_set_role_name_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_1_id, dim_crm_opp_owner_role_level_1_id)            AS dim_crm_current_account_set_role_level_1_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_2_id, dim_crm_opp_owner_role_level_2_id)            AS dim_crm_current_account_set_role_level_2_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_3_id, dim_crm_opp_owner_role_level_3_id)            AS dim_crm_current_account_set_role_level_3_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_4_id, dim_crm_opp_owner_role_level_4_id)            AS dim_crm_current_account_set_role_level_4_id,
-    IFF(close_fiscal_year < dim_date.current_fiscal_year, dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)            AS dim_crm_current_account_set_role_level_5_id, #}
-
     -- Key Process Dates
     created_date_id,
     created_date,
