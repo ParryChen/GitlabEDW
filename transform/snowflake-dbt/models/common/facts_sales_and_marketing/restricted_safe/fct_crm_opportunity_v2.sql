@@ -66,16 +66,20 @@ prep_crm_opportunity AS (
 
     -- Key Process Dates
     created_date_id,
+    created_date,
     sales_accepted_date_id,
     sales_qualified_date_id,
     close_date_id,
+    close_date,
     arr_created_date_id,
+    arr_created_date,
     last_activity_date_id,
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
     {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
+
 
     -- Stage info 
     stage_name,
@@ -167,6 +171,7 @@ prep_crm_opportunity AS (
     booked_churned_contraction_deal_count,
     booked_churned_contraction_net_arr,
     forecasted_churn_for_clari,
+    probability,
 
     -- Incremental AND Ratio Metrics
     incremental_acv                                                                    AS iacv,
@@ -209,6 +214,7 @@ prep_crm_opportunity AS (
     ON prep_crm_opportunity.alliance_type_current = dim_alliance_type_current.alliance_type_name
   LEFT JOIN dim_channel_type
     ON prep_crm_opportunity.channel_type = dim_channel_type.channel_type_name
+
 )
 SELECT *
 FROM final
