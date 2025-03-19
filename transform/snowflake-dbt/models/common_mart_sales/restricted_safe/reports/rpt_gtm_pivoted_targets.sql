@@ -187,15 +187,21 @@ user_segments AS (
     user_segment,
     dim_crm_user_hierarchy_sk
   FROM prep_targets
-  WHERE kpi_name = 'New Logos'
-  AND fiscal_year = '2026'
+
+
 )
 
 
 
 SELECT
   final.*,
-  user_segments.user_segment AS base_prospect_target_segment
+  COALESCE(
+    CASE 
+      WHEN user_segments.user_segment IS NOT NULL THEN user_segments.user_segment
+      ELSE NULL
+    END,
+    final.dim_crm_user_hierarchy_sk
+  ) AS base_prospect_target_segment
 FROM final
 LEFT JOIN user_segments
 ON final.target_date = user_segments.first_day_of_month
