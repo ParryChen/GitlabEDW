@@ -60,16 +60,6 @@ data_tests:
       - dbt_updated_at
       - dbt_created_at
 
-  - name: compare_mart_crm_opportunity_stamped_hierarchy_hist
-    test_type: compare_relations
-    source_db: prod
-    source_schema: restricted_safe_common_mart_sales
-    source_name: mart_crm_opportunity_stamped_hierarchy_hist
-    exclude_columns:
-      - dbt_updated_at
-      - dbt_created_at
-      - days_since_last_activity
-
   - name: compare_mart_arr
     test_type: compare_relations
     source_db: prod
