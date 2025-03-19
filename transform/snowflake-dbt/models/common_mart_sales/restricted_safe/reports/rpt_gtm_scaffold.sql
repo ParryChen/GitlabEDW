@@ -30,7 +30,7 @@ scaffold AS (
     rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk,
     rpt_gtm_pivoted_targets.dim_order_type_id,
     rpt_gtm_pivoted_targets.dim_sales_qualified_source_id,
-    rpt_gtm_pivoted_targets.user_segment AS base_prospect_segment   
+    rpt_gtm_pivoted_targets.base_prospect_target_segment AS base_prospect_segment   
   FROM rpt_gtm_pivoted_targets
 
 ),
