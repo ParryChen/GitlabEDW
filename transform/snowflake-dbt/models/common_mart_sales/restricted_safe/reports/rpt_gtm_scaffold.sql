@@ -19,7 +19,7 @@ scaffold AS (
     rpt_gtm_crm_actuals.actual_date_id AS date_id,
     rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_gtm_crm_actuals.dim_order_type_id,
-    rpt_gtm_crm_actuals.dim_sales_qualified_source_id
+    rpt_gtm_crm_actuals.dim_sales_qualified_source_id,
     rpt_gtm_crm_actuals.base_prospect_report_segment AS base_prospect_segment
   FROM rpt_gtm_crm_actuals
 
