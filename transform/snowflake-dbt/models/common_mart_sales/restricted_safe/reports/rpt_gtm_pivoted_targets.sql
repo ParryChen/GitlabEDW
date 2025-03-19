@@ -199,4 +199,4 @@ SELECT
 FROM final
 LEFT JOIN user_segments
 ON final.target_date = user_segments.first_day_of_month
-AND final.dim_crm_current_account_set_hierarchy_sk = user_segments.dim_crm_user_hierarchy_sk
+AND final.dim_crm_user_hierarchy_sk = user_segments.dim_crm_user_hierarchy_sk
