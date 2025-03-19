@@ -52,6 +52,13 @@ def get_zip_vendor_id_from_requests(
     ]
 
 
+def upload_events_in_chunks(extract_list, table_name, chunk_size=1000):
+    """Split the data into manageable chunks for Snowflake."""
+    for i in range(0, len(extract_list), chunk_size):
+        chunk = extract_list[i : i + chunk_size]
+        upload_events_to_snowflake(chunk, f"{table_name}_{i//chunk_size}")
+
+
 def zip_agreements_extract() -> None:
     """Main function."""
     table_name = "agreements"
@@ -64,4 +71,4 @@ def zip_agreements_extract() -> None:
     # get agreements from endpoint
     extract_list = get_zip_agreements(table_name, vendors_list)
     # upload payload to snowflake
-    upload_events_to_snowflake(extract_list, table_name)
+    upload_events_in_chunks(extract_list, table_name)
