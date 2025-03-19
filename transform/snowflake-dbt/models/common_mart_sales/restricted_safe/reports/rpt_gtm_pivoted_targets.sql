@@ -1,6 +1,7 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('targets', 'fct_sales_funnel_target_daily')
+    ('prep_targets', 'prep_sales_funnel_target')
 ]) }},
 
 targets_dates AS (
@@ -177,7 +178,25 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
       AND pivoted_targets.dim_order_type_id = ytd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = ytd_pivoted_targets.dim_crm_user_hierarchy_sk
   GROUP BY ALL
+),
+
+user_segments AS (
+
+  SELECT DISTINCT
+    first_day_of_month,
+    user_segment,
+    dim_crm_user_hierarchy_sk
+  FROM prep_targets
+  WHERE kpi_name = 'New Logos'
+  AND fiscal_year = '2026'
 )
 
-SELECT *
+
+
+SELECT
+  final.*,
+  user_segments.user_segment AS base_prospect_target_segment
 FROM final
+LEFT JOIN user_segments
+ON final.target_date = user_segments.first_day_of_month
+AND final.dim_crm_current_account_set_hierarchy_sk = user_segments.dim_crm_user_hierarchy_sk
