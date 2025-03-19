@@ -107,6 +107,7 @@ main_actuals AS (
     unioned_actuals.sao_net_arr,
     unioned_actuals.sao_opportunity_id_count AS sao_count,
     dim_date.date_id                         AS actual_date_id,
+    mart_crm_opportunity.base_prospect_report_segment,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,
     dim_date.fiscal_quarter_name_fy,
