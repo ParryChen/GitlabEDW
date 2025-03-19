@@ -47,7 +47,6 @@ WITH prep_crm_opportunity AS (
     intended_product_tier,
 
     -- Risk, loss and downgrades
-    probability,
     opportunity_health,
     risk_type,
     risk_reasons,
@@ -68,7 +67,7 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
-    -- user hierarchy (TBD if we should instead get this straigh from dim_crm_user_hierarchy)
+    -- user hierarchy (TBD if we should instead get this straight from dim_crm_user_hierarchy)
     parent_crm_account_geo,
     crm_account_owner_sales_segment,
     crm_account_owner_geo,

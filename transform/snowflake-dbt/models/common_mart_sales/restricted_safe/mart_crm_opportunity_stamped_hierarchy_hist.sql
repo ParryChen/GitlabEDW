@@ -1,16 +1,28 @@
 {{ simple_cte([
     ('dim_crm_account','dim_crm_account'),
-    ('dim_crm_opportunity','dim_crm_opportunity'),
     ('dim_sales_qualified_source','dim_sales_qualified_source'),
     ('dim_order_type','dim_order_type'),
     ('dim_deal_path','dim_deal_path'),
-    ('fct_crm_opportunity','fct_crm_opportunity'),
     ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'), 
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type', 'dim_channel_type'),
     ('dim_date', 'dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }}
+
+, fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=1) }}
+
+)
+  
+, dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=1) }}
+
+)
   
 , final AS (
 
