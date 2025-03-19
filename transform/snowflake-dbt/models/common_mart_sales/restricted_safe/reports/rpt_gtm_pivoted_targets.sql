@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
-    ('targets', 'fct_sales_funnel_target_daily')
+    ('targets', 'fct_sales_funnel_target_daily'),
     ('prep_targets', 'prep_sales_funnel_target')
 ]) }},
 
