@@ -68,6 +68,7 @@ prep_crm_opportunity AS (
     created_date_id,
     prep_crm_opportunity.created_date,
     sales_accepted_date_id,
+    sales_accepted_date,
     sales_qualified_date_id,
     close_date_id,
     prep_crm_opportunity.close_date,
