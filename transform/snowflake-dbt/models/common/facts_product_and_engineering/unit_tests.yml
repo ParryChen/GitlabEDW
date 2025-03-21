@@ -1,0 +1,150 @@
+unit_tests:
+  - name: test_fct_ping_instance_metric_monthly_basic_calculation
+    model: fct_ping_instance_metric_monthly
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('fct_ping_instance_metric')
+        rows:
+          - {ping_instance_metric_id: 'pid1', dim_ping_instance_id: 'inst1', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '10', has_timed_out: false, 
+             ping_created_at: '2023-01-15 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-15 12:30:00'}
+      - input: ref('dim_ping_metric')
+        rows:
+          - {metrics_path: 'usage_activity_by_stage.manage.events', time_frame: '28d'}
+      - input: ref('dim_ping_instance')
+        rows:
+          - {dim_ping_instance_id: 'inst1', is_last_ping_of_month: true, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-15 12:00:00'}
+
+    expect:
+      rows:
+        - {dim_installation_id: 'install1', metrics_path: 'usage_activity_by_stage.manage.events', 
+           metric_value: 10, monthly_metric_value: 10, time_frame: '28d', is_current_ping: true}
+
+  - name: test_fct_ping_instance_metric_monthly_all_timeframe_calculation
+    model: fct_ping_instance_metric_monthly
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('fct_ping_instance_metric')
+        rows:
+          - {ping_instance_metric_id: 'pid1', dim_ping_instance_id: 'inst1', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'counts.total', metric_value: '100', has_timed_out: false, 
+             ping_created_at: '2023-01-15 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-15 12:30:00'}
+          - {ping_instance_metric_id: 'pid2', dim_ping_instance_id: 'inst2', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date2', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'counts.total', metric_value: '150', has_timed_out: false, 
+             ping_created_at: '2023-02-15 12:00:00', umau_value: 120, data_source: 'source1', uploaded_at: '2023-02-15 12:30:00'}
+      - input: ref('dim_ping_metric')
+        rows:
+          - {metrics_path: 'counts.total', time_frame: 'all'}
+      - input: ref('dim_ping_instance')
+        rows:
+          - {dim_ping_instance_id: 'inst1', is_last_ping_of_month: true, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-15 12:00:00'}
+          - {dim_ping_instance_id: 'inst2', is_last_ping_of_month: true, ping_created_date_month: '2023-02-01', ping_created_at: '2023-02-15 12:00:00'}
+
+    expect:
+      rows:
+        - {dim_installation_id: 'install1', metrics_path: 'counts.total', ping_created_at: '2023-01-15 12:00:00', 
+           metric_value: 100, monthly_metric_value: 100, time_frame: 'all', is_current_ping: true}
+        - {dim_installation_id: 'install1', metrics_path: 'counts.total', ping_created_at: '2023-02-15 12:00:00', 
+           metric_value: 150, monthly_metric_value: 50, time_frame: 'all', is_current_ping: true}
+
+  - name: test_fct_ping_instance_metric_monthly_filtering
+    model: fct_ping_instance_metric_monthly
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('fct_ping_instance_metric')
+        rows:
+          - {ping_instance_metric_id: 'pid1', dim_ping_instance_id: 'inst1', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '10', has_timed_out: false, 
+             ping_created_at: '2023-01-15 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-15 12:30:00'}
+          - {ping_instance_metric_id: 'pid2', dim_ping_instance_id: 'inst2', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '20', has_timed_out: true, 
+             ping_created_at: '2023-01-20 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-20 12:30:00'}
+          - {ping_instance_metric_id: 'pid3', dim_ping_instance_id: 'inst3', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: null, has_timed_out: false, 
+             ping_created_at: '2023-01-25 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-25 12:30:00'}
+      - input: ref('dim_ping_metric')
+        rows:
+          - {metrics_path: 'usage_activity_by_stage.manage.events', time_frame: '28d'}
+          - {metrics_path: 'usage_activity_by_stage.manage.events', time_frame: '7d'}
+      - input: ref('dim_ping_instance')
+        rows:
+          - {dim_ping_instance_id: 'inst1', is_last_ping_of_month: true, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-15 12:00:00'}
+          - {dim_ping_instance_id: 'inst2', is_last_ping_of_month: false, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-20 12:00:00'}
+          - {dim_ping_instance_id: 'inst3', is_last_ping_of_month: true, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-25 12:00:00'}
+
+    expect:
+      rows:
+        - {dim_installation_id: 'install1', metrics_path: 'usage_activity_by_stage.manage.events', 
+           metric_value: 10, monthly_metric_value: 10, time_frame: '28d', is_current_ping: true}
+
+  - name: test_fct_ping_instance_metric_monthly_incremental_logic
+    model: fct_ping_instance_metric_monthly
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      - input: ref('fct_ping_instance_metric')
+        rows:
+          - {ping_instance_metric_id: 'pid1', dim_ping_instance_id: 'inst0', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '5', has_timed_out: false, 
+             ping_created_at: '2022-12-15 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2022-12-15 12:30:00'}
+          - {ping_instance_metric_id: 'pid1', dim_ping_instance_id: 'inst1', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date1', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '10', has_timed_out: false, 
+             ping_created_at: '2023-01-15 12:00:00', umau_value: 100, data_source: 'source1', uploaded_at: '2023-01-15 12:30:00'}
+          - {ping_instance_metric_id: 'pid2', dim_ping_instance_id: 'inst2', dim_product_tier_id: 'tier1', dim_subscription_id: 'sub1', 
+             dim_location_country_id: 'loc1', dim_ping_date_id: 'date2', dim_instance_id: 'instance1', dim_host_id: 'host1', 
+             dim_installation_id: 'install1', dim_license_id: 'lic1', dim_subscription_license_id: 'sublic1', 
+             dim_app_release_major_minor_sk: 'app1', dim_latest_available_app_release_major_minor_sk: 'latest1', 
+             metrics_path: 'usage_activity_by_stage.manage.events', metric_value: '20', has_timed_out: false, 
+             ping_created_at: '2023-02-15 12:00:00', umau_value: 120, data_source: 'source1', uploaded_at: '2023-02-15 12:30:00'}
+      - input: ref('dim_ping_metric')
+        rows:
+          - {metrics_path: 'usage_activity_by_stage.manage.events', time_frame: 'all'}
+      - input: ref('dim_ping_instance')
+        rows:
+          - {dim_ping_instance_id: 'inst0', is_last_ping_of_month: true, ping_created_date_month: '2022-12-01', ping_created_at: '2022-12-15 12:00:00'}
+          - {dim_ping_instance_id: 'inst1', is_last_ping_of_month: true, ping_created_date_month: '2023-01-01', ping_created_at: '2023-01-15 12:00:00'}
+          - {dim_ping_instance_id: 'inst2', is_last_ping_of_month: true, ping_created_date_month: '2023-02-01', ping_created_at: '2023-02-15 12:00:00'}
+      - input: this
+        rows:
+          - {ping_instance_metric_monthly_pk: 'pk1', dim_installation_id: 'install1', metrics_path: 'usage_activity_by_stage.manage.events', 
+             metric_value: 5, monthly_metric_value: 5, time_frame: 'all', uploaded_at: '2022-12-15 12:30:00', is_current_ping: true}
+          - {ping_instance_metric_monthly_pk: 'pk2', dim_installation_id: 'install2', metrics_path: 'usage_activity_by_stage.manage.events', 
+             metric_value: 5, monthly_metric_value: 5, time_frame: 'all', uploaded_at: '2023-02-15 12:30:00', is_current_ping: true}
+
+    expect:
+      rows:
+        - {dim_installation_id: 'install1', metrics_path: 'usage_activity_by_stage.manage.events', 
+           metric_value: 10, monthly_metric_value: 5, time_frame: 'all', is_current_ping: true}
+        - {dim_installation_id: 'install1', metrics_path: 'usage_activity_by_stage.manage.events', 
+           metric_value: 20, monthly_metric_value: 10, time_frame: 'all', is_current_ping: true}
