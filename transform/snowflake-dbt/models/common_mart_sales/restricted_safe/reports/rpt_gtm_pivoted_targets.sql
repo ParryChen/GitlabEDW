@@ -1,7 +1,6 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
-    ('targets', 'fct_sales_funnel_target_daily'),
-    ('prep_targets', 'prep_sales_funnel_target')
+    ('targets', 'fct_sales_funnel_target_daily')
 ]) }},
 
 targets_dates AS (
@@ -14,7 +13,8 @@ targets_dates AS (
     targets.dim_sales_qualified_source_id,
     targets.dim_order_type_id,
     targets.kpi_name,
-    CONCAT(TO_VARCHAR(targets.target_date_id), TO_CHAR(targets.dim_crm_user_hierarchy_sk), TO_CHAR(targets.dim_sales_qualified_source_id), TO_CHAR(targets.dim_order_type_id)) AS key,
+    -- user segment is unique from the segment associated with the hierarchy sk, and is a grain change to this table. It is needed to distinguish Base targets for New Logos in FY26
+    targets.user_segment,
     targets.daily_allocated_target,
     targets.mtd_allocated_target,
     targets.qtd_allocated_target,
@@ -34,6 +34,7 @@ pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
+    user_segment,
     "'Net ARR'"                  AS net_arr_daily_allocated_target,
     "'Deals'"                    AS deals_daily_allocated_target,
     "'New Logos'"                AS new_logos_daily_allocated_target,
@@ -59,7 +60,7 @@ mtd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    key,
+    user_segment,
     "'Net ARR'"                  AS mtd_net_arr_target,
     "'Deals'"                    AS mtd_deals_target,
     "'New Logos'"                AS mtd_new_logos_target,
@@ -85,7 +86,7 @@ qtd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    key,
+    user_segment,
     "'Net ARR'"                  AS qtd_net_arr_target,
     "'Deals'"                    AS qtd_deals_target,
     "'New Logos'"                AS qtd_new_logos_target,
@@ -111,7 +112,7 @@ ytd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    key,
+    user_segment,
     "'Net ARR'"                  AS ytd_net_arr_target,
     "'Deals'"                    AS ytd_deals_target,
     "'New Logos'"                AS ytd_new_logos_target,
@@ -180,29 +181,5 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
   GROUP BY ALL
 ),
 
-user_segments AS (
-
-  SELECT DISTINCT
-    first_day_of_month,
-    user_segment,
-    dim_crm_user_hierarchy_sk
-  FROM prep_targets
-
-
-)
-
-
-
-SELECT
-  final.*,
-  COALESCE(
-    CASE 
-      WHEN user_segments.user_segment IS NOT NULL THEN user_segments.user_segment
-      ELSE NULL
-    END,
-    final.dim_crm_user_hierarchy_sk
-  ) AS base_prospect_target_segment
+SELECT *
 FROM final
-LEFT JOIN user_segments
-ON final.target_date = user_segments.first_day_of_month
-AND final.dim_crm_user_hierarchy_sk = user_segments.dim_crm_user_hierarchy_sk

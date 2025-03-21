@@ -19,6 +19,8 @@
       {{ dbt_utils.star(from=ref('fct_sales_funnel_target'),
                         except=['CREATED_BY', 'UPDATED_BY', 'MODEL_CREATED_DATE', 'MODEL_UPDATED_DATE', 'DBT_UPDATED_AT', 'DBT_CREATED_AT'],
                         relation_alias='fct_sales_funnel_target') }},
+      -- user segment is unique from dim_crm_user_sales_segment for FY26 New Logos, but the addition does not change the grain of this table due to the sales_funnel_target_id
+      fct_sales_funnel_target.user_segment,
       fct_sales_funnel_target.allocated_target                                          AS monthly_allocated_target,
       fct_sales_funnel_target.allocated_target / days_of_month                          AS daily_allocated_target
     FROM fct_sales_funnel_target
