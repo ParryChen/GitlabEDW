@@ -179,7 +179,7 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
       AND pivoted_targets.dim_order_type_id = ytd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = ytd_pivoted_targets.dim_crm_user_hierarchy_sk
   GROUP BY ALL
-),
+)
 
 SELECT *
 FROM final
