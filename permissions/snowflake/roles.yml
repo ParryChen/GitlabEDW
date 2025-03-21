@@ -6407,7 +6407,7 @@ roles:
         - dev_xs
   - mbruemmer:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - aphillips:
