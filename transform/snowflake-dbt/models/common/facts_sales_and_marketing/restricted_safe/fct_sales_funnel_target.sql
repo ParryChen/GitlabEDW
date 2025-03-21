@@ -64,7 +64,7 @@
       ON {{ sales_funnel_text_slugify("prep_sales_funnel_kpi.sales_funnel_kpi_name") }} = {{ sales_funnel_text_slugify("prep_sales_funnel_target.kpi_name") }}
     LEFT JOIN prep_date
       ON prep_date.date_actual = prep_sales_funnel_target.first_day_of_month
-    {{ dbt_utils.group_by(n=31)}}
+    {{ dbt_utils.group_by(n=32)}}
 
 )
 
