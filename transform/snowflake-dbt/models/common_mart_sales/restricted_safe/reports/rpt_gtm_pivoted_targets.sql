@@ -138,7 +138,12 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
     pivoted_targets.dim_crm_user_hierarchy_sk,
     pivoted_targets.dim_sales_qualified_source_id,
     pivoted_targets.dim_order_type_id,
-    pivoted_targets.user_segment,
+    -- for the FY26 New Logos we are adding a join on the user_segment, for all others we are keeping the normal hierarchy sk join key
+    CASE
+      WHEN pivoted_targets.new_logos_daily_allocated_target IS NOT NULL 
+      AND pivoted_targets.target_date >= '2025-02-01' THEN user_segment
+      ELSE pivoted_targets.dim_crm_user_hierarchy_sk END
+      AS targets_segment_join_key,
     -- daily allocated targets
     MAX(pivoted_targets.net_arr_daily_allocated_target)          AS net_arr_daily_allocated_target,
     MAX(pivoted_targets.deals_daily_allocated_target)            AS deals_daily_allocated_target,
