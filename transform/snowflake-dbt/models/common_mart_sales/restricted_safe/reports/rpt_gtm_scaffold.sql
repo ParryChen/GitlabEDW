@@ -38,7 +38,7 @@ base AS (
     scaffold.date_id,
     scaffold.dim_crm_current_account_set_hierarchy_sk,
     scaffold.dim_order_type_id,
-    scaffold.dim_sales_qualified_source_id
+    scaffold.dim_sales_qualified_source_id,
     dim_crm_user_hierarchy.crm_user_geo,
     dim_crm_user_hierarchy.crm_user_region,
     dim_crm_user_hierarchy.crm_user_area,
