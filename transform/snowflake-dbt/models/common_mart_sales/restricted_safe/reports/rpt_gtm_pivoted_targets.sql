@@ -138,6 +138,7 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
     pivoted_targets.dim_crm_user_hierarchy_sk,
     pivoted_targets.dim_sales_qualified_source_id,
     pivoted_targets.dim_order_type_id,
+    pivoted_targets.user_segment,
     -- daily allocated targets
     MAX(pivoted_targets.net_arr_daily_allocated_target)          AS net_arr_daily_allocated_target,
     MAX(pivoted_targets.deals_daily_allocated_target)            AS deals_daily_allocated_target,
@@ -168,16 +169,19 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
       AND pivoted_targets.dim_sales_qualified_source_id = mtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = mtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = mtd_pivoted_targets.dim_crm_user_hierarchy_sk
+      AND pivoted_targets.user_segment = mtd_pivoted_targets.user_segment
   LEFT JOIN qtd_pivoted_targets
     ON pivoted_targets.target_date = qtd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = qtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = qtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = qtd_pivoted_targets.dim_crm_user_hierarchy_sk
+      AND pivoted_targets.user_segment = qtd_pivoted_targets.user_segment
   LEFT JOIN ytd_pivoted_targets
     ON pivoted_targets.target_date = ytd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = ytd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = ytd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = ytd_pivoted_targets.dim_crm_user_hierarchy_sk
+      AND pivoted_targets.user_segment = ytd_pivoted_targets.user_segment
   GROUP BY ALL
 )
 
