@@ -32,7 +32,7 @@ created_actuals AS (
 
 closed_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_crm_opportunity_id,
     dim_order_type_id,
     dim_sales_qualified_source_id,
     dim_crm_current_account_set_hierarchy_sk,
