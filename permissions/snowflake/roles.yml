@@ -6161,7 +6161,7 @@ roles:
         - xactly
       warehouses:
         - dev_xs
-  -  ntarinda:
+  - ntarinda:
       member_of:
         - adaptive
         - analyst_finance
@@ -6406,6 +6406,11 @@ roles:
       warehouses:
         - dev_xs
   - mwortschack:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sometest:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -7383,6 +7388,10 @@ users:
       can_login: true
       member_of:
         - balasankar
+  - sometest:
+      can_login: true
+      member_of:
+        - sometest
   - bfulton:
       can_login: true
       member_of:
