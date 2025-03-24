@@ -50,7 +50,7 @@ closed_actuals AS (
     CASE
       WHEN fct_crm_opportunity.is_new_logo_first_order = TRUE
       -- need to filter out just fy26 new logos
-        AND fct_crm_opportunity.close_date IS NOT NULL OR fct_crm_opportunity.close_date < '2025-02-01'
+        AND (fct_crm_opportunity.close_date IS NOT NULL OR fct_crm_opportunity.close_date < '2025-02-01')
         THEN fct_crm_opportunity.new_logo_count
     END        AS new_logo_count_closed,
     CASE
