@@ -176,3 +176,9 @@ The zoekt_rollout_categories column categorizes namespaces based on their indexi
 - `indexed` - search enabled': Denotes namespaces that are indexed and have search functionality enabled.
 
 {% enddocs %}
+
+{% docs zoekt_search %}
+
+Indicates whether a GitLab namespace has the Zoekt search engine enabled as of the report date.
+
+{% enddocs %}

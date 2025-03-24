@@ -1274,6 +1274,8 @@ models:
       description: '{{ doc("ping_created_date_month") }}'
     - name: ping_delivery_type
       description: '{{ doc("ping_delivery_type") }}'
+    - name: ping_deployment_type
+      description: '{{ doc("ping_deployment_type") }}'
     - name: ping_edition
       description: '{{ doc("ping_edition") }}'
     - name: ping_product_tier
@@ -1404,6 +1406,50 @@ models:
       description: '{{ doc("browser_name") }}'
     - name: dim_behavior_browser_sk
       description: '{{ doc("dim_behavior_browser_sk") }}'
+    - name: dim_plan_id
+      description: '{{ doc("dim_plan_id") }}'
+    - name: plan_id_modified
+      description: '{{ doc("plan_id_modified") }}'
+    - name: plan_name
+      description: '{{ doc("plan_name") }}'
+    - name: plan_name_modified
+      description: '{{ doc("plan_name_modified") }}'
+    - name: gsc_is_gitlab_team_member
+      description: '{{ doc("gsc_is_gitlab_team_member") }}'
+    - name: gsc_feature_enabled_by_namespace_ids
+      description: ' {{ doc("gsc_feature_enabled_by_namespace_ids") }} '
+    - name: user_city
+      description: '{{ doc("user_city") }}'
+    - name: user_country
+      description: '{{ doc("user_country") }}'
+    - name: user_region
+      description: '{{ doc("user_region") }}'
+    - name: user_region_name
+      description: '{{ doc("user_region_name") }}'
+    - name: user_timezone_name
+      description: '{{ doc("user_timezone_name") }}'
+    - name: dim_instance_id
+      description: '{{ doc("dim_instance_id") }}'
+    - name: host_name
+      description: '{{ doc("host_name") }}'
+    - name: gsc_instance_version
+      description: ' {{ doc("gsc_instance_version") }} '
+    - name: gsc_correlation_id
+      description: ' { doc("gsc_correlation_id") } '
+    - name: delivery_type
+      description: '{{ doc("product_delivery_type") }}'
+    - name: gitlab_global_user_id
+      description: ' {{ doc("gitlab_global_user_id") }} '
+    - name: interface
+      description: ' {{ doc("interface") }}'
+    - name: client_type
+      description: ' {{ doc("client_type") }}'
+    - name: client_name
+      description: ' {{ doc("client_name") }}'
+    - name: client_version
+      description: ' {{ doc("client_version") }}'
+    - name: feature_category
+      description: ' {{ doc("feature_category") }}'
     - name: created_by
       description: '{{ doc("created_by") }}'
     - name: updated_by
@@ -1538,6 +1584,30 @@ models:
       description: Days since namespace creation when model was last refreshed. This can be used to filter by ultimate parent namespace maturity.
     - name: handraise_pql_date
       description: Date of 'Hand Raise PQL' product_interation from customers_db_leads
+    - name: is_hand_raise_pql
+      description: Indicates whether a potential qualified lead has actively shown interest or requested assistance during the onboarding process.
+    - name: all_trials
+      description: Array that includes all trials linked to the namespace
+    - name: first_trial_type
+      description: Indicates the type of initial trial associated with the ultimate parent namespace.
+    - name: first_trial_type_name
+      description: Identifies the specific name type of first trial associated with the ultimate parent namespace.
+    - name: first_trial_type_date
+      description: Identifies the specific date of first trial associated with the ultimate parent namespace.
+    - name: days_since_namespace_creation_at_first_trial
+      description: Provides the number of days between the creation of a namespace and the first trial initiation.
+    - name: latest_trial_type
+      description: Provides information on the most recent trial category associated with the ultimate parent namespace.
+    - name: latest_trial_type_name
+      description: Provides information on the most recent trial category name associated with the ultimate parent namespace.
+    - name: latest_trial_start_date
+      description: Provides information on the most recent trial start date associated with the ultimate parent namespace.
+    - name: days_since_namespace_creation_at_latest_trial
+      description: Provides the number of days since the creation of a namespace up to the most recent trial date.
+    - name: days_since_namespace_creation_at_2nd_user_add
+      description: Serves as the number of days between the creation of a namespace and the addition of its second user.
+    - name: is_first_paid_plan_purchased_through_subscription_portal
+      description: Indicates whether the initial paid plan was acquired via the subscription portal.
     - name: is_namespace_created_within_2min_of_creator_invite_acceptance
       description: Creator invite accepted at timestamp within 2min of creating the ultimate parent namespace. This can be used to filter out namespaces that may have lower intent to purchase.
     - name: trial_start_date
@@ -1625,6 +1695,18 @@ models:
       description: Boolean value of whether or not a lead/contact was defaulted to a trial.
     - name: registration_type
       description: Type of registration flow that the creator of the namespace goes through, free/trial/invite/subscription.
+    - name: is_deleted
+      description: '{{ doc("is_deleted") }}'
+    - name: is_deleted_updated_at
+      description: '{{ doc("is_deleted_updated_at") }}'
+    - name: created_by
+      description: '{{ doc("created_by") }}'
+    - name: updated_by
+      description: '{{ doc("updated_by") }}'
+    - name: model_created_date
+      description: '{{ doc("model_created_date") }}'
+    - name: model_updated_date
+      description: '{{ doc("model_updated_date") }}'
 
 - name: rpt_product_usage_health_score
   description: '{{ doc("rpt_product_usage_health_score") }}'
@@ -2105,6 +2187,13 @@ models:
       description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
     - name: metrics_path
       description: '{{ doc("metrics_path") }}'
+    - name: distinct_users_whole_month
+      description: Count of unique users interacting with a specific namespace over the whole month.
+    - name: distinct_users_last_28d_month
+      description: Count of unique users interacting with a specific namespace within the last 28 days.
+    - name: metrics_path
+      description: '{{ doc("metrics_path") }}'
+    
 
 - name: rpt_event_based_metric_counts_namespace_all_time
   description: '{{ doc("rpt_event_based_metric_counts_namespace_all_time") }}'
@@ -2143,6 +2232,8 @@ models:
       description: '{{ doc("gitlab_plan_is_paid") }}'
     - name: current_gitlab_plan_title
       description: '{{ doc("plan_name_modified") }}'
+    - name: search
+      description: '{{ doc("zoekt_search") }}'
     - name: zoekt_rollout_categories
       description: '{{ doc("zoekt_rollout_categories") }}'
 

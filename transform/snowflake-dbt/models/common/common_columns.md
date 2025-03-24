@@ -4298,3 +4298,9 @@ Total container registry size of a project in gigabytes
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
 
 {% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+ID of the runner with which the CI build has been run.
+
+{% enddocs %}
