@@ -19,7 +19,8 @@ scaffold AS (
     rpt_gtm_crm_actuals.actual_date_id AS date_id,
     rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_gtm_crm_actuals.dim_order_type_id,
-    rpt_gtm_crm_actuals.dim_sales_qualified_source_id
+    rpt_gtm_crm_actuals.dim_sales_qualified_source_id,
+    rpt_gtm_crm_actuals.actuals_segment AS scaffold_segment
   FROM rpt_gtm_crm_actuals
 
   UNION
@@ -28,7 +29,8 @@ scaffold AS (
     rpt_gtm_pivoted_targets.target_date_id,
     rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk,
     rpt_gtm_pivoted_targets.dim_order_type_id,
-    rpt_gtm_pivoted_targets.dim_sales_qualified_source_id
+    rpt_gtm_pivoted_targets.dim_sales_qualified_source_id,
+    rpt_gtm_pivoted_targets.user_segment
   FROM rpt_gtm_pivoted_targets
 
 ),
@@ -39,6 +41,9 @@ base AS (
     scaffold.dim_crm_current_account_set_hierarchy_sk,
     scaffold.dim_order_type_id,
     scaffold.dim_sales_qualified_source_id,
+
+    scaffold.scaffold_segment,
+    
     dim_crm_user_hierarchy.crm_user_geo,
     dim_crm_user_hierarchy.crm_user_region,
     dim_crm_user_hierarchy.crm_user_area,
