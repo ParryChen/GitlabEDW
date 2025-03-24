@@ -23,7 +23,7 @@ scaffold AS (
     -- for FY26 New Logos this is the base prospect segment. For all others, it is the hierarchy sk
     rpt_gtm_crm_actuals.actuals_segment_join_key                      AS scaffold_segment_join_key,
     -- remove before merge?
-    rpt_gtm_crm_actuals.actuals_base_prospect_report_segment          AS scaffold_segment
+    rpt_gtm_crm_actuals.actuals_segment                               AS scaffold_segment
   FROM rpt_gtm_crm_actuals
 
   UNION
