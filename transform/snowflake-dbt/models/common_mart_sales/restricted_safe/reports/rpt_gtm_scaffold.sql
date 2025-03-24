@@ -21,7 +21,9 @@ scaffold AS (
     rpt_gtm_crm_actuals.dim_order_type_id,
     rpt_gtm_crm_actuals.dim_sales_qualified_source_id,
     -- for FY26 New Logos this is the base prospect segment. For all others, it is the hierarchy sk
-    rpt_gtm_crm_actuals.actuals_segment_join_key      AS scaffold_segment_join_key
+    rpt_gtm_crm_actuals.actuals_segment_join_key                      AS scaffold_segment_join_key,
+    -- remove before merge?
+    rpt_gtm_crm_actuals.actuals_base_prospect_report_segment          AS scaffold_segment
   FROM rpt_gtm_crm_actuals
 
   UNION
@@ -31,7 +33,9 @@ scaffold AS (
     rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk,
     rpt_gtm_pivoted_targets.dim_order_type_id,
     rpt_gtm_pivoted_targets.dim_sales_qualified_source_id,
-    rpt_gtm_pivoted_targets.targets_segment_join_key   AS scaffold_segment_join_key
+    rpt_gtm_pivoted_targets.targets_segment_join_key                   AS scaffold_segment_join_key,
+    -- remove before merge? 
+    rpt_gtm_pivoted_targets.user_segment                               AS scaffold_segment
   FROM rpt_gtm_pivoted_targets
 
 ),
@@ -43,6 +47,11 @@ base AS (
     scaffold.dim_order_type_id,
     scaffold.dim_sales_qualified_source_id,
     scaffold.scaffold_segment_join_key,
+
+    -- remove before merge?
+    scaffold_segment,
+    --
+
     dim_crm_user_hierarchy.crm_user_geo,
     dim_crm_user_hierarchy.crm_user_region,
     dim_crm_user_hierarchy.crm_user_area,

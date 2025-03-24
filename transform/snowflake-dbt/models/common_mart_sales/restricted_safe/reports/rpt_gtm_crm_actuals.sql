@@ -137,6 +137,12 @@ main_actuals AS (
     unioned_actuals.dim_sales_qualified_source_id,
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
     unioned_actuals.actuals_segment_join_key,
+
+    --remove before merge
+    mart_crm_opportunity.base_prospect_report_segment as actuals_base_prospect_report_segment,
+    mart_crm_opportunity.report_segment as actuals_report_segment,
+    --
+
     unioned_actuals.actual_date,
     unioned_actuals.net_arr_pipeline_created,
     unioned_actuals.net_arr_closed,
