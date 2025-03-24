@@ -4404,6 +4404,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - zengrc
+        - gainsight_customer_success
       warehouses:
         - dev_xs
       owns:
