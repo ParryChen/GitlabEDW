@@ -10,15 +10,16 @@
 
 created_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    dim_crm_current_account_set_hierarchy_sk as actuals_segment_join_key,
-    arr_created_date AS actual_date,
-    CASE WHEN is_net_arr_pipeline_created = TRUE
-        AND arr_created_date IS NOT NULL
-        THEN net_arr
+    fct_crm_opportunity.dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_order_type_id,
+    fct_crm_opportunity.dim_sales_qualified_source_id,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk  AS actuals_segment_join_key,
+    mart_crm_opportunity.report_segment                           AS actuals_segment,
+    fct_crm_opportunity.arr_created_date AS actual_date,
+    CASE WHEN fct_crm_opportunity.is_net_arr_pipeline_created = TRUE
+        AND fct_crm_opportunity.arr_created_date IS NOT NULL
+        THEN fct_crm_opportunity.net_arr
     END              AS net_arr_pipeline_created,
     NULL             AS net_arr_closed,
     NULL             AS new_logo_count_closed,
@@ -26,8 +27,10 @@ created_actuals AS (
     NULL             AS sao_net_arr,
     NULL             AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  WHERE is_net_arr_pipeline_created = TRUE
-    AND arr_created_date IS NOT NULL
+  LEFT JOIN mart_crm_opportunity
+  ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
+  WHERE fct_crm_opportunity.is_net_arr_pipeline_created = TRUE
+    AND fct_crm_opportunity.arr_created_date IS NOT NULL
 ),
 
 closed_actuals AS (
@@ -36,7 +39,8 @@ closed_actuals AS (
     fct_crm_opportunity.dim_order_type_id,
     fct_crm_opportunity.dim_sales_qualified_source_id,
     fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk as actuals_segment_join_key,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk  AS actuals_segment_join_key,
+    mart_crm_opportunity.report_segment                           AS actuals_segment,
     fct_crm_opportunity.close_date AS actual_date,
     NULL       AS net_arr_pipeline_created,
     CASE
@@ -70,6 +74,7 @@ fy_26_new_logos AS (
     fct_crm_opportunity.dim_sales_qualified_source_id,
     fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     COALESCE(mart_crm_opportunity.base_prospect_report_segment,fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk) as actuals_segment_join_key,
+    mart_crm_opportunity.base_prospect_report_segment                                                                        AS actuals_segment,
     fct_crm_opportunity.close_date AS actual_date,
     NULL       AS net_arr_pipeline_created,
     NULL       AS net_arr_closed,
@@ -89,23 +94,26 @@ fy_26_new_logos AS (
 
 sao_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    dim_crm_current_account_set_hierarchy_sk as actuals_segment_join_key,
-    sales_accepted_date AS actual_date,
+    fct_crm_opportunity.dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_order_type_id,
+    fct_crm_opportunity.dim_sales_qualified_source_id,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk as actuals_segment_join_key,
+    mart_crm_opportunity.report_segment                          AS actuals_segment,
+    fct_crm_opportunity.sales_accepted_date AS actual_date,
     NULL                AS net_arr_pipeline_created,
     NULL                AS net_arr_closed,
     NULL                AS new_logo_count_closed,
     NULL                AS deal_ids_count,
-    CASE WHEN fpa_master_bookings_flag = TRUE
-        THEN net_arr
+    CASE WHEN fct_crm_opportunity.fpa_master_bookings_flag = TRUE
+        THEN fct_crm_opportunity.net_arr
     END                 AS sao_net_arr,
-    CASE WHEN is_sao = TRUE
+    CASE WHEN fct_crm_opportunity.is_sao = TRUE
         THEN 1
     END                 AS sao_opportunity_id_count
   FROM fct_crm_opportunity
+  LEFT JOIN mart_crm_opportunity
+  ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
 ),
 
 --union
@@ -142,7 +150,7 @@ main_actuals AS (
     mart_crm_opportunity.base_prospect_report_segment as actuals_base_prospect_report_segment,
     mart_crm_opportunity.report_segment as actuals_report_segment,
     --
-
+    unioned_actuals.actuals_segment,
     unioned_actuals.actual_date,
     unioned_actuals.net_arr_pipeline_created,
     unioned_actuals.net_arr_closed,
