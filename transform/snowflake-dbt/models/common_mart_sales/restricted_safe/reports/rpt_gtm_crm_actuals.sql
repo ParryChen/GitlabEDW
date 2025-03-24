@@ -44,10 +44,9 @@ closed_actuals AS (
         THEN fct_crm_opportunity.booked_net_arr
     END        AS net_arr_closed,
     CASE
-      WHEN fct_crm_opportunity.is_new_logo_first_order = TRUE
-      -- need to filter out the FY26 New Logos so they can have their own CTE / join key
-      AND NOT ( mart_crm_opportunity.base_prospect_report_segment IN ('BASE - MID-MARKET','BASE- LARGE')
-          AND fct_crm_opportunity.close_date >= '2025-02-01') -- temporary: new logic will fix the base segment field for only fy26
+      WHEN is_new_logo_first_order = TRUE
+      -- need to filter out just fy26 new logos
+        AND fct_crm_opportunity.close_date IS NOT NULL OR fct_crm_opportunity.close_date < '2025-02-01'
         THEN fct_crm_opportunity.new_logo_count
     END        AS new_logo_count_closed,
     CASE
@@ -70,13 +69,12 @@ fy_26_new_logos AS (
     dim_order_type_id,
     dim_sales_qualified_source_id,
     fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    base_prospect_report_segment as actuals_segment_join_key,
+    COALESCE(base_prospect_report_segment,fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk) as actuals_segment_join_key,
     fct_crm_opportunity.close_date AS actual_date,
     NULL       AS net_arr_pipeline_created,
     NULL       AS net_arr_closed,
     CASE
       WHEN fct_crm_opportunity.is_new_logo_first_order = TRUE
-      AND mart_crm_opportunity.base_prospect_report_segment IN ('BASE - MID-MARKET','BASE- LARGE')
       AND fct_crm_opportunity.close_date >= '2025-02-01'
         THEN fct_crm_opportunity.new_logo_count
     END        AS new_logo_count_closed,
