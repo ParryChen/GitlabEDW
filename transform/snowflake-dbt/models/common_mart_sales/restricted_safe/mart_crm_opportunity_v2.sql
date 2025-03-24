@@ -202,20 +202,43 @@ final as (
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
+
     CASE
+      -- When sales segment is NULL and account is not a base prospect or prospect status is unknown
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment IS NULL
+        AND (
+          dim_crm_account.is_base_prospect_account IS NULL 
+          OR dim_crm_account.is_base_prospect_account = FALSE
+        )
+        THEN 'SMB - MINUS BASE'
+
+      -- Use the sales segment directly when it's not SMB
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
+          
+      -- Large base prospect accounts in SMB segment
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count >= 4000 
         THEN 'BASE - LARGE'
+
+      -- Mid-market base prospect accounts in SMB segment
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count < 4000 
         THEN 'BASE - MID-MARKET'
+
+      -- Non-base prospect accounts in SMB segment
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND dim_crm_account.is_base_prospect_account = FALSE 
-      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
+        AND (
+          dim_crm_account.is_base_prospect_account = FALSE 
+          OR dim_crm_account.is_base_prospect_account IS NULL
+        )
+        THEN 'SMB - MINUS BASE'
+
+      -- Default case for any unhandled combinations
+      ELSE 'Undefined' END                                          AS base_prospect_report_segment,
+
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
