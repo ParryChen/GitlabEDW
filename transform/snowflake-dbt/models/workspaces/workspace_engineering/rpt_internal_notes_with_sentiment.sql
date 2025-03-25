@@ -23,6 +23,7 @@ WITH issue_notes AS (
   FROM {{ ref('internal_notes') }} AS internal_notes
   WHERE internal_notes.noteable_type = 'Issue'
     AND internal_notes.system = FALSE
+  HAVING is_automated_comment = FALSE
 
 ), notes_sentiment AS (
 
@@ -33,7 +34,6 @@ SELECT DISTINCT
 FROM {{ ref('internal_issues') }} AS internal_issues
 LEFT JOIN issue_notes
   ON internal_issues.issue_id = issue_notes.noteable_id
-WHERE issue_notes.is_automated_comment = FALSE
 
 )
 SELECT *
