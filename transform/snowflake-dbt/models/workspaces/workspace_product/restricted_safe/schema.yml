@@ -168,3 +168,55 @@ models:
       - name: license_type
         description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 
+  - name: rpt_feature_request_comments_from_crm_accounts
+    description: Workspace model for reporting on customer sentiment and issue prioritization. Analyzes customer-related issues, filters out automated comments, and calculates a priority score.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - issue_id
+            - note
+    columns:
+      - name: issue_id
+        description: Unique identifier for the issue being analyzed.
+      - name: issue_title
+        description: Title of the issue as created in the issue tracker.
+      - name: issue_description
+        description: Full description of the issue as recorded in the issue tracker.
+      - name: issue_created_at
+        description: Timestamp when the issue was initially created.
+      - name: state
+        description: Current state of the issue (open, in progress, etc.). Closed issues are filtered out.
+      - name: priority_tag
+        description: Priority level assigned to the issue (high, medium, low).
+      - name: severity_tag
+        description: Severity level assigned to the issue.
+      - name: labels
+        description: All labels associated with the issue.
+      - name: comment_sentiment_rating
+        description: Sentiment score calculated from the note content using Snowflake's CORTEX.SENTIMENT function.
+      - name: note
+        description: Text content of the comment or note associated with the issue. Automated comments are filtered out.
+      - name: comment_count
+        description: Total count of non-automated comments on the issue.
+      - name: recent_comments
+        description: Count of non-automated comments created within the last 60 days.
+      - name: customer_count
+        description: Number of unique customers (CRM accounts) affected by this issue.
+      - name: total_arr_impact
+        description: Sum of Annual Recurring Revenue (ARR) for all customers affected by this issue.
+      - name: red_customers
+        description: Count of affected customers with a "Red" health score.
+      - name: yellow_customers
+        description: Count of affected customers with a "Yellow" health score.
+      - name: product_category
+        description: Product category associated with the issue.
+      - name: product_group
+        description: Product group associated with the issue.
+      - name: product_stage
+        description: Product stage associated with the issue.
+      - name: max_sum_request_priority
+        description: Maximum sum request priority value associated with this issue.
+      - name: most_recent_activity_at
+        description: Timestamp of the most recent activity on this issue, calculated as the maximum of issue creation, update, edit, or comment dates.
+      - name: priority_score
+        description: Calculated score to prioritize issues based on customer count, recent activity, customer health, and issue priority. Formula combines weighted factors to determine overall importance.
