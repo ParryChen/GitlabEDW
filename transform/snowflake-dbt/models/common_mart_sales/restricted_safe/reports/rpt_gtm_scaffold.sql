@@ -49,14 +49,14 @@ base AS (
     scaffold.scaffold_segment_join_key,
 
     -- remove before merge?
-    scaffold_segment,
+    UPPER(scaffold_segment) as scaffold_segment,
     --
 
     dim_crm_user_hierarchy.crm_user_geo,
     dim_crm_user_hierarchy.crm_user_region,
     dim_crm_user_hierarchy.crm_user_area,
     dim_crm_user_hierarchy.crm_user_business_unit,
-    dim_crm_user_hierarchy.crm_user_sales_segment,
+    UPPER(dim_crm_user_hierarchy.crm_user_sales_segment) as crm_user_sales_segment,
     dim_crm_user_hierarchy.crm_user_role_level_1,
     dim_crm_user_hierarchy.crm_user_role_level_2,
     dim_crm_user_hierarchy.crm_user_role_level_3,
