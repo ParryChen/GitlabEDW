@@ -3,8 +3,8 @@
 ) }}
 
 {{ simple_cte([
-    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
-    ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),
+    ('rpt_gtm_crm_actuals','rpt_gtm_fy26_new_logos_actuals'),
+    ('rpt_gtm_pivoted_targets', 'rpt_gtm_fy26_new_logos_pivoted_targets'),
     ('dim_date','dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('dim_order_type', 'dim_order_type'),
