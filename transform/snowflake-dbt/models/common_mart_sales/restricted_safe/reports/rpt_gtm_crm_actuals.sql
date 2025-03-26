@@ -10,16 +10,14 @@
 
 created_actuals AS (
   SELECT
-    fct_crm_opportunity.dim_crm_opportunity_id,
-    fct_crm_opportunity.dim_order_type_id,
-    fct_crm_opportunity.dim_sales_qualified_source_id,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk  AS actuals_segment_join_key,
-    mart_crm_opportunity.report_segment                           AS actuals_segment,
-    fct_crm_opportunity.arr_created_date AS actual_date,
-    CASE WHEN fct_crm_opportunity.is_net_arr_pipeline_created = TRUE
-        AND fct_crm_opportunity.arr_created_date IS NOT NULL
-        THEN fct_crm_opportunity.net_arr
+    dim_crm_opportunity_id,
+    dim_order_type_id,
+    dim_sales_qualified_source_id,
+    dim_crm_current_account_set_hierarchy_sk,
+    arr_created_date AS actual_date,
+    CASE WHEN is_net_arr_pipeline_created = TRUE
+        AND arr_created_date IS NOT NULL
+        THEN net_arr
     END              AS net_arr_pipeline_created,
     NULL             AS net_arr_closed,
     NULL             AS new_logo_count_closed,
@@ -27,93 +25,55 @@ created_actuals AS (
     NULL             AS sao_net_arr,
     NULL             AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  LEFT JOIN mart_crm_opportunity
-  ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
-  WHERE fct_crm_opportunity.is_net_arr_pipeline_created = TRUE
-    AND fct_crm_opportunity.arr_created_date IS NOT NULL
+  WHERE is_net_arr_pipeline_created = TRUE
+    AND arr_created_date IS NOT NULL
 ),
 
 closed_actuals AS (
   SELECT
-    fct_crm_opportunity.dim_crm_opportunity_id,
-    fct_crm_opportunity.dim_order_type_id,
-    fct_crm_opportunity.dim_sales_qualified_source_id,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk  AS actuals_segment_join_key,
-    mart_crm_opportunity.report_segment                           AS actuals_segment,
-    fct_crm_opportunity.close_date AS actual_date,
+    dim_crm_opportunity_id,
+    dim_order_type_id,
+    dim_sales_qualified_source_id,
+    dim_crm_current_account_set_hierarchy_sk,
+    close_date AS actual_date,
     NULL       AS net_arr_pipeline_created,
     CASE
-      WHEN fct_crm_opportunity.fpa_master_bookings_flag = TRUE
-        THEN fct_crm_opportunity.booked_net_arr
+      WHEN fpa_master_bookings_flag = TRUE
+        THEN booked_net_arr
     END        AS net_arr_closed,
     CASE
-      WHEN fct_crm_opportunity.is_new_logo_first_order = TRUE
-      -- need to filter out just fy26 new logos
-        AND (fct_crm_opportunity.close_date IS NULL OR fct_crm_opportunity.close_date < '2025-02-01')
-        THEN fct_crm_opportunity.new_logo_count
+      WHEN is_new_logo_first_order = TRUE
+        THEN new_logo_count
     END        AS new_logo_count_closed,
     CASE
-      WHEN fct_crm_opportunity.new_logo_count >= 0
+      WHEN new_logo_count >= 0
         THEN 1
-      WHEN fct_crm_opportunity.new_logo_count = -1 THEN -1
+      WHEN new_logo_count = -1 THEN -1
     END        AS deal_ids_count,
     NULL       AS sao_net_arr,
     NULL       AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  LEFT JOIN mart_crm_opportunity
-    ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
-  WHERE fct_crm_opportunity.fpa_master_bookings_flag = TRUE
-),
-
--- create a new CTE to union with only FY26 New Logos, so they can have their own join key. In the targets, these have their own row as well
-fy_26_new_logos AS (
-  SELECT
-    fct_crm_opportunity.dim_crm_opportunity_id,
-    fct_crm_opportunity.dim_order_type_id,
-    fct_crm_opportunity.dim_sales_qualified_source_id,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    COALESCE(mart_crm_opportunity.base_prospect_report_segment,fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk) as actuals_segment_join_key,
-    mart_crm_opportunity.base_prospect_report_segment                                                                        AS actuals_segment,
-    fct_crm_opportunity.close_date AS actual_date,
-    NULL       AS net_arr_pipeline_created,
-    NULL       AS net_arr_closed,
-    CASE
-      WHEN fct_crm_opportunity.is_new_logo_first_order = TRUE
-      AND fct_crm_opportunity.close_date >= '2025-02-01'
-        THEN fct_crm_opportunity.new_logo_count
-    END        AS new_logo_count_closed,
-    NULL       AS deal_ids_count,
-    NULL       AS sao_net_arr,
-    NULL       AS sao_opportunity_id_count
-  FROM fct_crm_opportunity
-  LEFT JOIN mart_crm_opportunity
-    ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
-  WHERE fct_crm_opportunity.fpa_master_bookings_flag = TRUE
+  WHERE fpa_master_bookings_flag = TRUE
 ),
 
 sao_actuals AS (
   SELECT
-    fct_crm_opportunity.dim_crm_opportunity_id,
-    fct_crm_opportunity.dim_order_type_id,
-    fct_crm_opportunity.dim_sales_qualified_source_id,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk as actuals_segment_join_key,
-    mart_crm_opportunity.report_segment                          AS actuals_segment,
-    fct_crm_opportunity.sales_accepted_date AS actual_date,
+    dim_crm_opportunity_id,
+    dim_order_type_id,
+    dim_sales_qualified_source_id,
+    dim_crm_current_account_set_hierarchy_sk,
+    sales_accepted_date AS actual_date,
     NULL                AS net_arr_pipeline_created,
     NULL                AS net_arr_closed,
     NULL                AS new_logo_count_closed,
     NULL                AS deal_ids_count,
-    CASE WHEN fct_crm_opportunity.fpa_master_bookings_flag = TRUE
-        THEN fct_crm_opportunity.net_arr
+    CASE WHEN fpa_master_bookings_flag = TRUE
+        THEN net_arr
     END                 AS sao_net_arr,
-    CASE WHEN fct_crm_opportunity.is_sao = TRUE
+    CASE WHEN is_sao = TRUE
         THEN 1
     END                 AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  LEFT JOIN mart_crm_opportunity
-  ON fct_crm_opportunity.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
 ),
 
 --union
@@ -129,11 +89,6 @@ unioned_actuals AS (
   UNION
 
   SELECT *
-  FROM fy_26_new_logos
-
-  UNION
-
-  SELECT *
   FROM sao_actuals
 
 ),
@@ -144,13 +99,6 @@ main_actuals AS (
     unioned_actuals.dim_order_type_id,
     unioned_actuals.dim_sales_qualified_source_id,
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
-    unioned_actuals.actuals_segment_join_key,
-
-    --remove before merge
-    mart_crm_opportunity.base_prospect_report_segment as actuals_base_prospect_report_segment,
-    mart_crm_opportunity.report_segment as actuals_report_segment,
-    --
-    unioned_actuals.actuals_segment,
     unioned_actuals.actual_date,
     unioned_actuals.net_arr_pipeline_created,
     unioned_actuals.net_arr_closed,

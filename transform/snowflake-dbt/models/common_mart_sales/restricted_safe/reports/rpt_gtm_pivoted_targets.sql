@@ -13,8 +13,7 @@ targets_dates AS (
     targets.dim_sales_qualified_source_id,
     targets.dim_order_type_id,
     targets.kpi_name,
-    -- user segment is unique from the segment associated with the hierarchy sk, and is a grain change to this table. It is needed to distinguish Base targets for New Logos in FY26
-    targets.user_segment,
+    CONCAT(TO_VARCHAR(targets.target_date_id), TO_CHAR(targets.dim_crm_user_hierarchy_sk), TO_CHAR(targets.dim_sales_qualified_source_id), TO_CHAR(targets.dim_order_type_id)) AS key,
     targets.daily_allocated_target,
     targets.mtd_allocated_target,
     targets.qtd_allocated_target,
@@ -34,7 +33,6 @@ pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    user_segment,
     "'Net ARR'"                  AS net_arr_daily_allocated_target,
     "'Deals'"                    AS deals_daily_allocated_target,
     "'New Logos'"                AS new_logos_daily_allocated_target,
@@ -60,7 +58,7 @@ mtd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    user_segment,
+    key,
     "'Net ARR'"                  AS mtd_net_arr_target,
     "'Deals'"                    AS mtd_deals_target,
     "'New Logos'"                AS mtd_new_logos_target,
@@ -86,7 +84,7 @@ qtd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    user_segment,
+    key,
     "'Net ARR'"                  AS qtd_net_arr_target,
     "'Deals'"                    AS qtd_deals_target,
     "'New Logos'"                AS qtd_new_logos_target,
@@ -112,7 +110,7 @@ ytd_pivoted_targets AS (
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
-    user_segment,
+    key,
     "'Net ARR'"                  AS ytd_net_arr_target,
     "'Deals'"                    AS ytd_deals_target,
     "'New Logos'"                AS ytd_new_logos_target,
@@ -138,17 +136,6 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
     pivoted_targets.dim_crm_user_hierarchy_sk,
     pivoted_targets.dim_sales_qualified_source_id,
     pivoted_targets.dim_order_type_id,
-    -- for the FY26 New Logos we are adding a join on the user_segment, for all others we are keeping the normal hierarchy sk join key
-    CASE
-      WHEN pivoted_targets.new_logos_daily_allocated_target IS NOT NULL 
-      AND pivoted_targets.target_date >= '2025-02-01' THEN pivoted_targets.user_segment
-      ELSE pivoted_targets.dim_crm_user_hierarchy_sk END
-      AS targets_segment_join_key,
-
-    -- remove before merge, for troubleshooting
-    pivoted_targets.user_segment,
-    -- 
-
     -- daily allocated targets
     MAX(pivoted_targets.net_arr_daily_allocated_target)          AS net_arr_daily_allocated_target,
     MAX(pivoted_targets.deals_daily_allocated_target)            AS deals_daily_allocated_target,
@@ -179,19 +166,16 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
       AND pivoted_targets.dim_sales_qualified_source_id = mtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = mtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = mtd_pivoted_targets.dim_crm_user_hierarchy_sk
-      AND pivoted_targets.user_segment = mtd_pivoted_targets.user_segment
   LEFT JOIN qtd_pivoted_targets
     ON pivoted_targets.target_date = qtd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = qtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = qtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = qtd_pivoted_targets.dim_crm_user_hierarchy_sk
-      AND pivoted_targets.user_segment = qtd_pivoted_targets.user_segment
   LEFT JOIN ytd_pivoted_targets
     ON pivoted_targets.target_date = ytd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = ytd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = ytd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = ytd_pivoted_targets.dim_crm_user_hierarchy_sk
-      AND pivoted_targets.user_segment = ytd_pivoted_targets.user_segment
   GROUP BY ALL
 )
 
