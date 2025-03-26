@@ -102,6 +102,8 @@ main_actuals AS (
     unioned_actuals.dim_order_type_id,
     unioned_actuals.dim_sales_qualified_source_id,
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
+    mart_crm_opportunity.base_prospect_report_segment,
+    mart_crm_opportunity.report_segment,
     unioned_actuals.actual_date,
     unioned_actuals.new_logo_net_arr_pipeline_created,
     unioned_actuals.new_logo_booked_net_arr,
