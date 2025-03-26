@@ -28,7 +28,7 @@ created_actuals AS (
   WHERE is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
     AND new_logo_count <> 0
-    AND fiscal_year = 2026
+    AND arr_created_date >= '2025-02-01'
 ),
 
 closed_actuals AS (
@@ -57,7 +57,7 @@ closed_actuals AS (
   FROM fct_crm_opportunity
   WHERE fpa_master_bookings_flag = TRUE
   AND new_logo_count <> 0
-  AND fiscal_year = 2026
+  AND close_date >= '2025-02-01'
 ),
 
 sao_actuals AS (
@@ -79,7 +79,7 @@ sao_actuals AS (
     END                 AS sao_new_logo_opportunity_id_count
   FROM fct_crm_opportunity
   WHERE new_logo_count <> 0
-  AND fiscal_year = 2026
+  AND sales_accepted_date >= '2025-02-01'
 ),
 
 --union
