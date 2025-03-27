@@ -21,7 +21,7 @@ targets_dates AS (
   FROM targets
   LEFT JOIN dim_date
     ON targets.target_date_id = dim_date.date_id
-  WHERE fiscal_year = 2026
+  WHERE dim_date.fiscal_year = 2026
     AND kpi_name = 'New Logos'
 
 ),
@@ -42,7 +42,7 @@ pivoted_targets AS (
     FROM targets_dates
     PIVOT (
       SUM(daily_allocated_target)
-      FOR kpi_name = 'New Logos'
+      FOR kpi_name IN ('New Logos')
     ) AS pvt
   )
 
@@ -64,7 +64,7 @@ mtd_pivoted_targets AS (
     FROM targets_dates
     PIVOT (
       SUM(mtd_allocated_target)
-      FOR kpi_name = 'New Logos'
+      FOR kpi_name IN ('New Logos')
     ) AS pvt
   )
 
@@ -86,7 +86,7 @@ qtd_pivoted_targets AS (
     FROM targets_dates
     PIVOT (
       SUM(qtd_allocated_target)
-      FOR kpi_name = 'New Logos'
+      FOR kpi_name IN ('New Logos')
     ) AS pvt
   )
 
@@ -108,7 +108,7 @@ ytd_pivoted_targets AS (
     FROM targets_dates
     PIVOT (
       SUM(ytd_allocated_target)
-      FOR kpi_name = 'New Logos'
+      FOR kpi_name IN ('New Logos')
     ) AS pvt
   )
 
