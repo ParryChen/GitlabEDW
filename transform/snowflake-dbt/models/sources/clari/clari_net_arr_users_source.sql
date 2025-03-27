@@ -10,6 +10,7 @@ source AS (
     {{ source('clari', 'net_arr') }}
 ),
 
+-- some comment
 intermediate AS (
   SELECT
     d.value,
