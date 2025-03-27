@@ -89,7 +89,7 @@ def iterative_query_upload(
         query = f"{base_query} {ref_column};"
         results = pd.read_sql(sql=text(query), con=connection)
 
-        logging.info(F"...ref_column: {ref_column} - COLUMNS: {results.columns.tolist()}")
+        results.drop(['privilege', 'granted_on', 'name'], axis=1, inplace=True)
 
         results_all.append(results)
 
