@@ -1,13 +1,5 @@
-{{ simple_cte([
-    ('mart_crm_opportunity','mart_crm_opportunity'),
-    ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
-    ('mart_crm_account','mart_crm_account'),
-    ('dim_date','dim_date')
-]) }},
-
-
 -- dante's sql
-prep_crm_account_daily_snapshot AS (
+WITH prep_crm_account_daily_snapshot AS (
 
   SELECT *
   FROM {{ ref('prep_crm_account_daily_snapshot') }}
