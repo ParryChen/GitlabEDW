@@ -90,7 +90,7 @@ def iterative_query_upload(
         results = pd.read_sql(sql=text(query), con=connection)
 
         results.drop(['privilege', 'granted_on', 'name', 'grant_option'], axis=1, inplace=True)
-
+        logging.info(F"...ref_column: {ref_column} - COLUMNS: {results.columns.tolist()}")
         results_all.append(results)
 
     results_all = pd.concat(results_all)
