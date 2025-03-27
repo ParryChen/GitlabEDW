@@ -19,11 +19,9 @@ created_actuals AS (
         AND arr_created_date IS NOT NULL
         THEN net_arr
     END              AS new_logo_net_arr_pipeline_created,
-    NULL             AS net_arr_closed,
+    NULL             AS new_logo_booked_net_arr,
     NULL             AS new_logo_count_closed,
-    NULL             AS deal_ids_count,
-    NULL             AS sao_new_logo_net_arr,
-    NULL             AS sao_new_logo_opportunity_id_count
+    NULL             AS new_logo_deal_ids_count
   FROM fct_crm_opportunity
   WHERE is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
@@ -51,35 +49,11 @@ closed_actuals AS (
       WHEN new_logo_count >= 0
         THEN 1
       WHEN new_logo_count = -1 THEN -1
-    END        AS new_logo_deal_ids_count,
-    NULL       AS sao_new_logo_net_arr,
-    NULL       AS sao_new_logo_opportunity_id_count
+    END        AS new_logo_deal_ids_count
   FROM fct_crm_opportunity
   WHERE fpa_master_bookings_flag = TRUE
   AND new_logo_count <> 0
   AND close_date >= '2025-02-01'
-),
-
-sao_actuals AS (
-  SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    sales_accepted_date AS actual_date,
-    NULL                AS net_arr_pipeline_created,
-    NULL                AS net_arr_closed,
-    NULL                AS new_logo_count_closed,
-    NULL                AS deal_ids_count,
-    CASE WHEN fpa_master_bookings_flag = TRUE
-        THEN net_arr
-    END                 AS sao_new_logo_net_arr,
-    CASE WHEN is_sao = TRUE
-        THEN 1
-    END                 AS sao_new_logo_opportunity_id_count
-  FROM fct_crm_opportunity
-  WHERE new_logo_count <> 0
-  AND sales_accepted_date >= '2025-02-01'
 ),
 
 --union
@@ -91,11 +65,6 @@ unioned_actuals AS (
 
   SELECT *
   FROM closed_actuals
-
-  UNION
-
-  SELECT *
-  FROM sao_actuals
 
 ),
 
@@ -112,8 +81,6 @@ main_actuals AS (
     unioned_actuals.new_logo_booked_net_arr,
     unioned_actuals.new_logo_count_closed,
     unioned_actuals.new_logo_deal_ids_count,
-    unioned_actuals.sao_new_logo_net_arr,
-    unioned_actuals.sao_new_logo_opportunity_id_count AS sao_new_logo_count,
     dim_date.date_id                                  AS actual_date_id,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,
