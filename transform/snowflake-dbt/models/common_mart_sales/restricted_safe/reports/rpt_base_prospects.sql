@@ -1,12 +1,3 @@
---{{ simple_cte([
---    ('mart_crm_opportunity','mart_crm_opportunity'),
---    ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
- --   ('dim_crm_account','dim_crm_account'),
---    ('dim_date','dim_date'),
---    ('fy25_base_prospects','rpt_account_fy25_base_prospects'),
---    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
---]) }},
-
 WITH mart_crm_opportunity AS (SELECT * FROM {{ ref('mart_crm_opportunity') }})),
 
 dim_crm_account AS (SELECT * FROM {{ ref('dim_crm_account') }})),
