@@ -230,7 +230,7 @@ discount_prep_step_2 AS (
     (arpu * quantity_with_addon_update)                          AS arr_calc,
     (list_price_calc - arr_calc) / NULLIFZERO(list_price_calc)   AS discount_on_deal,
     CASE
-      WHEN delta_mrr = 0 AND subscription_type = 'Add-On Business'
+      WHEN invoice_item_charge_amount < 0 AND subscription_type = 'Add-On Business'
         THEN 'NE: Add-on_duplicates'
       WHEN is_oss_or_edu_rate_plan = TRUE
         THEN 'NE: OSS_EDU_Subscriptions'
