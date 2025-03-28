@@ -1,9 +1,9 @@
 {{ simple_cte([
-    ('mart_crm_opportunity','opportunities'),
+    ('mart_crm_opportunity','mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('dim_crm_account','dim_crm_account'),
     ('dim_date','dim_date'),
-    ('rpt_account_fy25_base_prospects','fy25_base_prospects'),
+    ('fy25_base_prospects','rpt_account_fy25_base_prospects'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
 ]) }},
 
@@ -36,7 +36,7 @@ fy25_base_prospects AS (
           OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
         AND opportunities.close_fiscal_year >= 2025
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_fy25
-FROM opportunities
+FROM mart_crm_opportunity AS opportunities
   LEFT JOIN fy25_base_prospects
       ON opportunities.dim_crm_account_id = prep_base_prospect_account_fy25.dim_crm_account_id
 ),
@@ -71,7 +71,7 @@ fy26_base_prospects AS (
           OR is_fy26_base_prospect_account IS NULL)
         AND opportunities.close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_fy26
-FROM opportunities
+FROM mart_crm_opportunity AS opportunities
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
 ),
@@ -132,7 +132,7 @@ combined_base_prospect_segments AS (
         AND (is_fy26_base_prospect_account = FALSE
           OR is_fy26_base_prospect_account IS NULL)
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_combined
-     FROM opportunities
+     FROM mart_crm_opportunity AS opportunities
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
   LEFT JOIN fy25_base_prospects
