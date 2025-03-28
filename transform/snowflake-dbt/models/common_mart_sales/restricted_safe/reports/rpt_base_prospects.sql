@@ -1,11 +1,8 @@
-WITH mart_crm_opportunity AS (SELECT * FROM {{ ref('mart_crm_opportunity') }})),
+WITH mart_crm_opportunity AS (SELECT * FROM prod.restricted_safe_common_mart_sales.mart_crm_opportunity),
+dim_crm_account AS (SELECT * FROM prod.restricted_safe_common.dim_crm_account),
+fy25_base_prospects AS (SELECT * FROM prod.restricted_safe_common_mart_sales.rpt_account_fy25_base_prospects),
 
-dim_crm_account AS (SELECT * FROM {{ ref('dim_crm_account') }})),
-dim_date AS (SELECT * FROM {{ ref('dim_date') }})),
-dim_crm_user_hierarchy AS (SELECT * FROM {{ ref('dim_crm_user_hierarchy') }})), 
-fy25_base_prospects AS (SELECT * FROM {{ ref('rpt_account_fy25_base_prospects') }})),
-
-fy25_base_prospects AS (
+fy25_base_prospects_segments AS (
   SELECT 
     CASE
     opportunities.dim_crm_opportunity_id,
@@ -39,7 +36,7 @@ FROM mart_crm_opportunity AS opportunities
       ON opportunities.dim_crm_account_id = prep_base_prospect_account_fy25.dim_crm_account_id
 ),
 
-fy26_base_prospects AS (
+fy26_base_prospects_segments AS (
   SELECT 
     opportunities.dim_crm_opportunity_id,
     dim_crm_account.is_base_prospect_account AS is_fy26_base_prospect_account,
@@ -145,7 +142,7 @@ SELECT
   fy25.base_prospect_report_segment_fy25,
   fy26.base_prospect_report_segment_fy26
 FROM combined_base_prospect_segments AS combined
-LEFT JOIN fy25_base_prospects AS fy25
-    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy25_base_prospects.dim_crm_opportunity_id
-LEFT JOIN fy26_base_prospects AS fy26
-    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy26_base_prospects.dim_crm_opportunity_id
+LEFT JOIN fy25_base_prospects_segments AS fy25
+    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy25.dim_crm_opportunity_id
+LEFT JOIN fy26_base_prospects_segments AS fy26
+    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy26.dim_crm_opportunity_id
