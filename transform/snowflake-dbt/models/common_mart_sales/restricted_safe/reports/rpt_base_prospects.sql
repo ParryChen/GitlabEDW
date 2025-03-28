@@ -1,6 +1,6 @@
-WITH mart_crm_opportunity AS (SELECT * FROM prod.restricted_safe_common_mart_sales.mart_crm_opportunity),
-dim_crm_account AS (SELECT * FROM prod.restricted_safe_common.dim_crm_account),
-fy25_base_prospects AS (SELECT * FROM prod.restricted_safe_common_mart_sales.rpt_account_fy25_base_prospects), 
+WITH mart_crm_opportunity AS (SELECT * FROM {{ ref('mart_crm_opportunity') }}),
+dim_crm_account AS (SELECT * FROM {{ ref('dim_crm_account') }}),
+fy25_base_prospects AS (SELECT * FROM {{ ref('rpt_account_fy25_base_prospects') }}), 
 
 fy25_base_prospects_segments AS (
   SELECT 
