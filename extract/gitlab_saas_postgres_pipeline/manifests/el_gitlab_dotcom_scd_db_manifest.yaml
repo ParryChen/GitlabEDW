@@ -1022,5 +1022,4 @@ tables:
       , report_type
       , resolved_on_default_branch
       , state
-      , dismissal_reason
       FROM vulnerability_reads
