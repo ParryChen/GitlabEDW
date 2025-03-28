@@ -33,7 +33,7 @@ fy25_base_prospects_segments AS (
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_fy25
 FROM mart_crm_opportunity AS opportunities
   LEFT JOIN fy25_base_prospects
-      ON opportunities.dim_crm_account_id = prep_base_prospect_account_fy25.dim_crm_account_id
+      ON opportunities.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
 ),
 
 fy26_base_prospects_segments AS (
@@ -50,12 +50,12 @@ fy26_base_prospects_segments AS (
         AND opportunities.report_segment IS NOT NULL
         THEN opportunities.report_segment
       WHEN (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND is_fy26_base_prospect_account, = TRUE
+        AND is_fy26_base_prospect_account = TRUE
         AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
         AND opportunities.close_fiscal_year >= 2026 
         THEN 'BASE - LARGE'
       WHEN (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND is_fy26_base_prospect_account, = TRUE
+        AND is_fy26_base_prospect_account = TRUE
         AND (dim_crm_account.parent_crm_account_max_family_employee < 4000 
           OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
         AND opportunities.close_fiscal_year >= 2026
@@ -146,3 +146,4 @@ LEFT JOIN fy25_base_prospects_segments AS fy25
     ON combined_base_prospect_segments.dim_crm_opportunity_id = fy25.dim_crm_opportunity_id
 LEFT JOIN fy26_base_prospects_segments AS fy26
     ON combined_base_prospect_segments.dim_crm_opportunity_id = fy26.dim_crm_opportunity_id
+    
