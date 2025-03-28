@@ -4,8 +4,8 @@ fy25_base_prospects AS (SELECT * FROM prod.restricted_safe_common_mart_sales.rpt
 
 fy25_base_prospects_segments AS (
   SELECT 
-    CASE
     opportunities.dim_crm_opportunity_id,
+    CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
       WHEN opportunities.close_fiscal_year < 2025
         OR opportunities.close_fiscal_year IS NULL
