@@ -143,6 +143,6 @@ SELECT
   fy26.base_prospect_report_segment_fy26
 FROM combined_base_prospect_segments AS combined
 LEFT JOIN fy25_base_prospects_segments AS fy25
-    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy25.dim_crm_opportunity_id
+    ON combined.dim_crm_opportunity_id = fy25.dim_crm_opportunity_id
 LEFT JOIN fy26_base_prospects_segments AS fy26
-    ON combined_base_prospect_segments.dim_crm_opportunity_id = fy26.dim_crm_opportunity_id
+    ON combined.dim_crm_opportunity_id = fy26.dim_crm_opportunity_id
