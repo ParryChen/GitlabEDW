@@ -12,6 +12,7 @@ segmenting_accounts AS (
   -- This section runs only on the first run
   SELECT 
     dim_crm_account_id,
+    parent_crm_account_max_family_employee,
     CASE
       -- First check: Less than 250 employees
       WHEN parent_crm_account_max_family_employee < 250 
@@ -60,7 +61,7 @@ segmenting_accounts AS (
       
       -- Catch all, to be determined what we call this
       ELSE 'Excluded' 
-      END AS base_prospect_type_2024
+      END AS base_prospect_type_fy25
   FROM prep_crm_account_daily_snapshot
 
 ),
@@ -69,8 +70,9 @@ final AS (
 
   SELECT
     dim_crm_account_id,
-    base_prospect_type_2024,
-    IFF(base_prospect_type_2024 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_2024 -- Boolean flag used downstream
+    parent_crm_account_max_family_employee,
+    base_prospect_type_fy25,
+    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts
 
 )
