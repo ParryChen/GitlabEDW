@@ -76,7 +76,7 @@ combined_base_prospect_segments AS (
     opportunities.dim_crm_opportunity_id,
     opportunities.close_date,
     opportunities.report_segment,
-    dim_crm_account.dim_crm_account_id
+    dim_crm_account.dim_crm_account_id,
     dim_crm_account.is_base_prospect_account AS is_fy26_base_prospect_account,
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
