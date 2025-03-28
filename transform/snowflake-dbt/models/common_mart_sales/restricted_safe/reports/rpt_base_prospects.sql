@@ -1,6 +1,6 @@
 WITH mart_crm_opportunity AS (SELECT * FROM prod.restricted_safe_common_mart_sales.mart_crm_opportunity),
 dim_crm_account AS (SELECT * FROM prod.restricted_safe_common.dim_crm_account),
-fy25_base_prospects AS (SELECT * FROM prod.restricted_safe_common_mart_sales.rpt_account_fy25_base_prospects),
+fy25_base_prospects AS (SELECT * FROM prod.restricted_safe_common_mart_sales.rpt_account_fy25_base_prospects), 
 
 fy25_base_prospects_segments AS (
   SELECT 
@@ -146,4 +146,3 @@ LEFT JOIN fy25_base_prospects_segments AS fy25
     ON combined_base_prospect_segments.dim_crm_opportunity_id = fy25.dim_crm_opportunity_id
 LEFT JOIN fy26_base_prospects_segments AS fy26
     ON combined_base_prospect_segments.dim_crm_opportunity_id = fy26.dim_crm_opportunity_id
-    
