@@ -51,17 +51,17 @@
         paid_user_metrics.license_user_count_source,
         paid_user_metrics.duo_pro_license_user_count,
         paid_user_metrics.duo_pro_billable_user_count,
-        paid_user_metrics.duo_pro_billable_user_count/paid_user_metrics.duo_pro_license_user_count                                                                        AS duo_pro_license_utilization,
+        div0(paid_user_metrics.duo_pro_billable_user_count, paid_user_metrics.duo_pro_license_user_count)                                                                        AS duo_pro_license_utilization,
         paid_user_metrics.duo_enterprise_license_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count,
-        paid_user_metrics.duo_enterprise_billable_user_count/paid_user_metrics.duo_enterprise_license_user_count                                                          AS duo_enterprise_license_utilization,
+        div0(paid_user_metrics.duo_enterprise_billable_user_count, paid_user_metrics.duo_enterprise_license_user_count)                                                          AS duo_enterprise_license_utilization,
         CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL
               AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL THEN NULL
              ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) END                          AS duo_total_billable_user_count,
         CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL
               AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
              ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) END                            AS duo_total_license_user_count,
-        duo_total_billable_user_count/duo_total_license_user_count                                                                                                        AS duo_total_license_utilization,
+        div0(duo_total_billable_user_count, duo_total_license_user_count)                                                                                                        AS duo_total_license_utilization,
         (CASE WHEN account_age_months < 3 THEN NULL
         WHEN account_age_months >= 3 and account_age_months < 7 THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25
                                                                             WHEN paid_user_metrics.license_utilization > .10 and paid_user_metrics.license_utilization <= .50 THEN 63
@@ -320,6 +320,23 @@ final as (
 
 select
    *,
+
+    split_part(cleaned_version, '.', 1)::NUMERIC AS major_version,
+    split_part(cleaned_version, '.', 2)::NUMERIC AS minor_version,
+    IFF(split_part(cleaned_version, '.', 3) = '', 0, split_part(cleaned_version, '.', 3))::NUMERIC AS patch_version,
+    LAG(major_version, 1) OVER(PARTITION BY instance_identifier ORDER BY snapshot_month) AS previous_major_version,
+  LAG(minor_version, 1) OVER(PARTITION BY instance_identifier ORDER BY snapshot_month) AS previous_minor_version,
+  LAG(patch_version, 1) OVER(PARTITION BY instance_identifier ORDER BY snapshot_month) AS previous_patch_version,
+  CASE
+    WHEN cleaned_version IS NULL AND snapshot_month >= '2024-02-01' THEN ci_builds_28_days_event_post_16_9 -- SaaS
+    WHEN cleaned_version IS NOT NULL -- Start Self-Managed case when
+      AND previous_major_version IS NOT NULL
+      AND ((previous_major_version > 16 AND major_version > 16) -- 17.x.x or higher
+          OR ((previous_major_version = 16 AND major_version = 16) AND (previous_minor_version >= 9 AND minor_version >= 9) AND (previous_patch_version >= 1 AND patch_version >= 1)))
+      THEN ci_builds_28_days_event_post_16_9
+    ELSE NULL
+  END AS ci_builds_28_days_event_final,
+  div0(ci_builds_28_days_event_final, billable_user_count) AS ci_builds_per_billable_user_final,
    CASE WHEN ROW_NUMBER() OVER (PARTITION BY snapshot_month, dim_subscription_id_original, delivery_type, instance_type, is_oss_program ORDER BY billable_user_count desc nulls last, ping_created_at desc nulls last) = 1
               and instance_type = 'Production' and is_oss_program = false
              THEN True

@@ -19,11 +19,11 @@
     SUM(duo_pro_billable_user_count)                                                AS account_level_duo_pro_billable_user_count,
     SUM(duo_enterprise_license_user_count)                                          AS account_level_duo_enterprise_license_user_count,
     SUM(duo_enterprise_billable_user_count)                                         AS account_level_duo_enterprise_billable_user_count,
-    SUM(duo_pro_billable_user_count)/SUM(duo_pro_license_user_count)                AS account_level_duo_pro_license_utilization,
-    SUM(duo_enterprise_billable_user_count)/SUM(duo_enterprise_license_user_count)  AS account_level_duo_enterprise_license_utilization,
+    div0(SUM(duo_pro_billable_user_count), SUM(duo_pro_license_user_count))                AS account_level_duo_pro_license_utilization,
+    div0(SUM(duo_enterprise_billable_user_count), SUM(duo_enterprise_license_user_count))  AS account_level_duo_enterprise_license_utilization,
     SUM(duo_total_billable_user_count)                                              AS account_level_duo_total_billable_user_count,
     SUM(duo_total_license_user_count)                                               AS account_level_duo_total_license_user_count,
-    SUM(duo_total_billable_user_count)/SUM(duo_total_license_user_count)            AS account_level_duo_total_license_utilization
+    div0(SUM(duo_total_billable_user_count),SUM(duo_total_license_user_count))            AS account_level_duo_total_license_utilization
   FROM rpt_product_usage_health_score_account_calcs
   WHERE is_primary_instance_subscription = TRUE
   {{ dbt_utils.group_by(n=2) }}
@@ -43,6 +43,7 @@
     rpt_product_usage_health_score_account_calcs.account_weighted_scm_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_ci_utilization,
 	rpt_product_usage_health_score_account_calcs.account_weighted_ci_builds_per_billable_user,
+	rpt_product_usage_health_score_account_calcs.account_weighted_ci_builds_per_billable_user_final,
     rpt_product_usage_health_score_account_calcs.account_weighted_cd_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_security_utilization,
     rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color,
