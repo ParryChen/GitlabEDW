@@ -14,6 +14,10 @@ segmenting_accounts AS (
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
     CASE
+      -- Don't consider accounts created in FY25
+      WHEN crm_account_created_date = '2024-02-01' 
+        THEN 'Not Base Prospect - account new in FY25'
+
       -- First check: Less than 250 employees
       WHEN parent_crm_account_max_family_employee < 250 
           THEN 'Not Base Prospect - <250 Employees'
