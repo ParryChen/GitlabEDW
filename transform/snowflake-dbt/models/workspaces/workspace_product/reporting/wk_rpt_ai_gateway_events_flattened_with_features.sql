@@ -4,7 +4,7 @@
 ) }}
 
 {{ simple_cte([
-    ('wk_mart_behavior_structured_event_ai_gateway_flattened','wk_mart_behavior_structured_event_ai_gateway_flattened')
+    ('mart_behavior_structured_event_ai_gateway_flattened','mart_behavior_structured_event_ai_gateway_flattened')
     ])
 }},
 
@@ -64,7 +64,7 @@ base AS (
             AS up_last_usage_date, 
         DATEDIFF('day', up_last_usage_date, behavior_date) 
             AS days_since_last_up_usage
-    FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
+    FROM mart_behavior_structured_event_ai_gateway_flattened e
 
 ), final AS (
 
