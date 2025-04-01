@@ -306,8 +306,8 @@ config_dict: Dict[Any, Any] = {
         "dag_name": "el_saas_gitlab_com_secure",
         "database_type": "secure",
         "env_vars": {"HOURS": "96"},
-        "extract_schedule_interval": "30 2,15 */1 * *",
-        "incremental_backfill_interval": "30 2,15 * * *",
+        "extract_schedule_interval": "30 2,16 */1 * *",
+        "incremental_backfill_interval": "30 2,16 * * *",
         "secrets": [
             GITLAB_COM_SECURE_DB_USER,
             GITLAB_COM_SECURE_DB_PASS,
@@ -331,7 +331,7 @@ config_dict: Dict[Any, Any] = {
         "dag_name": "el_saas_gitlab_com_secure_scd",
         "database_type": "secure",
         "env_vars": {},
-        "extract_schedule_interval": "30 3,15 */1 * *",
+        "extract_schedule_interval": "30 3,16 */1 * *",
         "secrets": [
             GITLAB_COM_SECURE_DB_USER,
             GITLAB_COM_SECURE_DB_PASS,
