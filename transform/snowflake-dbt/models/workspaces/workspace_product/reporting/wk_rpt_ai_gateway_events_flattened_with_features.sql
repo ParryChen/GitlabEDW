@@ -4,7 +4,7 @@
 ) }}
 
 {{ simple_cte([
-    ('wk_mart_behavior_structured_event_ai_gateway_flattened','wk_mart_behavior_structured_event_ai_gateway_flattened')
+    ('mart_behavior_structured_event_ai_gateway_flattened','mart_behavior_structured_event_ai_gateway_flattened')
     ])
 }},
 
