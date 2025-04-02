@@ -123,7 +123,9 @@ flattened_with_installation_id AS (
     flattened.*,
     dim_installation.dim_installation_id,
     dim_installation.product_delivery_type   AS enabled_by_product_delivery_type,
-    dim_installation.product_deployment_type AS enabled_by_product_deployment_type
+    dim_installation.product_deployment_type AS enabled_by_product_deployment_type,
+    REGEXP_SUBSTR(flattened.gsc_instance_version, '(.*)[.]', 1, 1, 'e') AS major_minor_version,
+    dim_installation.is_internal
   FROM flattened
   LEFT JOIN dim_installation
     ON flattened.dim_instance_id = dim_installation.dim_instance_id
@@ -277,7 +279,7 @@ joined AS (
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
     flattened_with_installation_id.host_name,
-    dim_installation.is_internal                        AS enabled_by_internal_installation,
+    flattened_with_installation_id.is_internal          AS enabled_by_internal_installation,
     dim_namespace.namespace_is_internal                 AS enabled_by_internal_namespace,
     flattened_with_installation_id.enabled_by_product_delivery_type,
     flattened_with_installation_id.enabled_by_product_deployment_type,
@@ -390,7 +392,7 @@ joined AS (
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
   LEFT JOIN dim_app_release_major_minor
-    ON REGEXP_SUBSTR(flattened_with_installation_id.gsc_instance_version, '(.*)[.]', 1, 1, 'e') = dim_app_release_major_minor.major_minor_version
+    ON flattened_with_installation_id.major_minor_version = dim_app_release_major_minor.major_minor_version
   LEFT JOIN namespace_subscription
     ON flattened_with_installation_id.enabled_by_namespace_id = namespace_subscription.dim_namespace_id
       AND flattened_with_installation_id.behavior_at::DATE = namespace_subscription.date_actual::DATE
