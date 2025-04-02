@@ -11,8 +11,7 @@
 base AS (
 
   SELECT
-    e.*
-    EXCLUDE (created_by, updated_by, model_created_date, model_updated_date, dbt_created_at, dbt_updated_at),
+    e.*,
     behavior_at::DATE                                         AS behavior_date,
     CASE
       WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_ultimate_parent_namespace_id::VARCHAR
