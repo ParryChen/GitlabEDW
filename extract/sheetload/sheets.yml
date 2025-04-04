@@ -389,3 +389,8 @@ sheets:
     owner: '@keith.gliksman'
     tabs:
       - hostnames_to_domains
+ - name: crowdin_translation_contributions
+    owner: '@mxiao-gitlab'
+    tabs:
+      - crowdin_translation_contributions
+
