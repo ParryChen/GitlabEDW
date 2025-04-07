@@ -61,7 +61,7 @@ def get_sales_analytics_notebooks(frequency: str) -> Dict:
 analytics_pipelines_dag = [
     "dbt",
     "dbt_manual_refresh",
-    "dbt_full_refresh_weekly",
+    "dbt_full_refresh_monthly",
     "dbt_netsuite_actuals_income_cogs_opex",
     "dbt_snowplow_backfill",
     "dbt_snowplow_backfill_specific_model",
