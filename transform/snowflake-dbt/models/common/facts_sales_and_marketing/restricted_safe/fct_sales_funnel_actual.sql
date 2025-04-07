@@ -35,22 +35,29 @@
     fct_crm_opportunity.dim_order_type_id,
     fct_crm_opportunity.dim_sales_qualified_source_id,
 
-    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk   AS dim_hierarchy_sk,
-    dim_crm_user_hierarchy.dim_crm_user_business_unit_id           AS dim_business_unit_id,
-    dim_crm_user_hierarchy.dim_crm_user_sales_segment_id           AS dim_sales_segment_id,
-    dim_crm_user_hierarchy.dim_crm_user_geo_id                     AS dim_geo_id,
-    dim_crm_user_hierarchy.dim_crm_user_region_id                  AS dim_region_id,
-    dim_crm_user_hierarchy.dim_crm_user_area_id                    AS dim_area_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_name_id               AS dim_role_name_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_level_1_id            AS dim_role_level_1_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_level_2_id            AS dim_role_level_2_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_level_3_id            AS dim_role_level_3_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_level_4_id            AS dim_role_level_4_id,
-    dim_crm_user_hierarchy.dim_crm_user_role_level_5_id            AS dim_role_level_5_id,
-    
-    NULL                                                           AS email_hash,
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.net_arr
+    dim_crm_opportunity_id,
+    dim_crm_account_id,
+    {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
+
+    dim_order_type_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
+
+    dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
+    dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
+    dim_crm_current_account_set_sales_segment_id  AS dim_sales_segment_id,
+    dim_crm_current_account_set_geo_id            AS dim_geo_id,
+    dim_crm_current_account_set_region_id         AS dim_region_id,
+    dim_crm_current_account_set_area_id           AS dim_area_id,
+    dim_crm_current_account_set_role_name_id      AS dim_role_name_id,
+    dim_crm_current_account_set_role_level_1_id   AS dim_role_level_1_id,
+    dim_crm_current_account_set_role_level_2_id   AS dim_role_level_2_id,
+    dim_crm_current_account_set_role_level_3_id   AS dim_role_level_3_id,
+    dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
+    dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
+
+    NULL                                        AS email_hash,
+    new_logo_count,
+    net_arr
 
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
@@ -84,9 +91,25 @@
     dim_crm_user_hierarchy.dim_crm_user_role_level_4_id            AS dim_role_level_4_id,
     dim_crm_user_hierarchy.dim_crm_user_role_level_5_id            AS dim_role_level_5_id,
 
-    NULL                                                           AS email_hash,
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.net_arr
+    dim_order_type_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
+
+    dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
+    dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
+    dim_crm_current_account_set_sales_segment_id  AS dim_sales_segment_id,
+    dim_crm_current_account_set_geo_id            AS dim_geo_id,
+    dim_crm_current_account_set_region_id         AS dim_region_id,
+    dim_crm_current_account_set_area_id           AS dim_area_id,
+    dim_crm_current_account_set_role_name_id      AS dim_role_name_id,
+    dim_crm_current_account_set_role_level_1_id   AS dim_role_level_1_id,
+    dim_crm_current_account_set_role_level_2_id   AS dim_role_level_2_id,
+    dim_crm_current_account_set_role_level_3_id   AS dim_role_level_3_id,
+    dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
+    dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
+
+    NULL AS email_hash,
+    new_logo_count,
+    net_arr
 
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
@@ -120,9 +143,25 @@
     dim_crm_user_hierarchy.dim_crm_user_role_level_4_id            AS dim_role_level_4_id,
     dim_crm_user_hierarchy.dim_crm_user_role_level_5_id            AS dim_role_level_5_id,
 
-    NULL                                                           AS email_hash,
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.net_arr
+    dim_order_type_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
+
+    dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
+    dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
+    dim_crm_current_account_set_sales_segment_id  AS dim_sales_segment_id,
+    dim_crm_current_account_set_geo_id            AS dim_geo_id,
+    dim_crm_current_account_set_region_id         AS dim_region_id,
+    dim_crm_current_account_set_area_id           AS dim_area_id,
+    dim_crm_current_account_set_role_name_id      AS dim_role_name_id,
+    dim_crm_current_account_set_role_level_1_id   AS dim_role_level_1_id,
+    dim_crm_current_account_set_role_level_2_id   AS dim_role_level_2_id,
+    dim_crm_current_account_set_role_level_3_id   AS dim_role_level_3_id,
+    dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
+    dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
+
+    NULL AS email_hash,
+    new_logo_count,
+    net_arr
 
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
@@ -156,9 +195,25 @@
     dim_crm_user_hierarchy.dim_crm_user_role_level_4_id            AS dim_role_level_4_id,
     dim_crm_user_hierarchy.dim_crm_user_role_level_5_id            AS dim_role_level_5_id,
 
-    NULL                                                           AS email_hash,
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.net_arr
+    dim_order_type_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
+
+    dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
+    dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
+    dim_crm_current_account_set_sales_segment_id  AS dim_sales_segment_id,
+    dim_crm_current_account_set_geo_id            AS dim_geo_id,
+    dim_crm_current_account_set_region_id         AS dim_region_id,
+    dim_crm_current_account_set_area_id           AS dim_area_id,
+    dim_crm_current_account_set_role_name_id      AS dim_role_name_id,
+    dim_crm_current_account_set_role_level_1_id   AS dim_role_level_1_id,
+    dim_crm_current_account_set_role_level_2_id   AS dim_role_level_2_id,
+    dim_crm_current_account_set_role_level_3_id   AS dim_role_level_3_id,
+    dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
+    dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
+
+    NULL AS email_hash,
+    new_logo_count,
+    net_arr
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
@@ -191,9 +246,25 @@
     dim_crm_user_hierarchy.dim_crm_user_role_level_4_id            AS dim_role_level_4_id,
     dim_crm_user_hierarchy.dim_crm_user_role_level_5_id            AS dim_role_level_5_id,
 
-    NULL                                                           AS email_hash,
-    fct_crm_opportunity.new_logo_count,
-    fct_crm_opportunity.net_arr
+    dim_order_type_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
+
+    dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
+    dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
+    dim_crm_current_account_set_sales_segment_id  AS dim_sales_segment_id,
+    dim_crm_current_account_set_geo_id            AS dim_geo_id,
+    dim_crm_current_account_set_region_id         AS dim_region_id,
+    dim_crm_current_account_set_area_id           AS dim_area_id,
+    dim_crm_current_account_set_role_name_id      AS dim_role_name_id,
+    dim_crm_current_account_set_role_level_1_id   AS dim_role_level_1_id,
+    dim_crm_current_account_set_role_level_2_id   AS dim_role_level_2_id,
+    dim_crm_current_account_set_role_level_3_id   AS dim_role_level_3_id,
+    dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
+    dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
+
+    NULL                                      AS email_hash,
+    new_logo_count,
+    net_arr
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
