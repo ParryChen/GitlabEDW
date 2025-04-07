@@ -217,7 +217,7 @@ final AS (
     opportunity.pipeline_created_day_of_fiscal_year_normalised,
     opportunity.close_date,
     opportunity.close_fiscal_quarter_name,
-    touchpoint.bizible_touchpoint_date,
+    mart_crm_touchpoint.bizible_touchpoint_date,
     opportunity.snapshot_date                     AS opportunity_snapshot_date,
 
     -- Account Info
@@ -307,30 +307,20 @@ final AS (
     mart_crm_touchpoint.account_demographics_sales_segment           AS person_sales_segment,
     mart_crm_touchpoint.touchpoint_offer_type,
     mart_crm_touchpoint.touchpoint_offer_type_grouped,
-    touchpoint.is_mgp_opportunity,
-    touchpoint.is_mgp_channel_based,
+    NULL                                                   AS is_mgp_opportunity,
+    NULL                                                   AS is_mgp_channel_based,
     -- Model Weights
-    touchpoint.bizible_count_custom_model                   AS custom_model_weight,
-    touchpoint.gitlab_model_weight,
-    touchpoint.time_decay_model_weight,
-    touchpoint.data_driven_model_weight,
+    NULL                                                   AS custom_model_weight,
+    NULL                                                   AS gitlab_model_weight,
+    NULL                                                   AS time_decay_model_weight,
+    NULL                                                   AS data_driven_model_weight,
     -- Metrics
-    opportunity.net_arr                                     AS opp_net_arr,
-    COALESCE(
-      touchpoint.bizible_count_custom_model, 
-      CASE 
-        WHEN opportunity.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
-          THEN 1
-        ELSE 0
-      END
-    )                                                       AS bizible_count_custom_model,
-    opportunity.net_arr * bizible_count_custom_model        AS custom_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
-                                                           AS gitlab_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
-                                                           AS time_decay_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
-                                                           AS data_driven_model_net_arr,
+    opportunity.net_arr                                    AS opp_net_arr,
+    NULL                                                   AS bizible_count_custom_model,
+    NULL                                                   AS custom_net_arr,
+    NULL                                                   AS gitlab_model_net_arr,
+    NULL                                                   AS time_decay_model_net_arr,
+    NULL                                                   AS data_driven_model_net_arr,
     
     -- Flags
     opportunity.is_sao,
