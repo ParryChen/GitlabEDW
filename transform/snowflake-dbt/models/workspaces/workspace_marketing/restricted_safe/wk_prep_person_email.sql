@@ -88,6 +88,7 @@
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
+      AND inactive_contact = FALSE
     UNION ALL
     SELECT
         'SFDC' AS source_system,
