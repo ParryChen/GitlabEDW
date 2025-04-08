@@ -165,6 +165,12 @@ sources:
       - name: zqu_zproduct
         identifier: zqu__zproduct__c
         description: '{{ doc("sfdc_zqu_zproduct_source")}}'
+      - name: jiffle_meeting
+        identifier: jiffle__Meeting__c
+        description: '{{ doc("sfdc_jifflenow_meeting_source") }}'
+      - name: jiffle_meeting_relations
+        identifier: jiffle__Meeting_Relations__c
+        description: '{{ doc("sfdc_jifflenow_meeting_relation_source") }}'
     
 
 
