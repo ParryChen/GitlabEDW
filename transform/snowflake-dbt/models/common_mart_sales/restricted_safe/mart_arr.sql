@@ -110,6 +110,7 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
       dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
+      dim_subscription.dim_crm_opportunity_id_original                                AS dim_crm_opportunity_id_original,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -160,6 +161,7 @@ WITH dim_billing_account AS (
       fct_mrr.mrr                                                                     AS mrr,
       fct_mrr.arr                                                                     AS arr,
       fct_mrr.quantity                                                                AS quantity
+
     FROM fct_mrr
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
@@ -229,5 +231,5 @@ WITH dim_billing_account AS (
     created_by="@msendal",
     updated_by="@apiaseczna",
     created_date="2020-09-04",
-    updated_date="2025-04-04"
+    updated_date="2025-04-08"
 ) }}
