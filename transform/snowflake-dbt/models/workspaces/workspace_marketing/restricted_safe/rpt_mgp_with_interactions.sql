@@ -284,7 +284,7 @@ mgp_final AS (
       ELSE mart_crm_touchpoint.bizible_touchpoint_type 
     END                                                     AS bizible_touchpoint_type,
     mart_crm_touchpoint.bizible_integrated_campaign_grouping,
-    mart_crm_touchpoint.touchpoint_sales_stage                       AS opp_touchpoint_sales_stage,
+    touchpoint.touchpoint_sales_stage                       AS opp_touchpoint_sales_stage,
     CASE 
       WHEN opportunity.sales_qualified_source_name = 'SDR Generated' 
         AND mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL
