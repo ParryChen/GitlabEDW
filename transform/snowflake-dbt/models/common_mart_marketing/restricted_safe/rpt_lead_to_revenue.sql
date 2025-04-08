@@ -568,7 +568,7 @@
 
 ), intermediate AS (
 
-  SELECT
+  SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['cohort_base_combined.dim_crm_person_id','cohort_base_combined.dim_crm_btp_touchpoint_id','cohort_base_combined.dim_crm_batp_touchpoint_id','cohort_base_combined.dim_crm_opportunity_id']) }}
                                                  AS lead_to_revenue_id,
     cohort_base_combined.*,
