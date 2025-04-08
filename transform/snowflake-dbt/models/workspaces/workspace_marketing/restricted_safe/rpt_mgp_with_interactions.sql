@@ -216,7 +216,7 @@ mgp_final AS (
   FROM opportunity_snapshot_base AS opportunity
   LEFT JOIN mart_crm_attribution_touchpoint AS touchpoint
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
-  WHERE dim_crm_buyer_touchpoint_id IS NULL
+  WHERE touchpoint.dim_crm_buyer_touchpoint_id IS NULL
 
   UNION ALL
 
@@ -336,7 +336,7 @@ mgp_final AS (
     mart_crm_touchpoint.keystone_type,
     mart_crm_touchpoint.keystone_url_slug,
     -- Model Weights
-    touchpoint.bizible_count_custom_model                                  AS custom_model_weight,
+    mart_crm_attribution_touchpoint.bizible_count_custom_model             AS custom_model_weight,
     mart_crm_attribution_touchpoint.gitlab_model_weight,
     mart_crm_attribution_touchpoint.time_decay_model_weight,
     mart_crm_attribution_touchpoint.data_driven_model_weight,
