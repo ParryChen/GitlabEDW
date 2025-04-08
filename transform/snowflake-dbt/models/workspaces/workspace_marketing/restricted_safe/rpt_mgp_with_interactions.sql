@@ -449,7 +449,7 @@ final AS (
     mart_crm_person.crm_partner_id,
     mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_touchpoint.dim_campaign_id,
-    mart_crm_opportunity.influenced_opportunity_id,
+    attribution_touchpoint_opportunity_calculations.influenced_opportunity_id,
     mart_crm_opportunity.dim_crm_user_id                                AS opp_dim_crm_user_id,
     mart_crm_opportunity.owner_id                                       AS opp_owner_id,
     mart_crm_opportunity.primary_campaign_source_id                     AS opp_primary_campaign_source_id,
