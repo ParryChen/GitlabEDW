@@ -656,7 +656,7 @@ final AS (
     mart_crm_person.account_demographics_territory,
     mart_crm_person.account_demographics_upa_country,
     mart_crm_person.behavior_score,
-    mart_crm_person.crm_person_status,
+    mart_crm_person.status AS crm_person_status
     mart_crm_person.email_domain,
     mart_crm_person.email_domain_type,
     mart_crm_person.employee_bucket,
@@ -691,8 +691,6 @@ final AS (
     mart_crm_person.sales_segment_grouped                               AS person_sales_segment_grouped,
     mart_crm_person.sales_segment_name                                  AS person_sales_segment_name,
     mart_crm_person.person_score,
-    mart_crm_person.person_status_change,
-    mart_crm_person.person_status_update,
     mart_crm_person.prospect_share_status,
     mart_crm_person.sfdc_record_type,
     mart_crm_person.source_buckets,
