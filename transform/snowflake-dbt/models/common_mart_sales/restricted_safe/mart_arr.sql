@@ -165,7 +165,7 @@ WITH dim_billing_account AS (
       fct_mrr.unit_of_measure                                                         AS unit_of_measure,
       fct_mrr.mrr                                                                     AS mrr,
       fct_mrr.arr                                                                     AS arr,
-      fct_mrr.quantity                                                                AS quantity
+      fct_mrr.quantity                                                                AS quantity,
 
       --opportunity information
       dim_crm_opportunity.order_type
