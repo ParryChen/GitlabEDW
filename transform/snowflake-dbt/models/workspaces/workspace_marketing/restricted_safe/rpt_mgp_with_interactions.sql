@@ -456,6 +456,7 @@ final AS (
     mart_crm_person.partner_prospect_id,
     dim_campaign.series_campaign_id,
     mart_crm_opportunity.ssp_id,
+    partner_account.dim_crm_account_id                                  AS opp_partner_dim_crm_account_id,
 
     --Dates
     mart_crm_person.accepted_date,
@@ -634,7 +635,7 @@ final AS (
     mgp_final.parent_crm_account_sales_segment,
     dim_crm_account.parent_crm_account_territory,
     dim_crm_account.parent_crm_account_upa_country,
-    dim_crm_account.partner_account_name,
+    partner_account.crm_account_name AS partner_account_name,
     CASE
       WHEN account_owner.is_hybrid_user = 1
         THEN dim_crm_account.parent_crm_account_area
@@ -839,6 +840,9 @@ final AS (
     ON dim_crm_account.dim_crm_user_id = account_owner.dim_crm_user_id
   LEFT JOIN dim_crm_user AS opportunity_owner
     ON mart_crm_opportunity.opp_dim_crm_user_id = opportunity_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_account partner_account
+      ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
+
 
 
 
