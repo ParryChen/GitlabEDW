@@ -216,7 +216,7 @@ mgp_final AS (
   FROM opportunity_snapshot_base AS opportunity
   LEFT JOIN mart_crm_attribution_touchpoint AS touchpoint
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
-  WHERE mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id IS NULL
+  WHERE dim_crm_buyer_touchpoint_id IS NULL
 
   UNION ALL
 
