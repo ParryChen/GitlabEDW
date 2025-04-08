@@ -534,7 +534,11 @@ final AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_closed_won,
     mart_crm_opportunity.is_contract_reset,
-    mart_crm_opportunity.is_created_through_deal_registration,
+    CASE
+        WHEN mart_crm_opportunity.dr_deal_id IS NOT null
+          THEN TRUE
+        ELSE FALSE
+    END AS is_created_through_deal_registration,
     mgp_final.is_credit_flag,
     mart_crm_opportunity.is_deleted,
     mart_crm_opportunity.is_downgrade,
