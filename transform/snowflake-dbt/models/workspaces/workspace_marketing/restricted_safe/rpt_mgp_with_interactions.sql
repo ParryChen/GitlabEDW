@@ -620,14 +620,6 @@ final AS (
 
     --Account Data
     dim_crm_account.abm_tier,
-    dim_crm_account.account_demographics_area,
-    dim_crm_account.account_demographics_geo,
-    dim_crm_account.account_demographics_region,
-    dim_crm_account.account_demographics_sales_segment,
-    dim_crm_account.account_demographics_sales_segment_grouped,
-    dim_crm_account.account_demographics_segment_region_grouped,
-    dim_crm_account.account_demographics_territory,
-    dim_crm_account.account_demographics_upa_country,
     mgp_final.account_name,
     dim_crm_account.crm_account_focus_account,
     dim_crm_account.crm_account_gtm_strategy,
@@ -657,6 +649,14 @@ final AS (
     END                                                                 AS report_opportunity_user_asm,
 
     --Person Data
+    mart_crm_person.account_demographics_area,
+    mart_crm_person.account_demographics_geo,
+    mart_crm_person.account_demographics_region,
+    mart_crm_person.account_demographics_sales_segment,
+    mart_crm_person.account_demographics_sales_segment_grouped,
+    mart_crm_person.account_demographics_segment_region_grouped,
+    mart_crm_person.account_demographics_territory,
+    mart_crm_person.account_demographics_upa_country,
     mart_crm_person.behavior_score,
     mart_crm_person.count_true_inquiry,
     mart_crm_person.crm_person_status,
