@@ -952,3 +952,18 @@ models:
       - name: zqu_quote_id
         description: The ID of the parent object (e.g., the associated quote) for this record.
 
+  - name: sfdc_jifflenow_meeting_relation_source
+    description: Relates Jifflenow meetings to Opps, Accounts, and Campaigns.
+    columns:
+      - name: dim_crm_account_id
+      - name: dim_campaign_id
+      - name: event_id
+      - name: dim_crm_person_id
+      - name: meeting_id
+      - name: dim_crm_opportunity_id
+      - name: request_status
+      - name: unique_name
+    
+  - name: sfdc_jifflenow_meeting_source
+    description: The Jifflenow meeting.
+
