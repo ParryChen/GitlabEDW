@@ -5,7 +5,15 @@
     ('mart_crm_touchpoint','mart_crm_touchpoint'),
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('mart_crm_opportunity','mart_crm_opportunity'),
-    ('rpt_l2r_campaign_interactions','rpt_l2r_campaign_interactions'),
+    ('mart_crm_person','mart_crm_person'),
+    ('map_alternative_lead_demographics','map_alternative_lead_demographics'),
+    ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint'),
+    ('dim_crm_account', 'dim_crm_account'),
+    ('fct_campaign','fct_campaign'),
+    ('dim_campaign', 'dim_campaign'),
+    ('dim_crm_user', 'dim_crm_user'),
+    ('sfdc_lead_history', 'sfdc_lead_history_source'),
+    ('sfdc_contact_history', 'sfdc_contact_history_source'),
     ('dim_date','dim_date')
 ]) }}
 
@@ -39,7 +47,7 @@ opportunity_snapshot_base AS (
     snapshot.*,
     dim_date.day_of_fiscal_quarter_normalised    AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised       AS pipeline_created_day_of_fiscal_year_normalised
-  FROM mart_crm_opportunity_daily_snapshot        AS snapshot
+  FROM mart_crm_opportunity_daily_snapshot       AS snapshot
   INNER JOIN snapshot_dates
     ON snapshot.snapshot_date = snapshot_dates.date_day
   LEFT JOIN dim_date 
@@ -67,7 +75,8 @@ mgp_final AS (
     opportunity.pipeline_created_day_of_fiscal_year_normalised,
     opportunity.close_date,
     opportunity.close_fiscal_quarter_name,
-    mart_crm_touchpoint.bizible_touchpoint_date,
+    touchpoint.bizible_touchpoint_date,
+    touchpoint.utm_campaign_date,
     opportunity.snapshot_date                     AS opportunity_snapshot_date,
 
     -- Account Info
@@ -159,6 +168,11 @@ mgp_final AS (
     touchpoint.touchpoint_offer_type_grouped,
     touchpoint.is_mgp_opportunity,
     touchpoint.is_mgp_channel_based,
+    touchpoint.keystone_content_name,
+    touchpoint.keystone_gitlab_epic,
+    touchpoint.keystone_gtm,
+    touchpoint.keystone_type,
+    touchpoint.keystone_url_slug,
     -- Model Weights
     touchpoint.bizible_count_custom_model                   AS custom_model_weight,
     touchpoint.gitlab_model_weight,
@@ -202,7 +216,10 @@ mgp_final AS (
   FROM opportunity_snapshot_base                            AS opportunity
   LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
+  WHERE dim_crm_buyer_touchpoint_id IS NULL
+
   UNION ALL
+ 
   SELECT
     -- IDs
     opportunity.dim_crm_opportunity_id,
@@ -221,6 +238,7 @@ mgp_final AS (
     opportunity.close_date,
     opportunity.close_fiscal_quarter_name,
     mart_crm_touchpoint.bizible_touchpoint_date,
+    mart_crm_touchpoint.utm_campaign_date,
     opportunity.snapshot_date                     AS opportunity_snapshot_date,
 
     -- Account Info
@@ -310,20 +328,35 @@ mgp_final AS (
     mart_crm_touchpoint.account_demographics_sales_segment           AS person_sales_segment,
     mart_crm_touchpoint.touchpoint_offer_type,
     mart_crm_touchpoint.touchpoint_offer_type_grouped,
-    NULL                                                   AS is_mgp_opportunity,
-    NULL                                                   AS is_mgp_channel_based,
+    touchpoint.is_mgp_opportunity,
+    touchpoint.is_mgp_channel_based,
+    mart_crm_touchpoint.keystone_content_name,
+    mart_crm_touchpoint.keystone_gitlab_epic,
+    mart_crm_touchpoint.keystone_gtm,
+    mart_crm_touchpoint.keystone_type,
+    mart_crm_touchpoint.keystone_url_slug,
     -- Model Weights
-    NULL                                                   AS custom_model_weight,
-    NULL                                                   AS gitlab_model_weight,
-    NULL                                                   AS time_decay_model_weight,
-    NULL                                                   AS data_driven_model_weight,
+    touchpoint.bizible_count_custom_model                   AS custom_model_weight,
+    touchpoint.gitlab_model_weight,
+    touchpoint.time_decay_model_weight,
+    touchpoint.data_driven_model_weight,
     -- Metrics
-    opportunity.net_arr                                    AS opp_net_arr,
-    NULL                                                   AS bizible_count_custom_model,
-    NULL                                                   AS custom_net_arr,
-    NULL                                                   AS gitlab_model_net_arr,
-    NULL                                                   AS time_decay_model_net_arr,
-    NULL                                                   AS data_driven_model_net_arr,
+    opportunity.net_arr                                     AS opp_net_arr,
+    COALESCE(
+      touchpoint.bizible_count_custom_model, 
+      CASE 
+        WHEN opportunity.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
+          THEN 1
+        ELSE 0
+      END
+    )                                                       AS bizible_count_custom_model,
+    opportunity.net_arr * bizible_count_custom_model        AS custom_net_arr,
+    opportunity.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
+                                                           AS gitlab_model_net_arr,
+    opportunity.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
+                                                           AS time_decay_model_net_arr,
+    opportunity.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
+                                                           AS data_driven_model_net_arr,
     
     -- Flags
     opportunity.is_sao,
@@ -347,6 +380,58 @@ mgp_final AS (
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
   LEFT JOIN mart_crm_touchpoint
     ON touchpoint.dim_crm_buyer_touchpoint_id=mart_crm_touchpoint.dim_crm_touchpoint_id
+  WHERE dim_crm_buyer_touchpoint_id IS NOT NULL
+
+), 
+
+today AS (
+
+  SELECT DISTINCT
+    fiscal_year               AS current_fiscal_year,
+    first_day_of_fiscal_year  AS current_fiscal_year_date
+  FROM dim_date
+  WHERE date_actual = CURRENT_DATE
+
+), 
+
+attribution_touchpoint_opportunity_calculations AS (
+
+    SELECT
+      mart_crm_opportunity.dim_crm_opportunity_id,
+      mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+      mart_crm_attribution_touchpoint.custom_net_arr,
+      mart_crm_attribution_touchpoint.bizible_count_custom_model,
+      mart_crm_opportunity.is_sao,
+      mart_crm_opportunity.is_won,
+      CASE
+          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
+          ELSE null
+      END AS influenced_opportunity_id,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS custom_sao,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS pipeline_custom_net_arr,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS won_custom,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS won_custom_net_arr
+    FROM mart_crm_attribution_touchpoint
+    LEFT JOIN mart_crm_opportunity
+      ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+    {{dbt_utils.group_by(n=6)}}
 
 ), 
 
@@ -354,217 +439,413 @@ final AS (
 
   SELECT
   -- IDs
-    rpt_l2r_campaign_interactions.dim_crm_person_id,
-    rpt_l2r_campaign_interactions.dim_crm_account_id,
+    mart_crm_touchpoint.dim_crm_person_id,
+    mart_crm_touchpoint.dim_crm_account_id,
     mgp_final.dim_crm_opportunity_id,
-    rpt_l2r_campaign_interactions.dim_crm_user_id,
-    rpt_l2r_campaign_interactions.dim_parent_crm_account_id,
-    rpt_l2r_campaign_interactions.dim_parent_campaign_id,
-    rpt_l2r_campaign_interactions.duplicate_opportunity_id,
-    rpt_l2r_campaign_interactions.crm_business_dev_rep_id,
-    rpt_l2r_campaign_interactions.crm_partner_id,
-    rpt_l2r_campaign_interactions.crm_sales_dev_rep_id,
-    rpt_l2r_campaign_interactions.dim_campaign_id,
-    rpt_l2r_campaign_interactions.influenced_opportunity_id,
+    mart_crm_person.dim_crm_user_id,
+    dim_crm_account.dim_parent_crm_account_id,
+    fct_campaign.dim_parent_campaign_id,
+    mart_crm_opportunity.duplicate_opportunity_id,
+    mart_crm_opportunity.crm_business_dev_rep_id,
+    mart_crm_person.crm_partner_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id,
+    mart_crm_touchpoint.dim_campaign_id,
+    mart_crm_opportunity.influenced_opportunity_id,
+    mart_crm_opportunity.dim_crm_user_id AS opp_dim_crm_user_id,
+    mart_crm_opportunity.owner_id AS opp_owner_id,
+    mart_crm_opportunity.primary_campaign_source_id AS opp_primary_campaign_source_id,
+    mart_crm_person.partner_prospect_id,
+    dim_campaign.series_campaign_id,
+    mart_crm_opportunity.ssp_id,
 
   --Dates
-    rpt_l2r_campaign_interactions.accepted_date,
-    rpt_l2r_campaign_interactions.accepted_date_pt,
-    rpt_l2r_campaign_interactions.bizible_date_range_id,
-    rpt_l2r_campaign_interactions.bizible_date_range_week,
-    rpt_l2r_campaign_interactions.bizible_date_range_month,
-    rpt_l2r_campaign_interactions.bizible_date_range_quarter,
-    rpt_l2r_campaign_interactions.bizible_date_range_year,
-    rpt_l2r_campaign_interactions.bizible_touchpoint_date,
-    rpt_l2r_campaign_interactions.campaign_start_date,
-    rpt_l2r_campaign_interactions.close_date,
-    rpt_l2r_campaign_interactions.closed_date_range_id,
-    rpt_l2r_campaign_interactions.closed_date_range_week,
-    rpt_l2r_campaign_interactions.closed_date_range_month,
-    rpt_l2r_campaign_interactions.closed_date_range_quarter,
-    rpt_l2r_campaign_interactions.closed_date_range_year,
-    rpt_l2r_campaign_interactions.inquiry_date_range_id,
-    rpt_l2r_campaign_interactions.inquiry_date_range_week,
-    rpt_l2r_campaign_interactions.inquiry_date_range_month,
-    rpt_l2r_campaign_interactions.inquiry_date_range_quarter,
-    rpt_l2r_campaign_interactions.inquiry_date_range_year,
-    rpt_l2r_campaign_interactions.legacy_mql_date_first_pt,
-    rpt_l2r_campaign_interactions.mql_date_first_pt,
-    rpt_l2r_campaign_interactions.mql_date_latest_pt,
-    rpt_l2r_campaign_interactions.mql_date_range_id,
-    rpt_l2r_campaign_interactions.mql_date_range_week,
-    rpt_l2r_campaign_interactions.mql_date_range_month,
-    rpt_l2r_campaign_interactions.mql_date_range_quarter,
-    rpt_l2r_campaign_interactions.mql_date_range_year,
-    rpt_l2r_campaign_interactions.mql_sfdc_date_pt,
-    rpt_l2r_campaign_interactions.opp_created_date,
-    rpt_l2r_campaign_interactions.opportunity_created_date_range_id,
-    rpt_l2r_campaign_interactions.opportunity_created_date_range_week,
-    rpt_l2r_campaign_interactions.opportunity_created_date_range_month,
-    rpt_l2r_campaign_interactions.opportunity_created_date_range_quarter,
-    rpt_l2r_campaign_interactions.opportunity_created_date_range_year,
+    mart_crm_person.accepted_date,
+    mart_crm_person.accepted_date_pt,
+    bizible_touchpoint_date.date_id AS bizible_date_range_id,
+    bizible_touchpoint_date.first_day_of_week AS bizible_date_range_week,
+    DATE_TRUNC(month, bizible_touchpoint_date.date_actual) AS bizible_date_range_month,
+    bizible_touchpoint_date.fiscal_quarter_name_fy AS bizible_date_range_quarter,
+    bizible_touchpoint_date.fiscal_year AS bizible_date_range_year,
+    mgp_final.bizible_touchpoint_date,
+    fct_campaign.start_date            AS campaign_start_date,
+    mgp_final.close_date,
+    close_date.date_id AS closed_date_range_id,
+    close_date.first_day_of_week AS closed_date_range_week,
+    DATE_TRUNC(month, close_date.date_actual) AS closed_date_range_month,
+    close_date.fiscal_quarter_name_fy AS closed_date_range_quarter,
+    close_date.fiscal_year AS closed_date_range_year,
+    inquiry_date.date_id AS inquiry_date_range_id,
+    inquiry_date.first_day_of_week AS inquiry_date_range_week,
+    DATE_TRUNC(month, inquiry_date.date_actual) AS inquiry_date_range_month,
+    inquiry_date.fiscal_quarter_name_fy AS inquiry_date_range_quarter,
+    inquiry_date.fiscal_year AS inquiry_date_range_year,
+    mart_crm_person.legacy_mql_date_first_pt,
+    mart_crm_person.mql_date_first_pt,
+    mart_crm_person.mql_date_latest_pt,
+    mql_date.date_id AS mql_date_range_id,
+    mql_date.first_day_of_week AS mql_date_range_week,
+    DATE_TRUNC(month, mql_date.date_actual) AS mql_date_range_month,
+    mql_date.fiscal_quarter_name_fy AS mql_date_range_quarter,
+    mql_date.fiscal_year AS mql_date_range_year,
+    mart_crm_person.mql_sfdc_date_pt,
+    mgp_final.created_date AS opp_created_date,
+    opp_created_date.date_id AS opportunity_created_date_range_id,
+    opp_created_date.first_day_of_week AS opportunity_created_date_range_week,
+    DATE_TRUNC(month, opp_created_date.date_actual) AS opportunity_created_date_range_month,
+    opp_created_date.fiscal_quarter_name_fy AS opportunity_created_date_range_quarter,
+    opp_created_date.fiscal_year AS opportunity_created_date_range_year,
     mgp_final.opportunity_snapshot_date,
-    rpt_l2r_campaign_interactions.pipeline_created_date,
-    rpt_l2r_campaign_interactions.pipeline_created_date_range_id,
-    rpt_l2r_campaign_interactions.pipeline_created_date_range_week,
-    rpt_l2r_campaign_interactions.pipeline_created_date_range_month,
-    rpt_l2r_campaign_interactions.pipeline_created_date_range_quarter,
-    rpt_l2r_campaign_interactions.pipeline_created_date_range_year,
-    rpt_l2r_campaign_interactions.qualifying_date,
-    rpt_l2r_campaign_interactions.qualifying_date_pt,
-    rpt_l2r_campaign_interactions.sales_accepted_date,
-    rpt_l2r_campaign_interactions.sao_date_range_id,
-    rpt_l2r_campaign_interactions.sao_date_range_week,
-    rpt_l2r_campaign_interactions.sao_date_range_month,
-    rpt_l2r_campaign_interactions.sao_date_range_quarter,
-    rpt_l2r_campaign_interactions.sao_date_range_year,
-    rpt_l2r_campaign_interactions.subscription_end_date,
-    rpt_l2r_campaign_interactions.subscription_start_date,
-    rpt_l2r_campaign_interactions.true_inquiry_date_pt,
-    rpt_l2r_campaign_interactions.utm_campaign_date,
+    mgp_final.pipeline_created_date,
+    pipeline_created_date.date_id AS pipeline_created_date_range_id,
+    pipeline_created_date.first_day_of_week AS pipeline_created_date_range_week,
+    DATE_TRUNC(month, pipeline_created_date.date_actual) AS pipeline_created_date_range_month,
+    pipeline_created_date.fiscal_quarter_name_fy AS pipeline_created_date_range_quarter,
+    pipeline_created_date.fiscal_year AS pipeline_created_date_range_year,
+    mart_crm_person.qualifying_date,
+    mart_crm_person.qualifying_date_pt,
+    mgp_final.sales_accepted_date,
+    sales_accepted_date.date_id AS sao_date_range_id,
+    sales_accepted_date.first_day_of_week AS sao_date_range_week,
+    DATE_TRUNC(month, sales_accepted_date.date_actual) AS sao_date_range_month,
+    sales_accepted_date.fiscal_quarter_name_fy AS sao_date_range_quarter,
+    sales_accepted_date.fiscal_year AS sao_date_range_year,
+    mart_crm_opportunity.subscription_end_date,
+    mart_crm_opportunity.subscription_start_date,
+    mart_crm_person.true_inquiry_date_pt,
+    mgp_final.utm_campaign_date,
+    mgp_final.pipeline_created_day_of_fiscal_quarter_normalised,
+    mgp_final.pipeline_created_day_of_fiscal_year_normalised,
+    mgp_final.pipeline_created_fiscal_quarter_name,
+    mgp_final.pipeline_created_fiscal_year,
 
   --Opportunity Data
-    rpt_l2r_campaign_interactions.accepted_sum,
-    rpt_l2r_campaign_interactions.actual_cost,
-    rpt_l2r_campaign_interactions.amount,
-    rpt_l2r_campaign_interactions.critical_deal_flag,
+    mgp_final.actual_cost,
+    mart_crm_opportunity.amount,
+    mart_crm_opportunity.critical_deal_flag,
     mgp_final.custom_model_weight,
     mgp_final.custom_net_arr,
-    rpt_l2r_campaign_interactions.custom_sao,
     mgp_final.data_driven_model_net_arr,
     mgp_final.data_driven_model_weight,
-    rpt_l2r_campaign_interactions.days_in_stage,
-    rpt_l2r_campaign_interactions.deal_path_engagement,
-    rpt_l2r_campaign_interactions.deal_path_name,
-    rpt_l2r_campaign_interactions.fpa_master_bookings_flag,
-    rpt_l2r_campaign_interactions.invoice_number,
-    rpt_l2r_campaign_interactions.is_booked_net_arr,
-    rpt_l2r_campaign_interactions.is_closed,
-    rpt_l2r_campaign_interactions.is_closed_won,
-    rpt_l2r_campaign_interactions.is_contract_reset,
-    rpt_l2r_campaign_interactions.is_created_through_deal_registration,
+    mart_crm_opportunity.days_in_stage,
+    mart_crm_opportunity.deal_path_engagement,
+    mart_crm_opportunity.deal_path_name,
+    mart_crm_opportunity.fpa_master_bookings_flag,
+    mart_crm_opportunity.invoice_number,
+    mart_crm_opportunity.is_booked_net_arr,
+    mart_crm_opportunity.is_closed,
+    mart_crm_opportunity.is_closed_won,
+    mart_crm_opportunity.is_contract_reset,
+    mart_crm_opportunity.is_created_through_deal_registration,
     mgp_final.is_credit_flag,
-    rpt_l2r_campaign_interactions.is_deleted,
-    rpt_l2r_campaign_interactions.is_downgrade,
-    rpt_l2r_campaign_interactions.is_duplicate,
-    rpt_l2r_campaign_interactions.is_edu_oss,
+    mart_crm_opportunity.is_deleted,
+    mart_crm_opportunity.is_downgrade,
+    mart_crm_opportunity.is_duplicate,
+    mart_crm_opportunity.is_edu_oss,
     mgp_final.is_eligible_age_analysis_flag,
     mgp_final.is_eligible_created_pipeline_flag,
     mgp_final.is_eligible_open_pipeline_flag,
-    rpt_l2r_campaign_interactions.is_excluded_from_pipeline_created,
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
+    mart_crm_opportunity.is_excluded_from_pipeline_created,
+    mart_crm_opportunity.is_jihu_account,
+    mgp_final.is_lost,
+    mgp_final.is_mgp_channel_based,
+    mgp_final.is_mgp_opportunity,
+    mart_crm_opportunity.is_net_arr_closed_deal,
+    mart_crm_opportunity.is_net_arr_pipeline_created,
+    mart_crm_opportunity.is_new_logo_first_order,
+    mgp_final.is_open,
+    mart_crm_opportunity.is_ps_opp,
+    mart_crm_opportunity.is_public_sector_opp,
+    mgp_final.is_refund,
+    mart_crm_opportunity.is_registration_from_portal,
+    mgp_final.is_renewal,
+    mgp_final.is_sao,
+    mgp_final.is_web_portal_purchase,
+    mart_crm_opportunity.is_win_rate_calc,
+    mgp_final.is_won,
+    mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.lead_source AS opp_lead_source,
+    mgp_final.opp_net_arr,
+    mart_crm_opportunity.net_new_source_categories AS opp_net_new_source_categories,
+    mart_crm_opportunity.order_type AS opp_order_type,
+    mart_crm_opportunity.source_buckets AS opp_source_buckets,
+    mgp_final.opportunity_category,
+    mart_crm_opportunity.opportunity_deal_size,
+    mart_crm_opportunity.opportunity_development_representative,
+    mart_crm_opportunity.opportunity_name,
+    mart_crm_opportunity.opportunity_owner,
+    mgp_final.order_type,
+    mgp_final.pipe_council_grouping,
+    attribution_touchpoint_opportunity_calculations.custom_sao,
+    attribution_touchpoint_opportunity_calculations.pipeline_custom_net_arr,
+    attribution_touchpoint_opportunity_calculations.won_custom,
+    attribution_touchpoint_opportunity_calculations.won_custom_net_arr,
+    mart_crm_opportunity.record_type_name,
+    mgp_final.report_area,
+    mgp_final.report_geo,
+    CASE 
+        WHEN mgp_final.close_date < today.current_fiscal_year_date
+          THEN account_owner.crm_user_business_unit
+        ELSE opportunity_owner.crm_user_business_unit
+    END                AS report_opportunity_user_business_unit,
+    CASE 
+        WHEN mgp_final.close_date < today.current_fiscal_year_date
+          THEN account_owner.crm_user_sub_business_unit
+        ELSE opportunity_owner.crm_user_sub_business_unit
+    END                AS report_opportunity_user_sub_business_unit,
+    mgp_final.report_region,
+    mgp_final.report_role_level_1,
+    mgp_final.report_role_level_2,
+    mgp_final.report_role_level_2_clean,
+    mgp_final.report_role_level_3,
+    mgp_final.report_role_level_3_clean,
+    mgp_final.report_role_level_4,
+    mgp_final.report_role_level_5,
+    mart_crm_opportunity.report_role_name,
+    mgp_final.report_segment,
+    mart_crm_opportunity.resale_partner_name,
+    mart_crm_opportunity.sales_path,
+    mart_crm_opportunity.sales_qualified_source_grouped,
+    mgp_final.sales_qualified_source_name,
+    mart_crm_opportunity.sdr_or_bdr,
+    mart_crm_opportunity.sdr_pipeline_contribution,
+    mgp_final.stage_name,
+    mart_crm_opportunity.subscription_end_date,
+    mart_crm_opportunity.subscription_start_date,
+    mgp_final.subscription_type,
+    mgp_final.time_decay_model_net_arr,
+    mgp_final.time_decay_model_weight,
 
   --Account Data
-    rpt_l2r_campaign_interactions.abm_tier,
-    rpt_l2r_campaign_interactions.account_demographics_area,
-    rpt_l2r_campaign_interactions.account_demographics_geo,
-    rpt_l2r_campaign_interactions.account_demographics_region,
-    rpt_l2r_campaign_interactions.account_demographics_sales_segment,
-    rpt_l2r_campaign_interactions.account_demographics_sales_segment_grouped,
-    rpt_l2r_campaign_interactions.account_demographics_segment_region_grouped,
-    rpt_l2r_campaign_interactions.account_demographics_territory,
-    rpt_l2r_campaign_interactions.account_demographics_upa_country,
+    dim_crm_account.abm_tier,
+    dim_crm_account.account_demographics_area,
+    dim_crm_account.account_demographics_geo,
+    dim_crm_account.account_demographics_region,
+    dim_crm_account.account_demographics_sales_segment,
+    dim_crm_account.account_demographics_sales_segment_grouped,
+    dim_crm_account.account_demographics_segment_region_grouped,
+    dim_crm_account.account_demographics_territory,
+    dim_crm_account.account_demographics_upa_country,
     mgp_final.account_name,
-    rpt_l2r_campaign_interactions.crm_account_focus_account,
-    rpt_l2r_campaign_interactions.crm_account_gtm_strategy,
-    rpt_l2r_campaign_interactions.crm_account_type,
-    rpt_l2r_campaign_interactions.employee_bucket,
-    rpt_l2r_campaign_interactions.employee_bucket_segment_custom,
-    rpt_l2r_campaign_interactions.employee_count_segment_custom,
-    rpt_l2r_campaign_interactions.health_number,
-    rpt_l2r_campaign_interactions.is_first_order_available,
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
+    dim_crm_account.crm_account_focus_account,
+    dim_crm_account.crm_account_gtm_strategy,
+    dim_crm_account.crm_account_type,
+    dim_crm_account.employee_bucket,
+    dim_crm_account.employee_bucket_segment_custom,
+    dim_crm_account.employee_count_segment_custom,
+    dim_crm_account.health_number,
+    dim_crm_account.is_first_order_available,
+    mgp_final.parent_crm_account_area,
+    mgp_final.parent_crm_account_geo,
+    mgp_final.parent_crm_account_geo_pubsec_segment,
+    mgp_final.parent_crm_account_name,
+    mgp_final.parent_crm_account_region,
+    mgp_final.parent_crm_account_sales_segment,
+    dim_crm_account.parent_crm_account_territory,
+    dim_crm_account.parent_crm_account_upa_country,
+    dim_crm_account.partner_account_name,
+    CASE 
+        WHEN account_owner.is_hybrid_user = 1 
+            THEN dim_crm_account.parent_crm_account_area
+        WHEN mgp_final.close_date < today.current_fiscal_year_date
+          THEN account_owner.asm
+        WHEN UPPER(opportunity_owner.crm_user_area) = 'ALL'
+           THEN dim_crm_account.parent_crm_account_area         
+        ELSE opportunity_owner.asm
+    END                     AS report_opportunity_user_asm,
 
   --Person Data
-    rpt_l2r_campaign_interactions.behavior_score,
-    rpt_l2r_campaign_interactions.count_true_inquiry,
-    rpt_l2r_campaign_interactions.crm_person_status,
-    rpt_l2r_campaign_interactions.email_domain,
-    rpt_l2r_campaign_interactions.email_domain_type,
-    rpt_l2r_campaign_interactions.geo_custom,
-    rpt_l2r_campaign_interactions.inferred_employee_segment,
-    rpt_l2r_campaign_interactions.inferred_geo,
-    rpt_l2r_campaign_interactions.inquiry_sum,
-    rpt_l2r_campaign_interactions.is_defaulted_trial,
-    rpt_l2r_campaign_interactions.is_exclude_from_reporting,
-    rpt_l2r_campaign_interactions.is_inquiry,
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
+    mart_crm_person.behavior_score,
+    mart_crm_person.count_true_inquiry,
+    mart_crm_person.crm_person_status,
+    mart_crm_person.email_domain,
+    mart_crm_person.email_domain_type,
+    map_alternative_lead_demographics.geo_custom,
+    COALESCE(map_alternative_lead_demographics.employee_count_segment_custom, 
+      map_alternative_lead_demographics.employee_bucket_segment_custom)
+                                    AS inferred_employee_segment,
+    UPPER(map_alternative_lead_demographics.geo_custom) AS inferred_geo,
+    mart_crm_person.inquiry_sum,
+    mart_crm_person.is_defaulted_trial,
+    mart_crm_person.is_exclude_from_reporting,
+    mart_crm_person.is_inquiry,
+    mart_crm_person.is_lead_source_trial,
+    mart_crm_person.is_mql,
+    mart_crm_person.is_valuable_signup,
+    mart_crm_person.last_utm_campaign,
+    mart_crm_person.last_utm_content,
+    mart_crm_person.lead_score_classification,
+    mart_crm_person.lead_source,
+    mart_crm_person.leandata_matched_account_sales_segment,
+    mart_crm_person.partner_prospect_status,
+    mart_crm_person.person_first_country,
+    CASE
+      WHEN mart_crm_person.is_first_order_person = TRUE 
+        THEN '1. New - First Order'
+      ELSE '3. Growth'
+    END AS person_order_type,
+    mgp_final.person_sales_segment,
+    mart_crm_person.sales_segment_grouped AS person_sales_segment_grouped,
+    mart_crm_person.sales_segment_name AS person_sales_segment_name,
+    mart_crm_person.person_score,
+    mart_crm_person.person_status_change,
+    mart_crm_person.person_status_update,
+    mart_crm_person.prospect_share_status,
+    mart_crm_person.sfdc_record_type,
+    mart_crm_person.source_buckets,
+    mart_crm_person.was_converted_lead,
+    mart_crm_person.zoominfo_company_employee_count,
   
   --Campaign Data
-    rpt_l2r_campaign_interactions.alliance_partner_name,
-    rpt_l2r_campaign_interactions.bizible_salesforce_campaign,
-    rpt_l2r_campaign_interactions.budgeted_cost,
-    rpt_l2r_campaign_interactions.campaign_owner,
-    rpt_l2r_campaign_interactions.campaign_owner_manager,
+    dim_campaign.alliance_partner_name,
+    dim_campaign.bizible_salesforce_campaign,
+    fct_campaign.budgeted_cost,
+    dim_campaign.campaign_owner,
+    dim_campaign.campaign_owner_manager,
     mgp_final.campaign_region,
-    rpt_l2r_campaign_interactions.campaign_rep_role_name,
+    dim_campaign.campaign_rep_role_name,
     mgp_final.campaign_sub_region,
-    rpt_l2r_campaign_interactions.is_a_channel_partner_involved,
-    rpt_l2r_campaign_interactions.is_an_alliance_partner_involved,
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
+    dim_campaign.is_a_channel_partner_involved,
+    dim_campaign.is_an_alliance_partner_involved,
+    CASE  
+        WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
+          THEN TRUE
+          ELSE FALSE
+      END AS is_mdf_campaign,
+    parent_campaign.campaign_name     AS parent_campaign_name,
+    dim_campaign.series_campaign_name,
+    dim_campaign.sfdc_campaign_region,
+    dim_campaign.sfdc_campaign_sub_region,
 
   --Touchpoint Data
-    rpt_l2r_campaign_interactions.bizible_ad_campaign_name,
-    rpt_l2r_campaign_interactions.bizible_ad_group_name,
-    rpt_l2r_campaign_interactions.bizible_count_custom_model,
-    rpt_l2r_campaign_interactions.bizible_count_lead_creation_touch,
-    rpt_l2r_campaign_interactions.bizible_form_page_utm_asset_type,
-    rpt_l2r_campaign_interactions.bizible_form_url,
-    rpt_l2r_campaign_interactions.bizible_form_url_raw,
-    rpt_l2r_campaign_interactions.bizible_integrated_campaign_grouping,
-    rpt_l2r_campaign_interactions.bizible_landing_page,
-    rpt_l2r_campaign_interactions.bizible_landing_page_raw,
-    rpt_l2r_campaign_interactions.bizible_landing_page_utm_asset_type,
-    rpt_l2r_campaign_interactions.bizible_marketing_channel,
-    rpt_l2r_campaign_interactions.bizible_marketing_channel_path,
-    rpt_l2r_campaign_interactions.bizible_medium,
-    rpt_l2r_campaign_interactions.bizible_referrer_page,
-    rpt_l2r_campaign_interactions.bizible_referrer_page_raw,
-    rpt_l2r_campaign_interactions.bizible_touchpoint_position,
-    rpt_l2r_campaign_interactions.bizible_touchpoint_source,
-    rpt_l2r_campaign_interactions.bizible_touchpoint_type,
-    rpt_l2r_campaign_interactions.bizible_weight_custom_model,
-    rpt_l2r_campaign_interactions.bizible_weight_first_touch,
-    rpt_l2r_campaign_interactions.budget_holder,
-    rpt_l2r_campaign_interactions.channel_partner_name,
-    rpt_l2r_campaign_interactions.devrel_campaign_description,
-    rpt_l2r_campaign_interactions.devrel_campaign_influence_type,
-    rpt_l2r_campaign_interactions.devrel_campaign_type,
+    mart_crm_touchpoint.count_accepted AS accepted_sum,
+    mart_crm_touchpoint.bizible_ad_campaign_name,
+    mart_crm_touchpoint.bizible_ad_group_name,
+    mart_crm_touchpoint.bizible_count_custom_model,
+    mart_crm_touchpoint.bizible_count_lead_creation_touch,
+    mart_crm_touchpoint.bizible_form_page_utm_asset_type,
+    mart_crm_touchpoint.bizible_form_url,
+    mart_crm_touchpoint.bizible_form_url_raw,
+    mart_crm_touchpoint.bizible_integrated_campaign_grouping,
+    mart_crm_touchpoint.bizible_landing_page,
+    mart_crm_touchpoint.bizible_landing_page_raw,
+    mart_crm_touchpoint.bizible_landing_page_utm_asset_type,
+    mart_crm_touchpoint.bizible_marketing_channel,
+    mart_crm_touchpoint.bizible_marketing_channel_path,
+    mart_crm_touchpoint.bizible_medium,
+    mart_crm_touchpoint.bizible_referrer_page,
+    mart_crm_touchpoint.bizible_referrer_page_raw,
+    mart_crm_touchpoint.bizible_touchpoint_position,
+    mart_crm_touchpoint.bizible_touchpoint_source,
+    mart_crm_touchpoint.bizible_touchpoint_type,
+    mart_crm_touchpoint.bizible_weight_custom_model,
+    mart_crm_touchpoint.bizible_weight_first_touch,
+    mart_crm_touchpoint.budget_holder,
+    mart_crm_touchpoint.channel_partner_name,
+    mart_crm_touchpoint.devrel_campaign_description,
+    mart_crm_touchpoint.devrel_campaign_influence_type,
+    mart_crm_touchpoint.devrel_campaign_type,
     mgp_final.gitlab_model_net_arr,
     mgp_final.gitlab_model_weight,
-    rpt_l2r_campaign_interactions.gtm_motion,
-    rpt_l2r_campaign_interactions.integrated_budget_holder,
-    rpt_l2r_campaign_interactions.is_dg_influenced,
-    rpt_l2r_campaign_interactions.is_dg_sourced,
-    rpt_l2r_campaign_interactions.is_fmm_influenced,
-    rpt_l2r_campaign_interactions.is_fmm_sourced,
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
-    rpt_l2r_campaign_interactions.
+    mart_crm_touchpoint.gtm_motion,
+    mart_crm_touchpoint.integrated_budget_holder,
+    mart_crm_touchpoint.is_dg_influenced,
+    mart_crm_touchpoint.is_dg_sourced,
+    mart_crm_touchpoint.is_fmm_influenced,
+    mart_crm_touchpoint.is_fmm_sourced,
+    mgp_final.keystone_content_name,
+    mgp_final.keystone_gitlab_epic,
+    mgp_final.keystone_gtm,
+    mgp_final.keystone_type,
+    mgp_final.keystone_url_slug,
+    mgp_final.marketing_review_channel_grouping,
+    mart_crm_touchpoint.pre_mql_weight AS mql_sum,
+    mart_crm_touchpoint.count_net_new_accepted AS new_accepted_sum,
+    mart_crm_touchpoint.bizible_count_lead_creation_touch AS new_lead_created_sum,
+    mart_crm_touchpoint.count_net_new_mql AS new_mql_sum,
+    mgp_final.opp_touchpoint_sales_stage,
+    mart_crm_touchpoint.pipe_name,
+    mgp_final.sfdc_campaign_type,
+    mgp_final.touchpoint_offer_type,
+    mgp_final.touchpoint_offer_type_grouped,
+    mart_crm_touchpoint.touchpoint_segment,
+    mart_crm_touchpoint.touchpoint_type,
+    mgp_final.utm_allptnr,
+    mgp_final.utm_budget,
+    mgp_final.utm_campaign,
+    mart_crm_touchpoint.utm_asset_type,
+    mart_crm_touchpoint.utm_campaign_agency,
+    mart_crm_touchpoint.utm_campaign_budget,
+    mart_crm_touchpoint.utm_campaign_gtm,
+    mart_crm_touchpoint.utm_campaign_language,
+    mart_crm_touchpoint.utm_campaign_name,
+    mart_crm_touchpoint.utm_campaign_region,
+    mart_crm_touchpoint.utm_campaign_type,
+    mgp_final.utm_content,
+    mart_crm_touchpoint.utm_content_asset_type,
+    mart_crm_touchpoint.utm_content_industry,
+    mart_crm_touchpoint.utm_content_offer,
+    mgp_final.utm_medium,
+    mgp_final.utm_partnerid,
+    mgp_final.utm_source,
 
+  --User Data
+    user.user_name        AS record_owner_name,
+    user.manager_name     AS record_owner_manager,
+    user.title            AS record_owner_title,
+    user.department       AS record_owner_department,
+    user.team             AS record_owner_team,
+    manager.manager_name  AS record_owner_sales_dev_leader,
+    CASE
+        WHEN record_owner_title LIKE '%Sales Development%' 
+          OR record_owner_title LIKE '%Business Development%' 
+        THEN TRUE
+        ELSE FALSE
+    END AS is_sales_dev_owned_record
   FROM mgp_final
-  LEFT JOIN rpt_l2r_campaign_interactions
-    ON mgp_final.dim_crm_account_id=rpt_l2r_campaign_interactions.dim_crm_account_id
-      AND mgp_final.dim_crm_touchpoint_id=rpt_l2r_campaign_interactions.dim_crm_touchpoint_id
+  CROSS JOIN today
+  LEFT JOIN mart_crm_touchpoint
+    ON mgp_final.dim_crm_touchpoint_id=mart_crm_touchpoint.dim_crm_touchpoint_id
+  LEFT JOIN mart_crm_person
+    ON mgp_fmart_crm_touchpointinal.dim_crm_person_id=mart_crm_person.dim_crm_person_id
+  LEFT JOIN mart_crm_opportunity
+    ON mgp_finaol.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN map_alternative_lead_demographics
+      ON mart_crm_person.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
+  LEFT JOIN dim_date bizible_touchpoint_date
+    ON mgp_final.bizible_touchpoint_date=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date close_date
+    ON mgp_final.close_date=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date inquiry_date
+    ON mart_crm_person.true_inquiry_date_pt=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date mql_date
+    ON mart_crm_person.mql_date_latest_pt=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date opp_created_date
+    ON mgp_final.created_date=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date pipeline_created_date
+    ON mgp_final.pipeline_created_date=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_date sales_accepted_date
+    ON mgp_final.sales_accepted_date=bizible_touchpoint_date.date_day
+  LEFT JOIN dim_crm_user user
+    ON mart_crm_person.dim_crm_user_id = user.dim_crm_user_id
+  LEFT JOIN dim_crm_user manager
+    ON user.manager_id = manager.dim_crm_user_id
+  LEFT JOIN dim_campaign
+    ON mart_crm_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id
+  LEFT JOIN fct_campaign
+    ON mart_crm_touchpoint.dim_campaign_id = fct_campaign.dim_campaign_id
+  LEFT JOIN dim_campaign parent_campaign
+    ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  LEFT JOIN attribution_touchpoint_opportunity_calculations
+    ON mgp_final.dim_crm_opportunity_id=attribution_touchpoint_opportunity_calculations.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_account
+    ON mgp_final.dim_crm_account_id=dim_crm_account.dim_crm_account_id
+  LEFT JOIN dim_crm_user account_owner
+    ON dim_crm_account.dim_crm_user_id = account_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_user opportunity_owner
+    ON mart_crm_opportunity.opp_dim_crm_user_id = opportunity_owner.dim_crm_user_id
+
+
+
 
 )
 
