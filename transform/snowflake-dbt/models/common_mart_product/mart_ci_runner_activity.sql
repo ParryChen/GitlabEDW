@@ -21,11 +21,6 @@
     FROM {{ ref('fct_ci_runner_activity') }}
     LEFT JOIN dim_date
       ON fct_ci_runner_activity.ci_build_created_date_id = dim_date.date_id
-    {% if is_incremental() %}
-
-    WHERE ci_build_created_date > (SELECT MAX(ci_build_created_date) FROM {{this}})
-
-    {% endif %}
 
 ), joined AS (
 
