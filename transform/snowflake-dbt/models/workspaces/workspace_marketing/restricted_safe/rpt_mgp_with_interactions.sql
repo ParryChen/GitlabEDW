@@ -284,7 +284,7 @@ mgp_final AS (
       ELSE mart_crm_touchpoint.bizible_touchpoint_type
     END                                                                    AS bizible_touchpoint_type,
     mart_crm_touchpoint.bizible_integrated_campaign_grouping,
-    touchpoint.touchpoint_sales_stage                                      AS opp_touchpoint_sales_stage,
+    mart_crm_attribution_touchpoint.touchpoint_sales_stage                 AS opp_touchpoint_sales_stage,
     CASE
       WHEN opportunity.sales_qualified_source_name = 'SDR Generated'
         AND mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL
@@ -328,8 +328,8 @@ mgp_final AS (
     mart_crm_touchpoint.account_demographics_sales_segment                 AS person_sales_segment,
     mart_crm_touchpoint.touchpoint_offer_type,
     mart_crm_touchpoint.touchpoint_offer_type_grouped,
-    touchpoint.is_mgp_opportunity,
-    touchpoint.is_mgp_channel_based,
+    mart_crm_attribution_touchpoint.is_mgp_opportunity,
+    mart_crm_attribution_touchpoint.is_mgp_channel_based,
     mart_crm_touchpoint.keystone_content_name,
     mart_crm_touchpoint.keystone_gitlab_epic,
     mart_crm_touchpoint.keystone_gtm,
@@ -337,13 +337,13 @@ mgp_final AS (
     mart_crm_touchpoint.keystone_url_slug,
     -- Model Weights
     touchpoint.bizible_count_custom_model                                  AS custom_model_weight,
-    touchpoint.gitlab_model_weight,
-    touchpoint.time_decay_model_weight,
-    touchpoint.data_driven_model_weight,
+    mart_crm_attribution_touchpoint.gitlab_model_weight,
+    mart_crm_attribution_touchpoint.time_decay_model_weight,
+    mart_crm_attribution_touchpoint.data_driven_model_weight,
     -- Metrics
     opportunity.net_arr                                                    AS opp_net_arr,
     COALESCE(
-      touchpoint.bizible_count_custom_model,
+      mart_crm_attribution_touchpoint.bizible_count_custom_model,
       CASE
         WHEN opportunity.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
           THEN 1
@@ -351,11 +351,11 @@ mgp_final AS (
       END
     )                                                                      AS bizible_count_custom_model,
     opportunity.net_arr * bizible_count_custom_model                       AS custom_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0)
+    opportunity.net_arr * COALESCE(mart_crm_attribution_touchpoint.gitlab_model_weight, 0)
       AS gitlab_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0)
+    opportunity.net_arr * COALESCE(mart_crm_attribution_touchpoint.time_decay_model_weight, 0)
       AS time_decay_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0)
+    opportunity.net_arr * COALESCE(mart_crm_attribution_touchpoint.data_driven_model_weight, 0)
       AS data_driven_model_net_arr,
 
     -- Flags
@@ -376,11 +376,11 @@ mgp_final AS (
     opportunity.is_net_arr_closed_deal                                     AS is_net_arr_closed_deal_flag,
     opportunity.is_eligible_age_analysis                                   AS is_eligible_age_analysis_flag
   FROM opportunity_snapshot_base AS opportunity
-  LEFT JOIN mart_crm_attribution_touchpoint AS touchpoint
-    ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
+  LEFT JOIN mart_crm_attribution_touchpoint
+    ON opportunity.dim_crm_opportunity_id = mart_crm_attribution_touchpoint.dim_crm_opportunity_id
   LEFT JOIN mart_crm_touchpoint
-    ON touchpoint.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
-  WHERE touchpoint.dim_crm_buyer_touchpoint_id IS NOT NULL
+    ON mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
+  WHERE mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id IS NOT NULL
 
 ),
 
