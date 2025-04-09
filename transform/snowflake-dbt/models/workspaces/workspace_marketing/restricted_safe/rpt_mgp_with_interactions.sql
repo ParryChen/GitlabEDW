@@ -696,7 +696,6 @@ final AS (
 
     --Campaign Data
     dim_campaign.alliance_partner_name,
-    dim_campaign.bizible_salesforce_campaign,
     fct_campaign.budgeted_cost,
     dim_campaign.campaign_owner,
     dim_campaign.campaign_owner_manager,
@@ -729,6 +728,7 @@ final AS (
     mart_crm_touchpoint.bizible_medium,
     mart_crm_touchpoint.bizible_referrer_page,
     mart_crm_touchpoint.bizible_referrer_page_raw,
+    mart_crm_touchpoint.bizible_salesforce_campaign,
     mart_crm_touchpoint.bizible_touchpoint_position,
     mart_crm_touchpoint.bizible_touchpoint_source,
     mart_crm_touchpoint.bizible_touchpoint_type,
