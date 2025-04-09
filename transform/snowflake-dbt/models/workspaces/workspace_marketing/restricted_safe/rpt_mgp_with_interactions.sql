@@ -660,8 +660,8 @@ final AS (
     mart_crm_person.email_domain,
     mart_crm_person.email_domain_type,
     mart_crm_person.employee_bucket,
-    mart_crm_person.employee_bucket_segment_custom,
-    mart_crm_person.employee_count_segment_custom,
+    employee_bucket_segment_custom.employee_bucket_segment_custom,
+    employee_bucket_segment_custom.employee_count_segment_custom,
     map_alternative_lead_demographics.geo_custom,
     COALESCE(
       map_alternative_lead_demographics.employee_count_segment_custom,
