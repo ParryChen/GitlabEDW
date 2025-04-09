@@ -269,6 +269,7 @@ renamed AS (
     createdbyid AS created_by_id,
     createddate AS created_date,
     isdeleted AS is_deleted,
+    INACTIVE_LEAD__C AS is_inactive_lead,
     lastactivitydate::DATE AS last_activity_date,
     lastmodifiedbyid AS last_modified_id,
     lastmodifieddate AS last_modified_date,
