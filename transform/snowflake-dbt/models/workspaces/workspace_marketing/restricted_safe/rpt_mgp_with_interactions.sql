@@ -656,7 +656,7 @@ final AS (
     mart_crm_person.account_demographics_territory,
     mart_crm_person.account_demographics_upa_country,
     mart_crm_person.behavior_score,
-    mart_crm_person.status AS crm_person_status
+    mart_crm_person.status AS crm_person_status,
     mart_crm_person.email_domain,
     mart_crm_person.email_domain_type,
     mart_crm_person.employee_bucket,
