@@ -668,7 +668,6 @@ final AS (
       map_alternative_lead_demographics.employee_bucket_segment_custom)
       AS inferred_employee_segment,
     UPPER(map_alternative_lead_demographics.geo_custom)                 AS inferred_geo,
-    mart_crm_person.inquiry_sum,
     mart_crm_person.is_defaulted_trial,
     mart_crm_person.is_exclude_from_reporting,
     mart_crm_person.is_inquiry,
@@ -747,6 +746,7 @@ final AS (
     mgp_final.gitlab_model_weight,
     mart_crm_touchpoint.gtm_motion,
     mart_crm_touchpoint.integrated_budget_holder,
+    mart_crm_touchpoint.inquiry_sum,
     mart_crm_touchpoint.is_dg_influenced,
     mart_crm_touchpoint.is_dg_sourced,
     mart_crm_touchpoint.is_fmm_influenced,
