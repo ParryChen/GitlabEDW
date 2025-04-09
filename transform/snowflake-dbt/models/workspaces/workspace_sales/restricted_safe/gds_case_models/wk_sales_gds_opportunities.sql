@@ -284,7 +284,7 @@ upgrades AS (
 
 promo_data_actual_price AS (
   SELECT
-    mart_charge.*,
+    mart_charge.* EXCLUDE(dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
     MAX(mart_charge.quantity) OVER (PARTITION BY mart_charge.dim_subscription_id) AS actual_quantity,
