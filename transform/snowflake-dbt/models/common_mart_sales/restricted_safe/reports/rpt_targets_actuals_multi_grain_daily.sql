@@ -45,7 +45,7 @@ SELECT
   max_date.fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name,
   max_date.first_day_of_fiscal_quarter AS most_recent_snapshot_date_fiscal_quarter_date,
   max_date.day_of_fiscal_quarter AS most_recent_snapshot_date_day_of_fiscal_quarter,
-  snapshot_date.current_fiscal_quarter_name_fy,
+  snapshot_date.current_fiscal_quarter_name_fy AS TEST1,
   snapshot_date.first_day_of_fiscal_quarter,
   snapshot_date.first_day_of_fiscal_year,
   snapshot_date.first_day_of_month,
