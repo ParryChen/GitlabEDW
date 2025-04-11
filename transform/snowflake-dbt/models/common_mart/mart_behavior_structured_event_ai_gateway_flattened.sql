@@ -414,20 +414,12 @@ joined AS (
     COALESCE(
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans
-    )                                                                                                                                        AS enabled_by_oss_or_edu_rate_plan_at_event_time,
-    CASE
-      WHEN flattened_with_installation_id.enabled_by_product_deployment_type = 'GitLab.com' THEN flattened_with_installation_id.enabled_by_internal_namespace
-      WHEN flattened_with_installation_id.dim_installation_id IS NOT NULL THEN flattened_with_installation_id.enabled_by_internal_installation
-      ELSE FALSE
-    END                                                                                                                                      AS enabled_by_internal_product_entity,
+    )                                                                                                                                        AS enabled_by_oss_or_edu_rate_plan_at_event_time,  
     COALESCE(
       paid_duo_namespace.has_paid_duo_namespace,
       paid_duo_installation.has_paid_duo_installation,
       FALSE
-    )                                                                                                                                        AS is_paid_duo,
-    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
-      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE END
-      AS is_internal_usage
+    )                                                                                                                                        AS is_paid_duo
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
