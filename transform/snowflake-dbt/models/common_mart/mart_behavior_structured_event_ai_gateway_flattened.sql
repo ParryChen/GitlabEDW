@@ -69,6 +69,8 @@ sm_dedicated_duo_trials AS (
         THEN 'Duo Pro Trial'
       WHEN product_category_short = 'GitLab Duo Enterprise'
         THEN 'Duo Enterprise Trial'
+      WHEN product_category_short = 'GitLab Duo with Amazon Q'
+        THEN 'Duo with Amazon Q Trial'
     END                                                                                          AS product_rate_plan_category_general,
     dim_product_detail.product_rate_plan_name,
     dim_subscription.dim_subscription_id_original,
