@@ -22,11 +22,6 @@ base AS (
       WHEN dim_installation_id IS NOT NULL THEN 'dim_installation_id'
     END                                                       AS enabled_by_product_entity_type,
     CASE
-      WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_internal_namespace
-      WHEN dim_installation_id IS NOT NULL THEN enabled_by_internal_installation
-      ELSE FALSE
-    END                                                       AS enabled_by_internal_product_entity,
-    CASE
       WHEN enabled_by_product_tier_names_at_event_time IS NULL THEN 'No Product Tier Subscription'
       ELSE ARRAY_TO_STRING(enabled_by_product_tier_names_at_event_time, ', ')
     END                                                       AS enabled_by_product_tier,

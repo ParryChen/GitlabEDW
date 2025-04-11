@@ -1769,3 +1769,6 @@ models:
       description: ' {{ doc("model_name") }}'
     - name: model_provider
       description: ' {{ doc("model_provider") }}'
+    - name: is_internal_usage
+      description: ' {{ doc("is_internal_usage") }}'
+    
