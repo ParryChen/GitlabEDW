@@ -122,8 +122,8 @@ flattened_with_installation_id AS (
   SELECT
     flattened.*,
     dim_installation.dim_installation_id,
-    dim_installation.product_delivery_type   AS enabled_by_product_delivery_type,
-    dim_installation.product_deployment_type AS enabled_by_product_deployment_type,
+    dim_installation.product_delivery_type                              AS enabled_by_product_delivery_type,
+    dim_installation.product_deployment_type                            AS enabled_by_product_deployment_type,
     REGEXP_SUBSTR(flattened.gsc_instance_version, '(.*)[.]', 1, 1, 'e') AS major_minor_version,
     dim_installation.is_internal
   FROM flattened
@@ -141,6 +141,7 @@ installation_sub_product AS (
     map_installation_subscription_product.dim_subscription_id_original,
     map_installation_subscription_product.dim_installation_id,
     map_installation_subscription_product.dim_crm_account_id,
+    map_installation_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_rate_plan_category_general
@@ -211,6 +212,7 @@ namespace_sub_product AS (
     map_namespace_subscription_product.dim_subscription_id_original,
     map_namespace_subscription_product.dim_namespace_id,
     map_namespace_subscription_product.dim_crm_account_id,
+    map_namespace_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_rate_plan_category_general
@@ -259,6 +261,31 @@ add_on_namespace_sub_product AS (
 
 ),
 
+paid_duo_namespace AS (
+  -- This CTE identifies namespaces with paid Duo subscriptions 
+  SELECT DISTINCT
+    namespace_sub_product.date_actual,
+    namespace_sub_product.dim_namespace_id,
+    TRUE AS has_paid_duo_namespace
+  FROM namespace_sub_product
+  WHERE
+    namespace_sub_product.product_rate_plan_name ILIKE '%duo%'
+    AND namespace_sub_product.is_positive_mrr
+),
+
+paid_duo_installation AS (
+  -- This CTE identifies installations with paid Duo subscriptions 
+  SELECT DISTINCT
+    installation_sub_product.date_actual,
+    installation_sub_product.dim_installation_id,
+    TRUE AS has_paid_duo_installation
+  FROM installation_sub_product
+  WHERE
+    installation_sub_product.product_rate_plan_name ILIKE '%duo%'
+    AND installation_sub_product.is_positive_mrr
+
+),
+
 joined AS (
 
   SELECT
@@ -271,7 +298,7 @@ joined AS (
     flattened_with_installation_id.dim_installation_id,
     flattened_with_installation_id.gsc_feature_enabled_by_namespace_ids,
     flattened_with_installation_id.enabled_by_namespace_id,
-    dim_namespace.ultimate_parent_namespace_id          AS enabled_by_ultimate_parent_namespace_id,
+    dim_namespace.ultimate_parent_namespace_id                                                                                               AS enabled_by_ultimate_parent_namespace_id,
 
     -- dates
     flattened_with_installation_id.behavior_at,
@@ -279,8 +306,8 @@ joined AS (
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
     flattened_with_installation_id.host_name,
-    flattened_with_installation_id.is_internal          AS enabled_by_internal_installation,
-    dim_namespace.namespace_is_internal                 AS enabled_by_internal_namespace,
+    flattened_with_installation_id.is_internal                                                                                               AS enabled_by_internal_installation,
+    dim_namespace.namespace_is_internal                                                                                                      AS enabled_by_internal_namespace,
     flattened_with_installation_id.enabled_by_product_delivery_type,
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
@@ -295,8 +322,8 @@ joined AS (
     flattened_with_installation_id.gsc_correlation_id,
     flattened_with_installation_id.gsc_extra,
     flattened_with_installation_id.gsc_instance_version,
-    dim_app_release_major_minor.major_minor_version     AS enabled_by_major_minor_version_at_event_time,
-    dim_app_release_major_minor.major_minor_version_num AS enabled_by_major_minor_version_num_at_event_time,
+    dim_app_release_major_minor.major_minor_version                                                                                          AS enabled_by_major_minor_version_at_event_time,
+    dim_app_release_major_minor.major_minor_version_num                                                                                      AS enabled_by_major_minor_version_num_at_event_time,
     flattened_with_installation_id.interface,
     flattened_with_installation_id.client_type,
     flattened_with_installation_id.client_name,
@@ -331,11 +358,11 @@ joined AS (
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids) = 0, NULL, installation_subscription.dim_subscription_ids)
-    )                                                   AS enabled_by_dim_subscription_ids_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_subscription_ids_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids_original) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids_original),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids_original) = 0, NULL, installation_subscription.dim_subscription_ids_original)
-    )                                                   AS enabled_by_dim_subscription_ids_original_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_subscription_ids_original_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_crm_account_ids) = 0, NULL, namespace_subscription.enabled_by_dim_crm_account_ids),
@@ -344,7 +371,7 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_crm_account_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_crm_account_ids)
       ),
       ' ,'
-    )                                                   AS enabled_by_dim_crm_account_id_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_crm_account_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_crm_account_names) = 0, NULL, namespace_subscription.enabled_by_crm_account_names),
@@ -353,29 +380,29 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_crm_account_names) = 0, NULL, add_on_installation_sub_product.add_on_crm_account_names)
       ),
       ' ,'
-    )                                                   AS enabled_by_crm_account_name_at_event_time,
+    )                                                                                                                                        AS enabled_by_crm_account_name_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
       IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)
-    )                                                   AS enabled_by_product_tier_names_at_event_time,
+    )                                                                                                                                        AS enabled_by_product_tier_names_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_categories) = 0, NULL, namespace_subscription.enabled_by_product_categories),
       IFF(ARRAY_SIZE(installation_subscription.product_categories) = 0, NULL, installation_subscription.product_categories)
-    )                                                   AS enabled_by_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_subscription_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_subscription_ids)
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_dim_subscription_id_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_dim_subscription_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_product_categories) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_product_categories),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories)
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_product_at_event_time,
 
     ARRAY_TO_STRING(
       COALESCE(
@@ -383,12 +410,24 @@ joined AS (
         IFF(ARRAY_SIZE(TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general)) = 0, NULL, TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general))
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_trial_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_trial_product_at_event_time,
     COALESCE(
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans
-    )                                                   AS enabled_by_oss_or_edu_rate_plan_at_event_time
-
+    )                                                                                                                                        AS enabled_by_oss_or_edu_rate_plan_at_event_time,
+    CASE
+      WHEN flattened_with_installation_id.enabled_by_product_deployment_type = 'GitLab.com' THEN flattened_with_installation_id.enabled_by_internal_namespace
+      WHEN flattened_with_installation_id.dim_installation_id IS NOT NULL THEN flattened_with_installation_id.enabled_by_internal_installation
+      ELSE FALSE
+    END                                                                                                                                      AS enabled_by_internal_product_entity,
+    COALESCE(
+      paid_duo_namespace.has_paid_duo_namespace,
+      paid_duo_installation.has_paid_duo_installation,
+      FALSE
+    )                                                                                                                                        AS is_paid_duo,
+    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
+      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE END
+      AS is_internal_usage
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
@@ -413,6 +452,12 @@ joined AS (
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
       AND flattened_with_installation_id.behavior_at::DATE = add_on_sm_trial.date_actual::DATE
+  LEFT JOIN paid_duo_namespace
+    ON flattened_with_installation_id.enabled_by_namespace_id = paid_duo_namespace.dim_namespace_id
+      AND flattened_with_installation_id.behavior_at::DATE = paid_duo_namespace.date_actual::DATE
+  LEFT JOIN paid_duo_installation
+    ON flattened_with_installation_id.dim_installation_id = paid_duo_installation.dim_installation_id
+      AND flattened_with_installation_id.behavior_at::DATE = paid_duo_installation.date_actual::DATE
 
 )
 

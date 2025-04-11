@@ -4724,6 +4724,12 @@ Type of exector for CI runners, mapped to text values based on the Product team'
 
 {% enddocs %}
 
+{% docs is_internal_usage %}
+
+Identifies whether the event qualifies as internal usage. It first determines if the usage comes from an internal entity by checking either the internal namespace status (for GitLab.com) or internal installation status (for self-managed instances). Then, it combines this with the user's GitLab team member status while explicitly excluding cases where a Duo add-on subscription exists. 
+
+{% enddocs %}
+
 {% docs hostname %}
 
 The hostname of the self-managed GitLab instance.
