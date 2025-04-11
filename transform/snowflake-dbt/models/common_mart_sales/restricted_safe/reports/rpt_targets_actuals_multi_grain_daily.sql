@@ -39,11 +39,20 @@ final AS (
 
 )
 
-SELECT final.*,
-  fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name_fy,
-  fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name,
-  first_day_of_fiscal_quarter AS most_recent_snapshot_date_fiscal_quarter_date,
-  day_of_fiscal_quarter AS most_recent_snapshot_date_day_of_fiscal_quarter
+SELECT 
+  final.*,
+  max_date.fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name_fy,
+  max_date.fiscal_quarter_name_fy AS most_recent_snapshot_date_fiscal_quarter_name,
+  max_date.first_day_of_fiscal_quarter AS most_recent_snapshot_date_fiscal_quarter_date,
+  max_date.day_of_fiscal_quarter AS most_recent_snapshot_date_day_of_fiscal_quarter,
+  snapshot_date.current_fiscal_quarter_name_fy AS TEST1,
+  snapshot_date.first_day_of_fiscal_quarter,
+  snapshot_date.first_day_of_fiscal_year,
+  snapshot_date.first_day_of_month,
+  snapshot_date.quarter_actual,
+  snapshot_date.fiscal_year
 FROM final
-LEFT JOIN {{ ref('dim_date') }} dim_date
-ON final.max_snapshot_date = dim_date.date_actual
+LEFT JOIN {{ ref('dim_date') }} max_date
+  ON final.max_snapshot_date = max_date.date_actual
+LEFT JOIN {{ ref('dim_date') }} snapshot_date
+  ON final.snapshot_date = snapshot_date.date_actual
