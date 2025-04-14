@@ -450,7 +450,7 @@ linear_base AS ( --the number of touches a given opp has in total
 ga_session_base AS (
 
   SELECT DISTINCT 
-    dim_crm_person.sfdc_record_id,
+    fct_crm_person.sfdc_record_id,
     wk_google_analytics_4_events.ga_session_id,
     wk_google_analytics_4_events.event_timestamp::DATE AS event_date,
     regexp_replace(variant__event_params['content'], '^"|"$', '') AS content, 
@@ -465,8 +465,8 @@ ga_session_base AS (
     ) AS landing_page_raw,
     RTRIM(landing_page_raw,'/') AS landing_page
   FROM wk_google_analytics_4_events
-  LEFT JOIN dim_crm_person
-      ON wk_google_analytics_4_events.user_pseudo_id=dim_crm_person.ga_client_id
+  LEFT JOIN fct_crm_person
+      ON wk_google_analytics_4_events.user_pseudo_id=fct_crm_person.ga_client_id
 
 ),
 
