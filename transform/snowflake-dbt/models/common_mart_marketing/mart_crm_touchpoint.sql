@@ -364,8 +364,6 @@
     SELECT *
     FROM post_mql_tps
 
-), ga_session_base AS (
-
   ), bizible_person_touchpoint_base AS (
 
   SELECT DISTINCT 
