@@ -300,7 +300,7 @@ joined AS (
     flattened_with_installation_id.dim_installation_id,
     flattened_with_installation_id.gsc_feature_enabled_by_namespace_ids,
     flattened_with_installation_id.enabled_by_namespace_id,
-    dim_namespace.ultimate_parent_namespace_id                                                                                               AS enabled_by_ultimate_parent_namespace_id,
+    dim_namespace.ultimate_parent_namespace_id          AS enabled_by_ultimate_parent_namespace_id,
 
     -- dates
     flattened_with_installation_id.behavior_at,
@@ -308,8 +308,8 @@ joined AS (
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
     flattened_with_installation_id.host_name,
-    flattened_with_installation_id.is_internal                                                                                               AS enabled_by_internal_installation,
-    dim_namespace.namespace_is_internal                                                                                                      AS enabled_by_internal_namespace,
+    flattened_with_installation_id.is_internal          AS enabled_by_internal_installation,
+    dim_namespace.namespace_is_internal                 AS enabled_by_internal_namespace,
     flattened_with_installation_id.enabled_by_product_delivery_type,
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
@@ -324,8 +324,8 @@ joined AS (
     flattened_with_installation_id.gsc_correlation_id,
     flattened_with_installation_id.gsc_extra,
     flattened_with_installation_id.gsc_instance_version,
-    dim_app_release_major_minor.major_minor_version                                                                                          AS enabled_by_major_minor_version_at_event_time,
-    dim_app_release_major_minor.major_minor_version_num                                                                                      AS enabled_by_major_minor_version_num_at_event_time,
+    dim_app_release_major_minor.major_minor_version     AS enabled_by_major_minor_version_at_event_time,
+    dim_app_release_major_minor.major_minor_version_num AS enabled_by_major_minor_version_num_at_event_time,
     flattened_with_installation_id.interface,
     flattened_with_installation_id.client_type,
     flattened_with_installation_id.client_name,
@@ -360,11 +360,11 @@ joined AS (
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids) = 0, NULL, installation_subscription.dim_subscription_ids)
-    )                                                                                                                                        AS enabled_by_dim_subscription_ids_at_event_time,
+    )                                                   AS enabled_by_dim_subscription_ids_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids_original) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids_original),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids_original) = 0, NULL, installation_subscription.dim_subscription_ids_original)
-    )                                                                                                                                        AS enabled_by_dim_subscription_ids_original_at_event_time,
+    )                                                   AS enabled_by_dim_subscription_ids_original_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_crm_account_ids) = 0, NULL, namespace_subscription.enabled_by_dim_crm_account_ids),
@@ -373,7 +373,7 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_crm_account_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_crm_account_ids)
       ),
       ' ,'
-    )                                                                                                                                        AS enabled_by_dim_crm_account_id_at_event_time,
+    )                                                   AS enabled_by_dim_crm_account_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_crm_account_names) = 0, NULL, namespace_subscription.enabled_by_crm_account_names),
@@ -382,29 +382,29 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_crm_account_names) = 0, NULL, add_on_installation_sub_product.add_on_crm_account_names)
       ),
       ' ,'
-    )                                                                                                                                        AS enabled_by_crm_account_name_at_event_time,
+    )                                                   AS enabled_by_crm_account_name_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
       IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)
-    )                                                                                                                                        AS enabled_by_product_tier_names_at_event_time,
+    )                                                   AS enabled_by_product_tier_names_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_categories) = 0, NULL, namespace_subscription.enabled_by_product_categories),
       IFF(ARRAY_SIZE(installation_subscription.product_categories) = 0, NULL, installation_subscription.product_categories)
-    )                                                                                                                                        AS enabled_by_product_at_event_time,
+    )                                                   AS enabled_by_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_subscription_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_subscription_ids)
       ),
       ' ,'
-    )                                                                                                                                        AS enabled_by_add_on_dim_subscription_id_at_event_time,
+    )                                                   AS enabled_by_add_on_dim_subscription_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_product_categories) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_product_categories),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories)
       ),
       ' ,'
-    )                                                                                                                                        AS enabled_by_add_on_product_at_event_time,
+    )                                                   AS enabled_by_add_on_product_at_event_time,
 
     ARRAY_TO_STRING(
       COALESCE(
@@ -412,16 +412,16 @@ joined AS (
         IFF(ARRAY_SIZE(TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general)) = 0, NULL, TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general))
       ),
       ' ,'
-    )                                                                                                                                        AS enabled_by_add_on_trial_product_at_event_time,
+    )                                                   AS enabled_by_add_on_trial_product_at_event_time,
     COALESCE(
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans
-    )                                                                                                                                        AS enabled_by_oss_or_edu_rate_plan_at_event_time,  
+    )                                                   AS enabled_by_oss_or_edu_rate_plan_at_event_time,
     COALESCE(
       paid_duo_namespace.has_paid_duo_namespace,
       paid_duo_installation.has_paid_duo_installation,
       FALSE
-    )                                                                                                                                        AS is_paid_duo
+    )                                                   AS is_paid_duo
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
