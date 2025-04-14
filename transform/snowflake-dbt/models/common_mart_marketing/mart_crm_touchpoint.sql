@@ -10,6 +10,7 @@
     ('dim_crm_person','dim_crm_person'),
     ('fct_crm_person', 'fct_crm_person'),
     ('dim_crm_account','dim_crm_account'),
+    ('wk_google_analytics_4_events','wk_google_analytics_4_events'),
     ('dim_crm_user','dim_crm_user')
 ]) }}
 
@@ -363,14 +364,56 @@
     SELECT *
     FROM post_mql_tps
 
+), ga_session_base AS (
+
+  ), bizible_person_touchpoint_base AS (
+
+  SELECT DISTINCT 
+    bizible_person_touchpoint_source.*,
+    LOWER(bizible_form_url) AS bizible_form_url_prep,
+    REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
+    pathfactory_content_type,
+    prep_campaign.type
+  FROM bizible_person_touchpoint_source
+  LEFT JOIN {{ ref('sheetload_bizible_to_pathfactory_mapping') }}  
+    ON bizible_form_url_clean=bizible_url
+  LEFT JOIN {{ ref('prep_campaign') }}
+      ON bizible_person_touchpoint_source.campaign_id = prep_campaign.dim_campaign_id
+
+), ga_session_base AS (
+
+  SELECT DISTINCT 
+    dim_crm_person.sfdc_record_id,
+    wk_google_analytics_4_events.ga_session_id,
+    wk_google_analytics_4_events.event_timestamp::DATE AS event_date,
+    regexp_replace(variant__event_params['content'], '^"|"$', '') AS content, 
+    regexp_replace(
+        regexp_replace(
+            split_part(wk_google_analytics_4_events.page_location, '?', 1),
+            '^https?://',
+            ''
+        ),
+        '/(fr-fr|it-it|ja-jp|pt-br|de-de|es)/',
+        '/'
+    ) AS landing_page_raw,
+    RTRIM(landing_page_raw,'/') AS landing_page
+  FROM wk_google_analytics_4_events
+  LEFT JOIN dim_crm_person
+      ON wk_google_analytics_4_events.user_pseudo_id=dim_crm_person.ga_client_id
+
 ),final AS (
 
   SELECT 
     joined.*,
-    mql_weighted_tps.pre_mql_weight
+    mql_weighted_tps.pre_mql_weight,
+    ga_session_base.ga_session_id
   FROM joined
-  LEFT JOIN mql_weighted_tps 
+  LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
+  LEFT JOIN ga_session_base
+    ON ga_session_base.landing_page=joined.bizible_landing_page
+        AND ga_session_base.event_date=joined.bizible_touchpoint_date
+        AND ga_session_base.sfdc_record_id=joined.sfdc_record_id
   WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )
