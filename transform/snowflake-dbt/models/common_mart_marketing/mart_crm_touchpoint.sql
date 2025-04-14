@@ -11,6 +11,7 @@
     ('fct_crm_person', 'fct_crm_person'),
     ('dim_crm_account','dim_crm_account'),
     ('wk_google_analytics_4_events','wk_google_analytics_4_events'),
+    ('sheetload_bizible_to_pathfactory_mapping','sheetload_bizible_to_pathfactory_mapping'),
     ('dim_crm_user','dim_crm_user')
 ]) }}
 
@@ -371,12 +372,12 @@
     LOWER(bizible_form_url) AS bizible_form_url_prep,
     REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
     pathfactory_content_type,
-    prep_campaign.type
+    dim_campaign.type
   FROM joined
-  LEFT JOIN {{ ref('sheetload_bizible_to_pathfactory_mapping') }}  
+  LEFT JOIN sheetload_bizible_to_pathfactory_mapping
     ON bizible_form_url_clean=bizible_url
-  LEFT JOIN {{ ref('prep_campaign') }}
-      ON joined.campaign_id = prep_campaign.dim_campaign_id
+  LEFT JOIN dim_campaign
+      ON joined.campaign_id = dim_campaign.dim_campaign_id
 
 ), ga_session_base AS (
 
@@ -411,11 +412,11 @@
   LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
   LEFT JOIN pathfactory_content_type_base
-    joined.dim_crm_touchpoint_id=pathfactory_content_type_base.dim_crm_touchpoint_id
+    ON joined.dim_crm_touchpoint_id=pathfactory_content_type_base.dim_crm_touchpoint_id
   LEFT JOIN ga_session_base
-    ON ga_session_base.landing_page=joined.bizible_landing_page
-        AND ga_session_base.event_date=joined.bizible_touchpoint_date
-        AND ga_session_base.sfdc_record_id=joined.sfdc_record_id
+    ON joined.bizible_landing_page=ga_session_base.landing_page
+        AND joined.bizible_touchpoint_date=ga_session_base.event_date
+        AND joined.sfdc_record_id=ga_session_base.sfdc_record_id
   WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )
