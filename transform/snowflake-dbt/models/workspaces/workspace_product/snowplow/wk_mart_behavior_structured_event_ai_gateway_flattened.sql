@@ -29,8 +29,8 @@
 up_events AS (
 
   SELECT
-    fct_behavior_structured_event.* EXCLUDE(feature_category),
-    fct_behavior_structured_event.feature_category             AS feature_category_at_event_time,
+    fct_behavior_structured_event.* EXCLUDE (feature_category),
+    fct_behavior_structured_event.feature_category AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -46,14 +46,14 @@ up_events AS (
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN dim_ai_gateway_unit_primitives
-    ON dim_ai_gateway_unit_primitives.unit_primitive_name = dim_behavior_event.unit_primitive
+    ON dim_behavior_event.unit_primitive = dim_ai_gateway_unit_primitives.unit_primitive_name
 
-/* 
-Filters:
-- first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
-- event_action indicates it is a unit primitive
-- event occurred in AI Gateway
-*/
+  /*
+  Filters:
+  - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
+  - event_action indicates it is a unit primitive
+  - event occurred in AI Gateway
+  */
   WHERE behavior_at >= '2024-08-03'
     AND event_action LIKE 'request_%'
     AND app_id = 'gitlab_ai_gateway'
