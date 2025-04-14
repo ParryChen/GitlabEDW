@@ -3,14 +3,52 @@
     unique_key="opportunity_daily_snapshot_aggregate_pk"
 ) }}
 
-WITH actuals AS (
+{{ simple_cte([
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path')
+]) }},
+
+actuals AS (
 
   SELECT * 
-  FROM {{ ref('fct_crm_opportunity_daily_snapshot') }}
+  FROM {{ ref('fct_crm_opportunity_daily_snapshot', v=2) }}
   
   {% if is_incremental() %}
     WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
   {% endif %}
+
+),
+
+
+combined_data AS (
+
+  SELECT
+    actuals.*,
+    dim_crm_opportunity_deal.deal_path,
+    dim_crm_opportunity_deal.deal_category,
+    dim_crm_opportunity_deal.deal_group,
+    dim_crm_opportunity_deal.deal_size,
+    dim_crm_opportunity_deal.calculated_deal_size,
+    dim_crm_opportunity_deal.deal_path_engagement,
+    dim_crm_opportunity_deal.opportunity_deal_size,
+    
+    dim_crm_opportunity_source_and_path.sales_qualified_source,
+    dim_crm_opportunity_source_and_path.sales_qualified_source_grouped,
+    dim_crm_opportunity_source_and_path.subscription_type,
+    dim_crm_opportunity_source_and_path.sales_path,
+    
+    dim_crm_opportunity_flags.is_stage_1_plus,
+    dim_crm_opportunity_flags.is_stage_3_plus,
+    dim_crm_opportunity_flags.is_stage_4_plus
+    
+  FROM actuals
+  LEFT JOIN dim_crm_opportunity_flags
+    ON actuals.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_crm_opportunity_deal
+    ON actuals.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+  LEFT JOIN dim_crm_opportunity_source_and_path
+    ON actuals.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
 
 ),
 
@@ -21,13 +59,13 @@ final AS (
     {{ dbt_utils.generate_surrogate_key([
       'snapshot_id',
       'dim_crm_current_account_set_hierarchy_sk',
-      'order_type',
-      'order_type_grouped',
       'stage_name',
-      'deal_path',
       'subscription_type',
+      'deal_path',
       'sales_qualified_source',
       'sales_qualified_source_grouped',
+      'order_type',
+      'order_type_grouped',
       'close_fiscal_quarter_date',
       'close_fiscal_quarter_name_for_pipegen_grouping',
       'created_fiscal_quarter_date',
@@ -102,6 +140,7 @@ final AS (
     SUM(closed_deals_in_snapshot_quarter)                              AS closed_deals_in_snapshot_quarter,
     SUM(closed_net_arr_in_snapshot_quarter)                            AS closed_net_arr_in_snapshot_quarter,
 
+    -- First order-specific metrics
     SUM(first_order_open_1plus_saos_in_snapshot_quarter)               AS first_order_open_1plus_saos_in_snapshot_quarter,
     SUM(first_order_open_3plus_saos_in_snapshot_quarter)               AS first_order_open_3plus_saos_in_snapshot_quarter,
     SUM(first_order_open_4plus_saos_in_snapshot_quarter)               AS first_order_open_4plus_saos_in_snapshot_quarter,
@@ -112,10 +151,20 @@ final AS (
     SUM(first_order_open_4plus_pipeline_in_snapshot_quarter)           AS first_order_open_4plus_pipeline_in_snapshot_quarter,
     SUM(first_order_pipeline_generated_in_snapshot_quarter)            AS first_order_pipeline_generated_in_snapshot_quarter,
     SUM(first_order_bookings_in_snapshot_quarter)                      AS first_order_bookings_in_snapshot_quarter,
+    SUM(first_order_open_1plus_saos)                                   AS first_order_open_1plus_saos,
+    SUM(first_order_open_3plus_saos)                                   AS first_order_open_3plus_saos,
+    SUM(first_order_open_4plus_saos)                                   AS first_order_open_4plus_saos,
+    SUM(first_order_saos_generated)                                    AS first_order_saos_generated,
+    SUM(first_order_booked_deals)                                      AS first_order_booked_deals,
+    SUM(first_order_open_1plus_pipeline)                               AS first_order_open_1plus_pipeline,
+    SUM(first_order_open_3plus_pipeline)                               AS first_order_open_3plus_pipeline,
+    SUM(first_order_open_4plus_pipeline)                               AS first_order_open_4plus_pipeline,
+    SUM(first_order_pipeline_generated)                                AS first_order_pipeline_generated,
+    SUM(first_order_bookings)                                          AS first_order_bookings,
 
     -- Additive fields
-    SUM(net_incremental_acv)                                           AS net_incremental_acv,
-    SUM(incremental_acv)                                               AS incremental_acv,
+    SUM(net_iacv)                                                      AS net_iacv,
+    SUM(iacv)                                                          AS iacv,
     SUM(created_in_snapshot_quarter_net_arr)                           AS created_in_snapshot_quarter_net_arr,
     SUM(created_in_snapshot_quarter_deal_count)                        AS created_in_snapshot_quarter_deal_count,
     SUM(opportunity_based_iacv_to_net_arr_ratio)                       AS opportunity_based_iacv_to_net_arr_ratio,
@@ -170,19 +219,8 @@ final AS (
     SUM(positive_open_deal_count)                                      AS positive_open_deal_count,
     SUM(positive_open_net_arr)                                         AS positive_open_net_arr,
     SUM(closed_deals)                                                  AS closed_deals,
-    SUM(closed_net_arr)                                                AS closed_net_arr,
-
-    SUM(first_order_open_1plus_saos)                                   AS first_order_open_1plus_saos,
-    SUM(first_order_open_3plus_saos)                                   AS first_order_open_3plus_saos,
-    SUM(first_order_open_4plus_saos)                                   AS first_order_open_4plus_saos,
-    SUM(first_order_saos_generated)                                    AS first_order_saos_generated,
-    SUM(first_order_booked_deals)                                      AS first_order_booked_deals,
-    SUM(first_order_open_1plus_pipeline)                               AS first_order_open_1plus_pipeline,
-    SUM(first_order_open_3plus_pipeline)                               AS first_order_open_3plus_pipeline,
-    SUM(first_order_open_4plus_pipeline)                               AS first_order_open_4plus_pipeline,
-    SUM(first_order_pipeline_generated)                                AS first_order_pipeline_generated,
-    SUM(first_order_bookings)                                          AS first_order_bookings  
-  FROM actuals
+    SUM(closed_net_arr)                                                AS closed_net_arr
+  FROM combined_data
   GROUP BY ALL
 
 )
