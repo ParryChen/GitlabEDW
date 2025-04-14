@@ -13,66 +13,67 @@
 
 base AS (
 
-  SELECT
-    e.*,
-    behavior_at::DATE                                         AS behavior_date,
-    CASE
-      WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_ultimate_parent_namespace_id::VARCHAR
-      WHEN dim_installation_id IS NOT NULL THEN dim_installation_id
-    END                                                       AS enabled_by_product_entity_id,
-    CASE
-      WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN 'ultimate_parent_namespace_id'
-      WHEN dim_installation_id IS NOT NULL THEN 'dim_installation_id'
-    END                                                       AS enabled_by_product_entity_type,
-    CASE
-      WHEN enabled_by_product_tier_names_at_event_time IS NULL THEN 'No Product Tier Subscription'
-      ELSE ARRAY_TO_STRING(enabled_by_product_tier_names_at_event_time, ', ')
-    END                                                       AS enabled_by_product_tier,
-    CASE
-      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
-      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
-    END                                                       AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
-    CASE
-      WHEN duo_subscriptions_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscriptions_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
-      WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
-      ELSE 'None'
-    END                                                       AS enabled_by_duo_add_on_detail,
-    CASE
-      WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
-      ELSE 'None'
-    END                                                       AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
-    -- returning usage prep calculations below
-    DENSE_RANK()
-      OVER (
-        PARTITION BY gitlab_global_user_id
-        ORDER BY behavior_date
-      )
-      AS any_ai_gw_usage_day_n,
-    LAG(behavior_date)
-      OVER (
-        PARTITION BY gitlab_global_user_id
-        ORDER BY behavior_date
-      )
-      AS any_ai_gw_last_usage_date,
-    DATEDIFF('day', any_ai_gw_last_usage_date, behavior_date)
-      AS days_since_last_any_ai_gw_usage,
-    DENSE_RANK()
-      OVER (
-        PARTITION BY gitlab_global_user_id, unit_primitive
-        ORDER BY behavior_date
-      )
-      AS up_usage_day_n,
-    LAG(behavior_date)
-      OVER (
-        PARTITION BY gitlab_global_user_id, unit_primitive
-        ORDER BY behavior_date
-      )
-      AS up_last_usage_date,
-    DATEDIFF('day', up_last_usage_date, behavior_date)
-      AS days_since_last_up_usage
-  FROM wk_mart_behavior_structured_event_ai_gateway_flattened AS e
+    SELECT 
+        e.*
+        EXCLUDE(created_by, updated_by, model_created_date, model_updated_date, dbt_created_at, dbt_updated_at),
+        behavior_at::DATE AS behavior_date,
+        CASE
+            WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_ultimate_parent_namespace_id::VARCHAR
+            WHEN dim_installation_id IS NOT NULL THEN dim_installation_id
+        END AS enabled_by_product_entity_id,
+        CASE
+            WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN 'ultimate_parent_namespace_id'
+            WHEN dim_installation_id IS NOT NULL THEN 'dim_installation_id'
+        END AS enabled_by_product_entity_type,
+        CASE
+            WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_internal_namespace
+            WHEN dim_installation_id IS NOT NULL THEN enabled_by_internal_installation
+            ELSE FALSE
+        END AS enabled_by_internal_product_entity,
+        CASE 
+            WHEN enabled_by_product_tier_names_at_event_time IS NULL THEN 'No Product Tier Subscription' 
+            ELSE ARRAY_TO_STRING(enabled_by_product_tier_names_at_event_time, ', ')
+        END AS enabled_by_product_tier,
+        CASE
+            WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
+            WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
+            WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Subscription'
+            ELSE NULL
+        END AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
+        CASE 
+            WHEN duo_subscriptions_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscriptions_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
+            WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
+            WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
+            ELSE 'None'
+        END AS enabled_by_duo_add_on_detail,
+            CASE 
+            WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
+            WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
+            ELSE 'None'
+        END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
+        -- returning usage prep calculations below
+        DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id 
+                      ORDER BY behavior_date) 
+            AS any_ai_gw_usage_day_n,
+        LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id 
+                           ORDER BY behavior_date) 
+            AS any_ai_gw_last_usage_date, 
+        DATEDIFF('day', any_ai_gw_last_usage_date, behavior_date) 
+            AS days_since_last_any_ai_gw_usage,
+        DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
+                      ORDER BY behavior_date) 
+            AS up_usage_day_n,
+        LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
+                           ORDER BY behavior_date) 
+            AS up_last_usage_date, 
+        DATEDIFF('day', up_last_usage_date, behavior_date) 
+            AS days_since_last_up_usage,
+        -- Using standard methodology to identify internal usage
+        CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
+         WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE 
+         ELSE null END
+      AS is_internal_usage_any
+    FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
 
 ),
 
