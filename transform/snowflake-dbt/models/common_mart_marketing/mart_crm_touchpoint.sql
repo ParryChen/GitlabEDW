@@ -371,8 +371,7 @@
     joined.*,
     LOWER(bizible_form_url) AS bizible_form_url_prep,
     REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
-    pathfactory_content_type,
-    dim_campaign.type
+    pathfactory_content_type
   FROM joined
   LEFT JOIN sheetload_bizible_to_pathfactory_mapping
     ON bizible_form_url_clean=bizible_url
@@ -406,8 +405,7 @@
     joined.*,
     mql_weighted_tps.pre_mql_weight,
     ga_session_base.ga_session_id,
-    pathfactory_content_type_base.pathfactory_content_type,
-    pathfactory_content_type_base.type AS sfdc_campaign_type
+    pathfactory_content_type_base.pathfactory_content_type
   FROM joined
   LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
