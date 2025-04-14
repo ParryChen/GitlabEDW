@@ -364,19 +364,19 @@
     SELECT *
     FROM post_mql_tps
 
-  ), bizible_person_touchpoint_base AS (
+  ), pathfactory_content_type_base AS (
 
   SELECT DISTINCT 
-    bizible_person_touchpoint_source.*,
+    joined.*,
     LOWER(bizible_form_url) AS bizible_form_url_prep,
     REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
     pathfactory_content_type,
     prep_campaign.type
-  FROM bizible_person_touchpoint_source
+  FROM joined
   LEFT JOIN {{ ref('sheetload_bizible_to_pathfactory_mapping') }}  
     ON bizible_form_url_clean=bizible_url
   LEFT JOIN {{ ref('prep_campaign') }}
-      ON bizible_person_touchpoint_source.campaign_id = prep_campaign.dim_campaign_id
+      ON joined.campaign_id = prep_campaign.dim_campaign_id
 
 ), ga_session_base AS (
 
@@ -404,10 +404,14 @@
   SELECT 
     joined.*,
     mql_weighted_tps.pre_mql_weight,
-    ga_session_base.ga_session_id
+    ga_session_base.ga_session_id,
+    pathfactory_content_type_base.pathfactory_content_type,
+    pathfactory_content_type_base.type AS sfdc_campaign_type
   FROM joined
   LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
+  LEFT JOIN pathfactory_content_type_base
+    joined.dim_crm_touchpoint_id=pathfactory_content_type_base.dim_crm_touchpoint_id
   LEFT JOIN ga_session_base
     ON ga_session_base.landing_page=joined.bizible_landing_page
         AND ga_session_base.event_date=joined.bizible_touchpoint_date
