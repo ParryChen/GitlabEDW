@@ -1,10 +1,13 @@
+-- THIS MODEL WILL BE DEPRECATED
+-- PLEASE USE RPT_AI_GATEWAY_EVENTS_FLATTENED_WITH_FEATURES INSTEAD
+
 {{ config(
     materialized='table',
     tags=["mnpi_exception", "product"]
 ) }}
 
 {{ simple_cte([
-    ('mart_behavior_structured_event_ai_gateway_flattened','mart_behavior_structured_event_ai_gateway_flattened')
+    ('wk_mart_behavior_structured_event_ai_gateway_flattened','wk_mart_behavior_structured_event_ai_gateway_flattened')
     ])
 }},
 
@@ -69,7 +72,7 @@ base AS (
       AS up_last_usage_date,
     DATEDIFF('day', up_last_usage_date, behavior_date)
       AS days_since_last_up_usage
-  FROM mart_behavior_structured_event_ai_gateway_flattened AS e
+  FROM wk_mart_behavior_structured_event_ai_gateway_flattened AS e
 
 ),
 
