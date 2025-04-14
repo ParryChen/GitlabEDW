@@ -13,6 +13,7 @@ WITH prep_crm_opportunity AS (
     SELECT DISTINCT
 
       deal_path,
+      deal_path_live,
       opportunity_deal_size,
       deal_category,
       deal_group,
@@ -36,6 +37,7 @@ unioned AS (
   SELECT
   MD5('-1')                                                                 AS dim_crm_opportunity_deal_sk,
   'Missing deal_path'                                                       AS deal_path,
+  'Missing deal_path_live'                                                  AS deal_path_live,
   'Missing opportunity_deal_size'                                           AS opportunity_deal_size,
   'Missing deal_category'                                                   AS deal_category,
   'Missing deal_group'                                                      AS deal_group,

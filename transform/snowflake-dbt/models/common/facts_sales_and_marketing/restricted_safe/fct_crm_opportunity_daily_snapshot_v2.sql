@@ -37,6 +37,7 @@ prep_crm_opportunity AS (
     AND dbt_updated_at >= (CURRENT_DATE - 1)
 
     {% endif %}
+    LIMIT 1000
 
 ),
 
@@ -46,8 +47,18 @@ final AS (
     -- Primary Key 
     prep_crm_opportunity.crm_opportunity_snapshot_id,
 
-    -- Foreign Keys
+    -- Snapshot main fields
     prep_crm_opportunity.snapshot_id,
+    prep_crm_opportunity.snapshot_date,
+    prep_crm_opportunity.snapshot_month,
+    prep_crm_opportunity.snapshot_fiscal_year,
+    prep_crm_opportunity.snapshot_fiscal_quarter_name,
+    prep_crm_opportunity.snapshot_fiscal_quarter_date,
+    prep_crm_opportunity.snapshot_day_of_fiscal_quarter_normalised,
+    prep_crm_opportunity.snapshot_day_of_fiscal_year_normalised,
+    prep_crm_opportunity.snapshot_last_day_of_fiscal_quarter,
+
+    -- Foreign Keys
     prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
@@ -175,7 +186,7 @@ final AS (
     END                                                                                 AS dim_crm_current_account_set_role_level_5_id,
 
     -- Key Process Dates
-    created_date_id,
+    {# created_date_id,
     prep_crm_opportunity.created_date,
     sales_accepted_date_id,
     prep_crm_opportunity.sales_accepted_date,
@@ -189,7 +200,39 @@ final AS (
     subscription_start_date_id,
     subscription_end_date_id,
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
-    {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
+    {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id, #}
+
+    prep_crm_opportunity.created_date_id,
+    prep_crm_opportunity.sales_accepted_date_id,
+    prep_crm_opportunity.close_date_id,
+ 
+
+    prep_crm_opportunity.last_activity_date_id,
+    prep_crm_opportunity.sales_last_activity_date_id,
+    prep_crm_opportunity.subscription_start_date_id,
+    prep_crm_opportunity.subscription_end_date_id,
+    prep_crm_opportunity.sales_qualified_date_id,
+    prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.close_fiscal_quarter_name,
+    prep_crm_opportunity.close_day_of_fiscal_quarter_normalised,
+    prep_crm_opportunity.close_fiscal_year,
+    prep_crm_opportunity.arr_created_date_id,
+    prep_crm_opportunity.arr_created_date,
+    prep_crm_opportunity.arr_created_fiscal_quarter_name,
+    prep_crm_opportunity.arr_created_fiscal_quarter_date,
+    prep_crm_opportunity.created_fiscal_quarter_name,
+    prep_crm_opportunity.created_fiscal_quarter_date,
+    prep_crm_opportunity.subscription_start_date_fiscal_quarter_name,
+    prep_crm_opportunity.subscription_start_date_fiscal_quarter_date,
+    {# prep_crm_opportunity.segment_order_type_iacv_to_net_arr_ratio,
+    prep_crm_opportunity.opportunity_based_iacv_to_net_arr_ratio,
+    prep_crm_opportunity.calculated_from_ratio_net_arr,
+    prep_crm_opportunity.net_arr, #}
+    {# prep_crm_opportunity.landing_quarter_relative_to_arr_created_date,
+    prep_crm_opportunity.landing_quarter_relative_to_snapshot_date, #}
+    {# prep_crm_opportunity.snapshot_to_close_diff,
+    prep_crm_opportunity.arr_created_to_close_diff, #}
+
 
     -- Stage info 
     stage_name,
@@ -315,6 +358,12 @@ final AS (
     prep_crm_opportunity.first_order_pipeline_generated,
     prep_crm_opportunity.first_order_bookings,
 
+    prep_crm_opportunity.order_type,
+    prep_crm_opportunity.order_type_current,
+    prep_crm_opportunity.order_type_grouped,
+    prep_crm_opportunity.order_type_live,
+    prep_crm_opportunity.order_type_grouped_live,
+
     -- Deal & Logo Counts
     new_logo_count,
     calculated_deal_count,
@@ -346,6 +395,7 @@ final AS (
     closed_buckets,
     count_campaigns,
     count_crm_attribution_touchpoints,
+    probability,
 
   -- SA Specific Metrics
     number_of_sa_activity_tasks,

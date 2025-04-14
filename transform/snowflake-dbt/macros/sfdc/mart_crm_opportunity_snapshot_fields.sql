@@ -32,7 +32,7 @@ dim_crm_opportunity AS (
   SELECT *
   FROM {{ ref('dim_crm_opportunity', v=2) }}
 
-)
+),
 
 dates_fields_for_opportunities AS (
 

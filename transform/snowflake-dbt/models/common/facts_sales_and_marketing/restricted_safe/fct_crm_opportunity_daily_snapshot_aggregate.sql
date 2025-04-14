@@ -9,6 +9,13 @@
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path')
 ]) }},
 
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
+
 actuals AS (
 
   SELECT * 
@@ -20,12 +27,12 @@ actuals AS (
 
 ),
 
-
 combined_data AS (
 
   SELECT
     actuals.*,
     dim_crm_opportunity_deal.deal_path,
+    dim_crm_opportunity_deal.deal_path_live,
     dim_crm_opportunity_deal.deal_category,
     dim_crm_opportunity_deal.deal_group,
     dim_crm_opportunity_deal.deal_size,
@@ -35,12 +42,15 @@ combined_data AS (
     
     dim_crm_opportunity_source_and_path.sales_qualified_source,
     dim_crm_opportunity_source_and_path.sales_qualified_source_grouped,
+    dim_crm_opportunity_source_and_path.sales_qualified_source_live,
+    dim_crm_opportunity_source_and_path.sales_qualified_source_grouped_live,
     dim_crm_opportunity_source_and_path.subscription_type,
     dim_crm_opportunity_source_and_path.sales_path,
     
     dim_crm_opportunity_flags.is_stage_1_plus,
     dim_crm_opportunity_flags.is_stage_3_plus,
     dim_crm_opportunity_flags.is_stage_4_plus
+    
     
   FROM actuals
   LEFT JOIN dim_crm_opportunity_flags
@@ -49,7 +59,7 @@ combined_data AS (
     ON actuals.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
   LEFT JOIN dim_crm_opportunity_source_and_path
     ON actuals.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-
+  
 ),
 
 final AS (
