@@ -377,7 +377,7 @@
   LEFT JOIN sheetload_bizible_to_pathfactory_mapping
     ON bizible_form_url_clean=bizible_url
   LEFT JOIN dim_campaign
-      ON joined.campaign_id = dim_campaign.dim_campaign_id
+      ON joined.dim_campaign_id = dim_campaign.dim_campaign_id
 
 ), ga_session_base AS (
 
