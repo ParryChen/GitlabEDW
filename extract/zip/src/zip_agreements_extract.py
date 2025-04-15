@@ -5,6 +5,8 @@ Extract Zip data from the Zip API.
 import os
 from logging import info
 from typing import Dict, Union
+import concurrent.futures
+from functools import partial
 
 from zip_utils import (
     get_start_and_end_date,
@@ -17,15 +19,25 @@ config_dict = os.environ.copy()
 PAGE_SIZE = 100
 
 
-def get_zip_agreements(table_name: str, vendors_list: list) -> list:
+def get_zip_agreements(table_name: str, vendors_list: list, max_workers=10) -> list:
     """
-    Get agreements from the Zip API.
+    Get agreements from the Zip API in parallel.
     """
-    info(f"Extracting agreements for {len(vendors_list)} vendors")
+    info(
+        f"Extracting agreements for {len(vendors_list)} vendors using parallel processing"
+    )
     agreements_list = []
-    for vendor_id in vendors_list:
+
+    def fetch_for_vendor(vendor_id):
         params = {"vendor_id": vendor_id, "page_size": PAGE_SIZE}
-        agreements_list.extend(paginated_api_call(params, table_name))
+        return paginated_api_call(params, table_name)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+        results = list(executor.map(fetch_for_vendor, vendors_list))
+
+    # Flatten the results
+    for vendor_agreements in results:
+        agreements_list.extend(vendor_agreements)
 
     return agreements_list
 
