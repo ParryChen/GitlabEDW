@@ -11,7 +11,7 @@
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
     ('dim_crm_account', 'dim_crm_account'),
-    ('rpt_ai_gateway_events_flattened_with_features', 'rpt_ai_gateway_events_flattened_with_features')
+    ('mart_behavior_structured_event_ai_gateway_flattened', 'mart_behavior_structured_event_ai_gateway_flattened')
 
     ])
 }},
@@ -213,7 +213,7 @@ final AS (
       AND a.reporting_month = s.reporting_month
       AND a.add_on_name = s.add_on_type
       AND s.product_entity_id IS NOT NULL
-  LEFT JOIN rpt_ai_gateway_events_flattened_with_features AS aigw_events
+  LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened AS aigw_events
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
       AND a.product_deployment = aigw_events.enabled_by_product_deployment_type
       AND DATE_TRUNC(MONTH, aigw_events.behavior_date)::DATE = a.reporting_month
