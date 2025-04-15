@@ -4,15 +4,14 @@ import json
 import sys
 from os import environ as env
 from typing import Dict, List
-
-import tempfile
-import os
+import requests
 
 from fire import Fire
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 from sqlalchemy.exc import ProgrammingError
-from yaml import load, safe_load, YAMLError
+from yaml import safe_load, YAMLError
+from requests.exceptions import RequestException
 
 from gitlabdata.orchestration_utils import query_executor, execute_query_str
 
@@ -161,39 +160,49 @@ class SnowflakeManager:
             if include_stages:
                 self.clone_stages(create_db, database, schema)
 
-    def get_roles(self) -> list:
+    @staticmethod
+    def get_roles(max_retries=3) -> list:
         """
-        Retrieve Snowflake roles from roles.yml
+        Retrieve Snowflake roles from roles.yml with simple retry capability
+
+        Args:
+            max_retries: Maximum number of retry attempts
+
+        Returns:
+            list: Snowflake roles from the YAML file
+
+        Raises:
+            Exception: If all retry attempts fail
         """
+        roles_yaml_url = "https://gitlab.com/gitlab-data/analytics/-/raw/master/permissions/snowflake/roles.yml"
 
-        ### Function-scoped import as this file is run by the data image and DBT image. This library is only required, and only installed in the DBT image for running via CI.
-        from git import Repo
-
-        # Create a temporary directory
-        temp_dir = tempfile.mkdtemp()
-
-        repo_url = f"https://{self.deploy_token_username}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
-        repo = Repo.clone_from(repo_url, temp_dir)
-
-        file_path = os.path.join(temp_dir, "roles.yml")
-
-        with open(file_path, "r") as file:
-            content = file.read()
+        for attempt in range(max_retries):
             try:
-                roles_yaml = safe_load(content)
-            except YAMLError as exc:
-                logging.info(f"yaml error: {exc}")
-        roles = roles_yaml["roles"]
+                response = requests.get(roles_yaml_url, timeout=10)
+                response.raise_for_status()  # Raises exception for 4XX/5XX responses
 
-        return roles
+                roles_yaml = safe_load(response.text)
+                roles = roles_yaml["roles"]
+                return roles
+
+            except RequestException as e:
+                remaining_attempts = max_retries - attempt - 1
+                if remaining_attempts > 0:
+                    logging.warning(
+                        f"Request failed: {e}. Retrying... ({remaining_attempts} attempts left)"
+                    )
+                else:
+                    logging.error(f"All {max_retries} attempts failed. Last error: {e}")
+                    raise
+            except YAMLError as exc:
+                logging.error(f"YAML parsing error: {exc}")
+                raise
 
     def get_upstream_models(self, file: str) -> list:
         """
         parse json for dbt models
         """
         modelsList = []
-        upstream_objectsList = []
-        existing_models = []
         with open(file) as f:
 
             for jsonObj in f:
@@ -575,8 +584,6 @@ class SnowflakeManager:
         except ProgrammingError as prg:
             # Catches permissions errors
             logging.error(prg._sql_message(as_unicode=False))
-
-        usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
             try:
