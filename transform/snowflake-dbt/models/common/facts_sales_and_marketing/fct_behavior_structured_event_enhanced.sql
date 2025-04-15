@@ -33,13 +33,15 @@ unit_primitives AS (
 
 )
 
-SELECT *
+SELECT 
+  structured_behavior.* EXCLUDE(dim_behavior_event_sk, event_label, clean_event_label, created_by, updated_by, model_created_date, model_updated_date, dbt_created_at, dbt_updated_at, feature_category),
+  behavior_event.* EXCLUDE(created_by, updated_by, model_created_date, model_updated_date, dbt_created_at, dbt_updated_at), 
+  unit_primitives.*
 FROM structured_behavior
 LEFT JOIN behavior_event
   ON structured_behavior.dim_behavior_event_sk = behavior_event.dim_behavior_event_sk
 LEFT JOIN unit_primitives
   ON behavior_event.unit_primitive = unit_primitives.unit_primitive_name
-WHERE structured_behavior.is_staging_event = FALSE
 {% if is_incremental() %}
 
     AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
@@ -47,6 +49,6 @@ WHERE structured_behavior.is_staging_event = FALSE
 
 {% else %}
 -- This will cover the first creation of the table or a full refresh and requires that the table be backfilled
-AND behavior_at > DATEADD('day', -30 ,CURRENT_DATE())
+WHERE behavior_at > DATEADD('day', -30 ,CURRENT_DATE())
 
 {% endif %}

@@ -6,12 +6,7 @@
         on_schema_change='sync_all_columns'
 ) }}
 
-{{ simple_cte([
-    ('events', 'prep_snowplow_unnested_events_all')
-    ])
-}}
-
-, final AS (
+WITH final AS (
 
     SELECT
       dim_behavior_event_sk,
@@ -26,7 +21,7 @@
       event_property,
       SPLIT_PART(event_action, 'request_', 2) AS unit_primitive,
       MAX(behavior_at)   AS max_timestamp
-    FROM events
+    FROM {{ref('prep_snowplow_unnested_events_all')}}
 
     {% if is_incremental() %}
 

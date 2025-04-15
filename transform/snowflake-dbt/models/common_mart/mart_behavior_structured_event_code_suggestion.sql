@@ -7,7 +7,7 @@
   ) }}
 
 {{ simple_cte([
-    ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion')
+    ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
     ('dim_crm_account', 'dim_crm_account')
 ]) }}
 ,

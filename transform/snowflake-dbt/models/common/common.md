@@ -1645,7 +1645,7 @@ This ID is generated using `event_id` from [prep_snowplow_unnested_events_all](h
 
 {% enddocs %}
 
-{% docs fct_behavior_structured_event_filtered %}
+{% docs fct_behavior_structured_event_enhanced %}
 
 **Description:** This model serves as an optimization layer between fct_behavior_structured_event and downstream marts and reports. It performs key data enrichment by pre-joining frequently used dimensions to the behavior structured events, significantly reducing computational overhead in downstream processes.
 

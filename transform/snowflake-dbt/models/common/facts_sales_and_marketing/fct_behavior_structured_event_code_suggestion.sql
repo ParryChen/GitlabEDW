@@ -10,7 +10,7 @@
 
 
 {{ simple_cte([
-    ('fct_behavior_structured_event', 'fct_behavior_structured_event_filtered'),
+    ('fct_behavior_structured_event', 'fct_behavior_structured_event_enhanced'),
     ('bdg_namespace_order_subscription', 'bdg_namespace_order_subscription'),
     ('prep_subscription', 'prep_subscription'),
     ('zuora_product_rate_plan_source', 'zuora_product_rate_plan_source'),

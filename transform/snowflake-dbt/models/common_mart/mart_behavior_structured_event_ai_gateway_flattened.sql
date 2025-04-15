@@ -5,7 +5,7 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_behavior_structured_event', 'fct_behavior_structured_event_filtered'),
+    ('fct_behavior_structured_event', 'fct_behavior_structured_event_enhanced'),
     ('dim_installation', 'dim_installation'),
     ('dim_namespace', 'dim_namespace'),
     ('dim_app_release_major_minor', 'dim_app_release_major_minor'),
