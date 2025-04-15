@@ -5,8 +5,7 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
-    ('dim_behavior_event', 'dim_behavior_event'),
+    ('fct_behavior_structured_event', 'fct_behavior_structured_event_filtered'),
     ('dim_installation', 'dim_installation'),
     ('dim_namespace', 'dim_namespace'),
     ('dim_app_release_major_minor', 'dim_app_release_major_minor'),
@@ -17,32 +16,16 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials'),
-    ('dim_ai_gateway_unit_primitives', 'dim_ai_gateway_unit_primitives')
+    ('customers_db_trials', 'customers_db_trials')
     ])
 }},
 
 up_events AS (
 
-  SELECT
-    fct_behavior_structured_event.* EXCLUDE (feature_category),
-    fct_behavior_structured_event.feature_category AS feature_category_at_event_time,
-    dim_behavior_event.event,
-    dim_behavior_event.event_name,
-    dim_behavior_event.platform,
-    dim_behavior_event.environment,
-    dim_behavior_event.event_category,
-    dim_behavior_event.event_action,
-    dim_behavior_event.event_property,
-    dim_behavior_event.unit_primitive,
-    dim_ai_gateway_unit_primitives.feature_category,
-    dim_ai_gateway_unit_primitives.engineering_group,
-    dim_ai_gateway_unit_primitives.backend_services
+  SELECT 
+    * EXCLUDE (feature_category),
+    feature_category AS feature_category_at_event_time
   FROM fct_behavior_structured_event
-  LEFT JOIN dim_behavior_event
-    ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
-  LEFT JOIN dim_ai_gateway_unit_primitives
-    ON dim_behavior_event.unit_primitive = dim_ai_gateway_unit_primitives.unit_primitive_name
 
   /*
   Filters:

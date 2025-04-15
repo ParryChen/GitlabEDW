@@ -1645,6 +1645,14 @@ This ID is generated using `event_id` from [prep_snowplow_unnested_events_all](h
 
 {% enddocs %}
 
+{% docs fct_behavior_structured_event_filtered %}
+
+**Description:** This model serves as an optimization layer between fct_behavior_structured_event and downstream marts and reports. It performs key data enrichment by pre-joining frequently used dimensions to the behavior structured events, significantly reducing computational overhead in downstream processes.
+
+**Data Grain:** behavior_structured_event_pk
+
+{% enddocs %}
+
 {% docs fct_behavior_structured_event_30 %}
 
 **Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events for the **last 30 days**.

@@ -7,14 +7,7 @@
         snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
-{{
-    simple_cte([
-    ('fct_behavior_structured_event', 'fct_behavior_structured_event')
-
-    ])
-}}
-
-, final AS (
+WITH final AS (
 
     SELECT
 
@@ -31,7 +24,7 @@
         ])
       }}
 
-    FROM fct_behavior_structured_event
+    FROM {{ref('fct_behavior_structured_event')}}
     WHERE fct_behavior_structured_event.has_gitlab_experiment_context = TRUE
 
     {% if is_incremental() %}
