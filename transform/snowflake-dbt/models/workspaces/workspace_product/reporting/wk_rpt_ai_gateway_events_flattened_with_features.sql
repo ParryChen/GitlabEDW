@@ -1,5 +1,5 @@
 -- THIS MODEL WILL BE DEPRECATED
--- PLEASE USE RPT_AI_GATEWAY_EVENTS_FLATTENED_WITH_FEATURES INSTEAD
+-- PLEASE USE mart_behavior_structured_event_ai_gateway_flattened INSTEAD
 
 {{ config(
     materialized='table',
