@@ -859,6 +859,8 @@ SELECT
             OR LOWER(source) LIKE '%youtube%'
             OR LOWER(source) LIKE '%youtube.com%'
         THEN 'organic video'
+        WHEN source IS NOT NULL AND LOWER(medium) = 'referral'
+        THEN 'referral'
         WHEN LOWER(medium) = 'referral'
           AND (CONTAINS(LOWER(source), 'chatgpt.com')
             OR CONTAINS(LOWER(source), 'perplexity')
