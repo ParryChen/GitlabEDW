@@ -438,3 +438,17 @@ This ID is generated using `event_id` from [prep_snowplow_unnested_events_all](h
 - There is information on some Snowplow structured events in the [Snowplow event dictionary](https://metrics.gitlab.com/snowplow)
 
 {% enddocs %}
+
+{% docs mart_ping_namespace_metric %}
+
+**Description:** Enriched namespace Service Ping data by ping and metric. This model pulls from both Database Namespace Service Ping and Internal Events Namespace Service Ping.
+
+**Data Grain:** ping_namespace_metric_pk
+
+This is a key defined upstream in `fct_ping_namespace_metric`. There is uniqueness on `ping_created_at`, `dim_namespace_id`, and `metrics_path`.
+
+**Filters Applied to Model:**
+- Contains data only for GitLabdotcom namespaces
+- Only contains metrics that are transformed in Database Namespace Service Ping and Internal Events Namespace Service Ping. If you need a metric added, please contact the Enterprise Data Team.
+
+{% enddocs %}
