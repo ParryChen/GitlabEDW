@@ -8,7 +8,8 @@
 ) }}
 
 {{ simple_cte([
-    ('events', 'fct_behavior_unstructured_event_filtered')
+    ('events', 'fct_behavior_unstructured_event'),
+    ('dim_event', 'dim_behavior_event')
     ])
 }}
 
@@ -26,7 +27,9 @@
       events.is_staging_event,
       events.link_click_target_url
     FROM events
-    WHERE event_name = 'link_click'
+    INNER JOIN dim_event
+      ON events.dim_behavior_event_sk = dim_event.dim_behavior_event_sk
+    WHERE dim_event.event_name = 'link_click'
       AND behavior_at >= DATEADD(MONTH, -25, CURRENT_DATE)
 
     {% if is_incremental() %}
