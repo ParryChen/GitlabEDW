@@ -56,6 +56,7 @@ the paid user count. Removing this filter could lead to double-counting of users
   * The exception is [Enterprise Agile Planning seats](https://docs.gitlab.com/ee/subscriptions/gitlab_com/#enterprise-agile-planning) (those _are_ included) since they are 
   incremental seats (and a base product license is not required to use them).
 * Seats are limited to subscriptions with a status of `Active` or `Cancelled`.
+* Internal installations (with the exception of GitLab.com) are excluded.
 * `Inherited` - Non-production GitLab.com usage is excluded.
 
 **Business Logic in this Model:**
@@ -136,5 +137,18 @@ On an incremental run, the model checks the following to determine which records
 **Other Comments:**
 - This model is crucial for understanding the features that differentiate Duo Pro and Duo Enterprise.
 - Consider using this model in conjunction with usage metrics to gain insights into the utilization of different cloud services.
+
+{% enddocs %}
+
+{% docs wk_account_level_code_suggestions %}
+
+This model provides account-level tracking of code suggestion activity across GitLab's AI-assisted coding features. It combines data from multiple sources to create a comprehensive view of code suggestion requests, outcomes, and performance metrics by CRM account. The model captures detailed metadata about each suggestion, including context, language, model used, and user interaction outcomes. This workspace model supports analysis of code suggestion adoption, effectiveness, and performance across different customer accounts.
+
+{% enddocs %}
+
+
+{% docs wk_gitlab_dotcom_monthly_ci_compute_minutes %}
+
+This model tracks CI/CD compute minutes usage on GitLab.com by namespace (group or user) on a monthly basis. It aggregates pipeline activity data to calculate compute minutes used, applying appropriate cost factors based on runner machine types. The model includes information about quota limits based on subscription plan, purchased additional minutes, and usage patterns. This workspace model is used for analyzing CI/CD resource consumption, understanding quota utilization, and tracking pipeline execution patterns.
 
 {% enddocs %}

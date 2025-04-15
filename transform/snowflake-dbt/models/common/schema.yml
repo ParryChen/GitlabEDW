@@ -3175,6 +3175,8 @@ models:
       - name: dim_ci_stage_id
       - name: scheduling_type
         description: '{{ doc("scheduling_type") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: dim_issue
     description: '{{ doc("dim_issue") }}'
@@ -3480,16 +3482,58 @@ models:
     description: '{{ doc("dim_note") }}'
     columns:
       - name: dim_note_id
-        description: The unique identifier for each of the events.
+        description: '{{ doc("dim_note_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: author_id
+        description: '{{ doc("author_id") }}'
       - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: created_date_id
+        description: '{{ doc("created_date_id") }}'
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
       - name: is_system
         description: boolean flag allowing us to identify if a note is automatically created by the system or if it is a user's action
+      - name: is_system_note
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position_number
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: action_type
+        description: '{{ doc("action_type") }}'
       - name: is_deleted
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
@@ -5510,6 +5554,8 @@ models:
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
+      - name: it_spend
+        description: The size of the IT budget for the account. This is populated by a 3rd party data enrichment service (HG Insights). The specific numbers repeat sometimes if we have numerous duplicate accounts in Salesforce, and they sometimes repeat on multiple accounts within a hierarchy.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -5912,7 +5958,7 @@ models:
           - name: next_steps
             description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
           - name: auto_renewal_status
-            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+            description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
           - name: qsr_notes
             description: '{{ doc("qsr_notes") }}'
           - name: qsr_status  
@@ -6511,7 +6557,7 @@ models:
             description: '{{ doc("dim_crm_current_account_set_area_id") }}'
           - name: dim_crm_current_account_set_business_unit_id
             description: '{{ doc("dim_crm_current_account_set_business_unit_id") }}'
-          - name: dim_sales_qualified_source_id_unmodified
+          - name: dim_sales_qualified_source_id_simplified
             description: In order to join to FY26 targets some grouping was done to sales_qualified_source. This is the original ID to get the granular values from dim_sales_qualified_source.
           - name: sfdc_contact_id
             description: the contact id from the fist contact by opportunity contact role created date for the given opportunity record
@@ -8285,6 +8331,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8580,6 +8628,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8875,6 +8925,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -9270,6 +9322,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -9539,6 +9593,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -9811,6 +9867,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
