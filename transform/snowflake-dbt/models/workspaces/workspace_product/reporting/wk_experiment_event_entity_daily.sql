@@ -30,9 +30,7 @@ experiment_events AS
       experiment.experiment_context_key,
       experiment.behavior_at
     FROM fct_behavior_structured_event_experiment AS experiment
-    INNER JOIN dim_behavior_event AS event_details
-      ON event_details.dim_behavior_event_sk = experiment.dim_behavior_event_sk
-      AND experiment.behavior_at::DATE BETWEEN DATEADD(YEAR,-1,CURRENT_DATE()) and CURRENT_DATE() -- events triggered in the past 1 year for query efficiency
+    WHERE experiment.behavior_at::DATE BETWEEN DATEADD(YEAR,-1,CURRENT_DATE()) and CURRENT_DATE() -- events triggered in the past 1 year for query efficiency
 
     ),
 
