@@ -4,7 +4,8 @@ import json
 import sys
 from os import environ as env
 from typing import Dict, List
-import urllib
+import requests
+from requests.exceptions import RequestException
 
 from fire import Fire
 from snowflake.sqlalchemy import URL
@@ -157,28 +158,48 @@ class SnowflakeManager:
                 self.clone_stages(create_db, database, schema)
 
     @staticmethod
-    def get_roles() -> list:
+    def get_roles(max_retries=3) -> list:
         """
-        Retrieve Snowflake roles from roles.yml
-        """
+        Retrieve Snowflake roles from roles.yml with simple retry capability
 
-        roles_yaml_url = "https://gitlab.com/gitlab-data/analytics/-/raw/master/permissions/snowflake/roles.yml"  # needs to stay on master branch
-        with urllib.request.urlopen(roles_yaml_url) as data:
+        Args:
+            max_retries: Maximum number of retry attempts
+
+        Returns:
+            list: Snowflake roles from the YAML file
+
+        Raises:
+            Exception: If all retry attempts fail
+        """
+        roles_yaml_url = "https://gitlab.com/gitlab-data/analytics/-/raw/master/permissions/snowflake/roles.yml"
+
+        for attempt in range(max_retries):
             try:
-                roles_yaml = safe_load(data)
-            except YAMLError as exc:
-                logging.info(f"yaml error: {exc}")
-        roles = roles_yaml["roles"]
+                response = requests.get(roles_yaml_url, timeout=10)
+                response.raise_for_status()  # Raises exception for 4XX/5XX responses
 
-        return roles
+                roles_yaml = safe_load(response.text)
+                roles = roles_yaml["roles"]
+                return roles
+
+            except RequestException as e:
+                remaining_attempts = max_retries - attempt - 1
+                if remaining_attempts > 0:
+                    logging.warning(
+                        f"Request failed: {e}. Retrying... ({remaining_attempts} attempts left)"
+                    )
+                else:
+                    logging.error(f"All {max_retries} attempts failed. Last error: {e}")
+                    raise
+            except YAMLError as exc:
+                logging.error(f"YAML parsing error: {exc}")
+                raise
 
     def get_upstream_models(self, file: str) -> list:
         """
         parse json for dbt models
         """
         modelsList = []
-        upstream_objectsList = []
-        existing_models = []
         with open(file) as f:
 
             for jsonObj in f:
