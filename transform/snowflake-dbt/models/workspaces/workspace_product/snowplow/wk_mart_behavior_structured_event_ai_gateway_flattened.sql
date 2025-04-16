@@ -1,3 +1,6 @@
+-- THIS MODEL WILL BE DEPRECATED
+-- PLEASE USE MART_BEHAVIOR_STRUCTURED_EVENT_AI_GATEWAY_FLATTENED INSTEAD
+
 {{ config(
     materialized="table",
     tags=["product", "mnpi_exception"],
@@ -26,8 +29,8 @@
 up_events AS (
 
   SELECT
-    fct_behavior_structured_event.* EXCLUDE(feature_category),
-    fct_behavior_structured_event.feature_category             AS feature_category_at_event_time,
+    fct_behavior_structured_event.* EXCLUDE (feature_category),
+    fct_behavior_structured_event.feature_category AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -43,14 +46,14 @@ up_events AS (
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN dim_ai_gateway_unit_primitives
-    ON dim_ai_gateway_unit_primitives.unit_primitive_name = dim_behavior_event.unit_primitive
+    ON dim_behavior_event.unit_primitive = dim_ai_gateway_unit_primitives.unit_primitive_name
 
-/* 
-Filters:
-- first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
-- event_action indicates it is a unit primitive
-- event occurred in AI Gateway
-*/
+  /*
+  Filters:
+  - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
+  - event_action indicates it is a unit primitive
+  - event occurred in AI Gateway
+  */
   WHERE behavior_at >= '2024-08-03'
     AND event_action LIKE 'request_%'
     AND app_id = 'gitlab_ai_gateway'
@@ -72,7 +75,7 @@ sm_dedicated_duo_trials AS (
         THEN 'Duo Enterprise Trial'
       WHEN product_category_short = 'GitLab Duo with Amazon Q'
         THEN 'Duo with Amazon Q Trial'
-     END                                                                                         AS product_rate_plan_category_general,
+    END                                                                                          AS product_rate_plan_category_general,
     dim_product_detail.product_rate_plan_name,
     dim_subscription.dim_subscription_id_original,
     customers_db_trials.subscription_name                                                        AS enabled_by_sm_dedicated_duo_trial_subscription_name

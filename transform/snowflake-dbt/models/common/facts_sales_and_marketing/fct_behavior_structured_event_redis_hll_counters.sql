@@ -42,7 +42,7 @@
       fct_behavior_structured_event.user_snowplow_domain_id,
       fct_behavior_structured_event.contexts,
       fct_behavior_structured_event.is_staging_event,
-      dim_behavior_event.event_action,
+      fct_behavior_structured_event.event_action,
 
 
       -- Degenerate Dimensions (Gitlab Standard Context Attributes)
@@ -55,11 +55,9 @@
       fct_behavior_structured_event.gsc_is_gitlab_team_member
 
     FROM fct_behavior_structured_event
-    INNER JOIN dim_behavior_event
-      ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
     LEFT JOIN namespaces_hist ON namespaces_hist.namespace_id = fct_behavior_structured_event.dim_namespace_id
       AND fct_behavior_structured_event.behavior_at BETWEEN namespaces_hist.lineage_valid_from AND namespaces_hist.lineage_valid_to
-    WHERE dim_behavior_event.event_action IN (
+    WHERE event_action IN (
     'g_analytics_valuestream',
     'action_active_users_project_repo',
     'push_package',

@@ -8,7 +8,6 @@
 
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
-    ('dim_behavior_event', 'dim_behavior_event'),
     ('dim_crm_account', 'dim_crm_account')
 ]) }}
 ,
@@ -119,10 +118,10 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.behavior_at,
     code_suggestions_context.behavior_at::DATE                   AS behavior_date,
     code_suggestions_context.app_id,
-    dim_behavior_event.event_category,
-    dim_behavior_event.event_action,
-    dim_behavior_event.event_label,
-    dim_behavior_event.event_property,
+    code_suggestions_context.event_category,
+    code_suggestions_context.event_action,
+    code_suggestions_context.event_label,
+    code_suggestions_context.event_property,
     code_suggestions_context.language,
     code_suggestions_context.delivery_type,
     code_suggestions_context.model_engine,
@@ -185,8 +184,6 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.region,
     code_suggestions_context.resolution_strategies
   FROM code_suggestions_context
-  LEFT JOIN dim_behavior_event
-    ON code_suggestions_context.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN derived_account_names
     ON code_suggestions_context.behavior_structured_event_pk = derived_account_names.behavior_structured_event_pk
 
