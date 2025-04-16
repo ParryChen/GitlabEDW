@@ -14,7 +14,6 @@
 }}
 
 {{ simple_cte([
-    ('event', 'dim_behavior_event'),
     ('namespace', 'dim_namespace'),
     ('project', 'dim_project'),
     ('operating_system', 'dim_behavior_operating_system'),
@@ -76,7 +75,7 @@ structured_behavior AS (
     model_name,
     model_provider,
     feature_enablement_type
-  FROM {{ ref('fct_behavior_structured_event') }}
+  FROM {{ ref('fct_behavior_structured_event_enhanced') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
 
@@ -137,10 +136,10 @@ report AS (
     structured_behavior.model_name,
     structured_behavior.model_provider,
     structured_behavior.feature_enablement_type,
-    event.event_category,
-    event.event_action,
-    event.event_label,
-    event.event_property,
+    structured_behavior.event_category,
+    structured_behavior.event_action,
+    structured_behavior.event_label,
+    structured_behavior.event_property,
     namespace.dim_namespace_id,
     namespace.ultimate_parent_namespace_id,
     namespace.namespace_is_internal,
@@ -158,8 +157,6 @@ report AS (
     plan.plan_name_modified,
     structured_behavior.dim_behavior_referrer_page_sk,
   FROM structured_behavior
-  LEFT JOIN event
-    ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
   LEFT JOIN project
