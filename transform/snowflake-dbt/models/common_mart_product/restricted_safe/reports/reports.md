@@ -47,3 +47,42 @@ This report model aggregates mart_user_request at the issue/epic level, combinin
 This table calculates account-level scores for % of ARR reporting usage data, license utilization, User Engagement, SCM adoption, CI adoption, CD adoption, and Security Adoption. Its parent model, `rpt_product_usage_health_score` calculates these metrics at the installation/namespace-level. However, we need an installation/namespace-level with account-level metrics because in reporting, end users interact with instance specific scores and require flexibility to compare account scores against specific instances per account. This table also includes records of accounts that do not have any associated Service Ping data.
 
 {% enddocs %}
+
+{% docs rpt_gainsight_metrics_monthly_paid_saas %}
+
+**Description:** Joins SaaS GitLab.com Namespace Service Pings to a list of paid recurring SaaS GitLab.com subscriptions to limit to paying SaaS GitLab.com customers, and joins in seat/license data to calculate license utilization. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Namespace
+- Subscription
+- Month
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+- Only includes recurring paid SaaS GitLab.com subscriptions
+
+**Business Logic in this Model:**
+- Hits Zuora tables related to charges and product rate plans to limit to paid SaaS customers with recurring subscriptions.
+
+{% enddocs %}
+
+{% docs rpt_gainsight_metrics_monthly_paid_self_managed %}
+
+**Description:** Joins Self-Managed and Dedicated Service Pings to a list of paid Self-Managed and Dedicated subscriptions to limit to paying SM and Dedicated customers, joins in seat/license data to calculate license utilization. The data from this table will be used for customer product insights. Most notably, this data is pumped into Gainsight and aggregated into customer health scores for use by TAMs.
+
+**Data Grain:**
+- Installation
+- Subscription
+- Month
+
+**Filters:**
+- Only includes Service Ping metrics that have been added via the "wave" process.
+- Only includes pings that have a license associated with them.
+- Only includes pings that have a paid Self-Managed or Dedicated subscription associated with them.
+
+**Business Logic in this Model:**
+- Resolves a one-to-many relationship between installation and instance types by prioritizing production instances above other instance types
+- Limits down to last ping of the month for each installation-subscription
+
+{% enddocs %}
