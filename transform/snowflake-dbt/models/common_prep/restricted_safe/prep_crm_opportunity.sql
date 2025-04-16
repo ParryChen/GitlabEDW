@@ -1004,6 +1004,28 @@ final AS (
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals,
+    -- FO closed deals count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals,
+    -- FO closed opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_win_rate_calc = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps,
+    -- FO closed won opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed_won = 1
+          AND is_win_rate_calc = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps,
     -- FO open 1+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
@@ -1041,6 +1063,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings,
+    -- FO closed net arr sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr,
 
     -- First Order in snapshot quarter fields
     CASE 
@@ -1081,6 +1110,28 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
     CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_closed = 1
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals_in_snapshot_quarter,    
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_win_rate_calc = 1
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_closed_won = 1
+          AND base.is_win_rate_calc = 1
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps_in_snapshot_quarter,
+    CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
           AND is_eligible_open_pipeline = 1 
@@ -1117,6 +1168,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_closed = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
