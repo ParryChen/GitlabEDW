@@ -858,7 +858,6 @@ tables:
     import_query: |-
       SELECT  
         id,
-        framework_id,
         policy_configuration_id,
         created_at,
         updated_at
