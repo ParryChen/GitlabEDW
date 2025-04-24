@@ -52,11 +52,11 @@
 ), subscription_with_deployment_type AS (
 
     SELECT DISTINCT
-        charges.dim_subscription_id,
-        charges.effective_start_date,
-        charges.effective_end_month,
-        dim_product_detail.product_delivery_type,
-        dim_product_detail.product_deployment_type
+      charges.dim_subscription_id,
+      dim_product_detail.product_delivery_type,
+      dim_product_detail.product_deployment_type,
+      MIN(charges.effective_start_date) AS effective_start_date,
+      MAX(charges.effective_end_month) AS effective_end_month
     FROM charges
     LEFT JOIN dim_product_detail
       ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
@@ -64,6 +64,7 @@
       ON charges.dim_charge_id = exclude_charge_ids.dim_charge_id
     WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
       AND exclude_charge_ids.dim_charge_id IS NULL
+    {{ dbt_utils.group_by(n = 3) }}
 
 ), zuora_licenses_per_subscription AS (
 
