@@ -24,6 +24,8 @@ dim_crm_opportunity AS (
 
 ),
 
+-- make changes here OR 
+
 fct_crm_opportunity AS (
 
   SELECT *
