@@ -53,6 +53,8 @@
 
     SELECT DISTINCT
         charges.dim_subscription_id,
+        charges.effective_start_date,
+        charges.effective_end_month,
         dim_product_detail.product_delivery_type,
         dim_product_detail.product_deployment_type
     FROM charges
@@ -364,6 +366,8 @@
       ON subscriptions.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
     LEFT JOIN subscription_with_deployment_type
       ON subscription_with_deployment_type.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
+      AND subscription_with_deployment_type.effective_start_date <= monthly_sm_metrics.snapshot_month
+      AND subscription_with_deployment_type.effective_end_month > monthly_sm_metrics.snapshot_month
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription
