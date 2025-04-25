@@ -18,6 +18,7 @@ sources:
 
     tables:
       - name: net_arr
+      - name: new_logos
 
   - name: clari_static
     database: '{{ env_var("SNOWFLAKE_STATIC_DATABASE") }}'

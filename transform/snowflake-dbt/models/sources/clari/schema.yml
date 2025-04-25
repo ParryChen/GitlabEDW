@@ -135,3 +135,7 @@ models:
       - name: uploaded_at
         data_tests:
           - not_null
+
+
+  - name: clari_new_logos_source
+    description: TBD
