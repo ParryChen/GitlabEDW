@@ -11,7 +11,7 @@ WITH source AS (
 ), renamed AS(
 
   SELECT 
-      google_analytics_4_events_source.*,
+      source.*,
       CASE
           WHEN LOWER(medium) IS NULL AND LOWER(source) IS NULL AND page_referrer NOT LIKE '%gitlab.com%'
           THEN 'referral'
