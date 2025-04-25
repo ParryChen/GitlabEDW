@@ -10,7 +10,7 @@
     ('dim_crm_person','dim_crm_person'),
     ('fct_crm_person', 'fct_crm_person'),
     ('dim_crm_account','dim_crm_account'),
-    ('wk_google_analytics_4_events','wk_google_analytics_4_events'),
+    ('prep_google_analytics_4_events','prep_google_analytics_4_events'),
     ('sheetload_bizible_to_pathfactory_mapping','sheetload_bizible_to_pathfactory_mapping'),
     ('dim_crm_user','dim_crm_user')
 ]) }}
@@ -382,12 +382,12 @@
 
   SELECT DISTINCT 
     fct_crm_person.sfdc_record_id,
-    wk_google_analytics_4_events.ga_session_id,
-    wk_google_analytics_4_events.event_timestamp::DATE AS event_date,
+    prep_google_analytics_4_events.ga_session_id,
+    prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
     regexp_replace(variant__event_params['content'], '^"|"$', '') AS content, 
     regexp_replace(
         regexp_replace(
-            split_part(wk_google_analytics_4_events.page_location, '?', 1),
+            split_part(prep_google_analytics_4_events.page_location, '?', 1),
             '^https?://',
             ''
         ),
@@ -395,9 +395,9 @@
         '/'
     ) AS landing_page_raw,
     RTRIM(landing_page_raw,'/') AS landing_page
-  FROM wk_google_analytics_4_events
+  FROM prep_google_analytics_4_events
   LEFT JOIN fct_crm_person
-      ON wk_google_analytics_4_events.user_pseudo_id=fct_crm_person.ga_client_id
+      ON prep_google_analytics_4_events.user_pseudo_id=fct_crm_person.ga_client_id
 
 ),final AS (
 
