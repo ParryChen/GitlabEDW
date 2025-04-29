@@ -44,8 +44,12 @@ created_actuals AS (
     NULL             AS new_logo_count_closed,
     NULL             AS new_logo_arr_closed,
     NULL             AS deal_ids_count,
-    NULL             AS sao_net_arr,
-    NULL             AS sao_opportunity_id_count
+    CASE WHEN fpa_master_bookings_flag = TRUE
+        THEN net_arr
+    END                 AS sao_net_arr,
+    CASE WHEN is_sao = TRUE
+        THEN 1
+    END                 AS sao_opportunity_id_count
   FROM fct_crm_opportunity
   WHERE is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
@@ -85,30 +89,6 @@ closed_actuals AS (
   WHERE fpa_master_bookings_flag = TRUE
 ),
 
-sao_actuals AS (
-  SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    sales_accepted_date AS actual_date,
-    NULL                AS net_arr_pipeline_created,
-    NULL                AS pipeline_created_deal_ids_count,
-    NULL                AS pipeline_created_new_logos_count,
-    NULL                AS pipeline_created_new_logos_net_arr,
-    NULL                AS net_arr_closed,
-    NULL                AS new_logo_count_closed,
-    NULL                AS new_logo_arr_closed,
-    NULL                AS deal_ids_count,
-    CASE WHEN fpa_master_bookings_flag = TRUE
-        THEN net_arr
-    END                 AS sao_net_arr,
-    CASE WHEN is_sao = TRUE
-        THEN 1
-    END                 AS sao_opportunity_id_count
-  FROM fct_crm_opportunity
-),
-
 --union
 unioned_actuals AS (
   SELECT *
@@ -118,11 +98,6 @@ unioned_actuals AS (
 
   SELECT *
   FROM closed_actuals
-
-  UNION
-
-  SELECT *
-  FROM sao_actuals
 
 ),
 
