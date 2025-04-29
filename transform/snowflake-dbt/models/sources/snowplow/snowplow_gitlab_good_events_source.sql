@@ -10,6 +10,7 @@ WITH source AS (
   FROM {{ source('gitlab_snowplow', 'events') }}
   -- This filter is to prevent querying of in process copies.
   WHERE uploaded_at < (SELECT uploaded_at FROM {{ source('gitlab_snowplow', 'events') }} ORDER BY uploaded_at DESC LIMIT 1)
+  limit 5
 
 ),
 
