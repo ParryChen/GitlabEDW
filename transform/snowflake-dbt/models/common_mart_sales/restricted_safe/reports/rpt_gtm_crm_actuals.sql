@@ -18,13 +18,13 @@ created_actuals AS (
     CASE WHEN is_net_arr_pipeline_created = TRUE
         AND arr_created_date IS NOT NULL
         THEN net_arr
-    END              AS net_arr_pipeline_created,
+    END                                         AS net_arr_pipeline_created,
     CASE
       WHEN new_logo_count >= 0 AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
         THEN 1
       WHEN new_logo_count = -1  AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
         THEN -1
-    END              AS pipeline_created_deal_ids_count,
+    END                                         AS pipeline_created_deal_ids_count,
     -- We want an easy way to calculate # New Logos Created, but right now new_logo_count only applies to closed deals. 
     -- This is being changed, but for now we need to use the same logic for generated pipeline (general) and apply the First Order = New filter, which is an imperfect solution becuase it will include edo/oss deals and some other random, free deals that do not count as new logos.
     CASE
@@ -34,22 +34,22 @@ created_actuals AS (
       WHEN new_logo_count = -1  AND is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
           AND order_type = '1. New - First Order' AND is_edu_oss = FALSE
         THEN -1
-    END              AS pipeline_created_new_logos_count,
+    END                                          AS pipeline_created_new_logos_count,
     CASE
       WHEN  is_net_arr_pipeline_created = TRUE AND arr_created_date IS NOT NULL
           AND order_type = '1. New - First Order' AND is_edu_oss = FALSE
         THEN net_arr
-    END              AS pipeline_created_new_logos_net_arr,
+    END                                          AS pipeline_created_new_logos_net_arr,
+    CASE WHEN fpa_master_bookings_flag = TRUE
+        THEN net_arr
+    END                                          AS sao_net_arr,
+    CASE WHEN is_sao = TRUE
+        THEN 1
+    END                                          AS sao_opportunity_id_count,
     NULL             AS net_arr_closed,
     NULL             AS new_logo_count_closed,
     NULL             AS new_logo_arr_closed,
-    NULL             AS deal_ids_count,
-    CASE WHEN fpa_master_bookings_flag = TRUE
-        THEN net_arr
-    END                 AS sao_net_arr,
-    CASE WHEN is_sao = TRUE
-        THEN 1
-    END                 AS sao_opportunity_id_count
+    NULL             AS deal_ids_count
   FROM fct_crm_opportunity
   WHERE is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
@@ -66,6 +66,8 @@ closed_actuals AS (
     NULL       AS pipeline_created_deal_ids_count,
     NULL       AS pipeline_created_new_logos_count,
     NULL       AS pipeline_created_new_logos_net_arr,
+    NULL       AS sao_net_arr,
+    NULL       AS sao_opportunity_id_count,
     CASE
       WHEN fpa_master_bookings_flag = TRUE
         THEN booked_net_arr
@@ -82,9 +84,7 @@ closed_actuals AS (
       WHEN new_logo_count >= 0
         THEN 1
       WHEN new_logo_count = -1 THEN -1
-    END        AS deal_ids_count,
-    NULL       AS sao_net_arr,
-    NULL       AS sao_opportunity_id_count
+    END        AS deal_ids_count
   FROM fct_crm_opportunity
   WHERE fpa_master_bookings_flag = TRUE
 ),
