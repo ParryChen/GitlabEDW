@@ -5,7 +5,7 @@
           strategy='check',
           unique_key='budget_category_id',
           check_cols = ['date_deleted',
-                        'is_global',
+                        '_fivetran_deleted',
                         'isinactive',
                         'name',
                         ],
