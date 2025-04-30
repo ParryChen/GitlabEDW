@@ -7,6 +7,9 @@ WITH source AS (
 
     SELECT *
     FROM {{ ref('google_analytics_4_events_source') }}
+    WHERE ga_session_id ga_session_id NOT REGEXP '^[^0-9]+$'
+      AND session_engaged IN (0,1)
+      AND user_pseudo_id != '40281114.1738746614'
 
 ), renamed AS(
 
