@@ -20,7 +20,8 @@
     ('operating_system', 'dim_behavior_operating_system'),
     ('browser','dim_behavior_browser'),
     ('plan','dim_plan'),
-    ('dates', 'dim_date')
+    ('dates', 'dim_date'),
+    ('installation', 'dim_installation')
 ]) }},
 
 structured_behavior AS (
@@ -97,6 +98,7 @@ report AS (
     structured_behavior.behavior_at,
     dates.date_actual AS behavior_date,
     structured_behavior.app_id,
+    structured_behavior.deployment_type,
     structured_behavior.user_snowplow_domain_id,
     structured_behavior.contexts,
     structured_behavior.page_url_path,
@@ -172,6 +174,8 @@ report AS (
   ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
     ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
+  LEFT JOIN installation
+    ON structured_behavior.dim_instance_id = installation.dim_instance_id
 )
 
 {{ dbt_audit(
