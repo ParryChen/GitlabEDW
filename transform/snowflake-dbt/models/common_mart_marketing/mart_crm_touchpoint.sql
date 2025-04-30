@@ -382,7 +382,7 @@
 
   SELECT DISTINCT 
     fct_crm_person.sfdc_record_id,
-    prep_google_analytics_4_events.ga_session_id,
+    prep_google_analytics_4_events.ga_4_event_primary_key,
     prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
     regexp_replace(variant__event_params['content'], '^"|"$', '') AS content, 
     regexp_replace(
@@ -404,7 +404,7 @@
   SELECT 
     joined.*,
     mql_weighted_tps.pre_mql_weight,
-    ga_session_base.ga_session_id,
+    ga_session_base.ga_4_event_primary_key,
     pathfactory_content_type_base.pathfactory_content_type
   FROM joined
   LEFT JOIN mql_weighted_tps

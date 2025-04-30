@@ -15,6 +15,7 @@ WITH source AS (
 
   SELECT 
       source.*,
+      {{ dbt_utils.generate_surrogate_key(['ga_session_id','user_psuedo_id'])}} AS ga_4_event_primary_key,
       CASE
           WHEN LOWER(medium) IS NULL AND LOWER(source) IS NULL AND page_referrer NOT LIKE '%gitlab.com%'
           THEN 'referral'
