@@ -9,6 +9,8 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
+from airflow.hooks.base_hook import BaseHook
+import slack
 from kube_secrets import (
     GITLAB_ANALYTICS_PRIVATE_TOKEN,
     SNOWFLAKE_ACCOUNT,
@@ -107,28 +109,71 @@ class MultiSlackChannelOperator:
 
 def slack_defaults(context, task_type):
     """
-    Function to handle switching between a task failure and success.
+    Function to handle Slack notifications for Airflow task success and failure.
+    
+    Args:
+        context: The Airflow task context dictionary
+        task_type: String indicating "success" or "failure"
+        
+    Returns:
+        tuple: (attachment, slack_channel, task_id, task_text, thread_ts, thread_message)
     """
+    # Base variables
     base_url = "http://34.83.216.69:443/"
-    execution_date = context["ts"]
     dag_context = context["dag"]
-    dag_name = dag_context.dag_id
-    dag_id = context["dag"].dag_id
+    dag_id = dag_context.dag_id
+    dag_name = dag_id
     task_name = context["task"].task_id
     task_id = context["task_instance"].task_id
+    
+    # Time formatting
     execution_date_value = context["execution_date"]
+    execution_date = context["ts"]
     execution_date_epoch = execution_date_value.strftime("%s")
-    execution_date_pretty = execution_date_value.strftime(
-        "%a, %b %d, %Y at %-I:%M %p UTC"
-    )
-
-    # Generate the link to the logs
+    execution_date_pretty = execution_date_value.strftime("%a, %b %d, %Y at %-I:%M %p UTC")
+    current_date = execution_date_value.strftime("%Y-%m-%d")
+    
+    # Generate links
     log_params = urllib.parse.urlencode(
         {"dag_id": dag_id, "task_id": task_id, "execution_date": execution_date}
     )
     log_link = f"{base_url}/log?{log_params}"
     log_link_markdown = f"<{log_link}|View Logs>"
-
+    
+    # Generate DAG run link
+    dag_run_params = urllib.parse.urlencode(
+        {"dag_id": dag_id, "execution_date": execution_date}
+    )
+    dag_run_link = f"{base_url}/graph?{dag_run_params}"
+    dag_run_link_markdown = f"<{dag_run_link}|View DAG Run>"
+    
+    # Task run duration (if available)
+    task_duration = ""
+    if "task_instance" in context and hasattr(context["task_instance"], "duration"):
+        duration_seconds = context["task_instance"].duration
+        if duration_seconds:
+            minutes, seconds = divmod(int(duration_seconds), 60)
+            hours, minutes = divmod(minutes, 60)
+            if hours > 0:
+                task_duration = f"{hours}h {minutes}m {seconds}s"
+            elif minutes > 0:
+                task_duration = f"{minutes}m {seconds}s"
+            else:
+                task_duration = f"{seconds}s"
+    
+    # Analytics pipelines DAGs list
+    analytics_pipelines_dag = [
+        "your_analytics_dag_1", 
+        "your_analytics_dag_2"
+        # Add more analytics DAGs as needed
+    ]
+    
+    # Initialize thread variables
+    thread_ts = None
+    thread_message = None
+    gitlab_params = None
+    
+    # Determine channel, color, and message based on task type
     if task_type == "success":
         if task_name == "snowflake-password-reset":
             slack_channel = "#data-lounge"
@@ -136,41 +181,175 @@ def slack_defaults(context, task_type):
             slack_channel = dag_context.params.get(
                 "slack_channel_override", "#analytics-pipelines"
             )
-
-        color = "#1aaa55"
-        fallback = "An Airflow DAG has succeeded!"
+        
+        color = "#1aaa55"  # Green
+        fallback = f"✅ Airflow DAG '{dag_name}' task '{task_name}' succeeded!"
         task_id = "slack_succeeded"
-        task_text = "Task succeeded!"
-
-    if task_type == "failure":
+        task_text = "✅ Task Succeeded"
+        
+    elif task_type == "failure":
         if dag_id in analytics_pipelines_dag:
             slack_channel = "#analytics-pipelines"
         else:
             slack_channel = dag_context.params.get(
                 "slack_channel_override", "#data-pipelines"
             )
-        color = "#a62d19"
-        fallback = "An Airflow DAG has failed!"
+        
+        color = "#a62d19"  # Red
+        fallback = f"❌ Airflow DAG '{dag_name}' task '{task_name}' failed!"
         task_id = "slack_failed"
-        task_text = "Task failure!"
-
+        task_text = "❌ Task Failed"
+        
+        # Get error information if available - will be sent as a thread
+        error_info = ""
+        if "exception" in context:
+            exception = context["exception"]
+            if exception:
+                error_info = str(exception)
+                
+                # Extract a short error reason for GitLab issue title
+                error_reason = str(exception).split('\n')[0]
+                if len(error_reason) > 50:
+                    # Truncate long error messages for the title
+                    error_reason = error_reason[:47] + "..."
+                
+                # Create GitLab issue params
+                gitlab_project_id = "4409640"
+                gitlab_base_url = "https://gitlab.com"
+                
+                issue_title = f"{current_date} | {task_name} | {error_reason}"
+                issue_description = f"""
+                    ## Airflow Task Failure
+                    
+                    **DAG:** {dag_name}
+                    **Task:** {task_name}
+                    **Execution Time:** {execution_date_pretty}
+                    **Duration:** {task_duration if task_duration else "N/A"}
+                    
+                    ### Error
+                    ```
+                    {error_info}
+                    ```
+                    
+                    ### Airflow Links
+                    - [View Logs]({log_link})
+                    - [View DAG Run]({dag_run_link})
+                """
+                
+                # URL encode the title and description for GitLab
+                gitlab_params = urllib.parse.urlencode({
+                    "issue[title]": issue_title,
+                    "issue[description]": issue_description
+                })
+                
+                # Create thread message with error details
+                thread_message = {
+                    "text": "*Error Details:*",
+                    "attachments": [
+                        {
+                            "color": "#a62d19",
+                            "text": f"```{error_info}```",
+                            "mrkdwn_in": ["text"]
+                        }
+                    ]
+                }
+    
+    # Create attachment with all fields
+    fields = [
+        {"title": "DAG", "value": f"*{dag_name}*", "short": True},
+        {"title": "Task", "value": f"*{task_name}*", "short": True},
+        {"title": "Execution Time", "value": execution_date_pretty, "short": True},
+    ]
+    
+    # Add task duration if available
+    if task_duration:
+        fields.append({"title": "Duration", "value": task_duration, "short": True})
+    
+    # Add note about error details for failures
+    if task_type == "failure":
+        fields.append({"title": "Error Details", "value": "Available in thread ↓", "short": True})
+    
+    # Add action buttons/links
+    actions = [
+        {
+            "type": "button",
+            "text": "View Logs",
+            "url": log_link
+        },
+        {
+            "type": "button",
+            "text": "View DAG Run",
+            "url": dag_run_link
+        }
+    ]
+    
+    # Add GitLab issue creation button for failures
+    if task_type == "failure" and gitlab_params:
+        gitlab_issue_url = f"{gitlab_base_url}/{gitlab_project_id}/-/issues/new?{gitlab_params}"
+        actions.append({
+            "type": "button",
+            "text": "Create GitLab Issue",
+            "style": "primary",  # Makes the button stand out
+            "url": gitlab_issue_url
+        })
+    
     attachment = [
         {
-            "mrkdwn_in": ["title", "value"],
+            "mrkdwn_in": ["title", "text", "fields", "value"],
             "color": color,
             "fallback": fallback,
-            "fields": [
-                {"title": "DAG", "value": dag_name, "short": True},
-                {"title": "Task", "value": task_name, "short": True},
-                {"title": "Logs", "value": log_link_markdown, "short": True},
-                {"title": "Timestamp", "value": execution_date_pretty, "short": True},
-            ],
+            "title": f"{task_text} in {dag_name}",
+            "text": f"Task `{task_name}` {task_type}d in DAG `{dag_name}`.",
+            "fields": fields,
+            "actions": actions,
             "footer": "Airflow",
             "footer_icon": "https://airflow.gitlabdata.com/static/pin_100.png",
             "ts": execution_date_epoch,
         }
     ]
-    return attachment, slack_channel, task_id, task_text
+    
+    return attachment, slack_channel, task_id, task_text, thread_ts, thread_message
+
+
+def send_slack_notification(context, task_type):
+    """
+    Send a Slack notification with error details in a thread if failure.
+    
+    Args:
+        context: The Airflow task context dictionary
+        task_type: String indicating "success" or "failure"
+    """
+    
+    # Get Slack connection
+    slack_webhook_token = BaseHook.get_connection("slack").password
+    client = slack.WebClient(token=slack_webhook_token)
+    
+    # Get message details
+    attachment, channel, task_id, task_text, thread_ts, thread_message = slack_defaults(context, task_type)
+    
+    # Send main message
+    response = client.chat_postMessage(
+        channel=channel,
+        attachments=attachment,
+        username="Airflow",
+        icon_url="https://airflow.gitlabdata.com/static/pin_100.png"
+    )
+    
+    # If this is a failure and we have error details, send them in a thread
+    if task_type == "failure" and thread_message and response['ok']:
+        thread_ts = response['ts']  # Get timestamp of the main message
+        
+        # Send the error details as a thread reply
+        client.chat_postMessage(
+            channel=channel,
+            text=thread_message['text'],
+            attachments=thread_message['attachments'],
+            thread_ts=thread_ts,
+            username="Airflow",
+            icon_url="https://airflow.gitlabdata.com/static/pin_100.png"
+        )
+    
+    return True
 
 
 def slack_snapshot_failed_task(context):
