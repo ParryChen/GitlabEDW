@@ -74,6 +74,33 @@ def get_start_and_end_date() -> Tuple[int, int]:
     return int(start_date.timestamp()), int(end_date.timestamp())
 
 
+def truncate_snowflake_table(schema_name: str, table_name: str) -> None:
+    """
+    Truncate a table in Snowflake.
+
+    Args:
+        schema_name: Schema name in Snowflake
+        table_name: Table name in Snowflake
+    """
+    info(f"Truncating table {schema_name}.{table_name}")
+    try:
+        # Create a Snowflake engine
+        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+
+        # Execute truncate command
+        truncate_query = f"TRUNCATE TABLE {schema_name}.{table_name}"
+        connection = loader_engine.connect()
+        connection.execute(truncate_query)
+        connection.close()
+
+        info(f"Successfully truncated table {schema_name}.{table_name}")
+    except Exception as e:
+        error(f"Error truncating table {schema_name}.{table_name}: {e}")
+        raise
+    finally:
+        loader_engine.dispose()
+
+
 def upload_events_to_snowflake(events: list, table_name: str) -> None:
     """Upload event payload to Snowflake"""
     upload_dict = {"data": events}
@@ -81,6 +108,8 @@ def upload_events_to_snowflake(events: list, table_name: str) -> None:
     schema_name = "zip"
     stage_name = "zip_load_stage"
     json_dump_filename = f"zip_{table_name}.json"
+    if table_name == "agreements":  # If table is agreements, truncate it first
+        truncate_snowflake_table(schema_name, table_name)
     upload_payload_to_snowflake(
         upload_dict, schema_name, stage_name, table_name, json_dump_filename
     )
@@ -111,7 +140,6 @@ def upload_payload_to_snowflake(
 
 
 def get_response(params, page, table_name) -> Any:
-
     """
     Get response from the Zip API.
     """
