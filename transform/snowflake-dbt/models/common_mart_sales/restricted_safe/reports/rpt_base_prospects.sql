@@ -1,3 +1,5 @@
+-- Turn this table into an upstream table, instead of a report table. 
+
 {{ config(
     tags=["six_hourly"]
 ) }}
@@ -31,19 +33,25 @@ combined_base_prospect_segments AS (
         AND opportunities.report_segment != 'SMB' 
         AND opportunities.report_segment IS NOT NULL
         THEN opportunities.report_segment
+      
+      -- we don't have a BASE role for FY25, so we still need to decide if an opp is in BASE or SMB manually.
+          -- recommend checking with Matt because per this logic (coming from existing), 
+          -- if the base prospect is checked, and smb is the segment, and there is over 4k employees AND over 250k it spend, 
+          -- this code will push those opps into SMB - Minus Base. I wonder if they meant to put it in non-SMB here if its not base.
       -- > 4000 employees but IT spend < $250,000  
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
         AND fy25_base_prospects.parent_crm_account_max_family_employee > 4000 
         AND (fy25_base_prospects.it_spend <= 250000 OR fy25_base_prospects.it_spend IS NULL)
-        THEN 'BASE - LARGE'
+        THEN 'BASE' -- was 'BASE - LARGE' but we are combining into just one.
+      
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
-        AND (fy25_base_prospects.parent_crm_account_max_family_employee <= 4000 
-          OR fy25_base_prospects.parent_crm_account_max_family_employee IS NULL)
-        THEN 'BASE - MID-MARKET'
+      -- removed code here about the max family employee count, because its no longer needed to sort between large and MM
+        THEN 'BASE' -- was previously 'BASE - MID-MARKET' but we dont' need two categories anymore
+      
          -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
       WHEN opportunities.close_fiscal_year = 2025
         AND opportunities.report_segment = 'SMB' 
@@ -51,9 +59,18 @@ combined_base_prospect_segments AS (
           OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
         THEN 'SMB - MINUS BASE' 
 
-    -- fy26 opportunities use the segmentation in mart_crm_opportunity
+    -- fy26 opportunities leverage the report_segment and the base role
       WHEN opportunities.close_fiscal_year >=  2026
-        THEN opportunities.base_prospect_report_segment END AS base_prospect_report_segment_combined
+        AND opportunities.report_segment != 'SMB' 
+        AND opportunities.report_segment IS NOT NULL
+        THEN opportunities.report_segment
+   
+    -- use the built-in base role now for FY26 opps, no calculation needed.
+      WHEN opportunities.report_role_name IN  ('ASM_SMB_BASE', 'AE_SMB_BASE')
+      THEN 'BASE'
+    -- group everything else into smb minus base, as directed by matt
+      ELSE 'SMB - MINUS BASE'
+      END AS base_prospect_report_segment -- rename to remove the 'combined' because that is implied now.
   FROM opportunities 
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
