@@ -35,23 +35,13 @@ combined_base_prospect_segments AS (
         THEN opportunities.report_segment
       
       -- we don't have a BASE role for FY25, so we still need to decide if an opp is in BASE or SMB manually.
-          -- recommend checking with Matt because per this logic (coming from existing), 
-          -- if the base prospect is checked, and smb is the segment, and there is over 4k employees AND over 250k it spend, 
-          -- this code will push those opps into SMB - Minus Base. I wonder if they meant to put it in non-SMB here if its not base.
-      -- > 4000 employees but IT spend < $250,000  
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
-        AND fy25_base_prospects.parent_crm_account_max_family_employee > 4000 
-        AND (fy25_base_prospects.it_spend <= 250000 OR fy25_base_prospects.it_spend IS NULL)
-        THEN 'BASE' -- was 'BASE - LARGE' but we are combining into just one.
-      
-      WHEN opportunities.close_fiscal_year = 2025
-        AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
-      -- removed code here about the max family employee count, because its no longer needed to sort between large and MM
-        THEN 'BASE' -- was previously 'BASE - MID-MARKET' but we dont' need two categories anymore
-      
+      -- removed a lot code here about the max family employee count,
+        -- the IT spend and employee count is built into the prep table / base prospect list, 
+        -- and we dont need to segment between MM and Large
+        THEN 'BASE' 
          -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
       WHEN opportunities.close_fiscal_year = 2025
         AND opportunities.report_segment = 'SMB' 
