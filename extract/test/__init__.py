@@ -18,6 +18,7 @@ test_paths = [
     "extract/ecosystems/src",
     "extract/mailgun/src",
     "extract/zip/src",
+    "extract/zendesk/src",
 ]
 absolute_test_path = os.path.dirname(os.path.realpath(__file__))
 
