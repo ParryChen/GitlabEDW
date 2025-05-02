@@ -4,7 +4,7 @@ Extract Zip data from the Zip API.
 
 import os
 from logging import info
-from typing import Dict, Union, Any
+from typing import Dict, Union
 
 from zip_utils import (
     get_start_and_end_date,
@@ -71,12 +71,9 @@ def upload_events_in_chunks(extract_list, table_name, chunk_size=1000):
         upload_events_to_snowflake(chunk, table_name)
 
 
-def zip_agreements_extract(save_local=False) -> None:
+def zip_agreements_extract() -> None:
     """
-    Main function to extract all agreements and load to Snowflake or save locally.
-
-    Args:
-        save_local: If True, save data to local JSON file instead of Snowflake
+    Main function to extract all agreements and load to Snowflake
     """
     table_name = "agreements"
 
