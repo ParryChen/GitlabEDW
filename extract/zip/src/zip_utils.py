@@ -87,8 +87,11 @@ def truncate_snowflake_table(schema_name: str, table_name: str) -> None:
         # Create a Snowflake engine
         loader_engine = snowflake_engine_factory(config_dict, "LOADER")
 
-        # Execute truncate command
-        truncate_query = f"TRUNCATE TABLE {schema_name}.{table_name}"
+        # Execute truncate command using SQLAlchemy text
+        from sqlalchemy import text
+
+        truncate_query = text(f"TRUNCATE TABLE {schema_name}.{table_name}")
+
         connection = loader_engine.connect()
         connection.execute(truncate_query)
         connection.close()
