@@ -23,8 +23,16 @@ WITH prep_crm_account_daily_snapshot AS (
   SELECT *
   FROM {{ ref('prep_crm_account_daily_snapshot') }}
   WHERE snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
-
+  --** OR (snapshot_date = '2025'01-31' 
+    -- AND sales qualified source = Web Direct
+    -- AND account created between '2024-02-01' and '2025'01-31') **
 ),
+
+-- ** OR statement above ^ If we need to go back and retroactively attribute Web Direct created accounts 
+  -- as Base Prospects for FY25 that got created throughout the year,
+  -- we can use a second snapshot that we filter to Web Direct, 
+  -- and add the accounts into the list of possible base prospects of accounts created in FY25 that were Web Direct generated
+
 
 segmenting_accounts AS (
 
@@ -74,12 +82,12 @@ segmenting_accounts AS (
       -- For larger companies (4000+ employees) with IT spend < $250,000
       WHEN parent_crm_account_max_family_employee > 4000 
         AND (it_spend <= 250000 OR it_spend IS NULL)
-        THEN 'BASE - LARGE'
+        THEN 'BASE' -- simplifying code by removing segments (remove comment later)
       
       -- For mid-sized companies (250-3999 employees)
       WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
         AND (parent_crm_account_lam_dev_count IS NULL OR parent_crm_account_lam_dev_count < 80)
-          THEN 'BASE - MID-MARKET'
+          THEN 'BASE' 
       WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
         AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
@@ -94,11 +102,9 @@ segmenting_accounts AS (
 final AS (
 
   SELECT
+  -- simplifying code by removing unneeded it spend and employee count. Those were only needed for segmentation (remove comment later)
     dim_crm_account_id,
-    parent_crm_account_max_family_employee,
-    it_spend,
-    base_prospect_type_fy25,
-    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
+    IFF(base_prospect_type_fy25 = 'BASE', TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts
 
 )
