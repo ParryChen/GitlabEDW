@@ -563,11 +563,18 @@ class SnowflakeManager:
             force=False,
         )
 
-        schema_query = f"""
+        if db_exists:
+            schema_query = f"""
                         SELECT DISTINCT table_schema AS table_schema
                         FROM {database}.INFORMATION_SCHEMA.TABLES
                         WHERE TABLE_SCHEMA NOT IN ('INFORMATION_SCHEMA', 'PUBLIC')
-                        {' AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)' if db_exists else ''}
+                        AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)'
+                        """
+        else:
+            schema_query = f"""
+                        SELECT DISTINCT table_schema AS table_schema
+                        FROM {database}.INFORMATION_SCHEMA.TABLES
+                        WHERE TABLE_SCHEMA NOT IN ('INFORMATION_SCHEMA', 'PUBLIC')
                         """
 
         try:
