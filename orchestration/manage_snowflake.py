@@ -586,6 +586,7 @@ class SnowflakeManager:
 
         logging.info(res)
         logging.info(res[0])
+        logging.info(res[0][0])
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
@@ -597,7 +598,7 @@ class SnowflakeManager:
                     include_stages=include_stages,
                 )
             except Exception as exc:
-                logging.info(f"{r['schema']} didn't work")
+                logging.info(f"{r} didn't work")
                 logging.info(exc)
 
 
