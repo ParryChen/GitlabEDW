@@ -548,6 +548,8 @@ class SnowflakeManager:
         database: str,
         include_stages: bool = False,
     ):
+        logging.info("Cloning database...")
+        logging.info(f"Database: {database}")
         databases = {
             "prep": self.prep_database,
             "prod": self.prod_database,
@@ -555,7 +557,7 @@ class SnowflakeManager:
         }
 
         create_db = databases[database]
-
+        logging.info(create_db)
         db_exists = self.check_if_db_exists(
             database=create_db,
             force=False,
