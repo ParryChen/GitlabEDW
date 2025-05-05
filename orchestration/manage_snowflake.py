@@ -585,7 +585,7 @@ class SnowflakeManager:
             logging.error(prg._sql_message(as_unicode=False))
 
         logging.info(res)
-        logging.info(res)
+        logging.info(res[0])
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
@@ -593,7 +593,7 @@ class SnowflakeManager:
                 self.manage_clones(
                     database=database,
                     force=True,
-                    schema=r["table_schema"],
+                    schema=r,
                     include_stages=include_stages,
                 )
             except Exception as exc:
