@@ -584,6 +584,8 @@ class SnowflakeManager:
             # Catches permissions errors
             logging.error(prg._sql_message(as_unicode=False))
 
+        logging.info(res)
+        logging.info(res)
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
