@@ -584,9 +584,6 @@ class SnowflakeManager:
             # Catches permissions errors
             logging.error(prg._sql_message(as_unicode=False))
 
-        logging.info(res)
-        logging.info(res[0])
-        logging.info(res[0][0])
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
@@ -594,11 +591,11 @@ class SnowflakeManager:
                 self.manage_clones(
                     database=database,
                     force=True,
-                    schema=r,
+                    schema=r[0][0],
                     include_stages=include_stages,
                 )
             except Exception as exc:
-                logging.info(f"{r} didn't work")
+                logging.info(f"{r[0][0]} didn't work")
                 logging.info(exc)
 
 
