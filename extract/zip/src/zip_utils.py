@@ -111,8 +111,6 @@ def upload_events_to_snowflake(events: list, table_name: str) -> None:
     schema_name = "zip"
     stage_name = "zip_load_stage"
     json_dump_filename = f"zip_{table_name}.json"
-    if table_name == "agreements":  # If table is agreements, truncate it first
-        truncate_snowflake_table(schema_name, table_name)
     upload_payload_to_snowflake(
         upload_dict, schema_name, stage_name, table_name, json_dump_filename
     )

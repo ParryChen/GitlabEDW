@@ -10,6 +10,7 @@ from zip_utils import (
     get_start_and_end_date,
     upload_events_to_snowflake,
     paginated_api_call,
+    truncate_snowflake_table,
 )
 
 config_dict = os.environ.copy()
@@ -62,7 +63,8 @@ def upload_events_in_chunks(extract_list, table_name, chunk_size=1000):
     info(
         f"Uploading {len(extract_list)} records to {table_name} in {total_chunks} chunks"
     )
-
+    if table_name == "agreements":  # If table is agreements, truncate it first
+        truncate_snowflake_table("zip", table_name)
     for i in range(0, len(extract_list), chunk_size):
         chunk = extract_list[i : i + chunk_size]
         info(
