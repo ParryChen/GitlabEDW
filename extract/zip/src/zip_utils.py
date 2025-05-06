@@ -14,6 +14,7 @@ from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
+from sqlalchemy import text
 
 config_dict = os.environ.copy()
 
@@ -86,9 +87,6 @@ def truncate_snowflake_table(schema_name: str, table_name: str) -> None:
     try:
         # Create a Snowflake engine
         loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-
-        # Execute truncate command using SQLAlchemy text
-        from sqlalchemy import text
 
         truncate_query = text(f"TRUNCATE TABLE {schema_name}.{table_name}")
 
