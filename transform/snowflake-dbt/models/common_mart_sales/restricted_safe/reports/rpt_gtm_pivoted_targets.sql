@@ -21,6 +21,8 @@ targets_dates AS (
   FROM targets
   LEFT JOIN dim_date
     ON targets.target_date_id = dim_date.date_id
+  -- add before merge: We do not want to include the FY26 New Logos in this model, to avoid usage and confusion. keeping for testing
+  --WHERE NOT (kpi_name = 'New Logos' AND fiscal_year = 2026)
 
 ),
 

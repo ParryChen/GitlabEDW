@@ -20,6 +20,8 @@
                                  'prep_sales_funnel_target.user_segment'
                                  ]) }}                                                AS sales_funnel_target_id,
      prep_sales_funnel_target.kpi_name,
+     -- user segment is unique from dim_crm_user_sales_segment for FY26 New Logos, but the addition does not change the grain of this table due to the sales_funnel_target_id
+     prep_sales_funnel_target.user_segment,                                            --AS user_segment,
      prep_sales_funnel_kpi.dim_sales_funnel_kpi_sk,
      prep_date.date_id                                                                AS target_month_id,
      prep_sales_funnel_target.first_day_of_month,
@@ -62,7 +64,7 @@
       ON {{ sales_funnel_text_slugify("prep_sales_funnel_kpi.sales_funnel_kpi_name") }} = {{ sales_funnel_text_slugify("prep_sales_funnel_target.kpi_name") }}
     LEFT JOIN prep_date
       ON prep_date.date_actual = prep_sales_funnel_target.first_day_of_month
-    {{ dbt_utils.group_by(n=31)}}
+    {{ dbt_utils.group_by(n=32)}}
 
 )
 
