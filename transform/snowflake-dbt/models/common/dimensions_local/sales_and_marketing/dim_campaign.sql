@@ -32,7 +32,8 @@ WITH sfdc_campaign_info AS (
       mdf_request_id,
       campaign_partner_crm_id,
       series_campaign_id,
-      series_campaign_name
+      series_campaign_name,
+      form_submission_page
     FROM sfdc_campaign_info
 
 )

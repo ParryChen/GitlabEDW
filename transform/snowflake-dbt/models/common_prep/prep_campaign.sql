@@ -44,6 +44,7 @@ WITH sfdc_campaign_info AS (
       will_there_be_mdf_funding,
       mdf_request_id,
       campaign_partner_crm_id,
+      form_submission_page,
 
       -- user ids
       campaign_owner_id,
@@ -82,7 +83,7 @@ WITH sfdc_campaign_info AS (
       count_sent,
       registration_goal,
       attendance_goal,
-
+      form_submission_page
     FROM sfdc_campaign_info
 
 ), campaign_parent AS (

@@ -29,6 +29,7 @@ WITH source AS (
         will_there_be_mdf_funding__c                                        AS will_there_be_mdf_funding,
         mdf_request__c                                                      AS mdf_request_id,
         vartopiadrs__partner_account__c                                     AS campaign_partner_crm_id,
+        form_submission_page__c                                             AS form_submission_page,
 
         --projections
         budgetedcost                                                        AS budgeted_cost,
