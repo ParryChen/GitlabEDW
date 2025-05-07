@@ -82,8 +82,7 @@ WITH sfdc_campaign_info AS (
       count_won_opportunities,
       count_sent,
       registration_goal,
-      attendance_goal,
-      form_submission_page
+      attendance_goal
     FROM sfdc_campaign_info
 
 ), campaign_parent AS (
