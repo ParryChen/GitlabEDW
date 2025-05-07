@@ -300,12 +300,13 @@ WITH parse_keystone AS (
             pathfactory_slug.type,
             create_content_code_online.content_type,
             create_content_code_offline.content_type
-        ) AS type
+        ) AS type,
+        dim_campaign.form_submission_page
     FROM prep_crm_unioned_touchpoint
     LEFT JOIN union_types sfdc_campaigns
         ON sfdc_campaigns.join_string_type = 'sfdc_campaigns'
         AND prep_crm_unioned_touchpoint.dim_campaign_id = sfdc_campaigns.join_string
-    LEFT JOIN union_types form_urls
+    LEFT JOIN union_types form_urls 
         ON form_urls.join_string_type = 'form_urls'
         AND prep_crm_unioned_touchpoint.bizible_form_url = form_urls.join_string
     LEFT JOIN union_types pathfactory_slug
@@ -315,6 +316,8 @@ WITH parse_keystone AS (
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
+    LEFT JOIN {{ ref('dim_campaign') }}
+      ON prep_crm_unioned_touchpoint.dim_campaign_id=dim_campaign.dim_campaign_id
 
 )
 
