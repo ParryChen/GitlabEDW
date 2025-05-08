@@ -1,3 +1,7 @@
+{{ config(
+    tags=["mnpi", "six_hourly"]
+) }}
+
 WITH source AS (
 
   SELECT *
