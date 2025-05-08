@@ -591,11 +591,11 @@ class SnowflakeManager:
                 self.manage_clones(
                     database=database,
                     force=True,
-                    schema=r[0][0],
+                    schema=r[0]["table_schema"],
                     include_stages=include_stages,
                 )
             except Exception as exc:
-                logging.info(f"{r[0][0]} didn't work")
+                logging.info(f"{r[0]['table_schema']} didn't work")
                 logging.info(exc)
 
 
