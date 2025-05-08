@@ -203,8 +203,8 @@ final as (
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
-    base_prospect_report_segment, -- remove ALL code from the mart and just keep these two fields (combined fy25 and fy26)
-    is_mid_market_plus,
+    dim_crm_opportunity.base_prospect_report_segment, -- remove ALL code from the mart and just keep these two fields (combined fy25 and fy26)
+    dim_crm_opportunity_flags.is_mid_market_plus,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,

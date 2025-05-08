@@ -69,6 +69,7 @@ WITH prep_crm_opportunity AS (
 
     -- Reporting segments
     sales_segment,
+    base_prospect_report_segment,
     parent_crm_account_geo,
     crm_account_owner_sales_segment,
     crm_account_owner_geo,
