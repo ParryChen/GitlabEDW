@@ -14,12 +14,16 @@ WITH source AS (
 
 
 final_source AS (
-  SELECT *
+  SELECT 
+    *,
+    FALSE AS is_staging_event
   FROM source
 
   UNION ALL
 
-  SELECT *
+  SELECT 
+    *,
+    TRUE AS is_staging_event
   FROM {{ ref( 'snowplow_gitlab_good_events_staging_source') }}
 )
 
