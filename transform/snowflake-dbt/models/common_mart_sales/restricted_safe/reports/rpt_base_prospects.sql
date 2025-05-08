@@ -1,4 +1,4 @@
--- Turn this table into an upstream table, instead of a report table. 
+-- This table will be deleted once the logic is moved upstream to prep_crm_opportunity
 
 {{ config(
     tags=["six_hourly"]

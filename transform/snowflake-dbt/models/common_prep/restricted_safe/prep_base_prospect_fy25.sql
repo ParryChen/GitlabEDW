@@ -40,10 +40,9 @@ WITH prep_crm_account_daily_snapshot AS (
 
 deduplicating AS (
 
-  -- placeholder to ensure no duplicates
-
   SELECT *
   FROM prep_crm_account_daily_snapshot
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id) = 1 -- TBD if necessary
 
 ),
 
