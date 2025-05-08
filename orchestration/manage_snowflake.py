@@ -485,13 +485,13 @@ class SnowflakeManager:
         stages = query_executor(self.engine, stages_query)
 
         for stage in stages:
-            logging.info("Executing Query: {}".format(stage))
             output_stage_name = (
-                f""" "{create_db}"."{stage['stage_schema']}"."{stage['stage_name']}" """
+                f""" "{create_db}"."{stage[0]}"."{stage[1]}" """
             )
-            from_stage_name = f""" "{database.upper()}"."{stage['stage_schema']}"."{stage['stage_name']}" """
+            logging.info("Executing Query: {}".format(output_stage_name))
+            from_stage_name = f""" "{database.upper()}"."{stage[0]}"."{stage[1]}" """
 
-            if stage["stage_type"] == "External Named":
+            if stage[3] == "External Named":
                 clone_stage_query = f"""
                     CREATE OR REPLACE STAGE {output_stage_name} LIKE
                     {from_stage_name}
