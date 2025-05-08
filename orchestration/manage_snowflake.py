@@ -485,6 +485,7 @@ class SnowflakeManager:
         stages = query_executor(self.engine, stages_query)
 
         for stage in stages:
+            logging.info("Executing Query: {}".format(stage))
             output_stage_name = (
                 f""" "{create_db}"."{stage['stage_schema']}"."{stage['stage_name']}" """
             )
