@@ -587,6 +587,12 @@ class SnowflakeManager:
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
+            logging.info(r)
+            logging.info(r[0])
+            logging.info(type(r))
+            logging.info(type(r[0]))
+            logging.info(type(r[0]))
+
             try:
                 self.manage_clones(
                     database=database,
