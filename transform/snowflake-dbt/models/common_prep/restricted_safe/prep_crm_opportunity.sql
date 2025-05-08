@@ -12,8 +12,8 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
-    ('base_opportunity_hierarchy_sk_override_fy26', 'base_opportunity_hierarchy_sk_override_fy26')
+    ('fy25_base_prospects','prep_base_prospect_fy25'),
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
 ]) }},
 
 sfdc_opportunity AS (
@@ -236,6 +236,67 @@ abm_tier_unioned AS (
     ON abm_tier_id.dim_crm_opportunity_id = sao_base.dim_crm_opportunity_id
   LEFT JOIN cw_base
     ON abm_tier_id.dim_crm_opportunity_id = cw_base.dim_crm_opportunity_id
+
+),
+
+combined_base_prospect_segments AS (
+
+  SELECT 
+    base.dim_crm_opportunity_id,
+    CASE
+    -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
+      WHEN base.close_fiscal_year < 2025
+        OR base.close_fiscal_year IS NULL
+        THEN base.report_segment
+
+     -- fy25 opportunities
+      WHEN base.close_fiscal_year = 2025
+        AND base.report_segment != 'SMB' 
+        AND base.report_segment IS NOT NULL
+        THEN base.report_segment
+      
+      -- we don't have a BASE role for FY25, so we still need to decide if an opp is in BASE or SMB manually.
+      WHEN base.close_fiscal_year = 2025
+        AND (base.report_segment = 'SMB' OR base.report_segment IS NULL)
+        AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
+        THEN 'BASE' 
+         -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
+      WHEN base.close_fiscal_year = 2025
+        AND base.report_segment = 'SMB' 
+        AND (fy25_base_prospects.is_base_prospect_account_fy25 = FALSE
+          OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
+        THEN 'SMB - MINUS BASE' 
+
+    -- fy26 opportunities leverage the report_segment and the base role
+      WHEN base.close_fiscal_year >=  2026
+        AND base.report_segment != 'SMB' 
+        AND base.report_segment IS NOT NULL
+        THEN base.report_segment
+   
+    -- use the built-in base role now for FY26 opps, no calculation needed.
+      WHEN base.report_role_name IN  ('ASM_SMB_BASE', 'AE_SMB_BASE')
+      THEN 'BASE'
+    -- group everything else into smb minus base
+      ELSE 'SMB - MINUS BASE'
+      END                                                                   AS base_prospect_report_segment, 
+  
+    CASE 
+      WHEN base.report_segment != 'SMB' 
+        THEN TRUE 
+      WHEN base.report_segment = 'SMB' 
+        AND sfdc_account_snapshot.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN base.report_segment = 'SMB' 
+        AND sfdc_account_snapshot.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                                        AS is_mid_market_plus
+
+  FROM base 
+  LEFT JOIN sfdc_account_snapshot
+    ON base.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
+      AND base.snapshot_id = sfdc_account_snapshot.snapshot_id
+  LEFT JOIN fy25_base_prospects
+    ON opportunities.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
 
 ),
 
@@ -1287,9 +1348,8 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-  LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
-    ON base.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
-
+  LEFT JOIN  combined_base_prospect_segments
+    ON base.dim_crm_opportunity_id = combined_base_prospect_segments.dim_crm_opportunity_id
 )
 
 SELECT *
