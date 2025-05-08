@@ -39,6 +39,7 @@
         'critical_deal_flag',
         'is_abm_tier_sao',
         'is_abm_tier_closed_won',
+        'is_mid_market_plus',
         'competitors_other_flag',
         'competitors_gitlab_core_flag',
         'competitors_none_flag',

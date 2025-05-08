@@ -51,6 +51,9 @@ WITH prep_crm_opportunity AS (
       is_abm_tier_sao,
       is_abm_tier_closed_won,
 
+      -- Segment
+      is_mid_market_plus,
+
       -- Data Quality/Exclusions
       is_deleted,
       is_duplicate,
