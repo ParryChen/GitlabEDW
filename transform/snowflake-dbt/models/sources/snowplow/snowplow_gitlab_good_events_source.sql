@@ -16,7 +16,7 @@ WITH source AS (
 final_source AS (
   SELECT 
     *,
-    NULL AS is_staging_event
+    NULL::BOOLEAN AS is_staging_event
   FROM source
 
   UNION ALL
