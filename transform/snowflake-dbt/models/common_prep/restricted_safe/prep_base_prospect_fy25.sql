@@ -26,7 +26,7 @@ WITH prep_crm_account_daily_snapshot AS (
    OR (
     accounts.snapshot_date = '2025-01-31' 
     AND opportunities.sales_qualified_source = 'Web Direct' -- sales qualified source appears on the opportunity object
-    AND accounts.crm_account_created_date between '2024-02-01' and '2025-01-31'
+    AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
     ) 
   LEFT JOIN {{ ref('prep_crm_opportunity_live') }} AS opportunities
     ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id -- join still TBD as fanning might happen here
