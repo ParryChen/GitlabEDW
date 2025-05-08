@@ -55,6 +55,10 @@ segmenting_accounts AS (
       -- Don't consider accounts created in FY25
       WHEN crm_account_created_date = '2024-02-01' 
         THEN 'Not Base Prospect - account new in FY25'
+
+      -- First check: Less than 250 employees
+      WHEN parent_crm_account_max_family_employee < 250 
+          THEN 'Not Base Prospect - <250 Employees'
       
       -- Check for exclusions - customer status
       WHEN crm_account_type = 'Customer' 
@@ -85,10 +89,17 @@ segmenting_accounts AS (
         'Technology', 'Telecommunications', 'Transportation') 
           THEN 'Not Base Prospect - Non-Target Industry'
       
+      -- For larger companies (4000+ employees) with IT spend < $250,000
+      WHEN parent_crm_account_max_family_employee > 4000 
+        AND (it_spend <= 250000 OR it_spend IS NULL)
+        THEN 'BASE - LARGE'
+      
       -- For mid-sized companies (250-3999 employees)
-      WHEN (parent_crm_account_lam_dev_count IS NULL OR parent_crm_account_lam_dev_count < 80)
-          THEN 'BASE' 
-      WHEN parent_crm_account_lam_dev_count >= 80
+      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
+        AND (parent_crm_account_lam_dev_count IS NULL OR parent_crm_account_lam_dev_count < 80)
+          THEN 'BASE - MID-MARKET'
+      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
+        AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
       
       -- Catch all, to be determined what we call this
