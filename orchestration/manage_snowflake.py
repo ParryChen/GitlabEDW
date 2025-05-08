@@ -587,21 +587,15 @@ class SnowflakeManager:
         usage_roles = ["LOADER", "TRANSFORMER", "ENGINEER"]
 
         for r in res:
-            logging.info(r)
-            logging.info(r[0])
-            logging.info(type(r))
-            logging.info(type(r[0]))
-            logging.info(type(r[0]))
-
             try:
                 self.manage_clones(
                     database=database,
                     force=True,
-                    schema=r[0]["table_schema"],
+                    schema=r[0],
                     include_stages=include_stages,
                 )
             except Exception as exc:
-                logging.info(f"{r[0]['table_schema']} didn't work")
+                logging.info(f"{r[0]} didn't work")
                 logging.info(exc)
 
 
