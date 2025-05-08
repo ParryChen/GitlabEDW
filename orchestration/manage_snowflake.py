@@ -558,7 +558,6 @@ class SnowflakeManager:
         }
 
         create_db = databases[database]
-        logging.info(create_db)
         db_exists = self.check_if_db_exists(
             database=create_db,
             force=False,
