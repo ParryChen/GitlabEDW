@@ -305,6 +305,10 @@ final AS (
   SELECT
     base.*,
 
+    -- segments for base prospects
+    combined_base_prospect_segments.base_prospect_report_segment,
+    combined_base_prospect_segments.is_mid_market_plus,
+
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
     close_date.fiscal_quarter_name_fy                                                                 AS close_fiscal_quarter_name,
