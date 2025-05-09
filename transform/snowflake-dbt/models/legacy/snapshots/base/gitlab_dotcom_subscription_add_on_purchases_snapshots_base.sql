@@ -43,13 +43,13 @@ WITH source AS (
       -- Default case: use created_at for all other scenarios
       ELSE renamed.created_at
     END                                                             AS corrected_purchase_date,
-    -- If the subscription upgrades then the existing purchase will be valid till the next purchase, 
     CASE
-      -- sometimes expires_on is future dated in those cases valid_to will be used
-      WHEN renamed.valid_to IS NOT NULL THEN renamed.valid_to::DATE
-      -- if valid_to is null and expires_on is not future dated then use expires_on
+      -- For records with a valid_to timestamp (indicating a subscription renewal or upgrade/downgrade), use that date minus 1 day
+      -- This creates exclusive end dates that don't overlap with the next subscription's start date
+      WHEN renamed.valid_to IS NOT NULL THEN (renamed.valid_to::DATE - INTERVAL '1 day')
+      -- For expired subscriptions without a valid_to (e.g., non-renewed subscriptions), use the expires_on date
       WHEN renamed.expires_on <= CURRENT_DATE() THEN renamed.expires_on::DATE
-      -- for all other scenarios use current date
+      -- For active subscriptions without a defined end date, use the current date
       ELSE CURRENT_DATE()
     END                                                             AS corrected_expires_on_date,
     renamed.purchase_xid,
