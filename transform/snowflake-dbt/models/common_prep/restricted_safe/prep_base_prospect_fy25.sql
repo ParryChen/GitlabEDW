@@ -18,18 +18,24 @@
 
 {% else %}
 
-WITH prep_crm_account_daily_snapshot AS (
+{{ simple_cte([
+    ('accounts', 'prep_crm_account_daily_snapshot'),
+    ('opportunities', 'prep_crm_opportunity_live')
+]) }},
 
-  SELECT *
-  FROM {{ ref('prep_crm_account_daily_snapshot') }} AS accounts 
+prep_crm_account_daily_snapshot AS (
+
+  SELECT 
+    accounts.*
+  FROM accounts 
+  LEFT JOIN opportunities
+    ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id -- join still TBD as fanning might happen here
   WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
-   OR (
+  OR (
     accounts.snapshot_date = '2025-01-31' 
     AND opportunities.sales_qualified_source = 'Web Direct' -- sales qualified source appears on the opportunity object
     AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
-    ) 
-  LEFT JOIN {{ ref('prep_crm_opportunity_live') }} AS opportunities
-    ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id -- join still TBD as fanning might happen here
+    )
 
 ),
 
@@ -38,11 +44,22 @@ WITH prep_crm_account_daily_snapshot AS (
   -- we can use a second snapshot that we filter to Web Direct, 
   -- and add the accounts into the list of possible base prospects of accounts created in FY25 that were Web Direct generated
 
-deduplicating AS (
+deduplicated_accounts AS (
 
-  SELECT *
+  SELECT 
+    dim_crm_account_id,
+    ANY_VALUE(crm_account_created_date)               AS crm_account_created_date,
+    ANY_VALUE(parent_crm_account_max_family_employee) AS parent_crm_account_max_family_employee,
+    ANY_VALUE(crm_account_type)                       AS crm_account_type,
+    ANY_VALUE(pubsec_type)                            AS pubsec_type,
+    ANY_VALUE(parent_crm_account_geo)                 AS parent_crm_account_geo,
+    ANY_VALUE(parent_crm_account_upa_country_name)    AS parent_crm_account_upa_country_name,
+    ANY_VALUE(parent_crm_account_industry)            AS parent_crm_account_industry,
+    ANY_VALUE(parent_crm_account_region)              AS parent_crm_account_region,
+    ANY_VALUE(it_spend)                               AS it_spend,
+    ANY_VALUE(parent_crm_account_lam_dev_count)       AS parent_crm_account_lam_dev_count
   FROM prep_crm_account_daily_snapshot
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id) = 1 -- TBD if necessary
+  GROUP BY dim_crm_account_id
 
 ),
 
@@ -105,14 +122,13 @@ segmenting_accounts AS (
       -- Catch all, to be determined what we call this
       ELSE 'Excluded' 
       END AS base_prospect_type_fy25
-  FROM deduplicating
+  FROM deduplicated_accounts
 
 ),
 
 final AS (
 
   SELECT
-  -- simplifying code by removing unneeded it spend and employee count. Those were only needed for segmentation (remove comment later)
     dim_crm_account_id,
     IFF(base_prospect_type_fy25 = 'BASE', TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts
