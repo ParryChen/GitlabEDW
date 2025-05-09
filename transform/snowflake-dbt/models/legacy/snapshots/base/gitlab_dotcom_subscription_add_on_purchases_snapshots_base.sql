@@ -33,16 +33,6 @@ WITH source AS (
     renamed.namespace_id,
     renamed.quantity,
     renamed.expires_on,
-    -- This is an temprary addition until the base table is fixed.
-    -- More details about the existing issues with the base table (https://gitlab.com/gitlab-data/product-analytics/-/issues/2244#note_2183442993)
-    CASE 
-      -- Handle specific cases where upgrades occurred before snapshot creation
-      WHEN renamed.purchase_xid IN ('A-S00017713','A-S00031556','A-S00043856','A-S00078868','A-S00096791','A-S00107013') THEN renamed.updated_at
-      -- Detect upgrades/downgrades by comparing current and previous subscription_add_on_id
-      WHEN renamed.subscription_add_on_id != LAG(renamed.subscription_add_on_id) OVER (PARTITION BY renamed.namespace_id ORDER BY renamed.valid_from) THEN valid_from
-      -- Default case: use created_at for all other scenarios
-      ELSE renamed.created_at
-    END                                                             AS corrected_purchase_date,
     CASE
       -- For records with a valid_to timestamp (indicating a subscription renewal or upgrade/downgrade), use that date minus 1 day
       -- This creates exclusive end dates that don't overlap with the next subscription's start date
@@ -51,7 +41,7 @@ WITH source AS (
       WHEN renamed.expires_on <= CURRENT_DATE() THEN renamed.expires_on::DATE
       -- For active subscriptions without a defined end date, use the current date
       ELSE CURRENT_DATE()
-    END                                                             AS corrected_expires_on_date,
+    END                                                             AS corrected_valid_to_date,
     renamed.purchase_xid,
     renamed.valid_from,
     renamed.valid_to
