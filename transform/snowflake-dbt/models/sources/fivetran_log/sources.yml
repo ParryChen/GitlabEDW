@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: fivetran_log
+    database: RAW
+    schema: FIVETRAN_LOG
+    loaded_at_field: _fivetran_synced
+    loader: fivetran
+    description: Fivetran Log data including incremental sync information [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/23779)
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: incremental_mar
+        description: Tracks incremental row count information for Fivetran connectors

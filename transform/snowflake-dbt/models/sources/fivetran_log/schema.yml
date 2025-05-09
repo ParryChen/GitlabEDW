@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: fivetran_log_incremental_mar_source
+    description: Source model for Fivetran incremental sync metrics
+    columns:
+      - name: connection_name
+        description: Name of the Fivetran connection
+      - name: destination_id
+        description: Identifier for the destination
+        data_tests:
+          - not_null
+      - name: measured_date
+        description: Date when the measurement was taken
+        data_tests:
+          - not_null
+      - name: schema_name
+        description: Name of the schema
+      - name: sync_type
+        description: Type of sync (e.g., incremental, full)
+      - name: table_name
+        description: Name of the table
+      - name: free_type
+        description: Type of free tier
+      - name: updated_at
+        description: Timestamp when the record was last updated
+      - name: incremental_rows
+        description: Number of rows synced incrementally
+        data_tests:
+          - not_null
+      - name: _fivetran_synced
+        description: Timestamp of the Fivetran sync
+      - name: connector_name
+        description: Name of the connector
+      - name: connector_id
+        description: Identifier for the connector
+        data_tests:
+          - not_null

@@ -451,6 +451,12 @@ models:
       servicenow_prd:
         +schema: servicenow_prd
 
+      fivetran_log:
+        +schema: fivetran_log
+
+      fivetran:
+        +schema: fivetran
+
       snowflake:
         +schema: snowflake
 

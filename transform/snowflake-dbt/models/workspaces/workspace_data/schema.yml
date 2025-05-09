@@ -56,3 +56,5 @@ models:
             - unique
         - name: publisher
             - not_null
+    - name: wk_fivetran_log_incremental_mar
+      description: "Fivetran incremental row count metrics for connectors and tables [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/23779)"
