@@ -45,6 +45,8 @@ prep_crm_account_daily_snapshot AS (
   -- and add the accounts into the list of possible base prospects of accounts created in FY25 that were Web Direct generated
 
 deduplicated_accounts AS (
+  -- For this deduplication step we are only concerned with having 1 row per dim_crm_account_id
+  -- not necessarily in any particular order so we use ANY_VALUE rather than a window function
 
   SELECT 
     dim_crm_account_id,
