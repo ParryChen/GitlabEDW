@@ -454,7 +454,6 @@ models:
       fivetran_log:
         +schema: fivetran_log
 
-
       snowflake:
         +schema: snowflake
 
