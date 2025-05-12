@@ -194,7 +194,6 @@
       dim_crm_opportunity_flags.is_eligible_age_analysis,
       dim_crm_opportunity_flags.is_eligible_churn_contraction,
       dim_crm_opportunity_flags.is_booked_net_arr,
-      dim_crm_opportunity_flags.is_downgrade,
       dim_crm_opportunity_flags.critical_deal_flag,
       dim_crm_opportunity_flags.is_abm_tier_sao,
       dim_crm_opportunity_flags.is_abm_tier_closed_won,

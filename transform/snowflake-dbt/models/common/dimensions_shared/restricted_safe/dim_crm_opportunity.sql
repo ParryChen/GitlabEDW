@@ -53,7 +53,6 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.forecast_category_name,
       prep_crm_opportunity.invoice_number,
       prep_crm_opportunity.is_refund,
-      prep_crm_opportunity.is_downgrade,
       prep_crm_opportunity.is_risky,
       prep_crm_opportunity.is_swing_deal,
       prep_crm_opportunity.is_edu_oss,

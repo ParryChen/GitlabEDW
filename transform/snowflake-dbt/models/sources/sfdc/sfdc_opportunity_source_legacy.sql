@@ -81,7 +81,6 @@ renamed AS (
     incremental_acv__c                                                               AS incremental_acv,
     invoice_number__c                                                                AS invoice_number,
     is_refund_opportunity__c                                                         AS is_refund,
-    is_downgrade_opportunity__c                                                      AS is_downgrade,
     swing_deal__c                                                                    AS is_swing_deal,
     is_edu_oss_opportunity__c                                                        AS is_edu_oss,
     is_ps_opportunity__c                                                             AS is_ps_opp,
@@ -95,7 +94,6 @@ renamed AS (
     reason_for_lost__c                                                               AS reason_for_loss,
     reason_for_lost_details__c                                                       AS reason_for_loss_details,
     refund_iacv__c                                                                   AS refund_iacv,
-    downgrade_iacv__c                                                                AS downgrade_iacv,
     renewal_acv__c                                                                   AS renewal_acv,
     renewal_amount__c                                                                AS renewal_amount,
     {{ sales_qualified_source_cleaning('sql_source__c') }}                           AS sales_qualified_source,
@@ -308,7 +306,6 @@ renamed AS (
     vsa_end_date__c                                                                  AS vsa_end_date,
 
     -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
-    downgrade_details__c                                                             AS downgrade_details,
     won_arr_basis_for_clari__c                                                       AS won_arr_basis_for_clari,
     arr_basis_for_clari__c                                                           AS arr_basis_for_clari,
     forecasted_churn_for_clari__c                                                    AS forecasted_churn_for_clari,

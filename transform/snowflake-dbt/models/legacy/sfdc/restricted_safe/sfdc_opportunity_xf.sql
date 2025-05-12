@@ -98,7 +98,6 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.incremental_acv,
       sfdc_opportunity.invoice_number,
       sfdc_opportunity.is_refund,
-      sfdc_opportunity.is_downgrade,
       CASE
         WHEN (sfdc_opportunity.days_in_stage > 30
           OR sfdc_opportunity.incremental_acv > 100000
@@ -117,7 +116,6 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.reason_for_loss_details,
       sfdc_opportunity.downgrade_reason,
       sfdc_opportunity.refund_iacv,
-      sfdc_opportunity.downgrade_iacv,
       sfdc_opportunity.renewal_acv,
       sfdc_opportunity.renewal_amount,
       sfdc_opportunity.sales_qualified_source,

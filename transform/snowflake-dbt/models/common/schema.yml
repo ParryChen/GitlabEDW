@@ -5873,7 +5873,6 @@ models:
           - name: forecast_category_name
           - name: invoice_number
           - name: is_refund
-          - name: is_downgrade
           - name: is_risky
             description: risk assessment based on a case statement (See SQL)
           - name: is_swing_deal
@@ -6300,8 +6299,6 @@ models:
       description: Flag indicating if the opportunity registration came from the portal.
     - name: is_credit
       description: Flag indicating if the opportunity is a credit.
-    - name: is_downgrade
-      description: Flag indicating if the opportunity is a downgrade.
     - name: is_contract_reset
       description: Flag indicating if the opportunity is a contract reset.
     - name: fpa_master_bookings_flag
@@ -6677,8 +6674,6 @@ models:
             description: a Salesforce boolean field which is true when the Opportunity stage is a won stage
           - name: is_refund
             description: a Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000IOu5u)  with the help text "Counts the number of refund opps."
-          - name: is_downgrade
-            description: a Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000IOu5y) with the help text "Counts of the number of downgrade opps."
           - name: is_swing_deal
             description: a [checkbox used in salesforce](https://gitlab.my.salesforce.com/00N6100000IJEOZ) with the help text "A swing deal is an opportunity with a Close Date in a future period that has the potential to be pulled into the current period."
           - name: is_edu_oss

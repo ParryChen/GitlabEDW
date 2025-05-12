@@ -34,7 +34,6 @@ WITH prep_crm_opportunity AS (
       is_web_portal_purchase,
       is_registration_from_portal,
       is_credit,
-      is_downgrade,
       is_contract_reset,
       fpa_master_bookings_flag,
 

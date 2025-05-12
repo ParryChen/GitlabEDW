@@ -715,7 +715,6 @@ models:
       - name: distributor
       - name: division_sales_segment_stamped
       - name: downgrade_details
-      - name: downgrade_iacv
       - name: downgrade_reason
       - name: dr_deal_id
       - name: dr_partner_deal_type
@@ -746,7 +745,6 @@ models:
       - name: is_closed_deals
       - name: is_comp_new_logo_override
       - name: is_deleted
-      - name: is_downgrade
       - name: is_duplicate
       - name: is_edu_oss
       - name: is_focus_partner
@@ -1037,7 +1035,6 @@ models:
       - name: distributor
       - name: division_sales_segment_stamped
       - name: downgrade_details
-      - name: downgrade_iacv
       - name: downgrade_reason
       - name: dr_deal_id
       - name: dr_partner_deal_type
@@ -1068,7 +1065,6 @@ models:
       - name: is_closed_deals
       - name: is_comp_new_logo_override
       - name: is_deleted
-      - name: is_downgrade
       - name: is_duplicate
       - name: is_edu_oss
       - name: is_edu_oss_live
@@ -1354,7 +1350,6 @@ models:
       - name: distributor
       - name: division_sales_segment_stamped
       - name: downgrade_details
-      - name: downgrade_iacv
       - name: downgrade_reason
       - name: dr_deal_id
       - name: dr_partner_deal_type
@@ -1385,7 +1380,6 @@ models:
       - name: is_closed_deals
       - name: is_comp_new_logo_override
       - name: is_deleted
-      - name: is_downgrade
       - name: is_duplicate
       - name: is_edu_oss
       - name: is_focus_partner

@@ -167,7 +167,6 @@ final AS (
     fct_crm_opportunity.is_booked_net_arr,
     fct_crm_opportunity.is_abm_tier_sao,
     fct_crm_opportunity.is_abm_tier_closed_won,
-    fct_crm_opportunity.is_downgrade,
     fct_crm_opportunity.is_swing_deal,
     fct_crm_opportunity.is_excluded_from_pipeline_created,
     fct_crm_opportunity.critical_deal_flag,
