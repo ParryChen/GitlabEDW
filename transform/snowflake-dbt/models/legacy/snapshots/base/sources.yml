@@ -84,6 +84,6 @@ sources:
             data_tests:
               - not_null
               - dbt_utils.expression_is_true:
-                  expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
+                  expression: "NOT REGEXP_LIKE({32}, '^[A-Za-z]')"
                   config:
                     severity: error
