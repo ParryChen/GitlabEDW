@@ -385,15 +385,16 @@
     prep_google_analytics_4_events.ga_4_event_primary_key,
     prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
     TRIM('"' , prep_google_analytics_4_events.variant__event_params['content']) AS content,
-    IFF(PARSE_URL(prep_google_analytics_4_events.page_location, 'HOST') IS NOT NULL,
-        RTRIM(
-            CONCAT(
-                PARSE_URL(prep_google_analytics_4_events.page_location, 'HOST'),
-                REGEXP_REPLACE(PARSE_URL(prep_google_analytics_4_events.page_location, 'PATH'), '/(fr-fr|it-it|ja-jp|pt-br|de-de|es)/', '/')
-            ),
-            '/'
+    RTRIM(
+      REGEXP_REPLACE(
+        REGEXP_REPLACE(
+            SPLIT_PART(prep_google_analytics_4_events.page_location, '?', 1),
+            '^https?://',
+            ''
         ),
-        NULL
+        '/(fr-fr|it-it|ja-jp|pt-br|de-de|es)/',
+        '/'
+    ), '/'
     ) AS landing_page
   FROM prep_google_analytics_4_events
   LEFT JOIN fct_crm_person
