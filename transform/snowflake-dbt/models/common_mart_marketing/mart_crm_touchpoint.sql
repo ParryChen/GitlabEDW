@@ -384,7 +384,7 @@
     fct_crm_person.sfdc_record_id,
     prep_google_analytics_4_events.ga_4_event_primary_key,
     prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
-    TRIM('"' prep_google_analytics_4_events.variant__event_params['content']) AS content,
+    TRIM('"' , prep_google_analytics_4_events.variant__event_params['content']) AS content,
     IFF(PARSE_URL(prep_google_analytics_4_events.page_location, 'HOST') IS NOT NULL,
         RTRIM(
             CONCAT(
