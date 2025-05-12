@@ -132,6 +132,7 @@ final as (
     dim_crm_opportunity_flags.is_web_portal_purchase,
     dim_crm_opportunity_flags.is_registration_from_portal,
     dim_crm_opportunity_flags.is_credit,
+    dim_crm_opportunity_flags.is_downgrade,
     dim_crm_opportunity_flags.is_contract_reset,
     dim_crm_opportunity_flags.fpa_master_bookings_flag,
     dim_crm_opportunity_flags.is_net_arr_pipeline_created,

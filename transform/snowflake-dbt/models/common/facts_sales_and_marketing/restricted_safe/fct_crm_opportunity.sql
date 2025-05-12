@@ -197,6 +197,7 @@
       sfdc_opportunity.is_won,
       sfdc_opportunity.valid_deal_count,
       sfdc_opportunity.is_refund,
+      sfdc_opportunity.is_downgrade,
       sfdc_opportunity.is_swing_deal,
       sfdc_opportunity.is_edu_oss,
       sfdc_opportunity.is_web_portal_purchase,

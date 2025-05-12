@@ -35,6 +35,7 @@
         'is_eligible_age_analysis',
         'is_eligible_churn_contraction',
         'is_booked_net_arr',
+        'is_downgrade',
         'critical_deal_flag',
         'is_abm_tier_sao',
         'is_abm_tier_closed_won',

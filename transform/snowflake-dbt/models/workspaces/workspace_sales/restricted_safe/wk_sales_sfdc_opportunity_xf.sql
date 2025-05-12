@@ -177,6 +177,7 @@ WITH edm_opty AS (
     edm_opty.downgrade_reason,
     edm_opty.lead_source,
 
+    edm_opty.is_downgrade,
     edm_opty.is_edu_oss,
     edm_opty.solutions_to_be_replaced,
     edm_opty.total_contract_value,

@@ -681,6 +681,8 @@ models:
         description: '{{ doc("is_registration_from_portal") }}'
       - name: is_credit
         description: '{{ doc("is_credit") }}'
+      - name: is_downgrade
+        description: '{{ doc("is_downgrade") }}'
       - name: is_contract_reset
         description: '{{ doc("is_contract_reset") }}'
       - name: fpa_master_bookings_flag
