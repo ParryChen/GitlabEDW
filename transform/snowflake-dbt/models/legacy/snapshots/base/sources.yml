@@ -83,6 +83,7 @@ sources:
           - name: greenhouse_candidate_id
             tests:
               - not_null
+            data tests:
               - dbt_utils.expression_is_true:
                   expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
                   config:
