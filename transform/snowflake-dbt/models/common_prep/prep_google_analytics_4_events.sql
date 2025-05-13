@@ -20,7 +20,7 @@ WITH events_source AS (
 
 -- Load all channel terms from a single seed file
 channel_terms AS (
-    SELECT * FROM {{ ref('channel_terms') }}
+    SELECT * FROM {{ ref('google_analytics_4_events_channel_seed') }}
 ),
 
 -- Match source terms to channels
