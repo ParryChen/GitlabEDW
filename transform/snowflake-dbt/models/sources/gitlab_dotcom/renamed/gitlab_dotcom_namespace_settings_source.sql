@@ -23,8 +23,7 @@ WITH source AS (
       early_access_program_joined_by_id::NUMBER           AS early_access_program_joined_by_id,
       experiment_features_enabled::BOOLEAN                AS experiment_features_enabled,
       code_suggestions::BOOLEAN                           AS code_suggestions,
-      seat_control::NUMBER                                AS seat_control,
-      duo_nano_features_enabled::BOOLEAN                  AS duo_nano_features_enabled
+      seat_control::NUMBER                                AS seat_control
     FROM source
 
 )
