@@ -425,3 +425,4 @@ models:
         description: ' {{ doc("dbt_valid_from") }} '
       - name: valid_to
         description: ' {{ doc("dbt_valid_to") }} '
+
