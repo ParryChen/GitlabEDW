@@ -1,7 +1,14 @@
-WITH parse_keystone AS (
+{{ simple_cte([
+    ('content_keystone_source', 'content_keystone_source'),
+    ('prep_crm_attribution_touchpoint', 'prep_crm_attribution_touchpoint'),
+    ('prep_crm_touchpoint', 'prep_crm_touchpoint'),
+    ('dim_campaign', 'dim_campaign')
+]) }}
+
+, parse_keystone AS (
 
     SELECT *
-    FROM {{ ref('content_keystone_source') }},
+    FROM content_keystone_source
         
 ), union_types AS (
 
@@ -100,7 +107,7 @@ WITH parse_keystone AS (
         PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
         COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
         COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content
-    FROM {{ ref('prep_crm_attribution_touchpoint') }}
+    FROM prep_crm_attribution_touchpoint
     UNION ALL
     SELECT
         touchpoint_id AS dim_crm_touchpoint_id,
@@ -124,7 +131,7 @@ WITH parse_keystone AS (
         PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
         COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
         COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content
-    FROM {{ ref('prep_crm_touchpoint') }}
+    FROM prep_crm_touchpoint
 
 ), content_types as (
     SELECT '/ebook_' as search_string UNION ALL
@@ -316,7 +323,7 @@ WITH parse_keystone AS (
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
-    LEFT JOIN {{ ref('dim_campaign') }}
+    LEFT JOIN dim_campaign
       ON prep_crm_unioned_touchpoint.dim_campaign_id=dim_campaign.dim_campaign_id
 
 )
