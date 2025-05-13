@@ -249,6 +249,9 @@ combined_base_prospect_segments AS (
       WHEN base.close_fiscal_year != 2025 OR base.close_fiscal_year IS NULL
         THEN base.report_region
       ELSE 
+
+      -- to get input from Max to hear if this only applies if (base.opportunity_owner_user_segment = 'SMB' OR base.opportunity_owner_user_segment IS NULL)
+
         CASE
           WHEN base.opportunity_owner_role = 'ASM_SMB_BASE'
             THEN IFF(fy25_base_prospects.is_base_prospect_account_fy25 = TRUE, 
@@ -263,13 +266,9 @@ combined_base_prospect_segments AS (
     END                                                                     AS calculated_base_prospect_region,
 
     CASE 
-      WHEN base.opportunity_owner_user_segment != 'SMB' 
+      WHEN base.calculated_base_prospect_region != 'SMB' 
         THEN TRUE 
-      WHEN base.opportunity_owner_user_segment = 'SMB' 
-        {# AND sfdc_account_snapshot.is_base_prospect_account = TRUE #}  -- Matt says we no longer need to rely on this field, TBD
-        THEN TRUE 
-      WHEN base.opportunity_owner_user_segment = 'SMB' 
-        {# AND sfdc_account_snapshot.is_base_prospect_account = FALSE  #}  -- Matt says we no longer need to rely on this field, TBD
+      WHEN base.calculated_base_prospect_region = 'SMB' 
         THEN FALSE
       ELSE FALSE END                                                        AS is_mid_market_plus
 
