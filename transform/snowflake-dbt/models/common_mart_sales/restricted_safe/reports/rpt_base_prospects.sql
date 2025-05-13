@@ -60,7 +60,7 @@ combined_base_prospect_segments AS (
       THEN 'BASE'
     -- group everything else into smb minus base, as directed by matt
       ELSE 'SMB - MINUS BASE'
-      END AS base_prospect_report_segment -- rename to remove the 'combined' because that is implied now.
+      END AS calculated_base_prospect_region 
   FROM opportunities 
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
