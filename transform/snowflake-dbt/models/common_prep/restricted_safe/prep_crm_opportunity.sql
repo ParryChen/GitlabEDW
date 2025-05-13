@@ -245,43 +245,6 @@ combined_base_prospect_segments AS (
 
   SELECT 
     base.dim_crm_opportunity_id,
-    {# CASE
-    -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
-      WHEN base.close_fiscal_year < 2025
-        OR base.close_fiscal_year IS NULL
-        THEN base.opportunity_owner_user_segment
-
-     -- fy25 opportunities
-      WHEN base.close_fiscal_year = 2025
-        AND base.opportunity_owner_user_segment != 'SMB' 
-        AND base.opportunity_owner_user_segment IS NOT NULL
-        THEN base.opportunity_owner_user_segment
-      
-      -- we don't have a BASE role for FY25, so we still need to decide if an opp is in BASE or SMB manually.
-      WHEN base.close_fiscal_year = 2025
-        AND (base.opportunity_owner_user_segment = 'SMB' OR base.opportunity_owner_user_segment IS NULL)
-        AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
-        THEN 'BASE' 
-         -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
-      WHEN base.close_fiscal_year = 2025
-        AND base.opportunity_owner_user_segment = 'SMB' 
-        AND (fy25_base_prospects.is_base_prospect_account_fy25 = FALSE
-          OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
-        THEN 'SMB - MINUS BASE' 
-
-    -- fy26 opportunities leverage the report_segment and the base role
-      WHEN base.close_fiscal_year >=  2026
-        AND base.opportunity_owner_user_segment != 'SMB' 
-        AND base.opportunity_owner_user_segment IS NOT NULL
-        THEN base.opportunity_owner_user_segment
-   
-    -- use the built-in base role now for FY26 opps, no calculation needed.
-      WHEN base.opportunity_owner_role IN  ('ASM_SMB_BASE', 'AE_SMB_BASE')
-      THEN 'BASE'
-    -- group everything else into smb minus base
-      ELSE 'SMB - MINUS BASE'
-      END                                                                   AS calculated_base_prospect_region,  #}
-
     CASE 
       WHEN base.close_fiscal_year != 2025 OR base.close_fiscal_year IS NULL
         THEN base.report_region
