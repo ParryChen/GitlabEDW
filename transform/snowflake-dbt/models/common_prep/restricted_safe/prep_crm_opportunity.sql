@@ -20,7 +20,7 @@ sfdc_opportunity AS (
 
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
-  {% if is_incremental() %}
+  {# {% if is_incremental() %}
     WHERE 
       -- First run in a new day: Get all data since the last successful run, 
       -- including the last successful run's data to update the is_live flag.
@@ -30,7 +30,8 @@ sfdc_opportunity AS (
       )
       -- Subsequent runs on the same day: Only get new/updated records since the last run.
       OR dbt_valid_from > (SELECT MAX(dbt_valid_from) FROM {{ this }})
-  {% endif %}
+  {% endif %} #}
+  limit 100
 
 ),
 
@@ -72,6 +73,7 @@ base AS (
     sfdc_user_snapshot.user_role_level_4         AS crm_opp_owner_role_level_4,
     sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
     sfdc_user_snapshot.title                     AS opportunity_owner_title,
+    sfdc_user_snapshot.crm_user_region           AS report_region,
     sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
@@ -243,7 +245,7 @@ combined_base_prospect_segments AS (
 
   SELECT 
     base.dim_crm_opportunity_id,
-    CASE
+    {# CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
       WHEN base.close_fiscal_year < 2025
         OR base.close_fiscal_year IS NULL
@@ -278,8 +280,25 @@ combined_base_prospect_segments AS (
       THEN 'BASE'
     -- group everything else into smb minus base
       ELSE 'SMB - MINUS BASE'
-      END                                                                   AS base_prospect_report_segment, 
-  
+      END                                                                   AS calculated_base_prospect_region,  #}
+
+    CASE 
+      WHEN base.close_fiscal_year != 2025 OR base.close_fiscal_year IS NULL
+        THEN base.report_region
+      ELSE 
+        CASE
+          WHEN base.opportunity_owner_role = 'ASM_SMB_BASE'
+            THEN IFF(fy25_base_prospects.is_base_prospect_account_fy25 = TRUE, 
+                    base.report_region, 
+                    'Base - Other')
+          WHEN base.opportunity_owner_role = 'AE_SMB_BASE'
+            THEN IFF(fy25_base_prospects.is_base_prospect_account_fy25 = TRUE, 
+                    'BASE', 
+                    base.report_region)
+          ELSE base.report_region -- Default for other roles
+        END
+    END                                                                     AS calculated_base_prospect_region,
+
     CASE 
       WHEN base.opportunity_owner_user_segment != 'SMB' 
         THEN TRUE 
@@ -306,8 +325,9 @@ final AS (
     base.*,
 
     -- segments for base prospects
-    combined_base_prospect_segments.base_prospect_report_segment,
-    combined_base_prospect_segments.is_mid_market_plus,
+    combined_base_prospect_segments.calculated_base_prospect_region,
+    combined_base_prospect_segments.is_mid_market_plus
+    ,
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
