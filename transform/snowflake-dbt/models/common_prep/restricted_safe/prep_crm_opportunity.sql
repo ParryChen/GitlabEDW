@@ -12,7 +12,7 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('fy25_base_prospects','prep_base_prospect_fy25'),
+    ('prep_base_prospect_fy25','prep_base_prospect_fy25'),
     ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
 ]) }},
 
@@ -241,55 +241,17 @@ abm_tier_unioned AS (
 
 ),
 
-combined_base_prospect_segments AS (
-
-  SELECT 
-    base.dim_crm_opportunity_id,
-    CASE 
-      WHEN base.close_fiscal_year != 2025 OR base.close_fiscal_year IS NULL
-        THEN base.report_region
-      ELSE 
-
-      -- to get input from Max to hear if this only applies if (base.opportunity_owner_user_segment = 'SMB' OR base.opportunity_owner_user_segment IS NULL)
-
-        CASE
-          WHEN base.opportunity_owner_role = 'ASM_SMB_BASE'
-            THEN IFF(fy25_base_prospects.is_base_prospect_account_fy25 = TRUE, 
-                    base.report_region, 
-                    'Base - Other')
-          WHEN base.opportunity_owner_role = 'AE_SMB_BASE'
-            THEN IFF(fy25_base_prospects.is_base_prospect_account_fy25 = TRUE, 
-                    'BASE', 
-                    base.report_region)
-          ELSE base.report_region -- Default for other roles
-        END
-    END                                                                     AS calculated_base_prospect_region,
-
-    CASE 
-      WHEN base.calculated_base_prospect_region != 'SMB' 
-        THEN TRUE 
-      WHEN base.calculated_base_prospect_region = 'SMB' 
-        THEN FALSE
-      ELSE FALSE END                                                        AS is_mid_market_plus
-
-  FROM base 
-  LEFT JOIN sfdc_account_snapshot
-    ON base.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
-      AND base.snapshot_id = sfdc_account_snapshot.snapshot_id
-  LEFT JOIN fy25_base_prospects
-    ON base.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
-
-),
-
 final AS (
 
   SELECT
     base.*,
 
-    -- segments for base prospects
-    combined_base_prospect_segments.calculated_base_prospect_region,
-    combined_base_prospect_segments.is_mid_market_plus
-    ,
+    -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
+    -- the pre-calculated base prospect region, otherwise use the given report_region
+    IFF(base.close_fiscal_year = 2025, 
+      prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
+      base.report_region)                                                                             AS calculated_base_prospect_region,
+    IFF(calculated_base_prospect_region != 'SMB', TRUE, FALSE)                                        AS is_mid_market_plus,
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
@@ -1329,8 +1291,8 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-  LEFT JOIN  combined_base_prospect_segments
-    ON base.dim_crm_opportunity_id = combined_base_prospect_segments.dim_crm_opportunity_id
+  LEFT JOIN prep_base_prospect_fy25
+    ON base.dim_crm_opportunity_id = prep_base_prospect_fy25.dim_crm_opportunity_id
 )
 
 SELECT *
