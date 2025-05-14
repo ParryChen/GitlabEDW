@@ -153,6 +153,8 @@ final AS (
     dim_crm_opportunity_id,
     opportunity_owner_role,
     report_region,
+    -- adding account id for troubleshooting, feel free to remove later if needed
+    dim_crm_account_id,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
       FALSE) AS is_base_prospect_account_fy25, -- Boolean flag used downstream
