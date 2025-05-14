@@ -203,6 +203,7 @@ final as (
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
+    dim_crm_opportunity.base_prospect_report_segment,
     dim_crm_opportunity.calculated_base_prospect_region, 
     dim_crm_opportunity_flags.is_mid_market_plus,
 

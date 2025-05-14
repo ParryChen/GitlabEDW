@@ -20,7 +20,7 @@ sfdc_opportunity AS (
 
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
-  {% if is_incremental() %}
+  {# {% if is_incremental() %}
     WHERE 
       -- First run in a new day: Get all data since the last successful run, 
       -- including the last successful run's data to update the is_live flag.
@@ -30,8 +30,8 @@ sfdc_opportunity AS (
       )
       -- Subsequent runs on the same day: Only get new/updated records since the last run.
       OR dbt_valid_from > (SELECT MAX(dbt_valid_from) FROM {{ this }})
-  {% endif %}
-
+  {% endif %} #}
+LIMIT 100
 ),
 
 base AS (
@@ -73,7 +73,11 @@ base AS (
     sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
     sfdc_user_snapshot.title                     AS opportunity_owner_title,
     sfdc_user_snapshot.crm_user_region           AS report_region,
-    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
+    sfdc_user_snapshot.crm_user_sales_segment,
+    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role,
+    sfdc_account_snapshot.parent_crm_account_max_family_employee,
+    sfdc_account_snapshot.it_spend,
+    sfdc_account_snapshot.is_base_prospect_account
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
     ON sfdc_opportunity.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
@@ -251,6 +255,37 @@ final AS (
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
       base.report_region)                                                                             AS calculated_base_prospect_region,
     IFF(calculated_base_prospect_region != 'SMB', TRUE, FALSE)                                        AS is_mid_market_plus,
+    CASE
+    -- only calculate Base segments for FY26+ opps. 
+    -- Base prospect accounts may have old closed lost opps, or old churned customers 
+    -- with associated opps. Those are not base.
+      WHEN base.close_fiscal_year < 2026
+        OR base.close_fiscal_year IS NULL
+        THEN base.crm_user_sales_segment
+    -- base segments are only built on smb or null report segments, and in FY26
+      WHEN base.crm_user_sales_segment != 'SMB' 
+        AND base.crm_user_sales_segment IS NOT NULL
+        THEN base.crm_user_sales_segment
+      WHEN (base.crm_user_sales_segment = 'SMB'
+        OR base.crm_user_sales_segment IS NULL)
+        AND base.is_base_prospect_account = TRUE
+        AND base.parent_crm_account_max_family_employee > 4000 
+        AND (base.it_spend <= 250000 OR base.it_spend IS NULL)
+        AND base.close_fiscal_year >= 2026
+        THEN 'BASE - LARGE'
+      WHEN (base.crm_user_sales_segment = 'SMB'
+        OR base.crm_user_sales_segment IS NULL)
+        AND base.is_base_prospect_account = TRUE
+        AND (base.parent_crm_account_max_family_employee <= 4000 
+          OR base.parent_crm_account_max_family_employee IS NULL)
+        AND base.close_fiscal_year >= 2026
+        THEN 'BASE - MID-MARKET'
+         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
+      WHEN base.crm_user_sales_segment = 'SMB' 
+        AND (base.is_base_prospect_account = FALSE
+          OR base.is_base_prospect_account IS NULL)
+        AND base.close_fiscal_year >= 2026
+        THEN 'SMB - MINUS BASE' END                                                                   AS base_prospect_report_segment,
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
