@@ -54,6 +54,7 @@ source AS (
   WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
   OR (
     -- The purpose of this section is to also include Web Direct accounts created within the specified timeframe
+    -- the business wants to include WD-created accounts that were created during Fiscal Quarters 2-4, but not ones created in Q1.
     accounts.snapshot_date = '2025-01-31' 
     AND opportunities.sales_qualified_source = 'Web Direct' 
     AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
