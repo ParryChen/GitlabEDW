@@ -32,7 +32,7 @@ source_matches AS (
     FROM events_source
     JOIN channel_terms
         ON events_source.source IS NOT NULL 
-        AND CONTAINS(LOWER(events_source.source), channel_terms.term)
+        AND CONTAINS(LOWER(events_source.source), channel_terms.source)
     GROUP BY events_source.ga_session_id, events_source.user_pseudo_id
 ),
 
