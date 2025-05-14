@@ -146,7 +146,7 @@ segmenting_accounts AS (
 
 ),
 
-base_status AS (
+final AS (
 
   SELECT
     dim_crm_opportunity_id,
@@ -154,28 +154,13 @@ base_status AS (
     report_region,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
-      FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
+      FALSE) AS is_base_prospect_account_fy25, -- Boolean flag used downstream
+    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
+      'BASE',
+      report_region) AS calculated_base_prospect_region_fy25
   FROM segmenting_accounts
 
-),
-
-final AS (
-
-  SELECT
-    dim_crm_opportunity_id,
-    opportunity_owner_role, 
-    report_region,
-    is_base_prospect_account_fy25,
-    CASE
-      WHEN opportunity_owner_role = 'ASM_SMB_BASE'
-        THEN IFF(is_base_prospect_account_fy25 = TRUE, report_region, 'Base - Other')
-      WHEN opportunity_owner_role = 'AE_SMB_BASE'
-        THEN IFF(is_base_prospect_account_fy25 = TRUE,'BASE',report_region)
-      ELSE report_region -- Default for other roles
-    END AS calculated_base_prospect_region_fy25
-    FROM base_status
 )
-
 SELECT *
 FROM final
 
