@@ -37,9 +37,6 @@ combined_base_prospect_segments AS (
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
-      -- removed a lot code here about the max family employee count,
-        -- the IT spend and employee count is built into the prep table / base prospect list, 
-        -- and we dont need to segment between MM and Large
         THEN 'BASE' 
          -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
       WHEN opportunities.close_fiscal_year = 2025
