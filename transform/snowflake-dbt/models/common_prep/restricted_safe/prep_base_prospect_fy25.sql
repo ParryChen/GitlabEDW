@@ -99,7 +99,7 @@ segmentation AS (
     opportunity_owner_role,
     report_region,
     CASE
-      WHEN crm_account_created_date = '2024-02-01' -- Don't consider accounts created in FY25
+      WHEN crm_account_created_date = '2024-02-01' -- Don't consider accounts created on day 1 of FY25
         THEN 'Not Base Prospect - account new in FY25'
       WHEN parent_crm_account_max_family_employee < 250 -- Less than 250 employees
           THEN 'Not Base Prospect - <250 Employees'
