@@ -28,7 +28,7 @@ source_matches AS (
     SELECT 
         events_source.ga_session_id,
         events_source.user_pseudo_id,
-        MAX(channel_terms.channel) AS matched_channel
+        MAX(channel_terms.channel_category) AS matched_channel
     FROM events_source
     JOIN channel_terms
         ON events_source.source IS NOT NULL 
