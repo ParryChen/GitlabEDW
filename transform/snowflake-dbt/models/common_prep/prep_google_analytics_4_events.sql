@@ -77,8 +77,8 @@ classified AS (
             THEN 'organic search'
             
             -- For pattern matches in seed file, use the matched channel
-            WHEN source_matches.channel_category IS NOT NULL
-            THEN source_matches.channel_category
+            WHEN source_matches.matched_channel IS NOT NULL
+            THEN source_matches.matched_channel
             
             -- Generic referral
             WHEN events_source.source IS NOT NULL AND LOWER(events_source.medium) = 'referral'
