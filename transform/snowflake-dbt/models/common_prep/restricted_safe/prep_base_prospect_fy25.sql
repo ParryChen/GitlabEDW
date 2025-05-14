@@ -62,28 +62,31 @@ source AS (
 ),
 
 deduplicated AS (
-  -- All we need is a single value for each column. We aren't concerned with the most recent value from accounts or users
+
   SELECT 
       -- Opportunity Fields
       dim_crm_opportunity_id,
-
+      
       -- Account fields used in segmentation of Base accounts
-      ANY_VALUE(crm_account_created_date) AS crm_account_created_date,
-      ANY_VALUE(crm_account_type) AS crm_account_type,
-      ANY_VALUE(parent_crm_account_max_family_employee) AS parent_crm_account_max_family_employee,
-      ANY_VALUE(pubsec_type) AS pubsec_type,
-      ANY_VALUE(parent_crm_account_geo) AS parent_crm_account_geo,
-      ANY_VALUE(parent_crm_account_region) AS parent_crm_account_region,
-      ANY_VALUE(parent_crm_account_upa_country_name) AS parent_crm_account_upa_country_name,
-      ANY_VALUE(parent_crm_account_industry) AS parent_crm_account_industry,
-      ANY_VALUE(it_spend) AS it_spend,
-      ANY_VALUE(parent_crm_account_lam_dev_count) AS parent_crm_account_lam_dev_count,
-
+      crm_account_created_date,
+      crm_account_type,
+      parent_crm_account_max_family_employee,
+      pubsec_type,
+      parent_crm_account_geo,
+      parent_crm_account_region,
+      parent_crm_account_upa_country_name,
+      parent_crm_account_industry,
+      it_spend,
+      parent_crm_account_lam_dev_count,
+      
       -- User Fields
-      ANY_VALUE(opportunity_owner_role) AS opportunity_owner_role,
-      ANY_VALUE(report_region) AS report_region
+      opportunity_owner_role,
+      report_region
   FROM source
-  GROUP BY dim_crm_opportunity_id
+  QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY dim_crm_opportunity_id 
+      ORDER BY crm_account_created_date
+  ) = 1
 
 ),
 
