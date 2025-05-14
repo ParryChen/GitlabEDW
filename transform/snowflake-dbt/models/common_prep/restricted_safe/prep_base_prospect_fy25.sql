@@ -20,48 +20,70 @@
 
 {{ simple_cte([
     ('accounts', 'prep_crm_account_daily_snapshot'),
-    ('opportunities', 'prep_crm_opportunity_live')
+    ('opportunities', 'prep_crm_opportunity_live'),
+    ('users','prep_crm_user')
 ]) }},
 
-prep_crm_account_daily_snapshot AS (
+source AS (
 
   SELECT 
-    accounts.*
-  FROM accounts 
-  LEFT JOIN opportunities
-    ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id -- join still TBD as fanning might happen here
+    -- Opportunity Fields
+    opportunities.dim_crm_opportunity_id,
+
+    -- Account fields used in segmentation of Base accounts
+    accounts.crm_account_created_date,
+    accounts.crm_account_type,
+    accounts.parent_crm_account_max_family_employee,
+    accounts.pubsec_type,
+    accounts.parent_crm_account_geo,
+    accounts.parent_crm_account_region,
+    accounts.parent_crm_account_upa_country_name,
+    accounts.parent_crm_account_industry,
+    accounts.it_spend,
+    accounts.parent_crm_account_lam_dev_count,
+
+    -- User Fields
+    users.user_role_name                 AS opportunity_owner_role,
+    users.crm_user_region                AS report_region
+
+  FROM opportunities  
+  LEFT JOIN accounts
+    ON opportunities.dim_crm_account_id = accounts.dim_crm_account_id -- join still TBD as fanning might happen here
+  LEFT JOIN users
+    ON opportunities.dim_crm_user_id = users.dim_crm_user_id
   WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
   OR (
+    -- The purpose of this section is to also include Web Direct accounts created within the specified timeframe
     accounts.snapshot_date = '2025-01-31' 
-    AND opportunities.sales_qualified_source = 'Web Direct' -- sales qualified source appears on the opportunity object
+    AND opportunities.sales_qualified_source = 'Web Direct' 
     AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
     )
 
 ),
 
--- ** OR statement above ^ If we need to go back and retroactively attribute Web Direct created accounts 
-  -- as Base Prospects for FY25 that got created throughout the year,
-  -- we can use a second snapshot that we filter to Web Direct, 
-  -- and add the accounts into the list of possible base prospects of accounts created in FY25 that were Web Direct generated
-
-deduplicated_accounts AS (
-  -- For this deduplication step we are only concerned with having 1 row per dim_crm_account_id
-  -- not necessarily in any particular order so we use ANY_VALUE rather than a window function
-
+deduplicated AS (
+  -- All we need is a single value for each column. We aren't concerned with the most recent value from accounts or users
   SELECT 
-    dim_crm_account_id,
-    ANY_VALUE(crm_account_created_date)               AS crm_account_created_date,
-    ANY_VALUE(parent_crm_account_max_family_employee) AS parent_crm_account_max_family_employee,
-    ANY_VALUE(crm_account_type)                       AS crm_account_type,
-    ANY_VALUE(pubsec_type)                            AS pubsec_type,
-    ANY_VALUE(parent_crm_account_geo)                 AS parent_crm_account_geo,
-    ANY_VALUE(parent_crm_account_upa_country_name)    AS parent_crm_account_upa_country_name,
-    ANY_VALUE(parent_crm_account_industry)            AS parent_crm_account_industry,
-    ANY_VALUE(parent_crm_account_region)              AS parent_crm_account_region,
-    ANY_VALUE(it_spend)                               AS it_spend,
-    ANY_VALUE(parent_crm_account_lam_dev_count)       AS parent_crm_account_lam_dev_count
-  FROM prep_crm_account_daily_snapshot
-  GROUP BY dim_crm_account_id
+      -- Opportunity Fields
+      dim_crm_opportunity_id,
+
+      -- Account fields used in segmentation of Base accounts
+      ANY_VALUE(crm_account_created_date) AS crm_account_created_date,
+      ANY_VALUE(crm_account_type) AS crm_account_type,
+      ANY_VALUE(parent_crm_account_max_family_employee) AS parent_crm_account_max_family_employee,
+      ANY_VALUE(pubsec_type) AS pubsec_type,
+      ANY_VALUE(parent_crm_account_geo) AS parent_crm_account_geo,
+      ANY_VALUE(parent_crm_account_region) AS parent_crm_account_region,
+      ANY_VALUE(parent_crm_account_upa_country_name) AS parent_crm_account_upa_country_name,
+      ANY_VALUE(parent_crm_account_industry) AS parent_crm_account_industry,
+      ANY_VALUE(it_spend) AS it_spend,
+      ANY_VALUE(parent_crm_account_lam_dev_count) AS parent_crm_account_lam_dev_count,
+
+      -- User Fields
+      ANY_VALUE(opportunity_owner_role) AS opportunity_owner_role,
+      ANY_VALUE(report_region) AS report_region
+  FROM source
+  GROUP BY dim_crm_opportunity_id
 
 ),
 
@@ -69,7 +91,10 @@ segmenting_accounts AS (
 
   -- This section runs only on the first run
   SELECT 
-    dim_crm_account_id,
+    dim_crm_opportunity_id,
+    opportunity_owner_role,
+    report_region,
+
     CASE
       -- Don't consider accounts created in FY25
       WHEN crm_account_created_date = '2024-02-01' 
@@ -124,18 +149,40 @@ segmenting_accounts AS (
       -- Catch all, to be determined what we call this
       ELSE 'Excluded' 
       END AS base_prospect_type_fy25
-  FROM deduplicated_accounts
+  FROM deduplicated
+
+),
+
+base_status AS (
+
+  SELECT
+    dim_crm_opportunity_id,
+    opportunity_owner_role,
+    report_region,
+    IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
+      TRUE, 
+      FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
+  FROM segmenting_accounts
 
 ),
 
 final AS (
 
   SELECT
-    dim_crm_account_id,
-    IFF(base_prospect_type_fy25 = 'BASE', TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
-  FROM segmenting_accounts
-
+    dim_crm_opportunity_id,
+    opportunity_owner_role, 
+    report_region,
+    is_base_prospect_account_fy25,
+    CASE
+      WHEN opportunity_owner_role = 'ASM_SMB_BASE'
+        THEN IFF(is_base_prospect_account_fy25 = TRUE, report_region, 'Base - Other')
+      WHEN opportunity_owner_role = 'AE_SMB_BASE'
+        THEN IFF(is_base_prospect_account_fy25 = TRUE,'BASE',report_region)
+      ELSE report_region -- Default for other roles
+    END AS calculated_base_prospect_region_fy25
+    FROM base_status
 )
+
 SELECT *
 FROM final
 
