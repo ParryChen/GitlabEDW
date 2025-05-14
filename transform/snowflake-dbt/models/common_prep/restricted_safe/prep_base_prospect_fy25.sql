@@ -48,7 +48,7 @@ source AS (
 
   FROM opportunities  
   LEFT JOIN accounts
-    ON opportunities.dim_crm_account_id = accounts.dim_crm_account_id -- join still TBD as fanning might happen here
+    ON opportunities.dim_crm_account_id = accounts.dim_crm_account_id 
   LEFT JOIN users
     ON opportunities.dim_crm_user_id = users.dim_crm_user_id
   WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
@@ -94,26 +94,17 @@ segmenting_accounts AS (
     dim_crm_opportunity_id,
     opportunity_owner_role,
     report_region,
-
     CASE
-      -- Don't consider accounts created in FY25
-      WHEN crm_account_created_date = '2024-02-01' 
+      WHEN crm_account_created_date = '2024-02-01' -- Don't consider accounts created in FY25
         THEN 'Not Base Prospect - account new in FY25'
-
-      -- First check: Less than 250 employees
-      WHEN parent_crm_account_max_family_employee < 250 
+      WHEN parent_crm_account_max_family_employee < 250 -- Less than 250 employees
           THEN 'Not Base Prospect - <250 Employees'
-      
-      -- Check for exclusions - customer status
-      WHEN crm_account_type = 'Customer' 
+      WHEN crm_account_type = 'Customer' -- Check for exclusions - customer status
           THEN 'Not Base Prospect - Existing Customer'
-      
-      -- Check for exclusions - public sector
-      WHEN pubsec_type IS NOT NULL 
+      WHEN pubsec_type IS NOT NULL -- Check for exclusions - public sector
           THEN 'Not Base Prospect - PubSec'
       
-      -- Check for regional exclusions
-      WHEN parent_crm_account_geo = 'APJ' 
+      WHEN parent_crm_account_geo = 'APJ' -- Check for regional exclusions
           THEN 'Not Base Prospect - APJ'
       WHEN parent_crm_account_upa_country_name IN ('RUS', 'EGC', 'META', 'LATAM') 
           THEN 'Not Base Prospect - Excluded Region'
@@ -146,7 +137,6 @@ segmenting_accounts AS (
         AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
       
-      -- Catch all, to be determined what we call this
       ELSE 'Excluded' 
       END AS base_prospect_type_fy25
   FROM deduplicated
