@@ -90,7 +90,7 @@ deduplicated AS (
 
 ),
 
-segmenting_accounts AS (
+segmentation AS (
 
   -- This section runs only on the first run
   SELECT 
@@ -158,7 +158,7 @@ final AS (
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
       'BASE',
       report_region) AS calculated_base_prospect_region_fy25
-  FROM segmenting_accounts
+  FROM segmentation
 
 )
 SELECT *
