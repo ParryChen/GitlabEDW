@@ -1,4 +1,4 @@
--- This table will be deleted once the logic is moved upstream to prep_crm_opportunity
+-- This table can be deprecated
 
 {{ config(
     tags=["six_hourly"]
@@ -6,7 +6,6 @@
 
 {{ simple_cte([
     ('opportunities', 'mart_crm_opportunity'),
-    ('dim_crm_account', 'dim_crm_account'),
     ('fy25_base_prospects', 'prep_base_prospect_fy25')
 ]) }},
 
@@ -19,8 +18,8 @@ combined_base_prospect_segments AS (
     opportunities.close_fiscal_quarter_name,
     opportunities.report_segment,
     opportunities.is_mid_market_plus,
-    dim_crm_account.dim_crm_account_id,
-    dim_crm_account.is_base_prospect_account                AS is_base_prospect_account_fy26,
+    opportunities.dim_crm_account_id,
+    opportunities.is_base_prospect_account                AS is_base_prospect_account_fy26,
     fy25_base_prospects.is_base_prospect_account_fy25,
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
@@ -60,12 +59,10 @@ combined_base_prospect_segments AS (
       THEN 'BASE'
     -- group everything else into smb minus base, as directed by matt
       ELSE 'SMB - MINUS BASE'
-      END AS calculated_base_prospect_region 
+      END AS base_prospect_report_segment_combined 
   FROM opportunities 
-  LEFT JOIN dim_crm_account
-      ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
   LEFT JOIN fy25_base_prospects
-      ON opportunities.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
+      ON opportunities.dim_crm_opportunity_id = fy25_base_prospects.dim_crm_opportunity_id
 
 ),
 
