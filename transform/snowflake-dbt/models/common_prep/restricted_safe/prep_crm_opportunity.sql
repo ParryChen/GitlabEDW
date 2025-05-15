@@ -254,7 +254,11 @@ final AS (
     IFF(base.close_fiscal_year = 2025, 
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
       base.report_region)                                                                             AS calculated_base_prospect_region,
-    IFF(calculated_base_prospect_region != 'SMB', TRUE, FALSE)                                        AS is_mid_market_plus,
+    IFF(calculated_base_prospect_region != 'SMB' 
+      OR 
+    (calculated_base_prospect_region = 'SMB' AND base.is_base_prospect_account = TRUE), 
+    TRUE, 
+    FALSE)                                                                                            AS is_mid_market_plus,
     CASE
     -- only calculate Base segments for FY26+ opps. 
     -- Base prospect accounts may have old closed lost opps, or old churned customers 
