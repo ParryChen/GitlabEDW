@@ -27,8 +27,9 @@
 source AS (
 
   SELECT 
-    -- Opportunity Fields
+    -- IDs
     opportunities.dim_crm_opportunity_id,
+    opportunities.dim_crm_account_id,
 
     -- Account fields used in segmentation of Base accounts
     accounts.crm_account_created_date,
@@ -65,8 +66,9 @@ source AS (
 deduplicated AS (
 
   SELECT 
-      -- Opportunity Fields
+      -- IDs
       dim_crm_opportunity_id,
+      dim_crm_account_id,
       
       -- Account fields used in segmentation of Base accounts
       crm_account_created_date,
@@ -96,6 +98,7 @@ segmentation AS (
   -- This section runs only on the first run
   SELECT 
     dim_crm_opportunity_id,
+    dim_crm_account_id,
     opportunity_owner_role,
     report_region,
     CASE
@@ -151,10 +154,9 @@ final AS (
 
   SELECT
     dim_crm_opportunity_id,
+    dim_crm_account_id,
     opportunity_owner_role,
     report_region,
-    -- adding account id for troubleshooting, feel free to remove later if needed
-    dim_crm_account_id,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
       FALSE) AS is_base_prospect_account_fy25, -- Boolean flag used downstream
