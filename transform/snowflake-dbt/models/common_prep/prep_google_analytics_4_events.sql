@@ -1,7 +1,7 @@
 {{ config({
     "materialized": "incremental",
     "unique_key": "ga_4_event_primary_key",
-    "on_schema_change"="sync_all_columns"
+    "on_schema_change": "sync_all_columns"
     })
 }}
 
