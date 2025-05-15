@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "ga_4_event_primary_key"
+    "unique_key": "ga_4_event_primary_key",
+    "on_schema_change"="sync_all_columns"
     })
 }}
 
@@ -33,7 +34,7 @@ source_matches AS (
     JOIN channel_terms
         ON events_source.source IS NOT NULL 
         AND CONTAINS(LOWER(events_source.source), channel_terms.source)
-    GROUP BY events_source.ga_session_id, events_source.user_pseudo_id
+    GROUP BY 1,2
 ),
 
 -- Apply channel classification logic
