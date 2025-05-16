@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'dim_crm_account_id',
+    unique_key = 'surrogate_key',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -63,10 +63,28 @@ source AS (
 
 ),
 
+-- Create a unique business key for each row
+-- This will handle both cases:
+-- 1. When opportunity_id exists, use it
+-- 2. When opportunity_id is null, use account_id
+with_business_key AS (
+  SELECT 
+    *,
+    CASE 
+      WHEN dim_crm_opportunity_id IS NOT NULL THEN 'opp_' || dim_crm_opportunity_id
+      ELSE 'acc_' || dim_crm_account_id
+    END AS business_key
+  FROM source
+),
+
 deduplicated AS (
 
+  -- expected output is 1 row for all account_ids that have a non-null opportunity_id
+  -- as well as 1 row for account_ids that have null opportunity_id
+  -- this allows downstream joining on the opportunity_id while we retain visibility of all the accounts
   SELECT 
       -- IDs
+      business_key,
       dim_crm_account_id,
       dim_crm_opportunity_id,
       
@@ -86,9 +104,9 @@ deduplicated AS (
       -- User Fields
       opportunity_owner_role,
       report_region
-  FROM source
+  FROM with_business_key
   QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY dim_crm_account_id 
+      PARTITION BY business_key
       ORDER BY crm_account_created_date
   ) = 1
 
@@ -98,6 +116,7 @@ segmentation AS (
 
   -- This section runs only on the first run
   SELECT 
+    business_key, -- for troubleshooting
     dim_crm_account_id,
     dim_crm_opportunity_id,
     opportunity_owner_role,
@@ -156,6 +175,8 @@ segmentation AS (
 final AS (
 
   SELECT
+    {{ dbt_utils.generate_surrogate_key(['business_key']) }} AS surrogate_key,
+    business_key, -- for troubleshooting
     dim_crm_account_id,
     dim_crm_opportunity_id,
     opportunity_owner_role,

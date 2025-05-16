@@ -1336,7 +1336,7 @@ final AS (
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
   LEFT JOIN prep_base_prospect_fy25
-    ON base.dim_crm_account_id = prep_base_prospect_fy25.dim_crm_account_id
+    ON base.dim_crm_opportunity_id = prep_base_prospect_fy25.dim_crm_opportunity_id
 )
 
 SELECT *
