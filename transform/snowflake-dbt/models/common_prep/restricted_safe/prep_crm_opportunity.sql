@@ -72,8 +72,8 @@ base AS (
     sfdc_user_snapshot.user_role_level_4         AS crm_opp_owner_role_level_4,
     sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
     sfdc_user_snapshot.title                     AS opportunity_owner_title,
-    sfdc_user_snapshot.crm_user_region           AS report_region,
-    sfdc_user_snapshot.crm_user_sales_segment,
+    sfdc_user_snapshot.crm_user_region           AS crm_opp_owner_region,
+    sfdc_user_snapshot.crm_user_sales_segment    AS crm_opp_owner_sales_segment,
     sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role,
     sfdc_account_snapshot.parent_crm_account_max_family_employee,
     sfdc_account_snapshot.it_spend,
@@ -250,42 +250,48 @@ final AS (
     base.*,
 
     -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
-    -- the pre-calculated base prospect region, otherwise use the given report_region
+    -- the pre-calculated base prospect region, otherwise use the given  (crm_opp_owner_region)
     IFF(base.close_fiscal_year = 2025, 
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
-      base.report_region)                                                                             AS calculated_base_prospect_region,
-    IFF(calculated_base_prospect_region != 'SMB' 
-      OR 
-    (calculated_base_prospect_region = 'SMB' AND base.is_base_prospect_account = TRUE), 
-    TRUE, 
-    FALSE)                                                                                            AS is_mid_market_plus,
+      base.crm_opp_owner_region)                                                                      AS calculated_base_prospect_region,
+
+    CASE 
+      WHEN base.crm_opp_owner_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
+        AND base.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
+        AND base.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                                                                  AS is_mid_market_plus,
+
     CASE
-    -- only calculate Base segments for FY26+ opps. 
     -- Base prospect accounts may have old closed lost opps, or old churned customers 
     -- with associated opps. Those are not base.
       WHEN base.close_fiscal_year < 2026
         OR base.close_fiscal_year IS NULL
-        THEN base.crm_user_sales_segment
+        THEN base.crm_opp_owner_sales_segment
     -- base segments are only built on smb or null report segments, and in FY26
-      WHEN base.crm_user_sales_segment != 'SMB' 
-        AND base.crm_user_sales_segment IS NOT NULL
-        THEN base.crm_user_sales_segment
-      WHEN (base.crm_user_sales_segment = 'SMB'
-        OR base.crm_user_sales_segment IS NULL)
+      WHEN base.crm_opp_owner_sales_segment != 'SMB' 
+        AND base.crm_opp_owner_sales_segment IS NOT NULL
+        THEN base.crm_opp_owner_sales_segment
+      WHEN (base.crm_opp_owner_sales_segment = 'SMB'
+        OR base.crm_opp_owner_sales_segment IS NULL)
         AND base.is_base_prospect_account = TRUE
         AND base.parent_crm_account_max_family_employee > 4000 
         AND (base.it_spend <= 250000 OR base.it_spend IS NULL)
         AND base.close_fiscal_year >= 2026
         THEN 'BASE - LARGE'
-      WHEN (base.crm_user_sales_segment = 'SMB'
-        OR base.crm_user_sales_segment IS NULL)
+      WHEN (base.crm_opp_owner_sales_segment = 'SMB'
+        OR base.crm_opp_owner_sales_segment IS NULL)
         AND base.is_base_prospect_account = TRUE
         AND (base.parent_crm_account_max_family_employee <= 4000 
           OR base.parent_crm_account_max_family_employee IS NULL)
         AND base.close_fiscal_year >= 2026
         THEN 'BASE - MID-MARKET'
          -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
-      WHEN base.crm_user_sales_segment = 'SMB' 
+      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
         AND (base.is_base_prospect_account = FALSE
           OR base.is_base_prospect_account IS NULL)
         AND base.close_fiscal_year >= 2026
