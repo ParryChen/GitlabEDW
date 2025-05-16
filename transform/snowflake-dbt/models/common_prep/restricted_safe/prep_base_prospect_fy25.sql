@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'dim_crm_opportunity_id',
+    unique_key = 'dim_crm_account_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -28,8 +28,8 @@ source AS (
 
   SELECT 
     -- IDs
+    accounts.dim_crm_account_id,
     opportunities.dim_crm_opportunity_id,
-    opportunities.dim_crm_account_id,
 
     -- Account fields used in segmentation of Base accounts
     accounts.crm_account_created_date,
@@ -47,9 +47,9 @@ source AS (
     users.user_role_name                 AS opportunity_owner_role,
     users.crm_user_region                AS report_region
 
-  FROM opportunities  
-  LEFT JOIN accounts
-    ON opportunities.dim_crm_account_id = accounts.dim_crm_account_id 
+  FROM accounts   
+  LEFT JOIN opportunities
+    ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id 
   LEFT JOIN users
     ON opportunities.dim_crm_user_id = users.dim_crm_user_id
   WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
@@ -67,8 +67,9 @@ deduplicated AS (
 
   SELECT 
       -- IDs
-      dim_crm_opportunity_id,
       dim_crm_account_id,
+      dim_crm_opportunity_id,
+      
       
       -- Account fields used in segmentation of Base accounts
       crm_account_created_date,
@@ -87,7 +88,7 @@ deduplicated AS (
       report_region
   FROM source
   QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY dim_crm_opportunity_id 
+      PARTITION BY dim_crm_account_id 
       ORDER BY crm_account_created_date
   ) = 1
 
@@ -97,8 +98,8 @@ segmentation AS (
 
   -- This section runs only on the first run
   SELECT 
-    dim_crm_opportunity_id,
     dim_crm_account_id,
+    dim_crm_opportunity_id,
     opportunity_owner_role,
     report_region,
     parent_crm_account_max_family_employee,
@@ -155,8 +156,8 @@ segmentation AS (
 final AS (
 
   SELECT
-    dim_crm_opportunity_id,
     dim_crm_account_id,
+    dim_crm_opportunity_id,
     opportunity_owner_role,
     report_region,
     parent_crm_account_max_family_employee,
