@@ -101,6 +101,8 @@ segmentation AS (
     dim_crm_account_id,
     opportunity_owner_role,
     report_region,
+    parent_crm_account_max_family_employee,
+    it_spend,
     CASE
       WHEN crm_account_created_date = '2024-02-01' -- Don't consider accounts created on day 1 of FY25
         THEN 'Not Base Prospect - account new in FY25'
@@ -157,6 +159,8 @@ final AS (
     dim_crm_account_id,
     opportunity_owner_role,
     report_region,
+    parent_crm_account_max_family_employee,
+    it_spend,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
       FALSE) AS is_base_prospect_account_fy25, -- Boolean flag used downstream
