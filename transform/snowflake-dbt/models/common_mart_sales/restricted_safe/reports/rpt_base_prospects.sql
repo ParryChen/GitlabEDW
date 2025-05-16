@@ -58,7 +58,7 @@ combined_base_prospect_segments AS (
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
   LEFT JOIN fy25_base_prospects
-      ON opportunities.dim_crm_opportunity_id = fy25_base_prospects.dim_crm_opportunity_id
+      ON opportunities.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
 
 ),
 
