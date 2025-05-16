@@ -255,10 +255,16 @@ final AS (
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
       base.crm_opp_owner_region)                                                                      AS calculated_base_prospect_region,
 
-    IFF(calculated_base_prospect_region != 'SMB' 
-      OR (calculated_base_prospect_region = 'SMB' AND base.is_base_prospect_account = TRUE), 
-      TRUE, 
-      FALSE)                                                                                          AS is_mid_market_plus,
+    CASE 
+      WHEN base.crm_opp_owner_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
+        AND base.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
+        AND base.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                                                                  AS is_mid_market_plus,
 
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers 
