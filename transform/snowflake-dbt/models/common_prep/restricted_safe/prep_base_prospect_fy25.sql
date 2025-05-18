@@ -175,7 +175,7 @@ segmentation AS (
 final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['business_key']) }} AS surrogate_key,
+    {{ dbt_utils.generate_surrogate_key(['business_key']) }}              AS surrogate_key,
     business_key, -- for troubleshooting
     dim_crm_account_id,
     dim_crm_opportunity_id,
@@ -185,10 +185,10 @@ final AS (
     it_spend,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
-      FALSE) AS is_base_prospect_account_fy25, -- Boolean flag used downstream
+      FALSE)                                                              AS is_base_prospect_account_fy25, -- Boolean flag used downstream
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
       'BASE',
-      report_region) AS calculated_base_prospect_region_fy25
+      report_region)                                                      AS calculated_base_prospect_region_fy25
   FROM segmentation
 
 )
