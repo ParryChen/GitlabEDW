@@ -12,7 +12,6 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('prep_base_prospect_fy25','prep_base_prospect_fy25'),
     ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
 ]) }},
 
@@ -45,6 +44,9 @@ base AS (
     sfdc_account_snapshot.crm_account_owner_region,
     sfdc_account_snapshot.crm_account_owner_area,
     sfdc_account_snapshot.crm_account_owner_sales_segment_geo_region_area,
+    sfdc_account_snapshot.parent_crm_account_max_family_employee,
+    sfdc_account_snapshot.it_spend,
+    sfdc_account_snapshot.is_base_prospect_account,
     account_owner.dim_crm_user_hierarchy_sk      AS dim_crm_user_hierarchy_account_user_sk,
     account_owner.user_role_name                 AS crm_account_owner_role,
     account_owner.user_role_level_1              AS crm_account_owner_role_level_1,
@@ -72,12 +74,7 @@ base AS (
     sfdc_user_snapshot.user_role_level_4         AS crm_opp_owner_role_level_4,
     sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
     sfdc_user_snapshot.title                     AS opportunity_owner_title,
-    sfdc_user_snapshot.crm_user_region           AS crm_opp_owner_region,
-    sfdc_user_snapshot.crm_user_sales_segment    AS crm_opp_owner_sales_segment,
-    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role,
-    sfdc_account_snapshot.parent_crm_account_max_family_employee,
-    sfdc_account_snapshot.it_spend,
-    sfdc_account_snapshot.is_base_prospect_account
+    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
     ON sfdc_opportunity.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
@@ -248,54 +245,6 @@ final AS (
 
   SELECT
     base.*,
-
-    -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
-    -- the pre-calculated base prospect region, otherwise use the given  (crm_opp_owner_region)
-    IFF(base.close_fiscal_year = 2025, 
-      prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
-      base.crm_opp_owner_region)                                                                      AS calculated_base_prospect_region,
-
-    CASE 
-      WHEN base.crm_opp_owner_sales_segment != 'SMB' 
-        THEN TRUE 
-      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
-        AND base.is_base_prospect_account = TRUE
-        THEN TRUE 
-      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
-        AND base.is_base_prospect_account = FALSE 
-        THEN FALSE
-      ELSE FALSE END                                                                                  AS is_mid_market_plus,
-
-    CASE
-    -- Base prospect accounts may have old closed lost opps, or old churned customers 
-    -- with associated opps. Those are not base.
-      WHEN base.close_fiscal_year < 2026
-        OR base.close_fiscal_year IS NULL
-        THEN base.crm_opp_owner_sales_segment
-    -- base segments are only built on smb or null report segments, and in FY26
-      WHEN base.crm_opp_owner_sales_segment != 'SMB' 
-        AND base.crm_opp_owner_sales_segment IS NOT NULL
-        THEN base.crm_opp_owner_sales_segment
-      WHEN (base.crm_opp_owner_sales_segment = 'SMB'
-        OR base.crm_opp_owner_sales_segment IS NULL)
-        AND base.is_base_prospect_account = TRUE
-        AND base.parent_crm_account_max_family_employee > 4000 
-        AND (base.it_spend <= 250000 OR base.it_spend IS NULL)
-        AND base.close_fiscal_year >= 2026
-        THEN 'BASE - LARGE'
-      WHEN (base.crm_opp_owner_sales_segment = 'SMB'
-        OR base.crm_opp_owner_sales_segment IS NULL)
-        AND base.is_base_prospect_account = TRUE
-        AND (base.parent_crm_account_max_family_employee <= 4000 
-          OR base.parent_crm_account_max_family_employee IS NULL)
-        AND base.close_fiscal_year >= 2026
-        THEN 'BASE - MID-MARKET'
-         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
-      WHEN base.crm_opp_owner_sales_segment = 'SMB' 
-        AND (base.is_base_prospect_account = FALSE
-          OR base.is_base_prospect_account IS NULL)
-        AND base.close_fiscal_year >= 2026
-        THEN 'SMB - MINUS BASE' END                                                                   AS base_prospect_report_segment,
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
@@ -1303,7 +1252,7 @@ final AS (
     IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
     IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
     IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
-    IFF(is_booked_net_arr = TRUE, professional_services_value, NULL)                                     AS booked_ps_value,
+
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (
@@ -1340,8 +1289,7 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-  LEFT JOIN prep_base_prospect_fy25
-    ON base.dim_crm_opportunity_id = prep_base_prospect_fy25.dim_crm_opportunity_id
+
 )
 
 SELECT *
