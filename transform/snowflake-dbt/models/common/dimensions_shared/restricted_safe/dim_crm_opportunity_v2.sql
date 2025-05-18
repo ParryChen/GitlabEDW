@@ -14,7 +14,20 @@
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = TRUE
 
-), distinct_values AS (
+), 
+
+prep_crm_account AS (
+
+  SELECT 
+      dim_crm_account_id, 
+      it_spend,
+      parent_crm_account_max_family_employee,
+      is_base_prospect_account
+  FROM {{ ref('prep_crm_account') }}
+
+),
+
+distinct_values AS (
 
   SELECT DISTINCT
 
@@ -22,6 +35,7 @@
     dim_crm_opportunity_id,  
 
     -- Surrogate Keys
+    dim_crm_account_id,
     dim_crm_current_account_set_hierarchy_sk,
 
     -- General Information
@@ -126,9 +140,7 @@
     vsa_end_date,
 
     -- Base segmentation fields
-    close_fiscal_year,
-    is_base_prospect_account
-
+    close_fiscal_year
 
   FROM prep_crm_opportunity
 
@@ -143,16 +155,16 @@ final AS (
     -- the pre-calculated base prospect region, otherwise use the given  (crm_opp_owner_region)
     IFF(distinct_values.close_fiscal_year = 2025, 
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
-      prep_crm_user_hierarchy.crm_user_region)                                                           AS calculated_base_prospect_region,
+      prep_crm_user_hierarchy.crm_user_region)                                                        AS calculated_base_prospect_region,
 
     CASE 
       WHEN prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN TRUE 
       WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND distinct_values.is_base_prospect_account = TRUE
+        AND prep_crm_account.is_base_prospect_account = TRUE
         THEN TRUE 
       WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND distinct_values.is_base_prospect_account = FALSE 
+        AND prep_crm_account.is_base_prospect_account = FALSE 
         THEN FALSE
       ELSE FALSE END                                                                                  AS is_mid_market_plus,
 
@@ -168,28 +180,30 @@ final AS (
         THEN prep_crm_user_hierarchy.crm_user_sales_segment
       WHEN (prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         OR prep_crm_user_hierarchy.crm_user_sales_segment IS NULL)
-        AND distinct_values.is_base_prospect_account = TRUE
-        {# AND distinct_values.parent_crm_account_max_family_employee > 4000 
-        AND (distinct_values.it_spend <= 250000 OR distinct_values.it_spend IS NULL) #}
+        AND prep_crm_account.is_base_prospect_account = TRUE
+        {# AND prep_crm_account.parent_crm_account_max_family_employee > 4000 
+        AND (prep_crm_account.it_spend <= 250000 OR prep_crm_account.it_spend IS NULL) #}
         AND distinct_values.close_fiscal_year >= 2026
         THEN 'BASE - LARGE'
       WHEN (prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         OR prep_crm_user_hierarchy.crm_user_sales_segment IS NULL)
-        AND distinct_values.is_base_prospect_account = TRUE
-        {# AND (distinct_values.parent_crm_account_max_family_employee <= 4000 
-          OR distinct_values.parent_crm_account_max_family_employee IS NULL) #}
+        AND prep_crm_account.is_base_prospect_account = TRUE
+        {# AND (prep_crm_account.parent_crm_account_max_family_employee <= 4000 
+          OR prep_crm_account.parent_crm_account_max_family_employee IS NULL) #}
         AND distinct_values.close_fiscal_year >= 2026
         THEN 'BASE - MID-MARKET'
          -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
       WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND (distinct_values.is_base_prospect_account = FALSE
-          OR distinct_values.is_base_prospect_account IS NULL)
+        AND (prep_crm_account.is_base_prospect_account = FALSE
+          OR prep_crm_account.is_base_prospect_account IS NULL)
         AND distinct_values.close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                                                   AS base_prospect_report_segment
 
   FROM distinct_values
   LEFT JOIN prep_crm_user_hierarchy
     ON distinct_values.dim_crm_current_account_set_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+  LEFT JOIN prep_crm_account
+    ON distinct_values.dim_crm_account_id = prep_crm_account.dim_crm_account_id
   LEFT JOIN prep_base_prospect_fy25
     ON distinct_values.dim_crm_opportunity_id = prep_base_prospect_fy25.dim_crm_opportunity_id
 )
