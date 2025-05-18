@@ -44,9 +44,6 @@ base AS (
     sfdc_account_snapshot.crm_account_owner_region,
     sfdc_account_snapshot.crm_account_owner_area,
     sfdc_account_snapshot.crm_account_owner_sales_segment_geo_region_area,
-    sfdc_account_snapshot.parent_crm_account_max_family_employee,
-    sfdc_account_snapshot.it_spend,
-    sfdc_account_snapshot.is_base_prospect_account,
     account_owner.dim_crm_user_hierarchy_sk      AS dim_crm_user_hierarchy_account_user_sk,
     account_owner.user_role_name                 AS crm_account_owner_role,
     account_owner.user_role_level_1              AS crm_account_owner_role_level_1,
@@ -1247,7 +1244,6 @@ final AS (
     IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
     IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
     IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
-
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (
@@ -1284,7 +1280,6 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-
 )
 
 SELECT *
