@@ -44,9 +44,6 @@ base AS (
     sfdc_account_snapshot.crm_account_owner_region,
     sfdc_account_snapshot.crm_account_owner_area,
     sfdc_account_snapshot.crm_account_owner_sales_segment_geo_region_area,
-    sfdc_account_snapshot.parent_crm_account_max_family_employee,
-    sfdc_account_snapshot.it_spend,
-    sfdc_account_snapshot.is_base_prospect_account,
     account_owner.dim_crm_user_hierarchy_sk      AS dim_crm_user_hierarchy_account_user_sk,
     account_owner.user_role_name                 AS crm_account_owner_role,
     account_owner.user_role_level_1              AS crm_account_owner_role_level_1,
@@ -300,7 +297,7 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissed,
+    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
       AND base.is_edu_oss_live = 0
@@ -656,11 +653,16 @@ final AS (
 
     -- counts and arr totals by pipeline stage
     CASE
-      WHEN is_decommissed = 1
-        THEN -1
-      WHEN is_credit = 1
-        THEN 0
-      ELSE 1
+      WHEN new_logo_count != 0
+        THEN new_logo_count
+      ELSE
+        CASE
+          WHEN is_decommissioned = 1
+            THEN -1
+          WHEN is_credit = 1
+            THEN 0
+          ELSE 1
+        END
     END                                                                                               AS calculated_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,
@@ -1004,6 +1006,13 @@ final AS (
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND is_booked_net_arr = TRUE 
+      THEN professional_services_value
+      ELSE NULL 
+    END                                                                                                  AS booked_ps_value_in_snapshot_quarter,
+
 
     -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
     -- FO open 1+ pipeline count
@@ -1230,7 +1239,6 @@ final AS (
     IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
     IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
     IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
-
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (
@@ -1267,7 +1275,6 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-
 )
 
 SELECT *
