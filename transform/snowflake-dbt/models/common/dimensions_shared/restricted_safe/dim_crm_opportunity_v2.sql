@@ -151,22 +151,18 @@ final AS (
     distinct_values.*,
     prep_base_prospect_fy25.is_base_prospect_account_fy25,
 
-        -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
-    -- the pre-calculated base prospect region, otherwise use the given  (crm_opp_owner_region)
+    -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
+    -- the pre-calculated base prospect region, otherwise use the 
+    -- given  (crm_opp_owner_region)
     IFF(distinct_values.close_fiscal_year = 2025, 
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
-      prep_crm_user_hierarchy.crm_user_region)                                                        AS calculated_base_prospect_region,
+      prep_crm_user_hierarchy.crm_user_region)                                 AS calculated_base_prospect_region,
 
-    CASE 
-      WHEN prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
-        THEN TRUE 
-      WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND prep_crm_account.is_base_prospect_account = TRUE
-        THEN TRUE 
-      WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND prep_crm_account.is_base_prospect_account = FALSE 
-        THEN FALSE
-      ELSE FALSE END                                                                                  AS is_mid_market_plus,
+    IFF(calculated_base_prospect_region != 'SMB' 
+      OR (calculated_base_prospect_region = 'SMB' 
+        AND prep_crm_account.is_base_prospect_account = TRUE), 
+    TRUE, 
+    FALSE)                                                                     AS is_mid_market_plus,
 
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers 
@@ -192,12 +188,13 @@ final AS (
           OR prep_crm_account.parent_crm_account_max_family_employee IS NULL) #}
         AND distinct_values.close_fiscal_year >= 2026
         THEN 'BASE - MID-MARKET'
-         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
+         -- if the base prospect box is not true (F/Null), 
+         -- then FY26 opps need to go into SMB - minus base
       WHEN prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND (prep_crm_account.is_base_prospect_account = FALSE
           OR prep_crm_account.is_base_prospect_account IS NULL)
         AND distinct_values.close_fiscal_year >= 2026
-        THEN 'SMB - MINUS BASE' END                                                                   AS base_prospect_report_segment
+        THEN 'SMB - MINUS BASE' END                                            AS base_prospect_report_segment
 
   FROM distinct_values
   LEFT JOIN prep_crm_user_hierarchy
