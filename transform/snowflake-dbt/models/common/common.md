@@ -2176,3 +2176,28 @@ Dimension table representing each Partner Category. Partner Category is derived 
 GCP billing line items with credits
 
 {% enddocs %}
+
+{% docs is_mid_market_plus %}
+
+Flag to indicate whether an opportunity or account is in a mid-market or large segment.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for base opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_account %}
+
+Boolean field to indicate if the account is a base prospect account in SFDC.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for base accounts. 
+
+{% enddocs %}
+
