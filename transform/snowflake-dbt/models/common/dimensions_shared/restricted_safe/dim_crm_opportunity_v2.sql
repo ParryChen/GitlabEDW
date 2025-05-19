@@ -20,8 +20,6 @@ prep_crm_account AS (
 
   SELECT 
       dim_crm_account_id, 
-      it_spend,
-      parent_crm_account_max_family_employee,
       is_base_prospect_account
   FROM {{ ref('prep_crm_account') }}
 
