@@ -4,7 +4,7 @@ models:
   - name: prep_base_prospect_fy25
     description: '{{ doc("prep_base_prospect_fy25") }}'
     columns:
-      - name: surrogate_key
+      - name: dim_crm_opportunity
         description: The unique identifier and grain in this model.
         data_tests:
           - not_null

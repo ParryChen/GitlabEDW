@@ -1,7 +1,7 @@
 {{
   config(
     materialized = 'incremental',
-    unique_key = 'surrogate_key',
+    unique_key = 'dim_crm_opportunity_id',
     on_schema_change = 'sync_all_columns'
   )
 }}
@@ -28,8 +28,9 @@ source AS (
 
   SELECT 
     -- IDs
-    accounts.dim_crm_account_id,
     opportunities.dim_crm_opportunity_id,
+    accounts.dim_crm_account_id,
+
 
     -- Account fields used in segmentation of Base accounts
     accounts.crm_account_created_date,
@@ -63,31 +64,13 @@ source AS (
 
 ),
 
--- Create a unique business key for each row
--- This will handle both cases:
--- 1. When opportunity_id exists, use it
--- 2. When opportunity_id is null, use account_id
-with_business_key AS (
-  SELECT 
-    *,
-    CASE 
-      WHEN dim_crm_opportunity_id IS NOT NULL THEN 'opp_' || dim_crm_opportunity_id
-      ELSE 'acc_' || dim_crm_account_id
-    END AS business_key
-  FROM source
-),
 
 deduplicated AS (
 
-  -- expected output is 1 row for all account_ids that have a non-null opportunity_id
-  -- as well as 1 row for account_ids that have null opportunity_id
-  -- this allows downstream joining on the opportunity_id while we retain visibility of all the accounts
   SELECT 
       -- IDs
-      business_key,
-      dim_crm_account_id,
       dim_crm_opportunity_id,
-      
+      dim_crm_account_id,
       
       -- Account fields used in segmentation of Base accounts
       crm_account_created_date,
@@ -104,9 +87,9 @@ deduplicated AS (
       -- User Fields
       opportunity_owner_role,
       report_region
-  FROM with_business_key
+  FROM source
   QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY business_key
+      PARTITION BY dim_crm_opportunity_id -- partitioning by the grain of the table
       ORDER BY crm_account_created_date
   ) = 1
 
@@ -114,11 +97,9 @@ deduplicated AS (
 
 segmentation AS (
 
-  -- This section runs only on the first run
   SELECT 
-    business_key, -- for troubleshooting
-    dim_crm_account_id,
     dim_crm_opportunity_id,
+    dim_crm_account_id,
     opportunity_owner_role,
     report_region,
     parent_crm_account_max_family_employee,
@@ -175,17 +156,15 @@ segmentation AS (
 final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['business_key']) }}              AS surrogate_key,
-    business_key, -- for troubleshooting
-    dim_crm_account_id,
     dim_crm_opportunity_id,
+    dim_crm_account_id,
     opportunity_owner_role,
     report_region,
     parent_crm_account_max_family_employee,
     it_spend,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
-      FALSE)                                                              AS is_base_prospect_account_fy25, -- Boolean flag used downstream
+      FALSE)                                                              AS is_base_prospect_account_fy25, 
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
       'BASE',
       report_region)                                                      AS calculated_base_prospect_region_fy25
