@@ -691,6 +691,7 @@ final AS (
     NULL                                                           AS person_sales_segment,
     NULL                                                           AS person_sales_segment_grouped,
     NULL                                                           AS person_first_geo,
+    NULL                                                           AS person_first_region,
     NULL                                                           AS is_mql,
     NULL                                                           AS is_first_order_person,
     NULL                                                           AS person_first_country,
