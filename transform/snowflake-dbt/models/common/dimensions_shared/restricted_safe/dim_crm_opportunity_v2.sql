@@ -158,8 +158,8 @@ final AS (
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
       prep_crm_user_hierarchy.crm_user_region)                                 AS calculated_base_prospect_region,
 
-    IFF(calculated_base_prospect_region != 'SMB' 
-      OR (calculated_base_prospect_region = 'SMB' 
+    IFF(prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+      OR (prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND prep_crm_account.is_base_prospect_account = TRUE), 
     TRUE, 
     FALSE)                                                                     AS is_mid_market_plus,
