@@ -2128,9 +2128,9 @@ Field used for year on year reporting for base opportunity regions.
 
 {% enddocs %}
 
-{% docs is_base_prospect_account %}
+{% docs is_base_prospect_account_fy25 %}
 
-Boolean field to indicate if the account is a base prospect account in SFDC.
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
 
 {% enddocs %}
 
