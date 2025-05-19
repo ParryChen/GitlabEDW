@@ -2116,10 +2116,27 @@ GCP billing line items with credits
 
 {% enddocs %}
 
-{% docs fct_license_utilization %}
+{% docs is_mid_market_plus %}
 
-This fact model consolidates license and billable user data from multiple sources including Zuora, 
-Seat Link, Service Ping, GitLab.com add-on assignments, and GitLab.com subscriptions. It provides 
-a unified view of license utilization across all GitLab deployment types and product features.
+Flag to indicate whether an opportunity or account is in a mid-market or large segment.
 
 {% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for base opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_account %}
+
+Boolean field to indicate if the account is a base prospect account in SFDC.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for base accounts. 
+
+{% enddocs %}
+
