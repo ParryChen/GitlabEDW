@@ -21,8 +21,8 @@
 
     SELECT
         first_mql_date AS kpi_date,
-        report_geo,
-        report_region,
+        person_first_geo AS report_geo,
+        person_first_region AS report_region,
         sales_qualified_source_name,
         order_type,
         COUNT(DISTINCT worked_mql_person_id) AS mqls_value

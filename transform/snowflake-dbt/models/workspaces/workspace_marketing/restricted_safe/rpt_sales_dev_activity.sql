@@ -443,6 +443,7 @@ final AS (
     mart_crm_person.account_demographics_sales_segment                                                     AS person_sales_segment,
     mart_crm_person.account_demographics_sales_segment_grouped                                             AS person_sales_segment_grouped,
     mart_crm_person.account_demographics_geo                                                               AS person_first_geo,
+    mart_crm_person.account_demographics_region                                                            AS person_first_region,
     mart_crm_person.is_mql,
     mart_crm_person.is_first_order_person,
     mart_crm_person.person_first_country,
