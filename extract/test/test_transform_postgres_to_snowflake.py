@@ -2,11 +2,15 @@
 Test unit to ensure quality of transformation algorithm
 from Postgres to Snowflake
 """
-
+import os
 
 import pytest
 import sqlparse
+
+os.environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
+
 from extract.saas_usage_ping.transform_postgres_to_snowflake import (
+    get_distinct_reduce,
     get_keyword_index,
     get_optimized_token,
     get_renamed_query_tables,
@@ -173,27 +177,29 @@ def test_transforming_queries():
     )
 
 
-def test_scalar_subquery():
+@pytest.mark.parametrize(
+    "metric_name, input_query, expected_query",
+    [
+        (
+            "snippets",
+            'SELECT (SELECT COUNT("snippets"."id") FROM "snippets" WHERE "snippets"."type" = \'PersonalSnippet\') + (SELECT COUNT("snippets"."id") FROM "snippets" WHERE "snippets"."type" = \'ProjectSnippet\')',
+            "SELECT 'snippets' AS counter_name,  (SELECT COUNT(snippets.id) FROM prep.gitlab_dotcom.gitlab_dotcom_snippets_dedupe_source AS snippets WHERE snippets.type = 'PersonalSnippet') + (SELECT COUNT(snippets.id) FROM prep.gitlab_dotcom.gitlab_dotcom_snippets_dedupe_source AS snippets WHERE snippets.type = 'ProjectSnippet') AS counter_value, TO_DATE(CURRENT_DATE) AS run_day  ",
+        ),
+    ],
+)
+def test_scalar_subquery(metric_name, input_query, expected_query):
     """
-    Test case: Scalar subquery :: test SELECT (SELECT 1) -> SELECT (SELECT 1) as counter_value
+    Test case: Scalar subquery transformation
+
+    Tests that scalar subqueries are properly transformed from Postgres to Snowflake format,
+    verifying that expressions like:
+    SELECT (SELECT 1) are transformed to SELECT (SELECT 1) AS counter_value
     """
-    test_cases_dict = {
-        "counts": {
-            "snippets": 'SELECT (SELECT COUNT("snippets"."id") FROM "snippets" WHERE "snippets"."type" = \'PersonalSnippet\') + (SELECT COUNT("snippets"."id") FROM "snippets" WHERE "snippets"."type" = \'ProjectSnippet\')'
-        }
-    }
 
-    actuals_dict = {
-        "counts": {
-            "snippets": "SELECT 'snippets' AS counter_name,  (SELECT COUNT(snippets.id) FROM prep.gitlab_dotcom.gitlab_dotcom_snippets_dedupe_source AS snippets WHERE snippets.type = 'PersonalSnippet') + (SELECT COUNT(snippets.id) FROM prep.gitlab_dotcom.gitlab_dotcom_snippets_dedupe_source AS snippets WHERE snippets.type = 'ProjectSnippet') AS counter_value, TO_DATE(CURRENT_DATE) AS run_day  "
-        }
-    }
+    test_cases_dict = {"counts": {metric_name: input_query}}
+    transformed_dict = transform(test_cases_dict)
 
-    final_sql_query_dict = transform(test_cases_dict)
-
-    for sql_metric, sql_query in final_sql_query_dict["counts"].items():
-        # compare translated query with working SQL
-        assert sql_query == actuals_dict["counts"][sql_metric]
+    assert transformed_dict["counts"][metric_name] == expected_query
 
 
 def test_regular_subquery_transform():
@@ -272,37 +278,26 @@ def test_optimize_token_size():
         assert get_optimized_token(test_case_list) == actuals_list[i]
 
 
-def test_count_pg_snowflake():
+@pytest.mark.parametrize(
+    "input_count, expected_count",
+    [
+        (["COUNT(DISTINCT aa.bb.cc)"], ["COUNT(DISTINCT bb.cc)"]),
+        (["COUNT(xx.yy.zz)"], ["COUNT(yy.zz)"]),
+        (["COUNT( DISTINCT oo.pp.rr)"], ["COUNT(DISTINCT pp.rr)"]),
+        (["COUNT( xx.yy.zz)"], ["COUNT(yy.zz)"]),
+        (["COUNT(users.users.id)"], ["COUNT(users.id)"]),
+        (None, []),
+        ([], []),
+    ],
+)
+def test_count_pg_snowflake(input_count, expected_count):
     """
-    Test
-    case: COUNT
-    from Postgres to
-    Snowflake: translate_postgres_snowflake_count
+    Test case: COUNT from Postgres to Snowflake transformation
+
+    Tests the translation of COUNT expressions from Postgres format to Snowflake format,
+    including handling of DISTINCT clauses and schema prefixes.
     """
-    test_cases_list_count = [
-        ["COUNT(DISTINCT aa.bb.cc)"],
-        ["COUNT(xx.yy.zz)"],
-        ["COUNT( DISTINCT oo.pp.rr)"],
-        ["COUNT( xx.yy.zz)"],
-        ["COUNT(users.users.id)"],
-        None,
-        [],
-    ]
-
-    actuals_list_count = [
-        ["COUNT(DISTINCT bb.cc)"],
-        ["COUNT(yy.zz)"],
-        ["COUNT(DISTINCT pp.rr)"],
-        ["COUNT(yy.zz)"],
-        ["COUNT(users.id)"],
-        [],
-        [],
-    ]
-
-    for i, test_case_list_count in enumerate(test_cases_list_count):
-        assert (
-            get_translated_postgres_count(test_case_list_count) == actuals_list_count[i]
-        )
+    assert get_translated_postgres_count(input_count) == expected_count
 
 
 def test_find_keyword_index():
@@ -638,3 +633,61 @@ def test_is_for_renaming(current_token, next_token, expected):
     assert (
         is_for_renaming(current_token=current_token, next_token=next_token) == expected
     )
+
+
+@pytest.mark.parametrize(
+    "input_query, expected_output",
+    [
+        (
+            "SELECT DISTINCT COUNT(DISTINCT users.id) FROM users",
+            "SELECT COUNT(DISTINCT users.id) FROM users",
+        ),
+        (
+            "SELECT DISTINCT COUNT(DISTINCT projects.id) FROM projects",
+            "SELECT COUNT(DISTINCT projects.id) FROM projects",
+        ),
+        (
+            "SELECT DISTINCT COUNT(DISTINCT issues.id) FROM issues JOIN users ON users.id = issues.author_id",
+            "SELECT COUNT(DISTINCT issues.id) FROM issues JOIN users ON users.id = issues.author_id",
+        ),
+        (
+            "SELECT COUNT(DISTINCT users.id) FROM users",
+            "SELECT COUNT(DISTINCT users.id) FROM users",
+        ),
+        ("SELECT DISTINCT users.id FROM users", "SELECT DISTINCT users.id FROM users"),
+    ],
+)
+def test_get_distinct_reduce(input_query, expected_output):
+    """
+    Test the get_distinct_reduce function which replaces 'DISTINCT COUNT(DISTINCT' with ' COUNT(DISTINCT'
+
+    Args:
+        input_query (str): Input SQL query with potential DISTINCT COUNT(DISTINCT pattern
+        expected_output (str): Expected transformed SQL query
+    """
+    assert get_distinct_reduce(input_query) == expected_output
+
+
+@pytest.mark.parametrize(
+    "metric_name, input_query, expected_query",
+    [
+        (
+            "snippets",
+            'SELECT DISTINCT COUNT(DISTINCT "projects"."id") FROM "projects" INNER JOIN "project_compliance_framework_settings" ON "project_compliance_framework_settings"."project_id" = "projects"."id" INNER JOIN "compliance_management_frameworks" ON "compliance_management_frameworks"."id" = "project_compliance_framework_settings"."framework_id" INNER JOIN "compliance_requirements" ON "compliance_requirements"."framework_id" = "compliance_management_frameworks"."id" INNER JOIN "compliance_requirements_controls" ON "compliance_requirements_controls"."compliance_requirement_id" = "compliance_requirements"."id" WHERE "projects"."created_at" BETWEEN \'2025-03-19 13:20:11.687984\' AND \'2025-04-16 13:20:11.688138\'',
+            "SELECT 'snippets' AS counter_name,  COUNT(DISTINCT projects.id) AS counter_value, TO_DATE(CURRENT_DATE) AS run_day   FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_project_compliance_framework_settings_dedupe_source AS project_compliance_framework_settings ON project_compliance_framework_settings.project_id = projects.id INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_compliance_management_frameworks_dedupe_source AS compliance_management_frameworks ON compliance_management_frameworks.id = project_compliance_framework_settings.framework_id INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_compliance_requirements_dedupe_source AS compliance_requirements ON compliance_requirements.framework_id = compliance_management_frameworks.id INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_compliance_requirements_controls_dedupe_source AS compliance_requirements_controls ON compliance_requirements_controls.compliance_requirement_id = compliance_requirements.id WHERE projects.created_at BETWEEN '2025-03-19 13:20:11.687984' AND '2025-04-16 13:20:11.688138'",
+        ),
+    ],
+)
+def test_distinct_query(metric_name, input_query, expected_query):
+    """
+    Test case: Scalar subquery transformation
+
+    Tests that scalar subqueries are properly transformed from Postgres to Snowflake format,
+    verifying that expressions like:
+    SELECT (SELECT 1) are transformed to SELECT (SELECT 1) AS counter_value
+    """
+
+    test_cases_dict = {"counts": {metric_name: input_query}}
+    transformed_dict = transform(test_cases_dict)
+
+    assert transformed_dict["counts"][metric_name] == expected_query

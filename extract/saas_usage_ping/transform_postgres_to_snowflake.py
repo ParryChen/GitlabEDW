@@ -68,10 +68,12 @@ def get_translated_postgres_count(token_list: list) -> List[str]:
          - translate count(xx.xx.xx) -> COUNT(xx.xx)
          - translate COUNT(DISTINCT xx.xx.xx) -> COUNT(DISTINCT xx.xx)
     """
+
     if not token_list:
         return []
 
     for index, token in enumerate(token_list):
+
         token = str(token).replace("COUNT( ", "COUNT(")
         postgres_query = str(token).upper()
         if (
@@ -91,6 +93,7 @@ def get_translated_postgres_count(token_list: list) -> List[str]:
             )
 
             token_list[index] = fixed_count
+
     return token_list
 
 
@@ -348,7 +351,7 @@ def get_prepared_list(token_list: list) -> str:
     raw = "".join(token_list)
 
     prepared = get_transformed_having_clause(postgres_sql=raw)
-
+    prepared = get_distinct_reduce(postgres_sql=prepared)
     return prepared
 
 
@@ -383,6 +386,13 @@ def get_renamed_query_tables(sql_query: str) -> str:
     prepared_list = get_prepared_list(token_list=token_list)
 
     return prepared_list
+
+
+def get_distinct_reduce(postgres_sql: str) -> str:
+    """
+    Replace DISTINCT COUNT(DISTINCT with COUNT(DISTINCT
+    """
+    return postgres_sql.replace("DISTINCT COUNT(DISTINCT", "COUNT(DISTINCT")
 
 
 def get_transformed_having_clause(postgres_sql: str) -> str:
