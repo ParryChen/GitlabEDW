@@ -1,5 +1,8 @@
 {{ config(
     tags=["product", "mnpi_exception"],
+    materialized = "incremental",
+    unique_key = "ping_instance_metric_monthly_pk",
+    on_schema_change="sync_all_columns",
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
@@ -14,8 +17,7 @@
 fct_ping_instance_metric AS (
 
   SELECT
-      {{ dbt_utils.star(from=ref('fct_ping_instance_metric'), except=['METRIC_VALUE', 'CREATED_BY', 'UPDATED_BY', 'MODEL_CREATED_DATE',
-          'MODEL_UPDATED_DATE', 'DBT_CREATED_AT', 'DBT_UPDATED_AT']) }},
+    * EXCLUDE (metric_value),
     TRY_TO_NUMBER(metric_value::TEXT) AS metric_value
   FROM {{ ref('fct_ping_instance_metric') }}
 
@@ -36,9 +38,12 @@ filtered_fct_ping_instance_metric AS (
     AND dim_ping_instance.is_last_ping_of_month = TRUE
     AND fct_ping_instance_metric.has_timed_out = FALSE
     AND fct_ping_instance_metric.metric_value IS NOT NULL
+    {% if is_incremental() %}
+    AND fct_ping_instance_metric.uploaded_at >= (SELECT DATEADD('day', -90, MAX(uploaded_at)) FROM {{ this }})
+    {% endif %}
 ),
 
-final AS (
+monthly_calc AS (
   SELECT
     {{ dbt_utils.generate_surrogate_key(['dim_installation_id', 'metrics_path', 'ping_created_date_month']) }} AS ping_instance_metric_monthly_pk,
     ping_instance_metric_id,
@@ -70,13 +75,17 @@ final AS (
     uploaded_at,
     is_current_ping
   FROM filtered_fct_ping_instance_metric
+),
+
+incremental_filter AS (
+  SELECT *
+  FROM monthly_calc
+  {% if is_incremental() %}
+  QUALIFY (IFF(ROW_NUMBER() OVER (PARTITION BY dim_installation_id, metrics_path ORDER BY ping_created_at ASC) > 1 
+    OR uploaded_at >= (SELECT DATEADD('day', -7, MAX(uploaded_at)) FROM {{ this }}), TRUE, FALSE))
+  {% endif %}
+
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@icooper-acp",
-    updated_by="@pempey",
-    created_date="2022-05-09",
-    updated_date="2024-10-01"
-) }}
+SELECT *
+FROM incremental_filter
