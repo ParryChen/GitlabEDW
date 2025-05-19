@@ -171,9 +171,15 @@ selectors:
   - name: six_hourly_salesforce_opportunity
     description: "Non-incremental Salesforce opportunity models"
     definition:
-      union:
+      intersection:
+        - union:
+          - method: source
+            value: salesforce
+            children: true
+          # Other sources that would be updated every six hours would go here.
         - method: tag
           value: six_hourly
+          parents: true
 
   - name: debugging
     description: This is a selector used for testing and debugging what it in the other selectors

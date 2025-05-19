@@ -76,34 +76,13 @@ default_args = {
 data_source = "sfdc"
 
 # Create the DAG
-# Run four times per day at minute 55 past every 6th hour from Monday through Saturday.
+# Run four times per day at minute 55 past every 6th hour every day.
 dag = DAG(
     f"dbt_{data_source}_validation_and_run",
     default_args=default_args,
     schedule_interval="55 */6 * * *",
     description=f"This DAG tests the raw data for {data_source}, runs any snapshots, runs the source models, tests the source models and builds models with the 'six_hourly' tag.",
     catchup=False,
-)
-
-# Build source models
-source_build_cmd = f"""
-    {dbt_install_deps_nosha_cmd} &&
-    dbt build --profiles-dir profile --target prod --selector sfdc_source_models; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-
-model_build = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id=f"dbt-{data_source}-source-model-run",
-    name=f"dbt-{data_source}-source-model-run",
-    secrets=pod_secrets,
-    env_vars=pod_env_vars,
-    arguments=[source_build_cmd],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
 )
 
 # run sfdc_opportunity models on large warehouse
@@ -128,4 +107,4 @@ dbt_six_hourly_models_task = KubernetesPodOperator(
     dag=dag,
 )
 
-model_build >> dbt_six_hourly_models_task
+dbt_six_hourly_models_task
