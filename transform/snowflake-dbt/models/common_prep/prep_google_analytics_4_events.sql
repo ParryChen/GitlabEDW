@@ -33,7 +33,9 @@ source_matches AS (
     FROM events_source
     JOIN channel_terms
         ON events_source.source IS NOT NULL 
-        AND CONTAINS(LOWER(events_source.source), channel_terms.source)
+          AND CONTAINS(LOWER(events_source.source), channel_terms.source)
+          AND events_source.medium IS NOT NULL
+          AND CONTAINS(LOWER(events_source.medium), channel_terms.medium)
     GROUP BY 1,2
 ),
 
