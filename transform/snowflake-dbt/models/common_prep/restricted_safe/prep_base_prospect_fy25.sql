@@ -53,8 +53,7 @@ source AS (
     ON accounts.dim_crm_account_id = opportunities.dim_crm_account_id 
   LEFT JOIN users
     ON opportunities.dim_crm_user_id = users.dim_crm_user_id
-  WHERE 
-    (accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
+  WHERE accounts.snapshot_date = '2024-02-01' -- this is the date used to evaluate whether an account was a base account in that year
       OR (
       -- The purpose of this section is to also include Web Direct accounts created within the specified timeframe
       -- the business wants to include WD-created accounts that were created during Fiscal Quarters 2-4, but not ones created in Q1.
@@ -62,8 +61,6 @@ source AS (
       AND opportunities.sales_qualified_source = 'Web Direct' 
       AND accounts.crm_account_created_date between '2024-05-01' and '2025-01-31'
       )
-    )
-  AND opportunities.dim_crm_opportunity_id IS NOT NULL -- owing to the grain of the table being dim_crm_opportunity_id we avoid nulls
 
 ),
 
@@ -153,6 +150,7 @@ segmentation AS (
       ELSE 'Excluded' 
       END AS base_prospect_type_fy25
   FROM deduplicated
+  WHERE dim_crm_opportunity_id IS NOT NULL
 
 ),
 
