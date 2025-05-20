@@ -201,16 +201,16 @@
     SELECT '_zh-tw_' UNION ALL
     SELECT '_zh-hk_'
 
-), campaigns_from_submition_pages AS (
+), campaigns_from_submission_pages AS (
     SELECT
-        dim_campaign_id,
-        dim_crm_touchpoint_id,
-        campaign_name,
-        PARSE_URL(concat('https://', form_submission_page)) AS form_submission_page_json,
+        dim_campaign.dim_campaign_id,
+        prep_crm_unioned_touchpoint.dim_crm_touchpoint_id,
+        dim_campaign.campaign_name,
+        PARSE_URL(concat('https://', dim_campaign.form_submission_page)) AS form_submission_page_json,
         RTRIM(CONCAT(form_submission_page_json:host::string, '/', form_submission_page_json:path::string), '/') as clean_form_url
     FROM dim_campaign
     LEFT JOIN prep_crm_unioned_touchpoint
-    ON clean_form_url=prep_crm_unioned_touchpoint.bizible_form_url
+        ON clean_form_url=prep_crm_unioned_touchpoint.bizible_form_url
     WHERE form_submission_page LIKE 'about.gitlab.com/the-source/%'
     and form_submission_page != 'about.gitlab.com/the-source/'
     and dim_campaign.type = 'Gated Content'
@@ -243,7 +243,7 @@
             TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
         END AS content_key
 
-    FROM campaigns_from_submition_pages
+    FROM campaigns_from_submission_pages
     INNER JOIN offline_content_type
         ON CONTAINS(campaign_name, search_string)
     LEFT JOIN offline_content_languages
@@ -269,7 +269,7 @@
         WHEN offline_content_languages.search_language IS NULL THEN
             REPLACE(full_content_string, search_string, '')
         WHEN right(full_content_string, 5) = 'ja-jp' THEN
-            //support legacy naming
+            --support legacy naming
             TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_') || 'ja-jp'
         ELSE 
             TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
