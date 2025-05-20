@@ -200,8 +200,58 @@
     SELECT '_zh-cn_' UNION ALL
     SELECT '_zh-tw_' UNION ALL
     SELECT '_zh-hk_'
+
+), campaigns_from_submition_pages AS (
+    SELECT
+        dim_campaign_id,
+        dim_crm_touchpoint_id,
+        campaign_name,
+        PARSE_URL(concat('https://', form_submission_page)) AS form_submission_page_json,
+        RTRIM(CONCAT(form_submission_page_json:host::string, '/', form_submission_page_json:path::string), '/') as clean_form_url
+    FROM dim_campaign
+    LEFT JOIN prep_crm_unioned_touchpoint
+    ON clean_form_url=prep_crm_unioned_touchpoint.bizible_form_url
+    WHERE form_submission_page LIKE 'about.gitlab.com/the-source/%'
+    and form_submission_page != 'about.gitlab.com/the-source/'
+    and dim_campaign.type = 'Gated Content'
+    -- we created the content code mapping system at the start of FY26
+    and bizible_touchpoint_date > '2025-02-01'
+
+-- Limmited to The Source Right now
+), create_content_code_form_url as (
+    --offline touchpoints
+    SELECT
+        dim_crm_touchpoint_id,
+        campaign_name,
+        search_string || SUBSTRING(
+            campaign_name,
+            POSITION(search_string IN campaign_name) + LENGTH(search_string)
+        ) AS full_content_string,
+
+        REPLACE(REPLACE(search_string, '/', ''), '_', '') as content_type,
+
+        CASE WHEN offline_content_languages.search_language IS NULL
+            THEN 'en' ELSE TRIM(offline_content_languages.search_language, '_') END AS content_language,
+
+        CASE 
+        WHEN offline_content_languages.search_language IS NULL THEN
+            REPLACE(full_content_string, search_string, '')
+        WHEN right(full_content_string, 5) = 'ja-jp' THEN
+            //support legacy naming
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_') || 'ja-jp'
+        ELSE 
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
+        END AS content_key
+
+    FROM campaigns_from_submition_pages
+    INNER JOIN offline_content_type
+        ON CONTAINS(campaign_name, search_string)
+    LEFT JOIN offline_content_languages
+        ON CONTAINS(campaign_name, search_language)
+
+-- Content Syndication
 ), create_content_code_offline as (
-    //offline touchpoints
+    --offline touchpoints
     SELECT
         dim_crm_touchpoint_id,
         bizible_ad_campaign_name,
@@ -266,28 +316,6 @@
     bizible_touchpoint_date > '2025-02-01'
     AND content_key IS NOT NULL
 
-) the_source_campaigns_prep AS (
-
-    SELECT
-      dim_campaign_id,
-      campaign_name,
-      form_submission_page,
-      RTRIM(TRIM(form_submission_page,'#'),'/') AS form_submission_page_final
-  FROM dim_campaign
-  WHERE form_submission_page IS NOT NULL
-      AND form_submission_page LIKE '%the-source%'
-
-), the_source_campaigns_final AS (
-
-  SELECT
-    the_source_campaigns.dim_campaign_id,
-    the_source_campaigns.campaign_name,
-    the_source_campaigns.form_submission_page_final,
-    dim_crm_touchpoint.dim_crm_touchpoint_id
-  FROM the_source_campaigns
-  LEFT JOIN prod.common.dim_crm_touchpoint
-      ON the_source_campaigns.form_submission_page_final=dim_crm_touchpoint.bizible_form_url
-
  ), combined_model AS (
  
     SELECT
@@ -297,7 +325,8 @@
             form_urls.content_name,
             pathfactory_slug.content_name,
             create_content_code_online.content_key,
-            create_content_code_offline.content_key
+            create_content_code_form_url.content_key,
+            create_content_code_offline.content_key,
         ) AS content_name,
         COALESCE(
             sfdc_campaigns.gitlab_epic,
@@ -309,6 +338,7 @@
             form_urls.language,
             pathfactory_slug.language,
             create_content_code_online.content_language,
+            create_content_code_form_url.content_language,
             create_content_code_offline.content_language
         ) AS language,
         COALESCE(
@@ -321,6 +351,7 @@
             form_urls.url_slug,
             pathfactory_slug.url_slug,
             create_content_code_online.content_key,
+            create_content_code_form_url.content_key,
             create_content_code_offline.content_key
         ) AS url_slug,
         COALESCE(
@@ -328,6 +359,7 @@
             form_urls.type,
             pathfactory_slug.type,
             create_content_code_online.content_type,
+            create_content_code_form_url.content_type,
             create_content_code_offline.content_type
         ) AS type,
         dim_campaign.form_submission_page
@@ -345,6 +377,8 @@
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
+    LEFT JOIN create_content_code_form_url
+        ON create_content_code_form_url.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN dim_campaign
       ON prep_crm_unioned_touchpoint.dim_campaign_id=dim_campaign.dim_campaign_id
 
