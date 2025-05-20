@@ -217,7 +217,7 @@
         END AS content_key
 
     FROM prep_crm_unioned_touchpoint
-    JOIN offline_content_type
+    INNER JOIN offline_content_type
         ON CONTAINS(bizible_ad_campaign_name, search_string)
     LEFT JOIN offline_content_languages
         ON CONTAINS(bizible_ad_campaign_name, search_language)
@@ -248,7 +248,7 @@
         CASE WHEN CONTAINS(content_key_form_prep, '/') THEN NULL ELSE content_key_form_prep END AS content_key,
 
         FROM prep_crm_unioned_touchpoint
-        JOIN content_types
+        INNER JOIN content_types
             ON CONTAINS(bizible_form_url, search_string) 
         LEFT JOIN content_languages
             ON CONTAINS(bizible_form_url, search_language) 
@@ -256,6 +256,28 @@
     -- we created the content code mapping system at the start of FY26
     bizible_touchpoint_date > '2025-02-01'
     AND content_key IS NOT NULL
+
+) the_source_campaigns_prep AS (
+
+    SELECT
+      dim_campaign_id,
+      campaign_name,
+      form_submission_page,
+      RTRIM(TRIM(form_submission_page,'#'),'/') AS form_submission_page_final
+  FROM dim_campaign
+  WHERE form_submission_page IS NOT NULL
+      AND form_submission_page LIKE '%the-source%'
+
+), the_source_campaigns_final AS (
+
+  SELECT
+    the_source_campaigns.dim_campaign_id,
+    the_source_campaigns.campaign_name,
+    the_source_campaigns.form_submission_page_final,
+    dim_crm_touchpoint.dim_crm_touchpoint_id
+  FROM the_source_campaigns
+  LEFT JOIN prod.common.dim_crm_touchpoint
+      ON the_source_campaigns.form_submission_page_final=dim_crm_touchpoint.bizible_form_url
 
  ), combined_model AS (
  
@@ -301,13 +323,13 @@
         ) AS type,
         dim_campaign.form_submission_page
     FROM prep_crm_unioned_touchpoint
-    LEFT JOIN union_types sfdc_campaigns
+    LEFT JOIN union_types AS sfdc_campaigns
         ON sfdc_campaigns.join_string_type = 'sfdc_campaigns'
         AND prep_crm_unioned_touchpoint.dim_campaign_id = sfdc_campaigns.join_string
-    LEFT JOIN union_types form_urls 
+    LEFT JOIN union_types AS form_urls 
         ON form_urls.join_string_type = 'form_urls'
         AND prep_crm_unioned_touchpoint.bizible_form_url = form_urls.join_string
-    LEFT JOIN union_types pathfactory_slug
+    LEFT JOIN union_types AS pathfactory_slug
         ON pathfactory_slug.join_string_type = 'url_slug'
         AND prep_crm_unioned_touchpoint.pathfactory_slug = pathfactory_slug.join_string
     LEFT JOIN create_content_code_offline
