@@ -317,7 +317,7 @@
             pathfactory_slug.content_name,
             create_content_code_online.content_key,
             create_content_code_form_url.content_key,
-            create_content_code_offline.content_key,
+            create_content_code_offline.content_key
         ) AS content_name,
         COALESCE(
             sfdc_campaigns.gitlab_epic,
