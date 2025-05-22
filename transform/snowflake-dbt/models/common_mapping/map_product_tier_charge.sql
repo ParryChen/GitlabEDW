@@ -14,6 +14,15 @@
       zuora_product_rate_plan_source.product_rate_plan_name,
       zuora_product_rate_plan_source.product_rate_plan_category,
       zuora_product_rate_plan_charge_source.is_seat,
+      CASE
+        WHEN charge_tier = 'Ultimate'
+          THEN 3
+        WHEN charge_tier = 'Premium'
+          THEN 2
+        WHEN charge_tier IN ('Bronze', 'Starter')
+          THEN 1
+        ELSE 0
+      END                                                           AS product_ranking,
       zuora_product_rate_plan_charge_source.charge_tier,
       zuora_product_rate_plan_charge_source.charge_delivery_type,
       zuora_product_rate_plan_charge_source.charge_deployment_type,
