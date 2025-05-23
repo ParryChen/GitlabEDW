@@ -7,6 +7,15 @@
 , final AS (
 
     SELECT
+      CASE
+        WHEN
+          zuora_product_rate_plan_charge_source.charge_tier = 'Not Applicable'
+        THEN 'Not Applicable' 
+        WHEN
+          zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated'
+        THEN CONCAT(zuora_product_rate_plan_charge_source.charge_deployment_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
+        ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
+      END                                                           AS product_tier_historical,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_id,
       zuora_product_rate_plan_source.product_rate_plan_id,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_name,
