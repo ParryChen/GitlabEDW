@@ -51,12 +51,6 @@ Then in our mapping table we would have:
 
 {% enddocs %}
 
-{% docs map_product_tier %}
-
- Table for mapping Zuora Product Rate Plans to Product Tier, Delivery Type, and Ranking.
-
-{% enddocs %}
-
 {% docs map_namespace_internal %}
 
 This View contains the list of ultimate parent namespace ids that are internal to gitlab. In the future this list should be sourced from an upstream data sources or determined based on billing account in customer db if possible.
