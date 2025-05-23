@@ -48,7 +48,7 @@ WITH zuora_product AS (
       -- ids
       zuora_product_rate_plan_charge.product_rate_plan_charge_id                        AS dim_product_detail_id,
       zuora_product.product_id                                                          AS product_id,
-      {# common_product_tier.dim_product_tier_id                                           AS dim_product_tier_id, #}
+      common_product_tier.dim_product_tier_id                                           AS dim_product_tier_id,
       zuora_product_rate_plan.product_rate_plan_id                                      AS product_rate_plan_id,
       zuora_product_rate_plan_charge.product_rate_plan_charge_id                        AS product_rate_plan_charge_id,
 
@@ -57,10 +57,10 @@ WITH zuora_product AS (
       zuora_product_rate_plan_charge.product_rate_plan_charge_name                      AS product_rate_plan_charge_name,
       zuora_product.product_name                                                        AS product_name,
       zuora_product.sku                                                                 AS product_sku,
-      {# common_product_tier.product_tier_historical                                       AS product_tier_historical,
-      common_product_tier.product_tier_historical_short                                 AS product_tier_historical_short, #}
+      common_product_tier.product_tier_historical                                       AS product_tier_historical,
+      common_product_tier.product_tier_historical_short                                 AS product_tier_historical_short,
       common_product_tier_mapping.charge_tier                                           AS product_tier_name,
-      {# common_product_tier.product_tier_name_short                                       AS product_tier_name_short, #}
+      common_product_tier.product_tier_name_short                                       AS product_tier_name_short,
       common_product_tier_mapping.charge_delivery_type                                  AS product_delivery_type,
       common_product_tier_mapping.charge_deployment_type                                AS product_deployment_type,
       common_product_tier_mapping.product_category                                      AS product_category,
@@ -131,8 +131,8 @@ WITH zuora_product AS (
       ON zuora_product_rate_plan_charge.product_rate_plan_charge_id = zuora_product_rate_plan_charge_tier.product_rate_plan_charge_id
     LEFT JOIN common_product_tier_mapping
       ON zuora_product_rate_plan_charge.product_rate_plan_charge_id = common_product_tier_mapping.product_rate_plan_charge_id
-    {# LEFT JOIN common_product_tier
-      ON common_product_tier_mapping.product_tier_historical = common_product_tier.product_tier_historical #}
+    LEFT JOIN common_product_tier
+      ON common_product_tier_mapping.product_tier_historical = common_product_tier.product_tier_historical
     WHERE zuora_product.is_deleted = FALSE
       AND zuora_product_rate_plan_charge_tier.currency = 'USD'
       AND zuora_product_rate_plan_charge_tier.active = TRUE
