@@ -249,11 +249,11 @@ def load_endpoints():
         f"Running from {start_date.strftime('%Y-%m-%d')} to {end_date.strftime('%Y-%m-%d')}"
     )
 
-    extract_endpoint_data(start_date=start_date, end_date=end_date)
+    # extract_endpoint_data(start_date=start_date, end_date=end_date)
 
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     info("Start.")
-    # Fire(load_endpoints)
+    Fire(load_endpoints)
     info("Complete.")
