@@ -120,6 +120,7 @@ GITLAB_COM_PG_PORT = Secret(
 
 GITLAB_COM_SCD_PG_PORT = Secret(
     "env", "GITLAB_COM_SCD_PG_PORT", "airflowdata", "GITLAB_COM_SCD_PG_PORT"
+<<<<<<< HEAD
 )
 
 GITLAB_COM_SECURE_DB_USER = Secret(
@@ -141,6 +142,8 @@ GITLAB_COM_SECURE_PG_PORT = Secret(
 
 GITLAB_COM_SECURE_SCD_PG_PORT = Secret(
     "env", "GITLAB_COM_SECURE_SCD_PG_PORT", "airflow", "GITLAB_COM_SECURE_SCD_PG_PORT"
+=======
+>>>>>>> a9af5efce9f2b097bf1ac00d611dceae22a59375
 )
 
 GITLAB_OPS_DB_USER = Secret(
