@@ -20,7 +20,8 @@ from kube_secrets import (
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
-    clickhouse_billing_API_KEY,
+    CLICKHOUSE_BILLING_API_KEY_TEST,
+    CLICKHOUSE_BILLING_API_KEY_PROD,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
