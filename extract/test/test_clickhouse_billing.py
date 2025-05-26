@@ -10,11 +10,11 @@ import pytest
 from extract.clickhouse_billing.src.execute import (
     construct_url,
     get_chunks,
-    get_document,
+    get_usage_cost,
     get_formatted_dates,
     get_formatted_params,
     process_endpoint_results,
-    upload_chunks_to_snowflake,
+    upload_data_to_snowflake,
 )
 
 ParamConfig = namedtuple(
@@ -179,7 +179,7 @@ def test_get_document(mock_json_utils, mock_responses, expected_result):
     mock_json_utils.get_response_as_dict.side_effect = mock_responses
 
     # Execute
-    result = get_document(endpoint, start_date, end_date)
+    result = get_usage_cost(endpoint, start_date, end_date)
 
     # Assert
     assert result == expected_result
@@ -288,7 +288,7 @@ def test_upload_chunks_to_snowflake(
     """
     test_table = "test_table"
 
-    upload_chunks_to_snowflake(test_input, test_table)
+    upload_data_to_snowflake(test_input, test_table)
 
     # Verify number of calls
     assert mock_upload.call_count == expected_calls

@@ -16,16 +16,16 @@ class Config:
 
     endpoints = [
         {
-            "name": "document",
-            "api_url": "document/",
-            "params": "createDateStart=%s&createDateEnd=%s&offset=%s&limit=%s",
-            "table_name": "DOCUMENT",
+            "name": "usage_cost",
+            "api_url": "organization/",
+            "params": "usageCost?from_date=%s&to_date=%s",
+            "table_name": "USAGE_COST",
         },
-        {"name": "cva", "api_url": "vivien/cva?all=true", "table_name": "CVA"},
     ]
-    base_url = "https://doclib.clickhouse_billings.us/api/v1/"
+    organizations = {"DEV": {"organization_id": ""}, "PROD": {"organization_id": ""}}
+    base_url = "https://api.clickhouse.cloud/v1/"
     encoding = "utf-8"
-    schema_name: str = "clickhouse_billings"
+    schema_name: str = "CLICKHOUSE_BILLING"
     backfill_hours = 24
     overlapping_hours = 2
 
