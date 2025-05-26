@@ -62,7 +62,8 @@ clickhouse_billing_operator = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_PASSWORD,
-        clickhouse_billing_API_KEY,
+        CLICKHOUSE_BILLING_API_KEY_TEST,
+        CLICKHOUSE_BILLING_API_KEY_PROD,
     ],
     env_vars={
         **pod_env_vars,
