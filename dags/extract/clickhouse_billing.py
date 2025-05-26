@@ -20,7 +20,9 @@ from kube_secrets import (
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
-    CLICKHOUSE_BILLING_API_KEY_TEST,
+    CLICKHOUSE_BILLING_KEY_ID_DEV,
+    CLICKHOUSE_BILLING_KEY_ID_PROD,
+    CLICKHOUSE_BILLING_API_KEY_DEV,
     CLICKHOUSE_BILLING_API_KEY_PROD,
 )
 from kubernetes_helpers import get_affinity, get_toleration
@@ -62,8 +64,10 @@ clickhouse_billing_operator = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_PASSWORD,
-        CLICKHOUSE_BILLING_API_KEY_TEST,
+        CLICKHOUSE_BILLING_API_KEY_DEV,
+        CLICKHOUSE_BILLING_KEY_ID_DEV,
         CLICKHOUSE_BILLING_API_KEY_PROD,
+        CLICKHOUSE_BILLING_KEY_ID_PROD,
     ],
     env_vars={
         **pod_env_vars,
