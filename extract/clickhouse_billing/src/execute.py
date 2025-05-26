@@ -10,8 +10,8 @@ from os import environ as env
 from typing import List
 
 import pandas as pd
-from dateutil import parser as date_parser
 from clickhouse_billing_utils import Config, JsonUtils
+from dateutil import parser as date_parser
 from fire import Fire
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
@@ -255,5 +255,5 @@ def load_endpoints():
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     info("Start.")
-    Fire(load_endpoints)
+    # Fire(load_endpoints)
     info("Complete.")

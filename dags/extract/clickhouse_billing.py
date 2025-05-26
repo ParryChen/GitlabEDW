@@ -15,12 +15,12 @@ from airflow_utils import (
     slack_failed_task,
 )
 from kube_secrets import (
-    clickhouse_billing_API_KEY,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
+    clickhouse_billing_API_KEY,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
@@ -35,7 +35,7 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2025, 3, 3),
+    "start_date": datetime(2025, 5, 25),
 }
 
 dag = DAG(
