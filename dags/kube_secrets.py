@@ -102,25 +102,24 @@ ECOSYSTEMS_API_KEY = Secret(
 
 # GitLab Profiler DB
 GITLAB_COM_DB_USER = Secret(
-    "env", "GITLAB_COM_DB_USER", "airflowdata", "GITLAB_COM_DB_USER"
+    "env", "GITLAB_COM_DB_USER", "airflow", "GITLAB_COM_DB_USER"
 )
 GITLAB_COM_DB_PASS = Secret(
-    "env", "GITLAB_COM_DB_PASS", "airflowdata", "GITLAB_COM_DB_PASS"
+    "env", "GITLAB_COM_DB_PASS", "airflow", "GITLAB_COM_DB_PASS"
 )
 GITLAB_COM_DB_HOST = Secret(
-    "env", "GITLAB_COM_DB_HOST", "airflowdata", "GITLAB_COM_DB_HOST"
+    "env", "GITLAB_COM_DB_HOST", "airflow", "GITLAB_COM_DB_HOST"
 )
 GITLAB_COM_DB_NAME = Secret(
-    "env", "GITLAB_COM_DB_NAME", "airflowdata", "GITLAB_COM_DB_NAME"
+    "env", "GITLAB_COM_DB_NAME", "airflow", "GITLAB_COM_DB_NAME"
 )
 
 GITLAB_COM_PG_PORT = Secret(
-    "env", "GITLAB_COM_PG_PORT", "airflowdata", "GITLAB_COM_PG_PORT"
+    "env", "GITLAB_COM_PG_PORT", "airflow", "GITLAB_COM_PG_PORT"
 )
 
 GITLAB_COM_SCD_PG_PORT = Secret(
-    "env", "GITLAB_COM_SCD_PG_PORT", "airflowdata", "GITLAB_COM_SCD_PG_PORT"
-<<<<<<< HEAD
+    "env", "GITLAB_COM_SCD_PG_PORT", "airflow", "GITLAB_COM_SCD_PG_PORT"
 )
 
 GITLAB_COM_SECURE_DB_USER = Secret(
@@ -142,38 +141,36 @@ GITLAB_COM_SECURE_PG_PORT = Secret(
 
 GITLAB_COM_SECURE_SCD_PG_PORT = Secret(
     "env", "GITLAB_COM_SECURE_SCD_PG_PORT", "airflow", "GITLAB_COM_SECURE_SCD_PG_PORT"
-=======
->>>>>>> a9af5efce9f2b097bf1ac00d611dceae22a59375
 )
 
 GITLAB_OPS_DB_USER = Secret(
-    "env", "GITLAB_OPS_DB_USER", "airflowdata", "GITLAB_OPS_DB_USER"
+    "env", "GITLAB_OPS_DB_USER", "airflow", "GITLAB_OPS_DB_USER"
 )
 GITLAB_OPS_DB_PASS = Secret(
-    "env", "GITLAB_OPS_DB_PASS", "airflowdata", "GITLAB_OPS_DB_PASS"
+    "env", "GITLAB_OPS_DB_PASS", "airflow", "GITLAB_OPS_DB_PASS"
 )
 GITLAB_OPS_DB_HOST = Secret(
-    "env", "GITLAB_OPS_DB_HOST", "airflowdata", "GITLAB_OPS_DB_HOST"
+    "env", "GITLAB_OPS_DB_HOST", "airflow", "GITLAB_OPS_DB_HOST"
 )
 GITLAB_OPS_DB_NAME = Secret(
-    "env", "GITLAB_OPS_DB_NAME", "airflowdata", "GITLAB_OPS_DB_NAME"
+    "env", "GITLAB_OPS_DB_NAME", "airflow", "GITLAB_OPS_DB_NAME"
 )
 
 # Gitlab CI* table DB variable
 GITLAB_COM_CI_DB_NAME = Secret(
-    "env", "GITLAB_COM_CI_DB_NAME", "airflowdata", "GITLAB_COM_CI_DB_NAME"
+    "env", "GITLAB_COM_CI_DB_NAME", "airflow", "GITLAB_COM_CI_DB_NAME"
 )
 GITLAB_COM_CI_DB_HOST = Secret(
-    "env", "GITLAB_COM_CI_DB_HOST", "airflowdata", "GITLAB_COM_CI_DB_HOST"
+    "env", "GITLAB_COM_CI_DB_HOST", "airflow", "GITLAB_COM_CI_DB_HOST"
 )
 GITLAB_COM_CI_DB_PASS = Secret(
-    "env", "GITLAB_COM_CI_DB_PASS", "airflowdata", "GITLAB_COM_CI_DB_PASS"
+    "env", "GITLAB_COM_CI_DB_PASS", "airflow", "GITLAB_COM_CI_DB_PASS"
 )
 GITLAB_COM_CI_DB_PORT = Secret(
-    "env", "GITLAB_COM_CI_DB_PORT", "airflowdata", "GITLAB_COM_CI_DB_PORT"
+    "env", "GITLAB_COM_CI_DB_PORT", "airflow", "GITLAB_COM_CI_DB_PORT"
 )
 GITLAB_COM_CI_DB_USER = Secret(
-    "env", "GITLAB_COM_CI_DB_USER", "airflowdata", "GITLAB_COM_CI_DB_USER"
+    "env", "GITLAB_COM_CI_DB_USER", "airflow", "GITLAB_COM_CI_DB_USER"
 )
 
 # GitLab Profiler DB
