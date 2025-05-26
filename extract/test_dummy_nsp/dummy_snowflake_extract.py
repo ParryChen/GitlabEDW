@@ -18,8 +18,8 @@ def get_snowflake_connection():
             password=os.environ["SNOWFLAKE_LOAD_PASSWORD"],
             account=os.environ["SNOWFLAKE_ACCOUNT"],
             warehouse=os.environ["SNOWFLAKE_LOAD_WAREHOUSE"],
-            database="PROD",
-            role=os.environ.get("SNOWFLAKE_LOAD_ROLE", "LOADER"),
+            database=("LOADER"),
+            role=os.environ.get["SNOWFLAKE_LOAD_ROLE"],
         )
         logging.info("Successfully connected to Snowflake")
         return conn
