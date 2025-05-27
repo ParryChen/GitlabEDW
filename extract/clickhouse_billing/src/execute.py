@@ -71,7 +71,7 @@ def get_usage_cost(
     url = construct_url(
         base=config.base_url, api_path=endpoint["api_url"], query_params=params
     )
-    print(f"URL: {url}")
+
     return json_utils.get_response_as_dict(url=url, environment=environment)
 
 
@@ -92,7 +92,7 @@ def upload_data_to_snowflake(results: list, table: str):
     info("... End upload_data_to_snowflake")
 
 
-def process_endpoint_results(results: list, table_name: str, environment_name:str) -> None:
+def process_endpoint_results(results: dict, table_name: str, environment_name:str) -> None:
     """
     Process and upload results to Snowflake if results exist
 
@@ -101,9 +101,7 @@ def process_endpoint_results(results: list, table_name: str, environment_name:st
         table_name (str): Name of the table to upload to
     """
     if results:
-        enriched_results = [
-            json_utils.enrich_json(x, ("environment_name", environment_name)) for x in results
-        ]
+        enriched_results = json_utils.enrich_json(results, ("environment_name", environment_name))
         upload_data_to_snowflake(results=enriched_results, table=table_name)
     else:
         info(f"No results found for table: {table_name}")
