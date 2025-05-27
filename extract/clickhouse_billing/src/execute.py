@@ -16,7 +16,7 @@ from gitlabdata.orchestration_utils import (
 )
 
 config_dict = env.copy()
-config = Config()
+config = Config().from_yaml()
 json_utils = JsonUtils()
 
 
