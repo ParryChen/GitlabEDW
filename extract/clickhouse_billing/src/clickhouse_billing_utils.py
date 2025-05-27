@@ -18,7 +18,7 @@ class Config:
         {
             "name": "usage_cost",
             "api_url": "organization/",
-            "params": "usageCost?from_date=%s&to_date=%s",
+            "params": "%s/usageCost?from_date=%s&to_date=%s",
             "table_name": "USAGE_COST",
         },
     ]
