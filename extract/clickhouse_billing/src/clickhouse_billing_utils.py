@@ -50,7 +50,7 @@ class JsonUtils:
             username = env.get(F"CLICKHOUSE_BILLING_KEY_ID_{environment.upper}")
             password = env.get(F"CLICKHOUSE_BILLING_API_KEY_{environment.upper}")
 
-            response = requests.get(url=url, headers=self.headers, timeout=120, auth=HTTPBasicAuth(username, password))
+            response = requests.get(url=url, timeout=120, auth=HTTPBasicAuth(username, password))
             response.raise_for_status()
 
             return response
