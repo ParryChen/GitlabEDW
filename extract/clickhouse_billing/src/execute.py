@@ -16,7 +16,7 @@ from gitlabdata.orchestration_utils import (
 )
 
 config_dict = env.copy()
-config = Config.from_yaml()
+config = Config.from_yaml("../clickhouse_billing/src/config.yaml")
 json_utils = JsonUtils()
 
 
@@ -29,14 +29,19 @@ def get_formatted_params(
     """
     Formats the query parameters with pagination values
     """
+    try:
+        return params_template % (
+            organization_id,
+            formatted_start_date,
+            formatted_end_date,
 
-    return params_template % (
-        organization_id,
-        formatted_start_date,
-        formatted_end_date,
-
-    )
-
+        )
+    except (TypeError, ValueError) as exc:
+            raise TypeError(
+                f"Failed to format template '{params_template}' with parameters: "
+                f"organization_id='{organization_id}', start_date='{formatted_start_date}', "
+                f"end_date='{formatted_end_date}'. Error: {str(exc)}"
+            ) from exc
 
 def construct_url(base: str, api_path, query_params: str) -> str:
     """
@@ -101,7 +106,7 @@ def process_endpoint_results(results: dict, table_name: str, environment_name:st
         table_name (str): Name of the table to upload to
     """
     if results:
-        enriched_results = json_utils.enrich_json(results, ("environment_name", environment_name))
+        enriched_results = json_utils.enrich_json(data=results, enrichment_data=("environment_name", environment_name))
         upload_data_to_snowflake(results=enriched_results, table=table_name)
     else:
         info(f"No results found for table: {table_name}")
@@ -161,7 +166,7 @@ def extract_endpoint_data(
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])
             results = handler(endpoint)
 
-            process_endpoint_results(results=results, table_name=table_name, environment_name=environment_name)
+            process_endpoint_results(results=results, table_name=table_name, environment_name=organization["organization_id"])
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:

@@ -1,299 +1,395 @@
 """
-Test unit for ClickHouse Billing
+Test file for ClickHouse Billing extraction module
 """
-
-from collections import namedtuple
-from datetime import datetime
-from unittest import mock
-
+import datetime
 import pytest
+from unittest.mock import Mock, patch, mock_open
+
 from extract.clickhouse_billing.src.execute import (
-    construct_url,
-    get_chunks,
-    get_formatted_dates,
     get_formatted_params,
+    construct_url,
     get_usage_cost,
     process_endpoint_results,
+    get_formatted_dates,
+    upload_to_snowflake,
+    extract_endpoint_data,
     upload_data_to_snowflake,
-)
-
-ParamConfig = namedtuple(
-    "ParamConfig",
-    [
-        "params_template",
-        "formatted_start_date",
-        "formatted_end_date",
-        "offset",
-        "page_size",
-    ],
-)
+    load_endpoints
+    )
 
 
-@pytest.mark.parametrize(
-    "test_input,chunk_size,expected",
-    [
-        (list(range(10)), 3, [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9]]),
-        (list(range(5)), 2, [[0, 1], [2, 3], [4]]),
-        (list(range(3)), 5, [[0, 1, 2]]),
-        ([], 3, []),
-    ],
-)
-def test_get_chunks(test_input, chunk_size, expected):
-    """Test get_chunks function with various inputs
+@pytest.fixture
+def mock_config():
+    """Mock configuration object."""
+    config = Mock()
+    config.base_url = "https://api.clickhouse.cloud/v1/"
+    config.encoding = "utf-8"
+    config.schema_name = "CLICKHOUSE_BILLING"
+    config.backfill_hours = 24
+    config.overlapping_hours = 2
+    config.endpoints = [
+        {
+            "name": "usage_cost",
+            "api_url": "organizations/",
+            "params": "%s/usageCost?from_date=%s&to_date=%s",
+            "table_name": "USAGE_COST",
+        }
+    ]
+    config.organizations = {
+        "DEV": {"organization_id": "9b422269-5412-44e3-b628-3a1aaf6ff477"},
+        "PROD": {"organization_id": "6810ca8d-8564-4cc6-893a-8c4a340fba7e"},
+    }
+    return config
 
-    Args:
-        test_input (list): Input list to be chunked
-        chunk_size (int): Size of each chunk
-        expected (list): Expected output after chunking
-    """
-    chunks = list(get_chunks(test_input, chunk_size))
-    assert chunks == expected
+
+@pytest.fixture
+def mock_json_utils():
+    """Mock JsonUtils object."""
+    json_utils = Mock()
+    json_utils.get_response_as_dict.return_value = [{"cost": 100, "date": "2024-01-01"}]
+    json_utils.enrich_json.return_value = [{"cost": 100, "date": "2024-01-01", "environment_name": "DEV"}]
+    return json_utils
 
 
-@pytest.mark.parametrize(
-    "param_config,expected",
-    [
-        (
-            ParamConfig(
-                params_template="start=%s&end=%s&offset=%s&limit=%s",
-                formatted_start_date="2024-01-01",
-                formatted_end_date="2024-01-02",
-                offset=0,
-                page_size=100,
-            ),
-            "start=2024-01-01&end=2024-01-02&offset=0&limit=100",
-        ),
-        (
-            ParamConfig(
-                params_template="start=%s&end=%s&offset=%s&limit=%s",
-                formatted_start_date="2023-12-31",
-                formatted_end_date="2024-01-01",
-                offset=50,
-                page_size=200,
-            ),
-            "start=2023-12-31&end=2024-01-01&offset=50&limit=200",
-        ),
-        (
-            ParamConfig(
-                params_template="start=%s&end=%s&offset=%s&limit=%s",
-                formatted_start_date="2024-02-29",
-                formatted_end_date="2024-03-01",
-                offset=1000,
-                page_size=50,
-            ),
-            "start=2024-02-29&end=2024-03-01&offset=1000&limit=50",
-        ),
-    ],
-)
-def test_get_formatted_params(param_config, expected):
-    """Test get_formatted_params function with various inputs
+@pytest.fixture
+def sample_dates():
+    """Sample date objects for testing."""
+    return {
+        "start": datetime.datetime(2024, 1, 1, 10, 0, 0),
+        "end": datetime.datetime(2024, 1, 2, 10, 0, 0)
+    }
 
-    Args:
-        param_config (ParamConfig): A namedtuple containing:
-            - params_template (str): URL parameter template string
-            - formatted_start_date (str): Start date in YYYY-MM-DD format
-            - formatted_end_date (str): End date in YYYY-MM-DD format
-            - offset (int): Pagination offset
-            - page_size (int): Number of items per page
-        expected (str): Expected formatted parameter string
-    """
+
+@pytest.fixture
+def sample_endpoint():
+    """Sample endpoint configuration."""
+    return {
+        "name": "usage_cost",
+        "api_url": "organizations/",
+        "params": "%s/usageCost?from_date=%s&to_date=%s",
+        "table_name": "USAGE_COST",
+    }
+
+
+@pytest.fixture
+def sample_results():
+    """Sample API results."""
+    return [
+        {"cost": 100.50, "date": "2024-01-01", "service": "compute"},
+        {"cost": 75.25, "date": "2024-01-02", "service": "storage"}
+    ]
+
+
+@pytest.fixture
+def mock_config_dict():
+    """Mock configuration dictionary."""
+    return {
+        "START_TIME": "2024-01-03T10:00:00Z",
+        "SNOWFLAKE_USER": "test_user",
+        "SNOWFLAKE_PASSWORD": "test_pass"
+    }
+
+
+# Test get_formatted_params function
+@pytest.mark.parametrize("params_template,org_id,start_date,end_date,expected", [
+    (
+            "%s/usageCost?from_date=%s&to_date=%s",
+            "org-123",
+            "2024-01-01",
+            "2024-01-02",
+            "org-123/usageCost?from_date=2024-01-01&to_date=2024-01-02"
+    ),
+    (
+            "%s/billing?start=%s&end=%s",
+            "org-456",
+            "2024-02-01",
+            "2024-02-28",
+            "org-456/billing?start=2024-02-01&end=2024-02-28"
+    ),
+])
+def test_get_formatted_params(params_template, org_id, start_date, end_date, expected):
+    """Test parameter formatting with various inputs."""
     result = get_formatted_params(
-        params_template=param_config.params_template,
-        formatted_start_date=param_config.formatted_start_date,
-        formatted_end_date=param_config.formatted_end_date,
-        offset=param_config.offset,
-        page_size=param_config.page_size,
+        params_template=params_template,
+        organization_id=org_id,
+        formatted_start_date=start_date,
+        formatted_end_date=end_date
     )
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    "base,api_path,query_params,expected",
-    [
-        (
-            "https://example.com",
-            "/api/v1",
-            "param1=value1&param2=value2",
-            "https://example.com/api/v1?param1=value1&param2=value2",
-        ),
-        (
-            "https://api.test.com",
-            "/v2/data",
-            "key=123&format=json",
-            "https://api.test.com/v2/data?key=123&format=json",
-        ),
-        ("http://localhost", "/endpoint", "", "http://localhost/endpoint?"),
-    ],
-)
-def test_construct_url(base, api_path, query_params, expected):
-    """Test construct_url function with various inputs
-
-    Args:
-        base (str): Base URL of the API
-        api_path (str): API endpoint path
-        query_params (str): Query parameters string
-        expected (str): Expected complete URL
-    """
-    result = construct_url(base, api_path, query_params)
+# Test construct_url function
+@pytest.mark.parametrize("base_url,api_path,query_params,expected", [
+    (
+            "https://api.example.com/v1/",
+            "organizations/",
+            "123/usage?from=2024-01-01&to=2024-01-02",
+            "https://api.example.com/v1/organizations/123/usage?from=2024-01-01&to=2024-01-02"
+    ),
+    (
+            "https://api.test.com/",
+            "billing/",
+            "456/cost?start=2024-02-01",
+            "https://api.test.com/billing/456/cost?start=2024-02-01"
+    ),
+])
+def test_construct_url(base_url, api_path, query_params, expected):
+    """Test URL construction with various parameters."""
+    result = construct_url(base=base_url, api_path=api_path, query_params=query_params)
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    "mock_responses,expected_result",
-    [
-        (
-            [
-                {"entries": [{"id": 1}, {"id": 2}]},
-                {"entries": [{"id": 3}]},
-                {"entries": []},
-            ],
-            [{"id": 1}, {"id": 2}, {"id": 3}],
-        ),
-        ([{"entries": []}], []),
-        (
-            [
-                {"entries": [{"id": 1}]},
-                {"entries": [{"id": 2}]},
-                {"entries": [{"id": 3}]},
-                {"entries": []},
-            ],
-            [{"id": 1}, {"id": 2}, {"id": 3}],
-        ),
-    ],
-)
-@mock.patch("extract.clickhouse_billing.src.execute.json_utils")
-def test_get_document(mock_json_utils, mock_responses, expected_result):
-    """Test get_document function with various response scenarios
+# Test get_formatted_dates function
+@pytest.mark.parametrize("start_date,end_date,expected_start,expected_end", [
+    (
+            datetime.datetime(2024, 1, 1, 10, 30, 45),
+            datetime.datetime(2024, 1, 2, 15, 45, 30),
+            "2024-01-01",
+            "2024-01-02"
+    ),
+    (
+            datetime.datetime(2024, 12, 31, 23, 59, 59),
+            datetime.datetime(2025, 1, 1, 0, 0, 1),
+            "2024-12-31",
+            "2025-01-01"
+    ),
+])
+def test_get_formatted_dates(start_date, end_date, expected_start, expected_end):
+    """Test date formatting with various datetime inputs."""
+    result = get_formatted_dates(start_date=start_date, end_date=end_date)
 
-    Args:
-        mock_json_utils: Mocked json utilities
-        mock_responses (list): List of mock API responses
-        expected_result (list): Expected processed result
-    """
-    # Test setup
-    endpoint = {"api_url": "/document", "params": "start=%s&end=%s&offset=%s&limit=%s"}
+    assert result["start"] == expected_start
+    assert result["end"] == expected_end
+    assert isinstance(result, dict)
+    assert len(result) == 2
+
+
+@patch('extract.clickhouse_billing.src.execute.json_utils')
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_get_usage_cost_success(mock_config, mock_json_utils, sample_endpoint):
+    """Test successful usage cost retrieval."""
+    # Setup mocks
+    mock_config.base_url = "https://api.test.com/v1/"
+    mock_json_utils.get_response_as_dict.return_value = [{"cost": 100}]
+
+    # Test data
+    organization_id = "org-123"
     start_date = "2024-01-01"
     end_date = "2024-01-02"
-
-    # Configure mock
-    mock_json_utils.get_response_as_dict.side_effect = mock_responses
+    environment = "DEV"
 
     # Execute
-    result = get_usage_cost(endpoint, start_date, end_date)
+    result = get_usage_cost(
+        endpoint=sample_endpoint,
+        formatted_start_date=start_date,
+        formatted_end_date=end_date,
+        organization_id=organization_id,
+        environment=environment
+    )
 
-    # Assert
-    assert result == expected_result
-    assert mock_json_utils.get_response_as_dict.call_count == len(mock_responses)
+    # Verify
+    assert result == [{"cost": 100}]
+    mock_json_utils.get_response_as_dict.assert_called_once()
+
+@patch('extract.clickhouse_billing.src.execute.upload_to_snowflake')
+@patch('extract.clickhouse_billing.src.execute.json.dump')
+@patch('extract.clickhouse_billing.src.execute.open', new_callable=mock_open)
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_upload_data_to_snowflake(mock_config, mock_file, mock_json_dump, mock_upload, sample_results):
+    """Test data upload to Snowflake."""
+    mock_config.encoding = "utf-8"
+    table_name = "TEST_TABLE"
+    upload_data_to_snowflake(results=sample_results, table=table_name)
+
+    mock_file.assert_called_once_with("clickhouse_billing.json", mode="w", encoding="utf-8")
+    mock_json_dump.assert_called_once_with(sample_results, mock_file())
+    mock_upload.assert_called_once_with(file="clickhouse_billing.json", table_name=table_name)
+
+@patch('extract.clickhouse_billing.src.execute.upload_data_to_snowflake')
+@patch('extract.clickhouse_billing.src.execute.json_utils')
+def test_process_endpoint_results_with_data(mock_json_utils, mock_upload, sample_results):
+    """Test processing endpoint results when data exists."""
+    mock_json_utils.enrich_json.return_value = sample_results
+    table_name = "TEST_TABLE"
+    environment_name = "DEV"
+
+    process_endpoint_results(
+        results=sample_results,
+        table_name=table_name,
+        environment_name=environment_name
+    )
+
+    mock_json_utils.enrich_json.assert_called_once_with(
+        data=sample_results,
+        enrichment_data=("environment_name", environment_name)
+    )
+    mock_upload.assert_called_once_with(results=sample_results, table=table_name)
 
 
-@pytest.mark.parametrize(
-    "start_date,end_date,expected",
-    [
-        (
-            datetime(2024, 1, 1),
-            datetime(2024, 1, 2),
-            {"start": "2024-01-01", "end": "2024-01-02"},
-        ),
-        (
-            datetime(2023, 12, 31),
-            datetime(2024, 1, 1),
-            {"start": "2023-12-31", "end": "2024-01-01"},
-        ),
-        (
-            datetime(2024, 2, 29),
-            datetime(2024, 3, 1),
-            {"start": "2024-02-29", "end": "2024-03-01"},
-        ),
-    ],
-)
-def test_get_formatted_dates(start_date, end_date, expected):
-    """Test get_formatted_dates function with various date inputs
+@patch('extract.clickhouse_billing.src.execute.info')
+def test_process_endpoint_results_no_data(mock_info):
+    """Test processing endpoint results when no data exists."""
+    table_name = "TEST_TABLE"
+    environment_name = "DEV"
 
-    Args:
-        start_date (datetime): Start date
-        end_date (datetime): End date
-        expected (dict): Expected formatted date strings
-    """
-    result = get_formatted_dates(start_date, end_date)
-    assert result == expected
+    process_endpoint_results(
+        results=[],
+        table_name=table_name,
+        environment_name=environment_name
+    )
+
+    mock_info.assert_called_once_with(f"No results found for table: {table_name}")
 
 
-@pytest.mark.parametrize(
-    "test_results,test_table,expected_calls",
-    [
-        (
-            [{"id": 1}, {"id": 2}],  # Non-empty results
-            "test_table",
-            1,  # Should call upload_chunks_to_snowflake once
-        ),
-        (
-            [],  # Empty results
-            "empty_table",
-            0,  # Should not call upload_chunks_to_snowflake
-        ),
-        (
-            [{"id": i} for i in range(10000)],  # Large result set
-            "large_table",
-            1,  # Should still call upload_chunks_to_snowflake once
-        ),
-    ],
-)
-@mock.patch("extract.clickhouse_billing.src.execute.upload_chunks_to_snowflake")
-def test_process_endpoint_results(
-    mock_upload, test_results, test_table, expected_calls
-):
-    """Test process_endpoint_results function with various scenarios
+# Test upload_to_snowflake function
+@patch('extract.clickhouse_billing.src.execute.snowflake_stage_load_copy_remove')
+@patch('extract.clickhouse_billing.src.execute.snowflake_engine_factory')
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_upload_to_snowflake(mock_config, mock_engine_factory, mock_stage_load):
+    """Test Snowflake upload functionality."""
+    # Setup mocks
+    mock_config.schema_name = "TEST_SCHEMA"
+    mock_engine = Mock()
+    mock_engine_factory.return_value = mock_engine
 
-    Args:
-        mock_upload: Mock of upload_chunks_to_snowflake function
-        test_results (list): Test data to process
-        test_table (str): Name of the target table
-        expected_calls (int): Expected number of calls to upload_chunks_to_snowflake
-    """
-    process_endpoint_results(test_results, test_table)
+    file_name = "test_file.json"
+    table_name = "TEST_TABLE"
+
+    with patch('extract.clickhouse_billing.src.execute.config_dict', {"test": "config"}):
+        upload_to_snowflake(file=file_name, table_name=table_name)
+
+    # Verify calls
+    mock_engine_factory.assert_called_once_with({"test": "config"}, "LOADER")
+    mock_stage_load.assert_called_once_with(
+        file=file_name,
+        stage="TEST_SCHEMA.clickhouse_billing_STAGE",
+        table_path="TEST_SCHEMA.TEST_TABLE",
+        engine=mock_engine,
+        on_error="ABORT_STATEMENT",
+    )
+
+
+# Test extract_endpoint_data function
+@patch('extract.clickhouse_billing.src.execute.process_endpoint_results')
+@patch('extract.clickhouse_billing.src.execute.get_usage_cost')
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_extract_endpoint_data(mock_config, mock_get_usage_cost, mock_process_results, sample_dates):
+    """Test endpoint data extraction."""
+    # Setup mock config
+    mock_config.organizations = {
+        "DEV": {"organization_id": "org-123"},
+        "PROD": {"organization_id": "org-456"}
+    }
+    mock_config.endpoints = [
+        {
+            "name": "usage_cost",
+            "table_name": "USAGE_COST"
+        }
+    ]
+
+    mock_get_usage_cost.return_value = [{"cost": 100}]
+
+    extract_endpoint_data(
+        start_date=sample_dates["start"],
+        end_date=sample_dates["end"]
+    )
+
+    # Verify function calls
+    assert mock_get_usage_cost.call_count == 2  # Called for DEV and PROD
+    assert mock_process_results.call_count == 2
+
+
+@patch('extract.clickhouse_billing.src.execute.extract_endpoint_data')
+@patch('extract.clickhouse_billing.src.execute.date_parser.parse')
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_load_endpoints(mock_config, mock_date_parser, mock_extract_data, mock_config_dict):
+    """Test the main load_endpoints function."""
+    # Setup mocks
+    mock_config.overlapping_hours = 2
+    mock_config.backfill_hours = 24
+
+    start_time = datetime.datetime(2024, 1, 3, 10, 0, 0)
+    mock_date_parser.return_value = start_time
+
+    with patch('extract.clickhouse_billing.src.execute.config_dict', mock_config_dict):
+        load_endpoints()
+
+    # Verify date parsing and calculation
+    mock_date_parser.assert_called_once_with("2024-01-03T10:00:00Z")
+
+    # Verify extract_endpoint_data was called
+    mock_extract_data.assert_called_once()
+
+    # Verify the date calculation
+    call_args = mock_extract_data.call_args
+    end_date = call_args.kwargs['end_date']
+    start_date = call_args.kwargs['start_date']
+
+    expected_end_date = start_time - datetime.timedelta(hours=2)
+    expected_start_date = expected_end_date - datetime.timedelta(hours=24)
+
+    assert end_date == expected_end_date
+    assert start_date == expected_start_date
+
+
+def test_get_formatted_params_empty_values():
+    """Test parameter formatting with empty values."""
+
+    with pytest.raises(TypeError):
+        result = get_formatted_params("", "", "", "")
+
+def test_construct_url_empty_params():
+    """Test URL construction with empty parameters."""
+    result = construct_url("https://api.test.com/", "endpoint/", "")
+    assert result == "https://api.test.com/endpoint/"
+
+
+@pytest.mark.parametrize("results,expected_calls", [
+    ([], 0),  # No results, no upload
+    ([{"data": "test"}], 1),  # Has results, should upload
+    (None, 0),  # None results, no upload
+])
+@patch('extract.clickhouse_billing.src.execute.upload_data_to_snowflake')
+@patch('extract.clickhouse_billing.src.execute.json_utils')
+def test_process_endpoint_results_edge_cases(mock_json_utils, mock_upload, results, expected_calls):
+    """Test process_endpoint_results with edge cases."""
+    mock_json_utils.enrich_json.return_value = results if results else []
+
+    process_endpoint_results(
+        results=results,
+        table_name="TEST_TABLE",
+        environment_name="TEST_ENV"
+    )
 
     assert mock_upload.call_count == expected_calls
 
-    if expected_calls > 0:
-        mock_upload.assert_called_with(results=test_results, table=test_table)
+@patch('extract.clickhouse_billing.src.execute.json_utils')
+@patch('extract.clickhouse_billing.src.execute.config')
+def test_get_usage_cost_integration(mock_config, mock_json_utils, sample_endpoint):
+    """Integration test for get_usage_cost function."""
+    # Setup comprehensive mock
+    mock_config.base_url = "https://api.clickhouse.cloud/v1/"
+    expected_response = [
+        {"cost": 150.75, "date": "2024-01-01", "service": "compute"},
+        {"cost": 89.25, "date": "2024-01-01", "service": "storage"}
+    ]
+    mock_json_utils.get_response_as_dict.return_value = expected_response
 
+    result = get_usage_cost(
+        endpoint=sample_endpoint,
+        formatted_start_date="2024-01-01",
+        formatted_end_date="2024-01-02",
+        organization_id="test-org-123",
+        environment="PROD"
+    )
 
-@pytest.mark.parametrize(
-    "test_input,expected_files,expected_calls",
-    [
-        (
-            [{"id": i} for i in range(7500)],  # Large dataset spanning multiple chunks
-            ["clickhouse_billing_1.json", "clickhouse_billing_2.json"],
-            2,
-        ),
-        (
-            [{"id": i} for i in range(4000)],  # Single chunk dataset
-            ["clickhouse_billing_1.json"],
-            1,
-        ),
-        ([], [], 0),  # Empty dataset
-    ],
-)
-@mock.patch("extract.clickhouse_billing.src.execute.upload_to_snowflake")
-def test_upload_chunks_to_snowflake(
-    mock_upload, test_input, expected_files, expected_calls
-):
-    """Test upload_chunks_to_snowflake function with various inputs
+    # Verify result
+    assert result == expected_response
+    assert len(result) == 2
+    assert all(isinstance(item, dict) for item in result)
 
-    Args:
-        mock_upload: Mock of upload_to_snowflake function
-        test_input (list): Input data to be uploaded
-        expected_files (list): Expected file names to be created
-        expected_calls (int): Expected number of calls to upload_to_snowflake
-    """
-    test_table = "test_table"
-
-    upload_data_to_snowflake(test_input, test_table)
-
-    # Verify number of calls
-    assert mock_upload.call_count == expected_calls
-
-    # Verify each file upload call
-    if expected_calls > 0:
-        for file_name in expected_files:
-            mock_upload.assert_any_call(file=file_name, table_name=test_table)
+    # Verify the URL construction happened correctly
+    call_args = mock_json_utils.get_response_as_dict.call_args
+    expected_url = "https://api.clickhouse.cloud/v1/organizations/test-org-123/usageCost?from_date=2024-01-01&to_date=2024-01-02"
+    assert call_args.kwargs['url'] == expected_url
+    assert call_args.kwargs['environment'] == "PROD"

@@ -57,7 +57,7 @@ class JsonUtils:
         # Get credentials - fail fast if missing
         username = env.get(f"CLICKHOUSE_BILLING_KEY_ID_{environment.upper()}")
         password = env.get(f"CLICKHOUSE_BILLING_API_KEY_{environment.upper()}")
-        print(F"username: {username}, password: {password}")
+
         if not username or not password:
             raise ValueError(f"Missing credentials for environment: {environment}")
 
