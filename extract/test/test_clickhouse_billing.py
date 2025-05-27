@@ -10,9 +10,9 @@ import pytest
 from extract.clickhouse_billing.src.execute import (
     construct_url,
     get_chunks,
-    get_usage_cost,
     get_formatted_dates,
     get_formatted_params,
+    get_usage_cost,
     process_endpoint_results,
     upload_data_to_snowflake,
 )

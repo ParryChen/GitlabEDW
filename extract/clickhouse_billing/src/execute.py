@@ -47,7 +47,7 @@ def construct_url(base: str, api_path, query_params: str) -> str:
 
 
 def get_usage_cost(
-    endpoint: dict, formatted_start_date, formatted_end_date, organization_id: str
+    endpoint: dict, formatted_start_date, formatted_end_date, organization_id: str, environment: str,
 ) -> list:
     """
     Get document data from the API with pagination support
@@ -72,7 +72,7 @@ def get_usage_cost(
         base=config.base_url, api_path=endpoint["api_url"], query_params=params
     )
     print(f"URL: {url}")
-    return json_utils.get_response_as_dict(url=url)
+    return json_utils.get_response_as_dict(url=url, environment=environment)
 
 
 def upload_data_to_snowflake(results: list, table: str):
@@ -137,7 +137,7 @@ def extract_endpoint_data(
     """
     formatted_dates = get_formatted_dates(start_date, end_date)
 
-    for organization_name, organization_id in config.organizations.items():
+    for environment_name, organization_id in config.organizations.items():
 
         # Define handlers for different endpoint types
         endpoint_handlers = {
@@ -146,6 +146,7 @@ def extract_endpoint_data(
                 formatted_start_date=formatted_dates["start"],
                 formatted_end_date=formatted_dates["end"],
                 organization_id=organization_id,
+                environment=environment_name,
             ),
         }
 
@@ -153,7 +154,7 @@ def extract_endpoint_data(
             endpoint_name = endpoint.get("name")
             table_name = endpoint.get("table_name")
 
-            info(f"Processing organization: endpoint: {organization_name} -> {endpoint_name}")
+            info(f"Processing organization: environment_name: {environment_name} -> {endpoint_name}")
 
             # Get handler function for endpoint type or return empty list if not found
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])
