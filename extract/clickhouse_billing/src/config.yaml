@@ -18,7 +18,7 @@ endpoints:
 environment_data:
   DEV:
     organization_id: "9b422269-5412-44e3-b628-3a1aaf6ff477"
-    name: "DEV"
+    name: "Dedicated Dev"
   PROD:
     organization_id: "6810ca8d-8564-4cc6-893a-8c4a340fba7e"
-    name: "PROD"
+    name: "Dedicated Prod"
