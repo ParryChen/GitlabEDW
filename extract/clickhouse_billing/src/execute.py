@@ -43,7 +43,7 @@ def construct_url(base: str, api_path, query_params: str) -> str:
     Constructs the full API URL with parameters
     """
     base_url = f"{base}{api_path}"
-    return f"{base_url}?{query_params}"
+    return f"{base_url}{query_params}"
 
 
 def get_usage_cost(
@@ -154,7 +154,7 @@ def extract_endpoint_data(
             endpoint_name = endpoint.get("name")
             table_name = endpoint.get("table_name")
 
-            info(f"Processing organization: environment_name: {environment_name} -> {endpoint_name}")
+            info(f"Processing organization: environment_name: {environment_name} -> endpoint: {endpoint_name}")
 
             # Get handler function for endpoint type or return empty list if not found
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])
