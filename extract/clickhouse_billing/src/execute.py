@@ -166,7 +166,7 @@ def extract_endpoint_data(
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])
             results = handler(endpoint)
 
-            process_endpoint_results(results=results, table_name=table_name, environment_name=organization["organization_id"])
+            process_endpoint_results(results=results, table_name=table_name, environment_name=environment_name)
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:
