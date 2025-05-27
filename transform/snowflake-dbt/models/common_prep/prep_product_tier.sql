@@ -69,6 +69,24 @@ WITH product_tier_mapping AS (
       'Self-Managed'                                                AS product_deployment_type,
       0                                                             AS product_ranking
 
+     UNION ALL
+
+    SELECT
+      'SaaS - Silver'                                               AS product_tier_historical,
+      'SaaS - Premium'                                              AS product_tier,
+      'SaaS'                                                        AS product_delivery_type,
+      'GitLab.com'                                                  AS product_deployment_type,
+      2                                                             AS product_ranking
+
+     UNION ALL
+
+    SELECT
+      'SaaS - Gold'                                                 AS product_tier_historical,
+      'SaaS - Ultimate'                                             AS product_tier,
+      'SaaS'                                                        AS product_delivery_type,
+      'GitLab.com'                                                  AS product_deployment_type,
+      3                                                             AS product_ranking 
+
 ), final AS (
 
   SELECT
