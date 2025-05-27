@@ -41,21 +41,33 @@ class JsonUtils:
     def __init__(self):
         pass
 
-    def get_response(self, url: str, environment:str) -> requests.Response:
-        """
-        get response from the server
-        """
+    def get_response(self, url: str, environment: str) -> requests.Response:
+        """Get response from the server with basic authentication."""
+
+        # Get credentials - fail fast if missing
+        username = env.get(f"CLICKHOUSE_BILLING_KEY_ID_{environment.upper()}")
+        password = env.get(f"CLICKHOUSE_BILLING_API_KEY_{environment.upper()}")
+
+        if not username or not password:
+            raise ValueError(f"Missing credentials for environment: {environment}")
+
         try:
-            # pick up variables based on the environment
-            username = env.get(F"CLICKHOUSE_BILLING_KEY_ID_{environment.upper}")
-            password = env.get(F"CLICKHOUSE_BILLING_API_KEY_{environment.upper}")
-
-            response = requests.get(url=url, timeout=120, auth=HTTPBasicAuth(username, password))
+            response = requests.get(
+                url=url,
+                timeout=120,
+                auth=HTTPBasicAuth(username, password)
+            )
             response.raise_for_status()
-
             return response
+
         except requests.ConnectionError as exc:
-            raise ConnectionError(F"Error requesting job: {exc}") from exc
+            raise ConnectionError(f"Connection failed for {url}: {exc}") from exc
+        except requests.HTTPError as exc:
+            raise requests.HTTPError(f"HTTP error {response.status_code} for {url}: {exc}") from exc
+        except requests.Timeout as exc:
+            raise TimeoutError(f"Request timeout for {url}: {exc}") from exc
+        except requests.RequestException as exc:
+            raise requests.RequestException(f"Request failed for {url}: {exc}") from exc
 
     @staticmethod
     def convert_response_to_json(response: requests.Response):
