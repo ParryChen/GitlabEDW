@@ -1,9 +1,11 @@
-# ClickHouse Billing Configuration
+#############################################
+# ClickHouse Billing Configuration          #
+#############################################
 base_url: "https://api.clickhouse.cloud/v1/"
 encoding: "utf-8"
 schema_name: "CLICKHOUSE_BILLING"
 backfill_hours: 24
-overlapping_hours: 2
+overlapping_hours: 0
 
 endpoints:
   - name: "usage_cost"
@@ -11,8 +13,10 @@ endpoints:
     params: "%s/usageCost?from_date=%s&to_date=%s"
     table_name: "USAGE_COST"
 
-organizations:
+environment_data:
   DEV:
     organization_id: "9b422269-5412-44e3-b628-3a1aaf6ff477"
+    name: "DEV"
   PROD:
     organization_id: "6810ca8d-8564-4cc6-893a-8c4a340fba7e"
+    name: "PROD"

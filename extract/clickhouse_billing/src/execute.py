@@ -143,7 +143,7 @@ def extract_endpoint_data(
     """
     formatted_dates = get_formatted_dates(start_date, end_date)
 
-    for environment_name, organization in config.organizations.items():
+    for environment_name, environment_details in config.environment_data.items():
 
         # Define handlers for different endpoint types
         endpoint_handlers = {
@@ -151,7 +151,7 @@ def extract_endpoint_data(
                 endpoint=ep,
                 formatted_start_date=formatted_dates["start"],
                 formatted_end_date=formatted_dates["end"],
-                organization_id=organization["organization_id"],
+                organization_id=environment_details["organization_id"],
                 environment=environment_name,
             ),
         }
@@ -160,7 +160,7 @@ def extract_endpoint_data(
             endpoint_name = endpoint.get("name")
             table_name = endpoint.get("table_name")
 
-            info(f"Processing organization: environment_name: {environment_name} -> endpoint: {endpoint_name}")
+            info(f"Processing environment: environment_name: {environment_name} -> endpoint: {endpoint_name}")
 
             # Get handler function for endpoint type or return empty list if not found
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])

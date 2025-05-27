@@ -22,7 +22,7 @@ class Config:
     backfill_hours: int
     overlapping_hours: int
     endpoints: List[Dict[str, str]]
-    organizations: Dict[str, Dict[str, str]]
+    environment_data: Dict[str, Dict[str, str]]
 
     @classmethod
     def from_yaml(cls, config_path: str = F"{os.path.abspath(os.path.join(os.path.dirname(__file__)))}/config.yaml") -> "Config":
@@ -52,15 +52,15 @@ class JsonUtils:
     def __init__(self):
         pass
 
-    def get_response(self, url: str, environment: str) -> requests.Response:
+    def get_response(self, url: str, environment_name: str) -> requests.Response:
         """Get response from the server with basic authentication."""
 
         # Get credentials - fail fast if missing
-        username = env.get(f"CLICKHOUSE_BILLING_KEY_ID_{environment.upper()}")
-        password = env.get(f"CLICKHOUSE_BILLING_API_KEY_{environment.upper()}")
+        username = env.get(f"CLICKHOUSE_BILLING_KEY_ID_{environment_name.upper()}")
+        password = env.get(f"CLICKHOUSE_BILLING_API_KEY_{environment_name.upper()}")
 
         if not username or not password:
-            raise ValueError(f"Missing credentials for environment: {environment}")
+            raise ValueError(f"Missing credentials for environment: {environment_name}")
 
         try:
             response = requests.get(
@@ -68,6 +68,7 @@ class JsonUtils:
                 timeout=120,
                 auth=HTTPBasicAuth(username, password)
             )
+
             response.raise_for_status()
             return response
 
@@ -91,7 +92,7 @@ class JsonUtils:
         """
         get prepared response in json format
         """
-        response = self.get_response(url=url, environment=environment)
+        response = self.get_response(url=url, environment_name=environment)
 
         return self.convert_response_to_json(response=response)
 

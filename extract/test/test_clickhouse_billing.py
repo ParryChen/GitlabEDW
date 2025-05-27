@@ -35,7 +35,7 @@ def mock_config():
             "table_name": "USAGE_COST",
         }
     ]
-    config.organizations = {
+    config.environment_data = {
         "DEV": {"organization_id": "9b422269-5412-44e3-b628-3a1aaf6ff477"},
         "PROD": {"organization_id": "6810ca8d-8564-4cc6-893a-8c4a340fba7e"},
     }
@@ -276,7 +276,7 @@ def test_upload_to_snowflake(mock_config, mock_engine_factory, mock_stage_load):
 def test_extract_endpoint_data(mock_config, mock_get_usage_cost, mock_process_results, sample_dates):
     """Test endpoint data extraction."""
     # Setup mock config
-    mock_config.organizations = {
+    mock_config.environment_data = {
         "DEV": {"organization_id": "org-123"},
         "PROD": {"organization_id": "org-456"}
     }

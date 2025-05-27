@@ -58,7 +58,7 @@ def test_config_initialization():
         "backfill_hours": 24,
         "overlapping_hours": 2,
         "endpoints": [{"name": "test_endpoint", "api_url": "/api/test"}],
-        "organizations": {"test_env": {"organization_id": "org123"}},
+        "environment_data": {"test_env": {"organization_id": "org123"}},
     }
 
     # Initialize Config with test data
