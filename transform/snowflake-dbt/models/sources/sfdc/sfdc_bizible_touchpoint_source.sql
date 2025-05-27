@@ -3,7 +3,6 @@ WITH source AS (
   SELECT *
   FROM {{ source('salesforce', 'bizible_touchpoint') }}
 
-
 ), renamed AS (
 
     SELECT
@@ -11,7 +10,7 @@ WITH source AS (
       bizible2__bizible_person__c             AS bizible_person_id,
 
       -- sfdc object lookups
-      bizible2__sf_campaign__c                AS campaign_id,
+      bizible2__sf_campaign__c                AS campaign_id_raw,
       bizible2__contact__c                    AS bizible_contact,
       bizible2__account__c                    AS bizible_account,
 
@@ -55,12 +54,84 @@ WITH source AS (
       isdeleted                               AS is_deleted,
       createddate                             AS bizible_created_date
 
-
     FROM source
+),
+
+campaigns AS (
+  SELECT
+    id AS campaign_id,
+    name AS campaign_name,
+    ownerid
+  FROM {{ source('salesforce', 'campaign') }}
+  WHERE isdeleted = FALSE
+),
+
+-- Join touchpoints with campaign lookup
+touchpoints_with_campaign AS (
+  SELECT 
+    renamed.*,
+    -- 'Owned by Bizible'
+    CASE WHEN ownerid = '0054M000003VYp0QAG' THEN
+      TRUE
+      ELSE
+      FALSE
+    END AS owned_by_bizible,
+    CASE WHEN owned_by_bizible THEN
+      campaign_lookup.campaign_id
+    ELSE 
+      renamed.campaign_id_raw
+    END AS campaign_id,
+    -- Flag to track if campaign was matched by name
+    CASE WHEN owned_by_bizible THEN
+     TRUE 
+      ELSE
+     FALSE 
+    END AS campaign_matched_by_name
+  FROM renamed
+  LEFT JOIN campaign_lookup
+    ON owned_by_bizible
+    AND renamed.bizible_ad_campaign_name = cl.campaign_name
 )
 
-SELECT *
-FROM renamed
+SELECT 
+  touchpoint_id,
+  bizible_person_id,
+  campaign_id,  -- This is now the coalesced value
+  bizible_contact,
+  bizible_account,
+  bizible_count_first_touch,
+  bizible_count_lead_creation_touch,
+  bizible_count_u_shaped,
+  bizible_touchpoint_date,
+  bizible_touchpoint_position,
+  bizible_touchpoint_source,
+  bizible_touchpoint_source_type,
+  bizible_touchpoint_type,
+  bizible_ad_campaign_name,
+  bizible_ad_content,
+  bizible_ad_group_name,
+  bizible_form_url,
+  bizible_form_url_raw,
+  bizible_landing_page,
+  bizible_landing_page_raw,
+  bizible_marketing_channel,
+  bizible_marketing_channel_path,
+  bizible_medium,
+  bizible_referrer_page,
+  bizible_referrer_page_raw,
+  bizible_salesforce_campaign,
+  utm_budget,
+  utm_offersubtype,
+  utm_offertype,
+  utm_targetregion,
+  utm_targetsubregion,
+  utm_targetterritory,
+  utm_usecase,
+  utm_content,
+  is_deleted,
+  bizible_created_date,
+  campaign_matched_by_name
+FROM touchpoints_with_campaign
 -- exclude records containing strings which cannot be parsed from the bizible_touchpoint lineage https://gitlab.com/gitlab-data/analytics/-/issues/18230 https://gitlab.com/gitlab-data/analytics/-/merge_requests/8744#note_1544239076
 WHERE (bizible_form_url_raw LIKE 'http%' OR bizible_form_url_raw IS NULL)
   AND (bizible_landing_page_raw LIKE 'http%' OR bizible_landing_page_raw IS NULL)
