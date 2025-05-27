@@ -24,7 +24,7 @@ class Config:
     organizations: Dict[str, Dict[str, str]]
 
     @classmethod
-    def from_yaml(cls, config_path: str = "config.yaml") -> "Config":
+    def from_yaml(cls, config_path: str = "clickhouse_billing/src/config.yaml") -> "Config":
         """Load configuration from YAML file."""
         config_file = Path(config_path)
 
