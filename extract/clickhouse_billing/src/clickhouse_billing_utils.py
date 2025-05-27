@@ -17,7 +17,7 @@ class Config:
     endpoints = [
         {
             "name": "usage_cost",
-            "api_url": "organization/",
+            "api_url": "organizations/",
             "params": "%s/usageCost?from_date=%s&to_date=%s",
             "table_name": "USAGE_COST",
         },
