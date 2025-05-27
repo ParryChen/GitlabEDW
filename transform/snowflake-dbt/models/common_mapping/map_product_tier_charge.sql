@@ -12,7 +12,7 @@
           zuora_product_rate_plan_charge_source.charge_tier = 'Not Applicable'
         THEN 'Not Applicable' 
         WHEN
-          zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated'
+          zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated' -- This allows us to differentiate between GitLab.com and Dedicated delivery type for Ultimate tier
         THEN CONCAT(zuora_product_rate_plan_charge_source.charge_deployment_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
         ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
       END                                                           AS product_tier_historical,
