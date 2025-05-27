@@ -4,6 +4,7 @@ Utils module for ClickHouse Billing
 import json
 import yaml
 from dataclasses import dataclass
+import os
 from os import environ as env
 from pathlib import Path
 from requests.auth import HTTPBasicAuth
@@ -24,7 +25,7 @@ class Config:
     organizations: Dict[str, Dict[str, str]]
 
     @classmethod
-    def from_yaml(cls, config_path: str = "clickhouse_billing/src/config.yaml") -> "Config":
+    def from_yaml(cls, config_path: str = F"{os.path.abspath(os.path.join(os.path.dirname(__file__)))}/config.yaml") -> "Config":
         """Load configuration from YAML file."""
         config_file = Path(config_path)
 
