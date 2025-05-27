@@ -16,7 +16,7 @@ from gitlabdata.orchestration_utils import (
 )
 
 config_dict = env.copy()
-config = Config.from_yaml("../clickhouse_billing/src/config.yaml")
+config = Config.from_yaml()
 json_utils = JsonUtils()
 
 
