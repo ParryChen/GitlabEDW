@@ -93,3 +93,28 @@ class JsonUtils:
         response = self.get_response(url=url, environment=environment)
 
         return self.convert_response_to_json(response=response)
+
+    @staticmethod
+    def enrich_json(data: dict, enrichment_data: tuple) -> dict:
+        """
+        Enriches JSON data with additional fields from enrichment data tuple.
+
+        Args:
+            data: Original dictionary to enrich
+            enrichment_data: Tuple containing key-value pair to add to the data
+                in format (field_name, field_value)
+
+        Returns:
+            Dictionary with added enrichment fields
+        """
+        if not isinstance(data, dict):
+            raise TypeError("Input data must be a dictionary")
+
+        if not isinstance(enrichment_data, tuple) or len(enrichment_data) != 2:
+            raise ValueError("Enrichment data must be a 2-element tuple")
+
+        enriched_data = data.copy()
+        field_name, field_value = enrichment_data
+        enriched_data[field_name] = field_value
+
+        return enriched_data

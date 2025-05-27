@@ -331,3 +331,61 @@ def test_get_response_integration(
         if environment == "test_env":
             expected_user = mock_env_credentials["CLICKHOUSE_BILLING_KEY_ID_TEST_ENV"]
             expected_pass = mock_env_credentials["CLICKHOUSE_BILLING_API_KEY_TEST_ENV"]
+
+
+@pytest.mark.parametrize(
+    "data,enrichment_data,expected_result",
+    [
+        ({"key": "value"}, ("new_key", "new_value"), {"key": "value", "new_key": "new_value"}),
+        ({}, ("field", 123), {"field": 123}),
+        ({"existing": "data"}, ("timestamp", "2023-01-01"), {"existing": "data", "timestamp": "2023-01-01"}),
+        ({"nested": {"key": "value"}}, ("environment", "test"), {"nested": {"key": "value"}, "environment": "test"}),
+    ],
+)
+def test_enrich_json(json_utils, data, enrichment_data, expected_result):
+    """Test JsonUtils.enrich_json method with various data structures.
+
+    Args:
+        json_utils: JsonUtils fixture
+        data: Original dictionary to enrich
+        enrichment_data: Tuple containing key-value pair to add
+        expected_result: Expected enriched dictionary
+
+    Tests:
+        - Adding a new field to an existing dictionary
+        - Adding a field to an empty dictionary
+        - Adding a field with numeric value
+        - Adding a field to a dictionary with nested structure
+    """
+    result = json_utils.enrich_json(data, enrichment_data)
+    assert result == expected_result
+
+    # Verify original data was not modified (function should return a copy)
+    assert "new_key" not in data if enrichment_data[0] == "new_key" else True
+
+
+@pytest.mark.parametrize(
+    "invalid_data,enrichment_data,exception_type,error_message",
+    [
+        (None, ("key", "value"), TypeError, "Input data must be a dictionary"),
+        ([], ("key", "value"), TypeError, "Input data must be a dictionary"),
+        ("string", ("key", "value"), TypeError, "Input data must be a dictionary"),
+        ({"key": "value"}, "not_a_tuple", ValueError, "Enrichment data must be a 2-element tuple"),
+        ({"key": "value"}, ("single_element",), ValueError, "Enrichment data must be a 2-element tuple"),
+        ({"key": "value"}, (1, 2, 3), ValueError, "Enrichment data must be a 2-element tuple"),
+    ],
+)
+def test_enrich_json_invalid_data(
+        json_utils, invalid_data, enrichment_data, exception_type, error_message
+):
+    """Test JsonUtils.enrich_json method with invalid inputs.
+
+    Args:
+        json_utils: JsonUtils fixture
+        invalid_data: Invalid input data to test
+        enrichment_data: Invalid enrichment data tuple
+        exception_type: Expected exception type
+        error_message: Expected error message
+    """
+    with pytest.raises(exception_type, match=error_message):
+        json_utils.enrich_json(invalid_data, enrichment_data)

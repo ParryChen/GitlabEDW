@@ -92,7 +92,7 @@ def upload_data_to_snowflake(results: list, table: str):
     info("... End upload_data_to_snowflake")
 
 
-def process_endpoint_results(results: list, table_name: str) -> None:
+def process_endpoint_results(results: list, table_name: str, environment_name:str) -> None:
     """
     Process and upload results to Snowflake if results exist
 
@@ -101,7 +101,10 @@ def process_endpoint_results(results: list, table_name: str) -> None:
         table_name (str): Name of the table to upload to
     """
     if results:
-        upload_data_to_snowflake(results=results, table=table_name)
+        enriched_results = [
+            json_utils.enrich_json(x, ("environment_name", environment_name)) for x in results
+        ]
+        upload_data_to_snowflake(results=enriched_results, table=table_name)
     else:
         info(f"No results found for table: {table_name}")
 
@@ -160,7 +163,7 @@ def extract_endpoint_data(
             handler = endpoint_handlers.get(endpoint_name, lambda _: [])
             results = handler(endpoint)
 
-            process_endpoint_results(results, table_name)
+            process_endpoint_results(results=results, table_name=table_name, environment_name=environment_name)
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:
