@@ -2,35 +2,46 @@
 Utils module for ClickHouse Billing
 """
 import json
+import yaml
 from dataclasses import dataclass
 from os import environ as env
+from pathlib import Path
 from requests.auth import HTTPBasicAuth
 import requests
+from typing import Dict, List
 
 
 @dataclass
 class Config:
-    """
-    Configuration class
-    """
+    """Configuration class loaded from YAML file."""
 
-    endpoints = [
-        {
-            "name": "usage_cost",
-            "api_url": "organizations/",
-            "params": "%s/usageCost?from_date=%s&to_date=%s",
-            "table_name": "USAGE_COST",
-        },
-    ]
-    organizations = {
-        "DEV": {"organization_id": "9b422269-5412-44e3-b628-3a1aaf6ff477"},
-        "PROD": {"organization_id": "6810ca8d-8564-4cc6-893a-8c4a340fba7e"},
-    }
-    base_url = "https://api.clickhouse.cloud/v1/"
-    encoding = "utf-8"
-    schema_name: str = "CLICKHOUSE_BILLING"
-    backfill_hours = 24
-    overlapping_hours = 2
+    base_url: str
+    encoding: str
+    schema_name: str
+    backfill_hours: int
+    overlapping_hours: int
+    endpoints: List[Dict[str, str]]
+    organizations: Dict[str, Dict[str, str]]
+    encoding: str = "utf-8"
+
+    @classmethod
+    def from_yaml(cls, config_path: str = "config.yaml") -> "Config":
+        """Load configuration from YAML file."""
+        config_file = Path(config_path)
+
+        if not config_file.exists():
+            raise FileNotFoundError(f"Configuration file not found: {config_path}")
+
+        try:
+            with open(config_file, "r", encoding=cls.encoding) as file:
+                config_data = yaml.safe_load(file)
+
+            return cls(**config_data)
+
+        except yaml.YAMLError as exc:
+            raise ValueError(f"Invalid YAML configuration: {exc}") from exc
+        except TypeError as exc:
+            raise ValueError(f"Configuration structure mismatch: {exc}") from exc
 
 
 class JsonUtils:
@@ -47,7 +58,7 @@ class JsonUtils:
         # Get credentials - fail fast if missing
         username = env.get(f"CLICKHOUSE_BILLING_KEY_ID_{environment.upper()}")
         password = env.get(f"CLICKHOUSE_BILLING_API_KEY_{environment.upper()}")
-
+        print(F"username: {username}, password: {password}")
         if not username or not password:
             raise ValueError(f"Missing credentials for environment: {environment}")
 
