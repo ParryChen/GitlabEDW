@@ -6,6 +6,8 @@ encoding: "utf-8"
 schema_name: "CLICKHOUSE_BILLING"
 backfill_hours: 24
 overlapping_hours: 0
+snowflake_stage: "clickhouse_billing_stage"
+snowflake_role: "LOADER"
 
 endpoints:
   - name: "usage_cost"

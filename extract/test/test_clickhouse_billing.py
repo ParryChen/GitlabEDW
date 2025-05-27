@@ -27,6 +27,8 @@ def get_mock_config():
     config.schema_name = "CLICKHOUSE_BILLING"
     config.backfill_hours = 24
     config.overlapping_hours = 2
+    config.snowflake_stage = "CLICKHOUSE_BILLING_STAGE"
+    config.snowflake_role = "CLICKHOUSE_BILLING_ROLE"
     config.endpoints = [
         {
             "name": "usage_cost",
@@ -257,7 +259,6 @@ def test_process_endpoint_results_no_data(mock_info):
     mock_info.assert_called_once_with(f"No results found for table: {table_name}")
 
 
-# Test upload_to_snowflake function
 @patch("extract.clickhouse_billing.src.execute.snowflake_stage_load_copy_remove")
 @patch("extract.clickhouse_billing.src.execute.snowflake_engine_factory")
 @patch("extract.clickhouse_billing.src.execute.config")
@@ -265,6 +266,8 @@ def test_upload_to_snowflake(mock_config, mock_engine_factory, mock_stage_load):
     """Test Snowflake upload functionality."""
     # Setup mocks
     mock_config.schema_name = "TEST_SCHEMA"
+    mock_config.snowflake_stage = "clickhouse_billing_stage"
+    mock_config.snowflake_role = "LOADER"
     mock_engine = Mock()
     mock_engine_factory.return_value = mock_engine
 
@@ -276,18 +279,16 @@ def test_upload_to_snowflake(mock_config, mock_engine_factory, mock_stage_load):
     ):
         upload_to_snowflake(file=file_name, table_name=table_name)
 
-    # Verify calls
     mock_engine_factory.assert_called_once_with({"test": "config"}, "LOADER")
     mock_stage_load.assert_called_once_with(
         file=file_name,
-        stage="TEST_SCHEMA.clickhouse_billing_STAGE",
+        stage="TEST_SCHEMA.clickhouse_billing_stage",
         table_path="TEST_SCHEMA.TEST_TABLE",
         engine=mock_engine,
         on_error="ABORT_STATEMENT",
     )
 
 
-# Test extract_endpoint_data function
 @patch("extract.clickhouse_billing.src.execute.process_endpoint_results")
 @patch("extract.clickhouse_billing.src.execute.get_usage_cost")
 @patch("extract.clickhouse_billing.src.execute.config")

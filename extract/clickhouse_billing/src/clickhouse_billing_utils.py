@@ -22,6 +22,8 @@ class Config:
     schema_name: str
     backfill_hours: int
     overlapping_hours: int
+    snowflake_stage: str
+    snowflake_role: str
     endpoints: List[Dict[str, str]]
     environment_data: Dict[str, Dict[str, str]]
 

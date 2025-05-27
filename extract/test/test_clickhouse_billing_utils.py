@@ -57,6 +57,8 @@ def test_config_initialization():
         "schema_name": "test_schema",
         "backfill_hours": 24,
         "overlapping_hours": 2,
+        "snowflake_stage": "test_stage",
+        "snowflake_role": "test_role",
         "endpoints": [{"name": "test_endpoint", "api_url": "/api/test"}],
         "environment_data": {"test_env": {"organization_id": "org123"}},
     }
