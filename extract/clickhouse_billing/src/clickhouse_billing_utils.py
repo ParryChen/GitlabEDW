@@ -22,7 +22,6 @@ class Config:
     overlapping_hours: int
     endpoints: List[Dict[str, str]]
     organizations: Dict[str, Dict[str, str]]
-    encoding: str = "utf-8"
 
     @classmethod
     def from_yaml(cls, config_path: str = "config.yaml") -> "Config":
@@ -33,7 +32,7 @@ class Config:
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
         try:
-            with open(config_file, "r", encoding=cls.encoding) as file:
+            with open(config_file, "r") as file:
                 config_data = yaml.safe_load(file)
 
             return cls(**config_data)

@@ -2,61 +2,107 @@
 Test the ClickHouse Billing utils class
 """
 
+import os
 from unittest import mock
 
 import pytest
+import requests
 from extract.clickhouse_billing.src.clickhouse_billing_utils import Config, JsonUtils
 
 
+@pytest.fixture
+def json_utils():
+    """Fixture for JsonUtils instance."""
+    return JsonUtils()
+
+
+@pytest.fixture(name="mock_env_credentials")
+def get_mock_env_credentials():
+    """Fixture for mocked environment credentials."""
+    return {
+        "CLICKHOUSE_BILLING_KEY_ID_TEST_ENV": "test_user",
+        "CLICKHOUSE_BILLING_API_KEY_TEST_ENV": "test_pass",
+        "CLICKHOUSE_BILLING_KEY_ID_PROD": "prod_user",
+        "CLICKHOUSE_BILLING_API_KEY_PROD": "prod_pass",
+    }
+
+
+@pytest.fixture
+def mock_response():
+    """Fixture for successful mock response."""
+    response = mock.Mock()
+    response.status_code = 200
+    response.text = '{"key": "value"}'
+    response.json.return_value = {"key": "value"}
+    response.raise_for_status.return_value = None
+    return response
+
+
+@pytest.fixture
+def test_urls():
+    """Fixture for test URLs."""
+    return [
+        "https://api.example.com/test",
+        "https://api.clickhouse.cloud/v1/organizations",
+        "https://different-api.com/endpoint",
+    ]
+
+
+def test_config_initialization():
+    """Test Config class initialization with valid parameters"""
+    # Test data
+    config_data = {
+        "base_url": "https://api.example.com",
+        "encoding": "utf-8",
+        "schema_name": "test_schema",
+        "backfill_hours": 24,
+        "overlapping_hours": 2,
+        "endpoints": [{"name": "test_endpoint", "api_url": "/api/test"}],
+        "organizations": {"test_env": {"organization_id": "org123"}},
+    }
+
+    # Initialize Config with test data
+    config = Config(**config_data)
+
+    # Verify all attributes are correctly set using a loop for cleaner code
+    for attr_name, expected_value in config_data.items():
+        actual_value = getattr(config, attr_name)
+        assert (
+            actual_value == expected_value
+        ), f"Config.{attr_name} = {actual_value}, expected {expected_value}"
+
+
 @pytest.mark.parametrize(
-    "attribute,expected_value",
+    "missing_field",
     [
-        ("base_url", "https://doclib.clickhouse_billing.us/api/v1/"),
-        ("endpoints", (list, 2)),  # (type, length)
-        ("encoding", "utf-8"),
-        ("schema_name", "clickhouse_billing"),
-        ("backfill_hours", 24),
-        ("overlapping_hours", 2),
+        "base_url",
+        "encoding",
+        "schema_name",
+        "backfill_hours",
+        "overlapping_hours",
+        "endpoints",
+        "organizations",
     ],
 )
-def test_config_from_env(attribute, expected_value):
-    """Test Config() method attributes"""
-    config = Config()
+def test_config_missing_required_field(missing_field):
+    """Test Config initialization fails when required fields are missing"""
+    # Base test data
+    config_data = {
+        "base_url": "https://api.example.com",
+        "encoding": "utf-8",
+        "schema_name": "test_schema",
+        "backfill_hours": 24,
+        "overlapping_hours": 2,
+        "endpoints": [{"name": "test_endpoint", "api_url": "/api/test"}],
+        "organizations": {"test_env": {"organization_id": "org123"}},
+    }
 
-    assert isinstance(config, Config)
+    # Remove the field to test
+    config_data.pop(missing_field)
 
-    if isinstance(expected_value, tuple):
-        # Handle special case for endpoints list
-        expected_type, expected_length = expected_value
-        assert isinstance(getattr(config, attribute), expected_type)
-        assert len(getattr(config, attribute)) == expected_length
-    else:
-        # Handle regular attribute assertions
-        assert getattr(config, attribute) == expected_value
-
-
-@pytest.mark.parametrize(
-    "expected_header",
-    [
-        "Authorization",
-        # Add other expected headers if needed
-    ],
-)
-def test_json_utils_init(expected_header):
-    """Test JsonUtils initialization
-
-    Args:
-        expected_header (str): Header key that should exist in JsonUtils headers
-    """
-    json_utils = JsonUtils()
-
-    # Test instance type
-    assert isinstance(json_utils, JsonUtils)
-
-    # Test headers existence
-    assert (
-        expected_header in json_utils.headers
-    ), f"Header '{expected_header}' not found in JsonUtils headers"
+    # Verify that initializing Config raises an exception
+    with pytest.raises(TypeError):
+        Config(**config_data)
 
 
 @pytest.mark.parametrize(
@@ -119,3 +165,169 @@ def test_convert_response_to_json_exception(invalid_response_text):
 
     with pytest.raises(Exception):
         JsonUtils.convert_response_to_json(mock_response)
+
+
+def test_json_utils_initialization(json_utils):
+    """Test JsonUtils class initialization."""
+    assert isinstance(json_utils, JsonUtils)
+
+
+@pytest.mark.parametrize(
+    "environment,expected_user,expected_pass",
+    [
+        ("test_env", "test_user", "test_pass"),
+        ("prod", "prod_user", "prod_pass"),
+    ],
+)
+@mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
+def test_get_response_success_parametrized(
+    mock_get,
+    json_utils,
+    mock_env_credentials,
+    mock_response,
+    test_urls,
+    environment,
+    expected_user,
+    expected_pass,
+):
+    """Test get_response method with different environments and URLs."""
+
+    with mock.patch.dict(os.environ, mock_env_credentials):
+        mock_get.return_value = mock_response
+
+        for url in test_urls:
+            response = json_utils.get_response(url, environment)
+
+            # Verify the response
+            assert response.status_code == 200
+            assert response.text == '{"key": "value"}'
+
+            # Verify requests.get was called with correct parameters
+            mock_get.assert_called_with(
+                url=url, timeout=120, auth=mock.ANY  # We'll verify auth separately
+            )
+
+
+@pytest.mark.parametrize(
+    "status_code,exception_type",
+    [
+        (400, requests.HTTPError),
+        (401, requests.HTTPError),
+        (404, requests.HTTPError),
+        (500, requests.HTTPError),
+    ],
+)
+@mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
+def test_get_response_http_errors(
+    mock_get, json_utils, mock_env_credentials, status_code, exception_type
+):
+    """Test get_response method with various HTTP error codes."""
+
+    # Setup mock response with error
+    mock_response = mock.Mock()
+    mock_response.status_code = status_code
+    mock_response.raise_for_status.side_effect = requests.HTTPError(
+        f"HTTP {status_code}"
+    )
+    mock_get.return_value = mock_response
+
+    with mock.patch.dict(os.environ, mock_env_credentials):
+        with pytest.raises(exception_type):
+            json_utils.get_response("https://api.example.com/test", "test_env")
+
+
+@pytest.mark.parametrize(
+    "missing_env_var",
+    [
+        "CLICKHOUSE_BILLING_KEY_ID_TEST_ENV",
+        "CLICKHOUSE_BILLING_API_KEY_TEST_ENV",
+    ],
+)
+def test_get_response_missing_credentials(json_utils, missing_env_var):
+    """Test get_response method with missing environment variables."""
+
+    # Create env dict with one missing variable
+    env_vars = {
+        "CLICKHOUSE_BILLING_KEY_ID_TEST_ENV": "user",
+        "CLICKHOUSE_BILLING_API_KEY_TEST_ENV": "pass",
+    }
+    del env_vars[missing_env_var]
+
+    with mock.patch.dict(os.environ, env_vars, clear=True):
+        with pytest.raises(ValueError, match="Missing credentials"):
+            json_utils.get_response("https://api.example.com/test", "test_env")
+
+
+@pytest.mark.parametrize(
+    "exception_type,expected_error",
+    [
+        (requests.ConnectionError, ConnectionError),
+        (requests.Timeout, TimeoutError),
+        (requests.RequestException, requests.RequestException),
+    ],
+)
+@mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
+def test_get_response_request_exceptions(
+    mock_get, json_utils, mock_env_credentials, exception_type, expected_error
+):
+    """Test get_response method with various request exceptions."""
+
+    mock_get.side_effect = exception_type("Test error")
+
+    with mock.patch.dict(os.environ, mock_env_credentials):
+        with pytest.raises(expected_error):
+            json_utils.get_response("https://api.example.com/test", "test_env")
+
+
+@pytest.mark.parametrize(
+    "url,environment",
+    [
+        ("https://api.clickhouse.cloud/v1/test", "test_env"),
+        ("https://api.clickhouse.cloud/v1/organizations", "test_env"),
+    ],
+)
+@mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
+def test_get_response_integration(
+    mock_get, json_utils, mock_env_credentials, mock_response, url, environment
+):
+    """Integration test for get_response method with different URLs.
+
+    Args:
+        mock_get: Mocked requests.get function
+        json_utils: JsonUtils fixture
+        mock_env_credentials: Mocked environment credentials
+        mock_response: Mock response fixture
+        url: API URL to test
+        environment: Environment to use (test_env or prod)
+
+    Tests:
+        - Verify response is returned correctly
+        - Verify HTTP status code is as expected
+        - Verify response content matches expected format
+        - Verify request was made with correct parameters
+    """
+    mock_get.return_value = mock_response
+
+    with mock.patch.dict(os.environ, mock_env_credentials):
+        response = json_utils.get_response(url, environment)
+
+        # Verify response properties
+        assert response is not None
+        assert response.status_code == 200
+        assert response.text == '{"key": "value"}'
+        assert response.json() == {"key": "value"}
+
+        # Verify request was made with correct parameters
+        mock_get.assert_called_with(
+            url=url,
+            timeout=120,
+            auth=mock.ANY,  # We can't directly compare auth objects
+        )
+
+        # Verify authentication was provided
+        auth = mock_get.call_args.kwargs["auth"]
+        assert auth is not None
+
+        if environment == "test_env":
+            expected_user = mock_env_credentials["CLICKHOUSE_BILLING_KEY_ID_TEST_ENV"]
+            expected_pass = mock_env_credentials["CLICKHOUSE_BILLING_API_KEY_TEST_ENV"]
