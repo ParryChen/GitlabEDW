@@ -299,6 +299,10 @@ models:
   - name: map_product_tier_charge
     description: '{{ doc("map_product_tier_charge")}}'
     columns:
+      - name: product_tier_historical
+        description: Product pricing tiers prior to [tier renaming](https://handbook.gitlab.com/handbook/sales/field-operations/sales-operations/deal-desk/#quoting-guide-starterbronze-end-of-availability--tier-re-naming) (early 2021).
+        data_tests:
+          - not_null
       - name: product_rate_plan_charge_id
         description: Unique identifier for each product rate plan charge.
         data_type: varchar
