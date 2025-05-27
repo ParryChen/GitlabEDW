@@ -10,8 +10,8 @@ import requests
 from extract.clickhouse_billing.src.clickhouse_billing_utils import Config, JsonUtils
 
 
-@pytest.fixture
-def json_utils():
+@pytest.fixture(name="json_utils")
+def get_json_utils():
     """Fixture for JsonUtils instance."""
     return JsonUtils()
 
@@ -27,8 +27,8 @@ def get_mock_env_credentials():
     }
 
 
-@pytest.fixture
-def mock_response():
+@pytest.fixture(name="mock_response")
+def get_mock_response():
     """Fixture for successful mock response."""
     response = mock.Mock()
     response.status_code = 200
@@ -38,8 +38,8 @@ def mock_response():
     return response
 
 
-@pytest.fixture
-def test_urls():
+@pytest.fixture(name="test_urls")
+def get_test_urls():
     """Fixture for test URLs."""
     return [
         "https://api.example.com/test",
@@ -206,6 +206,9 @@ def test_get_response_success_parametrized(
             mock_get.assert_called_with(
                 url=url, timeout=120, auth=mock.ANY  # We'll verify auth separately
             )
+            auth = mock_get.call_args.kwargs["auth"]
+            assert auth.username == expected_user
+            assert auth.password == expected_pass
 
 
 @pytest.mark.parametrize(
@@ -328,18 +331,26 @@ def test_get_response_integration(
         auth = mock_get.call_args.kwargs["auth"]
         assert auth is not None
 
-        if environment == "test_env":
-            expected_user = mock_env_credentials["CLICKHOUSE_BILLING_KEY_ID_TEST_ENV"]
-            expected_pass = mock_env_credentials["CLICKHOUSE_BILLING_API_KEY_TEST_ENV"]
-
 
 @pytest.mark.parametrize(
     "data,enrichment_data,expected_result",
     [
-        ({"key": "value"}, ("new_key", "new_value"), {"key": "value", "new_key": "new_value"}),
+        (
+            {"key": "value"},
+            ("new_key", "new_value"),
+            {"key": "value", "new_key": "new_value"},
+        ),
         ({}, ("field", 123), {"field": 123}),
-        ({"existing": "data"}, ("timestamp", "2023-01-01"), {"existing": "data", "timestamp": "2023-01-01"}),
-        ({"nested": {"key": "value"}}, ("environment", "test"), {"nested": {"key": "value"}, "environment": "test"}),
+        (
+            {"existing": "data"},
+            ("timestamp", "2023-01-01"),
+            {"existing": "data", "timestamp": "2023-01-01"},
+        ),
+        (
+            {"nested": {"key": "value"}},
+            ("environment", "test"),
+            {"nested": {"key": "value"}, "environment": "test"},
+        ),
     ],
 )
 def test_enrich_json(json_utils, data, enrichment_data, expected_result):
@@ -370,13 +381,28 @@ def test_enrich_json(json_utils, data, enrichment_data, expected_result):
         (None, ("key", "value"), TypeError, "Input data must be a dictionary"),
         ([], ("key", "value"), TypeError, "Input data must be a dictionary"),
         ("string", ("key", "value"), TypeError, "Input data must be a dictionary"),
-        ({"key": "value"}, "not_a_tuple", ValueError, "Enrichment data must be a 2-element tuple"),
-        ({"key": "value"}, ("single_element",), ValueError, "Enrichment data must be a 2-element tuple"),
-        ({"key": "value"}, (1, 2, 3), ValueError, "Enrichment data must be a 2-element tuple"),
+        (
+            {"key": "value"},
+            "not_a_tuple",
+            ValueError,
+            "Enrichment data must be a 2-element tuple",
+        ),
+        (
+            {"key": "value"},
+            ("single_element",),
+            ValueError,
+            "Enrichment data must be a 2-element tuple",
+        ),
+        (
+            {"key": "value"},
+            (1, 2, 3),
+            ValueError,
+            "Enrichment data must be a 2-element tuple",
+        ),
     ],
 )
 def test_enrich_json_invalid_data(
-        json_utils, invalid_data, enrichment_data, exception_type, error_message
+    json_utils, invalid_data, enrichment_data, exception_type, error_message
 ):
     """Test JsonUtils.enrich_json method with invalid inputs.
 

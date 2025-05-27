@@ -34,14 +34,14 @@ def get_formatted_params(
             organization_id,
             formatted_start_date,
             formatted_end_date,
-
         )
     except (TypeError, ValueError) as exc:
-            raise TypeError(
-                f"Failed to format template '{params_template}' with parameters: "
-                f"organization_id='{organization_id}', start_date='{formatted_start_date}', "
-                f"end_date='{formatted_end_date}'. Error: {str(exc)}"
-            ) from exc
+        raise TypeError(
+            f"Failed to format template '{params_template}' with parameters: "
+            f"organization_id='{organization_id}', start_date='{formatted_start_date}', "
+            f"end_date='{formatted_end_date}'. Error: {str(exc)}"
+        ) from exc
+
 
 def construct_url(base: str, api_path, query_params: str) -> str:
     """
@@ -52,8 +52,12 @@ def construct_url(base: str, api_path, query_params: str) -> str:
 
 
 def get_usage_cost(
-    endpoint: dict, formatted_start_date, formatted_end_date, organization_id: str, environment: str,
-) -> list:
+    endpoint: dict,
+    formatted_start_date,
+    formatted_end_date,
+    organization_id: str,
+    environment: str,
+) -> dict:
     """
     Get document data from the API with pagination support
 
@@ -97,16 +101,21 @@ def upload_data_to_snowflake(results: list, table: str):
     info("... End upload_data_to_snowflake")
 
 
-def process_endpoint_results(results: dict, table_name: str, environment_name:str) -> None:
+def process_endpoint_results(
+    results: dict, table_name: str, environment_name: str
+) -> None:
     """
     Process and upload results to Snowflake if results exist
 
     Args:
-        results (list): List of results to process
+        results (dict): List of results to process
         table_name (str): Name of the table to upload to
+        environment_name: Environment name to enrich with results.
     """
     if results:
-        enriched_results = json_utils.enrich_json(data=results, enrichment_data=("environment_name", environment_name))
+        enriched_results = json_utils.enrich_json(
+            data=results, enrichment_data=("environment_name", environment_name)
+        )
         upload_data_to_snowflake(results=enriched_results, table=table_name)
     else:
         info(f"No results found for table: {table_name}")
@@ -144,29 +153,51 @@ def extract_endpoint_data(
     formatted_dates = get_formatted_dates(start_date, end_date)
 
     for environment_name, environment_details in config.environment_data.items():
+        process_environment_endpoints(
+            environment_name, environment_details, formatted_dates
+        )
 
-        # Define handlers for different endpoint types
-        endpoint_handlers = {
-            "usage_cost": lambda ep: get_usage_cost(
-                endpoint=ep,
-                formatted_start_date=formatted_dates["start"],
-                formatted_end_date=formatted_dates["end"],
-                organization_id=environment_details["organization_id"],
-                environment=environment_name,
-            ),
-        }
 
-        for endpoint in config.endpoints:
-            endpoint_name = endpoint.get("name")
-            table_name = endpoint.get("table_name")
+def process_environment_endpoints(
+    environment_name: str, environment_details: dict, formatted_dates: dict
+) -> None:
+    """
+    Process all endpoints for a specific environment.
 
-            info(f"Processing environment: environment_name: {environment_name} -> endpoint: {endpoint_name}")
+    Args:
+        environment_name (str): Name of the environment being processed
+        environment_details (dict): Configuration details for the environment
+        formatted_dates (dict): Dictionary with formatted start and end dates
+    """
+    organization_id = environment_details["organization_id"]
 
-            # Get handler function for endpoint type or return empty list if not found
-            handler = endpoint_handlers.get(endpoint_name, lambda _: [])
-            results = handler(endpoint)
+    # Define handlers for different endpoint types
+    endpoint_handlers = {
+        "usage_cost": lambda ep: get_usage_cost(
+            endpoint=ep,
+            formatted_start_date=formatted_dates["start"],
+            formatted_end_date=formatted_dates["end"],
+            organization_id=organization_id,
+            environment=environment_name,
+        ),
+    }
 
-            process_endpoint_results(results=results, table_name=table_name, environment_name=environment_name)
+    for endpoint in config.endpoints:
+        endpoint_name = endpoint.get("name")
+        table_name = endpoint.get("table_name")
+
+        info(
+            f"Processing endpoint: {endpoint_name} for environment: {environment_name}"
+        )
+
+        handler = endpoint_handlers.get(endpoint_name, lambda _: [])
+        results = handler(endpoint)
+
+        process_endpoint_results(
+            results=results,
+            table_name=table_name,
+            environment_name=environment_name,
+        )
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:

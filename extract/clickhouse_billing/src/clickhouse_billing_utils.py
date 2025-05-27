@@ -2,14 +2,15 @@
 Utils module for ClickHouse Billing
 """
 import json
-import yaml
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 from os import environ as env
 from pathlib import Path
-from requests.auth import HTTPBasicAuth
-import requests
 from typing import Dict, List
+
+import requests
+import yaml
+from requests.auth import HTTPBasicAuth
 
 
 @dataclass
@@ -25,7 +26,10 @@ class Config:
     environment_data: Dict[str, Dict[str, str]]
 
     @classmethod
-    def from_yaml(cls, config_path: str = F"{os.path.abspath(os.path.join(os.path.dirname(__file__)))}/config.yaml") -> "Config":
+    def from_yaml(
+        cls,
+        config_path: str = f"{os.path.abspath(os.path.join(os.path.dirname(__file__)))}/config.yaml",
+    ) -> "Config":
         """Load configuration from YAML file."""
         config_file = Path(config_path)
 
@@ -33,7 +37,7 @@ class Config:
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
         try:
-            with open(config_file, "r") as file:
+            with open(file=config_file, mode="r", encoding="utf8") as file:
                 config_data = yaml.safe_load(file)
 
             return cls(**config_data)
@@ -64,9 +68,7 @@ class JsonUtils:
 
         try:
             response = requests.get(
-                url=url,
-                timeout=120,
-                auth=HTTPBasicAuth(username, password)
+                url=url, timeout=120, auth=HTTPBasicAuth(username, password)
             )
 
             response.raise_for_status()
@@ -75,7 +77,9 @@ class JsonUtils:
         except requests.ConnectionError as exc:
             raise ConnectionError(f"Connection failed for {url}: {exc}") from exc
         except requests.HTTPError as exc:
-            raise requests.HTTPError(f"HTTP error {response.status_code} for {url}: {exc}") from exc
+            raise requests.HTTPError(
+                f"HTTP error {response.status_code} for {url}: {exc}"
+            ) from exc
         except requests.Timeout as exc:
             raise TimeoutError(f"Request timeout for {url}: {exc}") from exc
         except requests.RequestException as exc:
@@ -88,7 +92,7 @@ class JsonUtils:
         """
         return json.loads(response.text)
 
-    def get_response_as_dict(self, url:str, environment:str):
+    def get_response_as_dict(self, url: str, environment: str):
         """
         get prepared response in json format
         """
