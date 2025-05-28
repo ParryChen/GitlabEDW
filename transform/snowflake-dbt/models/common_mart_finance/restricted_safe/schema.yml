@@ -13,7 +13,8 @@ models:
         description: Fiscal year when the subscription will be available to renew.
         data_tests:
           - not_null
-        tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: fiscal_quarter_name_fy
         description: Fiscal quarter when the subscription will be available to renew.
       - name: first_day_of_fiscal_quarter
@@ -32,7 +33,8 @@ models:
         description: Unique identifier of a subscription.
         data_tests:
           - not_null
-        tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: dim_product_detail_id
         description: Unique identifier of a product rate plan charge associated with the subscription.
       - name: subscription_name
@@ -47,7 +49,8 @@ models:
         description: Month when a subscription term ends.
         data_tests:
           - not_null
-        tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: bookings_term_end_month
         description: Similar to the term end month but calculates intermediate term end months for multi year subscriptions with terms greater than 12 months. These end months do not exist in the Zuora billing system. This allows us to get a view of all subscriptions renewing on a yearly basis.
       - name: multi-year_booking_subscription_end_month
@@ -106,9 +109,10 @@ models:
   - name: mart_available_to_renew_snapshot_model
     description: Snapshot model for `mart_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `mart_available_to_renew` model.
     columns:
-        - name: primary_key
-          data_tests:
-            - not_null
+      - name: primary_key
+        data_tests:
+          - not_null
+        config:
           tags: ["tdf"]
 
   - name: mart_available_to_renew_variance
@@ -119,222 +123,245 @@ models:
             - fiscal_quarter_name_fy
             - dim_crm_account_id
     columns:
-        - name: fiscal_quarter_name_fy
-        - name: dim_crm_account_id
-        - name: available_to_renew
-        - name: arr_basis
+      - name: fiscal_quarter_name_fy
+      - name: dim_crm_account_id
+      - name: available_to_renew
+      - name: arr_basis
 
 
   - name: mart_processed_refunds_monthly
     description: '{{ doc("mart_processed_refunds_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-            - unique
-        - name: refund_amount
-          description: Sum of refund amounts per period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+          - unique
+      - name: refund_amount
+        description: Sum of refund amounts per period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_processed_iia_monthly
     description: '{{ doc("mart_processed_iia_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-            - unique
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+          - unique
 
   - name: mart_payments_refunds_against_future_invoices
     description: '{{ doc("mart_payments_refunds_against_future_invoices") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-            - unique
-        - name: payments_refunds_against_future_invoices
-          description: Sum of payment and refund amounts made for future dated invoices
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+          - unique
+      - name: payments_refunds_against_future_invoices
+        description: Sum of payment and refund amounts made for future dated invoices
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_processed_cba_monthly
     description: '{{ doc("mart_processed_cba_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-            - unique
-        - name: increase
-          description: Sum of increased credit balance
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
-        - name: decrease
-          description: Sum of decreased credit balance
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+          - unique
+      - name: increase
+        description: Sum of increased credit balance
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: decrease
+        description: Sum of decreased credit balance
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_historical_balance_by_payment_terms_bucket_monthly
     description: '{{ doc("mart_historical_balance_by_payment_terms_bucket_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-        - name: balance
-          description: Open balance in period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+      - name: balance
+        description: Open balance in period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_invoices_in_preview_monthly
     description: '{{ doc("mart_invoices_in_preview_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-            - unique
-        - name: pending_invoice_amount
-          description: Sum of pending amounts
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
-        - name: pending_invoice_count
-          description: Count of pending invoices
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ] 
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+          - unique
+      - name: pending_invoice_amount
+        description: Sum of pending amounts
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: pending_invoice_count
+        description: Count of pending invoices
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_ar_per_ssp_channel_monthly
     description: '{{ doc("mart_ar_per_ssp_channel_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-        - name: channel
-          description: channel type
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
-        - name: total_balance_per_channel
-          description: Balance amount per channel
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ] 
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+      - name: channel
+        description: channel type
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: total_balance_per_channel
+        description: Balance amount per channel
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_payment_type_monthly
     description: '{{ doc("mart_payment_type_monthly") }}'
     columns:
-        - name: period
-          description: Accounting period
-          data_tests:
-            - not_null
-        - name: total_payment_amount
-          description: payment amount
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        description: Accounting period
+        data_tests:
+          - not_null
+      - name: total_payment_amount
+        description: payment amount
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_current_ar_by_aging_payment_terms
     description: '{{ doc("mart_current_ar_by_aging_payment_terms") }}'
     columns:
-        - name: dim_invoice_id
-          data_tests:
-            - not_null
-            - unique
-          tags: [ "tdf", "zuora" ]     
-        - name: balance
-          data_tests:
-            - not_null   
+      - name: dim_invoice_id
+        data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf", "zuora"]
+      - name: balance
+        data_tests:
+          - not_null
 
   - name: mart_booking_by_order_type_monthly
     description: '{{ doc("mart_booking_by_order_type_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ] 
-        - name: subscription_type
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]    
+      - name: period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: subscription_type
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_booking_by_payment_schedule_opportunity_category_monthly
     description: '{{ doc("mart_booking_by_payment_schedule_opportunity_category_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
-        - name: standard_booking_count
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
+      - name: period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: standard_booking_count
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_collections_monthly
     description: '{{ doc("mart_collections_monthly") }}'
     columns:
-        - name: payment_period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
-        - name: billed_period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]    
+      - name: payment_period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: billed_period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_cdot_invoices_manual_intervention_monthly
     description: '{{ doc("mart_cdot_invoices_manual_intervention_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-            - unique
-          tags: [ "tdf", "zuora" ]   
-        - name: count_all_cdot_invoices
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]
+      - name: period
+        data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf", "zuora"]
+      - name: count_all_cdot_invoices
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_public_sector_ar_monthly
     description: '{{ doc("mart_public_sector_ar_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
-        - name: total_balance_per_segment
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
+      - name: period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: total_balance_per_segment
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_web_direct_vs_sales_assisted_ar_monthly
     description: '{{ doc("mart_web_direct_vs_sales_assisted_ar_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
-        - name: total_balance_per_path
-          data_tests:
-            - not_null
-          tags: [ "tdf", "zuora" ]   
+      - name: period
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
+      - name: total_balance_per_path
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf", "zuora"]
 
   - name: mart_booking_billing_ar_monthly
     description: '{{ doc("mart_booking_billing_ar_monthly") }}'
     columns:
-        - name: period
-          data_tests:
-            - not_null
-            - unique
-          tags: [ "tdf", "zuora" ]   
-
+      - name: period
+        data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf", "zuora"]

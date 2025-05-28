@@ -5,15 +5,17 @@ models:
     description: ' {{ doc("zuora_order_source") }}'
     columns:
       - name: order_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_order_action_source
     description: ' {{ doc("zuora_order_action_source") }}'
     columns:
       - name: order_action_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf", "zuora"]

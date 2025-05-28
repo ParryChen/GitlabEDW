@@ -13,9 +13,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: ad_group_hourly_stats
@@ -25,3 +22,7 @@ sources:
       - name: expanded_text_ad_history
       - name: ad_stats
 
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

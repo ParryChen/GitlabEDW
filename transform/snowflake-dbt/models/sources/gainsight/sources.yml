@@ -12,8 +12,9 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      error_after: {count: 24, period: hour}
 
     tables:
-    - name: gainsight_instance_info
+      - name: gainsight_instance_info
+    config:
+      freshness:
+        error_after: {count: 24, period: hour}

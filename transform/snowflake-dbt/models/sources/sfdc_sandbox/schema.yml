@@ -32,7 +32,8 @@ models:
   - name: sfdc_sandbox_users_source
     columns:
       - name: user_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]

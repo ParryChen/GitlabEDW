@@ -4,15 +4,17 @@ models:
     description: Model for SFDC Contacts sensitive data
     columns:
       - name: contact_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
   - name: sfdc_lead_pii
     description: Model for SFDC Leads sensitive data
     columns:
       - name: lead_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]

@@ -7,21 +7,24 @@ models:
     description: Source layer for Zuora Accounting Periods for cleaning and renaming
     columns:
       - name: accounting_period_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
       - name: accounting_period_start_date
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_amendment_source
     description: Source layer for Zuora Amendments for cleaning and renaming
     columns:
       - name: amendment_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_booking_transaction_source
     description: Source layer for Zuora Booking Transactions for renaming
   - name: zuora_contact_source
@@ -40,22 +43,25 @@ models:
     description: Source layer for Zuora Products for cleaning and renaming
     columns:
       - name: invoice_payment_id
-        tags: ["tdf", "zuora"]      
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf", "zuora"]
       - name: invoice_id
-        tags: ["tdf", "zuora"]      
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_payment_method_source
     description: Source layer for Zuora Payment Method
     columns:
       - name: payment_method_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_payment_source
     description: Source layer for Zuora Payment for renaming
   - name: zuora_product_rate_plan_charge_source
@@ -68,13 +74,15 @@ models:
     description: Source layer for Zuora Products for cleaning and renaming
     columns:
       - name: product_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
       - name: product_name
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_rate_plan_source
     description: Source layer for Zuora Rate Plans for cleaning and renaming
   - name: zuora_rate_plan_charge_source
@@ -85,17 +93,20 @@ models:
     description: Source layer for Zuora Revenue Schedule Item for cleaning and renaming
     columns:
       - name: revenue_schedule_item_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
       - name: rate_plan_charge_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
       - name: accounting_period_id
-        tags: ["tdf", "zuora"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf", "zuora"]
   - name: zuora_refund_source
     description: Source layer for Zuora Refunds for cleaning and renaming
   - name: zuora_refund_invoice_payment_source

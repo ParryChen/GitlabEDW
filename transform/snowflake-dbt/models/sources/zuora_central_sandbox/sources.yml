@@ -2,7 +2,6 @@ version: 2
 
 sources:
   - name: zuora_central_sandbox
-    tags: ["tdf","zuora_central_sandbox"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_central_sandbox_fivetran
     loader: fivetran
@@ -43,8 +42,9 @@ sources:
       - name: revenue_schedule_item
       - name: subscription
 
+    config:
+      tags: ["tdf", "zuora_central_sandbox"]
   - name: zuora_query_api_sandbox
-    tags: ["tdf","zuora_central_sandbox"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     loader: Airflow
     loaded_at_field: TO_TIMESTAMP_NTZ(CAST(_uploaded_at AS INT))::TIMESTAMP
@@ -56,3 +56,5 @@ sources:
 
     tables:
       - name: chargemetrics
+    config:
+      tags: ["tdf", "zuora_central_sandbox"]

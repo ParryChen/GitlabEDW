@@ -11,5 +11,6 @@ sources:
       identifier: false
 
     tables:
-    - name: qualtrics_post_purchase_survey_answers_from_issue_15225
-      freshness: null
+      - name: qualtrics_post_purchase_survey_answers_from_issue_15225
+        config:
+          freshness:

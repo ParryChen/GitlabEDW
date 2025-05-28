@@ -6,15 +6,12 @@ sources:
     schema: workday
     loader: Airflow
     loaded_at_field: _fivetran_synced
-    
+
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
 
     tables:
       - name: compensation
@@ -53,7 +50,6 @@ sources:
 
       - name: all_workers
         description: '{{ doc("all_workers") }}'
-      
       - name: staffing_history_approved
         description: '{{ doc("staffing_history_approved") }}'
 
@@ -68,24 +64,23 @@ sources:
 
       - name: cost_centers
         description: '{{ doc("cost_centers") }}'
-    
       - name: time_off
-      
+
+    config:
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}
   - name: workday_hcm
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: workday_hcm
     loader: Airflow
     loaded_at_field: _fivetran_synced
-    
+
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
-    
     tables:
       - name: organization
       - name: organization_hierarchy_detail
@@ -94,3 +89,7 @@ sources:
       - name: job_family
       - name: worker
       - name: person_name
+    config:
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

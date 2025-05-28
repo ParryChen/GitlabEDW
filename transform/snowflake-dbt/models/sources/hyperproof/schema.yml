@@ -9,7 +9,6 @@ models:
   - name: hyperproof_users_source
     columns:
       - name: email
-        meta:
-          sensitive: true
-
-
+        config:
+          meta:
+            sensitive: true

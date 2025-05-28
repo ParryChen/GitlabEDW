@@ -66,8 +66,9 @@ models:
         description: '{{ doc("workday_pay_rate") }}'
       - name: compensation_value
         description: '{{ doc("workday_compensation_value") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: compensation_currency
         description: '{{ doc("workday_compensation_currency") }}'
       - name: conversion_rate_local_to_usd
@@ -78,14 +79,16 @@ models:
         description: '{{ doc("workday_compensation_value_usd") }}'
         data_tests:
           - not_null
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: pay_frequency
         description: '{{ doc("workday_pay_frequency") }}'
       - name: per_pay_period_amount
         description: '{{ doc("workday_per_pay_period_amount") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: initiated_at
         description: '{{ doc("workday_initiated_at") }}'
       - name: uploaded_at
@@ -127,20 +130,24 @@ models:
           - unique
       - name: full_name
         description: '{{ doc("workday_full_name") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: home_phone
         description: '{{ doc("workday_home_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: mobile_phone
         description: '{{ doc("workday_mobile_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: work_phone
         description: '{{ doc("workday_work_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: uploaded_at
         description: '{{ doc("workday_uploaded_at") }}'
       - name: initiated_at
@@ -174,38 +181,44 @@ models:
         description: '{{ doc("workday_hire_date") }}'
       - name: country
         description: '{{ doc("workday_country") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: greenhouse_candidate_id
         description: '{{ doc("workday_greenhouse_candidate_id") }}'
       - name: gender
         description: '{{ doc("workday_gender") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: job_role
         description: '{{ doc("workday_job_role") }}'
       - name: gender_dropdown
         description: '{{ doc("workday_gender_dropdown") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: date_of_birth
         description: '{{ doc("workday_date_of_birth") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: job_grade
         description: '{{ doc("workday_job_grade") }}'
       - name: pay_frequency
         description: '{{ doc("workday_pay_frequency") }}'
       - name: age
         description: '{{ doc("workday_age") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: jobtitle_speciality_single_select
         description: '{{ doc("workday_jobtitle_speciality_single_select") }}'
       - name: ethnicity
         description: '{{ doc("workday_ethnicity") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: jobtitle_speciality_multi_select
         description: '{{ doc("workday_jobtitle_speciality_multi_select") }}'
       - name: gitlab_username
@@ -218,8 +231,9 @@ models:
         description: '{{ doc("workday_termination_date") }}'
       - name: nationality
         description: '{{ doc("workday_nationality") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: uploaded_at
         description: '{{ doc("workday_uploaded_at") }}'
       - name: valid_from
@@ -245,8 +259,9 @@ models:
         description: '{{ doc("workday_employment_status_column") }}'
       - name: termination_type
         description: '{{ doc("workday_termination_type") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: uploaded_at
         description: '{{ doc("workday_uploaded_at") }}'
       - name: initiated_at
@@ -297,30 +312,34 @@ models:
           - not_null
       - name: annual_amount_local
         description: '{{ doc("workday_annual_amount_local") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: annual_amount_local_currency_code
         description: '{{ doc("workday_annual_amount_local_currency_code") }}'
       - name: annual_amount_usd_value
         description: '{{ doc("workday_annual_amount_usd_value") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: effective_date
         description: '{{ doc("workday_effective_date") }}'
         data_tests:
           - not_null
       - name: ote_local
         description: '{{ doc("workday_ote_local") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: ote_local_currency_code
         description: '{{ doc("workday_ote_local_currency_code") }}'
       - name: ote_type
         description: '{{ doc("workday_ote_type") }}'
       - name: ote_usd
         description: '{{ doc("workday_ote_usd") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: uploaded_at
         description: '{{ doc("workday_uploaded_at") }}'
       - name: initiated_at
@@ -345,21 +364,24 @@ models:
           - unique
       - name: full_name
         description: '{{ doc("workday_full_name") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: home_phone
         description: '{{ doc("workday_home_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: mobile_phone
         description: '{{ doc("workday_mobile_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: work_phone
         description: '{{ doc("workday_work_phone") }}'
-        meta:
-          masking_policy: analyst_people_sensitive
-
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
   - name: blended_employee_mapping_source
     columns:
       - name: unique_filter_key
@@ -379,31 +401,38 @@ models:
       - name: jobtitle_speciality_multi_select
       - name: locality
       - name: nationality
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: gender_dropdown
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: region
       - name: job_role
       - name: sales_geo_differential
       - name: date_of_birth
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: employee_status_date
       - name: employment_history_status
       - name: ethnicity
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: gender
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: country
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: age
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: job_grade
       - name: pay_frequency
       - name: uploaded_at
@@ -417,10 +446,9 @@ models:
         data_tests:
           - unique
       - name: termination_type
-        meta:
-          masking_policy: analyst_people_sensitive
-
-
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
   - name: blended_job_info_source
     columns:
       - name: unique_filter_key
@@ -433,51 +461,60 @@ models:
         data_tests:
           - unique
       - name: variable_pay
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: annual_amount_local
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: annual_amount_usd_value
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: ote_local
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: ote_usd
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: ote_type
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: annual_amount_local_currency_code
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: ote_local_currency_code
-        meta:
-          masking_policy: analyst_people_sensitive
-
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
   - name: blended_compensation_source
     columns:
       - name: unique_filter_key
         data_tests:
           - unique
-      - name: compensation_type 
-        meta:
-          masking_policy: analyst_people_sensitive
-      - name: compensation_change_reason 
-        meta:
-          masking_policy: analyst_people_sensitive
-      - name: compensation_value 
-        meta:
-          masking_policy: analyst_people_sensitive
-
+      - name: compensation_type
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
+      - name: compensation_change_reason
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
+      - name: compensation_value
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
   - name: blended_currency_conversion_source
     columns:
       - name: unique_filter_key
         data_tests:
           - unique
-  
+
   - name: workday_supervisory_organizations_source
     columns:
       - name: team_id
@@ -505,20 +542,20 @@ models:
       - name: uploaded_at
       - name: valid_from
       - name: valid_to
-  
+
   - name: job_profiles_snapshots_source
     description: '{{ doc("job_profiles") }}'
     columns:
       - name: report_effective_date
       - name: job_code
         description: The unique identification for each role at GitLab. A job code is different for each role and each seniority level (example - IT Security Analyst and Senior IT Security Analyst would have a different job_code)
-        data_tests: 
+        data_tests:
           - not_null
-      - name: job_profile 
-        description: The role or position associated with the job code 
-        data_tests: 
-          - not_null 
-      - name: job_family  
+      - name: job_profile
+        description: The role or position associated with the job code
+        data_tests:
+          - not_null
+      - name: job_family
         description: Job family the code belongs to
       - name: management_level
         description: One of the following management levels- Individual Contributor, Manager, Director, Leader, Chief Executive Officer, Vice President
@@ -526,7 +563,7 @@ models:
         description: Job grades. GitLab job grades aid in mapping a role for internal equity with respect to cash and equity.
       - name: is_job_profile_active
         description: Flag indicating whether the job profile is currently active.
-  
+
   - name: job_profiles_source
     columns:
       - name: job_code
@@ -538,7 +575,7 @@ models:
       - name: is_job_profile_active
       - name: job_workday_id
 
-  
+
 
   - name: blended_job_profiles_source
     description: This model blends the job_profiles_snapshot and job_profiles_historical tables. The unique organization identifier is job_workday_id.
@@ -650,7 +687,6 @@ models:
       - name: compensation_grade_profile_id
   - name: workday_hcm_person_name_source
   - name: workday_absence_source
-    desription: The PTO/Absence data sourced from workday
     columns:
       - name: employee_id
         description: The unique employee ID in workday, excluding contractor IDs.
@@ -669,9 +705,11 @@ models:
       - name: scheduled_work_hours
         description: The scheduled working hours of the team member per day
       - name: fte_percent
-        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members. 
+        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members.
       - name: datetime_approved
         description: The timestamp of the absence approval event
       - name: country
         description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
-  
+    config:
+      meta:
+        desription: The PTO/Absence data sourced from workday

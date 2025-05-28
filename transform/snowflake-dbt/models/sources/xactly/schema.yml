@@ -1,40 +1,51 @@
 version: 2
 
 models:
-    - name: xactly_participant_source
-      columns:
-        - name: name
+  - name: xactly_participant_source
+    columns:
+      - name: name
+        config:
           meta:
             sensitive: true
-        - name: first_name
+      - name: first_name
+        config:
           meta:
             sensitive: true
-        - name: middle_name
+      - name: middle_name
+        config:
           meta:
             sensitive: true
-        - name: last_name
+      - name: last_name
+        config:
           meta:
             sensitive: true
-        - name: salary
+      - name: salary
+        config:
           meta:
             sensitive: true
-        - name: employee_id
+      - name: employee_id
+        config:
           meta:
             sensitive: true
-    - name: xactly_commission_source
-      columns:
-        - name: amount
+  - name: xactly_commission_source
+    columns:
+      - name: amount
+        config:
           meta:
             sensitive: true
-        - name: rate_amount
+      - name: rate_amount
+        config:
           meta:
             sensitive: true
-        - name: released_amount
+      - name: released_amount
+        config:
           meta:
             sensitive: true
-        - name: held_amount
+      - name: held_amount
+        config:
           meta:
             sensitive: true
-        - name: pending_commission_amount
+      - name: pending_commission_amount
+        config:
           meta:
             sensitive: true

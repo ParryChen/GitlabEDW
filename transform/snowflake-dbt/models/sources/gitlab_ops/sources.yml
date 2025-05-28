@@ -2,7 +2,6 @@ version: 2
 
 sources:
   - name: gitlab_ops
-    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_postgres
     loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
@@ -13,8 +12,6 @@ sources:
       database: true
       schema: false
       identifier: false
-
-    freshness: null
 
     tables:
       - name: ci_builds
@@ -37,3 +34,6 @@ sources:
         identifier: gitlab_ops_db_projects
       - name: users
         identifier: gitlab_ops_db_users
+    config:
+      tags: ["tdf"]
+      freshness:

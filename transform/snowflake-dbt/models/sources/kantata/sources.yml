@@ -12,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: nc_project_details_table_including_custom_fields
@@ -22,3 +19,7 @@ sources:
       - name: rev_qbr_details_by_project_user
       - name: forecast_ff_t_m_table_week
       - name: remaining_to_forecast
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

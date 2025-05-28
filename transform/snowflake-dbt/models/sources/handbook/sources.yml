@@ -5,14 +5,12 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: handbook
     loader: Airflow
-    
+
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
 
     tables:
       - name: handbook_merge_requests
@@ -24,3 +22,6 @@ sources:
       - name: values_before_2020_06
         description: '{{ doc("handbook_values_page") }}'
         identifier: values_page_git_log_before_2020_06
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}

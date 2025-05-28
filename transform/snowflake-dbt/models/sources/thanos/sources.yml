@@ -12,10 +12,11 @@ sources:
       schema: false
       identifier: false
 
-    freshness: 
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 36, period: hour}
 
     tables:
       - name: periodic_queries
         description: thanos_periodic_queries
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 36, period: hour}

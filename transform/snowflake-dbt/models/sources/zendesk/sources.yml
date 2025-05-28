@@ -12,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
 
     tables:
       - name: groups
@@ -45,3 +42,7 @@ sources:
         description: '{{ doc("zendesk_ticket_metrics_desc") }}'
       - name: users
         description: '{{ doc("zendesk_users_desc") }}'
+    config:
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

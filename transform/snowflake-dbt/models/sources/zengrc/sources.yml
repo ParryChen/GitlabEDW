@@ -13,9 +13,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: assessments
@@ -36,3 +33,7 @@ sources:
         description: '{{ doc("zengrc_programs_desc") }}'
       - name: vendors
         description: '{{ doc("zengrc_vendors_desc") }}'
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
