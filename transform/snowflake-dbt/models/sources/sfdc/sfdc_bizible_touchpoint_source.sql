@@ -71,13 +71,13 @@ touchpoints_with_campaign AS (
   SELECT 
     renamed.*,
     -- 'Owned by Bizible'
-    CASE WHEN ownerid = '0054M000003VYp0QAG' THEN
+    CASE WHEN campaigns.ownerid = '0054M000003VYp0QAG' THEN
       TRUE
       ELSE
       FALSE
     END AS owned_by_bizible,
     CASE WHEN owned_by_bizible THEN
-      campaign_lookup.campaign_id
+      campaigns.campaign_id
     ELSE 
       renamed.campaign_id_raw
     END AS campaign_id,
