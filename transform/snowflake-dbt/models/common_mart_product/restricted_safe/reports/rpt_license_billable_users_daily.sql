@@ -112,7 +112,7 @@ dotcom_add_on_purchases AS (
     IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE) AS namespace_is_internal,
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
-    purchases_snapshot.valid_from,
+    purchases_snapshot.corrected_valid_from_date,
     purchases_snapshot.corrected_valid_to_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
   LEFT JOIN prep_namespace
@@ -187,7 +187,7 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
   CROSS JOIN dim_date
   WHERE 
     -- Only consider rows within the snapshot's effective time frame to avoid double-counting assignments across version
-    dim_date.date_actual BETWEEN DATE(purchases_snapshot.valid_from)
+    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_valid_from_date)
                               AND COALESCE(purchases_snapshot.corrected_valid_to_date, CURRENT_DATE())
   GROUP BY ALL
 

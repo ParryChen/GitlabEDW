@@ -34,6 +34,13 @@ WITH source AS (
     renamed.quantity,
     renamed.expires_on,
     CASE
+      -- Fix first snapshot records where valid_from ≠ created_at (e.g., Namespace ID: 83893222)
+      -- Ensures valid period starts from actual creation date
+      WHEN ROW_NUMBER() OVER (PARTITION BY renamed.namespace_id ORDER BY renamed.updated_at ASC) = 1
+      AND DATE(renamed.valid_from) != DATE(created_at) THEN renamed.created_at
+      ELSE renamed.valid_from
+    END                                                             AS corrected_valid_from_date,
+    CASE
       -- For records with a valid_to timestamp (indicating a subscription renewal or upgrade/downgrade), use that date minus 1 day
       -- This creates exclusive end dates that don't overlap with the next subscription's start date
       WHEN renamed.valid_to IS NOT NULL THEN (renamed.valid_to::DATE - INTERVAL '1 day')
