@@ -228,22 +228,48 @@ def test_upload_data_to_snowflake(
 
 @patch("extract.clickhouse_billing.src.execute.upload_data_to_snowflake")
 @patch("extract.clickhouse_billing.src.execute.json_utils")
-def test_process_endpoint_results_with_data(
-    mock_json_utils, mock_upload, sample_results
-):
-    """Test processing endpoint results when data exists."""
-    mock_json_utils.enrich_json.return_value = sample_results
+def test_process_endpoint_results_with_data(mock_json_utils, mock_upload):
+    """Test processing endpoint results with valid data."""
+
+    test_results = [
+        {"cost": 100.50, "date": "2024-01-01", "service": "compute"},
+        {"cost": 75.25, "date": "2024-01-02", "service": "storage"},
+    ]
     table_name = "TEST_TABLE"
     environment_name = "DEV"
 
+    enriched_data = [
+        {
+            "cost": 100.50,
+            "date": "2024-01-01",
+            "service": "compute",
+            "environment_name": "DEV",
+        },
+        {
+            "cost": 75.25,
+            "date": "2024-01-02",
+            "service": "storage",
+            "environment_name": "DEV",
+        },
+    ]
+    filtered_data = enriched_data.copy()
+
+    mock_json_utils.enrich_json.return_value = enriched_data
+    mock_json_utils.filter_columns.return_value = filtered_data
+
     process_endpoint_results(
-        results=sample_results, table_name=table_name, environment_name=environment_name
+        results=test_results, table_name=table_name, environment_name=environment_name
     )
 
     mock_json_utils.enrich_json.assert_called_once_with(
-        data=sample_results, enrichment_data=("environment_name", environment_name)
+        data=test_results, enrichment_data=("environment_name", environment_name)
     )
-    mock_upload.assert_called_once_with(results=sample_results, table=table_name)
+
+    mock_json_utils.filter_columns.assert_called_once_with(
+        data=enriched_data, filter=["requestId", "status", "locked"]
+    )
+
+    mock_upload.assert_called_once_with(results=filtered_data, table=table_name)
 
 
 @patch("extract.clickhouse_billing.src.execute.info")
@@ -264,7 +290,7 @@ def test_process_endpoint_results_no_data(mock_info):
 @patch("extract.clickhouse_billing.src.execute.config")
 def test_upload_to_snowflake(mock_config, mock_engine_factory, mock_stage_load):
     """Test Snowflake upload functionality."""
-    # Setup mocks
+
     mock_config.schema_name = "TEST_SCHEMA"
     mock_config.snowflake_stage = "clickhouse_billing_stage"
     mock_config.snowflake_role = "LOADER"
@@ -296,7 +322,7 @@ def test_extract_endpoint_data(
     mock_config, mock_get_usage_cost, mock_process_results, sample_dates
 ):
     """Test endpoint data extraction."""
-    # Setup mock config
+
     mock_config.environment_data = {
         "DEV": {"organization_id": "org-123"},
         "PROD": {"organization_id": "org-456"},
@@ -309,8 +335,7 @@ def test_extract_endpoint_data(
         start_date=sample_dates["start"], end_date=sample_dates["end"]
     )
 
-    # Verify function calls
-    assert mock_get_usage_cost.call_count == 2  # Called for DEV and PROD
+    assert mock_get_usage_cost.call_count == 2
     assert mock_process_results.call_count == 2
 
 
@@ -321,7 +346,7 @@ def test_load_endpoints(
     mock_config, mock_date_parser, mock_extract_data, mock_config_dict
 ):
     """Test the main load_endpoints function."""
-    # Setup mocks
+
     mock_config.overlapping_hours = 2
     mock_config.backfill_hours = 24
 
@@ -331,13 +356,9 @@ def test_load_endpoints(
     with patch("extract.clickhouse_billing.src.execute.config_dict", mock_config_dict):
         load_endpoints()
 
-    # Verify date parsing and calculation
     mock_date_parser.assert_called_once_with("2024-01-03T10:00:00Z")
-
-    # Verify extract_endpoint_data was called
     mock_extract_data.assert_called_once()
 
-    # Verify the date calculation
     call_args = mock_extract_data.call_args
     end_date = call_args.kwargs["end_date"]
     start_date = call_args.kwargs["start_date"]
@@ -389,7 +410,7 @@ def test_process_endpoint_results_edge_cases(
 @patch("extract.clickhouse_billing.src.execute.config")
 def test_get_usage_cost_integration(mock_config, mock_json_utils, sample_endpoint):
     """Integration test for get_usage_cost function."""
-    # Setup comprehensive mock
+
     mock_config.base_url = "https://api.clickhouse.cloud/v1/"
     expected_response = [
         {"cost": 150.75, "date": "2024-01-01", "service": "compute"},
@@ -405,12 +426,10 @@ def test_get_usage_cost_integration(mock_config, mock_json_utils, sample_endpoin
         environment="PROD",
     )
 
-    # Verify result
     assert result == expected_response
     assert len(result) == 2
     assert all(isinstance(item, dict) for item in result)
 
-    # Verify the URL construction happened correctly
     call_args = mock_json_utils.get_response_as_dict.call_args
     expected_url = "https://api.clickhouse.cloud/v1/organizations/test-org-123/usageCost?from_date=2024-01-01&to_date=2024-01-02"
     assert call_args.kwargs["url"] == expected_url

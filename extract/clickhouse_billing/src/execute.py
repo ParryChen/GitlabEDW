@@ -116,9 +116,16 @@ def process_endpoint_results(
         enriched_results = json_utils.enrich_json(
             data=results, enrichment_data=("environment_name", environment_name)
         )
-        upload_data_to_snowflake(results=enriched_results, table=table_name)
+
+        filtered_results = json_utils.filter_columns(
+            data=enriched_results, filter=["requestId", "status", "locked"]
+        )
+
+        upload_data_to_snowflake(results=filtered_results, table=table_name)
     else:
-        info(f"No results found for table: {table_name}")
+        info(
+            f"No results found for environment_name: {environment_name} for table: {table_name}"
+        )
 
 
 def get_formatted_dates(

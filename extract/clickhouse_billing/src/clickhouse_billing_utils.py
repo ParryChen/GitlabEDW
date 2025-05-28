@@ -126,3 +126,40 @@ class JsonUtils:
         enriched_data[field_name] = field_value
 
         return enriched_data
+
+    def filter_columns(self, data, filter_list=None) -> dict:
+        """
+        Recursively filter_apply dictionary by dropping specified columns.
+
+        """
+        if not isinstance(data, dict):
+            return data
+        if not filter_list:
+            return data.copy()
+
+        filter_apply = filter_list
+        if filter_list is None:
+            filter_apply = []
+
+        filtered = {}
+
+        for key, value in data.items():
+            if key in filter_list:
+                continue
+
+            if isinstance(value, dict):
+                nested_result = self.filter_columns(value, filter_apply)
+                filtered[key] = nested_result
+            elif isinstance(value, list):
+                filtered_list = []
+                for item in value:
+                    if isinstance(item, dict):
+                        nested_result = self.filter_columns(item, filter_apply)
+                        filtered_list.append(nested_result)
+                    else:
+                        filtered_list.append(item)
+                filtered[key] = filtered_list
+            else:
+                filtered[key] = value
+
+        return filtered

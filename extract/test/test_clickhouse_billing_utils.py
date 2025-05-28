@@ -417,3 +417,68 @@ def test_enrich_json_invalid_data(
     """
     with pytest.raises(exception_type, match=error_message):
         json_utils.enrich_json(invalid_data, enrichment_data)
+
+
+@pytest.mark.parametrize(
+    "data,filter_list,expected_result",
+    [
+        (
+            {"key1": "value1", "key2": "value2", "key3": "value3"},
+            ["key2"],
+            {"key1": "value1", "key3": "value3"},
+        ),
+        (
+            {"key1": "value1", "key2": "value2"},
+            [],
+            {"key1": "value1", "key2": "value2"},
+        ),
+        (
+            {"key1": "value1", "key2": "value2"},
+            ["key3"],  # Non-existent key
+            {"key1": "value1", "key2": "value2"},
+        ),
+        (
+            {},  # Empty dict
+            ["key1"],
+            {},
+        ),
+        (
+            {"key1": "value1", "key2": {"nested1": "n1", "nested2": "n2"}},
+            ["nested1"],
+            {"key1": "value1", "key2": {"nested2": "n2"}},
+        ),
+        (
+            {
+                "key1": "value1",
+                "key2": [
+                    {"item1": "i1", "item2": "i2"},
+                    {"item1": "i3", "item2": "i4"},
+                ],
+            },
+            ["item1"],
+            {"key1": "value1", "key2": [{"item2": "i2"}, {"item2": "i4"}]},
+        ),
+    ],
+)
+def test_filter_columns(json_utils, data, filter_list, expected_result):
+    """Test JsonUtils.filter_columns method with various data structures.
+
+    Args:
+        json_utils: JsonUtils fixture
+        data: Original dictionary to filter
+        filter_list: List of keys to filter out
+        expected_result: Expected filtered dictionary
+
+    Tests:
+        - Filtering a simple key from a flat dictionary
+        - Filtering a nested key from a nested dictionary
+        - Filtering keys from dictionaries within lists
+        - Passing an empty filter list (should return original data)
+        - Filtering a non-existent key (should return original data)
+        - Filtering from an empty dictionary
+    """
+    result = json_utils.filter_columns(data, filter_list)
+    assert result == expected_result
+
+    if filter_list and filter_list[0] in data:
+        assert filter_list[0] in data if filter_list else True
