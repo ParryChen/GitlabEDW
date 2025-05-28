@@ -88,7 +88,7 @@ touchpoints_with_campaign AS (
      FALSE 
     END AS campaign_matched_by_name
   FROM renamed
-  LEFT JOIN campaign_lookup
+  LEFT JOIN campaigns
     ON owned_by_bizible
     AND renamed.bizible_ad_campaign_name = cl.campaign_name
 )
