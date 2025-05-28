@@ -12,8 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
 
     tables:
       - name: run
@@ -36,3 +34,6 @@ sources:
       - name: test
         description: This is for running dbt test on non-source models.
         identifier: test_run_results
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}

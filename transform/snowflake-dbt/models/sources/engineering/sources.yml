@@ -11,8 +11,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
 
     tables:
       - name: advisory_data
@@ -37,3 +35,6 @@ sources:
       - name: part_of_product_graphql_merge_requests
         description: '{{ doc("engineering_product_merge_requests") }}'
         loaded_at_field: uploaded_at
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}

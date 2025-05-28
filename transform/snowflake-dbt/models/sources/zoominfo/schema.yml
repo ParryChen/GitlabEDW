@@ -54,7 +54,7 @@ models:
         description: '{{ doc("zi_c_url_confidence_score") }}'
       - name: company_address_confidence_score
         description: '{{ doc("zi_c_address_confidence_score") }}'
-      - name: company_phone_confidence_score 
+      - name: company_phone_confidence_score
         description: '{{ doc("zi_c_phone_confidence_score") }}'
       - name: employees_confidence_score
         description: '{{ doc("zi_c_employees_confidence_score") }}'
@@ -136,7 +136,7 @@ models:
         description: '{{ doc("zi_c_immediate_parent_company_id") }}'
       - name: everstring_immediate_parent_id
         description: '{{ doc("zi_es_immediate_parent_ecid") }}'
-      - name: domestic_parent_company_id 
+      - name: domestic_parent_company_id
         description: '{{ doc("zi_c_domestic_parent_company_id") }}'
       - name: everstring_domestic_parent_id
         description: '{{ doc("zi_es_domestic_parent_ecid") }}'
@@ -374,11 +374,11 @@ models:
         description: '{{ doc("zi_c_franchisor_city") }}'
       - name: franchisor_zip
         description: '{{ doc("zi_c_franchisor_zip") }}'
-      - name:  franchisor_state
+      - name: franchisor_state
         description: '{{ doc("zi_c_franchisor_state") }}'
-      - name:  franchisor_country
+      - name: franchisor_country
         description: '{{ doc("zi_c_franchisor_country") }}'
-      - name:  release_date
+      - name: release_date
         description: '{{ doc("zi_c_release_date") }}'
 
   - name: zi_reference_techs_source
@@ -395,142 +395,161 @@ models:
   - name: gitlab_contact_enhance_source
     description: User company matched table which appends company information to the user list Gitlab sends to zoominfo. Data ingested from Zoominfo inbound share.
     columns:
-     - name: record_id
-     - name: row_integer
-     - name: first_name
-       meta:
+      - name: record_id
+      - name: row_integer
+      - name: first_name
+        config:
+          meta:
             sensitive: true
-     - name: last_name
-       meta:
+      - name: last_name
+        config:
+          meta:
             sensitive: true
-     - name: users_name
-       meta:
+      - name: users_name
+        config:
+          meta:
             sensitive: true
-     - name: email_id
-       meta:
+      - name: email_id
+        config:
+          meta:
             sensitive: true
-     - name: internal_value1
-     - name: internal_value2
-     - name: company_name
-     - name: parent_company_name
-     - name: email_type
-     - name: match_status
-     - name: zoominfo_contact_id
-     - name: lastname
-       meta:
+      - name: internal_value1
+      - name: internal_value2
+      - name: company_name
+      - name: parent_company_name
+      - name: email_type
+      - name: match_status
+      - name: zoominfo_contact_id
+      - name: lastname
+        config:
+          meta:
             sensitive: true
-     - name: firstname
-       meta:
+      - name: firstname
+        config:
+          meta:
             sensitive: true
-     - name: middlename 
-       meta:
+      - name: middlename
+        config:
+          meta:
             sensitive: true
-     - name: salutation
-     - name: suffix
-     - name: job_title
-     - name: job_function
-     - name: management_level
-     - name: company_division_name
-     - name: direct_phone_number
-       meta:
+      - name: salutation
+      - name: suffix
+      - name: job_title
+      - name: job_function
+      - name: management_level
+      - name: company_division_name
+      - name: direct_phone_number
+        config:
+          meta:
             sensitive: true
-     - name: email_address
-       meta:
+      - name: email_address
+        config:
+          meta:
             sensitive: true
-     - name: email_domain
-     - name: department
-     - name: supplemental_email
-       meta:
+      - name: email_domain
+      - name: department
+      - name: supplemental_email
+        config:
+          meta:
             sensitive: true
-     - name: mobile_phone
-       meta:
+      - name: mobile_phone
+        config:
+          meta:
             sensitive: true
-     - name: contact_accuracy_score
-     - name: contact_accuracy_grade
-     - name: zoominfo_contact_profile_url
-       meta:
+      - name: contact_accuracy_score
+      - name: contact_accuracy_grade
+      - name: zoominfo_contact_profile_url
+        config:
+          meta:
             sensitive: true
-     - name: linkedin_contact_profile_url
-       meta:
+      - name: linkedin_contact_profile_url
+        config:
+          meta:
             sensitive: true
-     - name: notice_provided_date
-     - name: known_first_name
-     - name: known_last_name
-     - name: known_full_name
-     - name: normalized_first_name
-       meta:
+      - name: notice_provided_date
+      - name: known_first_name
+      - name: known_last_name
+      - name: known_full_name
+      - name: normalized_first_name
+        config:
+          meta:
             sensitive: true
-     - name: normalized_last_name
-       meta:
+      - name: normalized_last_name
+        config:
+          meta:
             sensitive: true
-     - name: email_matched_person_name
-     - name: email_matched_company_name
-     - name: free_email
-     - name: generic_email
-     - name: malformed_email
-     - name: calculated_job_function
-     - name: calculated_management_level
-     - name: person_has_moved
-     - name: person_looks_like_eu
-     - name: within_eu
-     - name: person_street
-       meta:
+      - name: email_matched_person_name
+      - name: email_matched_company_name
+      - name: free_email
+      - name: generic_email
+      - name: malformed_email
+      - name: calculated_job_function
+      - name: calculated_management_level
+      - name: person_has_moved
+      - name: person_looks_like_eu
+      - name: within_eu
+      - name: person_street
+        config:
+          meta:
             sensitive: true
-     - name: person_city
-       meta:
+      - name: person_city
+        config:
+          meta:
             sensitive: true
-     - name: person_state
-       meta:
+      - name: person_state
+        config:
+          meta:
             sensitive: true
-     - name: person_zip_code
-       meta:
+      - name: person_zip_code
+        config:
+          meta:
             sensitive: true
-     - name: country
-     - name: zoominfo_company_id
-     - name: companyname
-     - name: website
-     - name: founded_year
-     - name: company_hq_phone
-     - name: fax
-     - name: ticker
-     - name: revenue
-     - name: revenue_range
-     - name: est_marketing_department_budget
-     - name: est_finance_department_budget
-     - name: est_it_department_budget
-     - name: est_hr_department_budget
-     - name: employees
-     - name: employee_Range
-     - name: past_1_year_employee_growth_rate
-     - name: past_2_year_employee_growth_rate
-     - name: sic_code_1
-     - name: sic_code_2
-     - name: sic_codes
-     - name: naics_code_1
-     - name: naics_code_2
-     - name: naics_codes
-     - name: primary_industry
-     - name: primary_sub_industry
-     - name: all_industries
-     - name: All_Sub_industries
-     - name: industry_hierarchical_category
-     - name: secondary_industry_hierarchical_category
-     - name: alexa_rank
-     - name: zoominfo_company_profile_url
-     - name: linkedin_company_profile_url
-     - name: facebook_company_profile_url
-     - name: twitter_company_profile_url
-     - name: ownership_type
-     - name: business_model
-     - name: certified_active_company
-     - name: certification_date
-     - name: total_funding_amount
-     - name: recent_funding_amount
-     - name: recent_funding_date
-     - name: company_street_address
-     - name: company_city
-     - name: company_state
-     - name: company_zip_code
-     - name: company_country
-     - name: full_address
-     - name: number_of_locations
+      - name: country
+      - name: zoominfo_company_id
+      - name: companyname
+      - name: website
+      - name: founded_year
+      - name: company_hq_phone
+      - name: fax
+      - name: ticker
+      - name: revenue
+      - name: revenue_range
+      - name: est_marketing_department_budget
+      - name: est_finance_department_budget
+      - name: est_it_department_budget
+      - name: est_hr_department_budget
+      - name: employees
+      - name: employee_Range
+      - name: past_1_year_employee_growth_rate
+      - name: past_2_year_employee_growth_rate
+      - name: sic_code_1
+      - name: sic_code_2
+      - name: sic_codes
+      - name: naics_code_1
+      - name: naics_code_2
+      - name: naics_codes
+      - name: primary_industry
+      - name: primary_sub_industry
+      - name: all_industries
+      - name: All_Sub_industries
+      - name: industry_hierarchical_category
+      - name: secondary_industry_hierarchical_category
+      - name: alexa_rank
+      - name: zoominfo_company_profile_url
+      - name: linkedin_company_profile_url
+      - name: facebook_company_profile_url
+      - name: twitter_company_profile_url
+      - name: ownership_type
+      - name: business_model
+      - name: certified_active_company
+      - name: certification_date
+      - name: total_funding_amount
+      - name: recent_funding_amount
+      - name: recent_funding_date
+      - name: company_street_address
+      - name: company_city
+      - name: company_state
+      - name: company_zip_code
+      - name: company_country
+      - name: full_address
+      - name: number_of_locations

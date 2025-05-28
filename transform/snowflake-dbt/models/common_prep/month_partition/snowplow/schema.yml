@@ -1,20 +1,18 @@
 version: 2
 
 models:
-    - name: snowplow_gitlab_bad_events
-      description: This is the base table for bad event data sent to GitLab's infrastructure.
+  - name: snowplow_gitlab_bad_events
+    description: This is the base table for bad event data sent to GitLab's infrastructure.
 
-    - name: snowplow_unnested_events
-      description: Converted to a view as all filtering is moved to the snowplow_gitlab_events model, but maintained for downstream continuity.
+  - name: snowplow_unnested_events
+    description: Converted to a view as all filtering is moved to the snowplow_gitlab_events model, but maintained for downstream continuity.
 
-    - name: snowplow_unnested_errors
-      description: This is the bad events table which is the union of the Fishtown and GitLab tables.
+  - name: snowplow_unnested_errors
+    description: This is the bad events table which is the union of the Fishtown and GitLab tables.
 
-    - name: snowplow_gitlab_events
-      description: >
-        This model contains cleaned and processed Snowplow events captured by GitLab's infrastructure. 
-        It includes various context data, flattened unstruct events, and derived fields. 
-        The model is materialized incrementally and uses a unique key of 'event_id'.  
+  - name: snowplow_gitlab_events
+    description: >
+      This model contains cleaned and processed Snowplow events captured by GitLab's infrastructure.  It includes various context data, flattened unstruct events, and derived fields.  The model is materialized incrementally and uses a unique key of 'event_id'.  
 
     - name: snowplow_gitlab_events_context_flattened
       description: Expands custom `contexts` field in Snowplow events a wide, sparse table with all columns available for each event_id.
@@ -250,5 +248,5 @@ models:
         - name: ultimate_parent_namespace_id
           description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
-    - name: snowplow_sessions_tmp
-      description: '{{ doc("snowplow_sessions_tmp") }}'
+  - name: snowplow_sessions_tmp
+    description: '{{ doc("snowplow_sessions_tmp") }}'
