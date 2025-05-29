@@ -176,28 +176,22 @@ def test_json_utils_initialization(json_utils):
 
 
 @pytest.mark.parametrize(
-    "environment,expected_user,expected_pass",
+    "test_params",
     [
-        ("test_env", "test_user", "test_pass"),
-        ("prod", "prod_user", "prod_pass"),
+        (["test_env", "test_user", "test_pass"]),
+        (["prod", "prod_user", "prod_pass"]),
     ],
 )
 @mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
 def test_get_response_success_parametrized(
-    mock_get,
-    json_utils,
-    mock_env_credentials,
-    mock_response,
-    test_urls,
-    environment,
-    expected_user,
-    expected_pass,
+    mock_get, mock_env_credentials, mock_response, test_urls, test_params
 ):
     """Test get_response method with different environments and URLs."""
+    environment, expected_user, expected_pass = test_params
 
     with mock.patch.dict(os.environ, mock_env_credentials):
         mock_get.return_value = mock_response
-
+        json_utils = JsonUtils()
         for url in test_urls:
             response = json_utils.get_response(url, environment)
 
@@ -286,15 +280,15 @@ def test_get_response_request_exceptions(
 
 
 @pytest.mark.parametrize(
-    "url,environment",
+    "params",
     [
-        ("https://api.clickhouse.cloud/v1/test", "test_env"),
-        ("https://api.clickhouse.cloud/v1/organizations", "test_env"),
+        (["https://api.clickhouse.cloud/v1/test", "test_env"]),
+        (["https://api.clickhouse.cloud/v1/organizations", "test_env"]),
     ],
 )
 @mock.patch("extract.clickhouse_billing.src.clickhouse_billing_utils.requests.get")
 def test_get_response_integration(
-    mock_get, json_utils, mock_env_credentials, mock_response, url, environment
+    mock_get, json_utils, mock_env_credentials, mock_response, params
 ):
     """Integration test for get_response method with different URLs.
 
@@ -303,8 +297,7 @@ def test_get_response_integration(
         json_utils: JsonUtils fixture
         mock_env_credentials: Mocked environment credentials
         mock_response: Mock response fixture
-        url: API URL to test
-        environment: Environment to use (test_env or prod)
+
 
     Tests:
         - Verify response is returned correctly
@@ -312,6 +305,8 @@ def test_get_response_integration(
         - Verify response content matches expected format
         - Verify request was made with correct parameters
     """
+    url, environment = params
+
     mock_get.return_value = mock_response
 
     with mock.patch.dict(os.environ, mock_env_credentials):
