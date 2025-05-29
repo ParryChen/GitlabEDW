@@ -90,7 +90,7 @@ touchpoints_with_campaign AS (
   FROM renamed
   LEFT JOIN campaigns
     ON owned_by_bizible
-    AND renamed.bizible_ad_campaign_name = cl.campaign_name
+    AND renamed.bizible_ad_campaign_name = campaigns.campaign_name
 )
 
 SELECT 
