@@ -267,7 +267,7 @@ def test_process_endpoint_results_with_data(mock_json_utils, mock_upload):
     )
 
     mock_json_utils.filter_columns.assert_called_once_with(
-        data=enriched_data, filter=["requestId", "status", "locked"]
+        data=enriched_data, filter_list=["requestId", "status", "locked"]
     )
 
     mock_upload.assert_called_once_with(results=filtered_data, table=table_name)
@@ -283,7 +283,9 @@ def test_process_endpoint_results_no_data(mock_info):
         results=[], table_name=table_name, environment_name=environment_name
     )
 
-    mock_info.assert_called_once_with(f"No results found for table: {table_name}")
+    mock_info.assert_called_once_with(
+        f"No results found for environment_name: {environment_name} for table: {table_name}"
+    )
 
 
 @patch("extract.clickhouse_billing.src.execute.snowflake_stage_load_copy_remove")
@@ -325,8 +327,8 @@ def test_extract_endpoint_data(
     """Test endpoint data extraction."""
 
     mock_config.environment_data = {
-        "DEV": {"organization_id": "org-123"},
-        "PROD": {"organization_id": "org-456"},
+        "DEV": {"organization_id": "org-123", "name": "name-123"},
+        "PROD": {"organization_id": "org-456", "name": "name-456"},
     }
     mock_config.endpoints = [{"name": "usage_cost", "table_name": "USAGE_COST"}]
 

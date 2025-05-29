@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from os import environ as env
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict
 
 import requests
 import yaml
@@ -24,8 +24,8 @@ class Config:
     overlapping_hours: int
     snowflake_stage: str
     snowflake_role: str
-    endpoints: List[Dict[str, str]]
-    environment_data: Dict[str, Dict[str, str]]
+    endpoints: list
+    environment_data: dict
 
     @classmethod
     def from_yaml(
@@ -127,7 +127,7 @@ class JsonUtils:
 
         return enriched_data
 
-    def filter_columns(self, data, filter_list=None) -> dict:
+    def filter_columns(self, data: dict, filter_list=None) -> dict:
         """
         Recursively filter_apply dictionary by dropping specified columns.
 
@@ -141,7 +141,7 @@ class JsonUtils:
         if filter_list is None:
             filter_apply = []
 
-        filtered = {}
+        filtered: Dict[str, Any] = {}
 
         for key, value in data.items():
             if key in filter_list:

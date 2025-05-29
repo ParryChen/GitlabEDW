@@ -6,6 +6,7 @@ import json
 import sys
 from logging import basicConfig, info
 from os import environ as env
+from typing import Any, Callable, Dict
 
 from clickhouse_billing_utils import Config, JsonUtils
 from dateutil import parser as date_parser
@@ -159,9 +160,11 @@ def extract_endpoint_data(
     """
     formatted_dates = get_formatted_dates(start_date, end_date)
 
-    for environment_name, environment_details in config.environment_data.items():
+    for environment_id, environment_details in config.environment_data.items():
         process_environment_endpoints(
-            environment_name, environment_details, formatted_dates
+            environment_id=environment_id,
+            environment_details=environment_details,
+            formatted_dates=formatted_dates,
         )
 
 
@@ -179,7 +182,7 @@ def process_environment_endpoints(
     organization_id = environment_details["organization_id"]
     environment_name = environment_details["name"]
 
-    endpoint_handlers = {
+    endpoint_handlers: Dict[str, Callable[[Any], Dict[Any, Any]]] = {
         "usage_cost": lambda ep: get_usage_cost(
             endpoint=ep,
             formatted_start_date=formatted_dates["start"],
@@ -197,8 +200,10 @@ def process_environment_endpoints(
             f"Processing endpoint: {endpoint_name} for environment: {environment_name}"
         )
 
-        handler = endpoint_handlers.get(endpoint_name, lambda _: [])
-        results = handler(endpoint)
+        handler: Callable[[Any], Dict[Any, Any]] = endpoint_handlers.get(
+            endpoint_name, lambda _: {}
+        )
+        results: Dict[Any, Any] = handler(endpoint)
 
         process_endpoint_results(
             results=results,
