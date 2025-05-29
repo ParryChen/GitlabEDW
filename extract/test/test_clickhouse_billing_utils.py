@@ -477,7 +477,7 @@ def test_filter_columns(json_utils, data, filter_list, expected_result):
         - Filtering a non-existent key (should return original data)
         - Filtering from an empty dictionary
     """
-    result = json_utils.filter_columns(data, filter_list)
+    result = json_utils.filter_columns(data=data, filter_list=filter_list)
     assert result == expected_result
 
     if filter_list and filter_list[0] in data:

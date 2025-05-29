@@ -118,7 +118,7 @@ def process_endpoint_results(
         )
 
         filtered_results = json_utils.filter_columns(
-            data=enriched_results, filter=["requestId", "status", "locked"]
+            data=enriched_results, filter_list=["requestId", "status", "locked"]
         )
 
         upload_data_to_snowflake(results=filtered_results, table=table_name)
