@@ -197,7 +197,7 @@ def test_get_usage_cost_success(mock_config, mock_json_utils, sample_endpoint):
         formatted_start_date=start_date,
         formatted_end_date=end_date,
         organization_id=organization_id,
-        environment=environment,
+        environment_id=environment,
     )
 
     # Verify
@@ -423,7 +423,7 @@ def test_get_usage_cost_integration(mock_config, mock_json_utils, sample_endpoin
         formatted_start_date="2024-01-01",
         formatted_end_date="2024-01-02",
         organization_id="test-org-123",
-        environment="PROD",
+        environment_id="PROD",
     )
 
     assert result == expected_response

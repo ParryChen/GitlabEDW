@@ -56,7 +56,7 @@ def get_usage_cost(
     formatted_start_date,
     formatted_end_date,
     organization_id: str,
-    environment: str,
+    environment_id: str,
 ) -> dict:
     """
     Get document data from the API with pagination support
@@ -81,7 +81,7 @@ def get_usage_cost(
         base=config.base_url, api_path=endpoint["api_url"], query_params=params
     )
 
-    return json_utils.get_response_as_dict(url=url, environment=environment)
+    return json_utils.get_response_as_dict(url=url, environment=environment_id)
 
 
 def upload_data_to_snowflake(results: list, table: str):
@@ -166,26 +166,26 @@ def extract_endpoint_data(
 
 
 def process_environment_endpoints(
-    environment_name: str, environment_details: dict, formatted_dates: dict
+    environment_id: str, environment_details: dict, formatted_dates: dict
 ) -> None:
     """
     Process all endpoints for a specific environment.
 
     Args:
-        environment_name (str): Name of the environment being processed
+        environment_id (str): Name of the environment being processed
         environment_details (dict): Configuration details for the environment
         formatted_dates (dict): Dictionary with formatted start and end dates
     """
     organization_id = environment_details["organization_id"]
+    environment_name = environment_details["environment_name"]
 
-    # Define handlers for different endpoint types
     endpoint_handlers = {
         "usage_cost": lambda ep: get_usage_cost(
             endpoint=ep,
             formatted_start_date=formatted_dates["start"],
             formatted_end_date=formatted_dates["end"],
             organization_id=organization_id,
-            environment=environment_name,
+            environment_id=environment_id,
         ),
     }
 
