@@ -15,3 +15,6 @@ sources:
 
     config:
       tags: ["data_classification"]
+
+    tables:
+      - name: data_classification_results

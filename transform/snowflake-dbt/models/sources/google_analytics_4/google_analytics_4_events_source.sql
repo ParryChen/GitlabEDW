@@ -1,3 +1,5 @@
+{{ config(static_analysis = 'off') }}
+
 WITH source AS (
 
   SELECT *

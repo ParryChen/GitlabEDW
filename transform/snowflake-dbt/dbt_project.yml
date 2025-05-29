@@ -1,7 +1,7 @@
 # ======
 # Project Details
 # ======
-name: 'gitlab_snowflake'
+name: gitlab_snowflake
 version: '1.0'
 config-version: 2
 profile: 'gitlab-snowflake'
@@ -18,7 +18,7 @@ analysis-paths: ["analysis"]
 clean-targets:
   - "target"
   - "dbt_packages"
-  
+
 
 # =====
 # dbt Flags
@@ -58,7 +58,7 @@ on-run-end:
 # ======
 seeds:
   +enabled: true
-  +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+  +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
   +quote_columns: false
   +post-hook:
     - "{{ mask_model() }}"
@@ -106,19 +106,6 @@ vars:
   warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
   valid_at: '{{ run_started_at.strftime("%Y-%m-%d %H:%M:%S%z") }}'
 
-  snowplow:pass_through_columns: ['glm_source', 'gsc_environment', 'gsc_extra', 'gsc_namespace_id', 'gsc_plan', 'gsc_google_analytics_client_id', 'gsc_project_id', 'gsc_pseudonymized_user_id', 'gsc_source', 'gsc_is_gitlab_team_member', 'cf_formid', 'cf_elementid', 'cf_nodename', 'cf_type', 'cf_elementclasses', 'cf_value', 'sf_formid', 'sf_formclasses', 'sf_elements', 'ff_formid', 'ff_elementid', 'ff_nodename', 'ff_elementtype', 'ff_elementclasses', 'ff_value', 'lc_elementid', 'lc_elementclasses', 'lc_elementtarget', 'lc_targeturl', 'lc_elementcontent', 'tt_category', 'tt_variable', 'tt_timing', 'tt_label', 'page_referrer', 'page_url AS page_url_original']
-  snowplow:page_view_lookback_days: 7
-
-  snowplow:
-    'snowplow:use_fivetran_interface': false
-    'snowplow:events': "{{ ref('snowplow_unnested_events') }}"
-    'snowplow:context:web_page': "{{ ref('snowplow_web_page') }}"
-    'snowplow:context:performance_timing': "{{ ref('snowplow_performance_timing_metrics') }}"
-    'snowplow:context:useragent': false
-    'snowplow:timezone': 'America/New_York'
-    'snowplow:page_ping_frequency': 30
-    'snowplow:app_ids': ['gitlab', 'about', 'gitlab_customers', 'docs', 'gitlab-staging', 'gitlab_customers_stg']
-
   dbt_utils:
     surrogate_key_treat_nulls_as_empty_strings: true
 
@@ -134,30 +121,7 @@ models:
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
-  # ------------------
-  # Snowplow Package https://hub.getdbt.com/fishtown-analytics/snowplow/latest/
-  # ------------------
-  snowplow:
-    +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
-    +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
-    +tags: ["product"]
-    +incremental_strategy: "delete+insert"
-    +enabled: false
-    page_views:
-      default:
-        snowplow_web_events:
-          +enabled: false
-        snowplow_page_views:
-          +enabled: false
-  # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
-  # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
-    sessions:
-      default:
-        snowplow_sessions_tmp:
-          +enabled: false
-        snowplow_sessions:
-          +enabled: false
-
+  
   # ------------------
   # Snowflake Spend Package https://gitlab.com/gitlab-data/snowflake_spend
   # ------------------
@@ -172,7 +136,7 @@ models:
     +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" # PROD
     +schema: workspace_data
     staging:
-      +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+      +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
       +schema: dbt_artifacts
     sources:
       +database: "{{ env_var('SNOWFLAKE_LOAD_DATABASE') }}" #RAW
@@ -204,7 +168,7 @@ models:
     # Sources
     # ------------------
     sources:
-      +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+      +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
       +tags: ["sources"]
 
       airflow:
@@ -578,7 +542,7 @@ models:
       +materialized: table
       +schema: common_prep
       month_partition:
-        +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+        +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
         dotcom_usage_events:
           +schema: "dotcom_usage_events_{{ var('year', (run_started_at - modules.datetime.timedelta(2)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(2)).strftime('%m')) }}"
         snowplow:
@@ -639,27 +603,27 @@ models:
 
       bamboohr:
         sensitive:
-          +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+          +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
           +schema: sensitive
           +secure: true
       date:
         +materialized: view
 
       discourse:
-        +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+        +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
         +schema: preparation
         +tags: ["discourse", "social"]
 
       gitlab_dotcom:
         +tags: ["product"]
         sensitive:
-          +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+          +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
           +materialized: view
           +schema: sensitive
         source_view:
           +materialized: view
         staging:
-          +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+          +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
           +schema: preparation
 
       gitlab_ops:
@@ -668,7 +632,7 @@ models:
 
       greenhouse:
         xf:
-          +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+          +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
           +schema: sensitive
           +secure: true
       netsuite:
@@ -701,7 +665,7 @@ models:
       snowplow:
         +tags: ["product"]
         month_partition:
-          +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+          +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
           +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
 
       trusted_data_framework:
@@ -801,7 +765,7 @@ models:
         +tags: ["safe"]
         +secure: true
       exports:
-        +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+        +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
         +materialized: view
         +schema: exports
 
@@ -834,11 +798,12 @@ models:
       +schema: share
       +materialized: table
 
+
     # ------------------
     # Trusted Data Framework
     # ------------------
     trusted_data_framework:
-      +database: PREP #"{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+      +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
       +materialized: table
       +schema: tdf
       +tags: ["tdf"]
