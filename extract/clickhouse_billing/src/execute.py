@@ -177,7 +177,7 @@ def process_environment_endpoints(
         formatted_dates (dict): Dictionary with formatted start and end dates
     """
     organization_id = environment_details["organization_id"]
-    environment_name = environment_details["environment_name"]
+    environment_name = environment_details["name"]
 
     endpoint_handlers = {
         "usage_cost": lambda ep: get_usage_cost(
