@@ -7,6 +7,7 @@ from unittest import mock
 
 import pytest
 import requests
+
 from extract.clickhouse_billing.src.clickhouse_billing_utils import Config, JsonUtils
 
 

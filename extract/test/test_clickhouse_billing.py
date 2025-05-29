@@ -5,6 +5,7 @@ import datetime
 from unittest.mock import Mock, mock_open, patch
 
 import pytest
+
 from extract.clickhouse_billing.src.execute import (
     construct_url,
     extract_endpoint_data,
