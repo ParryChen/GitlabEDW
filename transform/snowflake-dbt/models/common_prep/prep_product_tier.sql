@@ -20,7 +20,7 @@ WITH product_tier_mapping AS (
       product_ranking          
     FROM {{ ref('map_product_tier_charge') }}
      WHERE charge_tier = 'Not Applicable'
-    GROUP BY product_tier_historical, charge_tier, product_ranking
+    GROUP BY ALL
     
 
 ), mapping AS (
