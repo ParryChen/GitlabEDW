@@ -5,7 +5,8 @@
     "cluster_by": ['event', 'derived_tstamp::DATE'],
     "automatic_clustering": true,
     "full_refresh": only_force_full_refresh(),
-    "snowflake_warehouse": generate_warehouse_name('XL')
+    "snowflake_warehouse": generate_warehouse_name('XL'),
+    "incremental_predicates": snowplow_incremental_predicates()
   })
 }}
 
@@ -224,7 +225,7 @@ filtered_source as (
     {% if is_incremental() %}
 
       WHERE derived_tstamp_date > (SELECT MAX({{ var('incremental_backfill_date', 'derived_tstamp') }})::date::varchar FROM {{ this }})
-      AND derived_tstamp <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'derived_tstamp') }})::date::varchar )  FROM {{ this }})
+      AND derived_tstamp_date <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'derived_tstamp') }})::date::varchar )  FROM {{ this }})
 
     {% endif %}
 
