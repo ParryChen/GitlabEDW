@@ -122,6 +122,7 @@ final AS (
     fct_crm_opportunity.deal_group,
     fct_crm_opportunity.deal_size,
     fct_crm_opportunity.calculated_deal_size,
+    fct_crm_opportunity.deal_size_bucket,
     fct_crm_opportunity.dr_partner_engagement,
     fct_crm_opportunity.deal_path_engagement,
     fct_crm_opportunity.forecast_category_name,
@@ -170,6 +171,7 @@ final AS (
     fct_crm_opportunity.is_swing_deal,
     fct_crm_opportunity.is_excluded_from_pipeline_created,
     fct_crm_opportunity.critical_deal_flag,
+    fct_crm_opportunity.is_net_most_likely_opportunity,
 
 
     -- account fields
@@ -512,6 +514,7 @@ final AS (
     fct_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     fct_crm_opportunity.closed_deals_in_snapshot_quarter,
     fct_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+    fct_crm_opportunity.booked_ps_value_in_snapshot_quarter,
 
     fct_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
     fct_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,
@@ -523,6 +526,10 @@ final AS (
     fct_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
     fct_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
     fct_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_closed_deals_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_closed_opps_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_closed_won_opps_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_closed_net_arr_in_snapshot_quarter,
 
     fct_crm_opportunity.net_incremental_acv,
     fct_crm_opportunity.incremental_acv,
@@ -594,6 +601,10 @@ final AS (
     fct_crm_opportunity.first_order_open_4plus_pipeline,
     fct_crm_opportunity.first_order_pipeline_generated,
     fct_crm_opportunity.first_order_bookings,
+    fct_crm_opportunity.first_order_closed_deals,
+    fct_crm_opportunity.first_order_closed_opps,
+    fct_crm_opportunity.first_order_closed_won_opps,
+    fct_crm_opportunity.first_order_closed_net_arr,
 
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,

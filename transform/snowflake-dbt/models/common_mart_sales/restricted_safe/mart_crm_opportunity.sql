@@ -111,6 +111,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
+    dim_crm_opportunity.is_net_most_likely_opportunity,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -351,6 +352,7 @@ final as (
     dim_crm_opportunity_deal.deal_group,
     dim_crm_opportunity_deal.deal_size,
     dim_crm_opportunity_deal.calculated_deal_size,
+    dim_crm_opportunity_deal.deal_size_bucket,
     dim_crm_opportunity_deal.deal_path_engagement,
   
     -- VSA fields
@@ -555,11 +557,15 @@ final as (
     fct_crm_opportunity.first_order_open_4plus_pipeline,
     fct_crm_opportunity.first_order_pipeline_generated,
     fct_crm_opportunity.first_order_bookings,
+    fct_crm_opportunity.first_order_closed_net_arr,
     fct_crm_opportunity.first_order_open_1plus_saos,
     fct_crm_opportunity.first_order_open_3plus_saos,
     fct_crm_opportunity.first_order_open_4plus_saos,
     fct_crm_opportunity.first_order_saos_generated,
-    fct_crm_opportunity.first_order_booked_deals
+    fct_crm_opportunity.first_order_booked_deals,
+    fct_crm_opportunity.first_order_closed_deals,
+    fct_crm_opportunity.first_order_closed_opps,
+    fct_crm_opportunity.first_order_closed_won_opps,
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

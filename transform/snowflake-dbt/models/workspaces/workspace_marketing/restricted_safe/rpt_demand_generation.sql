@@ -1,5 +1,5 @@
 {{ config(materialized='table') }}
-{% set min_date = "'2023-02-01'" %} -- earliest date required for reporting in this table
+{% set min_date = "'2023-02-01'" %}  -- earliest date required for reporting in this table
 
 {{ simple_cte([
     ('mart_crm_person', 'mart_crm_person'),
@@ -10,7 +10,8 @@
     ('fct_campaign', 'fct_campaign'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_crm_user', 'dim_crm_user')
 ]) }}
 
 , snapshot_dates AS (
@@ -250,6 +251,7 @@
     mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
+    {{ integrated_campaign_type('dim_campaign.type', 'mart_crm_touchpoint.utm_campaign_type') }},
     mart_crm_touchpoint.bizible_touchpoint_date,    
     mart_crm_touchpoint.utm_campaign_date,
     mart_crm_touchpoint.actual_cost,
@@ -268,20 +270,19 @@
     mart_crm_touchpoint.bizible_touchpoint_position,
     mart_crm_touchpoint.bizible_touchpoint_type,
     mart_crm_touchpoint.budgeted_cost,
-    mart_crm_touchpoint.campaign_region,
+    {{ integrated_campaign_region('mart_crm_touchpoint.campaign_region', 'mart_crm_touchpoint.utm_campaign_region') }},
     mart_crm_touchpoint.campaign_sub_region,
+    mart_crm_touchpoint.campaign_rep_name AS campaign_owner,
+    campaign_owner_manager.user_name      AS campaign_owner_manager,
     mart_crm_touchpoint.channel_partner_name,
     mart_crm_touchpoint.crm_person_status,
-    mart_crm_touchpoint.devrel_campaign_description,
-    mart_crm_touchpoint.devrel_campaign_influence_type,
+    mart_crm_touchpoint.pre_mql_weight AS mql_sum,
     mart_crm_touchpoint.devrel_campaign_type,
-    mart_crm_touchpoint.gtm_motion,
+    {{ integrated_gtm('mart_crm_touchpoint.gtm_motion', 'mart_crm_touchpoint.utm_campaign_gtm') }},
     mart_crm_touchpoint.integrated_budget_holder,
     mart_crm_touchpoint.is_a_channel_partner_involved,
     mart_crm_touchpoint.is_an_alliance_partner_involved,
     mart_crm_touchpoint.keystone_content_name,
-    mart_crm_touchpoint.keystone_gitlab_epic,
-    mart_crm_touchpoint.keystone_gtm,
     mart_crm_touchpoint.keystone_type,
     mart_crm_touchpoint.keystone_url_slug,
     mart_crm_touchpoint.marketing_review_channel_grouping,
@@ -291,11 +292,8 @@
     mart_crm_touchpoint.utm_allptnr,
     mart_crm_touchpoint.utm_campaign,
     mart_crm_touchpoint.utm_campaign_agency,
-    mart_crm_touchpoint.utm_campaign_gtm,
     mart_crm_touchpoint.utm_campaign_language,
     mart_crm_touchpoint.utm_campaign_name,
-    mart_crm_touchpoint.utm_campaign_region,
-    mart_crm_touchpoint.utm_campaign_type,
     mart_crm_touchpoint.utm_content,
     mart_crm_touchpoint.utm_content_asset_type,
     mart_crm_touchpoint.utm_content_industry,
@@ -321,6 +319,10 @@
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  LEFT JOIN dim_crm_user campaign_owner
+    ON fct_campaign.campaign_owner_id = campaign_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_user campaign_owner_manager
+    ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE  
     mart_crm_touchpoint.bizible_touchpoint_date >= {{ min_date }} OR 
     mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
@@ -341,6 +343,7 @@
     mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
+    {{ integrated_campaign_type('dim_campaign.type', 'mart_crm_touchpoint.utm_campaign_type') }},
     mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_date,
     NULL AS utm_campaign_date, -- Fields only in mart_crm_touchpoint
     NULL AS actual_cost,
@@ -359,20 +362,19 @@
     mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_position,
     mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_type,
     mart_crm_attribution_touchpoint_filtered.budgeted_cost,
-    mart_crm_attribution_touchpoint_filtered.campaign_region,
+    {{ integrated_campaign_region('mart_crm_attribution_touchpoint_filtered.campaign_region', 'mart_crm_attribution_touchpoint_filtered.utm_campaign_region') }},
     mart_crm_attribution_touchpoint_filtered.campaign_sub_region,
+    mart_crm_attribution_touchpoint_filtered.campaign_rep_name AS campaign_owner,
+    campaign_owner_manager.user_name                           AS campaign_owner_manager,
     mart_crm_attribution_touchpoint_filtered.channel_partner_name,
     mart_crm_attribution_touchpoint_filtered.crm_person_status,
-    mart_crm_attribution_touchpoint_filtered.devrel_campaign_description,
-    mart_crm_attribution_touchpoint_filtered.devrel_campaign_influence_type,
+    NULL AS mql_sum,
     mart_crm_attribution_touchpoint_filtered.devrel_campaign_type,
-    mart_crm_attribution_touchpoint_filtered.gtm_motion,
+    {{ integrated_gtm('mart_crm_attribution_touchpoint_filtered.gtm_motion', 'mart_crm_attribution_touchpoint_filtered.utm_campaign_gtm') }},
     mart_crm_attribution_touchpoint_filtered.integrated_budget_holder,
     mart_crm_attribution_touchpoint_filtered.is_a_channel_partner_involved,
     mart_crm_attribution_touchpoint_filtered.is_an_alliance_partner_involved,
     mart_crm_attribution_touchpoint_filtered.keystone_content_name,
-    mart_crm_attribution_touchpoint_filtered.keystone_gitlab_epic,
-    mart_crm_attribution_touchpoint_filtered.keystone_gtm,
     mart_crm_attribution_touchpoint_filtered.keystone_type,
     mart_crm_attribution_touchpoint_filtered.keystone_url_slug,
     mart_crm_attribution_touchpoint_filtered.marketing_review_channel_grouping,
@@ -382,11 +384,8 @@
     mart_crm_attribution_touchpoint_filtered.utm_allptnr,
     mart_crm_attribution_touchpoint_filtered.utm_campaign,
     mart_crm_attribution_touchpoint_filtered.utm_campaign_agency,
-    mart_crm_attribution_touchpoint_filtered.utm_campaign_gtm,
     mart_crm_attribution_touchpoint_filtered.utm_campaign_language,
     mart_crm_attribution_touchpoint_filtered.utm_campaign_name,
-    mart_crm_attribution_touchpoint_filtered.utm_campaign_region,
-    mart_crm_attribution_touchpoint_filtered.utm_campaign_type,
     mart_crm_attribution_touchpoint_filtered.utm_content,
     mart_crm_attribution_touchpoint_filtered.utm_content_asset_type,
     mart_crm_attribution_touchpoint_filtered.utm_content_industry,
@@ -412,6 +411,10 @@
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  LEFT JOIN dim_crm_user campaign_owner
+    ON fct_campaign.campaign_owner_id = campaign_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_user campaign_owner_manager
+    ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
     AND mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
 )
@@ -437,6 +440,7 @@
     mart_crm_person.partner_prospect_status,
     mart_crm_person.person_first_country,
     mart_crm_person.is_first_order_initial_mql,
+    mart_crm_person.is_first_order_person,
     mart_crm_person.prospect_share_status,
     mart_crm_person.marketo_lead_id,
     mart_crm_person.email_domain,
@@ -449,6 +453,20 @@
     mart_crm_person.sdr_sales_segment,
     mart_crm_person.sdr_region,
     mart_crm_person.person_score,
+
+    -- Inquiry Date
+    inq_date.fiscal_quarter_name_fy           AS inq_fiscal_quarter_name,
+    inq_date.day_of_fiscal_quarter_normalised AS inq_day_of_fiscal_quarter_normalised,
+    inq_date.day_of_fiscal_year_normalised    AS inq_day_of_fiscal_year_normalised,
+    -- MQL Dates
+    mql_date.fiscal_quarter_name_fy           AS mql_fiscal_quarter_name,
+    mql_date.day_of_fiscal_quarter_normalised AS mql_day_of_fiscal_quarter_normalised,
+    mql_date.day_of_fiscal_year_normalised    AS mql_day_of_fiscal_year_normalised,
+    -- Touchpoints Dates
+    touchpoint_date.fiscal_quarter_name_fy           AS touchpoint_fiscal_quarter_name,
+    touchpoint_date.day_of_fiscal_quarter_normalised AS touchpoint_day_of_fiscal_quarter_normalised,
+    touchpoint_date.day_of_fiscal_year_normalised    AS touchpoint_day_of_fiscal_year_normalised,
+
     touchpoint_base.dim_campaign_id,
     touchpoint_base.dim_crm_touchpoint_id,
     touchpoint_base.dim_crm_attribution_touchpoint_id,
@@ -458,6 +476,7 @@
     touchpoint_base.dim_crm_opportunity_id,
     touchpoint_base.campaign_start_date,
     touchpoint_base.campaign_name,
+    touchpoint_base.integrated_campaign_type,
     touchpoint_base.bizible_touchpoint_date,
     touchpoint_base.utm_campaign_date,
     touchpoint_base.actual_cost,
@@ -476,20 +495,19 @@
     touchpoint_base.bizible_touchpoint_position,
     touchpoint_base.bizible_touchpoint_type,
     touchpoint_base.budgeted_cost,
-    touchpoint_base.campaign_region,
+    touchpoint_base.integrated_campaign_region,
     touchpoint_base.campaign_sub_region,
+    touchpoint_base.campaign_owner,
+    touchpoint_base.campaign_owner_manager,
     touchpoint_base.channel_partner_name,
     touchpoint_base.crm_person_status,
-    touchpoint_base.devrel_campaign_description,
-    touchpoint_base.devrel_campaign_influence_type,
+    touchpoint_base.mql_sum,
     touchpoint_base.devrel_campaign_type,
-    touchpoint_base.gtm_motion,
+    touchpoint_base.integrated_gtm,
     touchpoint_base.integrated_budget_holder,
     touchpoint_base.is_a_channel_partner_involved,
     touchpoint_base.is_an_alliance_partner_involved,
     touchpoint_base.keystone_content_name,
-    touchpoint_base.keystone_gitlab_epic,
-    touchpoint_base.keystone_gtm,
     touchpoint_base.keystone_type,
     touchpoint_base.keystone_url_slug,
     touchpoint_base.marketing_review_channel_grouping,
@@ -499,11 +517,8 @@
     touchpoint_base.utm_allptnr,
     touchpoint_base.utm_campaign,
     touchpoint_base.utm_campaign_agency,
-    touchpoint_base.utm_campaign_gtm,
     touchpoint_base.utm_campaign_language,
     touchpoint_base.utm_campaign_name,
-    touchpoint_base.utm_campaign_region,
-    touchpoint_base.utm_campaign_type,
     touchpoint_base.utm_content,
     touchpoint_base.utm_content_asset_type,
     touchpoint_base.utm_content_industry,
@@ -520,12 +535,18 @@
     touchpoint_base.time_decay_model_weight,
     touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
-  LEFT JOIN touchpoint_base
+  LEFT JOIN dim_date mql_date
+    ON mart_crm_person.mql_date_first_pt = mql_date.date_day
+  LEFT JOIN dim_date inq_date
+    ON mart_crm_person.inquiry_date_pt = inq_date.date_day
+  FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
-  WHERE 
+    AND
     -- Filter to reduce data source size to be accurate from FY24+ 
-    mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
-    mart_crm_person.mql_date_first_pt >= {{ min_date }} 
+    (mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
+    mart_crm_person.mql_date_first_pt >= {{ min_date }} )
+  LEFT JOIN dim_date touchpoint_date
+    ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
 )
 
 , final AS (
@@ -565,7 +586,13 @@
     person_touchpoint_combined.partner_prospect_status,
     person_touchpoint_combined.person_first_country,
     person_touchpoint_combined.is_first_order_initial_mql,
-    person_touchpoint_combined.prospect_share_status,
+    person_touchpoint_combined.is_first_order_person,
+    CASE 
+      WHEN opportunity_base.order_type = '1. New - First Order' 
+        THEN 'First Order'
+      WHEN person_touchpoint_combined.is_first_order_person = TRUE AND opportunity_base.order_type IS NULL
+        THEN 'First Order'
+    ELSE 'Growth' END AS order_type_combined,
     person_touchpoint_combined.marketo_lead_id,
     person_touchpoint_combined.email_domain,
     person_touchpoint_combined.email_hash,
@@ -580,6 +607,7 @@
     person_touchpoint_combined.series_campaign_id,
     person_touchpoint_combined.dim_parent_campaign_id,
     person_touchpoint_combined.campaign_start_date,
+    person_touchpoint_combined.integrated_campaign_type,
     person_touchpoint_combined.bizible_touchpoint_date,
     person_touchpoint_combined.utm_campaign_date,
     person_touchpoint_combined.actual_cost,
@@ -598,20 +626,18 @@
     person_touchpoint_combined.bizible_touchpoint_position,
     person_touchpoint_combined.bizible_touchpoint_type,
     person_touchpoint_combined.budgeted_cost,
-    person_touchpoint_combined.campaign_region,
+    person_touchpoint_combined.integrated_campaign_region,
     person_touchpoint_combined.campaign_sub_region,
+    person_touchpoint_combined.campaign_owner,
+    person_touchpoint_combined.campaign_owner_manager,
     person_touchpoint_combined.channel_partner_name,
     person_touchpoint_combined.crm_person_status,
-    person_touchpoint_combined.devrel_campaign_description,
-    person_touchpoint_combined.devrel_campaign_influence_type,
+    person_touchpoint_combined.mql_sum,
     person_touchpoint_combined.devrel_campaign_type,
-    person_touchpoint_combined.gtm_motion,
+    person_touchpoint_combined.integrated_gtm,
     person_touchpoint_combined.integrated_budget_holder,
     person_touchpoint_combined.is_a_channel_partner_involved,
     person_touchpoint_combined.is_an_alliance_partner_involved,
-    person_touchpoint_combined.keystone_content_name,
-    person_touchpoint_combined.keystone_gitlab_epic,
-    person_touchpoint_combined.keystone_gtm,
     person_touchpoint_combined.keystone_type,
     person_touchpoint_combined.keystone_url_slug,
     person_touchpoint_combined.marketing_review_channel_grouping,
@@ -621,11 +647,8 @@
     person_touchpoint_combined.utm_allptnr,
     person_touchpoint_combined.utm_campaign,
     person_touchpoint_combined.utm_campaign_agency,
-    person_touchpoint_combined.utm_campaign_gtm,
     person_touchpoint_combined.utm_campaign_language,
     person_touchpoint_combined.utm_campaign_name,
-    person_touchpoint_combined.utm_campaign_region,
-    person_touchpoint_combined.utm_campaign_type,
     person_touchpoint_combined.utm_content,
     person_touchpoint_combined.utm_content_asset_type,
     person_touchpoint_combined.utm_content_industry,
@@ -641,6 +664,19 @@
     person_touchpoint_combined.is_mgp_opportunity,
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
+
+    -- INQ date
+    person_touchpoint_combined.inq_fiscal_quarter_name,
+    person_touchpoint_combined.inq_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.inq_day_of_fiscal_year_normalised,
+    -- MQL date
+    person_touchpoint_combined.mql_fiscal_quarter_name,
+    person_touchpoint_combined.mql_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.mql_day_of_fiscal_year_normalised,
+    -- Touchpoint Date
+    person_touchpoint_combined.touchpoint_fiscal_quarter_name,
+    person_touchpoint_combined.touchpoint_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.touchpoint_day_of_fiscal_year_normalised,
   
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,
