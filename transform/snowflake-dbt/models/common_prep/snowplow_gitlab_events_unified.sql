@@ -169,8 +169,6 @@ filtered_source as (
       AND uploaded_at = clean_events.last_uploaded_at
     WHERE app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ get_start_date() }}'
-      AND derived_tstamp < '{{ get_end_date() }}'
       AND
         (
           (
