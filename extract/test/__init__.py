@@ -15,6 +15,7 @@ test_paths = [
     "extract/kantata/src",
     "extract/zip_sandbox/src",
     "extract/hackerone/src",
+    "extract/clickhouse_billing/src",
     "extract/ecosystems/src",
     "extract/mailgun/src",
     "extract/zendesk/src",

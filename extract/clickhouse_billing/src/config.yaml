@@ -1,0 +1,27 @@
+##########################################################################################
+# ClickHouse Billing Configuration                                                       #
+##########################################################################################
+base_url: "https://api.clickhouse.cloud/v1/"
+encoding: "utf-8"
+schema_name: "CLICKHOUSE_BILLING"
+backfill_hours: 24
+overlapping_hours: 0
+snowflake_stage: "clickhouse_billing_stage"
+snowflake_role: "LOADER"
+
+endpoints:
+  - name: "usage_cost"
+    api_url: "organizations/"
+    params: "%s/usageCost?from_date=%s&to_date=%s"
+    table_name: "USAGE_COST"
+
+environment_data:
+  DEV:
+    organization_id: "9b422269-5412-44e3-b628-3a1aaf6ff477"
+    name: "Dedicated Dev"
+  PROD:
+    organization_id: "6810ca8d-8564-4cc6-893a-8c4a340fba7e"
+    name: "Dedicated Prod"
+  GCP:
+    organization_id: "8a0d56e3-d8f0-4e70-80bf-a8bf6ee950bd"
+    name: "GCP Connected GitLab"
