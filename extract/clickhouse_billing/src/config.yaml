@@ -23,5 +23,5 @@ environment_data:
     organization_id: "6810ca8d-8564-4cc6-893a-8c4a340fba7e"
     name: "Dedicated Prod"
   GCP:
-    organization_id: "6810ca8d-8564-4cc6-893a-8c4a340fba7e"
+    organization_id: "8a0d56e3-d8f0-4e70-80bf-a8bf6ee950bd"
     name: "GCP Connected GitLab"
