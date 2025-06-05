@@ -10,11 +10,20 @@
       CASE
         WHEN
           zuora_product_rate_plan_charge_source.charge_tier = 'Not Applicable'
-        THEN 'Not Applicable' 
-        WHEN
-          zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated' -- This allows us to differentiate between GitLab.com and Dedicated delivery type for Ultimate tier
-        THEN CONCAT(zuora_product_rate_plan_charge_source.charge_deployment_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
-        ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
+            THEN 'Not Applicable' 
+        WHEN zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated' -- This allows us to differentiate between GitLab.com and Dedicated delivery type for Ultimate tier
+            THEN CONCAT(zuora_product_rate_plan_charge_source.charge_deployment_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'basic%'
+            THEN 'Basic'
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'plus%'
+            THEN 'Plus'
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'standard%'
+            THEN 'Standard'
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'gold%'
+            THEN 'SaaS - Gold'
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'silver%'
+            THEN 'SaaS - Silver'
+        ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier)
       END                                                           AS product_tier_historical,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_id,
       zuora_product_rate_plan_source.product_rate_plan_id,
