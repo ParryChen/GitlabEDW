@@ -23,6 +23,8 @@
             THEN 'SaaS - Gold'
         WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'silver%'
             THEN 'SaaS - Silver'
+        WHEN LOWER(zuora_product_rate_plan_charge_source.product_rate_plan_charge_name) LIKE 'gitlab enterprise edition%'
+            THEN 'Self-Managed - Starter'
         ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier)
       END                                                           AS product_tier_historical,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_id,
