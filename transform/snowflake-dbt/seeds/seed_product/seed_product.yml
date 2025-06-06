@@ -32,3 +32,4 @@ seeds:
       description: ''
     - name: prep_event_name
       description: ''
+  - name: product_charge_overwrite
