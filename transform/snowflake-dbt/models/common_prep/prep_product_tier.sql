@@ -2,7 +2,7 @@ WITH product_tier_mapping AS (
     
     SELECT DISTINCT 
       product_tier_historical                                   AS product_tier_historical,
-      product_tier_historical                                   AS product_tier,
+      charge_tier                                               AS product_tier,
       charge_delivery_type                                      AS product_delivery_type,
       charge_deployment_type                                    AS product_deployment_type,
       product_ranking       
