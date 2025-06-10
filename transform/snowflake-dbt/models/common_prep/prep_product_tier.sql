@@ -27,7 +27,7 @@ WITH product_tier_mapping AS (
 
     SELECT DISTINCT 
       product_tier_historical,
-      product_tier_historical                                       AS product_tier, -- this is duplicated for historical reasons
+      product_tier,
       product_delivery_type,
       product_deployment_type,
       product_ranking
