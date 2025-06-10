@@ -361,5 +361,6 @@ parse_db:
   script:
     - set +e
     - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
-    - dbtf parse
+    - source /root/.bashrc
+    - dbtf parse --profiles-dir profile --target ci
 
