@@ -9,7 +9,7 @@
 
     SELECT
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_id,
-      zuora_product_rate_plan_source.product_rate_plan_id,
+      zuora_product_rate_plan_charge_source.product_rate_plan_id,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_name,
       COALESCE(product_charge_overwrite.product_tier_historical,
       CASE
@@ -34,7 +34,15 @@
           THEN 1
         ELSE 0
       END)                                                                                                                      AS product_ranking,
-      zuora_product_rate_plan_charge_source.charge_tier,
+      COALESCE(product_charge_overwrite.product_tier_name,
+      CASE
+        WHEN
+          zuora_product_rate_plan_charge_source.charge_tier = 'Not Applicable'
+            THEN 'Not Applicable' 
+        WHEN zuora_product_rate_plan_charge_source.charge_deployment_type = 'Dedicated' -- This allows us to differentiate between GitLab.com and Dedicated delivery type for Ultimate tier
+            THEN CONCAT(zuora_product_rate_plan_charge_source.charge_deployment_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier) 
+        ELSE CONCAT(zuora_product_rate_plan_charge_source.charge_delivery_type, ' - ', zuora_product_rate_plan_charge_source.charge_tier)
+      END)                                                                                                                      AS charge_tier,
       COALESCE(product_charge_overwrite.product_delivery_type, zuora_product_rate_plan_charge_source.charge_delivery_type)      AS charge_delivery_type,
       COALESCE(product_charge_overwrite.product_deployment_type, zuora_product_rate_plan_charge_source.charge_deployment_type)  AS charge_deployment_type,
       COALESCE(product_charge_overwrite.product_category, zuora_product_source.category)                                        AS product_category,

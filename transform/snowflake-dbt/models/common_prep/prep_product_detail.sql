@@ -59,7 +59,7 @@ WITH zuora_product AS (
       zuora_product.sku                                                                 AS product_sku,
       common_product_tier.product_tier_historical                                       AS product_tier_historical,
       common_product_tier.product_tier_historical_short                                 AS product_tier_historical_short,
-      common_product_tier_mapping.product_tier_historical                               AS product_tier_name,
+      common_product_tier_mapping.charge_tier                                           AS product_tier_name,
       common_product_tier.product_tier_name_short                                       AS product_tier_name_short,
       common_product_tier_mapping.charge_delivery_type                                  AS product_delivery_type,
       common_product_tier_mapping.charge_deployment_type                                AS product_deployment_type,
