@@ -357,5 +357,5 @@ parse_db:
   stage: 🛠 dbt Misc
   script:
     - set +e
-    - dbtf parse deps $CI_PROFILE_TARGET
+    - dbtf parse
 
