@@ -50,8 +50,9 @@ SQLFLUFF_DEV_COMMAND=$$(if [ -z "$(FIX)" ]; then echo "lint"; else echo "fix"; f
 SQLFLUFF_DEV_CONFIG=$$(if [ "$(MODE)" = "CI" ] ; then echo "--config .sqlfluff-ci" ; else echo ""; fi)
 
 ## Commands
-DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) $(DBT_DEV_STATE) $(DBT_DEV_VARS)
-DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
+DBT_DEV_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) $(DBT_DEV_STATE) $(DBT_DEV_VARS)
+DBT_DEV_BUILD_CHANGES_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
+DBT_DEV_RUN_CHANGES_COMMAND= dbt $(DBT_DEV_FAIL_FAST) run $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
 DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
 DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_DEV_CHANGES_OPERATORS) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
@@ -82,6 +83,7 @@ help:
 		 - FIX: defaults to false, providing any value will set to true and make possible changes to files \n \
     - safe-check: will check for models downstream of SAFE data not properly tagged \n \
 	- run-grants: runs grants to clone for selected user using varibale GRANT_TO_ROLE \n \
+	- run-changes: similar to build-changes but uses 'run' instead of 'build' (skips tests) with the same parameters
 	 \n \
 	------------------------------------------------------------"
 
@@ -106,11 +108,38 @@ build-changes:
 	@echo Target: $(DBT_DEV_TARGET)
 
 	@echo "\n***** Cloning Selection *******\n"
-	@echo $(DBT_DEV_BUILD_CHANGES_CLONE_COMMAND)
-	@$(DBT_DEV_BUILD_CHANGES_CLONE_COMMAND) || (echo "Error in Clone"; exit 4)
+	@echo $(DBT_DEV_CLONE_COMMAND)
+	@$(DBT_DEV_CLONE_COMMAND) || (echo "Error in Clone"; exit 4)
 	@echo "\n***** Building Selection *******\n"
-	@echo $(DBT_DEV_BUILD_CHANGES_BUILD_COMMAND) 
-	@$(DBT_DEV_BUILD_CHANGES_BUILD_COMMAND) || (echo "Error in Build"; exit 5)
+	@echo $(DBT_DEV_BUILD_CHANGES_COMMAND) 
+	@$(DBT_DEV_BUILD_CHANGES_COMMAND) || (echo "Error in Build"; exit 5)
+
+run-changes:
+	@if [ ! "$(MODE)" = "CI" ]; then (echo "\n***** Fetching Reference *******\n"; "$(DBT_REFERENCE)";) fi;
+
+	@echo "\n***** User Input *******\n"
+	@echo User Selection: $(SELECTION)
+	@echo User Fail Fast: $(FAIL_FAST)
+	@echo User Exclude: $(EXCLUDE)
+	@echo User Full Refresh: $(FULL_REFRESH)
+	@echo User Vars: $(VARS)
+	@echo User Target: $(TARGET)
+	@echo User Downstream: $(DOWNSTREAM)
+
+	@echo "\n***** Resultant Values *******\n"
+	@echo Selection: $(DBT_DEV_SELECTION)
+	@echo Fail Fast: $(DBT_DEV_FAIL_FAST)
+	@echo Exclude: $(DBT_DEV_EXCLUDE)
+	@echo Full Refresh: $(DBT_DEV_FULL_REFRESH)
+	@echo Vars: $(DBT_DEV_VARS)
+	@echo Target: $(DBT_DEV_TARGET)
+
+	@echo "\n***** Cloning Selection *******\n"
+	@echo $(DBT_DEV_CLONE_COMMAND)
+	@$(DBT_DEV_CLONE_COMMAND) || (echo "Error in Clone"; exit 4)
+	@echo "\n***** Running Selection *******\n"
+	@echo $(DBT_DEV_RUN_CHANGES_COMMAND) 
+	@$(DBT_DEV_RUN_CHANGES_COMMAND) || (echo "Error in Run"; exit 6)
 
 lint-models:
 	@echo $(SQLFLUFF_COMMAND)
