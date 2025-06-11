@@ -8050,12 +8050,6 @@ Indicates the reporting segment for base accounts (e.g. 'Base -Large') determine
 
 {% enddocs %}
 
-{% docs is_mid_market_plus %}
-
-Boolean flag indicating if the account is classified as Mid-Market or higher segment.
-
-{% enddocs %}
-
 {% docs report_segment %}
 
 User segment reporting key. Based on `crm_user_sales_segment` from `dim_crm_user_hierarchy`
@@ -9382,32 +9376,26 @@ Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
 
-{% docs duo_core_license_user_count %}
+{% docs is_mid_market_plus %}
 
-The number of users licensed to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.
-
-{% enddocs %}
-
-{% docs duo_core_billable_user_count %}
-
-The number of users billable to Duo Core based on usage patterns. Calculated as Base Billable Users minus Add-on Billable Users. This represents users who are actively using GitLab features and are not counted as billable users for any paid Duo add-on.
+Flag to indicate whether an opportunity or account is in a mid-market or large segment.
 
 {% enddocs %}
 
-{% docs duo_core_utilization_rate %}
+{% docs calculated_base_prospect_region %}
 
-The ratio of Duo Core Billable Users to Duo Core Licensed Users. This metric shows what percentage of eligible users are actively using GitLab features with Duo Core capabilities. Unlike traditional license utilization, this metric uses a different calculation methodology specific to Duo Core's implementation.
-
-{% enddocs %}
-
-{% docs booked_ps_value %}
-
-Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
+Field used for year on year reporting for base opportunity regions.
 
 {% enddocs %}
 
-{% docs target_branch %}
+{% docs is_base_prospect_opportunity_fy25 %}
 
-Branch someone requests to merge changes into.
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for base accounts. 
 
 {% enddocs %}
