@@ -18,7 +18,7 @@ combined_base_prospect_segments AS (
     opportunities.is_mid_market_plus,
     opportunities.dim_crm_account_id,
     opportunities.is_base_prospect_account                AS is_base_prospect_account_fy26,
-    fy25_base_prospects.is_base_prospect_account_fy25,
+    fy25_base_prospects.is_base_prospect_opportunity_fy25,
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
       WHEN opportunities.close_fiscal_year < 2025
@@ -34,13 +34,13 @@ combined_base_prospect_segments AS (
       -- we don't have a BASE role for FY25, so we still need to decide if an opp is in BASE or SMB manually.
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
+        AND fy25_base_prospects.is_base_prospect_opportunity_fy25 = TRUE
         THEN 'BASE' 
          -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
       WHEN opportunities.close_fiscal_year = 2025
         AND opportunities.report_segment = 'SMB' 
-        AND (fy25_base_prospects.is_base_prospect_account_fy25 = FALSE
-          OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
+        AND (fy25_base_prospects.is_base_prospect_opportunity_fy25 = FALSE
+          OR fy25_base_prospects.is_base_prospect_opportunity_fy25 IS NULL)
         THEN 'SMB - MINUS BASE' 
 
     -- fy26 opportunities leverage the report_segment and the base role
@@ -71,7 +71,7 @@ final AS (
     close_fiscal_quarter_name,
     close_fiscal_year,
     is_base_prospect_account_fy26,
-    is_base_prospect_account_fy25,
+    is_base_prospect_opportunity_fy25,
     base_prospect_report_segment_combined,
     is_mid_market_plus
   FROM combined_base_prospect_segments 

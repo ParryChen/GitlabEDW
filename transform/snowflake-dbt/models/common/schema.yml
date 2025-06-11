@@ -6203,8 +6203,8 @@ models:
           description: '{{ doc("vsa_end_date") }}'
         - name: is_mid_market_plus
           description: '{{ doc("is_mid_market_plus") }}'
-        - name: is_base_prospect_account_fy25
-          description: '{{ doc("is_base_prospect_account_fy25") }}'
+        - name: is_base_prospect_opportunity_fy25
+          description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
         - name: calculated_base_prospect_region
           description: '{{ doc("calculated_base_prospect_region") }}'
         - name: base_prospect_report_segment

@@ -165,7 +165,7 @@ final AS (
     it_spend,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), 
       TRUE, 
-      FALSE)                                                              AS is_base_prospect_account_fy25, 
+      FALSE)                                                              AS is_base_prospect_opportunity_fy25, 
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'),
       'BASE',
       report_region)                                                      AS calculated_base_prospect_region_fy25
