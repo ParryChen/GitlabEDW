@@ -9376,6 +9376,12 @@ Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
 
+{% docs booked_ps_value %}
+
+Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
+
+{% enddocs %}
+
 {% docs is_mid_market_plus %}
 
 Flag to indicate whether an opportunity or account is in a mid-market or large segment.
