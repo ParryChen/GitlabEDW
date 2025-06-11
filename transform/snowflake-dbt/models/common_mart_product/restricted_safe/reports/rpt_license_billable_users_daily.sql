@@ -12,6 +12,7 @@
     ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
     ('fct_ping_instance', 'fct_ping_instance'),
     ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
+    ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base'),
     ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
@@ -76,6 +77,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS reporting_date,
     dim_installation_id,
+    is_duo_core_features_enabled,
     duo_pro_purchased_seats                  AS duo_pro_license_users_service_ping,
     duo_pro_assigned_seats                   AS duo_pro_billable_users_service_ping,
     duo_enterprise_purchased_seats           AS duo_enterprise_license_users_service_ping,
@@ -84,14 +86,15 @@ service_ping_base AS (
     duo_amazon_q_assigned_seats              AS duo_amazon_q_billable_users_service_ping
   FROM fct_ping_instance
   WHERE dim_installation_id IS NOT NULL
-    AND (
-      duo_pro_purchased_seats IS NOT NULL
-      OR duo_pro_assigned_seats IS NOT NULL
-      OR duo_enterprise_purchased_seats IS NOT NULL
-      OR duo_enterprise_assigned_seats IS NOT NULL
-      OR duo_amazon_q_purchased_seats IS NOT NULL
-      OR duo_amazon_q_assigned_seats IS NOT NULL
-    )
+    AND COALESCE(
+      duo_pro_purchased_seats,
+      duo_pro_assigned_seats,
+      duo_enterprise_purchased_seats,
+      duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats,
+      is_duo_core_features_enabled
+    ) IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       ping_created_at::DATE,
@@ -218,6 +221,18 @@ dotcom_assignment_base AS (
 
 ),
 
+namespaces_with_duo_core_enabled AS (
+  SELECT DISTINCT
+    dim_date.date_day,
+    dim_namespace_id,
+    is_duo_core_features_enabled
+  FROM gitlab_dotcom_namespace_settings_snapshots_base
+  INNER JOIN dim_date
+    ON dim_date.date_day >= valid_from
+    AND (dim_date.date_day < valid_to OR valid_to IS NULL)
+  WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
+),
+
 dotcom_duo_trials AS (
 
   SELECT DISTINCT
@@ -289,6 +304,12 @@ joined AS (
       zuora_base.namespace_is_internal,
       dotcom_assignment_base.namespace_is_internal
     )::BOOLEAN                                                                 AS namespace_is_internal,
+
+    COALESCE(
+      service_ping_base.is_duo_core_features_enabled,
+      namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
+      FALSE  -- Default to FALSE when not found in either source
+    )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
 
     -- Duo Pro License Users
     COALESCE(
@@ -364,7 +385,6 @@ joined AS (
     service_ping_base.duo_amazon_q_billable_users_service_ping::INT            AS duo_amazon_q_billable_users_service_ping
 
 
-
   FROM zuora_base
   FULL OUTER JOIN seat_link_base
     ON zuora_base.reporting_date = seat_link_base.report_date
@@ -375,6 +395,9 @@ joined AS (
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.reporting_date = dotcom_assignment_base.reporting_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
+  LEFT JOIN namespaces_with_duo_core_enabled
+    ON zuora_base.reporting_date = namespaces_with_duo_core_enabled.date_day 
+    AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
 
 )
 
@@ -384,6 +407,7 @@ SELECT
   joined.dim_namespace_id,
 
   joined.namespace_is_internal,
+  joined.is_duo_core_features_enabled,
 
   CASE
     WHEN EXISTS (
