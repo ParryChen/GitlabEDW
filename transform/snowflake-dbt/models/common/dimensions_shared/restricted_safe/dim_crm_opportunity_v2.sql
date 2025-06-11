@@ -146,7 +146,7 @@ distinct_values AS (
 base_segmentation AS (
   SELECT 
     distinct_values.*,
-    prep_base_prospect_fy25.is_base_prospect_account_fy25,
+    prep_base_prospect_fy25.is_base_prospect_opportunity_fy25,
 
     -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
     -- the pre-calculated base prospect region, otherwise use the 
@@ -155,12 +155,15 @@ base_segmentation AS (
       prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
       prep_crm_user_hierarchy.crm_user_region)                                 AS calculated_base_prospect_region,
 
-    IFF(prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
-      OR (prep_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND prep_crm_account.is_base_prospect_account = TRUE), 
-    TRUE, 
-    FALSE)                                                                     AS is_mid_market_plus,
-
+    IFF(
+      distinct_values.close_fiscal_year >= 2025
+        AND (
+          prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB'
+          OR calculated_base_prospect_region = 'BASE'
+        ),
+      TRUE,
+      FALSE 
+    )                                                                          AS is_mid_market_plus,
     CASE
       -- Base prospect accounts may have old closed lost opps, or old churned customers 
       -- with associated opps. Those are not base.
@@ -310,7 +313,7 @@ final AS (
     vsa_end_date,
 
     -- Base segmentation
-    is_base_prospect_account_fy25,
+    is_base_prospect_opportunity_fy25,
     is_mid_market_plus,
     calculated_base_prospect_region,
     base_prospect_report_segment
