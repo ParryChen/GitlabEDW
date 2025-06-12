@@ -1,7 +1,6 @@
 {{
   config(
     tags=["product", "mnpi_exception"],
-    schema="common_mart_product",
     snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
