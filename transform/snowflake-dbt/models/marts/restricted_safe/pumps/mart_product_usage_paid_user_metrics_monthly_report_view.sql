@@ -1,6 +1,6 @@
 {{
   config(
-    tags=["product"],
+    tags=["product", "mnpi"],
     materialized="view",
     snowflake_warehouse=generate_warehouse_name('XL')
   )
