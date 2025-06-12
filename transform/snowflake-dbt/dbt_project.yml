@@ -1,3 +1,4 @@
+
 # ======
 # Project Details
 # ======
@@ -827,6 +828,12 @@ models:
     marts:
       +materialized: table
 
+      restricted_safe:
+        +schema: restricted_safe_marts
+        +tags: ["safe"]
+        +materialized: table
+        secure: true
+
       arr:
         +schema: restricted_safe_legacy
         +tags: ["safe"]
@@ -844,18 +851,15 @@ models:
         +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
         +schema: pumps
         +materialized: table
+        restricted_safe:
+          +schema: restricted_safe_marts
+          +tags: ["safe"]
+          secure: true
           
       pumps_sensitive:
         +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
         +schema: pumps_sensitive
         +materialized: table
-
-      restricted_safe_pumps:
-        +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
-        +schema: restricted_safe_pumps
-        +tags: ["safe"]
-        +materialized: table
-        secure: true
 
 
 
