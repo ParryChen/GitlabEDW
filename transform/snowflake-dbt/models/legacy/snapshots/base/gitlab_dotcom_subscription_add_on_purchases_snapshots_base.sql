@@ -34,6 +34,8 @@ WITH source AS (
     renamed.quantity,
     renamed.expires_on,
     CASE
+      -- Handle specific cases where upgrades occurred before snapshot creation
+      WHEN renamed.purchase_xid IN ('A-S00017713','A-S00031556','A-S00043856','A-S00078868','A-S00096791','A-S00107013') THEN renamed.updated_at
       -- Fix first snapshot records where valid_from ≠ created_at (e.g., Namespace ID: 83893222)
       -- Ensures valid period starts from actual creation date
       WHEN ROW_NUMBER() OVER (PARTITION BY renamed.namespace_id ORDER BY renamed.updated_at ASC) = 1
