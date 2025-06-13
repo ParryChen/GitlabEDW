@@ -364,5 +364,5 @@ parse_db:
     - source ~/.bashrc
     - export PATH="${PATH}:/usr/local/bin/dbt"
     - echo $PATH
-    - dbtf parse --profiles-dir profile --target ci
+    - /usr/local/bin/dbt parse --profiles-dir profile --target ci
 
