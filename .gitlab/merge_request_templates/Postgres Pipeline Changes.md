@@ -47,6 +47,5 @@ Determine if there is downstream impact. I.e. additional changes to downstream m
 - [ ]  Check before setting to merge
 
 ## Further changes requested
-* [ ] **AUTHOR**: Uncheck all boxes before taking further action.
 
 /label ~"postgres pipeline (pgp)" ~Python
