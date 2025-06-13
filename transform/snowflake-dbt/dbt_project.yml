@@ -617,6 +617,16 @@ models:
         +schema: restricted_safe_common_mart_product
         +tags: ["safe", "product"]
         secure: true
+      +tags: ["product"]
+
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
 
     common_mart_sales:
       +materialized: table
@@ -827,12 +837,6 @@ models:
     # ------------------
     marts:
       +materialized: table
-
-      restricted_safe:
-        +schema: restricted_safe_marts
-        +tags: ["safe"]
-        +materialized: table
-        secure: true
 
       arr:
         +schema: restricted_safe_legacy
