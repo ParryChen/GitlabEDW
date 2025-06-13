@@ -6201,14 +6201,6 @@ models:
           description: '{{ doc("vsa_status") }}'
         - name: vsa_end_date
           description: '{{ doc("vsa_end_date") }}'
-        - name: is_mid_market_plus
-          description: '{{ doc("is_mid_market_plus") }}'
-        - name: is_base_prospect_opportunity_fy25
-          description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
-        - name: calculated_base_prospect_region
-          description: '{{ doc("calculated_base_prospect_region") }}'
-        - name: base_prospect_report_segment
-          description: '{{ doc("base_prospect_report_segment") }}'
     latest_version: 1
     
   - name: dim_crm_command_plan
