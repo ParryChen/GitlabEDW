@@ -361,8 +361,5 @@ parse_db:
   script:
     - set +e
     - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --to /usr/local/bin
-    - source ~/.bashrc
-    - export PATH="${PATH}:/usr/local/bin/dbt"
-    - echo $PATH
-    - /usr/local/bin/dbt parse --profiles-dir profile --target ci
+    - /usr/local/bin/dbt run +dim_date --profiles-dir profile --target ci
 
