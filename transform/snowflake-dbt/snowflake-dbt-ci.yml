@@ -360,9 +360,9 @@ parse_db:
   stage: 🛠 dbt Misc
   script:
     - set +e
-    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --to /usr/local/bin
     - source ~/.bashrc
-    - export PATH="${PATH}:/root/.local/bin"
+    - export PATH="${PATH}:/usr/local/bin/dbt"
     - echo $PATH
     - dbtf parse --profiles-dir profile --target ci
 
