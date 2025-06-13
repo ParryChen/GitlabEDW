@@ -148,13 +148,30 @@ base_segmentation AS (
     distinct_values.*,
     prep_base_prospect_fy25.is_base_prospect_opportunity_fy25,
 
-    -- Base segmentation: If the fiscal year is 2025 for the opportunity use 
-    -- the pre-calculated base prospect region, otherwise use the 
-    -- given crm_user_region from the hierarchy table
-    IFF(distinct_values.close_fiscal_year = 2025, 
-      prep_base_prospect_fy25.calculated_base_prospect_region_fy25, 
-      prep_crm_user_hierarchy.crm_user_region)                                 AS calculated_base_prospect_region,
-
+    /*    
+    BASE segmentation 
+    1. Close FY24 or older: if crm_user_region = BASE  --> 'BASE - OTHER' 
+    2. Close FY25: 
+      - if calculated_base_prospect_region_fy25 = BASE --> 'BASE' 
+      - if crm_user_region = 'BASE' --> 'BASE - OTHER'
+    3. Close FY26+: crm_user_region
+    */
+    CASE
+      WHEN distinct_values.close_fiscal_year <= 2024 
+          AND prep_crm_user_hierarchy.crm_user_region = 'BASE'
+          THEN 'BASE - OTHER'
+      WHEN distinct_values.close_fiscal_year = 2025
+          THEN CASE 
+              WHEN prep_base_prospect_fy25.calculated_base_prospect_region_fy25 = 'BASE'
+                  THEN 'BASE'
+              WHEN prep_crm_user_hierarchy.crm_user_region = 'BASE'
+                  THEN 'BASE - OTHER'
+              ELSE prep_crm_user_hierarchy.crm_user_region
+          END
+      WHEN distinct_values.close_fiscal_year >= 2026
+          THEN prep_crm_user_hierarchy.crm_user_region
+      ELSE prep_crm_user_hierarchy.crm_user_region
+    END                                                                        AS calculated_base_prospect_region,
     IFF(
       distinct_values.close_fiscal_year >= 2025
         AND (
