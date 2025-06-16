@@ -113,7 +113,8 @@
     - if [ ! -z "$RAW_DB" ]; then SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
     - echo $SNOWFLAKE_LOAD_DATABASE
     - dbt deps $CI_PROFILE_TARGET
-    - dbt $DBT_CI_STATEMENT $CI_PROFILE_TARGET || FAILED=true
+    # - dbt $DBT_CI_STATEMENT $CI_PROFILE_TARGET || FAILED=true
+    - dbt run --select snowplow_gitlab_events_unified --vars-file snowflake_benchmarking_vars.yml $CI_PROFILE_TARGET
     - if [ $FAILED ]; then echo "Invocation process failed" && exit 5; fi
 
 
