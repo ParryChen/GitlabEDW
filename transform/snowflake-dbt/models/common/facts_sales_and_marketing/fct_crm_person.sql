@@ -394,8 +394,8 @@ WITH account_dims_mapping AS (
       crm_person.is_high_priority,
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
-      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= crm_person.mql_date_first, TRUE, FALSE), FALSE)                    AS is_worked_after_mql,
-      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= crm_person.inquiry_date, TRUE, FALSE), FALSE)                      AS is_worked_after_inquiry,
+      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= mql_date_first, TRUE, FALSE), FALSE)                    AS is_worked_after_mql,
+      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= inquiry_date, TRUE, FALSE), FALSE)                      AS is_worked_after_inquiry,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
