@@ -454,6 +454,8 @@ WITH account_dims_mapping AS (
       ON bizible_marketing_channel_path_mapping.bizible_marketing_channel_path_name_grouped = bizible_marketing_channel_path.bizible_marketing_channel_path_name
     LEFT JOIN prep_crm_user_hierarchy
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
+    LEFT JOIN crm_sdr_activity_prep
+      ON crm_person.sfdc_record_id=crm_sdr_activity_prep.sfdc_record_id
 
 ), inquiry_base AS (
   
