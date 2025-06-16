@@ -44,15 +44,17 @@ WITH account_dims_mapping AS (
 
     SELECT
       sfdc_record_id,
-      event_date AS activity_date
+      MAX(event_date) AS activity_date
     FROM prep_crm_event
     WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
+    GROUP BY 1
     UNION
     SELECT
       sfdc_record_id,
-      task_completed_date AS activity_date
+      MAX(task_completed_date) AS activity_date
     FROM prep_crm_task
     WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
+    GROUP BY 1
 
 ), crm_person AS (
 
