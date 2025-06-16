@@ -1087,8 +1087,6 @@ models:
         description: '{{ doc("counts_network_policy_forwards") }}'
       - name: usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo
         description: '{{ doc("usage_activity_by_stage_monthly_create_action_monthly_active_users_project_repo") }}'
-      - name: counts.ci_builds
-        description: '{{ doc("counts_ci_builds") }}'
       - name: usage_activity_by_stage.verify.ci_pipeline_config_repository
         description: Count of repositories with CI pipeline configurations within the namespace.
       - name: usage_activity_by_stage_monthly.plan.service_desk_issues
