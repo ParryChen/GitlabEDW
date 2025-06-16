@@ -367,7 +367,7 @@
 
   ), pathfactory_content_type_base AS (
 
-  SELECT DISTINCT 
+  SELECT 
     joined.*,
     LOWER(bizible_form_url) AS bizible_form_url_prep,
     REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
