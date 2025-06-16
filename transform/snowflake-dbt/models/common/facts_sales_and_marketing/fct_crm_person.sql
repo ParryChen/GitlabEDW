@@ -33,7 +33,7 @@ WITH account_dims_mapping AS (
       task_completed_date
     FROM {{ref('prep_crm_task')}}
     LEFT JOIN {{ref('dim_crm_user')}}
-      ON prep_crm_event.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+      ON prep_crm_task.dim_crm_user_id = dim_crm_user.dim_crm_user_id
     WHERE prep_crm_task.is_deleted = 'FALSE'
       AND (dim_crm_user.user_role_name LIKE '%BDR%' 
       OR dim_crm_user.user_role_name LIKE '%SDR%' 
