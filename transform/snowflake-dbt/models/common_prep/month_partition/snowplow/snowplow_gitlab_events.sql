@@ -159,6 +159,7 @@ filtered_source as (
       v_etl,
       v_tracker,
       uploaded_at,
+      is_staging_event,
       'GitLab' AS infra_source
     {% if target.name not in ("prod") -%}
 
@@ -365,12 +366,14 @@ filtered_source as (
       base.v_tracker,
       base.uploaded_at,
       base.infra_source,
-      CASE
-        WHEN app_id = 'gitlab-staging' THEN TRUE
-        WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
-        WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
-        ELSE FALSE
-      END AS is_staging_event,
+      COALESCE(base.is_staging_event, 
+        CASE
+          WHEN app_id = 'gitlab-staging' THEN TRUE
+          WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
+          WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
+          ELSE FALSE
+        END
+      )                                                        AS is_staging_event,
       events_with_flattened_context.web_page_context,
       events_with_flattened_context.has_web_page_context,
       events_with_flattened_context.web_page_id,
