@@ -42,13 +42,7 @@ from kubernetes_helpers import get_affinity, get_toleration
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
-# read model for full-refresh from Airflow Variable
-snowplow_model_to_full_refresh = Variable.get(
-    "SNOWPLOW_MODEL_TO_FULL_REFRESH", default_var="test"
-)
-snowplow_full_refresh_start_date = Variable.get(
-    "SNOWPLOW_FULL_REFRESH_START_DATE", default_var="2021-04-01"
-)
+
 if GIT_BRANCH in ["master", "main"]:
     target = "prod"
 else:
@@ -87,7 +81,7 @@ default_args = {
 
 # Create the DAG
 dag = DAG(
-    "dbt_snowplow_backfill_fct_behavior_model",
+    "dbt_snowplow_benchmark",
     default_args=default_args,
     schedule_interval=None,
     concurrency=2,
@@ -95,34 +89,31 @@ dag = DAG(
 )
 
 
-def generate_dbt_command():
-    json_date = "2026-06-09"
-    var_yaml = (
-        "{'incremental_backfill_date': '''"
-        + json_date
-        + "''','is_backfill': '''TRUE'''}"
-    )
+json_date = "2025-06-09"
+var_yaml = (
+    "{'incremental_backfill_date': '''" + json_date + "''','is_backfill': '''TRUE'''}"
+)
 
-    dbt_generate_command = f"""
-        {dbt_install_deps_nosha_cmd} &&
-        export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_M" &&
-        dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified --vars "{var_yaml}"; ret=$?;
-        python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-        """
+dbt_generate_command = f"""
+    {dbt_install_deps_nosha_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_M" &&
+    dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified --vars "{var_yaml}"; ret=$?;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+    """
 
-    return KubernetesPodOperator(
-        **gitlab_defaults,
-        image=DBT_IMAGE,
-        task_id="dbt-snowplow-backfill",
-        name="dbt-benchmarking",
-        secrets=task_secrets,
-        env_vars=pod_env_vars,
-        arguments=[dbt_generate_command],
-        affinity=get_affinity("dbt"),
-        tolerations=get_toleration("dbt"),
-        dag=dag,
-    )
+snowplow_benchmark_task = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt-snowplow-backfill",
+    name="dbt-benchmarking",
+    secrets=task_secrets,
+    env_vars=pod_env_vars,
+    arguments=[dbt_generate_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
 
 
 dummy_operator = DummyOperator(task_id="start", dag=dag)
-dummy_operator >> generate_dbt_command()
+dummy_operator >> snowplow_benchmark_task
