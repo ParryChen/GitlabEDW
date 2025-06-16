@@ -7,6 +7,53 @@ WITH account_dims_mapping AS (
   SELECT *
   FROM {{ ref('map_crm_account') }}
 
+), prep_crm_event AS (
+
+    SELECT
+      sfdc_record_id,
+      event_date
+    FROM {{ref('prep_crm_event')}}
+    LEFT JOIN {{ref('dim_crm_user')}} event_user_id 
+      ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
+    LEFT JOIN {{ref('dim_crm_user')}}  event_booked_by_id
+      ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
+    WHERE event_user_id.user_role_name LIKE '%BDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%BDR%' 
+      OR event_user_id.user_role_name LIKE '%SDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%SDR%'
+      OR event_user_id.user_role_name LIKE '%XDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%XDR%' 
+      OR event_user_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+      OR event_booked_by_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+
+), prep_crm_task AS (
+
+    SELECT
+      sfdc_record_id,
+      task_completed_date
+    FROM {{ref('prep_crm_task')}}
+    LEFT JOIN {{ref('dim_crm_user')}}
+      ON prep_crm_event.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    WHERE prep_crm_task.is_deleted = 'FALSE'
+      AND (dim_crm_user.user_role_name LIKE '%BDR%' 
+      OR dim_crm_user.user_role_name LIKE '%SDR%' 
+      OR dim_crm_user.user_role_name LIKE '%XDR%' 
+      OR dim_crm_user.user_role_name = 'Inside_Sales_Representatives_Public_Sector')
+
+), crm_sdr_activity_prep AS (
+
+    SELECT
+      sfdc_record_id,
+      event_date AS activity_date
+    FROM prep_crm_event
+    WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
+    UNION
+    SELECT
+      sfdc_record_id,
+      task_completed_date AS activity_date
+    FROM prep_crm_task
+    WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
+
 ), crm_person AS (
 
     SELECT
@@ -347,6 +394,8 @@ WITH account_dims_mapping AS (
       crm_person.is_high_priority,
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
+      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= crm_person.mql_date_first, TRUE, FALSE), FALSE)                    AS is_worked_after_mql,
+      IFNULL(IFF(crm_sdr_activity_prep.activity_date >= crm_person.inquiry_date, TRUE, FALSE), FALSE)                      AS is_worked_after_inquiry,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
