@@ -46,6 +46,4 @@ Determine if there is downstream impact. I.e. additional changes to downstream m
 ## Reviewer Checklist
 - [ ]  Check before setting to merge
 
-## Further changes requested
-
 /label ~"postgres pipeline (pgp)" ~Python
