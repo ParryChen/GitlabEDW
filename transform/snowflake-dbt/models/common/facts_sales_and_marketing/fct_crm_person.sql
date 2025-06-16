@@ -56,6 +56,14 @@ WITH account_dims_mapping AS (
     WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
     GROUP BY 1
 
+), crm_sdr_activity_final AS (
+
+    SELECT
+        sfdc_record_id,
+        MAX(activity_date) AS activity_date
+    FROM crm_sdr_activity_prep
+    GROUP BY 1
+
 ), crm_person AS (
 
     SELECT
@@ -396,8 +404,8 @@ WITH account_dims_mapping AS (
       crm_person.is_high_priority,
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
-      IFF(crm_sdr_activity_prep.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql,
-      IFF(crm_sdr_activity_prep.activity_date >= inquiry_date, TRUE, FALSE)                     AS is_worked_after_inquiry,
+      IFF(crm_sdr_activity_final.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql,
+      IFF(crm_sdr_activity_final.activity_date >= inquiry_date, TRUE, FALSE)                     AS is_worked_after_inquiry,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
@@ -456,8 +464,8 @@ WITH account_dims_mapping AS (
       ON bizible_marketing_channel_path_mapping.bizible_marketing_channel_path_name_grouped = bizible_marketing_channel_path.bizible_marketing_channel_path_name
     LEFT JOIN prep_crm_user_hierarchy
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
-    LEFT JOIN crm_sdr_activity_prep
-      ON crm_person.sfdc_record_id=crm_sdr_activity_prep.sfdc_record_id
+    LEFT JOIN crm_sdr_activity_final
+      ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
 
 ), inquiry_base AS (
   
