@@ -30,6 +30,12 @@ def get_metrics_definition_test_dict():
             "data_source": "database",
             "performance_indicator_type": [],
         },
+        "counts.assignee_lists": {"data_source": "database", "milestone": "<13.9"},
+        "counts.ci_builds": {"data_source": "database", "milestone": "<13.9"},
+        "counts.ci_internal_pipelines": {
+            "data_source": "database",
+            "milestone": "<13.9",
+        },
         "counts.package_events_i_package_delete_package_by_deploy_token": {
             "data_source": "redis",
             "milestone": "<13.9",
