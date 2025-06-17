@@ -352,6 +352,7 @@ install_fusion:
     - cat /root/.bashrc
     - export PATH="$PATH:/root/.local/bin"
     - alias dbtf=/root/.local/bin/dbt
+    - alias
     - dbtf parse
   when: manual
   only:
