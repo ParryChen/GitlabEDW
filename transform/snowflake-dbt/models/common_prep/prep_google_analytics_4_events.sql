@@ -103,7 +103,7 @@ classified AS (
 -- Add surrogate key in final step
 final AS (
 
-    SELECT 
+    SELECT DISTINCT
         classified.*,
         {{ dbt_utils.generate_surrogate_key(['ga_session_id','user_pseudo_id','event_timestamp','event_name','variant__items','engagement_time_msec','variant__event_params','variant__user_properties'])}} AS ga_4_event_primary_key
     FROM classified
