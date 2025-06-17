@@ -349,6 +349,7 @@ install_fusion:
     - set +e
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+    - cat /root/.bashrc
   when: manual
   only:
     refs:
