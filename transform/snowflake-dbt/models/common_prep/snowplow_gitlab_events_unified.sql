@@ -497,3 +497,4 @@ filtered_source as (
 
 SELECT *
 FROM unnested_unstruct
+ORDER BY event, derived_tstamp::DATE
