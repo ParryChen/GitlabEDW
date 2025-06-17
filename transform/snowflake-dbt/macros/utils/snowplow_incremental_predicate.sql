@@ -1,4 +1,4 @@
-{% macro snowplow_incremental_predicates() %}
+{% macro snowplow_incremental_predicate() %}
   {% if var('incremental_backfill_date', none) is not none %}
     {{ return([
       "DBT_INTERNAL_DEST.derived_tstamp > " + var('incremental_backfill_date'),

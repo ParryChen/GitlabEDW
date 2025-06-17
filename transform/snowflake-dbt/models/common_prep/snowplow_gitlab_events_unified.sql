@@ -5,7 +5,7 @@
     "cluster_by": ['event', 'derived_tstamp::DATE'],
     "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL'),
-    "incremental_predicates": snowplow_incremental_predicates()
+    "incremental_predicates": snowplow_incremental_predicate()
   })
 }}
 
