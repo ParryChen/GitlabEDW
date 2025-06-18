@@ -88,18 +88,25 @@ dag = DAG(
     catchup=False,
 )
 
-
-json_date = "2025-06-09"
-var_yaml = (
-    "{'incremental_backfill_date': '''" + json_date + "''','is_backfill': '''TRUE'''}"
-)
-
+# incremental
 dbt_generate_command = f"""
     {dbt_install_deps_nosha_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
-    dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified --vars "{var_yaml}"; ret=$?;
+    dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified ; ret=$?;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
     """
+
+# monthly_refresh
+# json_date = "2025-04-01"
+# var_yaml = (
+#     "{'incremental_backfill_date': '''" + json_date + "''','is_backfill': '''TRUE'''}"
+# )
+# dbt_generate_command = f"""
+#     {dbt_install_deps_nosha_cmd} &&
+#     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
+#     dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified --vars "{var_yaml}"; ret=$?;
+#     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+#     """
 
 snowplow_benchmark_task = KubernetesPodOperator(
     **gitlab_defaults,
