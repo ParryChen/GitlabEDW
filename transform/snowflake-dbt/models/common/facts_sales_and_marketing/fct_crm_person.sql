@@ -466,6 +466,7 @@ WITH account_dims_mapping AS (
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
     LEFT JOIN crm_sdr_activity_final
       ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+        AND crm_person.sfdc_record_id LIKE '003%'
 
 ), inquiry_base AS (
   
