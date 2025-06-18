@@ -13,9 +13,9 @@ WITH account_dims_mapping AS (
       sfdc_record_id,
       event_date
     FROM {{ref('prep_crm_event')}}
-    LEFT JOIN {{ref('dim_crm_user')}} event_user_id 
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}} event_user_id 
       ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
-    LEFT JOIN {{ref('dim_crm_user')}}  event_booked_by_id
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
     WHERE event_user_id.user_role_name LIKE '%BDR%' 
       OR event_booked_by_id.user_role_name LIKE '%BDR%' 
@@ -32,13 +32,13 @@ WITH account_dims_mapping AS (
       sfdc_record_id,
       task_completed_date
     FROM {{ref('prep_crm_task')}}
-    LEFT JOIN {{ref('dim_crm_user')}}
-      ON prep_crm_task.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}
+      ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
     WHERE prep_crm_task.is_deleted = 'FALSE'
-      AND (dim_crm_user.user_role_name LIKE '%BDR%' 
-      OR dim_crm_user.user_role_name LIKE '%SDR%' 
-      OR dim_crm_user.user_role_name LIKE '%XDR%' 
-      OR dim_crm_user.user_role_name = 'Inside_Sales_Representatives_Public_Sector')
+      AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
+      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
+      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
+      OR dim_crm_user_daily_snapshot.user_role_name = 'Inside_Sales_Representatives_Public_Sector')
 
 ), crm_sdr_activity_prep AS (
 
