@@ -103,7 +103,7 @@ dbt_generate_command = f"""
 # )
 # dbt_generate_command = f"""
 #     {dbt_install_deps_nosha_cmd} &&
-#     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
+#     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_4XL" &&
 #     dbt run --profiles-dir profile --target {target} --models snowplow_gitlab_events_unified --vars "{var_yaml}"; ret=$?;
 #     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 #     """
