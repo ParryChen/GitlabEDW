@@ -14,7 +14,7 @@ WITH namespaces AS (
   SELECT 
     user_id,
     setup_for_company
-  FROM {{ref('gitlab_dotcom_user_preferences')}}
+  FROM {{ref('prep_user')}}
 
 ), memberships AS (
 
@@ -32,7 +32,7 @@ WITH namespaces AS (
     last_name,
     users_name,
     notification_email
-  FROM {{ref('gitlab_dotcom_users_xf')}}
+  FROM {{ref('prep_user')}}
 
 ), dim_marketing_contact AS (
 

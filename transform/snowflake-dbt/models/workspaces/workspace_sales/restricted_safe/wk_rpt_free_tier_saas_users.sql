@@ -10,9 +10,9 @@ mart_product_usage_free_user_metrics_monthly AS (
 
 ),
 
-gitlab_dotcom_users_xf AS (
+prep_user AS (
 
-  SELECT * FROM {{ ref('gitlab_dotcom_users_xf') }}
+  SELECT * FROM {{ ref('prep_user') }}
 
 ),
 
@@ -100,7 +100,7 @@ active_namespaces AS (
   FROM dim_namespace AS n
   INNER JOIN mart_product_usage_free_user_metrics_monthly AS u
     ON n.dim_namespace_id = u.dim_namespace_id
-  LEFT JOIN gitlab_dotcom_users_xf AS users
+  LEFT JOIN prep_user AS users
     ON n.creator_id = users.user_id
   LEFT JOIN dim_marketing_contact_no_pii AS mc
     ON users.user_id = mc.gitlab_dotcom_user_id

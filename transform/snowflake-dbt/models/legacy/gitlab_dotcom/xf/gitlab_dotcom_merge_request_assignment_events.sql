@@ -7,7 +7,7 @@ WITH users AS (
     SELECT
       user_id,
       user_name
-    FROM {{ ref('gitlab_dotcom_users') }} users
+    FROM {{ ref('prep_user') }} users
     WHERE {{ filter_out_blocked_users('users', 'user_id') }}
 
 ), notes AS (
