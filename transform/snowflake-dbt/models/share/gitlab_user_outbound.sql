@@ -14,7 +14,7 @@ WITH namespaces AS (
   SELECT 
     user_id,
     setup_for_company
-  FROM {{ref('prep_user')}}
+  FROM {{ref('gitlab_dotcom_user_details_source')}}
 
 ), memberships AS (
 
