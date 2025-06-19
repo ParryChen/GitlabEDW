@@ -245,17 +245,6 @@ models:
       - name: ci_build_project_id
         description: Join on project_id to legacy.gitlab_dotcom_projects_xf to be able to get tier (namespace_plan_title) and paid state (namespace_plan_is_paid). Note that there are ongoing improvements to better trace accurate tier and payment at specific dates and times and this recommendation may change as a result.
 
-  - name: gitlab_dotcom_users_xf
-    description: '{{ doc("gitlab_dotcom_users_xf") }}'
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-          - unique
-      - name: days_active
-        description: days between user creation and last activity
-      - name: account_age_cohort
-        description: cohorting of time between last dbt run and user creation date.    
   - name: gitlab_dotcom_users_blocked_xf
     description: '{{ doc("gitlab_dotcom_users_blocked_xf") }}'
     columns:
