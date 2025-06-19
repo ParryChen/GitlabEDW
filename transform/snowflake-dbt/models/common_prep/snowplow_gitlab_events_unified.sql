@@ -205,7 +205,7 @@ filtered_source as (
     {% if is_incremental() %}
 
       AND derived_tstamp > (SELECT MAX({{ var('incremental_backfill_date', 'derived_tstamp') }})::varchar FROM {{ this }})
-      AND derived_tstamp <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'derived_tstamp') }})::varchar )  FROM {{ this }})
+      AND derived_tstamp <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'derived_tstamp') }}) )::varchar  FROM {{ this }})
 
     {% endif %}
 
