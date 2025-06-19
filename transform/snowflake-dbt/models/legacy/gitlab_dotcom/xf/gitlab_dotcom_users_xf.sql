@@ -20,10 +20,10 @@ WITH customers AS (
 , users AS (
 
     SELECT
-      {{ dbt_utils.star(from=ref('gitlab_dotcom_users')) }},
+      {{ dbt_utils.star(from=ref('prep_user')) }},
       created_at        AS user_created_at,
       updated_at        AS user_updated_at
-    FROM {{ ref('gitlab_dotcom_users') }}
+    FROM {{ ref('prep_user') }}
 
 )
 

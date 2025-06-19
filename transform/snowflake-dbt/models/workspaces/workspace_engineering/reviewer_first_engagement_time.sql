@@ -12,7 +12,7 @@ internal_merge_request_diffs AS (
 ),
 gitlab_dotcom_users AS (
     SELECT *
-    FROM {{ ref('gitlab_dotcom_users') }}
+    FROM {{ ref('prep_user') }}
 ),
 dim_user AS (
     SELECT *

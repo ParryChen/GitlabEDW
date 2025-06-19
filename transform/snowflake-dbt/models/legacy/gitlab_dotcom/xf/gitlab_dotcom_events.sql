@@ -33,7 +33,7 @@ WITH source AS (
 ), users AS (
 
     SELECT *
-    FROM {{ ref('gitlab_dotcom_users') }} users
+    FROM {{ ref('prep_user') }} users
     WHERE {{ filter_out_blocked_users('users', 'user_id') }}
 
 ), joined AS (

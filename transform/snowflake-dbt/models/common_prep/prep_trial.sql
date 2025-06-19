@@ -7,7 +7,7 @@
     ('customers', 'customers_db_customers_source'),
     ('namespaces', 'gitlab_dotcom_namespaces'),
     ('orders_snapshots', 'customers_db_orders_snapshots_base'),
-    ('users', 'gitlab_dotcom_users')
+    ('users', 'prep_user')
 
 
 ]) }},
