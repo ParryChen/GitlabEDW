@@ -135,4 +135,3 @@ run-grants:
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
 
 	
-
