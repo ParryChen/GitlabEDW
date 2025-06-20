@@ -8,7 +8,7 @@ WITH prep_user AS (
 
   SELECT
     --surrogate_key
-    dim_user_sk,
+    dim_user_sk, 
 
     --natural_key
     user_id,
