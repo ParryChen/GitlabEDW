@@ -55,18 +55,7 @@ WITH customers AS (
 , joined AS (
   SELECT
     users.*,
-    TIMESTAMPDIFF(DAYS, user_created_at, last_activity_on)                       AS days_active,
-    TIMESTAMPDIFF(DAYS, user_created_at, CURRENT_TIMESTAMP(2))                   AS account_age,
-    CASE
-      WHEN account_age <= 1 THEN '1 - 1 day or less'
-      WHEN account_age <= 7 THEN '2 - 2 to 7 days'
-      WHEN account_age <= 14 THEN '3 - 8 to 14 days'
-      WHEN account_age <= 30 THEN '4 - 15 to 30 days'
-      WHEN account_age <= 60 THEN '5 - 31 to 60 days'
-      WHEN account_age > 60 THEN '6 - Over 60 days'
-    END                                                                           AS account_age_cohort,
-
-    highest_paid_subscription_plan.highest_paid_subscription_plan_id,
+    days_from_account_creation_to_last_activity                                  AS days_active,
     highest_paid_subscription_plan.highest_paid_subscription_plan_is_paid         AS is_paid_user,
     highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
     highest_paid_subscription_plan.highest_paid_subscription_ultimate_parent_id,
