@@ -12,7 +12,7 @@ mart_product_usage_free_user_metrics_monthly AS (
 
 gitlab_dotcom_users_xf AS (
 
-  SELECT * FROM {{ ref('gitlab_dotcom_users_xf') }}
+  SELECT * FROM {{ ref('gitlab_dotcom_users_source') }}
 
 ),
 
