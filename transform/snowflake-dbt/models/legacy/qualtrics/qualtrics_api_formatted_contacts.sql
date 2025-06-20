@@ -7,7 +7,7 @@
 WITH users AS (
 
     SELECT *
-    FROM {{ ref('prep_user') }}
+    FROM {{ ref('gitlab_dotcom_users_source') }}
 
 ), highest_subscription_plan AS (
 
