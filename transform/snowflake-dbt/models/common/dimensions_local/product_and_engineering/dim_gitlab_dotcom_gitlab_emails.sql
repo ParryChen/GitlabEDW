@@ -10,7 +10,7 @@ WITH gitlab_dotcom_members AS (
     SELECT *,
       SPLIT_PART(notification_email,'@', 0) AS notification_email_handle,
       {{include_gitlab_email(column_name)}} AS include_notification_email
-    FROM {{ref('gitlab_dotcom_users')}} 
+    FROM {{ref('gitlab_dotcom_users_source')}} 
 
 ), sheetload_infrastructure_gitlab_employee AS (
 

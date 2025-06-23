@@ -32,7 +32,7 @@ WITH members AS ( -- direct group and project members
 ), users AS (
 
     SELECT *
-    FROM {{ ref('gitlab_dotcom_users') }}
+    FROM {{ ref('gitlab_dotcom_users_source') }}
 
 ), projects AS (
 
