@@ -342,6 +342,7 @@ final AS (
     -- Base segmentation
     is_base_prospect_opportunity_fy25,
     is_mid_market_plus,
+    is_mid_market_plus_calculated,
     calculated_base_prospect_region,
     base_prospect_report_segment
   FROM base_segmentation
