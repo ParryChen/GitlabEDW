@@ -21,3 +21,4 @@ sources:
       - name: gitlab_feature_usage
       - name: gitlab_user_details
       - name: gitlab_event_details
+      - name: gitlab_user_licenses_details
