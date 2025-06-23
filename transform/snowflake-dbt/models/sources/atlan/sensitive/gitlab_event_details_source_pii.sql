@@ -10,9 +10,8 @@ WITH source AS (
       enrichment_event::VARCHAR        AS enrichment_event,
       link::VARCHAR          AS link,
       account_name::VARCHAR                AS account_name,
-      email::VARCHAR        AS email,
-      username::VARCHAR          AS username,
       role::VARCHAR                AS role,
+      user_id::VARCHAR             AS user_id,
       event_count::INT             AS event_count
       
     FROM source
