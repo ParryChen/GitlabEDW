@@ -124,14 +124,6 @@ models:
           description: "Name of the organization or workspace the user belongs to."
           data_tests:
             - not_null
-        - name: email
-          description: "Email address of the user who performed the enrichment action."
-          data_tests:
-            - not_null
-        - name: username
-          description: "Platform-specific username of the contributing user."
-          data_tests:
-            - not_null
         - name: role
           description: "User's role within the platform (e.g., Admin, Member, Guest)."
           data_tests:
@@ -140,3 +132,7 @@ models:
           description: "Number of enrichment events aggregated in the same context (timestamp + user + asset)."
           data_tests:
             - not_null
+        - name: user_id
+          description: "A unique identifier for the user."
+          data_tests:
+           - not_null
