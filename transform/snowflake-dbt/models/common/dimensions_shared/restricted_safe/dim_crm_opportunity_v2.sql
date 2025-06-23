@@ -172,6 +172,16 @@ base_segmentation AS (
           THEN prep_crm_user_hierarchy.crm_user_region
       ELSE prep_crm_user_hierarchy.crm_user_region
     END                                                                        AS calculated_base_prospect_region,
+    CASE
+      WHEN distinct_values.close_fiscal_year <= 2025
+          AND prep_crm_user_hierarchy.crm_user_geo IN ('AMER', 'EMEA', 'APJ')
+          THEN TRUE
+      WHEN distinct_values.close_fiscal_year >= 2026
+          AND (prep_crm_user_hierarchy.crm_user_geo IN ('AMER', 'EMEA', 'APJ') 
+            OR prep_crm_user_hierarchy.crm_user_region = 'BASE')
+          THEN TRUE
+      ELSE FALSE
+    END                                                                        AS is_mid_market_plus,
     IFF(
       distinct_values.close_fiscal_year >= 2025
         AND (
@@ -180,7 +190,7 @@ base_segmentation AS (
         ),
       TRUE,
       FALSE 
-    )                                                                          AS is_mid_market_plus,
+    )                                                                          AS is_mid_market_plus_calculated,
     CASE
       -- Base prospect accounts may have old closed lost opps, or old churned customers 
       -- with associated opps. Those are not base.

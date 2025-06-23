@@ -16,6 +16,7 @@ combined_base_prospect_segments AS (
     opportunities.close_fiscal_quarter_name,
     opportunities.report_segment,
     opportunities.is_mid_market_plus,
+    opportunities.is_mid_market_plus_calculated,
     opportunities.dim_crm_account_id,
     opportunities.is_base_prospect_account                AS is_base_prospect_account_fy26,
     fy25_base_prospects.is_base_prospect_opportunity_fy25,
@@ -73,7 +74,8 @@ final AS (
     is_base_prospect_account_fy26,
     is_base_prospect_opportunity_fy25,
     base_prospect_report_segment_combined,
-    is_mid_market_plus
+    is_mid_market_plus,
+    is_mid_market_plus_calculated
   FROM combined_base_prospect_segments 
 
 )
