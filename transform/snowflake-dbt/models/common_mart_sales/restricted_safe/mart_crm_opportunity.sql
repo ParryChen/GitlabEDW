@@ -206,6 +206,7 @@ final as (
     dim_crm_opportunity.base_prospect_report_segment,
     dim_crm_opportunity.calculated_base_prospect_region, 
     dim_crm_opportunity.is_mid_market_plus,
+    dim_crm_opportunity.is_mid_market_plus_calculated,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
