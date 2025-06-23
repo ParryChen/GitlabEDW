@@ -93,6 +93,9 @@ gitlab-org/prometheus-client-mmap,3362933
 gitlab-org/prometheus-storage-migrator,4949400
 gitlab-org/protect/general,26076251
 gitlab-org/release-tools,430285
+gitlab-org/rust/gitalisk,69069538,@mnohr
+gitlab-org/rust/gitlab-code-parser,69095259,@mnohr
+gitlab-org/rust/knowledge-graph,69095239,@mnohr
 gitlab-org/security-products/analyzers/bundler-audit,9358979,@thiagocsf
 gitlab-org/security-products/analyzers/eslint,10476326, @amarpatel
 gitlab-org/security-products/analyzers/find-sec-bugs-groovy,7795571
