@@ -136,3 +136,25 @@ models:
           description: "A unique identifier for the user."
           data_tests:
            - not_null
+
+    - name: gitlab_user_licenses_details_source_pii
+      description: "This table shows the current licenses assignment details."
+      columns:
+        - name: date
+          description: "Date on which the user and license values were recorded."
+          data_tests:
+            - not_null
+        - name: doamin
+          description: "gitlab.atlan.com"
+          data_tests:
+            - not_null
+        - name: event_name
+          description: "Either enabled_user_count_by_role or licenses_count_by_role for assigned licenses and total licenses respectively"
+          data_tests:
+            - not_null
+        - name: event_value
+          description: "JSON storing role wise values for the respective event_names"
+          data_tests:
+            - not_null
+
+           
