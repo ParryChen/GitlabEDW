@@ -144,7 +144,7 @@ models:
           description: "Date on which the user and license values were recorded."
           data_tests:
             - not_null
-        - name: doamin
+        - name: domain
           description: "gitlab.atlan.com"
           data_tests:
             - not_null
