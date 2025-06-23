@@ -36,7 +36,7 @@ WITH project_created AS (
     {{ dbt_utils.generate_surrogate_key(['event_date', 'event_type', 'user_id']) }}
                                AS event_surrogate_key
 
-  FROM {{ref('gitlab_dotcom_users_xf')}}
+  FROM {{ref('prep_user')}}
   WHERE created_at >= '2015-01-01'
 
 )

@@ -32,7 +32,7 @@ WITH namespaces AS (
     last_name,
     users_name,
     notification_email
-  FROM {{ref('gitlab_dotcom_users_xf')}}
+  FROM {{ref('gitlab_dotcom_users_source')}}
 
 ), dim_marketing_contact AS (
 

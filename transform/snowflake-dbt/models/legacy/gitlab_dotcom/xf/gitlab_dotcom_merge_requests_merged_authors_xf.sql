@@ -26,7 +26,7 @@ WITH merge_requests AS (
     SELECT
       user_id,
       user_name
-    FROM {{ ref('gitlab_dotcom_users_xf')}}
+    FROM {{ ref('prep_user')}}
 
 ), joined_to_mr AS (
 
