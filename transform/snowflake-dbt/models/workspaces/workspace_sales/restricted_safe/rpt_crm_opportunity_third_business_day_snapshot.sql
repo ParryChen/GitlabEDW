@@ -407,7 +407,7 @@ SELECT
   ROW_NUMBER() OVER (
     PARTITION BY combined_opportunities.dim_crm_opportunity_id 
     ORDER BY combined_opportunities.close_date DESC
-  )                                                                                                                                       AS opp_row_num,
+  )                                                                                                                                      AS opp_row_num,
   combined_opportunities.sales_accepted_date,
   combined_opportunities.sales_accepted_fiscal_quarter_name,
   stage_1_date.day_of_fiscal_quarter_normalised                                                                                          AS sao_day_of_fiscal_quarter,
@@ -591,7 +591,7 @@ SELECT
       AND combined_opportunities.is_booked_net_arr = TRUE
       THEN combined_opportunities.net_arr
   END                                                                                                                                     AS first_order_booked_net_arr,
-  IFF(opp_row_num = 1, combined_opportunities.net_arr, 0)                                                                                 AS net_arr_live,
+  IFF(opp_row_num = 1, combined_opportunities.net_arr_live, 0)                                                                            AS net_arr_live,
   combined_opportunities.net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_3
