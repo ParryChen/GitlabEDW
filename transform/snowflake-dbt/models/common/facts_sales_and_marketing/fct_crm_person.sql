@@ -7,7 +7,7 @@ WITH account_dims_mapping AS (
   SELECT *
   FROM {{ ref('map_crm_account') }}
 
-), prep_crm_event AS (
+), prep_crm_event_with_isr AS (
 
     SELECT
       sfdc_record_id,
@@ -25,8 +25,39 @@ WITH account_dims_mapping AS (
       OR event_booked_by_id.user_role_name LIKE '%XDR%' 
       OR event_user_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
       OR event_booked_by_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+      OR event_user_id.title LIKE '%BDR%' 
+      OR event_booked_by_id.title LIKE '%BDR%' 
+      OR event_user_id.title LIKE '%SDR%' 
+      OR event_booked_by_id.title LIKE '%SDR%'
+      OR event_user_id.title LIKE '%XDR%' 
+      OR event_booked_by_id.title LIKE '%XDR%' 
+      OR event_user_id.title = 'Inside_Sales_Representatives_Public_Sector'
+      OR event_booked_by_id.title = 'Inside_Sales_Representatives_Public_Sector'
 
-), prep_crm_task AS (
+), prep_crm_event_without_isr AS (
+
+    SELECT
+      sfdc_record_id,
+      event_date
+    FROM {{ref('prep_crm_event')}}
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}} event_user_id 
+      ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
+      ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
+    WHERE event_user_id.user_role_name LIKE '%BDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%BDR%' 
+      OR event_user_id.user_role_name LIKE '%SDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%SDR%'
+      OR event_user_id.user_role_name LIKE '%XDR%' 
+      OR event_booked_by_id.user_role_name LIKE '%XDR%'
+      OR event_user_id.title LIKE '%BDR%' 
+      OR event_booked_by_id.title LIKE '%BDR%' 
+      OR event_user_id.title LIKE '%SDR%' 
+      OR event_booked_by_id.title LIKE '%SDR%'
+      OR event_user_id.title LIKE '%XDR%' 
+      OR event_booked_by_id.title LIKE '%XDR%' 
+
+), prep_crm_task_with_isr AS (
 
     SELECT
       sfdc_record_id,
@@ -38,31 +69,132 @@ WITH account_dims_mapping AS (
       AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
       OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
       OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
-      OR dim_crm_user_daily_snapshot.user_role_name = 'Inside_Sales_Representatives_Public_Sector')
+      OR dim_crm_user_daily_snapshot.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+      OR dim_crm_user_daily_snapshot.title LIKE '%BDR%' 
+      OR dim_crm_user_daily_snapshot.title LIKE '%SDR%' 
+      OR dim_crm_user_daily_snapshot.title LIKE '%XDR%' 
+      OR dim_crm_user_daily_snapshot.title = 'Inside_Sales_Representatives_Public_Sector')
 
-), crm_sdr_activity_prep AS (
+), prep_crm_task_without_isr AS (
+
+    SELECT
+      sfdc_record_id,
+      task_completed_date
+    FROM {{ref('prep_crm_task')}}
+    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}
+      ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
+    WHERE prep_crm_task.is_deleted = 'FALSE'
+      AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
+      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
+      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
+      OR dim_crm_user_daily_snapshot.title LIKE '%BDR%' 
+      OR dim_crm_user_daily_snapshot.title LIKE '%SDR%' 
+      OR dim_crm_user_daily_snapshot.title LIKE '%XDR%')
+
+), crm_sdr_activity_prep_with_isr AS (
 
     SELECT
       sfdc_record_id,
       MAX(event_date) AS activity_date
-    FROM prep_crm_event
+    FROM prep_crm_event_with_isr
     WHERE event_date BETWEEN '2023-01-01' AND CURRENT_DATE
     GROUP BY 1
     UNION
     SELECT
       sfdc_record_id,
       MAX(task_completed_date) AS activity_date
-    FROM prep_crm_task
+    FROM prep_crm_task_with_isr
     WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
     GROUP BY 1
 
-), crm_sdr_activity_final AS (
+), crm_sdr_activity_prep_without_isr AS (
+
+    SELECT
+      sfdc_record_id,
+      MAX(event_date) AS activity_date
+    FROM prep_crm_event_without_isr
+    WHERE event_date BETWEEN '2023-01-01' AND CURRENT_DATE
+    GROUP BY 1
+    UNION
+    SELECT
+      sfdc_record_id,
+      MAX(task_completed_date) AS activity_date
+    FROM prep_crm_task_without_isr
+    WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
+    GROUP BY 1
+
+), crm_sdr_activity_final_with_isr AS (
 
     SELECT
         sfdc_record_id,
         MAX(activity_date) AS activity_date
-    FROM crm_sdr_activity_prep
+    FROM crm_sdr_activity_prep_with_isr
     GROUP BY 1
+
+), crm_sdr_activity_final_without_isr AS (
+
+    SELECT
+        sfdc_record_id,
+        MAX(activity_date) AS activity_date
+    FROM crm_sdr_activity_prep_without_isr
+    GROUP BY 1
+
+-- ), prep_crm_event AS (
+
+--     SELECT
+--       sfdc_record_id,
+--       event_date
+--     FROM {{ref('prep_crm_event')}}
+--     LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}} event_user_id 
+--       ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
+--     LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
+--       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
+--     WHERE event_user_id.user_role_name LIKE '%BDR%' 
+--       OR event_booked_by_id.user_role_name LIKE '%BDR%' 
+--       OR event_user_id.user_role_name LIKE '%SDR%' 
+--       OR event_booked_by_id.user_role_name LIKE '%SDR%'
+--       OR event_user_id.user_role_name LIKE '%XDR%' 
+--       OR event_booked_by_id.user_role_name LIKE '%XDR%' 
+--       OR event_user_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+--       OR event_booked_by_id.user_role_name = 'Inside_Sales_Representatives_Public_Sector'
+
+-- ), prep_crm_task AS (
+
+--     SELECT
+--       sfdc_record_id,
+--       task_completed_date
+--     FROM {{ref('prep_crm_task')}}
+--     LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}
+--       ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
+--     WHERE prep_crm_task.is_deleted = 'FALSE'
+--       AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
+--       OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
+--       OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
+--       OR dim_crm_user_daily_snapshot.user_role_name = 'Inside_Sales_Representatives_Public_Sector')
+
+-- ), crm_sdr_activity_prep AS (
+
+--     SELECT
+--       sfdc_record_id,
+--       MAX(event_date) AS activity_date
+--     FROM prep_crm_event
+--     WHERE event_date BETWEEN '2023-01-01' AND CURRENT_DATE
+--     GROUP BY 1
+--     UNION
+--     SELECT
+--       sfdc_record_id,
+--       MAX(task_completed_date) AS activity_date
+--     FROM prep_crm_task
+--     WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
+--     GROUP BY 1
+
+-- ), crm_sdr_activity_final AS (
+
+--     SELECT
+--         sfdc_record_id,
+--         MAX(activity_date) AS activity_date
+--     FROM crm_sdr_activity_prep
+--     GROUP BY 1
 
 ), crm_person AS (
 
@@ -404,8 +536,8 @@ WITH account_dims_mapping AS (
       crm_person.is_high_priority,
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
-      IFF(crm_sdr_activity_final.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql,
-      IFF(crm_sdr_activity_final.activity_date >= inquiry_date, TRUE, FALSE)                     AS is_worked_after_inquiry,
+      -- IFF(crm_sdr_activity_final.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql,
+      -- IFF(crm_sdr_activity_final.activity_date >= inquiry_date, TRUE, FALSE)                     AS is_worked_after_inquiry,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
@@ -464,9 +596,9 @@ WITH account_dims_mapping AS (
       ON bizible_marketing_channel_path_mapping.bizible_marketing_channel_path_name_grouped = bizible_marketing_channel_path.bizible_marketing_channel_path_name
     LEFT JOIN prep_crm_user_hierarchy
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
-    LEFT JOIN crm_sdr_activity_final
-      ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
-        AND crm_person.sfdc_record_id LIKE '003%'
+    -- LEFT JOIN crm_sdr_activity_final
+    --   ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+    --     AND crm_person.sfdc_record_id LIKE '003%'
 
 ), inquiry_base AS (
   
@@ -554,11 +686,19 @@ WITH account_dims_mapping AS (
 
   SELECT
     person_final.*,
+    IFF(crm_sdr_activity_final_with_isr.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql_with_isr,
+    IFF(crm_sdr_activity_final_without_isr.activity_date >= mql_date_first, TRUE, FALSE)                   AS is_worked_after_mql_without_isr,
     abm_tier_final.is_abm_tier_inquiry,
     abm_tier_final.is_abm_tier_mql
   FROM person_final
   LEFT JOIN abm_tier_final
     ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
+  LEFT JOIN crm_sdr_activity_final_with_isr
+      ON person_final.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+        AND person_final.sfdc_record_id LIKE '003%'
+  LEFT JOIN crm_sdr_activity_final_without_isr
+      ON person_final.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+        AND person_final.sfdc_record_id LIKE '003%'
   
 
 )
