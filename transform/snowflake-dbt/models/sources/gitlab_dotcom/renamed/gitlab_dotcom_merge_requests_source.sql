@@ -32,6 +32,14 @@ WITH all_merge_requests AS (
     updated_at::TIMESTAMP                              AS updated_at,
     last_edited_at::TIMESTAMP                          AS merge_request_last_edited_at,
     description::VARCHAR                               AS merge_request_description,
+    merge_commit_sha::varchar as merge_commit_sha
+    , rebase_commit_sha::varchar as rebase_commit_sha
+    , sprint_id::number as sprint_id
+    , draft::boolean as draft
+    , prepared_at::timestamp as prepared_at
+    , imported_from::number as imported_from
+    , retargeted::boolean as retargeted
+    , override_requested_changes::boolean as override_requested_changes
     pgp_is_deleted::BOOLEAN                            AS is_deleted,
     pgp_is_deleted_updated_at::TIMESTAMP               AS is_deleted_updated_at
 
