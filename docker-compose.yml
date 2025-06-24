@@ -90,7 +90,7 @@ services:
           target: /usr/local/analytics
 
     dbt_image:
-      image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.1
+      image: registry.gitlab.com/gitlab-data/dbt-image:v0.1.2
       environment:
         DBT_PROFILES_DIR: /usr/local/dbt_profiles/
         DATA_TEST_BRANCH: "main"
@@ -101,11 +101,13 @@ services:
         SNOWFLAKE_PREP_SCHEMA: "preparation"
         SNOWFLAKE_PROD_DATABASE: "PROD"
         SNOWFLAKE_TRANSFORM_WAREHOUSE: "ANALYST_XS"
+        SNOWFLAKE_STATIC_DATABASE: "STATIC"
         SALT: "pizza"
         SALT_IP: "pie"
         SALT_NAME: "pepperoni"
         SALT_EMAIL: "cheese"
         SALT_PASSWORD: "416C736F4E6F745365637265FFFFFFAB"
+        GIT_BRANCH: "23990-explore-dbt-fusion"
       restart: always
       command: bash -c "/bin/bash"
       working_dir: /usr/local/analytics/transform/snowflake-dbt/
@@ -120,6 +122,9 @@ services:
         - type: bind
           source: ${HOME}/.ssh
           target: /root/.ssh
+        - type: bind
+          source: ${HOME}/.snowflake
+          target: /root/.snowflake
 
 volumes:
   airflow_logs:
