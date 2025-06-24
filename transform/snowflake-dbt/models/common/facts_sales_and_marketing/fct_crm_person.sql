@@ -694,10 +694,10 @@ WITH account_dims_mapping AS (
   LEFT JOIN abm_tier_final
     ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
   LEFT JOIN crm_sdr_activity_final_with_isr
-      ON person_final.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+      ON person_final.sfdc_record_id=crm_sdr_activity_final_with_isr.sfdc_record_id
         AND person_final.sfdc_record_id LIKE '003%'
   LEFT JOIN crm_sdr_activity_final_without_isr
-      ON person_final.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+      ON person_final.sfdc_record_id=crm_sdr_activity_final_without_isr.sfdc_record_id
         AND person_final.sfdc_record_id LIKE '003%'
   
 
