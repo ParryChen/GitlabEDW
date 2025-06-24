@@ -380,7 +380,7 @@ non_pipeline_opportunities AS (
   WHERE current_quarter_opportunities.dim_crm_opportunity_id IS NULL 
   AND historical_opportunities.dim_crm_opportunity_id IS NULL
   
-)
+),
 
 --Union historical and current data
 combined_opportunities AS (
