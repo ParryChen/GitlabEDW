@@ -35,7 +35,8 @@ sources:
               - relationships:
                   to: source('netsuite', 'transactions')
                   field: transaction_id
-                  severity: warn
+                  config:
+                    severity: warn
       - name: transactions
       - name: vendors
     config:

@@ -8,7 +8,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: created_at
@@ -37,7 +38,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: gitlab_subscription_trial_starts_on
@@ -107,7 +109,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: valid_from
@@ -130,7 +133,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: valid_from
@@ -152,7 +156,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: valid_from
@@ -174,7 +179,8 @@ models:
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
         config:
           tags: ["tdf"]
       - name: project_id
