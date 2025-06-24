@@ -1,7 +1,5 @@
 version: 2
-
 models:
-
   - name: mart_team_member_directory
     description: '{{ doc("mart_team_member_directory") }}'
     data_tests:
@@ -128,8 +126,9 @@ models:
         description: Team member's management level
       - name: job_grade
         description: Team member's job grade
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: entity
         description: Team member's entity
         config:
@@ -138,7 +137,6 @@ models:
       - name: valid_from
       - name: valid_to
       - name: is_current
-
   - name: mart_team_member_absence
     description: '{{ doc("mart_team_member_absence") }}'
     data_tests:
@@ -147,7 +145,6 @@ models:
             - dim_team_member_sk
             - absence_date
             - pto_uuid
-
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member
@@ -202,9 +199,6 @@ models:
       - name: region_modified
         description: Region modified for team members from the Americas. Team members are split into LATAM or NORAM
       - name: gender_region
-        description: Masked. Team member's gender and region combined
-        meta:
-          masking_policy: analyst_people_sensitive
         description: Team member's gender and region combined
         config:
           meta:
@@ -215,17 +209,11 @@ models:
           meta:
             masking_policy: analyst_people_sensitive
       - name: urg_group
-        description: Masked. Team member's URG group
-        meta:
-          masking_policy: analyst_people_sensitive
         description: Team member's URG group
         config:
           meta:
             masking_policy: analyst_people_sensitive
       - name: urg_region
-        description: Masked. Team member's URG region
-        meta:
-          masking_policy: analyst_people_sensitive
         description: Team member's URG region
         config:
           meta:
@@ -256,12 +244,10 @@ models:
         description: The team member's management level.
       - name: job_grade
         description: Masked. The team member's job grade.
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: entity
-        description: Masked. The team member's entity.
-        meta:
-          masking_policy: analyst_people_sensitive
         description: The team member's entity.
         config:
           meta:
@@ -281,9 +267,6 @@ models:
         data_tests:
           - not_null
       - name: is_pto
-        description: Masked. If this absence day overlaps with a PTO.
-        meta:
-          masking_policy: analyst_people_sensitive
         description: If this absence day overlaps with a PTO.
         config:
           meta:
@@ -293,17 +276,11 @@ models:
       - name: pto_uuid
         description: Unique identifier for this pto event
       - name: pto_type_uuid
-        description: Masked. The UUID of this OOO Type.
-        meta:
-          masking_policy: analyst_people_sensitive
         description: The UUID of this OOO Type.
         config:
           meta:
             masking_policy: analyst_people_sensitive
       - name: pto_group_type
-        description: Masked. The group type of the absence.
-        meta:
-          masking_policy: analyst_people_sensitive
         description: The group type of the absence.
         config:
           meta:

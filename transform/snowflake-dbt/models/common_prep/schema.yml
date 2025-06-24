@@ -3030,8 +3030,9 @@ models:
         description: The team member's management level.
       - name: job_grade
         description: Masked. The team member's job grade.
-        meta:
-          masking_policy: analyst_people_sensitive
+        config:
+          meta:
+            masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         config:
