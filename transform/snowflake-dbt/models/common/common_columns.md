@@ -1601,8 +1601,6 @@ Note:
 
 {% enddocs %}
 
-{% enddocs %}
-
 {% docs clean_event_label %}
 
 An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).

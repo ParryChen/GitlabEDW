@@ -351,7 +351,8 @@ models:
           - relationships:
               to: ref('sfdc_account_source')
               field: account_id
-              severity: warn
+              config:
+                severity: warn
         config:
           tags: ["tdf"]
   - name: sfdc_executive_business_review_source
