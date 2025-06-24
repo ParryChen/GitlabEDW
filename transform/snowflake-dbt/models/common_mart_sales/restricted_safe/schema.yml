@@ -177,6 +177,8 @@ models:
           - not_null
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: dim_charge_id
@@ -185,6 +187,11 @@ models:
   - name: mart_arr_snapshot_model
     description: Simpler incremental version of the mart_arr snapshot model
     columns:
+      - name: primary_key
+        data_tests:
+          - not_null
+        config:
+          tags: ["tdf"]
       - name: primary_key
         data_tests:
           - not_null
@@ -375,6 +382,8 @@ models:
         data_tests:
           - not_null
           - unique
+          - not_null
+          - unique
       - name: gs_health_user_engagement
         description: ' {{ doc("gs_health_user_engagement") }} '
       - name: gs_health_cd
@@ -409,17 +418,22 @@ models:
         description: The 6QA buting stage of the account
       - name: six_sense_account_numerical_reach_score
         description: measure of current outreach activities against optimal quality.
+        description: measure of current outreach activities against optimal quality.
       - name: six_sense_account_update_date
         description: The latest update date and time when 6sense Scores were updated.
       - name: six_sense_account_6_qa_end_date
         description: The date the account was disqualified from 6QA status
+        description: The date the account was disqualified from 6QA status
       - name: six_sense_account_6_qa_age_days
         description: The age of the Account's 6QA data, in days.
+        description: The age of the Account's 6QA data, in days.
       - name: six_sense_account_6_qa_start_date
+        description: The date the account qualified for 6QA status
         description: The date the account qualified for 6QA status
       - name: six_sense_account_intent_score
         description: A measure, between 0 and 100, of how much an account is behaving like accounts with which there is a history of previously opened opportunities.
       - name: six_sense_segments
+        description: The Account's 6QA segment.
         description: The Account's 6QA segment.
       - name: pte_score
         description: Propensity to expand scores from pte_scores_source
@@ -451,9 +465,12 @@ models:
         description: Automatically datestamps the date and time that an account was moved to a BDRs outbound prospecting list.
       - name: qualified_days_since_last_activity
         description: Qualified's calculation, in days, of time elapsed since last activity on the account.
+        description: Qualified's calculation, in days, of time elapsed since last activity on the account.
       - name: qualified_signals_active_session_time
         description: Qualified's calculation of active session time.
+        description: Qualified's calculation of active session time.
       - name: qualified_signals_bot_conversation_count
+        description: Qualified's count of bot conversations.
         description: Qualified's count of bot conversations.
       - name: qualified_condition
         description: Qualified's Account condition
@@ -511,7 +528,9 @@ models:
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
       - name: number_of_active_namespaces
         description: Total count of namespaces associated with the Account in SFDC.
+        description: Total count of namespaces associated with the Account in SFDC.
       - name: last_updated_date_usage_data
+        description: The date the usage data was last updated.
         description: The date the usage data was last updated.
       - name: first_ping_date
         description: Date of the first telemetry ping received from this GitLab instance, indicating when usage tracking began.
@@ -519,7 +538,9 @@ models:
         description: Date of the most recent telemetry ping received from this GitLab instance. Helps identify active vs inactive instances.
       - name: gitlab_version
         description: Total count of active stages.
+        description: Total count of active stages.
       - name: monthly_active_users
+        description: Total count of active users.
         description: Total count of active users.
       - name: devops_score
         description: Total count of active namespaces that are exceeding storage.
@@ -540,7 +561,9 @@ models:
       - name: ptp_insight
         description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
 
+
   - name: mart_crm_opportunity
+    description: >-
     description: >-
       Model with single pane of glass over the sales and marketing metrics. Depending on your use case, you might use  `mart_crm_opportunity_stamped_hierarchy_hist` or `mart_crm_opportunity.`
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
@@ -549,7 +572,11 @@ models:
         data_tests:
           - not_null
           - unique
+          - not_null
+          - unique
         description: '{{ doc("dim_crm_opportunity_id") }}'
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
       - name: merged_crm_opportunity_id
@@ -1388,7 +1415,9 @@ models:
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_leader_full_name
         description: The Sales Dev Rep's Leader's full name.
+        description: The Sales Dev Rep's Leader's full name.
       - name: sales_dev_manager_full_name
+        description: The Sales Dev Rep's Manager's full name.
         description: The Sales Dev Rep's Manager's full name.
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
@@ -1408,8 +1437,16 @@ models:
               field: crm_opportunity_snapshot_id
         config:
           tags: ["tdf"]
+          - not_null
+          - unique
+          - relationships:
+              to: ref('fct_crm_opportunity_daily_snapshot')
+              field: crm_opportunity_snapshot_id
+        config:
+          tags: ["tdf"]
       - name: dim_crm_opportunity_id
         data_tests:
+          - not_null
           - not_null
       - name: snapshot_date
         data_tests:
@@ -1443,6 +1480,7 @@ models:
       - name: cycle_time_in_days
         description: '{{ doc("cycle_time_in_days") }}'
       - name: cycle_time_in_days
+        description: '{{ doc("cycle_time_in_days") }}'
         description: '{{ doc("cycle_time_in_days") }}'
       - name: ptc_predicted_arr
         description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
@@ -1478,6 +1516,10 @@ models:
           - unique
         config:
           tags: ["tdf"]
+          - not_null
+          - unique
+        config:
+          tags: ["tdf"]
       - name: order_type
         description: '{{ doc("order_type") }}'
       - name: order_type_current
@@ -1504,12 +1546,14 @@ models:
         description: '{{ doc("override_arr_basis_clari") }}'
       - name: downgrade_details
         description: '{{ doc("downgrade_details") }}'
+        description: '{{ doc("downgrade_details") }}'
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
       - name: auto_renewal_status
         description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
+      - name: qsr_status
       - name: qsr_status
         description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
       - name: manager_confidence
@@ -1518,6 +1562,7 @@ models:
       - name: renewal_swing_arr
         description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
       - name: renewal_manager
+        description: Renewals Manager supporting this Opportunity
         description: Renewals Manager supporting this Opportunity
       - name: renewal_forecast_health
         description: Red, Yellow, Green health rating based on the Net ARR field
@@ -1539,12 +1584,20 @@ models:
           - unique
         config:
           tags: ["tdf"]
+          - not_null
+          - unique
+        config:
+          tags: ["tdf"]
 
   - name: mart_sales_funnel_target_daily
     description: Model with Sales targets at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
     columns:
       - name: primary_key
         data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf"]
           - not_null
           - unique
         config:
@@ -1569,6 +1622,8 @@ models:
           - unique
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
 
   - name: mart_delta_arr_parent_product_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer || product category level"
@@ -1579,9 +1634,13 @@ models:
           - unique
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: product_tier_name
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
       - name: product_delivery_type
@@ -1589,9 +1648,13 @@ models:
           - not_null
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
 
@@ -1604,9 +1667,13 @@ models:
           - unique
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: product_category
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
       - name: delivery
@@ -1614,9 +1681,13 @@ models:
           - not_null
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
 
@@ -1629,6 +1700,8 @@ models:
           - unique
         config:
           tags: ["tdf"]
+        config:
+          tags: ["tdf"]
 
   - name: mart_retention_parent_account_product
     description: "Mart table to support retention analysis at the ultimate_parent_account || product level."
@@ -1637,6 +1710,8 @@ models:
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
         config:
           tags: ["tdf"]
 
@@ -1650,10 +1725,24 @@ models:
           - unique
         config:
           tags: ["tdf"]
+      - name: fct_retention_id
+        description: A unique identifier of the retention record.
+        data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf"]
 
   - name: mart_retention_parent_account
     description: "Mart table to support drillable retention analysis by the Parent CRM account grain"
     columns:
+      - name: fct_retention_id
+        description: A unique identifier of the retention record.
+        data_tests:
+          - not_null
+          - unique
+        config:
+          tags: ["tdf"]
       - name: fct_retention_id
         description: A unique identifier of the retention record.
         data_tests:
@@ -1770,6 +1859,7 @@ models:
 
   - name: mart_targets_actuals_daily_snapshot
     columns:
+    columns:
       - name: targets_actuals_daily_snapshot_pk
         data_tests:
           - not_null
@@ -1779,6 +1869,7 @@ models:
               field: targets_actuals_daily_snapshot_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model.
     description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model.
     columns:
       - name: opportunity_daily_snapshot_aggregate_pk

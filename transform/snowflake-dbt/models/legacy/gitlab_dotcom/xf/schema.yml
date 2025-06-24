@@ -1,5 +1,6 @@
 version: 2
 
+
 models:
 
   - name: gitlab_dotcom_environments_xf
@@ -11,6 +12,7 @@ models:
           - unique
       - name: project_id
         data_tests:
+          - not_null
           - not_null
 
   - name: gitlab_dotcom_internal_notes_xf
@@ -29,6 +31,7 @@ models:
       - name: noteable_type
         data_tests:
           - accepted_values:
+              values: ['Commit', 'Epic', 'Issue', 'MergeRequest', 'Snippet', 'Wiki', 'DesignManagement::Design']
               values: ['Commit', 'Epic', 'Issue', 'MergeRequest', 'Snippet', 'Wiki', 'DesignManagement::Design']
 
   - name: gitlab_dotcom_labels_xf
@@ -109,6 +112,7 @@ models:
     columns:
       - name: merge_request_id
         data_tests:
+        data_tests:
           - not_null
 
   - name: gitlab_dotcom_merge_requests_merged_authors_xf
@@ -118,14 +122,18 @@ models:
       - name: namespace_id
       - name: merge_request_internal_id
         data_tests:
+        data_tests:
           - not_null
       - name: merge_request_id
+        data_tests:
         data_tests:
           - not_null
       - name: note_author_id
         data_tests:
+        data_tests:
           - not_null
       - name: user_name
+        data_tests:
         data_tests:
           - not_null
 
@@ -147,16 +155,22 @@ models:
           - not_null:
               config:
                 severity: warn
+              config:
+                severity: warn
       - name: plan_title
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null:
               config:
                 severity: warn
+              config:
+                severity: warn
       - name: plan_is_paid
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null:
+              config:
+                severity: warn
               config:
                 severity: warn
       - name: member_count
@@ -187,6 +201,10 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: resource_label_event_id
+        data_tests:
+          - not_null
+          - unique
   - name: gitlab_dotcom_resource_milestone_events_xf
     description: xf model for gitlab_dotcom_resource_milestone_events joining with issues and mrs.
     columns:
@@ -194,9 +212,17 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: resource_milestone_event_id
+        data_tests:
+          - not_null
+          - unique
   - name: gitlab_dotcom_resource_weight_events_xf
     description: xf model for gitlab_dotcom_resource_milestone_events joining with issues
     columns:
+      - name: resource_weight_event_id
+        data_tests:
+          - not_null
+          - unique
       - name: resource_weight_event_id
         data_tests:
           - not_null
