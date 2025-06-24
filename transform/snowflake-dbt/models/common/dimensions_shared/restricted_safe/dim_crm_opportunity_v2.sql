@@ -185,7 +185,7 @@ base_segmentation AS (
     IFF(
       distinct_values.close_fiscal_year >= 2025
         AND (
-          prep_crm_user_hierarchy.crm_user_sales_segment != 'SMB'
+          prep_crm_user_hierarchy.crm_user_geo != 'SMB'
           OR calculated_base_prospect_region = 'BASE'
         ),
       TRUE,
