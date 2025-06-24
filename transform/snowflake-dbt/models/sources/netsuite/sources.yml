@@ -12,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
 
     tables:
       - name: accounting_books
@@ -38,6 +35,11 @@ sources:
               - relationships:
                   to: source('netsuite', 'transactions')
                   field: transaction_id
-                  severity: warn
+                  config:
+                    severity: warn
       - name: transactions
       - name: vendors
+    config:
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

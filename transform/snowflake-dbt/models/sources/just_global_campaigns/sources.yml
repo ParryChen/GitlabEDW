@@ -12,9 +12,10 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 7, period: day}
-      error_after: {count: 14, period: day}
 
     tables:
       - name: media_buys
+    config:
+      freshness:
+        warn_after: {count: 7, period: day}
+        error_after: {count: 14, period: day}

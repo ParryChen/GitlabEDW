@@ -12,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: account
@@ -27,3 +24,7 @@ sources:
       - name: campaign_account_performance
       - name: keyword_set
       - name: keyword_set_keyword
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

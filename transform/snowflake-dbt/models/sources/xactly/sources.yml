@@ -11,20 +11,20 @@ sources:
       database: true
       schema: false
       identifier: false
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 36, period: hour}
 
     tables:
       - name: xc_attainment_measure
       - name: xc_attainment_measure_criteria
       - name: xc_credit
       - name: xc_credit_adjustment
-        freshness: null
+        config:
+          freshness:
       - name: xc_credit_held
-        freshness: null
+        config:
+          freshness:
       - name: xc_credit_totals
-        freshness: null
+        config:
+          freshness:
       - name: xc_credit_type
       - name: xc_position
       - name: xc_position_hist
@@ -45,9 +45,11 @@ sources:
       - name: xc_quota
       - name: xc_quota_hist
       - name: xc_quota_relationship
-        freshness: null
+        config:
+          freshness:
       - name: xc_quota_totals
-        freshness: null
+        config:
+          freshness:
       - name: xc_role
       - name: xc_participant
       - name: xc_period
@@ -57,8 +59,13 @@ sources:
       - name: xc_user
       - name: xc_comp_order_item
       - name: xc_comp_order_item_detail
-        freshness: null
+        config:
+          freshness:
       - name: xc_rule
       - name: xc_plan_approval
       - name: xc_planrules
       - name: xc_commission
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 36, period: hour}

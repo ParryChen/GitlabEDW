@@ -2,7 +2,6 @@ version: 2
 
 sources:
   - name: zuora
-    tags: ["tdf","zuora"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_stitch
     loader: Stitch
@@ -13,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
 
     tables:
       - name: account
@@ -30,7 +26,7 @@ sources:
         identifier: accountingperiod
         description: '{{ doc("zuora_accounting_period_source") }}'
       - name: amendment
-      - name: contact 
+      - name: contact
         description: '{{ doc("zuora_contact_source") }}'
       - name: credit_balance_adjustment
         identifier: creditbalanceadjustment
@@ -38,7 +34,8 @@ sources:
       - name: discount_applied_metrics
         identifier: discountappliedmetrics
         description: '{{ doc("zuora_discount_applied_metrics_source") }}'
-        freshness: null
+        config:
+          freshness:
       - name: invoice_item
         identifier: invoiceitem
         description: '{{ doc("zuora_invoice_item_source") }}'
@@ -64,7 +61,8 @@ sources:
         identifier: productrateplancharge
       - name: product_rate_plan_charge_tier
         identifier: productrateplanchargetier
-        freshness: null
+        config:
+          freshness:
       - name: rate_plan_charge
         identifier: rateplancharge
         description: '{{ doc("zuora_rateplan_charge_source") }}'
@@ -78,7 +76,7 @@ sources:
         description: '{{ doc("zuora_refund_source") }}'
       - name: refund_invoice_payment
         identifier: refundinvoicepayment
-        description: '{{ doc("zuora_refund_invoice_payment_source") }}'  
+        description: '{{ doc("zuora_refund_invoice_payment_source") }}'
       - name: revenue_schedule_item
         identifier: revenuescheduleitem
         description: '{{ doc("zuora_revenue_schedule_item_source") }}'
@@ -93,7 +91,13 @@ sources:
               - relationships:
                   to: source('zuora', 'account')
                   field: id
-                  severity: warn
+                  config:
+                    severity: warn
       - name: booking_transaction
         identifier: bookingtransaction
         description: '{{ doc("zuora_booking_transaction_source") }}'
+    config:
+      tags: ["tdf", "zuora"]
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

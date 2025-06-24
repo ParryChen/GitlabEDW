@@ -5,7 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_postgres
     loader: Airflow
-    tags: ["tdf", "customers_db"]
 
     loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
 
@@ -14,8 +13,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 36, period: hour}
 
     tables:
       - name: customers_db_customers
@@ -33,7 +30,7 @@ sources:
         columns:
           - name: id
             data_tests:
-              - not_null              
+              - not_null
       - name: customers_db_license_seat_links
         columns:
           - name: zuora_subscription_id
@@ -56,7 +53,7 @@ sources:
         columns:
           - name: id
             data_tests:
-              - not_null       
+              - not_null
       - name: customers_db_reconciliations
       - name: customers_db_trial_histories
       - name: customers_db_versions
@@ -70,7 +67,8 @@ sources:
           - name: created_at
             data_tests:
               - not_null
-        freshness: null
+        config:
+          freshness:
       - name: customers_db_billing_accounts
         columns:
           - name: id
@@ -173,3 +171,7 @@ sources:
           - name: updated_at
             data_tests:
               - not_null
+    config:
+      tags: ["tdf", "customers_db"]
+      freshness:
+        warn_after: {count: 36, period: hour}

@@ -2,7 +2,6 @@ version: 2
 
 sources:
   - name: zuora_query_api
-    tags: ["tdf", "zuora", "zuora_query_api"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_query_api
     loader: Airflow
@@ -13,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 36, period: hour}
 
     tables:
       - name: users
@@ -28,3 +24,8 @@ sources:
       - name: chargemetricsdiscountallocationdetail
       - name: chargemetrics
       - name: orderdeltamrr
+    config:
+      tags: ["tdf", "zuora", "zuora_query_api"]
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 36, period: hour}
