@@ -1,4 +1,4 @@
-{% macro _ref() %}
+{% macro ref() %}
   -- extract user-provided positional and keyword arguments
   {% set version = kwargs.get('version') or kwargs.get('v') %}
   {% set package_name = none %}
