@@ -114,3 +114,7 @@ PRODUCT_RATE_PLAN_CHARGE_ID,PRODUCT_RATE_PLAN_CHARGE_NAME,PRODUCT_TIER_HISTORICA
 2c92a0ff55a0e4920155e452400a3e49,Standard | 4 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
 2c92a0fd55a0dc780155e457ec04545f,Standard | 5 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
 2c92a0ff55823ebd01558aa3d0626883,Standard | Annual,Standard,SaaS,Standard,GitLab.com,Base Products,0
+8a12964a926ff13d0192922c48bd090b,Hosted Runners for Dedicated - 1 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a128c63926fd7a40192922c4ae306e7,Hosted Runners for Dedicated - 2 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a12862a926fd7920192922c4c8a53e6,Hosted Runners for Dedicated - 3 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a12958d926ff1480192922c4e903c9d,Hosted Runners for Dedicated - Monthly,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
