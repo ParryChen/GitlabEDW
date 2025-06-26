@@ -86,7 +86,7 @@
         END AS is_management
     FROM title_matches
 
-), caegorized_personas AS (
+), categorized_personas AS (
 
     SELECT 
         dim_crm_person_id,
