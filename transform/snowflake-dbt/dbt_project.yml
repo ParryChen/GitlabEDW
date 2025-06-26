@@ -28,7 +28,8 @@ flags:
   send_anonymous_usage_stats: false
   use_colors: true
   partial_parse: true
-  static_analysis: unsafe
+  #static_analysis: unsafe
+  log_format: fancy
 
 # ======
 # Snowflake Configs
@@ -121,6 +122,7 @@ models:
     - "{{ mask_model() }}"
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
+  +static_analysis: unsafe
 
   
   # ------------------

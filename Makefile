@@ -29,6 +29,8 @@ VENV_NAME?=dbt
 
 .DEFAULT: help
 
+include dbt_dev.env
+
 help:
 	@echo "\n \
 	------------------------------------------------------------ \n \
@@ -117,6 +119,15 @@ update-containers:
 dbt-image:
 	@echo "Attaching to data-image and mounting repo..."
 	@"$(DOCKER_RUN)" dbt_image bash
+
+prepare-dbtf:
+	curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0beta.31
+
+update-dbtf:
+	 /Users/pempey/.local/bin/dbt system update --version 2.0.0beta.31
+
+run-dbtf:
+	cd transform/snowflake-dbt/
 
 prepare-dbt:
 	python3 -m pip install poetry==1.5.1
