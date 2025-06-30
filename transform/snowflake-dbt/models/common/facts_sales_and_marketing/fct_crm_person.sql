@@ -157,22 +157,6 @@ WITH account_dims_mapping AS (
     WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
     GROUP BY 1
 
-), crm_sdr_activity_final_with_isr AS (
-
-    SELECT
-        sfdc_record_id,
-        MAX(activity_date) AS activity_date
-    FROM crm_sdr_activity_prep_with_isr
-    GROUP BY 1
-
-), crm_sdr_activity_final_without_isr AS (
-
-    SELECT
-        sfdc_record_id,
-        MAX(activity_date) AS activity_date
-    FROM crm_sdr_activity_prep_without_isr
-    GROUP BY 1
-
 -- ), prep_crm_event AS (
 
 --     SELECT
@@ -716,6 +700,28 @@ WITH account_dims_mapping AS (
   LEFT JOIN mql_base
     ON abm_tier_id_final.dim_crm_person_id=mql_base.dim_crm_person_id
 
+), crm_sdr_activity_final_with_isr AS (
+
+    SELECT
+        crm_sdr_activity_prep_with_isr.sfdc_record_id,
+        sfdc_lead_converted.converted_contact_id,
+        MAX(crm_sdr_activity_prep_with_isr.activity_date) AS activity_date
+    FROM crm_sdr_activity_prep_with_isr
+    LEFT JOIN sfdc_lead_converted
+      ON crm_sdr_activity_prep_with_isr.sfdc_record_id = sfdc_lead_converted.converted_contact_id
+    GROUP BY 1,2
+
+), crm_sdr_activity_final_without_isr AS (
+
+    SELECT
+        crm_sdr_activity_final_without_isr.sfdc_record_id,
+        sfdc_lead_converted.converted_contact_id,
+        MAX(crm_sdr_activity_final_without_isr.activity_date) AS activity_date
+    FROM crm_sdr_activity_prep_without_isr
+    LEFT JOIN sfdc_lead_converted
+      ON crm_sdr_activity_final_without_isr.sfdc_record_id = sfdc_lead_converted.converted_contact_id
+    GROUP BY 1,2
+
 ), final AS (
 
   SELECT
@@ -729,16 +735,13 @@ WITH account_dims_mapping AS (
     ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
   LEFT JOIN crm_sdr_activity_final_with_isr
       ON person_final.sfdc_record_id=crm_sdr_activity_final_with_isr.sfdc_record_id
+        OR erson_final.sfdc_record_id=crm_sdr_activity_final_with_isr.converted_contact_id
   LEFT JOIN crm_sdr_activity_final_without_isr
       ON person_final.sfdc_record_id=crm_sdr_activity_final_without_isr.sfdc_record_id
+        OR person_final.sfdc_record_id=crm_sdr_activity_final_without_isr.converted_contact_id
   
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-12-01",
-    updated_date="2024-10-07"
-) }}
+SELECT *
+FROM final
