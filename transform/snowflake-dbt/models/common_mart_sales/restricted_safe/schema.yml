@@ -1391,6 +1391,10 @@ models:
         description: The Sales Dev Rep's Full Name
       - name: booked_ps_value
         description: '{{ doc("booked_ps_value") }}'
+      - name: calculated_base_prospect_region
+        description: '{{ doc("calculated_base_prospect_region") }}'
+      - name: base_prospect_report_segment
+        description: '{{ doc("base_prospect_report_segment") }}'
 
 
   - name: mart_crm_opportunity_daily_snapshot
