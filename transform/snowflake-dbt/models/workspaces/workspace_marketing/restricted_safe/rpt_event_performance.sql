@@ -13,7 +13,8 @@
     ('sfdc_campaign_member','sfdc_campaign_member'),
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('mart_crm_account','mart_crm_account'),
-    ('sfdc_bizible_attribution_touchpoint_snapshots_source','sfdc_bizible_attribution_touchpoint_snapshots_source')
+    ('sfdc_bizible_attribution_touchpoint_snapshots_source','sfdc_bizible_attribution_touchpoint_snapshots_source'),
+    ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint')
   ]) 
 }}
 
@@ -244,7 +245,7 @@ opportunity_snapshot_base AS (
     snapshot.dim_parent_crm_account_id,
     account.parent_crm_account_name,
     live.opportunity_category,
-    live.sales_type,
+    live.subscription_type,
     live.order_type,
     live.sales_qualified_source_name,
     snapshot.opportunity_name,
@@ -264,6 +265,16 @@ opportunity_snapshot_base AS (
     live.parent_crm_account_geo,
     live.parent_crm_account_region,
     live.parent_crm_account_area,
+    live.parent_crm_account_geo_pubsec_segment,
+    live.report_geo,
+    live.report_region,
+    live.report_area,
+    live.report_segment,
+    live.pipe_council_grouping,
+    live.report_geo_pubsec_segment,
+    live.report_role_level_1,
+    live.report_role_level_2,
+    live.report_role_level_3,
     live.opportunity_owner_role,
     --Dates 
     snapshot.created_date,
@@ -333,13 +344,13 @@ opportunity_campaign_snapshot_prep AS (
     account_summary.open_pipeline_live,
     opportunity_snapshot_base.opp_net_arr,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date >= account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opp_net_arr 
     END
     AS sourced_pipeline_post_event,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date >= account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opportunity_snapshot_base.dim_crm_opportunity_id 
     END
@@ -430,24 +441,70 @@ opportunity_campaign_snapshot_base AS (
 ),
 
 
-attribution_touchpoint_snapshot_base AS (
+unified_attribution_touchpoint_base AS (
+  -- MIP touchpoints from snapshots (existing logic)
   SELECT 
-    snapshot_dates.date_day                                                                AS touchpoint_snapshot_date,
+    snapshot_dates.date_day AS touchpoint_snapshot_date,
     snapshot_dates.dim_campaign_id,
     snapshot_dates.event_snapshot_type,
-    sfdc_bizible_attribution_touchpoint_snapshots_source.touchpoint_id                     AS dim_crm_touchpoint_id,
-    sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id                    AS dim_crm_opportunity_id,
+    sfdc_bizible_attribution_touchpoint_snapshots_source.touchpoint_id AS dim_crm_touchpoint_id,
+    sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id AS dim_crm_opportunity_id,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_touchpoint_date,
-    sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model / 100 AS bizible_count_custom_model,
-    sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model
-  FROM
-    sfdc_bizible_attribution_touchpoint_snapshots_source
+    sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model / 100 AS mip_weight,
+    0 AS is_mgp_opportunity, -- we get MGP snapshot below, 
+    0 AS mgp_weight,  -- we get MGP snapshot below
+    'MIP' AS attribution_type
+  FROM sfdc_bizible_attribution_touchpoint_snapshots_source
   INNER JOIN snapshot_dates ON
-    ( (dbt_valid_from <= date_day AND dbt_valid_to > date_day) OR 
-      (dbt_valid_from <= date_day AND dbt_valid_to IS NULL)
-    ) 
+    ((dbt_valid_from <= date_day AND dbt_valid_to > date_day) OR 
+     (dbt_valid_from <= date_day AND dbt_valid_to IS NULL)) 
     AND sfdc_bizible_attribution_touchpoint_snapshots_source.campaign_id = snapshot_dates.dim_campaign_id
+
+  UNION ALL
+
+  -- MGP touchpoints from live data
+  SELECT 
+    snapshot_dates.date_day AS touchpoint_snapshot_date,
+    snapshot_dates.dim_campaign_id,
+    snapshot_dates.event_snapshot_type,
+    mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+    mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
+    mart_crm_attribution_touchpoint.bizible_touchpoint_date,
+    0 AS mip_weight,  -- We get MIP from snapshots, not here
+    CASE 
+      WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
+      THEN IFF(mart_crm_attribution_touchpoint.is_mgp_opportunity = TRUE, 1, 0)
+      ELSE 0
+      END AS is_mgp_opportunity, 
+    CASE 
+      WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
+      THEN mart_crm_attribution_touchpoint.gitlab_model_weight 
+      ELSE 0
+      END AS mgp_weight,
+    'MGP' AS attribution_type
+  FROM mart_crm_attribution_touchpoint
+  INNER JOIN snapshot_dates 
+    ON mart_crm_attribution_touchpoint.dim_campaign_id = snapshot_dates.dim_campaign_id
+  WHERE 
+    mart_crm_attribution_touchpoint.is_mgp_opportunity = TRUE
 ),
+
+-- Consolidate weights for touchpoints that may have both MIP and MGP
+consolidated_attribution_touchpoints AS (
+  SELECT
+    touchpoint_snapshot_date,
+    dim_campaign_id,
+    event_snapshot_type,
+    dim_crm_touchpoint_id,
+    dim_crm_opportunity_id,
+    bizible_touchpoint_date,
+    MAX(is_mgp_opportunity) AS is_mgp_opportunity,
+    SUM(mip_weight) AS total_mip_weight,
+    SUM(mgp_weight) AS total_mgp_weight
+  FROM unified_attribution_touchpoint_base
+  {{dbt_utils.group_by(n=6)}}
+),
+
 -- TOUCHPOINT GRAIN COMBINED MODEL WITH OPP INFORMATION
 
 combined_models AS (
@@ -456,8 +513,8 @@ combined_models AS (
     opportunity_snapshot_base.dim_crm_opportunity_id,
     opportunity_snapshot_base.dim_crm_account_id,
     opportunity_snapshot_base.dim_parent_crm_account_id,
-    attribution_touchpoint_snapshot_base.dim_crm_touchpoint_id,
-    attribution_touchpoint_snapshot_base.dim_campaign_id,
+    consolidated_attribution_touchpoints.dim_crm_touchpoint_id,
+    consolidated_attribution_touchpoints.dim_campaign_id,
     --Dates
     opportunity_snapshot_base.created_date,
     opportunity_snapshot_base.sales_accepted_date,
@@ -469,8 +526,8 @@ combined_models AS (
     opportunity_snapshot_base.net_arr_created_date,
     opportunity_snapshot_base.close_date,
     opportunity_snapshot_base.close_fiscal_quarter_name,
-    attribution_touchpoint_snapshot_base.bizible_touchpoint_date,
-    attribution_touchpoint_snapshot_base.touchpoint_snapshot_date,
+    consolidated_attribution_touchpoints.bizible_touchpoint_date,
+    consolidated_attribution_touchpoints.touchpoint_snapshot_date,
     opportunity_snapshot_base.opportunity_snapshot_date,
 
     --Account Info
@@ -480,11 +537,21 @@ combined_models AS (
     opportunity_snapshot_base.parent_crm_account_geo,
     opportunity_snapshot_base.parent_crm_account_region,
     opportunity_snapshot_base.parent_crm_account_area,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
     opportunity_snapshot_base.account_name,
     opportunity_snapshot_base.parent_crm_account_name,
+    opportunity_snapshot_base.report_geo,
+    opportunity_snapshot_base.report_region,
+    opportunity_snapshot_base.report_area,
+    opportunity_snapshot_base.report_segment,
+    opportunity_snapshot_base.pipe_council_grouping,
+    opportunity_snapshot_base.report_geo_pubsec_segment,
+    opportunity_snapshot_base.report_role_level_1,
+    opportunity_snapshot_base.report_role_level_2,
+    opportunity_snapshot_base.report_role_level_3,
 
     --Touchpoint Dimensions
-    attribution_touchpoint_snapshot_base.event_snapshot_type,
+    consolidated_attribution_touchpoints.event_snapshot_type,
     --Campaign Dimensions 
     campaigns.campaign_name,
     campaigns.campaign_status,
@@ -509,7 +576,7 @@ combined_models AS (
 
     --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.snapshot_stage_name,
@@ -532,18 +599,22 @@ combined_models AS (
     opportunity_snapshot_base.snapshot_is_eligible_open_pipeline,
     opportunity_snapshot_base.snapshot_is_net_arr_pipeline_created,
     opportunity_snapshot_base.snapshot_is_booked_net_arr,
+    consolidated_attribution_touchpoints.is_mgp_opportunity,
 
     --Metrics
     opportunity_snapshot_base.opp_net_arr,
-    attribution_touchpoint_snapshot_base.bizible_weight_custom_model,
-    attribution_touchpoint_snapshot_base.bizible_weight_custom_model / 100 * opportunity_snapshot_base.opp_net_arr AS influenced_net_arr
+    -- Attributed amounts
+    consolidated_attribution_touchpoints.total_mip_weight AS bizible_weight_custom_model,
+    consolidated_attribution_touchpoints.total_mgp_weight AS gitlab_model_weight,
+    consolidated_attribution_touchpoints.total_mip_weight * opportunity_snapshot_base.opp_net_arr AS influenced_net_arr,
+    consolidated_attribution_touchpoints.total_mgp_weight * opportunity_snapshot_base.opp_net_arr AS gitlab_model_net_arr
 
-  FROM attribution_touchpoint_snapshot_base
+  FROM consolidated_attribution_touchpoints
   LEFT JOIN opportunity_snapshot_base
-    ON attribution_touchpoint_snapshot_base.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
-      AND attribution_touchpoint_snapshot_base.touchpoint_snapshot_date = opportunity_snapshot_base.opportunity_snapshot_date
+    ON consolidated_attribution_touchpoints.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
+      AND consolidated_attribution_touchpoints.touchpoint_snapshot_date = opportunity_snapshot_base.opportunity_snapshot_date
   LEFT JOIN campaigns
-    ON attribution_touchpoint_snapshot_base.dim_campaign_id = campaigns.dim_campaign_id
+    ON consolidated_attribution_touchpoints.dim_campaign_id = campaigns.dim_campaign_id
 
 
 ),
@@ -553,13 +624,15 @@ aggregated_opportunity_influenced_performance AS (
     combined_models.dim_campaign_id,
     combined_models.dim_crm_account_id,
     combined_models.dim_crm_opportunity_id,
+    combined_models.is_mgp_opportunity,
     combined_models.true_event_date,
     combined_models.event_snapshot_type,
     combined_models.opportunity_snapshot_date,
-    SUM(CASE WHEN is_net_arr_pipeline_created = 1 THEN influenced_net_arr END) AS influenced_pipeline
+    SUM(CASE WHEN is_net_arr_pipeline_created = 1 THEN influenced_net_arr END) AS influenced_pipeline,
+    SUM(CASE WHEN is_net_arr_pipeline_created = 1 THEN gitlab_model_net_arr END) AS marketing_generated_pipeline
   FROM
     combined_models
-  {{dbt_utils.group_by(n=6)}}
+  {{dbt_utils.group_by(n=7)}}
 
 ),
 
@@ -655,12 +728,22 @@ final AS (
     opportunity_snapshot_base.live_stage_name,
     opportunity_snapshot_base.opportunity_stage_progression,
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.opportunity_name,
     opportunity_snapshot_base.product_category,
     opportunity_snapshot_base.product_details,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
+    opportunity_snapshot_base.report_geo,
+    opportunity_snapshot_base.report_region,
+    opportunity_snapshot_base.report_area,
+    opportunity_snapshot_base.report_segment,
+    opportunity_snapshot_base.pipe_council_grouping,
+    opportunity_snapshot_base.report_geo_pubsec_segment,
+    opportunity_snapshot_base.report_role_level_1,
+    opportunity_snapshot_base.report_role_level_2,
+    opportunity_snapshot_base.report_role_level_3,
     --Opportunity Flags
     opportunity_snapshot_base.is_sao,
     opportunity_snapshot_base.is_won,
@@ -678,6 +761,7 @@ final AS (
     opportunity_snapshot_base.snapshot_is_eligible_open_pipeline,
     opportunity_snapshot_base.snapshot_is_net_arr_pipeline_created,
     opportunity_snapshot_base.snapshot_is_booked_net_arr,
+    aggregated_opportunity_influenced_performance.is_mgp_opportunity,
     opportunity_campaign_snapshot_base.open_pipeline_at_event_date_flag,
     opportunity_campaign_snapshot_base.open_pipeline_current_date_flag,
     opportunity_campaign_snapshot_base.sourced_pipeline_post_event_flag,
@@ -693,7 +777,8 @@ final AS (
     opportunity_campaign_snapshot_base.snapshot_pipeline_created,
     opportunity_campaign_snapshot_base.snapshot_pipeline_created_opps,
     opportunity_snapshot_base.opp_net_arr,
-    aggregated_opportunity_influenced_performance.influenced_pipeline
+    aggregated_opportunity_influenced_performance.influenced_pipeline,
+    aggregated_opportunity_influenced_performance.marketing_generated_pipeline
 
   --
     FROM account_summary
@@ -731,10 +816,5 @@ final AS (
 )
 
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@dmicovic",
-    updated_by="@rkohnke",
-    created_date="2024-04-23",
-    updated_date="2024-10-31",
-  ) }}
+SELECT *
+FROM final

@@ -1,12 +1,14 @@
 {{ config(
 
     materialized='incremental',
+    incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
-    tags=['product'],
+    tags=['product', 'mnpi_exception'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true'
+    automatic_clustering='true',
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -18,7 +20,8 @@
     ('operating_system', 'dim_behavior_operating_system'),
     ('browser','dim_behavior_browser'),
     ('plan','dim_plan'),
-    ('dates', 'dim_date')
+    ('dates', 'dim_date'),
+    ('installation', 'dim_installation')
 ]) }},
 
 structured_behavior AS (
@@ -57,23 +60,38 @@ structured_behavior AS (
     user_country,
     user_timezone_name,
     dim_instance_id,
+    unique_instance_id,
     host_name,
     gsc_instance_version,
     delivery_type,
     gitlab_global_user_id,
-    gsc_correlation_id
+    gsc_correlation_id,
+    interface,
+    client_type,
+    client_name,
+    client_version,
+    feature_category,
+    input_tokens,
+    output_tokens,
+    total_tokens,
+    model_engine,
+    model_name,
+    model_provider,
+    feature_enablement_type,
+    deployment_type,
+    user_type
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
-  {% if is_incremental() %}
+    {% if is_incremental() %}
 
       AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
       AND behavior_at <= (SELECT DATEADD(MONTH, 1, MAX({{ var('incremental_backfill_date', 'behavior_at') }})) FROM {{ this }})
 
   {% else %}
-  -- This will cover the first creation of the table or a full refresh and requires that the table be backfilled
-  AND behavior_at > DATEADD('day', -30 ,CURRENT_DATE())
+      -- This will cover the first creation of the table or a full refresh and requires that the table be backfilled
+      AND behavior_at > DATEADD('day', -30, CURRENT_DATE())
 
-  {% endif %}
+    {% endif %}
 
 ),
 
@@ -83,6 +101,8 @@ report AS (
     structured_behavior.behavior_at,
     dates.date_actual AS behavior_date,
     structured_behavior.app_id,
+    installation.dim_installation_id,
+    structured_behavior.deployment_type,
     structured_behavior.user_snowplow_domain_id,
     structured_behavior.contexts,
     structured_behavior.page_url_path,
@@ -106,11 +126,25 @@ report AS (
     structured_behavior.user_country,
     structured_behavior.user_timezone_name,
     structured_behavior.dim_instance_id,
+    structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
+    structured_behavior.interface,
+    structured_behavior.client_name,
+    structured_behavior.client_type,
+    structured_behavior.client_version,
+    structured_behavior.feature_category,
+    structured_behavior.input_tokens,
+    structured_behavior.output_tokens,
+    structured_behavior.total_tokens,
+    structured_behavior.model_engine,
+    structured_behavior.model_name,
+    structured_behavior.model_provider,
+    structured_behavior.feature_enablement_type,
+    structured_behavior.user_type,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -130,12 +164,13 @@ report AS (
     plan.plan_id_modified,
     plan.plan_name,
     plan.plan_name_modified,
-    structured_behavior.dim_behavior_referrer_page_sk,
+    structured_behavior.dim_behavior_referrer_page_sk
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
+      AND structured_behavior.deployment_type = 'GitLab.com'
   LEFT JOIN project
     ON structured_behavior.dim_project_id = project.dim_project_id
   LEFT JOIN operating_system
@@ -143,9 +178,12 @@ report AS (
   LEFT JOIN browser
     ON structured_behavior.dim_behavior_browser_sk = browser.dim_behavior_browser_sk
   LEFT JOIN plan
-  ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
+    ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
     ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
+  LEFT JOIN installation
+    ON structured_behavior.dim_instance_id = installation.dim_instance_id
+      AND structured_behavior.host_name = installation.host_name
 )
 
 {{ dbt_audit(
@@ -153,5 +191,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-07-26"
+    updated_date="2025-06-23"
 ) }}

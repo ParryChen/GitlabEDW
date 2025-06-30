@@ -1,12 +1,11 @@
-{% set year_value = var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) | int %}
-{% set month_value = var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) | int %}
-{% set start_date = modules.datetime.datetime(year_value, month_value, 1) %}
-{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %}
-
 {{config({
     "materialized":"incremental",
     "unique_key":"event_id",
-    "on_schema_change":"sync_all_columns"
+    "on_schema_change":"sync_all_columns",
+    "cluster_by": ['event', 'derived_tstamp::DATE'],
+    "automatic_clustering": true,
+    "full_refresh": only_force_full_refresh(),
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
@@ -17,11 +16,19 @@
 {% set track_timing = ['category','variable','timing','label'] %}
 
 
-WITH filtered_source as (
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+
+filtered_source as (
 
     SELECT
       app_id,
-      base_currency,
       br_colordepth,
       br_cookies,
       br_family,
@@ -43,10 +50,9 @@ WITH filtered_source as (
       br_viewwidth,
       collector_tstamp,
       contexts,
-      derived_contexts,
       -- correcting bugs on ruby tracker which was sending wrong timestamp
       -- https://gitlab.com/gitlab-data/analytics/issues/3097
-      IFF(DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970, 
+      IFF(DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970,
             derived_tstamp, collector_tstamp) AS derived_tstamp,
       doc_charset,
       try_to_numeric(doc_height)              AS doc_height,
@@ -60,10 +66,8 @@ WITH filtered_source as (
       dvce_screenwidth,
       dvce_sent_tstamp,
       dvce_type,
-      etl_tags,
       etl_tstamp,
       event,
-      event_fingerprint,
       event_format,
       event_id,
       event_name,
@@ -74,17 +78,6 @@ WITH filtered_source as (
       geo_region,
       geo_region_name,
       geo_timezone,
-      ip_domain,
-      ip_isp,
-      ip_netspeed,
-      ip_organization,
-      mkt_campaign,
-      mkt_clickid,
-      mkt_content,
-      mkt_medium,
-      mkt_network,
-      mkt_source,
-      mkt_term,
       name_tracker,
       network_userid,
       os_family,
@@ -105,11 +98,6 @@ WITH filtered_source as (
       try_to_numeric(pp_xoffset_min)          AS pp_xoffset_min,
       try_to_numeric(pp_yoffset_max)          AS pp_yoffset_max,
       try_to_numeric(pp_yoffset_min)          AS pp_yoffset_min,
-      refr_domain_userid,
-      refr_dvce_tstamp,
-      refr_medium,
-      refr_source,
-      refr_term,
       refr_urlfragment,
       refr_urlhost,
       refr_urlpath,
@@ -121,38 +109,15 @@ WITH filtered_source as (
       se_label,
       se_property,
       se_value,
-      ti_category,
-      ti_currency,
-      ti_name,
-      ti_orderid,
-      ti_price,
-      ti_price_base,
-      ti_quantity,
-      ti_sku,
-      tr_affiliation,
-      tr_city,
-      tr_country,
-      tr_currency,
-      tr_orderid,
-      tr_shipping,
-      tr_shipping_base,
-      tr_state,
-      tr_tax,
-      tr_tax_base,
-      tr_total,
-      tr_total_base,
-      true_tstamp,
-      txn_id,
       unstruct_event,
       user_fingerprint,
-      user_id,
       useragent,
       v_collector,
       v_etl,
       v_tracker,
       uploaded_at,
       'GitLab' AS infra_source
-    {% if target.name not in ("prod") -%} 
+    {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
 
@@ -161,28 +126,29 @@ WITH filtered_source as (
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
 
     {%- endif %}
-
+    INNER JOIN clean_events
+      ON event_id = clean_events.clean_event_id
+      AND uploaded_at = clean_events.last_uploaded_at
     WHERE app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ start_date }}'
-      AND derived_tstamp < '{{ end_date }}'
-      AND uploaded_at < '{{ run_started_at }}'
-      AND 
+      AND derived_tstamp >= '{{ get_start_date() }}'  
+      AND derived_tstamp < '{{ get_end_date() }}'
+      AND
         (
           (
             -- js backend tracker
             v_tracker LIKE 'js%'
             AND COALESCE(lower(page_url), '') NOT LIKE 'http://localhost:%'
           )
-          
+
           OR
-          
+
           (
             -- ruby backend tracker
             v_tracker LIKE 'rb%'
           )
 
-          OR 
+          OR
 
           (
             -- code suggestions events
@@ -203,37 +169,31 @@ WITH filtered_source as (
             , TRUE)
     {% if is_incremental() %}
 
-      AND TRY_TO_TIMESTAMP(derived_tstamp) > (SELECT MAX(derived_tstamp) FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{this}})
 
     {% endif %}
 
 )
 
 , base AS (
-  
-    SELECT 
-      *,
-      derived_tstamp::DATE AS derived_tstamp_date 
-    FROM filtered_source fe1
-    WHERE NOT EXISTS (
-      SELECT 1
-      FROM filtered_source fe2
-      WHERE fe1.event_id = fe2.event_id
-      GROUP BY event_id
-      HAVING COUNT(*) > 1
-    )
+    SELECT *, derived_tstamp::DATE AS derived_tstamp_date FROM filtered_source
+
 
 ), events_with_flattened_context AS (
 
     SELECT *
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
+    {% if is_incremental() %}
+
+    WHERE derived_tstamp_date >= (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
+
+    {% endif %}
 
 
 ), base_with_sorted_columns AS (
-  
-    SELECT 
+
+    SELECT
       base.app_id,
-      base.base_currency,
       base.br_colordepth,
       base.br_cookies,
       base.br_family,
@@ -255,7 +215,6 @@ WITH filtered_source as (
       base.br_viewwidth,
       base.collector_tstamp,
       base.contexts,
-      base.derived_contexts,
       base.derived_tstamp,
       base.doc_charset,
       base.doc_height,
@@ -269,10 +228,8 @@ WITH filtered_source as (
       base.dvce_screenwidth,
       base.dvce_sent_tstamp,
       base.dvce_type,
-      base.etl_tags,
       base.etl_tstamp,
       base.event,
-      base.event_fingerprint,
       base.event_format,
       base.event_id,
       base.event_name,
@@ -283,17 +240,6 @@ WITH filtered_source as (
       base.geo_region,
       base.geo_region_name,
       base.geo_timezone,
-      base.ip_domain,
-      base.ip_isp,
-      base.ip_netspeed,
-      base.ip_organization,
-      base.mkt_campaign,
-      base.mkt_clickid,
-      base.mkt_content,
-      base.mkt_medium,
-      base.mkt_network,
-      base.mkt_source,
-      base.mkt_term,
       base.name_tracker,
       base.network_userid,
       base.os_family,
@@ -314,11 +260,6 @@ WITH filtered_source as (
       base.pp_xoffset_min,
       base.pp_yoffset_max,
       base.pp_yoffset_min,
-      base.refr_domain_userid,
-      base.refr_dvce_tstamp,
-      base.refr_medium,
-      base.refr_source,
-      base.refr_term,
       base.refr_urlfragment,
       base.refr_urlhost,
       base.refr_urlpath,
@@ -330,31 +271,8 @@ WITH filtered_source as (
       base.se_label,
       base.se_property,
       base.se_value,
-      base.ti_category,
-      base.ti_currency,
-      base.ti_name,
-      base.ti_orderid,
-      base.ti_price,
-      base.ti_price_base,
-      base.ti_quantity,
-      base.ti_sku,
-      base.tr_affiliation,
-      base.tr_city,
-      base.tr_country,
-      base.tr_currency,
-      base.tr_orderid,
-      base.tr_shipping,
-      base.tr_shipping_base,
-      base.tr_state,
-      base.tr_tax,
-      base.tr_tax_base,
-      base.tr_total,
-      base.tr_total_base,
-      base.true_tstamp,
-      base.txn_id,
       base.unstruct_event,
       base.user_fingerprint,
-      base.user_id,
       base.useragent,
       base.v_collector,
       base.v_etl,
@@ -459,20 +377,26 @@ WITH filtered_source as (
       events_with_flattened_context.output_tokens,
       events_with_flattened_context.context_tokens_sent,
       events_with_flattened_context.context_tokens_used,
-      events_with_flattened_context.debounce_interval
+      events_with_flattened_context.debounce_interval,
+      events_with_flattened_context.interface,
+      events_with_flattened_context.client_type,
+      events_with_flattened_context.client_name,
+      events_with_flattened_context.client_version,
+      events_with_flattened_context.feature_category,
+      events_with_flattened_context.region,
+      events_with_flattened_context.resolution_strategies,
+      events_with_flattened_context.total_tokens,
+      events_with_flattened_context.model_provider,
+      events_with_flattened_context.feature_enablement_type,
+      events_with_flattened_context.unique_instance_id,
+      events_with_flattened_context.ultimate_parent_namespace_id,
+      events_with_flattened_context.user_type
 
     FROM base
     LEFT JOIN events_with_flattened_context
-      ON base.derived_tstamp_date = events_with_flattened_context.derived_tstamp_date
-        AND base.event_id = events_with_flattened_context.event_id
-    WHERE NOT EXISTS (
-      SELECT event_id
-      FROM events_with_flattened_context web_page_events
-      WHERE events_with_flattened_context.web_page_id IS NOT NULL
-        AND events_with_flattened_context.event_id = web_page_events.event_id
-      GROUP BY event_id HAVING COUNT(1) > 1
+      ON base.event_id = events_with_flattened_context.event_id
+        AND base.derived_tstamp_date = events_with_flattened_context.derived_tstamp_date
 
-    )
 
 ), unnested_unstruct as (
 

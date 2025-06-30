@@ -57,6 +57,7 @@ renamed AS (
     zi_company_revenue__c AS zoominfo_company_revenue,
     zi_employee_count__c AS zoominfo_company_employee_count,
     cognism_number_of_employees__c AS cognism_employee_count,
+    employees__c AS number_of_employees,
     zi_contact_city__c AS zoominfo_contact_city,
     zi_company_city__c AS zoominfo_company_city,
     zi_industry__c AS zoominfo_company_industry,
@@ -78,7 +79,6 @@ renamed AS (
     leadsource AS lead_source,
     lead_source_type__c AS lead_source_type,
     behavior_score__c AS behavior_score,
-    outreach_stage__c AS outreach_stage,
     sequence_step_number__c AS outreach_step_number,
     account_type__c AS account_type,
     contact_assigned_datetime__c::TIMESTAMP AS assigned_datetime,
@@ -188,6 +188,12 @@ renamed AS (
     tracrtc__first_response_time_start__c AS traction_first_response_time,
     tracrtc__first_response_time_in_seconds__c AS traction_first_response_time_seconds,
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
+
+    --UserGems
+    usergem__pastaccount__c AS usergem_past_account_id,
+    usergem__pastaccounttype__c AS usergem_past_account_type,
+    usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
+    usergem__pastcompany__c AS usergem_past_company,
 
     --Groove
     groove_active_flows_count__c AS groove_active_flows_count,

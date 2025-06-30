@@ -1,9 +1,16 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
-    ('dim_crm_account', 'dim_crm_account'),
-    ('rpt_arr', 'rpt_arr_snapshot_combined')
+    ('dim_crm_account', 'dim_crm_account')
 ]) }},
+
+rpt_arr AS (
+    -- exclude charges billed by the minute https://gitlab.com/gitlab-data/analytics/-/issues/incident/22849
+    SELECT *
+    FROM {{ ref('rpt_arr_snapshot_combined')}}
+    WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
+
+),
 
 dim_crm_account_live AS (
 
@@ -77,9 +84,11 @@ py_arr_with_cy_parent AS (
     ON child_account_arrs.child_account_id = dim_crm_account_daily_snapshot.dim_crm_account_id
     AND dim_crm_account_daily_snapshot.snapshot_date = CASE WHEN delta_arr_month < '2024-03-01'
                                                             THEN DATEADD('year', 1, snapshot_date_fpa)
-                                                            ELSE DATEADD('year', 1, snapshot_date_fpa_fifth) 
+                                                            WHEN delta_arr_month < '2025-05-01'
+                                                            THEN DATEADD('year', 1, snapshot_date_fpa_fifth)
+                                                            ELSE DATEADD('year', 1, snapshot_date_fpa_fourth) 
                                                             END
-  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01
+  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01 and 5th and 4th day snapshot from 2025-05-01
   {{ dbt_utils.group_by(n=4) }}
 
 ),
@@ -120,13 +129,18 @@ final_arr AS (
     py_arr_with_cy_parent.py_product_ranking                                                                                                                                                   AS prior_year_product_ranking,
     CASE
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 THEN '1. ARR > $100K'
-      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 5000 THEN '3. ARR <= $5K'
     END                                                                                                                                                                                        AS prior_year_arr_band,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_mrr))                                                                                                                                              AS prior_year_mrr,
     SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_mrr))                                                                                                                                        AS current_year_mrr,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr))                                                                                                                                              AS prior_year_arr,
     SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr))                                                                                                                                        AS current_year_arr,
+    CASE
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) > 100000 THEN '1. ARR > $100K'
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) > 5000 THEN '2. ARR $5K-100K'
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) <= 5000 THEN '3. ARR <= $5K'
+    END                                                                                                                                                                                        AS current_year_arr_band,
     CASE
       WHEN py_arr_with_cy_parent.parent_account_id_in_delta_arr_month IS NULL
         THEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr))
@@ -258,6 +272,7 @@ SELECT
   current_year_mrr,
   prior_year_arr,
   current_year_arr,
+  current_year_arr_band,
   new_arr,
   churn_arr,
   gross_retention_arr,

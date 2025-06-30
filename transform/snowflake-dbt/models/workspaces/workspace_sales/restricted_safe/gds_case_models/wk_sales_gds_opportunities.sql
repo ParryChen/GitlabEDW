@@ -80,23 +80,23 @@ opportunity_data AS (
     CASE
       WHEN mart_crm_opportunity.order_type LIKE '7%' AND qsr_flag = FALSE THEN 'PS/CI/CD'
       WHEN mart_crm_opportunity.order_type LIKE '1%' AND mart_crm_opportunity.net_arr > 0 THEN 'First Order'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = FALSE THEN 'Growth - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Contraction'
       WHEN mart_crm_opportunity.order_type LIKE ANY ('5.%', '6.%') THEN 'Churn'
       ELSE 'Other'
@@ -115,7 +115,7 @@ opportunity_data AS (
     --and (opportunity_category is null or opportunity_category not like 'Decom%')
     AND partial_churn_0_narr_flag = FALSE
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 )
 
@@ -218,7 +218,7 @@ We have to manually parse the Subject field to get the Trigger Type, hopefully t
 --     AND (opportunity_category IS NULL OR opportunity_category NOT LIKE 'Decom%')
 -- --and partial_churn_0_narr_flag = false
 -- --and fiscal_year >= 2023
--- --and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+-- --and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 -- ),
 
 opps_for_upgrades as
@@ -234,7 +234,7 @@ AND stage_name not like '%Duplicate%'
 and (opportunity_category is null or opportunity_category not like 'Decom%')
 --and partial_churn_0_narr_flag = false
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 ),
 
@@ -284,7 +284,7 @@ upgrades AS (
 
 promo_data_actual_price AS (
   SELECT
-    mart_charge.*,
+    mart_charge.* EXCLUDE(dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
     MAX(mart_charge.quantity) OVER (PARTITION BY mart_charge.dim_subscription_id) AS actual_quantity,
@@ -390,7 +390,7 @@ eoa_accounts_fy24 AS (
 
 past_eoa_uplift_opportunities AS (
   SELECT
-    mart_charge.*,
+    mart_charge.*  EXCLUDE (dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     dim_subscription.dim_crm_opportunity_id_current_open_renewal,
     mart_charge.previous_mrr / NULLIFZERO(mart_charge.previous_quantity) AS previous_price,
@@ -431,7 +431,7 @@ past_eoa_uplift_opportunity_data AS (--Gets all opportunities associated with Eo
 free_limit_promo_fo_prep as
 (
     SELECT
-      mart_charge.*,
+      mart_charge.*  EXCLUDE (dim_crm_opportunity_id),
       dim_subscription.dim_crm_opportunity_id,
       MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
       MAX(mart_charge.quantity) OVER (PARTITION BY mart_charge.dim_subscription_id) AS actual_quantity,
@@ -468,7 +468,7 @@ discounted_accounts AS (
 
 open_eoa_renewals AS (
   SELECT
-    mart_charge.*,
+    mart_charge.* EXCLUDE (dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     close_date,
     MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
@@ -559,7 +559,7 @@ renewal_self_service_data AS (--Uses the Order Action to determine if a Closed W
 
 price_increase_promo_renewal_open AS (
   SELECT
-    charge.*,
+    charge.* EXCLUDE (dim_crm_opportunity_id),
     charge.arr / NULLIFZERO(charge.quantity)     AS actual_price,
     prod.annual_billing_list_price AS list_price,
     dim_subscription.dim_crm_opportunity_id_current_open_renewal
@@ -699,5 +699,5 @@ full_base_data AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-07-15"
+    updated_date="2025-04-09"
 ) }}

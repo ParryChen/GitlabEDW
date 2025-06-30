@@ -3,7 +3,11 @@
     materialized='incremental',
     unique_key = "snowplow_events_service_ping_metrics_sk",
     on_schema_change = "sync_all_columns",
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    pre_hook = [
+      "{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() else 'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' }}"
+    ],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' }}"]
   )
 }}
 
@@ -13,9 +17,9 @@ WITH service_ping_events AS (
   FROM {{ ref('fct_behavior_structured_event_service_ping') }}
 
    {% if is_incremental() %}
-  
+
     WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
-  
+
   {% endif %}
 ),
 
@@ -45,10 +49,10 @@ joined AS (
     metric_bridge.time_frame,
     metric_bridge.data_source
   FROM service_ping_events
-  /* 
+  /*
     Inner join on redis event name only allows events to come through that have
     a many-to-many relationship with Service Ping metrics. For events that have
-    a one-to-one relationship with Service Ping metric, we can simply look at the 
+    a one-to-one relationship with Service Ping metric, we can simply look at the
     key_path on the Snowplow event.
   */
   INNER JOIN metric_bridge ON service_ping_events.redis_event_name = metric_bridge.redis_event

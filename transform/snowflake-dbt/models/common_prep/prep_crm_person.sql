@@ -169,10 +169,13 @@ WITH biz_person AS (
       contact_status                                AS status,
       lead_source,
       lead_source_type,
-      inactive_contact,
+      inactive_contact                              AS is_no_longer_at_company,
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      NULL AS company_address_country,
+      NULL AS company_address_state,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -207,6 +210,7 @@ WITH biz_person AS (
       partner_prospect_owner_name,
       mailing_country                               AS country,
       mailing_state                                 AS state,
+      mailing_state_code                            AS state_code,
       last_activity_date,
       NULL                                          AS employee_bucket,
       CASE
@@ -266,6 +270,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -385,10 +393,13 @@ WITH biz_person AS (
       lead_status                                AS status,
       lead_source,
       lead_source_type,
-      NULL                                       AS inactive_contact,
+      inactive_lead                              AS is_no_longer_at_company,
       0                                          AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      company_address_country,
+      company_address_state,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -411,7 +422,7 @@ WITH biz_person AS (
       sequence_task_due_date,
       sequence_status,
       is_actively_being_sequenced,
-      high_priority_datetime,
+      high_priority_datetime, 
       CASE
         WHEN high_priority_datetime IS NOT NULL
           THEN TRUE
@@ -423,6 +434,7 @@ WITH biz_person AS (
       partner_prospect_owner_name,
       country,
       state,
+      state_code,
       last_activity_date,
       employee_bucket,
       CASE
@@ -482,6 +494,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -638,5 +654,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-10-07"
+    updated_date="2025-03-03"
 ) }}

@@ -1,20 +1,17 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 WITH snowplow_sessions as (
 
     select * from {{ ref('snowplow_sessions_tmp') }}
 
 ),
 
-id_map as (
-
-    select * from {{ ref('snowplow_id_map') }}
-
-),
-
 stitched as (
 
     select
-        user_custom_id,
-        coalesce(id.user_id, user_snowplow_domain_id) as inferred_user_id,
+        user_snowplow_domain_id as inferred_user_id,
         user_snowplow_domain_id,
         user_snowplow_crossdomain_id,
 
@@ -47,17 +44,6 @@ stitched as (
         geo_timezone,
         geo_zipcode,
         ip_address,
-        ip_domain,
-        ip_isp,
-        ip_net_speed,
-        ip_organization,
-        marketing_campaign,
-        marketing_click_id,
-        marketing_content,
-        marketing_medium,
-        marketing_network,
-        marketing_source,
-        marketing_term,
         os,
         os_build_version,
         os_major_version,
@@ -66,9 +52,6 @@ stitched as (
         os_name,
         os_timezone,
         page_views,
-        referer_medium,
-        referer_source,
-        referer_term,
         referer_url,
         referer_url_fragment,
         referer_url_host,
@@ -187,8 +170,7 @@ stitched as (
         , first_tt_label
         , last_tt_label
 
-    from snowplow_sessions as s
-    left outer join id_map as id on s.user_snowplow_domain_id = id.domain_userid
+    from snowplow_sessions
 
 )
 

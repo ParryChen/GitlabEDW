@@ -34,17 +34,21 @@ WITH final AS (
       country,
       person_role,
       state,
+      state_code,
       has_opted_out_email,
       email_bounced_date,
       email_bounced_reason,
       status,
       lead_source,
       lead_source_type,
-      inactive_contact,
+      is_no_longer_at_company,
       was_converted_lead,
       source_buckets,
       employee_bucket,
       net_new_source_categories,
+      number_of_employees,
+      company_address_country,
+      company_address_state,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -134,6 +138,12 @@ WITH final AS (
       six_sense_person_update_date,
       six_sense_segments,  
 
+    --UserGems
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
+
     -- Worked By
       mql_worked_by_user_id,
       mql_worked_by_user_manager_id,
@@ -183,5 +193,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-10-07"
+    updated_date="2025-03-03"
 ) }}

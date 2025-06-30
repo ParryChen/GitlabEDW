@@ -1,23 +1,6 @@
 version: 2
   
 models:
-  - name: gitlab_dotcom_user_custom_attributes
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-      - name: created_at
-        data_tests:
-          - not_null
-      - name: updated_at
-        data_tests:
-          - not_null
-      - name: user_custom_key
-        data_tests:
-          - not_null
-      - name: user_custom_value
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_environments_xf
     description: '{{ doc("gitlab_dotcom_environments_xf") }}'
@@ -28,42 +11,7 @@ models:
           - unique
       - name: project_id
         data_tests:
-          - not_null
-
-  - name: gitlab_dotcom_gitlab_user_requests
-    description: '{{ doc("gitlab_dotcom_gitlab_user_requests") }}'
-    data_tests:
-    - unique:
-        column_name: "concat(noteable_type, noteable_id, mention_type, sfdc_account_id)"
-    columns:
-      - name: noteable_id
-        data_tests:
-          - not_null
-      - name: noteable_type
-        data_tests:
-          - not_null
-      - name: namespace_id
-        data_tests:
-          - not_null
-      - name: sfdc_account_id
-        data_tests:
-          - not_null
-     
-  - name: gitlab_dotcom_gitlab_user_requests_opportunities
-    description: '{{ doc("gitlab_dotcom_gitlab_user_requests_opportunities") }}'
-    columns:
-      - name: noteable_id
-        data_tests:
-          - not_null
-      - name: noteable_type
-        data_tests:
-           - not_null
-      - name: sfdc_account_id
-        data_tests:
-          - not_null
-      - name: sfdc_opportunity_id
-        data_tests:
-          - not_null                    
+          - not_null        
 
   - name: gitlab_dotcom_internal_notes_xf
     description: '{{ doc("gitlab_dotcom_internal_notes_xf") }}'
@@ -285,15 +233,161 @@ models:
       - name: days_active
         description: days between user creation and last activity
       - name: account_age_cohort
-        description: cohorting of time between last dbt run and user creation date.    
-  - name: gitlab_dotcom_users_blocked_xf
-    description: '{{ doc("gitlab_dotcom_users_blocked_xf") }}'
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-          - unique
-      - name: days_active
-        description: days between user creation and last activity
-      - name: account_age_cohort
         description: cohorting of time between last dbt run and user creation date.
+
+  - name: gitlab_dotcom_notes_xf
+    description: '{{ doc("gitlab_dotcom_notes_xf") }}'
+    columns:
+      - name: note_id
+        description: '{{ doc("dim_note_id") }}'
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: note_author_id
+        description: '{{ doc("author_id") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: system
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: note
+        description: The content of the note. Masked as 'confidential - masked' if the note is from a non-public, non-internal project.
+      - name: note_html
+        description: HTML representation of the note content. Masked as 'confidential - masked' if the note is from a non-public, non-internal project.
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: action_type_array
+        description: Array of action types associated with this note if it's a system note, providing additional context about automated actions.
+
+  - name: gitlab_dotcom_milestones_xf
+    description: '{{ doc("gitlab_dotcom_milestones_xf") }}'
+    columns:
+      - name: milestone_id
+        description: '{{ doc("milestone_id") }}'
+      - name: milestone_description
+        description: '{{ doc("milestone_description") }}'
+      - name: milestone_title
+        description: '{{ doc("milestone_title") }}'
+      - name: due_date
+        description: The date by which the milestone is expected to be completed.
+      - name: group_id
+        description: The identifier of the group associated with the milestone if it's a group milestone.
+      - name: milestone_created_at
+        description: '{{ doc("milestone_created_at") }}'
+      - name: milestone_updated_at
+        description: '{{ doc("milestone_updated_at") }}'
+      - name: milestone_status
+        description: '{{ doc("milestone_status") }}'
+      - name: namespace_id
+        description: The identifier of the namespace (group or project namespace) associated with the milestone.
+      - name: project_id
+        description: The identifier of the project associated with the milestone if it's a project milestone.
+      - name: start_date
+        description: The date when work on the milestone is scheduled to begin.
+
+  - name: gitlab_dotcom_events
+    description: '{{ doc("gitlab_dotcom_events") }}'
+    columns:
+      - name: event_id
+        description: '{{ doc("event_id") }}'
+      - name: project_id
+        description: '{{ ("dim_project_id") }}'
+      - name: author_id
+        description: The identifier of the user who performed the action that triggered the event.
+      - name: target_id
+        description: The identifier of the target object affected by the event (e.g., issue ID, merge request ID).
+      - name: target_type
+        description: The type of object targeted by the event (e.g., Issue, MergeRequest, Note).
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: event_action_type_id
+        description: Numeric identifier representing the type of action performed.
+      - name: event_action_type
+        description: Text description of the action performed (e.g., created, closed, merged).
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: plan_id_at_event_date
+        description: '{{ doc("plan_id_at_event_date") }}'
+      - name: plan_name_at_event_date
+        description: '{{ doc("plan_name_at_event_date") }}'
+      - name: plan_was_paid_at_event_date
+        description: '{{ doc("plan_was_paid_at_event_date") }}'
+      - name: user_created_at
+        description: '{{ doc("user_created_at") }}'
+
+  - name: gitlab_dotcom_epic_notes_xf
+    description: '{{ doc("gitlab_dotcom_epic_notes_xf") }}'
+    columns:
+      - name: note_id
+        description: '{{ doc("dim_note_id") }}'
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: note_author_id
+        description: '{{ doc("author_id") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: system
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: note_html
+        description: HTML representation of the note content.
+      - name: note
+        description: The content of the note. Masked as 'confidential - masked' if the note is from a non-public, non-internal namespace.
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+

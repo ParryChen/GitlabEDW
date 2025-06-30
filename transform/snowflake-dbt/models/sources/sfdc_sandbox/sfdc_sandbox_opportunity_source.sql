@@ -54,7 +54,7 @@ WITH source AS (
         sales_qualified_date__c                         AS sales_qualified_date,
         iqm_submitted_by_role__c                        AS iqm_submitted_by_role,
 
-        type                                            AS sales_type,
+        type                                            AS subscription_type,
         {{  sfdc_source_buckets('leadsource') }}
         stagename                                       AS stage_name,
         {{ deal_path_cleaning('deal_path__c') }}        AS deal_path,
@@ -87,7 +87,7 @@ WITH source AS (
         downgrade_iacv__c                               AS downgrade_iacv,
         renewal_acv__c                                  AS renewal_acv,
         renewal_amount__c                               AS renewal_amount,
-        {{ sales_qualified_source_cleaning('sql_source__c') }}
+        {{ sales_qualified_source_cleaning('sql_source__c', 'opportunity_category__c') }}
                                                         AS sales_qualified_source,
         {{ sales_qualified_source_grouped('sales_qualified_source') }}  AS sales_qualified_source_grouped,
         {{ sqs_bucket_engagement('sales_qualified_source') }}           AS sqs_bucket_engagement,

@@ -1,6 +1,7 @@
 {{ config({
     "tags": ["product"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_user_sk', not_null_test_cols = ['dim_user_id', 'user_id']) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_user_sk', not_null_test_cols = ['dim_user_id', 'user_id']) }}",
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 WITH prep_user AS (
@@ -16,6 +17,8 @@ WITH prep_user AS (
     dim_user_id,
 
     --Other attributes
+    email,
+    it_job_title_hierarchy,
     user_name,
     users_name,
     public_email,
@@ -58,6 +61,14 @@ WITH prep_user AS (
     account_age_cohort,
     days_from_account_creation_to_last_activity,
     user_state,
+    text_editor_type,
+    color_mode,
+    group_view,
+    project_view,
+    dashboard,
+    layout,
+    theme,
+    color_scheme,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
     highest_paid_subscription_plan_id,
@@ -83,7 +94,7 @@ WITH prep_user AS (
 {{ dbt_audit(
     cte_ref="prep_user",
     created_by="@mpeychet_",
-    updated_by="@michellecooper",
+    updated_by="@cbraza",
     created_date="2021-06-28",
-    updated_date="2024-07-31"
+    updated_date="2025-05-05"
 ) }}

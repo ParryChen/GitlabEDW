@@ -4,7 +4,7 @@
     on_schema_change='sync_all_columns',
     unique_key = "ping_instance_metric_id",
     pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
-    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
 ) }}
 
 
@@ -109,6 +109,8 @@
       duo_pro_assigned_seats                                        AS duo_pro_assigned_seats,
       duo_enterprise_purchased_seats                                AS duo_enterprise_purchased_seats,
       duo_enterprise_assigned_seats                                 AS duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats                                  AS duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats                                   AS duo_amazon_q_assigned_seats,
       product_tier                                                  AS product_tier,
       main_edition                                                  AS main_edition,
       metrics_path                                                  AS metrics_path,
@@ -128,7 +130,7 @@
     -- Adding the QUALIFY statement because of the latest_version CTE. There is rare case when the ping_created_at is right between the last day of a release and when the new one comes out.
     -- This causes two records to be matched and then we have two records per one ping.
     -- The rank statements gets rid of this. Using rank instead row_number since rank will preserve other might be duplicates in the data, while rank only addresses
-    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition. 
+    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition.
 
 ), joined_payload AS (
 
@@ -179,6 +181,8 @@
       duo_pro_assigned_seats                                                                                      AS duo_pro_assigned_seats,
       duo_enterprise_purchased_seats                                                                              AS duo_enterprise_purchased_seats,
       duo_enterprise_assigned_seats                                                                               AS duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats                                                                                AS duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats                                                                                 AS duo_amazon_q_assigned_seats,
       license_subscription_id                                                                                     AS dim_subscription_license_id,
       is_license_mapped_to_subscription                                                                           AS is_license_mapped_to_subscription,
       is_license_subscription_id_valid                                                                            AS is_license_subscription_id_valid,
@@ -191,7 +195,7 @@
 {{ dbt_audit(
     cte_ref="flattened_high_level",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-08",
-    updated_date="2024-10-29"
+    updated_date="2025-04-16"
 ) }}

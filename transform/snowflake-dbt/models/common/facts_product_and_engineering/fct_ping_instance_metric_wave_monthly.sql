@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -7,21 +8,9 @@
     ('dates', 'dim_date'),
     ('seat_link', 'fct_usage_self_managed_seat_link'),
     ('ping_instance_wave', 'fct_ping_instance_metric_wave'),
-    ('dim_host_instance_type','dim_host_instance_type')
+    ('instance_type_ordering', 'dim_host_instance_type')
 
 ]) }}
-
-, instance_type_ordering AS (
-    SELECT
-      *,
-      CASE
-        WHEN instance_type = 'Production' THEN 1
-        WHEN instance_type = 'Non-Production' THEN 2
-        WHEN instance_type = 'Unknown' THEN 3
-        ELSE 4
-      END AS ordering_field
-    FROM dim_host_instance_type
-)
 
 , sm_subscriptions AS (
 
@@ -54,7 +43,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       sm_subscriptions.dim_subscription_id,
       sm_subscriptions.dim_subscription_id_original,
       sm_subscriptions.dim_billing_account_id,
@@ -74,6 +63,7 @@
       ping_instance_wave_sm.license_sha256,
       ping_instance_wave_sm.license_md5,
       ping_instance_wave_sm.cleaned_version,
+      ping_instance_wave_sm.major_minor_version_num,
       ping_instance_wave_sm.dim_location_country_id,
       ping_instance_wave_sm.installation_creation_date,
       ping_instance_wave_sm.ping_delivery_type,
@@ -145,11 +135,11 @@
       ping_instance_wave_sm.remote_mirrors_all_time_event,
       ping_instance_wave_sm.projects_enforcing_code_owner_approval_28_days_user,
       ping_instance_wave_sm.project_clusters_enabled_28_days_user,
-      ping_instance_wave_sm.analytics_28_days_user,                           
-      ping_instance_wave_sm.issues_edit_28_days_user,                         
-      ping_instance_wave_sm.user_packages_28_days_user,                            
-      ping_instance_wave_sm.terraform_state_api_28_days_user,                          
-      ping_instance_wave_sm.incident_management_28_days_user,                            
+      ping_instance_wave_sm.analytics_28_days_user,
+      ping_instance_wave_sm.issues_edit_28_days_user,
+      ping_instance_wave_sm.user_packages_28_days_user,
+      ping_instance_wave_sm.terraform_state_api_28_days_user,
+      ping_instance_wave_sm.incident_management_28_days_user,
       -- Wave 3.2
       ping_instance_wave_sm.auto_devops_enabled,
       ping_instance_wave_sm.gitaly_clusters_instance,
@@ -259,6 +249,8 @@
       ping_instance_wave_sm.ci_pipeline_config_repository_all_time_event,
       ping_instance_wave_sm.pipeline_schedules_all_time_event,
       ping_instance_wave_sm.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      ping_instance_wave_sm.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flags
       IFF(ping_instance_wave_sm.instance_user_count != seat_link.active_user_count,
           ping_instance_wave_sm.instance_user_count, NULL)                                               AS instance_user_count_not_aligned,
@@ -288,27 +280,23 @@
     LEFT JOIN seat_link
       ON sm_subscriptions.dim_subscription_id = seat_link.dim_subscription_id
       AND sm_subscriptions.snapshot_month = seat_link.snapshot_month
-    LEFT JOIN instance_type_ordering 
+    LEFT JOIN instance_type_ordering
       ON ping_instance_wave_sm.dim_instance_id = instance_type_ordering.instance_uuid
       AND ping_instance_wave_sm.hostname = instance_type_ordering.instance_hostname
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         sm_subscriptions.snapshot_month,
         sm_subscriptions.dim_subscription_id,
         ping_instance_wave_sm.dim_instance_id,
         ping_instance_wave_sm.hostname
-        ORDER BY 
+        ORDER BY
           ping_instance_wave_sm.ping_created_at DESC,
-          instance_type_ordering.ordering_field ASC --prioritizing Production instances
+          instance_type_ordering.instance_type_ordering_field ASC --prioritizing Production instances
     ) = 1
 
-)   
+)
 
 
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@snalamaru",
-    updated_by="@mdrussell",
-    created_date="2022-07-21",
-    updated_date="2024-09-04"
-) }}
+SELECT
+  *
+FROM joined

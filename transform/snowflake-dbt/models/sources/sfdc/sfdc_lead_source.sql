@@ -71,7 +71,6 @@ renamed AS (
     core_check_in_notes__c AS core_check_in_notes,
     industry AS industry,
     largeaccount__c AS is_large_account,
-    outreach_stage__c AS outreach_stage,
     sequence_step_number__c AS outreach_step_number,
     interested_in_gitlab_ee__c AS is_interested_gitlab_ee,
     interested_in_hosted_solution__c AS is_interested_in_hosted,
@@ -126,6 +125,10 @@ renamed AS (
 	  time_from_mql_to_last_transfer__c AS time_from_mql_to_last_transfer,
     NULL AS is_high_priority,
     high_priority_timestamp__c AS high_priority_datetime,
+    numberofemployees AS number_of_employees,
+    company_address_country__c AS company_address_country,
+    company_address_state__c AS company_address_state,
+    inactive_lead__c AS inactive_lead,
     ptp_score_date__c AS ptp_score_date,
     ptp_score_group__c AS ptp_score_group,
     pql_product_qualified_lead__c AS is_product_qualified_lead,
@@ -220,6 +223,12 @@ renamed AS (
     tracrtc__first_response_time_start__c AS traction_first_response_time,
     tracrtc__first_response_time_in_seconds__c AS traction_first_response_time_seconds,
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
+
+    --UserGems
+    usergem__pastaccount__c AS usergem_past_account_id,
+    usergem__pastaccounttype__c AS usergem_past_account_type,
+    usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
+    usergem__pastcompany__c AS usergem_past_company,
 
     --path factory info
     pathfactory_experience_name__c AS pathfactory_experience_name,

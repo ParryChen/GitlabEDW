@@ -79,6 +79,20 @@ tables:
       , seat_utilization_reminder_sent_at
       , billing_account_id
       FROM cloud_activations
+  coupons:
+    advanced_metadata: true
+    database_type: customers
+    export_db: EXPORT_DB
+    export_schema: 'customers'
+    export_table: 'coupons'
+    export_table_primary_key: id
+    import_db: CUSTOMERS_DB
+    import_query: |-
+      SELECT id
+      , batch_id
+      , status
+      , billing_account_id
+      FROM coupons
   customers:
     advanced_metadata: true
     database_type: customers
@@ -102,7 +116,7 @@ tables:
       , vat_code
       , company
       , company_size
-      , salesforce_account_id
+      , NULL as salesforce_account_id
       , NULL AS billable
       , confirmed_at
       , confirmation_sent_at
@@ -244,6 +258,7 @@ tables:
       , gl_namespace_name
       , amendment_type
       , trial
+      , trial_type
       , last_extra_ci_minutes_sync_at
       , zuora_account_id
       , increased_billing_rate_notified_at
@@ -358,7 +373,6 @@ tables:
         , updated_at
         , glm_source
         , glm_content
-        , trial_entity
         , trial_type
         , product_rate_plan_id
       FROM trial_histories

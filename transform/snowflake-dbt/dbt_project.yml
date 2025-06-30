@@ -103,22 +103,8 @@ vars:
   local_data: sample
   dev_db_object_expiration: -80
 
-
   warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
   valid_at: '{{ run_started_at.strftime("%Y-%m-%d %H:%M:%S%z") }}'
-
-  snowplow:pass_through_columns: ['glm_source','gsc_environment','gsc_extra','gsc_namespace_id','gsc_plan','gsc_google_analytics_client_id','gsc_project_id','gsc_pseudonymized_user_id','gsc_source','gsc_is_gitlab_team_member','cf_formid','cf_elementid','cf_nodename','cf_type','cf_elementclasses','cf_value','sf_formid','sf_formclasses','sf_elements','ff_formid','ff_elementid','ff_nodename','ff_elementtype','ff_elementclasses','ff_value','lc_elementid','lc_elementclasses','lc_elementtarget','lc_targeturl','lc_elementcontent','tt_category','tt_variable','tt_timing','tt_label','page_referrer', 'page_url AS page_url_original']
-  snowplow:page_view_lookback_days: 7
-
-  snowplow:
-    'snowplow:use_fivetran_interface': false
-    'snowplow:events': "{{ ref('snowplow_unnested_events') }}"
-    'snowplow:context:web_page': "{{ ref('snowplow_web_page') }}"
-    'snowplow:context:performance_timing': "{{ ref('snowplow_performance_timing_metrics') }}"
-    'snowplow:context:useragent': false
-    'snowplow:timezone': 'America/New_York'
-    'snowplow:page_ping_frequency': 30
-    'snowplow:app_ids': ['gitlab', 'about', 'gitlab_customers', 'docs', 'gitlab-staging', 'gitlab_customers_stg']
 
   dbt_utils:
     surrogate_key_treat_nulls_as_empty_strings: True
@@ -135,26 +121,6 @@ models:
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
-  # ------------------
-  # Snowplow Package https://hub.getdbt.com/fishtown-analytics/snowplow/latest/
-  # ------------------
-  snowplow:
-    +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
-    +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
-    +tags: ["product"]
-    +incremental_strategy: "delete+insert"
-    page_views:
-      default:
-        snowplow_web_events:
-          +enabled: false
-  # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
-  # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
-    sessions:
-      default:
-        snowplow_sessions_tmp:
-          +enabled: false
-        snowplow_sessions:
-          +enabled: false
 
   # ------------------
   # Snowflake Spend Package https://gitlab.com/gitlab-data/snowflake_spend
@@ -209,6 +175,13 @@ models:
         +materialized: table
         +schema: airflow
 
+      atlan:
+        +materialized: table
+        +schema: atlan
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       aws_billing:
         +materialized: table
         +schema: aws_billing
@@ -227,9 +200,15 @@ models:
         +materialized: table
         +schema: clari
 
+      clickhouse_billing:
+        +schema: clickhouse_billing
+
       commonroom:
         +schema: commonroom
         +tags: ["commonroom"]
+
+      coupa:
+        +schema: coupa
 
       customers:
         +schema: customers
@@ -258,7 +237,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -273,6 +256,9 @@ models:
         +materialized: table
         +schema: e2e_metrics
 
+      ecosystems:
+        +schema: ecosystems
+
       elastic_billing:
         +materialized: table
         +schema: elastic_billing
@@ -284,6 +270,9 @@ models:
       facebook_ads:
         +schema: facebook_ads
 
+      flaky_tests:
+        +schema: flaky_tests
+
       gainsight:
         +materialized: table
         +schema: gainsight
@@ -291,6 +280,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_bigquery:
+        +schema: gitlab_bigquery
 
       gcp_billing:
         +materialized: table
@@ -366,6 +358,9 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      mailgun:
+        +schema: sensitive
+
       marketo:
         +schema: marketo
         sensitive:
@@ -403,6 +398,10 @@ models:
       rspec:
         +schema: rspec
 
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
+
       saas_usage_ping:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
@@ -423,6 +422,9 @@ models:
         +materialized: table
         +schema: sirt_alertapp
 
+      servicenow_prd:
+        +schema: servicenow_prd
+
       snowflake:
         +schema: snowflake
 
@@ -436,6 +438,9 @@ models:
       tableau_cloud:
         +schema: tableau_cloud
 
+      tableau_fivetran:
+        +schema: tableau_fivetran
+
       thanos:
         +materialized: table
         +schema: prometheus
@@ -446,6 +451,10 @@ models:
         +materialized: table
         +schema: version_db
 
+      vulnmapper:
+        +materialized: table
+        +schema: vulnmapper
+        
       workday:
         +schema: workday
         +materialized: table
@@ -453,9 +462,16 @@ models:
       zendesk:
         +schema: zendesk
 
+      zendesk_fivetran:
+        +schema: zendesk_fivetran
+
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo
@@ -488,6 +504,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common
@@ -510,6 +533,11 @@ models:
           +tags: ["safe"]
           secure: true
       facts_sales_and_marketing:
+        restricted_safe:
+          +schema: restricted_safe_common
+          +tags: ["safe"]
+          secure: true
+      facts_product_and_engineering:
         restricted_safe:
           +schema: restricted_safe_common
           +tags: ["safe"]
@@ -541,6 +569,11 @@ models:
     common_mart:
       +materialized: table
       +schema: common_mart
+      +tags: ["product"]
+
+    common_mart_engineering:
+      +materialized: table
+      +schema: common_mart_engineering
       +tags: ["product"]
 
     common_mart_product:
@@ -654,9 +687,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      snowflake:
-        +materialized: view
-
       snowplow:
         +tags: ["product"]
         month_partition:
@@ -665,12 +695,6 @@ models:
 
       trusted_data_framework:
         +tags: ["tdf"]
-
-      zuora:
-        restricted_safe:
-          +schema: restricted_safe_legacy
-          +tags: ["safe"]
-          secure: true
 
     # ------------------
     # Workspaces
@@ -719,9 +743,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales
@@ -729,6 +750,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance
@@ -753,6 +777,7 @@ models:
         restricted:
           +materialized: view
           +schema: restricted_workspace_people
+          +tags: ["restricted_people"]
 
     # ------------------
     # Marts
@@ -849,6 +874,9 @@ snapshots:
       +tags: ["daily"]
 
     sheetload:
+      +tags: ["daily"]
+
+    tableau_cloud:
       +tags: ["daily"]
 
     workday:

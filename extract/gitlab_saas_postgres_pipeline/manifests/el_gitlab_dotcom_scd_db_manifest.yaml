@@ -175,20 +175,6 @@ tables:
       , approval_project_rule_id
       , user_id
       FROM approval_project_rules_users
-  award_emoji:
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'award_emoji'
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , name
-      , user_id
-      , awardable_id
-      , awardable_type
-      FROM award_emoji
   board_assignees:
     dbt_source_model: true
     is_incremental: False
@@ -599,7 +585,6 @@ tables:
       SELECT additional_purchased_storage_size
       , additional_purchased_storage_ends_on
       , namespace_id
-      , temporary_storage_increase_ends_on
       , pre_enforcement_notification_at
       , first_enforced_at
       , last_enforced_at
@@ -713,20 +698,6 @@ tables:
       SELECT id
       , name
       FROM programming_languages
-  project_authorizations:
-    dbt_source_model: true
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'project_authorizations'
-    export_table_primary_key: user_id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT user_id
-      , project_id
-      , access_level
-      , is_unique
-      FROM project_authorizations
   project_ci_cd_settings:
     is_incremental: False
     database_type: main
@@ -958,6 +929,19 @@ tables:
       , prohibited_outer_forks
       , default_membership_role
       FROM saml_providers
+  security_policy_requirements:
+    is_incremental: False
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: security_policy_requirements
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , compliance_framework_security_policy_id
+      , compliance_requirement_id
+      , namespace_id
+      FROM security_policy_requirements
   sentry_issues:
     is_incremental: False
     database_type: main
@@ -1002,6 +986,7 @@ tables:
       , outdated
       FROM suggestions
   user_details:
+    advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
     database_type: main
@@ -1012,7 +997,6 @@ tables:
     import_query: |-
       SELECT user_id
       , job_title
-      , registration_objective
       , provisioned_by_group_id
       , NULL AS provisioned_by_group_at
       , organization
@@ -1036,7 +1020,7 @@ tables:
     advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_reads'
     export_table_primary_key: id

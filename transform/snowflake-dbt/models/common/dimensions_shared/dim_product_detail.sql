@@ -39,7 +39,10 @@ WITH base AS (
       billing_list_price               AS billing_list_price,
       annual_billing_list_price        AS annual_billing_list_price,
       is_licensed_user                 AS is_licensed_user,
-      is_arpu                          AS is_arpu
+      is_licensed_user_base_product    AS is_licensed_user_base_product,
+      is_licensed_user_add_on          AS is_licensed_user_add_on,
+      is_arpu                          AS is_arpu,
+      assignable_feature_set           AS assignable_feature_set
     FROM base
 )
 
@@ -48,5 +51,5 @@ WITH base AS (
     created_by="@ischweickartDD",
     updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2024-09-20"
+    updated_date="2025-03-28"
 ) }}

@@ -90,7 +90,7 @@ last_version_non_cancelled AS (
   FROM sub_version
   LEFT JOIN cancelled_sub 
     ON sub_version.subscription_name = cancelled_sub.subscription_name
-  LEFT JOIN {{ ref('mart_crm_opportunity') }} 
+  LEFT JOIN {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
     ON sub_version.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   WHERE cancelled_sub.subscription_name IS NULL
     AND sub_version.row_num = 1
@@ -108,7 +108,7 @@ opportunity_basis_renewal AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
     first_version_non_cancelled.subscription_name,
@@ -117,7 +117,7 @@ opportunity_basis_renewal AS (
     first_version_non_cancelled.dim_crm_account_id,
     first_version_non_cancelled.subscription_version,
     first_version_non_cancelled.row_num
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
@@ -126,7 +126,7 @@ opportunity_basis_renewal AS (
     ON mart_crm_opportunity.dim_crm_opportunity_id = first_version_non_cancelled.dim_crm_opportunity_id
   WHERE mart_crm_opportunity.is_won = TRUE
     AND mart_crm_opportunity.is_web_portal_purchase = FALSE
-    AND mart_crm_opportunity.sales_type = 'Renewal'
+    AND mart_crm_opportunity.subscription_type = 'Renewal'
     AND mart_crm_opportunity.record_type_name = 'Standard'
     AND dim_quote.subscription_action_type = 'New Subscription'
     AND dim_quote.is_primary_quote = TRUE
@@ -185,7 +185,7 @@ opportunity_basis_new_business AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
     first_version_non_cancelled.subscription_name,
@@ -194,7 +194,7 @@ opportunity_basis_new_business AS (
     first_version_non_cancelled.dim_crm_account_id,
     first_version_non_cancelled.subscription_version,
     first_version_non_cancelled.row_num
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
@@ -203,7 +203,7 @@ opportunity_basis_new_business AS (
     ON mart_crm_opportunity.dim_crm_opportunity_id = first_version_non_cancelled.dim_crm_opportunity_id
   WHERE mart_crm_opportunity.is_won = TRUE
     AND mart_crm_opportunity.is_web_portal_purchase = FALSE
-    AND mart_crm_opportunity.sales_type = 'New Business'
+    AND mart_crm_opportunity.subscription_type = 'New Business'
     AND mart_crm_opportunity.record_type_name = 'Standard'
     AND dim_quote.subscription_action_type = 'New Subscription'
     AND dim_quote.is_primary_quote = TRUE
@@ -272,8 +272,8 @@ opportunity_basis_entity AS (
     sub_version.subscription_start_date,
     sub_version.subscription_end_date,
     sub_version.subscription_version  AS previous_subscription_version,
-    mart_crm_opportunity.sales_type
-  FROM {{ ref('mart_crm_opportunity') }}
+    mart_crm_opportunity.subscription_type
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
@@ -283,7 +283,7 @@ opportunity_basis_entity AS (
   LEFT JOIN last_sub_version 
     ON last_sub_version.subscription_name = sub_version.subscription_name
   WHERE mart_crm_opportunity.is_won = TRUE
-    AND mart_crm_opportunity.sales_type = 'Renewal'
+    AND mart_crm_opportunity.subscription_type = 'Renewal'
     AND mart_crm_opportunity.close_month >= DATEADD(MONTH, -1, DATE_TRUNC(MONTH, CURRENT_DATE()))
     AND mart_crm_opportunity.record_type_name = 'Standard'
     AND dim_quote.quote_status = 'Sent to Z-Billing'

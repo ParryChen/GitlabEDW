@@ -3,11 +3,47 @@
     materialized="table"
 ) }}
 
-WITH bizible_attribution_touchpoint_source AS (
+WITH prep_crm_person AS (
 
-    SELECT *
+  SELECT
+    dim_crm_person_id,
+    sfdc_record_id
+  FROM {{ ref('prep_crm_person') }}
+
+), bizible_attribution_touchpoint_source AS (
+
+    SELECT 
+      sfdc_bizible_attribution_touchpoint_source.*,
+      prep_crm_person.dim_crm_person_id,
+      --UTMs not captured by the Bizible - Landing Page
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_campaign']::VARCHAR    AS bizible_landing_page_utm_campaign,
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_medium']::VARCHAR      AS bizible_landing_page_utm_medium,
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_source']::VARCHAR      AS bizible_landing_page_utm_source,
+    --UTMs not captured by the Bizible - Form Page
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_campaign']::VARCHAR        AS bizible_form_page_utm_campaign,
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_medium']::VARCHAR          AS bizible_form_page_utm_medium,
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_source']::VARCHAR          AS bizible_form_page_utm_source,
+
+    --Final UTM Parameters
+    COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
+    COALESCE(bizible_landing_page_utm_medium, bizible_form_page_utm_medium)       AS utm_medium,
+    COALESCE(bizible_landing_page_utm_source, bizible_form_page_utm_source)       AS utm_source,
+       {{ dbt_utils.generate_surrogate_key([
+        'prep_crm_person.dim_crm_person_id',
+        'bizible_marketing_channel',
+        'bizible_ad_campaign_name',
+        'bizible_touchpoint_source',
+        'bizible_touchpoint_source_type',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'bizible_form_url'
+    ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-    WHERE is_deleted = 'FALSE'
+    LEFT JOIN prep_crm_person
+      ON sfdc_bizible_attribution_touchpoint_source.bizible_contact=prep_crm_person.sfdc_record_id
+    WHERE sfdc_bizible_attribution_touchpoint_source.is_deleted = 'FALSE'
 
 ), bizible_attribution_touchpoint_base AS (
 
@@ -22,112 +58,100 @@ WITH bizible_attribution_touchpoint_source AS (
   LEFT JOIN {{ ref('prep_campaign') }}
       ON bizible_attribution_touchpoint_source.campaign_id = prep_campaign.dim_campaign_id
 
+), bizible_touchpoint_source_base AS (
+
+  SELECT
+    touchpoint_id AS dim_crm_touchpoint_id,
+    prep_crm_person.dim_crm_person_id,
+    bizible_touchpoint_date,
+    bizible_touchpoint_position,
+    bizible_marketing_channel,
+    bizible_marketing_channel_path,
+    bizible_touchpoint_source,
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_campaign']::VARCHAR    AS bizible_landing_page_utm_campaign,
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_medium']::VARCHAR      AS bizible_landing_page_utm_medium,
+    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_source']::VARCHAR      AS bizible_landing_page_utm_source,
+    --UTMs not captured by the Bizible - Form Page
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_campaign']::VARCHAR        AS bizible_form_page_utm_campaign,
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_medium']::VARCHAR          AS bizible_form_page_utm_medium,
+    PARSE_URL(bizible_form_url_raw)['parameters']['utm_source']::VARCHAR          AS bizible_form_page_utm_source,
+
+    --Final UTM Parameters
+    COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
+    COALESCE(bizible_landing_page_utm_medium, bizible_form_page_utm_medium)       AS utm_medium,
+    COALESCE(bizible_landing_page_utm_source, bizible_form_page_utm_source)       AS utm_source,
+    -- Create a comprehensive composite key using all relevant fields
+    {{ dbt_utils.generate_surrogate_key([
+        'prep_crm_person.dim_crm_person_id',
+        'bizible_marketing_channel',
+        'bizible_ad_campaign_name',
+        'bizible_touchpoint_source',
+        'bizible_touchpoint_source_type',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'bizible_form_url'
+    ]) }} AS touchpoint_composite_key
+    FROM {{ ref('sfdc_bizible_touchpoint_source') }}
+    LEFT JOIN prep_crm_person
+      ON sfdc_bizible_touchpoint_source.bizible_contact=prep_crm_person.sfdc_record_id
+
+-- Map attribution touchpoints to base touchpoints
+), touchpoint_mapping AS (
+
+  SELECT
+        bizible_attribution_touchpoint_source.touchpoint_id AS dim_crm_attribution_touchpoint_id,
+        bizible_attribution_touchpoint_source.dim_crm_person_id AS attr_person_id,
+        bizible_attribution_touchpoint_source.touchpoint_composite_key,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_date AS attr_date_time,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_position AS attr_position,
+        bizible_attribution_touchpoint_source.bizible_marketing_channel AS attr_channel,
+        bizible_attribution_touchpoint_source.bizible_marketing_channel_path AS attr_channel_path,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_source AS attr_source,
+        bizible_attribution_touchpoint_source.bizible_form_url_raw,
+        bizible_touchpoint_source_base.dim_crm_touchpoint_id,
+        bizible_touchpoint_source_base.dim_crm_person_id AS touch_person_id,
+        bizible_touchpoint_source_base.bizible_touchpoint_date AS touch_date_time,
+        bizible_touchpoint_source_base.bizible_touchpoint_position AS touch_position,
+        bizible_touchpoint_source_base.bizible_marketing_channel AS touch_channel,
+        bizible_touchpoint_source_base.bizible_marketing_channel_path AS touch_channel_path,
+        bizible_touchpoint_source_base.bizible_touchpoint_source AS touch_source,
+        DATEDIFF('second',IFNULL(bizible_touchpoint_source_base.bizible_touchpoint_date,bizible_attribution_touchpoint_source.bizible_touchpoint_date),bizible_attribution_touchpoint_source.bizible_touchpoint_date) AS time_diff
+    FROM bizible_attribution_touchpoint_source 
+    LEFT JOIN bizible_touchpoint_source_base 
+        ON bizible_attribution_touchpoint_source.touchpoint_composite_key = bizible_touchpoint_source_base.touchpoint_composite_key
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY bizible_attribution_touchpoint_source.touchpoint_id ORDER BY ABS(time_diff) ASC) = 1
+
+), eliminate_problem_records AS (
+
+  SELECT 
+    dim_crm_attribution_touchpoint_id,
+    COUNT(DISTINCT dim_crm_touchpoint_id) AS match_count
+  FROM touchpoint_mapping
+  GROUP BY 1
+  HAVING match_count = 1
+
+), final_touchpoint_join AS (
+
+  SELECT
+    eliminate_problem_records.dim_crm_attribution_touchpoint_id,
+    dim_crm_touchpoint_id AS dim_crm_buyer_touchpoint_id
+  FROM eliminate_problem_records
+  LEFT JOIN touchpoint_mapping
+    ON eliminate_problem_records.dim_crm_attribution_touchpoint_id = touchpoint_mapping.dim_crm_attribution_touchpoint_id
+
 ), final AS (
 
   SELECT
     bizible_attribution_touchpoint_base.*,
-    CASE   
-      WHEN bizible_touchpoint_type = 'Web Chat' OR LOWER(bizible_ad_campaign_name) LIKE '%webchat%' 
-        THEN 'Web Chat'
-      WHEN bizible_touchpoint_type = 'Web Form' 
-        AND bizible_form_url_clean IN ('gitlab.com/-/trial_registrations/new',
-                                'gitlab.com/-/trial_registrations',
-                                'gitlab.com/-/trials/new')
-        THEN 'GitLab Dot Com Trial'
-      WHEN bizible_touchpoint_type = 'Web Form' 
-        AND bizible_form_url_clean IN (
-                                'about.gitlab.com/free-trial/index',
-                                'about.gitlab.com/free-trial',
-                                'about.gitlab.com/free-trial/self-managed',
-                                'about.gitlab.com/free-trial/self-managed/index'
-                                )
-        THEN 'GitLab Self-Managed Trial'
-      WHEN  bizible_form_url_clean LIKE '%/sign_up%' 
-        THEN 'Sign Up Form'
-      WHEN bizible_form_url_clean = 'about.gitlab.com/sales' 
-        THEN 'Contact Sales Form' 
-      WHEN bizible_form_url_clean LIKE '%/resources/%' 
-        THEN 'Resources'
-      WHEN bizible_touchpoint_type = 'Web Form' AND (bizible_form_url_clean LIKE '%page.gitlab.com%') 
-        THEN 'Online Content' 
-      WHEN bizible_form_url_clean LIKE 'learn.gitlab.com%' 
-        THEN 'Online Content'
-      WHEN bizible_marketing_channel = 'Event' 
-        THEN TYPE 
-      WHEN LOWER(bizible_ad_campaign_name) like '%lead%' AND LOWER(bizible_ad_campaign_name) LIKE '%linkedin%' 
-        THEN 'Lead Gen Form'
-      WHEN bizible_marketing_channel = 'IQM' 
-        THEN 'IQM'
-      WHEN bizible_form_url_clean LIKE '%/education/%' OR LOWER(bizible_ad_campaign_name) LIKE '%education%' 
-        THEN 'Education'
-      WHEN bizible_form_url_clean LIKE '%/company/%' 
-        THEN 'Company Pages'
-      WHEN bizible_touchpoint_type = 'CRM' AND (LOWER(bizible_ad_campaign_name) LIKE '%partner%' OR LOWER(bizible_medium) LIKE '%partner%')
-        THEN 'Partner Sourced'  
-      WHEN bizible_form_url_clean ='about.gitlab.com/company/contact/' OR bizible_form_url_clean LIKE '%/releases/%' OR bizible_form_url_clean LIKE '%/blog/%' 
-        THEN 'Newsletter/Release/Blog Sign-Up'
-      WHEN type = 'Survey' OR bizible_form_url_clean LIKE '%survey%' OR LOWER(bizible_ad_campaign_name) LIKE '%survey%' 
-        THEN 'Survey'
-      WHEN bizible_form_url_clean LIKE '%/solutions/%' OR bizible_form_url_clean IN ('https://about.gitlab.com/enterprise/','https://about.gitlab.com/small-business/') 
-        THEN 'Solutions' 
-      WHEN bizible_form_url_clean LIKE '%/blog%'
-        THEN 'Blog'
-      WHEN bizible_form_url_clean LIKE '%/webcast/%' 
-        THEN 'Webcast'
-      WHEN bizible_form_url_clean LIKE '%/services%'  
-        THEN 'GitLab Professional Services' 
-      WHEN bizible_form_url_clean LIKE '%/fifteen%'  
-        THEN  'Event Registration' 
-      WHEN bizible_ad_campaign_name LIKE '%PQL%' 
-        THEN 'Product Qualified Lead'
-      WHEN bizible_marketing_channel_path LIKE '%Content Syndication%' 
-        THEN 'Content Syndication'
-      ELSE 'Other'
-    END AS touchpoint_offer_type_wip,
-    CASE 
-      WHEN pathfactory_content_type IS NOT NULL 
-        THEN pathfactory_content_type
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%registration-page%' OR bizible_form_url_clean LIKE '%registrationpage%' OR bizible_form_url_clean LIKE '%inperson%' OR bizible_form_url_clean LIKE '%in-person%' OR bizible_form_url_clean LIKE '%landing-page%'
-        THEN 'Event Registration'
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%ebook%'
-        THEN 'eBook'
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%webcast%'
-        THEN 'Webcast'
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%demo%'
-        THEN 'Demo'
-      WHEN touchpoint_offer_type_wip = 'Online Content'
-        THEN 'Other Online Content'
-      ELSE touchpoint_offer_type_wip
-    END AS touchpoint_offer_type,
-    CASE
-      WHEN bizible_marketing_channel = 'Event' OR touchpoint_offer_type = 'Event Registration' OR touchpoint_offer_type = 'Webcast' OR touchpoint_offer_type = 'Workshop' 
-        THEN 'Events'
-      WHEN touchpoint_offer_type_wip = 'Online Content' 
-        THEN 'Online Content'
-      WHEN touchpoint_offer_type IN ('Content Syndication','Newsletter/Release/Blog Sign-Up','Blog','Resources')
-        THEN 'Online Content'
-      WHEN touchpoint_offer_type = 'Sign Up Form'
-        THEN 'Sign Up Form'
-      WHEN touchpoint_offer_type in ('GitLab Dot Com Trial', 'GitLab Self-Managed Trial')
-        THEN 'Trials'
-      WHEN touchpoint_offer_type = 'Web Chat' 
-        THEN 'Web Chat'
-      WHEN touchpoint_offer_type = 'Contact Sales Form' 
-        THEN 'Contact Sales Form'
-      WHEN touchpoint_offer_type = 'Partner Sourced' 
-        THEN 'Partner Sourced'
-      WHEN touchpoint_offer_type = 'Lead Gen Form' 
-        THEN 'Lead Gen Form'
-      ELSE 'Other'
-    END AS touchpoint_offer_type_grouped
+    final_touchpoint_join.dim_crm_buyer_touchpoint_id,
+    {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type') }}
   FROM bizible_attribution_touchpoint_base
+  LEFT JOIN final_touchpoint_join
+    ON bizible_attribution_touchpoint_base.touchpoint_id=final_touchpoint_join.dim_crm_attribution_touchpoint_id
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2024-01-31",
-    updated_date="2024-01-31"
-) }}
+SELECT *
+FROM final
