@@ -5,6 +5,7 @@ from datetime import datetime
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
+from airflow.operators.python_operator import ShortCircuitOperator
 
 
 from airflow_utils import (
@@ -109,7 +110,18 @@ dbt_dag_args = {
 }
 
 
-def dbt_tasks(dbt_module_name, dbt_task_name):
+def should_run_tests(**context):
+    """
+    Determine if tests should run based on execution time.
+    Returns True for morning runs (7:00 AM), False for evening runs (19:00 PM).
+    Used with ShortCircuitOperator to conditionally skip downstream tasks.
+    """
+    execution_date = context['execution_date']
+    # Check if this is the morning run (7:00 AM)
+    return execution_date.hour == 7
+
+
+def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
     """Define all the DBT Task"""
     # Snapshot source data
     snapshot_cmd = f"""
@@ -173,7 +185,18 @@ def dbt_tasks(dbt_module_name, dbt_task_name):
         tolerations=get_toleration("dbt"),
     )
 
-    return snapshot_task, dedupe_dbt_model_task, source_schema_model_test
+    # For gitlab_com DAG, add a gate to control test execution
+    if dag_name == 't_gitlab_com_db_dbt':
+        # Create a ShortCircuitOperator that will skip tests for evening runs
+        test_gate = ShortCircuitOperator(
+            task_id=f"{dbt_task_name}-test-gate",
+            python_callable=should_run_tests,
+            provide_context=True,
+        )
+        return snapshot_task, dedupe_dbt_model_task, test_gate, source_schema_model_test
+    else:
+        # For other DAGs, return tasks without gate
+        return snapshot_task, dedupe_dbt_model_task, None, source_schema_model_test
 
 
 def is_first_run_of_day(**context):
@@ -206,10 +229,13 @@ for source_name, config in config_dict.items():
     with dbt_transform_dag:
         dbt_name = f"{config['dbt_name']}"
         dbt_task_identifier = f"{config['task_name']}"
+        # Get tasks
         (
             dbt_snapshot_task,
             dbt_dedupe_model_run,
+            test_gate,
             dbt_source_schema_model_test,
+<<<<<<< Updated upstream
         ) = dbt_tasks(dbt_name, dbt_task_identifier)
         # Add a check for first run of the day
         is_first_run = PythonOperator(
@@ -225,5 +251,16 @@ for source_name, config in config_dict.items():
         >> is_first_run
         >> dbt_source_schema_model_test
     )
+=======
+        ) = dbt_tasks(dbt_name, dbt_task_identifier, config['dag_name'])
+
+        # Set up DAG flow based on whether it's gitlab_com DAG
+        if config['dag_name'] == 't_gitlab_com_db_dbt':
+            # DAG flow with test gate for conditional execution
+            dbt_snapshot_task >> dbt_dedupe_model_run >> test_gate >> dbt_source_schema_model_test
+        else:
+            # Standard DAG flow for other DAGs
+            dbt_snapshot_task >> dbt_dedupe_model_run >> dbt_source_schema_model_test
+>>>>>>> Stashed changes
 
     globals()[f"{config['dag_name']}"] = dbt_transform_dag
