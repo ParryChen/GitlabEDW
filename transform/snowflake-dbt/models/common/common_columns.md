@@ -9436,8 +9436,3 @@ The report segment for base accounts.
 
 {% enddocs %}
 
-{% docs is_mid_market_plus_calculated %}
-
-Definition WIP
-
-{% enddocs %}
