@@ -41,6 +41,7 @@ core_dev AS (
     dim_installation_id,
     SUM(CASE WHEN metrics_path = 'counts.source_code_pushes' THEN monthly_metric_value ELSE 0 END)                                           AS push_count,
     SUM(CASE WHEN metrics_path = 'counts.merge_requests' THEN monthly_metric_value ELSE 0 END)                                               AS mr_count,
+    SUM(CASE WHEN metrics_path = 'counts.count_total_create_ci_build' THEN monthly_metric_value ELSE 0 END)                                                    AS ci_build_count,
     SUM(CASE WHEN metrics_path = 'counts.ci_pipeline_config_repository' THEN monthly_metric_value ELSE 0 END)                                AS pipeline_config_count,
     SUM(CASE WHEN metrics_path = 'counts.ci_triggers' THEN monthly_metric_value ELSE 0 END)                                                  AS pipeline_trigger_count,
     -- User metrics
@@ -149,6 +150,7 @@ base_metrics AS (
     -- Core Development
     cd.push_count,
     cd.mr_count,
+    cd.ci_build_count,
     cd.pipeline_config_count,
     cd.pipeline_trigger_count,
     cd.monthly_active_developers,
@@ -211,6 +213,10 @@ core_dev_metrics AS (
       ELSE 0
     END AS mrs_per_dev,
     CASE
+      WHEN monthly_active_developers > 0 THEN ci_build_count::FLOAT / monthly_active_developers
+      ELSE 0
+    END AS builds_per_dev,
+    CASE
       WHEN monthly_active_developers > 0 THEN pipeline_config_count::FLOAT / monthly_active_developers
       ELSE 0
     END AS pipelines_per_dev
@@ -231,6 +237,10 @@ core_dev_scores AS (
       WHEN mrs_per_dev = 0 THEN 0
       ELSE PERCENT_RANK() OVER (ORDER BY mrs_per_dev) * 100
     END * 0.4 AS mr_score,
+    CASE
+      WHEN builds_per_dev = 0 THEN 0
+      ELSE PERCENT_RANK() OVER (ORDER BY builds_per_dev) * 100
+    END * 0.3 AS build_score,
     CASE
       WHEN pipelines_per_dev = 0 THEN 0
       ELSE PERCENT_RANK() OVER (ORDER BY pipelines_per_dev) * 100
@@ -474,7 +484,7 @@ final_scores AS (
   SELECT
     *,
     -- Core Development (35% of total)
-    (mr_score + pipeline_score + ide_score)                                          AS core_score,
+    (mr_score + build_score + pipeline_score + ide_score)                            AS core_score,
 
     -- DevOps (25% of total)
     (deployment_score + env_score + release_score + k8s_score)                       AS devops_score,
@@ -687,6 +697,10 @@ pipeline_metrics_for_use_summary AS (
         THEN monthly_metric_value
       ELSE 0
     END) AS internal_pipelines,
+    MAX(CASE WHEN metrics_path = 'counts.count_total_create_ci_build'
+        THEN monthly_metric_value
+      ELSE 0
+    END) AS ci_builds,
     MAX(CASE WHEN metrics_path = 'counts.ci_external_pipelines'
         THEN monthly_metric_value
       ELSE 0
@@ -750,6 +764,17 @@ pipeline_output_for_use_summary AS (
   SELECT
     dim_installation_id,
 
+    -- Pipeline volume flags
+    CASE WHEN internal_pipelines > 5000 OR ci_builds > 25000
+        THEN 1
+      ELSE 0
+    END AS is_critical_pipeline_volume,
+
+    CASE WHEN internal_pipelines > 1000 OR ci_builds > 5000
+        THEN 1
+      ELSE 0
+    END AS is_high_pipeline_volume,
+
     -- Multi-project complexity flag
     CASE WHEN ci_triggers > 50 AND webhooks > 10
         THEN 1
@@ -771,7 +796,40 @@ pipeline_output_for_use_summary AS (
     CASE WHEN environment_count > 10
         THEN 1
       ELSE 0
-    END AS is_critical_deployment_complexity
+    END AS is_critical_deployment_complexity,
+
+    -- Overall complexity score
+    CASE WHEN (
+        -- Pipeline volume score
+        CASE
+          WHEN internal_pipelines > 5000 OR ci_builds > 25000 THEN 3
+          WHEN internal_pipelines > 1000 OR ci_builds > 5000 THEN 2
+          WHEN internal_pipelines > 500 OR ci_builds > 2500 THEN 1
+          ELSE 0
+        END
+        -- Project complexity score
+        + CASE
+          WHEN ci_triggers > 50 AND webhooks > 10 THEN 2
+          WHEN ci_triggers > 20 OR webhooks > 5 THEN 1
+          ELSE 0
+        END
+        -- Runner scale score
+        + CASE
+          WHEN (project_runners + instance_runners) > 50 THEN 3
+          WHEN (project_runners + instance_runners) > 20 THEN 2
+          WHEN (project_runners + instance_runners) > 10 THEN 1
+          ELSE 0
+        END
+        -- Deployment complexity score
+        + CASE
+          WHEN environment_count > 10 THEN 3
+          WHEN environment_count > 5 THEN 2
+          WHEN environment_count > 3 THEN 1
+          ELSE 0
+        END
+      ) >= 8 THEN 1
+      ELSE 0
+    END AS is_critical_complexity
 
   FROM pipeline_metrics_for_use_summary
 
@@ -1336,10 +1394,14 @@ product_usage_summary_aggregation AS (
     a.has_high_security_reviews,       -- Indicates active security monitoring
 
     -- Pipeline complexity indicators
+    b.is_critical_pipeline_volume,     -- Identifies extreme CI/CD automation
+    b.is_high_pipeline_volume,         -- Shows significant pipeline usage
     b.is_complex_project_integration,  -- Indicates sophisticated project interconnections
     b.is_critical_runner_scale,        -- Shows large-scale build infrastructure
     b.is_high_runner_scale,            -- Indicates significant runner needs
     b.is_critical_deployment_complexity, -- Shows complex deployment patterns
+    b.is_critical_complexity
+      AS is_critical_complexity_pipeline, -- Overall pipeline complexity flag
 
     -- Collaboration and team metrics
     c.is_critical_user_activity,       -- Identifies highly active user bases
@@ -1374,6 +1436,15 @@ product_usage_summary_aggregation AS (
           THEN 'This GitLab instance has over 100 monthly active users or 5,000+ comments/notes, indicating very high user engagement and collaboration. '
         WHEN c.is_high_user_activity = 1
           THEN 'This GitLab instance has 50 or more monthly active users or 1,000 or more comments/notes, showing significant team activity. '
+        ELSE ''
+      END
+
+      -- Add pipeline volume assessment
+      || CASE
+        WHEN b.is_critical_pipeline_volume = 1
+          THEN 'This GitLab instance runs over 5,000 internal pipelines or 25,000 CI builds. This instance has extremely high CI/CD automation needs. '
+        WHEN b.is_high_pipeline_volume = 1
+          THEN 'This GitLab instance runs over 1,000 internal pipelines or 5,000 CI builds, showing significant but not extreme CI/CD usage. '
         ELSE ''
       END
 
@@ -1435,6 +1506,12 @@ product_usage_summary_aggregation AS (
       || CASE
         WHEN b.is_critical_deployment_complexity = 1
           THEN 'This GitLab instance manages more than 10 different environments, suggesting complex deployment strategies across multiple stages or applications. '
+        ELSE ''
+      END
+
+      || CASE
+        WHEN b.is_critical_complexity = 1
+          THEN 'This GitLab instance scores high (8+ points) across all complexity metrics, indicating sophisticated CI/CD usage across volume, integration, runners, and deployments. '
         ELSE ''
       END
 
@@ -1558,6 +1635,7 @@ SELECT
   -- Core Development Metrics
   push_count,
   mr_count,
+  ci_build_count,
   pipeline_config_count,
   pipeline_trigger_count,
   monthly_active_developers,
@@ -1619,6 +1697,7 @@ SELECT
   CONCAT(
     'Core Development Metrics (Past 3 Months):', CHR(10),
     'Total Merge Requests: ', mr_count, CHR(10),
+    'Total CI Builds: ', ci_build_count, CHR(10),
     'Total Pipeline Configurations: ', pipeline_config_count, CHR(10),
     'Monthly Active Web IDE Users: ', monthly_active_web_ide_users, CHR(10),
     'Monthly Active Developers: ', monthly_active_developers, CHR(10),
@@ -1660,3 +1739,4 @@ FROM weighted_scores
 LEFT JOIN product_usage_summary_aggregation
   ON weighted_scores.dim_installation_id = product_usage_summary_aggregation.dim_installation_id
 ORDER BY total_score DESC
+
