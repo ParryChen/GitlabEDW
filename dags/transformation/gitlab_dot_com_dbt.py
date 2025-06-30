@@ -118,6 +118,9 @@ def should_run_tests(**context):
     """
     execution_date = context["execution_date"]
     # Check if this is the morning run (7:00 AM)
+    print("Should run tests?")
+    print("Dag Start time ", execution_date)
+    print("Dag Start hour", execution_date.hour)
     return execution_date.hour == 7
 
 
@@ -200,6 +203,8 @@ def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
 
 
 def is_first_run_of_day(**context):
+    """Check if this is the first successful run of the day for the given DAG in Airflow.
+    This function returns True if it is the first successful run of the day and False otherwise."""
     execution_date = context["execution_date"]
     dag = context["dag"]
 
