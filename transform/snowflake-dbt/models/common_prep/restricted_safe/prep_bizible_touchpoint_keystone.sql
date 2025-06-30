@@ -126,85 +126,55 @@ WITH parse_keystone AS (
         COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content
     FROM {{ ref('prep_crm_touchpoint') }}
 
-), content_types as (
-    SELECT '/ebook_' as search_string UNION ALL
-    SELECT '/report_' UNION ALL 
-    SELECT '/onepager_' UNION ALL
-    SELECT '/comparison_' UNION ALL
-    SELECT '/assessment_' UNION ALL
-    SELECT '/blog_' UNION ALL
-    SELECT '/presentation_' UNION ALL
-    SELECT '/whitepaper_' UNION ALL
-    SELECT '/thesource-pf_' UNION ALL
-    SELECT '/casestudy_' UNION ALL
-    SELECT '/solutionbrief_' UNION ALL
-    SELECT '/video_' UNION ALL
+), base_content_patterns AS (
+    -- Define base content type patterns once
+    SELECT 'ebook' as content_type UNION ALL
+    SELECT 'report' UNION ALL 
+    SELECT 'onepager' UNION ALL
+    SELECT 'comparison' UNION ALL
+    SELECT 'assessment' UNION ALL
+    SELECT 'blog' UNION ALL
+    SELECT 'presentation' UNION ALL
+    SELECT 'whitepaper' UNION ALL
+    SELECT 'thesource-pf' UNION ALL
+    SELECT 'casestudy' UNION ALL
+    SELECT 'solutionbrief' UNION ALL
+    SELECT 'video'
 
-    SELECT '/ebook-' UNION ALL
-    SELECT '/report-' UNION ALL 
-    SELECT '/onepager-' UNION ALL
-    SELECT '/comparison-' UNION ALL
-    SELECT '/assessment-' UNION ALL
-    SELECT '/blog-'      UNION ALL
-    SELECT '/presentation-' UNION ALL
-    SELECT '/whitepaper-' UNION ALL
-    SELECT '/thesource-pf-' UNION ALL
-    SELECT '/casestudy-' UNION ALL
-    SELECT '/solutionbrief-' UNION ALL
-    SELECT '/video-'
+), content_types AS (
+    -- Generate online content type patterns with both separators
+    SELECT '/' || content_type || '_' as search_string FROM base_content_patterns
+    UNION ALL
+    SELECT '/' || content_type || '-' as search_string FROM base_content_patterns
 
-), offline_content_type as (
-    SELECT '_ebook_' as search_string UNION ALL
-    SELECT '_report_' UNION ALL 
-    SELECT '_onepager_' UNION ALL
-    SELECT '_comparison_' UNION ALL
-    SELECT '_assessment_' UNION ALL
-    SELECT '_blog_' UNION ALL
-    SELECT '_presentation_' UNION ALL
-    SELECT '_whitepaper_' UNION ALL
-    SELECT '_thesource-pf_' UNION ALL
-    SELECT '_casestudy_' UNION ALL
-    SELECT '_solutionbrief_' UNION ALL
-    SELECT '_video_' UNION ALL
+), offline_content_type AS (
+    -- Generate offline content type patterns with both separators  
+    SELECT '_' || content_type || '_' as search_string FROM base_content_patterns
+    UNION ALL
+    SELECT '_' || content_type || '-' as search_string FROM base_content_patterns
 
-    SELECT '_ebook-' UNION ALL
-    SELECT '_report-' UNION ALL 
-    SELECT '_onepager-' UNION ALL
-    SELECT '_comparison-' UNION ALL
-    SELECT '_assessment-' UNION ALL
-    SELECT '_blog-' UNION ALL
-    SELECT '_presentation-' UNION ALL
-    SELECT '_whitepaper-' UNION ALL
-    SELECT '_thesource-pf-' UNION ALL
-    SELECT '_casestudy-' UNION ALL
-    SELECT '_solutionbrief-' UNION ALL
-    SELECT '_video-'
+), base_language_patterns AS (
+    -- Define base language patterns once
+    SELECT 'fr-fr' as language_code UNION ALL
+    SELECT 'ja-jp' UNION ALL
+    SELECT 'it-it' UNION ALL
+    SELECT 'es' UNION ALL
+    SELECT 'de-de' UNION ALL
+    SELECT 'pt-br' UNION ALL
+    SELECT 'ko-kr' UNION ALL
+    SELECT 'ru-ru' UNION ALL
+    SELECT 'zh-cn' UNION ALL
+    SELECT 'zh-tw' UNION ALL
+    SELECT 'zh-hk'
 
-), content_languages as (
-    SELECT '-fr-fr-' as search_language UNION ALL
-    SELECT '-ja-jp-' UNION ALL
-    SELECT '-it-it-' UNION ALL
-    SELECT '-es-'    UNION ALL
-    SELECT '-de-de-' UNION ALL
-    SELECT '-pt-br-' UNION ALL
-    SELECT '-ko-kr-' UNION ALL
-    SELECT '-ru-ru-' UNION ALL
-    SELECT '-zh-cn-' UNION ALL
-    SELECT '-zh-tw-' UNION ALL
-    SELECT '-zh-hk-'
+), content_languages AS (
+    -- Generate online language patterns
+    SELECT '-' || language_code || '-' as search_language FROM base_language_patterns
 
-), offline_content_languages as (
-    SELECT '_fr-fr_' as search_language UNION ALL
-    SELECT '_ja-jp_' UNION ALL
-    SELECT '_it-it_' UNION ALL
-    SELECT '_es_'  UNION ALL
-    SELECT '_de-de_' UNION ALL
-    SELECT '_pt-br_' UNION ALL
-    SELECT '_ko-kr_' UNION ALL
-    SELECT '_ru-ru_' UNION ALL
-    SELECT '_zh-cn_' UNION ALL
-    SELECT '_zh-tw_' UNION ALL
-    SELECT '_zh-hk_'
+), offline_content_languages AS (
+    -- Generate offline language patterns
+    SELECT '_' || language_code || '_' as search_language FROM base_language_patterns
+
 ), create_content_code_offline as (
     //offline touchpoints
     SELECT
@@ -215,7 +185,7 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
         ) AS full_content_string,
 
-        REPLACE(REPLACE(search_string, '/', ''), '_', '') as content_type,
+        trim(search_string, '-/_') as content_type,
 
         CASE WHEN offline_content_languages.search_language IS NULL
             THEN 'en' ELSE TRIM(offline_content_languages.search_language, '_') END AS content_language,
@@ -249,7 +219,7 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_form_url) + LENGTH(search_string)
         ) AS full_content_form_string,
         
-        REPLACE(REPLACE(search_string, '/', ''), '-', '') AS content_type,
+        trim(search_string, '-/_') as content_type,
 
         CASE WHEN content_languages.search_language IS NULL
             THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
