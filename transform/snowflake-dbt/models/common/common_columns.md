@@ -9412,12 +9412,6 @@ Branch someone requests to merge changes into.
 
 {% enddocs %}
 
-{% docs is_mid_market_plus %}
-
-Flag to indicate whether an opportunity or account is in a mid-market or large segment.
-
-{% enddocs %}
-
 {% docs calculated_base_prospect_region %}
 
 Field used for year on year reporting for base opportunity regions.
