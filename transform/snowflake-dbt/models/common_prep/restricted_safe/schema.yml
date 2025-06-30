@@ -9,6 +9,8 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: is_base_prospect_opportunity_fy25
+        description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
 
 
   - name: prep_charge

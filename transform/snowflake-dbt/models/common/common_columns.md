@@ -9411,3 +9411,33 @@ Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). S
 Branch someone requests to merge changes into.
 
 {% enddocs %}
+
+{% docs is_mid_market_plus %}
+
+Flag to indicate whether an opportunity or account is in a mid-market or large segment.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for base opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_opportunity_fy25 %}
+
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for base accounts.
+
+{% enddocs %}
+
+{% docs is_mid_market_plus_calculated %}
+
+Definition WIP
+
+{% enddocs %}
