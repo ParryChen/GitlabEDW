@@ -116,7 +116,7 @@ def should_run_tests(**context):
     Returns True for morning runs (7:00 AM), False for evening runs (19:00 PM).
     Used with ShortCircuitOperator to conditionally skip downstream tasks.
     """
-    execution_date = context['execution_date']
+    execution_date = context["execution_date"]
     # Check if this is the morning run (7:00 AM)
     return execution_date.hour == 7
 
@@ -186,7 +186,7 @@ def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
     )
 
     # For gitlab_com DAG, add a gate to control test execution
-    if dag_name == 't_gitlab_com_db_dbt':
+    if dag_name == "t_gitlab_com_db_dbt":
         # Create a ShortCircuitOperator that will skip tests for evening runs
         test_gate = ShortCircuitOperator(
             task_id=f"{dbt_task_name}-test-gate",
@@ -235,32 +235,19 @@ for source_name, config in config_dict.items():
             dbt_dedupe_model_run,
             test_gate,
             dbt_source_schema_model_test,
-<<<<<<< Updated upstream
-        ) = dbt_tasks(dbt_name, dbt_task_identifier)
-        # Add a check for first run of the day
-        is_first_run = PythonOperator(
-            task_id="check_first_run",
-            python_callable=is_first_run_of_day,
-            provide_context=True,
-        )
-
-    # DAG flow using 3 DBT steps
-    (
-        dbt_snapshot_task
-        >> dbt_dedupe_model_run
-        >> is_first_run
-        >> dbt_source_schema_model_test
-    )
-=======
-        ) = dbt_tasks(dbt_name, dbt_task_identifier, config['dag_name'])
+        ) = dbt_tasks(dbt_name, dbt_task_identifier, config["dag_name"])
 
         # Set up DAG flow based on whether it's gitlab_com DAG
-        if config['dag_name'] == 't_gitlab_com_db_dbt':
+        if config["dag_name"] == "t_gitlab_com_db_dbt":
             # DAG flow with test gate for conditional execution
-            dbt_snapshot_task >> dbt_dedupe_model_run >> test_gate >> dbt_source_schema_model_test
+            (
+                dbt_snapshot_task
+                >> dbt_dedupe_model_run
+                >> test_gate
+                >> dbt_source_schema_model_test
+            )
         else:
             # Standard DAG flow for other DAGs
             dbt_snapshot_task >> dbt_dedupe_model_run >> dbt_source_schema_model_test
->>>>>>> Stashed changes
 
     globals()[f"{config['dag_name']}"] = dbt_transform_dag
