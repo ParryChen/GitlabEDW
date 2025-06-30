@@ -17,7 +17,8 @@ WITH account_dims_mapping AS (
       ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
     LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
-    WHERE event_user_id.user_role_name LIKE '%BDR%' 
+    WHERE prep_crm_event.is_deleted = FALSE
+      AND (event_user_id.user_role_name LIKE '%BDR%' 
       OR event_booked_by_id.user_role_name LIKE '%BDR%' 
       OR event_user_id.user_role_name LIKE '%SDR%' 
       OR event_booked_by_id.user_role_name LIKE '%SDR%'
@@ -44,7 +45,7 @@ WITH account_dims_mapping AS (
       OR event_user_id.title LIKE '%Inside Sales Rep%' 
       OR event_booked_by_id.title LIKE '%Inside Sales Rep%' 
       OR event_user_id.title = 'Inside_Sales_Representatives_Public_Sector'
-      OR event_booked_by_id.title = 'Inside_Sales_Representatives_Public_Sector'
+      OR event_booked_by_id.title = 'Inside_Sales_Representatives_Public_Sector')
 
 ), prep_crm_event_without_isr AS (
 
@@ -56,7 +57,8 @@ WITH account_dims_mapping AS (
       ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
     LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
-    WHERE event_user_id.user_role_name LIKE '%BDR%' 
+    WHERE prep_crm_event.is_deleted = FALSE
+      AND (event_user_id.user_role_name LIKE '%BDR%' 
       OR event_booked_by_id.user_role_name LIKE '%BDR%' 
       OR event_user_id.user_role_name LIKE '%SDR%' 
       OR event_booked_by_id.user_role_name LIKE '%SDR%'
@@ -77,7 +79,7 @@ WITH account_dims_mapping AS (
       OR event_user_id.title LIKE '%Sales Development Team%' 
       OR event_booked_by_id.title LIKE '%Sales Development Team%'
       OR event_user_id.title LIKE '%XDR%' 
-      OR event_booked_by_id.title LIKE '%XDR%' 
+      OR event_booked_by_id.title LIKE '%XDR%' )
 
 ), prep_crm_task_with_isr AS (
 
