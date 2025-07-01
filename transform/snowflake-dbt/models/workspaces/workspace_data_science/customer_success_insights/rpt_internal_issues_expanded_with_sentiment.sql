@@ -35,7 +35,7 @@ SELECT issue_id AS issue_id,
 
 ), internal_notes_updated_issue_level AS ( --to mark issues that were recently updated with comments
 
-SELECT DISTINCT(noteable_id) AS noteable_id,
+SELECT DISTINCT(noteable_id) AS noteable_id
     FROM PROD.WORKSPACE_ENGINEERING.INTERNAL_NOTES
     WHERE noteable_type = 'Issue'
     AND system = FALSE
