@@ -497,7 +497,7 @@ WITH account_dims_mapping AS (
     LEFT JOIN prep_crm_user_hierarchy
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
     LEFT JOIN crm_sdr_activity_final
-      ON person_final.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+      ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
     LEFT JOIN crm_sdr_activity_final_converted
       ON sfdc_lead_converted.lead_id = crm_sdr_activity_final_converted.sfdc_record_id
 
