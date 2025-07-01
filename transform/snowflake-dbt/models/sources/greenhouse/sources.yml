@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: greenhouse
     loader: custom
-    loaded_at_field: to_timestamp_ntz(_updated_at::number)
-
     quoting:
       database: true
       schema: false
@@ -80,3 +78,4 @@ sources:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 48, period: hour}
+      loaded_at_field: to_timestamp_ntz(_updated_at::number)

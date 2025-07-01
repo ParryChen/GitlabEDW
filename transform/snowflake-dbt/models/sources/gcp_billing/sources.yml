@@ -4,7 +4,6 @@ sources:
   - name: gcp_billing
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gcp_billing
-    loaded_at_field: uploaded_at
     loader: Airflow, gcp_billing
     description: GCP Billing Data from Bigquery [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/5268)
 
@@ -25,7 +24,7 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYY-MM-DD')
-       
+
       - name: summary_gcp_billing
         description: "GCP Billing detail table exported from bigQuery"
         external:
@@ -36,3 +35,5 @@ sources:
             - name: date_part
               data_type: varchar
               expression: split_part(metadata$filename, '/', 2)
+    config:
+      loaded_at_field: uploaded_at

@@ -4,7 +4,6 @@ sources:
   - name: mailgun
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: mailgun
-    loaded_at_field: uploaded_at
     loader: custom
     description: Mailgun data (loaded by custom connector)
 
@@ -22,3 +21,5 @@ sources:
       - name: events_clicked
       - name: events_unsubscribed
       - name: events_complained
+    config:
+      loaded_at_field: uploaded_at

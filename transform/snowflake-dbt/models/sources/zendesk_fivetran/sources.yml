@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zendesk_fivetran
     loader: fivetran
-    loaded_at_field: _fivetran_synced
-
     quoting:
       database: true
       schema: false
@@ -51,3 +49,5 @@ sources:
       - name: schedule
       - name: schedule_holiday
       - name: ticket_schedule
+    config:
+      loaded_at_field: _fivetran_synced

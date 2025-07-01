@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: google_analytics_360_fivetran
     loader: fivetran
-    loaded_at_field: _FIVETRAN_SYNCED
-
     quoting:
       database: true
       schema: false
@@ -17,3 +15,5 @@ sources:
       - name: ga_session_custom_dimension
       - name: session_hit
       - name: session_hit_custom_dimension
+    config:
+      loaded_at_field: _FIVETRAN_SYNCED

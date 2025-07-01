@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: netsuite_fivetran
     loader: fivetran
-    loaded_at_field: _FIVETRAN_SYNCED
-
     quoting:
       database: true
       schema: false
@@ -43,3 +41,4 @@ sources:
       freshness:
         warn_after: {count: 8, period: hour}
         error_after: {count: 24, period: hour}
+      loaded_at_field: _FIVETRAN_SYNCED

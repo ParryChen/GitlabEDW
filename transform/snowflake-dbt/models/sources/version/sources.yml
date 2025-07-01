@@ -4,8 +4,6 @@ sources:
   - name: version
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: version_db
-    loaded_at_field: updated_at::TIMESTAMP
-
     quoting:
       database: true
       schema: false
@@ -42,11 +40,12 @@ sources:
             data_tests:
               - not_null
       - name: raw_usage_data
-        loaded_at_field: created_at::TIMESTAMP
         columns:
           - name: id
             data_tests:
               - not_null
+        config:
+          loaded_at_field: created_at::TIMESTAMP
       - name: usage_data
         columns:
           - name: id
@@ -74,7 +73,6 @@ sources:
             warn_after: {count: 14, period: day}
             error_after: {count: 21, period: day}
       - name: usage_ping_errors
-        loaded_at_field: created_at::TIMESTAMP
         columns:
           - name: id
             data_tests:
@@ -82,8 +80,9 @@ sources:
           - name: created_at
             data_tests:
               - not_null
+        config:
+          loaded_at_field: created_at::TIMESTAMP
       - name: usage_ping_metadata
-        loaded_at_field: created_at::TIMESTAMP
         columns:
           - name: id
             data_tests:
@@ -91,8 +90,11 @@ sources:
           - name: created_at
             data_tests:
               - not_null
+        config:
+          loaded_at_field: created_at::TIMESTAMP
     config:
       tags: ["tdf"]
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 48, period: hour}
+      loaded_at_field: updated_at::TIMESTAMP

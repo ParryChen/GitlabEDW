@@ -4,7 +4,6 @@ sources:
   - name: facebook_ads
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: facebook_ads
-    loaded_at_field: _fivetran_synced
     loader: fivetran
     description: Facebook Ads data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/14810)
 
@@ -26,3 +25,4 @@ sources:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 48, period: hour}
+      loaded_at_field: _fivetran_synced

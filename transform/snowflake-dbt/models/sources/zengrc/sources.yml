@@ -4,7 +4,6 @@ sources:
   - name: zengrc
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_zengrc
-    loaded_at_field: __loaded_at
     loader: tap_zengrc
     description: '{{ doc("zengrc_desc") }}'
 
@@ -37,3 +36,4 @@ sources:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 48, period: hour}
+      loaded_at_field: __loaded_at

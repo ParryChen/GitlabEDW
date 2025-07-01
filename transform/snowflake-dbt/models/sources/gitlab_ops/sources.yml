@@ -4,7 +4,6 @@ sources:
   - name: gitlab_ops
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_postgres
-    loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
     loader: Airflow, tap_postgres
     description: Analytics read replica for gitlab ops data. [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/2654)
 
@@ -37,3 +36,4 @@ sources:
     config:
       tags: ["tdf"]
       freshness:
+      loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')

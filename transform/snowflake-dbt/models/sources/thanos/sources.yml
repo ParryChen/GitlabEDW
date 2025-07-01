@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: PROMETHEUS
     loader: snowflake_task
-    loaded_at_field: UPLOADED_AT
-
     quoting:
       database: true
       schema: false
@@ -20,3 +18,4 @@ sources:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 36, period: hour}
+      loaded_at_field: UPLOADED_AT

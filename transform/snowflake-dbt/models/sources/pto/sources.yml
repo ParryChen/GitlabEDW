@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: pto
     loader: Snowpipe
-    loaded_at_field: uploaded_at
-
     quoting:
       database: true
       schema: false
@@ -19,3 +17,4 @@ sources:
       freshness:
         warn_after: {count: 7, period: day}
         error_after: {count: 8, period: day}
+      loaded_at_field: uploaded_at

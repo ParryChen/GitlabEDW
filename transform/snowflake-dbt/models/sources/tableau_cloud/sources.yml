@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tableau_cloud
     loader: Tableau
-    loaded_at_field: UPLOADED_AT
-
     quoting:
       database: true
       schema: false
@@ -18,13 +16,11 @@ sources:
 
       - name: groups
         description: "{{ doc('tableau_cloud_events') }}"
-          
       - name: permissions
-        description: "{{ doc('tableau_cloud_permissions') }}" 
-          
+        description: "{{ doc('tableau_cloud_permissions') }}"
       - name: site_content
-        description: "{{ doc('tableau_cloud_site_content') }}" 
-          
+        description: "{{ doc('tableau_cloud_site_content') }}"
       - name: users
         description: "{{ doc('tableau_cloud_users') }}"
-          
+    config:
+      loaded_at_field: UPLOADED_AT

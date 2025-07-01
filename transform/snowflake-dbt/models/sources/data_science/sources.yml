@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: data_science
     loader: Airflow
-    loaded_at_field: uploaded_at
-
     quoting:
       database: true
       schema: false
@@ -14,15 +12,17 @@ sources:
 
 
     tables:
-    - name: pte_scores
-    - name: ptc_scores
-    - name: ptpt_scores
-    - name: namespace_segmentation_scores
-    - name: ptpf_scores
-    - name: churn_forecasting_scores
-    - name: ptpl_scores
-    - name: opportunity_forecasting_scores
-    - name: icp_successful_accounts_scores
-    - name: icp_paid_accounts_scores
-    - name: icp_lead_accounts_scores
-    - name: internal_issues_with_sentiment_scores
+      - name: pte_scores
+      - name: ptc_scores
+      - name: ptpt_scores
+      - name: namespace_segmentation_scores
+      - name: ptpf_scores
+      - name: churn_forecasting_scores
+      - name: ptpl_scores
+      - name: opportunity_forecasting_scores
+      - name: icp_successful_accounts_scores
+      - name: icp_paid_accounts_scores
+      - name: icp_lead_accounts_scores
+      - name: internal_issues_with_sentiment_scores
+    config:
+      loaded_at_field: uploaded_at

@@ -4,14 +4,12 @@ sources:
   - name: gong
     database: RAW
     schema: gong
-    loader: fivetran    
-    loaded_at_field: _fivetran_synced
-
+    loader: fivetran
     quoting:
       database: true
       schema: false
       identifier: false
-    
+
     tables:
       - name: transcript
       - name: tracker
@@ -23,3 +21,5 @@ sources:
       - name: call_topic
       - name: call_tracker
       - name: users
+    config:
+      loaded_at_field: _fivetran_synced

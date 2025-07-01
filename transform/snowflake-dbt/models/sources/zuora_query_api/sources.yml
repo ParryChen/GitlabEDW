@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_query_api
     loader: Airflow
-    loaded_at_field: TO_TIMESTAMP_NTZ(CAST(_uploaded_at AS INT))::TIMESTAMP
-
     quoting:
       database: true
       schema: false
@@ -29,3 +27,4 @@ sources:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 36, period: hour}
+      loaded_at_field: TO_TIMESTAMP_NTZ(CAST(_uploaded_at AS INT))::TIMESTAMP

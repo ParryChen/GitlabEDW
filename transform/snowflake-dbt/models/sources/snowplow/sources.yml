@@ -6,8 +6,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: snowplow
     loader: Deprecated # informational only (free text)
-    loaded_at_field: uploaded_at # configure for all sources
-
     quoting:
       database: true
       schema: false
@@ -33,13 +31,13 @@ sources:
         columns:
           - name: jsontext
 
+    config:
+      loaded_at_field: uploaded_at
   - name: gitlab_snowplow
     description: These are the source tables for Snowplow events that are hosted on GitLab's infrastructure.
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: snowplow
     loader: Snowpipe
-    loaded_at_field: uploaded_at # configure for all sources
-
     quoting:
       database: true
       schema: false
@@ -74,13 +72,12 @@ sources:
       freshness:
         warn_after: {count: 8, period: hour}
         error_after: {count: 24, period: hour}
+      loaded_at_field: uploaded_at
   - name: gitlab_snowplow_staging
     description: These are the source tables for Snowplow events that are hosted on GitLab's infrastructure.
     database: SNOWPLOW_STG_RAW
     schema: snowplow
     loader: Snowpipe
-    loaded_at_field: uploaded_at # configure for all sources
-
     quoting:
       database: true
       schema: false
@@ -96,3 +93,4 @@ sources:
       freshness:
         warn_after: {count: 8, period: hour}
         error_after: {count: 24, period: hour}
+      loaded_at_field: uploaded_at
