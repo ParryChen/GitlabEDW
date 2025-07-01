@@ -2,6 +2,7 @@
 
 import os
 from datetime import datetime
+import logging
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
@@ -118,9 +119,9 @@ def should_run_tests(**context):
     """
     execution_date = context["execution_date"]
     # Check if this is the morning run (7:00 AM)
-    print("Should run tests?")
-    print("Dag Start time ", execution_date)
-    print("Dag Start hour", execution_date.hour)
+    logging.info("Should run tests?")
+    logging.info(f"Dag Start time: {execution_date}")
+    logging.info(f"Dag Start hour: {execution_date.hour}")
     return execution_date.hour == 7
 
 
