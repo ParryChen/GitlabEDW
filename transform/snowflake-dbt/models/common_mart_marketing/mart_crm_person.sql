@@ -249,10 +249,8 @@
       fct_crm_person.is_abm_tier_inquiry,
       fct_crm_person.is_abm_tier_mql,
       fct_crm_person.is_high_priority,
-      -- fct_crm_person.is_worked_after_mql,
-      fct_crm_person.is_worked_after_mql_with_isr,
-      fct_crm_person.is_worked_after_mql_without_isr,
-      -- fct_crm_person.is_worked_after_inquiry,
+      fct_crm_person.is_worked_after_mql,
+      fct_crm_person.is_worked_after_inquiry,
       CASE
         WHEN LOWER(dim_crm_person.lead_source) LIKE '%trial - gitlab.com%' THEN TRUE
         WHEN LOWER(dim_crm_person.lead_source) LIKE '%trial - enterprise%' THEN TRUE
