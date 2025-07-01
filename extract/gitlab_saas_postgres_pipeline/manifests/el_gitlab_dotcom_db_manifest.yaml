@@ -2231,6 +2231,8 @@ tables:
       , early_access_program_joined_by_id
       , seat_control
       , duo_nano_features_enabled
+      , duo_features_enabled
+      , lock_duo_features_enabled
       FROM namespace_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -2542,6 +2544,7 @@ tables:
       , legacy_open_source_license_available
       , NULL AS target_platforms
       , enforce_auth_checks_on_uploads
+      , duo_features_enabled
       FROM project_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
