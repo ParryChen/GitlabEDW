@@ -25,7 +25,8 @@ WITH source AS (
     squash_commit_template::VARCHAR                       AS squash_commit_template,
     legacy_open_source_license_available::BOOLEAN         AS legacy_open_source_license_available,
     target_platforms::VARCHAR                             AS target_platforms,
-    enforce_auth_checks_on_uploads::BOOLEAN               AS enforce_auth_checks_on_uploads
+    enforce_auth_checks_on_uploads::BOOLEAN               AS enforce_auth_checks_on_uploads,
+    duo_features_enabled::BOOLEAN                         AS is_duo_features_enabled
   FROM source
 
 )

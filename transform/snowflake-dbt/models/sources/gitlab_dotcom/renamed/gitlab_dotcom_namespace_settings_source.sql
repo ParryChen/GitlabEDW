@@ -24,7 +24,9 @@ WITH source AS (
       experiment_features_enabled::BOOLEAN                AS experiment_features_enabled,
       code_suggestions::BOOLEAN                           AS code_suggestions,
       seat_control::NUMBER                                AS seat_control,
-      duo_nano_features_enabled::BOOLEAN                  AS is_duo_core_features_enabled
+      duo_nano_features_enabled::BOOLEAN                  AS is_duo_core_features_enabled,
+      duo_features_enabled::BOOLEAN                       AS is_duo_features_enabled,
+      lock_duo_features_enabled::BOOLEAN                  AS is_lock_duo_features_enabled
     FROM source
 
 )
