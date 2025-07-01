@@ -87,8 +87,6 @@ SELECT DISTINCT
     sentiment.sentiment_scores as sentiment_scores,
     sentiment.sentiment_summary as sentiment_summary,
     sentiment.score_date as score_date,
-    sentiment.model_version as model_version,
-    sentiment.uploaded_at AS uploaded_at,
     issues.issue_iid AS issue_iid,
     epics.issue_epic_title AS issue_epic_title,
     epics.issue_epic_url AS issue_epic_url,
