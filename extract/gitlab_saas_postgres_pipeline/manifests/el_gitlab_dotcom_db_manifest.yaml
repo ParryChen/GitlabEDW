@@ -2233,7 +2233,6 @@ tables:
       , duo_nano_features_enabled
       , duo_features_enabled
       , lock_duo_features_enabled
-      , duo_availability
       FROM namespace_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

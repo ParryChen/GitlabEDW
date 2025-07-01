@@ -116,7 +116,6 @@ joined AS (
     namespace_settings.is_duo_core_features_enabled,
     namespace_settings.is_duo_features_enabled,
     namespace_settings.is_lock_duo_features_enabled,
-    namespace_settings.duo_availability,
     namespaces.visibility_level,
     namespaces.ldap_sync_status,
     namespaces.ldap_sync_error,
