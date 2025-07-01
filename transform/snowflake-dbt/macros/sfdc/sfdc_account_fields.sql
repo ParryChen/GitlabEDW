@@ -212,6 +212,9 @@ WITH map_merged_crm_account AS (
       --technical account manager attributes
       technical_account_manager.manager_name AS tam_manager,
 
+      --account hierarchy information
+      sfdc_account.is_split_hierarchy,
+
       --executive sponsor field
       executive_sponsor.name AS executive_sponsor,
 
