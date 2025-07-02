@@ -121,10 +121,10 @@ dbt-image:
 	@"$(DOCKER_RUN)" dbt_image bash
 
 prepare-dbtf:
-	curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0beta.31
+	curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0beta.33
 
 update-dbtf:
-	 /Users/pempey/.local/bin/dbt system update --version 2.0.0beta.31
+	 /Users/pempey/.local/bin/dbt system update --version 2.0.0beta.33
 
 run-dbtf:
 	cd transform/snowflake-dbt/
