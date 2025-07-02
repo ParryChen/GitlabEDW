@@ -437,7 +437,7 @@ WITH account_dims_mapping AS (
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
       IFF(IFF(crm_sdr_activity_final_converted.activity_date >= inquiry_date, TRUE, FALSE) OR IFF(crm_sdr_activity_final.activity_date >= inquiry_date, TRUE, FALSE), TRUE, FALSE)                   AS is_worked_after_inquiry,
-      IFF(IFF(crm_sdr_activity_final_converted.activity_date >= mql_date_first, TRUE, FALSE) OR IFF(crm_sdr_activity_final.activity_date >= mql_date_first, TRUE, FALSE), TRUE, FALSE)                   AS is_worked_after_mql,
+      IFF(IFF(crm_sdr_activity_final_converted.activity_date >= mql_datetime_first_pt::DATE, TRUE, FALSE) OR IFF(crm_sdr_activity_final.activity_date >= mql_datetime_first_pt::DATE, TRUE, FALSE), TRUE, FALSE)                   AS is_worked_after_mql,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
