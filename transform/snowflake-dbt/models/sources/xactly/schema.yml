@@ -1,40 +1,286 @@
 version: 2
 
 models:
-    - name: xactly_participant_source
-      columns:
-        - name: name
-          meta:
-            sensitive: true
-        - name: first_name
-          meta:
-            sensitive: true
-        - name: middle_name
-          meta:
-            sensitive: true
-        - name: last_name
-          meta:
-            sensitive: true
-        - name: salary
-          meta:
-            sensitive: true
-        - name: employee_id
-          meta:
-            sensitive: true
-    - name: xactly_commission_source
-      columns:
-        - name: amount
-          meta:
-            sensitive: true
-        - name: rate_amount
-          meta:
-            sensitive: true
-        - name: released_amount
-          meta:
-            sensitive: true
-        - name: held_amount
-          meta:
-            sensitive: true
-        - name: pending_commission_amount
-          meta:
-            sensitive: true
+  - name: xactly_attainment_measure_source
+    description: "Attainment measures from Xactly Fivetran"
+    
+  - name: xactly_attainment_measure_criteria_source
+    description: "Attainment measure criteria from Xactly Fivetran"
+    
+  - name: xactly_business_group_source
+    description: "Business groups from Xactly Fivetran"
+    
+  - name: xactly_co_item_assignment_source
+    description: "Compensation item assignments from Xactly Fivetran"
+    
+  - name: xactly_commission_source
+    description: "Commission data from Xactly Fivetran"
+    columns:
+      - name: amount
+        meta:
+          sensitive: true
+      - name: rate_amount
+        meta:
+          sensitive: true
+      - name: released_amount
+        meta:
+          sensitive: true
+      - name: held_amount
+        meta:
+          sensitive: true
+      - name: pending_commission_amount
+        meta:
+          sensitive: true
+      - name: credit_amount
+        meta:
+          sensitive: true
+      - name: applied_credit_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_commission_summary_source
+    description: "Commission summary data from Xactly Fivetran"
+    columns:
+      - name: total_commission_amount
+        meta:
+          sensitive: true
+      - name: total_held_amount
+        meta:
+          sensitive: true
+      - name: total_released_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_comp_order_item_source
+    description: "Compensation order items from Xactly Fivetran"
+    columns:
+      - name: quantity
+        meta:
+          sensitive: true
+      - name: unit_price
+        meta:
+          sensitive: true
+      - name: total_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_credit_source
+    description: "Credit data from Xactly Fivetran"
+    columns:
+      - name: amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_credit_summary_source
+    description: "Credit summary data from Xactly Fivetran"
+    columns:
+      - name: total_credit_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_credit_type_source
+    description: "Credit types from Xactly Fivetran"
+    
+  - name: xactly_currency_rate_source
+    description: "Currency rates from Xactly Fivetran"
+    columns:
+      - name: rate
+        meta:
+          sensitive: true
+    
+  - name: xactly_draw_source
+    description: "Draw data from Xactly Fivetran"
+    columns:
+      - name: draw_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_draw_assignment_source
+    description: "Draw assignments from Xactly Fivetran"
+    
+  - name: xactly_emp_status_code_source
+    description: "Employee status codes from Xactly Fivetran"
+    
+  - name: xactly_order_stage_source
+    description: "Order stages from Xactly Fivetran"
+    
+  - name: xactly_order_type_source
+    description: "Order types from Xactly Fivetran"
+    
+  - name: xactly_participant_source
+    description: "Participants from Xactly Fivetran"
+    columns:
+      - name: first_name
+        meta:
+          sensitive: true
+      - name: last_name
+        meta:
+          sensitive: true
+      - name: email
+        meta:
+          sensitive: true
+    
+  - name: xactly_part_user_assignment_source
+    description: "Participant user assignments from Xactly Fivetran"
+    
+  - name: xactly_payment_source
+    description: "Payment data from Xactly Fivetran"
+    columns:
+      - name: payment_amount
+        meta:
+          sensitive: true
+      - name: amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_period_source
+    description: "Periods from Xactly Fivetran"
+    
+  - name: xactly_period_type_source
+    description: "Period types from Xactly Fivetran"
+    
+  - name: xactly_plan_source
+    description: "Compensation plans from Xactly Fivetran"
+    
+  - name: xactly_plan_assignment_source
+    description: "Plan assignments from Xactly Fivetran"
+    
+  - name: xactly_plan_rule_source
+    description: "Plan rules from Xactly Fivetran"
+    
+  - name: xactly_position_source
+    description: "Positions from Xactly Fivetran"
+    
+  - name: xactly_position_history_source
+    description: "Position history from Xactly Fivetran"
+    
+  - name: xactly_pos_hierarchy_source
+    description: "Position hierarchy from Xactly Fivetran"
+    
+  - name: xactly_pos_hierarchy_history_source
+    description: "Position hierarchy history from Xactly Fivetran"
+    
+  - name: xactly_pos_hierarchy_type_source
+    description: "Position hierarchy types from Xactly Fivetran"
+    
+  - name: xactly_pos_hierarchy_type_history_source
+    description: "Position hierarchy type history from Xactly Fivetran"
+    
+  - name: xactly_pos_part_assignment_source
+    description: "Position participant assignments from Xactly Fivetran"
+    
+  - name: xactly_pos_part_assignment_history_source
+    description: "Position participant assignment history from Xactly Fivetran"
+    
+  - name: xactly_pos_relation_source
+    description: "Position relations from Xactly Fivetran"
+    
+  - name: xactly_pos_relation_history_source
+    description: "Position relation history from Xactly Fivetran"
+    
+  - name: xactly_pos_rel_type_source
+    description: "Position relation types from Xactly Fivetran"
+    
+  - name: xactly_pos_rel_type_history_source
+    description: "Position relation type history from Xactly Fivetran"
+    
+  - name: xactly_pos_title_assignment_source
+    description: "Position title assignments from Xactly Fivetran"
+    
+  - name: xactly_pos_title_assignment_history_source
+    description: "Position title assignment history from Xactly Fivetran"
+    
+  - name: xactly_quota_source
+    description: "Quota data from Xactly Fivetran"
+    columns:
+      - name: quota_value
+        meta:
+          sensitive: true
+      - name: target_amount
+        meta:
+          sensitive: true
+    
+  - name: xactly_quota_assignment_source
+    description: "Quota assignments from Xactly Fivetran"
+    
+  - name: xactly_quota_assignment_history_source
+    description: "Quota assignment history from Xactly Fivetran"
+    
+  - name: xactly_quota_history_source
+    description: "Quota history from Xactly Fivetran"
+    columns:
+      - name: old_value
+        meta:
+          sensitive: true
+      - name: new_value
+        meta:
+          sensitive: true
+    
+  - name: xactly_quota_relationship_source
+    description: "Quota relationships from Xactly Fivetran"
+    
+  - name: xactly_quota_summary_source
+    description: "Quota summary data from Xactly Fivetran"
+    columns:
+      - name: total_quota_value
+        meta:
+          sensitive: true
+      - name: total_attainment
+        meta:
+          sensitive: true
+      - name: attainment_percentage
+        meta:
+          sensitive: true
+    
+  - name: xactly_quota_summary_deprecated_20250424_source
+    description: "Deprecated quota summary data from Xactly Fivetran"
+    
+  - name: xactly_rate_table_source
+    description: "Rate tables from Xactly Fivetran"
+    
+  - name: xactly_rate_table_tier_source
+    description: "Rate table tiers from Xactly Fivetran"
+    
+  - name: xactly_rate_tier_value_source
+    description: "Rate tier values from Xactly Fivetran"
+    columns:
+      - name: rate_value
+        meta:
+          sensitive: true
+      - name: tier_value
+        meta:
+          sensitive: true
+    
+  - name: xactly_role_source
+    description: "Roles from Xactly Fivetran"
+    
+  - name: xactly_rule_source
+    description: "Rules from Xactly Fivetran"
+    
+  - name: xactly_title_source
+    description: "Titles from Xactly Fivetran"
+    
+  - name: xactly_title_category_source
+    description: "Title categories from Xactly Fivetran"
+    
+  - name: xactly_unit_type_source
+    description: "Unit types from Xactly Fivetran"
+    
+  - name: xactly_users_source
+    description: "Users from Xactly Fivetran"
+    columns:
+      - name: username
+        meta:
+          sensitive: true
+      - name: email
+        meta:
+          sensitive: true
+      - name: first_name
+        meta:
+          sensitive: true
+      - name: last_name
+        meta:
+          sensitive: true
+    
+  - name: xactly_user_role_source
+    description: "User roles from Xactly Fivetran"
