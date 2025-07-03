@@ -117,12 +117,12 @@ def should_run_tests(**context):
     Returns True for morning runs (7:00 AM), False for evening runs (19:00 PM).
     Used with ShortCircuitOperator to conditionally skip downstream tasks.
     """
-    execution_date = context["execution_date"]
+    logical_date = context["logical_date"]
     # Check if this is the morning run (7:00 AM)
     logging.info("Should run tests?")
-    logging.info(f"Dag Start time: {execution_date}")
-    logging.info(f"Dag Start hour: {execution_date.hour}")
-    return execution_date.hour == 7
+    logging.info(f"Dag Start time: {logical_date}")
+    logging.info(f"Dag Start hour: {logical_date.hour}")
+    return logical_date.hour == 7
 
 
 def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
@@ -201,23 +201,6 @@ def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
     else:
         # For other DAGs, return tasks without gate
         return snapshot_task, dedupe_dbt_model_task, None, source_schema_model_test
-
-
-def is_first_run_of_day(**context):
-    """Check if this is the first successful run of the day for the given DAG in Airflow.
-    This function returns True if it is the first successful run of the day and False otherwise."""
-    execution_date = context["execution_date"]
-    dag = context["dag"]
-
-    # Get the previous successful run
-    dag_runs = dag.get_past_dag_runs(state="success")
-    if not dag_runs:
-        return True
-
-    last_run = dag_runs[0].execution_date
-
-    # Check if the current run is on a different day than the last successful run
-    return execution_date.date() != last_run.date()
 
 
 # Loop through each config_dict and generate a DAG
