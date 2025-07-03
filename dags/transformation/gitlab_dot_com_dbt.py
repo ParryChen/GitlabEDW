@@ -6,7 +6,8 @@ import logging
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
-from airflow.operators.python_operator import ShortCircuitOperator
+from airflow.operators.python_operator import ShortCircuitOperator, BranchPythonOperator
+from airflow.operators.dummy_operator import DummyOperator
 
 
 from airflow_utils import (
@@ -125,6 +126,29 @@ def should_run_tests(**context):
     return logical_date.hour == 7
 
 
+def decide_test_branch(**context):
+    """
+    Decide which branch to take based on execution time.
+    Returns task_id to execute next.
+    Used with BranchPythonOperator for better handling of upstream failures.
+    """
+    logical_date = context.get("logical_date") or context.get("execution_date")
+
+    # Log the decision process
+    logging.info(f"Branch decision - Logical date: {logical_date}")
+    logging.info(f"Branch decision - Hour: {logical_date.hour}")
+
+    # For 7:00 AM run, execute tests
+    # For 7:00 PM run, skip to dummy task
+    if logical_date.hour == 7:
+        logging.info("Branching to: run-tests (morning run)")
+        # Return the actual test task id
+        return f"{context['task'].task_id.replace('-test-branch', '-model-test')}"
+    else:
+        logging.info("Branching to: skip-tests (evening run)")
+        return "skip-tests"
+
+
 def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
     """Define all the DBT Task"""
     # Snapshot source data
@@ -191,16 +215,33 @@ def dbt_tasks(dbt_module_name, dbt_task_name, dag_name=None):
 
     # For gitlab_com DAG, add a gate to control test execution
     if dag_name == "t_gitlab_com_db_dbt":
-        # Create a ShortCircuitOperator that will skip tests for evening runs
-        test_gate = ShortCircuitOperator(
-            task_id=f"{dbt_task_name}-test-gate",
-            python_callable=should_run_tests,
+        # Create a BranchPythonOperator that will decide whether to run tests
+        test_branch = BranchPythonOperator(
+            task_id=f"{dbt_task_name}-test-branch",
+            python_callable=decide_test_branch,
             provide_context=True,
+            trigger_rule="all_done",  # Run regardless of upstream failures
         )
-        return snapshot_task, dedupe_dbt_model_task, test_gate, source_schema_model_test
+
+        # Create a dummy task for the skip path
+        skip_tests = DummyOperator(task_id="skip-tests", trigger_rule="all_done")
+
+        return (
+            snapshot_task,
+            dedupe_dbt_model_task,
+            test_branch,
+            source_schema_model_test,
+            skip_tests,
+        )
     else:
-        # For other DAGs, return tasks without gate
-        return snapshot_task, dedupe_dbt_model_task, None, source_schema_model_test
+        # For other DAGs, return tasks without branching
+        return (
+            snapshot_task,
+            dedupe_dbt_model_task,
+            None,
+            source_schema_model_test,
+            None,
+        )
 
 
 # Loop through each config_dict and generate a DAG
@@ -222,19 +263,18 @@ for source_name, config in config_dict.items():
         (
             dbt_snapshot_task,
             dbt_dedupe_model_run,
-            test_gate,
+            test_branch,
             dbt_source_schema_model_test,
+            skip_tests,
         ) = dbt_tasks(dbt_name, dbt_task_identifier, config["dag_name"])
 
         # Set up DAG flow based on whether it's gitlab_com DAG
         if config["dag_name"] == "t_gitlab_com_db_dbt":
-            # DAG flow with test gate for conditional execution
-            (
-                dbt_snapshot_task
-                >> dbt_dedupe_model_run
-                >> test_gate
-                >> dbt_source_schema_model_test
-            )
+            # DAG flow with branching for conditional test execution
+            dbt_snapshot_task >> dbt_dedupe_model_run >> test_branch
+
+            # Branch paths
+            test_branch >> [dbt_source_schema_model_test, skip_tests]
         else:
             # Standard DAG flow for other DAGs
             dbt_snapshot_task >> dbt_dedupe_model_run >> dbt_source_schema_model_test
