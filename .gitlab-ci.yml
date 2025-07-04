@@ -56,7 +56,7 @@ secret_detection:
 .snowflake_clone_template: &snowflake_clone_template
   image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12
   tags:
-    - dedicated
+    - test 
   before_script:
     - export PATH="$CI_PROJECT_DIR/orchestration/:$PATH"
   only:
@@ -167,7 +167,7 @@ clone_stop:
   before_script:
     - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$ || true)
   tags:
-    - dedicated
+    - test 
   only:
     changes:
       - "**/*.py"
@@ -182,7 +182,7 @@ clone_stop:
   before_script:
     - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$)
   tags:
-    - dedicated
+    - test 
   only:
     changes:
       - "**/*.py"
@@ -193,7 +193,7 @@ clone_stop:
 .python_testing: &python_testing
   stage: 🐍 Python
   tags:
-    - dedicated
+    - test 
   image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12
   only:
     changes:
@@ -273,7 +273,7 @@ clone_stop:
   stage: 🐍 Python
   image: registry.gitlab.com/gitlab-data/data-image/data-image:v0.0.13
   tags:
-    - dedicated
+    - test 
   only:
     changes:
       - "permissions/snowflake/roles.yml"
@@ -335,7 +335,7 @@ clone_stop:
     - cd $CI_PROJECT_DIR/transform/snowflake-dbt/docs/
     - cp index.html gitlab.css $CI_PROJECT_DIR/public/
   tags:
-    - dedicated
+    - test 
   artifacts:
     name: "dbt Docs Files"
     paths:
