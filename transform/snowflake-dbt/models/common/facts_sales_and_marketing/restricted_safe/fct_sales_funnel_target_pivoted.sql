@@ -1,7 +1,7 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('targets', 'fct_sales_funnel_target')
-]) }},
+]) }}, 
 
 -- fct_sales_funnel_target only has monthly grain so in this CTE we join on dim_date to obtain a daily grain
 targets_with_dates AS (
