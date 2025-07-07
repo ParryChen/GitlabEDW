@@ -19,28 +19,10 @@
     LEFT JOIN dim_crm_user_daily_snapshot AS event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
     WHERE prep_crm_event.is_deleted = FALSE
-      AND (event_user_id.user_role_name LIKE '%BDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%BDR%' 
-      OR event_user_id.user_role_name LIKE '%SDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%SDR%'
-      OR event_user_id.user_role_name LIKE '%XDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%XDR%'
-      OR event_user_id.title LIKE '%BDR%'
-      OR event_booked_by_id.title LIKE '%BDR%' 
-      OR event_user_id.title LIKE '%Business Development Rep%'  
-      OR event_booked_by_id.title LIKE '%Business Development Rep%'
-      OR event_user_id.title LIKE '%Business Development Team%'  
-      OR event_booked_by_id.title LIKE '%Business Development Team%'   
-      OR event_user_id.title LIKE '%SDR%' 
-      OR event_booked_by_id.title LIKE '%SDR%'
-      OR event_user_id.title LIKE '%Sales Development Rep%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Rep%'
-      OR event_user_id.title LIKE '%Sales Development Manager%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Manager%'
-      OR event_user_id.title LIKE '%Sales Development Team%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Team%'
-      OR event_user_id.title LIKE '%XDR%' 
-      OR event_booked_by_id.title LIKE '%XDR%' ) 
+      AND (event_user_id.user_role_name ~ '(BDR|SDR|XDR)'
+           OR event_booked_by_id.user_role_name ~ '(BDR|SDR|XDR)'
+           OR event_user_id.title ~ '(BDR|SDR|XDR|Business Development|Sales Development)'
+           OR event_booked_by_id.title ~ '(BDR|SDR|XDR|Business Development|Sales Development)')
 
 ), prep_crm_task AS (
 
@@ -51,17 +33,8 @@
     LEFT JOIN dim_crm_user_daily_snapshot
       ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
     WHERE prep_crm_task.is_deleted = 'FALSE'
-      AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
-      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
-      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%BDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%Business Development Rep%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Business Development Team%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%SDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Rep%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Manager%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Team%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%XDR%' )
+      AND (dim_crm_user_daily_snapshot.user_role_name ~ '(BDR|SDR|XDR)'
+           OR dim_crm_user_daily_snapshot.title ~ '(BDR|SDR|XDR|Business Development|Sales Development)')
 
 ), final AS (
 
