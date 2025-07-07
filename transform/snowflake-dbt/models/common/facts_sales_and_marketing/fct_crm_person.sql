@@ -7,76 +7,10 @@ WITH account_dims_mapping AS (
   SELECT *
   FROM {{ ref('map_crm_account') }}
 
-), prep_crm_event AS (
+), fct_crm_users_with_sales_dev_activity AS (
 
-    SELECT
-      sfdc_record_id,
-      event_date
-    FROM {{ref('prep_crm_event')}}
-    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}} event_user_id 
-      ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
-    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}  event_booked_by_id
-      ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
-    WHERE prep_crm_event.is_deleted = FALSE
-      AND (event_user_id.user_role_name LIKE '%BDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%BDR%' 
-      OR event_user_id.user_role_name LIKE '%SDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%SDR%'
-      OR event_user_id.user_role_name LIKE '%XDR%' 
-      OR event_booked_by_id.user_role_name LIKE '%XDR%'
-      OR event_user_id.title LIKE '%BDR%'
-      OR event_booked_by_id.title LIKE '%BDR%' 
-      OR event_user_id.title LIKE '%Business Development Rep%'  
-      OR event_booked_by_id.title LIKE '%Business Development Rep%'
-      OR event_user_id.title LIKE '%Business Development Team%'  
-      OR event_booked_by_id.title LIKE '%Business Development Team%'   
-      OR event_user_id.title LIKE '%SDR%' 
-      OR event_booked_by_id.title LIKE '%SDR%'
-      OR event_user_id.title LIKE '%Sales Development Rep%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Rep%'
-      OR event_user_id.title LIKE '%Sales Development Manager%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Manager%'
-      OR event_user_id.title LIKE '%Sales Development Team%' 
-      OR event_booked_by_id.title LIKE '%Sales Development Team%'
-      OR event_user_id.title LIKE '%XDR%' 
-      OR event_booked_by_id.title LIKE '%XDR%' ) 
-
-), prep_crm_task AS (
-
-    SELECT
-      sfdc_record_id,
-      task_completed_date
-    FROM {{ref('prep_crm_task')}}
-    LEFT JOIN {{ref('dim_crm_user_daily_snapshot')}}
-      ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
-    WHERE prep_crm_task.is_deleted = 'FALSE'
-      AND (dim_crm_user_daily_snapshot.user_role_name LIKE '%BDR%' 
-      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%SDR%' 
-      OR dim_crm_user_daily_snapshot.user_role_name LIKE '%XDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%BDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%Business Development Rep%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Business Development Team%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%SDR%' 
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Rep%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Manager%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%Sales Development Team%'
-      OR dim_crm_user_daily_snapshot.title LIKE '%XDR%' )
-
-), crm_sdr_activity_prep AS (
-
-    SELECT
-      sfdc_record_id,
-      MAX(event_date) AS activity_date
-    FROM prep_crm_event
-    WHERE event_date BETWEEN '2023-01-01' AND CURRENT_DATE
-    GROUP BY 1
-    UNION
-    SELECT
-      sfdc_record_id,
-      MAX(task_completed_date) AS activity_date
-    FROM prep_crm_task
-    WHERE task_completed_date BETWEEN '2023-01-01' AND CURRENT_DATE
-    GROUP BY 1
+  SELECT *
+  FROM {{ ref('fct_crm_users_with_sales_dev_activity') }}
 
 ), crm_person AS (
 
@@ -277,19 +211,19 @@ WITH account_dims_mapping AS (
 ), crm_sdr_activity_final AS (
 
     SELECT
-        crm_sdr_activity_prep.sfdc_record_id,
+        sfdc_record_id,
         MAX(activity_date) AS activity_date
-    FROM crm_sdr_activity_prep
+    FROM fct_crm_users_with_sales_dev_activity
     GROUP BY 1
 
 ), crm_sdr_activity_final_converted AS (
 
     SELECT
-        crm_sdr_activity_prep.sfdc_record_id,
-        MAX(crm_sdr_activity_prep.activity_date) AS activity_date
+        fct_crm_users_with_sales_dev_activity.sfdc_record_id,
+        MAX(fct_crm_users_with_sales_dev_activity.activity_date) AS activity_date
     FROM sfdc_lead_converted
-    LEFT JOIN crm_sdr_activity_prep
-        ON sfdc_lead_converted.lead_id = crm_sdr_activity_prep.sfdc_record_id
+    LEFT JOIN fct_crm_users_with_sales_dev_activity
+        ON sfdc_lead_converted.lead_id = fct_crm_users_with_sales_dev_activity.sfdc_record_id
     GROUP BY 1
 
 ), person_final AS (
