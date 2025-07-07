@@ -5,11 +5,7 @@
 {{ simple_cte([
     ('prep_crm_event','prep_crm_event'),
     ('dim_crm_user_daily_snapshot','dim_crm_user_daily_snapshot'),
-    ('prep_crm_task','prep_crm_task'),
-    ('fct_crm_person','fct_crm_person'),
-    ('dim_date','dim_date'),
-    ('dim_crm_user', 'dim_crm_user'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
+    ('prep_crm_task','prep_crm_task')
 ]) }}
 
 , prep_crm_event AS (
