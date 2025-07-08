@@ -1,7 +1,7 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('targets', 'fct_sales_funnel_target')
-]) }},
+]) }}, 
 
 -- fct_sales_funnel_target only has monthly grain so in this CTE we join on dim_date to obtain a daily grain
 targets_with_dates AS (
@@ -96,16 +96,16 @@ targets_monthly AS (
     fiscal_quarter_name_fy,
     fiscal_year,
     target_category_sk,
-    MAX(IFF(kpi_name = 'Deals', allocated_target, 0))                       AS deals_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'New Logos', allocated_target, 0))                   AS new_logos_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))       AS saos_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'Net ARR', allocated_target, 0))                     AS net_arr_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'ATR', allocated_target, 0))                         AS atr_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))             AS partner_net_arr_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'PS Value', allocated_target, 0))                    AS ps_value_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0))   AS ps_value_pipeline_created_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))    AS net_arr_pipeline_created_monthly_allocated_target,
-    MAX(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))    AS churn_contraction_amount_monthly_allocated_target
+    SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                       AS deals_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                   AS new_logos_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))       AS saos_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0))                     AS net_arr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'ATR', allocated_target, 0))                         AS atr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))             AS partner_net_arr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0))                    AS ps_value_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0))   AS ps_value_pipeline_created_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))    AS net_arr_pipeline_created_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))    AS churn_contraction_amount_monthly_allocated_target
   FROM monthly_categories_distinct
   {{ dbt_utils.group_by(n=4) }}
 ),
