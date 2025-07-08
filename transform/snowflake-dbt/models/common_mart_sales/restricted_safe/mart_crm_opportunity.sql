@@ -95,6 +95,7 @@ final as (
     dim_crm_opportunity.products_purchased,
     dim_crm_opportunity.intended_product_tier,
     dim_crm_opportunity.revenue_play,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_health,
     dim_crm_opportunity.risk_type,
     dim_crm_opportunity.risk_reasons,
@@ -113,8 +114,6 @@ final as (
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
     dim_crm_opportunity_flags.is_net_most_likely_opportunity,
-    -- want it here
-    dim_crm_opportunity.revenue_play
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -156,7 +155,8 @@ final as (
     dim_crm_opportunity_flags.is_eligible_asp_analysis,
     dim_crm_opportunity_flags.is_eligible_age_analysis,
     dim_crm_opportunity_flags.is_eligible_churn_contraction,
-    -- and also here
+    dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
+    dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
     dim_crm_opportunity_flags.is_revenue_play,
     dim_crm_opportunity_flags.competitors_other_flag,
     dim_crm_opportunity_flags.competitors_gitlab_core_flag,
