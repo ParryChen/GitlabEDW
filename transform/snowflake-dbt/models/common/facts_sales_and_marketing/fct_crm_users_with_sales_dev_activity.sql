@@ -19,10 +19,10 @@
     LEFT JOIN dim_crm_user_daily_snapshot AS event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
     WHERE prep_crm_event.is_deleted = FALSE
-      AND (event_user_id.user_role_name ~ '(BDR|SDR|XDR)'
-           OR event_booked_by_id.user_role_name ~ '(BDR|SDR|XDR)'
-           OR event_user_id.title ~ '(BDR|SDR|XDR|Business Development|Sales Development)'
-           OR event_booked_by_id.title ~ '(BDR|SDR|XDR|Business Development|Sales Development)')
+      AND (REGEXP_MATCHES(event_user_id.user_role_name, '(BDR|SDR|XDR)')
+        OR REGEXP_MATCHES(event_booked_by_id.user_role_name, '(BDR|SDR|XDR)')
+        OR REGEXP_MATCHES(event_user_id.title, '(BDR|SDR|XDR|Business Development|Sales Development)')
+        OR REGEXP_MATCHES(event_booked_by_id.title, '(BDR|SDR|XDR|Business Development|Sales Development)'))
 
 ), prep_crm_task AS (
 
