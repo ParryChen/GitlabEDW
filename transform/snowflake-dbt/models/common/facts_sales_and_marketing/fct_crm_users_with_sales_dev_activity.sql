@@ -16,8 +16,10 @@
     FROM prep_crm_event
     LEFT JOIN dim_crm_user_daily_snapshot AS event_user_id 
       ON prep_crm_event.dim_crm_user_id = event_user_id.dim_crm_user_id 
+        AND prep_crm_event.event_date = event_user_id.snapshot_date 
     LEFT JOIN dim_crm_user_daily_snapshot AS event_booked_by_id
       ON prep_crm_event.booked_by_employee_number = event_booked_by_id.employee_number
+        AND prep_crm_event.event_date = event_booked_by_id.snapshot_date 
     WHERE prep_crm_event.is_deleted = FALSE
       AND (event_user_id.user_role_name ILIKE ANY('%BDR%', '%SDR%', '%XDR%')
            OR event_booked_by_id.user_role_name ILIKE ANY('%BDR%', '%SDR%', '%XDR%')
@@ -28,10 +30,11 @@
 
     SELECT
       sfdc_record_id,
-      task_completed_date
+      task_completed_date::DATE AS task_completed_date
     FROM prep_crm_task
     LEFT JOIN dim_crm_user_daily_snapshot
       ON prep_crm_task.dim_crm_user_id = dim_crm_user_daily_snapshot.dim_crm_user_id
+        AND prep_crm_task.task_completed_date::DATE = dim_crm_user_daily_snapshot.snapshot_date 
     WHERE prep_crm_task.is_deleted = 'FALSE'
       AND (dim_crm_user_daily_snapshot.user_role_name ILIKE ANY('%BDR%', '%SDR%', '%XDR%')
            OR dim_crm_user_daily_snapshot.title ILIKE ANY('%BDR%', '%SDR%', '%XDR%', '%Business Development%', '%Sales Development%'))
