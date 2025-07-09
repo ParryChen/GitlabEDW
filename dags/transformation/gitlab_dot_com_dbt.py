@@ -112,20 +112,6 @@ dbt_dag_args = {
 }
 
 
-def should_run_tests(**context):
-    """
-    Determine if tests should run based on execution time.
-    Returns True for morning runs (7:00 AM), False for evening runs (19:00 PM).
-    Used with ShortCircuitOperator to conditionally skip downstream tasks.
-    """
-    logical_date = context["logical_date"]
-    # Check if this is the morning run (7:00 AM)
-    logging.info("Should run tests?")
-    logging.info(f"Dag Start time: {logical_date}")
-    logging.info(f"Dag Start hour: {logical_date.hour}")
-    return logical_date.hour == 7
-
-
 def decide_test_branch(**context):
     """
     Decide which branch to take based on execution time.
