@@ -1,0 +1,141 @@
+{{config({
+    "materialized":"incremental",
+    "unique_key": ["schema_name", "column_name", "cleaned_column_path", "field_name"],
+    "on_schema_change":"sync_all_columns",
+    "full_refresh": only_force_full_refresh(),
+    "snowflake_warehouse": generate_warehouse_name('XL')
+  })
+}}
+
+
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+filtered_source as (
+
+    SELECT
+      event_id,
+      derived_tstamp::DATE AS derived_tstamp_date,
+      TRY_PARSE_JSON(contexts) AS contexts
+    {% if target.name not in ("prod") -%}
+    
+    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
+
+    {%- else %}
+
+    FROM {{ ref('snowplow_gitlab_good_events_source') }}
+
+    {%- endif %}
+    INNER JOIN clean_events
+      ON event_id = clean_events.clean_event_id
+      AND uploaded_at = clean_events.last_uploaded_at
+    WHERE app_id IS NOT NULL
+      AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
+      -- Single FILTER with multiple OR conditions
+      AND FILTER(
+      TRY_PARSE_JSON(contexts):data, 
+      val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_standard/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_service_ping/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_experiment/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/code_suggestions/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/ide_extension_version/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:org.w3/PerformanceTiming/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/%'
+    )[0]['schema']::VARCHAR IS NOT NULL
+
+    -- LIMIT 10000
+      -- AND derived_tstamp >= '2025-06-01 00:00:00'
+      -- AND derived_tstamp < '2025-07-01'
+      -- AND TRY_TO_TIMESTAMP(derived_tstamp) >= '2025-06-11'
+    {% if is_incremental() %}
+
+      AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{this}})
+
+    {% endif %}
+
+),
+
+base_flatten AS (
+
+  SELECT 
+    f.seq AS json_sequence,
+    f.key as json_key,
+    f.path as json_path,
+    f.value as json_value,
+    -- Extract array index for contexts
+    REGEXP_SUBSTR(f.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) as context_index,
+  FROM filtered_source, 
+  LATERAL FLATTEN(input => TRY_PARSE_JSON(contexts::VARIANT), recursive => true) f
+),
+
+schema_mapping AS (
+  SELECT 
+    json_sequence,
+    context_index,
+    CASE 
+      -- GitLab contexts: iglu:com.gitlab/gitlab_standard/jsonschema/1-1-6
+      WHEN json_value::STRING LIKE '%com.gitlab/%' THEN 
+        REGEXP_SUBSTR(json_value::STRING, 'com\\.gitlab/([^/]+)/', 1, 1, 'e', 1)
+      -- Snowplow contexts: iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0  
+      WHEN json_value::STRING LIKE '%com.snowplowanalytics.snowplow/%' THEN 
+        REGEXP_SUBSTR(json_value::STRING, 'com\\.snowplowanalytics\\.snowplow/([^/]+)/', 1, 1, 'e', 1)
+      -- W3 contexts: iglu:org.w3/PerformanceTiming/jsonschema/1-0-0
+      WHEN json_value::STRING LIKE '%org.w3/%' THEN 
+        REGEXP_SUBSTR(json_value::STRING, 'org\\.w3/([^/]+)/', 1, 1, 'e', 1)
+      -- Generic fallback - extract the part after the last slash before /jsonschema
+      ELSE 
+        REGEXP_SUBSTR(json_value::STRING, '/([^/]+)/jsonschema/', 1, 1, 'e', 1)
+    END as context_name,
+  FROM base_flatten
+  WHERE json_key = 'schema' -- Take the base & flatenned schema records
+  AND context_index IS NOT NULL -- Ignore the base schema record
+  AND context_name IN (
+      'gitlab_standard',
+      'gitlab_service_ping',
+      'gitlab_experiment',
+      'code_suggestions',
+      'ide_extension_version',
+      'PerformanceTiming',
+      'web_page'
+  )
+),
+
+field_data AS (
+  SELECT 
+    json_sequence,
+    context_index,
+    json_key,
+    json_path,
+    json_value
+  FROM base_flatten
+    WHERE NOT CONTAINS(json_value, '{')
+    AND NOT CONTAINS(json_value, '[')
+    AND json_key != 'schema'
+    AND json_key IS NOT NULL
+)
+
+SELECT DISTINCT
+  sm.context_name                                               AS schema_name,
+  fd.json_key                                                   AS column_name,
+  REGEXP_REPLACE(
+  REGEXP_REPLACE(
+    REGEXP_REPLACE(
+      REGEXP_REPLACE(fd.json_path, 'data\\[[0-9]+\\]\\.', ''),  -- Remove data[0].
+      '\\[[0-9]+\\]', ''                                        -- Remove [3] completely
+    ), 
+    '^data\\.', ''                                              -- Remove leading data.
+  ),
+  '\\.', '_'                                                    -- Replace remaining dots with underscores
+)                                                               AS cleaned_column_path,
+  sm.context_name || '_' || cleaned_column_path                 AS field_name
+FROM field_data fd
+JOIN schema_mapping sm 
+  ON fd.json_sequence = sm.json_sequence 
+  AND fd.context_index = sm.context_index
+WHERE sm.context_name IS NOT NULL
+ORDER BY sm.context_name, fd.json_key
