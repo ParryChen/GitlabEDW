@@ -7,10 +7,10 @@ WITH account_dims_mapping AS (
   SELECT *
   FROM {{ ref('map_crm_account') }}
 
-), fct_crm_users_with_sales_dev_activity AS (
+), prep_crm_users_with_sales_dev_activity AS (
 
   SELECT *
-  FROM {{ ref('fct_crm_users_with_sales_dev_activity') }}
+  FROM {{ ref('prep_crm_users_with_sales_dev_activity') }}
 
 ), crm_person AS (
 
@@ -213,17 +213,17 @@ WITH account_dims_mapping AS (
     SELECT
         sfdc_record_id,
         MAX(activity_date) AS activity_date
-    FROM fct_crm_users_with_sales_dev_activity
+    FROM prep_crm_users_with_sales_dev_activity
     GROUP BY 1
 
 ), crm_sdr_activity_final_converted AS (
 
     SELECT
-        fct_crm_users_with_sales_dev_activity.sfdc_record_id,
-        MAX(fct_crm_users_with_sales_dev_activity.activity_date) AS activity_date
+        prep_crm_users_with_sales_dev_activity.sfdc_record_id,
+        MAX(prep_crm_users_with_sales_dev_activity.activity_date) AS activity_date
     FROM sfdc_lead_converted
-    LEFT JOIN fct_crm_users_with_sales_dev_activity
-        ON sfdc_lead_converted.lead_id = fct_crm_users_with_sales_dev_activity.sfdc_record_id
+    LEFT JOIN prep_crm_users_with_sales_dev_activity
+        ON sfdc_lead_converted.lead_id = prep_crm_users_with_sales_dev_activity.sfdc_record_id
     GROUP BY 1
 
 ), person_final AS (
