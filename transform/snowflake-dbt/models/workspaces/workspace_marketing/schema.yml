@@ -234,3 +234,19 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: rpt_missing_trial_touchpoints
+    description: Table of emails and trial information for trials that didn't generate Bizible touchpoints
+    columns:
+      - name: email_address
+        description: The trial taker's email address.
+        data_tests:
+          - not_null
+      - name: user_id
+        description: The trial taker's GitLab user id.
+      - name: trial_type_grouped
+        description: The type of trial.
+      - name: trial_start_date
+        description: The start date of the trial.
+      - name: trial_url
+        description: The URL used to take out the trial.
