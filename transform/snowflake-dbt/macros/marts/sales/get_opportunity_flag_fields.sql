@@ -43,7 +43,6 @@
         'is_abm_tier_closed_won',
         'is_sdr_sao',
         'is_net_most_likely_opportunity',
-        'is_net_arr_pipeline_created_snapshot',
         'is_swing_deal',
         'competitors_other_flag',
         'competitors_gitlab_core_flag',
