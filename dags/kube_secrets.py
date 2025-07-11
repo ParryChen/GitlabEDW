@@ -530,3 +530,10 @@ ZENDESK_API_EMAIL = Secret(
     "airflow",
     "ZENDESK_API_EMAIL",
 )
+
+ZIP_API_KEY = Secret(
+    "env",
+    "ZIP_API_KEY",
+    "airflow",
+    "ZIP_API_KEY",
+)

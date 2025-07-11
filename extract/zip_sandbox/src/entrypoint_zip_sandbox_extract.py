@@ -1,5 +1,5 @@
 """
- This is main code base to kick of the ticket and ticket_audit transformation.
+ This is main code base to kick of the zip extraction.
 """
 
 import os
