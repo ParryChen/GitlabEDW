@@ -184,7 +184,6 @@ final AS (
     dim_crm_opportunity_flags.is_sdr_sao,
     dim_crm_opportunity_flags.is_win_rate_calc,
     dim_crm_opportunity_flags.is_net_arr_pipeline_created,
-    dim_crm_opportunity_flags.is_net_arr_pipeline_created_snapshot,
     dim_crm_opportunity_flags.is_net_arr_closed_deal,
     dim_crm_opportunity_flags.is_new_logo_first_order,
     dim_crm_opportunity_flags.is_closed_won,
