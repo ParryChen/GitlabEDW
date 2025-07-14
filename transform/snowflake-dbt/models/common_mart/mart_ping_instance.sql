@@ -198,7 +198,11 @@ joined AS (
     dim_location.country_name                                                                               AS country_name,
     dim_location.iso_2_country_code                                                                         AS iso_2_country_code,
     dim_ping_instance.collected_data_categories                                                             AS collected_data_categories,
-    dim_ping_instance.installation_type                                                                     AS installation_type
+    dim_ping_instance.installation_type                                                                     AS installation_type,
+    -- Add-on subscription information at event timestamp
+    {{ generate_add_ons_at_event_timestamp('dim_ping_instance.ping_created_at::DATE', 'installation', 'fct_ping_instance.dim_installation_id') }} AS add_ons_at_event_date,
+    {{ generate_add_ons_at_event_timestamp('dim_ping_instance.ping_created_at::DATE', 'installation', 'fct_ping_instance.dim_installation_id', 'week') }} AS add_ons_at_event_week,
+    {{ generate_add_ons_at_event_timestamp('dim_ping_instance.ping_created_at::DATE', 'installation', 'fct_ping_instance.dim_installation_id', 'month') }} AS add_ons_at_event_month
   FROM fct_ping_instance
   INNER JOIN dim_date
     ON fct_ping_instance.dim_ping_date_id = dim_date.date_id
@@ -302,7 +306,12 @@ sorted AS (
     ping_created_date_month,
     ping_created_date_week,
     is_last_ping_of_month,
-    is_last_ping_of_week
+    is_last_ping_of_week,
+
+    -- Add-on subscription fields
+    add_ons_at_event_date,
+    add_ons_at_event_week,
+    add_ons_at_event_month
 
   FROM joined
 

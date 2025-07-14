@@ -1,0 +1,10 @@
+add_on_product_name,add_on_category,is_trial,is_active,description,product_rate_plan_pattern
+GitLab Duo Pro,AI Features,FALSE,TRUE,GitLab Duo Pro subscription,%duo pro%
+GitLab Duo Enterprise,AI Features,FALSE,TRUE,GitLab Duo Enterprise subscription,%duo enterprise%
+GitLab Duo Core,AI Features,FALSE,TRUE,GitLab Duo Core subscription,%duo core%
+GitLab Duo with Amazon Q,AI Features,FALSE,TRUE,GitLab Duo with Amazon Q bundled subscription,%duo%amazon%q%
+Enterprise Agile Planning,Planning,FALSE,TRUE,Enterprise Agile Planning subscription,%enterprise agile planning%
+Compute Minutes,Infrastructure,FALSE,TRUE,Additional compute minutes,%compute%minute%
+Storage,Infrastructure,FALSE,TRUE,Additional storage capacity,%storage%
+GitLab Duo Pro Trial,AI Features,TRUE,TRUE,GitLab Duo Pro trial,%duo pro%trial%
+GitLab Duo Enterprise Trial,AI Features,TRUE,TRUE,GitLab Duo Enterprise trial,%duo enterprise%trial%

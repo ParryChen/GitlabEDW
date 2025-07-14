@@ -164,7 +164,29 @@ report AS (
     plan.plan_id_modified,
     plan.plan_name,
     plan.plan_name_modified,
-    structured_behavior.dim_behavior_referrer_page_sk
+    structured_behavior.dim_behavior_referrer_page_sk,
+    -- Add-on subscription information at event timestamp
+    CASE 
+      WHEN structured_behavior.deployment_type = 'GitLab.com' AND namespace.dim_namespace_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'namespace', 'namespace.dim_namespace_id') }}
+      WHEN installation.dim_installation_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'installation', 'installation.dim_installation_id') }}
+      ELSE NULL
+    END AS add_ons_at_event_date,
+    CASE 
+      WHEN structured_behavior.deployment_type = 'GitLab.com' AND namespace.dim_namespace_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'namespace', 'namespace.dim_namespace_id', 'week') }}
+      WHEN installation.dim_installation_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'installation', 'installation.dim_installation_id', 'week') }}
+      ELSE NULL
+    END AS add_ons_at_event_week,
+    CASE 
+      WHEN structured_behavior.deployment_type = 'GitLab.com' AND namespace.dim_namespace_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'namespace', 'namespace.dim_namespace_id', 'month') }}
+      WHEN installation.dim_installation_id IS NOT NULL
+        THEN {{ generate_add_ons_at_event_timestamp('structured_behavior.behavior_at::DATE', 'installation', 'installation.dim_installation_id', 'month') }}
+      ELSE NULL
+    END AS add_ons_at_event_month
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk

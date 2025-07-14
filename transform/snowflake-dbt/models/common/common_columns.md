@@ -10046,4 +10046,22 @@ Strategies used to resolve the context item
 
 {% enddocs %}
 
+{% docs add_ons_at_event_date %}
+
+JSON object containing information about add-on subscriptions (Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.) that were active for the namespace or installation on the specific date when the behavior event occurred. The structure includes details such as subscription type, purchase and assignment counts, and utilization rates for each add-on. This enables analysis of user behavior in the context of their active add-on subscriptions at the time of the event.
+
+{% enddocs %}
+
+{% docs add_ons_at_event_week %}
+
+JSON object containing information about add-on subscriptions (Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.) that were active for the namespace or installation during the week when the behavior event occurred. The structure includes details such as subscription type, purchase and assignment counts, and utilization rates for each add-on. This provides a weekly context for analyzing user behavior patterns in relation to their active add-on subscriptions.
+
+{% enddocs %}
+
+{% docs add_ons_at_event_month %}
+
+JSON object containing information about add-on subscriptions (Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.) that were active for the namespace or installation during the month when the behavior event occurred. The structure includes details such as subscription type, purchase and assignment counts, and utilization rates for each add-on. This provides a monthly context for analyzing user behavior patterns and trends in relation to their active add-on subscriptions.
+
+{% enddocs %}
+
 

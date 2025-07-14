@@ -141,3 +141,30 @@ It provides a daily snapshot of active subscription product(s) for each installa
 Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
 
 {% enddocs %}
+
+{% docs map_add_on_subscription_product %}
+
+This model creates a unified view of add-on subscriptions across both namespace (GitLab.com) and installation (Self-Managed/Dedicated) product entities. It serves as the single source of truth for add-on subscription data to be used across Service Ping, Snowplow, and GitLab.com data sources.
+
+The model combines data from existing mapping tables (`map_namespace_subscription_product` and `map_installation_subscription_product`) and enriches it with product detail information to identify add-on products and present them in a standardized format.
+
+Key features:
+- Standardized add-on product names for consistent reporting across data sources
+- Support for both paid subscriptions and trials
+- Aggregated view showing all active add-ons for a product entity on a given date
+- Extensible design that automatically incorporates new add-on types as they are created
+
+Supported Add-On Types:
+- GitLab Duo Pro
+- GitLab Duo Enterprise
+- GitLab Duo Core
+- GitLab Duo with Amazon Q
+- Enterprise Agile Planning
+- Compute Minutes
+- Storage
+- GitLab Duo Pro Trial
+- GitLab Duo Enterprise Trial
+
+This model enables the creation of standardized `add_ons_at_event_timestamp` columns that can be used across Service Ping, Snowplow, and GitLab.com data sources for consistent add-on analysis.
+
+{% enddocs %}
