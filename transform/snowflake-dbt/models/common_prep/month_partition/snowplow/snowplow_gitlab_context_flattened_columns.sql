@@ -1,6 +1,7 @@
 {{config({
     "materialized":"incremental",
     "unique_key": ["schema_name", "column_name", "cleaned_column_path", "field_name"],
+    "merge_exclude_columns": ["discovery_event_id", "discovery_date", "discovery_schema_version", "discovery_schema_url"],
     "on_schema_change":"sync_all_columns",
     "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL')
@@ -54,7 +55,7 @@ filtered_source as (
       -- AND TRY_TO_TIMESTAMP(derived_tstamp) >= '2025-06-11'
     {% if is_incremental() %}
 
-      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{this}})
+      AND derived_tstamp::DATE > (SELECT MAX(derived_tstamp_date) FROM {{this}})
 
     {% endif %}
 
@@ -65,12 +66,12 @@ base_flatten AS (
   SELECT
     event_id,
     derived_tstamp_date,
-    f.seq AS json_sequence,
-    f.key as json_key,
-    f.path as json_path,
-    f.value as json_value,
+    f.seq                                                 AS json_sequence,
+    f.key                                                 AS json_key,
+    f.path                                                AS json_path,
+    f.value                                               AS json_value,
     -- Extract array index for contexts
-    REGEXP_SUBSTR(f.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) as context_index,
+    REGEXP_SUBSTR(f.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) AS context_index,
   FROM filtered_source, 
   LATERAL FLATTEN(input => TRY_PARSE_JSON(contexts::VARIANT), recursive => true) f
 ),
@@ -92,7 +93,10 @@ schema_mapping AS (
       -- Generic fallback - extract the part after the last slash before /jsonschema
       ELSE 
         REGEXP_SUBSTR(json_value::STRING, '/([^/]+)/jsonschema/', 1, 1, 'e', 1)
-    END as context_name,
+    END                                                                                  AS context_name,
+    -- Add schema version extraction
+    REGEXP_SUBSTR(json_value::STRING, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1) AS schema_version,
+    json_value::STRING                                                                   AS full_schema_url
   FROM base_flatten
   WHERE json_key = 'schema' -- Take the base & flatenned schema records
   AND context_index IS NOT NULL -- Ignore the base schema record
@@ -127,9 +131,15 @@ field_data AS (
 )
 
 SELECT
-  field_data.event_id,
+  -- the event that first discovered this field
+  field_data.event_id                                                       AS discovery_event_id,
+  -- when this field was first seen
+  field_data.derived_tstamp_date                                            AS discovery_date,
+  -- For incremental logic
   field_data.derived_tstamp_date,
   schema_mapping.context_name                                               AS schema_name,
+  schema_mapping.schema_version                                             AS discovery_schema_version,
+  schema_mapping.full_schema_url                                            AS discovery_schema_url,
   field_data.json_key                                                       AS column_name,
   REGEXP_REPLACE(
   REGEXP_REPLACE(
@@ -143,7 +153,7 @@ SELECT
 )                                                                           AS cleaned_column_path,
   schema_mapping.context_name || '_' || cleaned_column_path                 AS field_name
 FROM field_data
-JOIN schema_mapping schema_mapping 
+INNER JOIN schema_mapping schema_mapping 
   ON field_data.json_sequence = schema_mapping.json_sequence 
   AND field_data.context_index = schema_mapping.context_index
 WHERE schema_mapping.context_name IS NOT NULL
