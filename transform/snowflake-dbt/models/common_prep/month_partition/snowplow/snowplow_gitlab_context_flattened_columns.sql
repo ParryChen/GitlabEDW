@@ -54,7 +54,7 @@ filtered_source as (
       -- AND TRY_TO_TIMESTAMP(derived_tstamp) >= '2025-06-11'
     {% if is_incremental() %}
 
-      AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{this}})
 
     {% endif %}
 
@@ -62,7 +62,9 @@ filtered_source as (
 
 base_flatten AS (
 
-  SELECT 
+  SELECT
+    event_id,
+    derived_tstamp_date,
     f.seq AS json_sequence,
     f.key as json_key,
     f.path as json_path,
@@ -74,7 +76,7 @@ base_flatten AS (
 ),
 
 schema_mapping AS (
-  SELECT 
+  SELECT
     json_sequence,
     context_index,
     CASE 
@@ -106,7 +108,9 @@ schema_mapping AS (
 ),
 
 field_data AS (
-  SELECT 
+  SELECT
+    event_id,
+    derived_tstamp_date,
     json_sequence,
     context_index,
     json_key,
@@ -117,25 +121,31 @@ field_data AS (
     AND NOT CONTAINS(json_value, '[')
     AND json_key != 'schema'
     AND json_key IS NOT NULL
+    -- Exclude purely numeric keys (like '1', '10', '11', '12')
+    AND NOT REGEXP_LIKE(json_key, '^[0-9]+$')
+
 )
 
-SELECT DISTINCT
-  sm.context_name                                               AS schema_name,
-  fd.json_key                                                   AS column_name,
+SELECT
+  field_data.event_id,
+  field_data.derived_tstamp_date,
+  schema_mapping.context_name                                               AS schema_name,
+  field_data.json_key                                                       AS column_name,
   REGEXP_REPLACE(
   REGEXP_REPLACE(
     REGEXP_REPLACE(
-      REGEXP_REPLACE(fd.json_path, 'data\\[[0-9]+\\]\\.', ''),  -- Remove data[0].
+      REGEXP_REPLACE(field_data.json_path, 'data\\[[0-9]+\\]\\.', ''),  -- Remove data[0].
       '\\[[0-9]+\\]', ''                                        -- Remove [3] completely
     ), 
     '^data\\.', ''                                              -- Remove leading data.
   ),
   '\\.', '_'                                                    -- Replace remaining dots with underscores
-)                                                               AS cleaned_column_path,
-  sm.context_name || '_' || cleaned_column_path                 AS field_name
-FROM field_data fd
-JOIN schema_mapping sm 
-  ON fd.json_sequence = sm.json_sequence 
-  AND fd.context_index = sm.context_index
-WHERE sm.context_name IS NOT NULL
-ORDER BY sm.context_name, fd.json_key
+)                                                                           AS cleaned_column_path,
+  schema_mapping.context_name || '_' || cleaned_column_path                 AS field_name
+FROM field_data
+JOIN schema_mapping schema_mapping 
+  ON field_data.json_sequence = schema_mapping.json_sequence 
+  AND field_data.context_index = schema_mapping.context_index
+WHERE schema_mapping.context_name IS NOT NULL
+QUALIFY ROW_NUMBER() OVER (PARTITION BY schema_name, column_name, cleaned_column_path, field_name ORDER BY derived_tstamp_date DESC) = 1
+ORDER BY schema_mapping.context_name, field_data.json_key
