@@ -1,5 +1,7 @@
 -- depends_on: {{ ref('zuora_excluded_accounts') }}
-
+{{ config(
+    static_analysis="off"
+) }}
 WITH source AS (
 
     SELECT *
