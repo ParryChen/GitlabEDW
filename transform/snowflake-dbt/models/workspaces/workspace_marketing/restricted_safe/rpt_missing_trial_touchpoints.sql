@@ -52,22 +52,22 @@ WITH prep_user AS (
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM {{ ref('sfdc_bizible_touchpoint_source') }}
+    FROM {{ ref('sfdc_contact_source') }}
     LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-        ON sfdc_bizible_touchpoint_source.bizible_person_id=sfdc_bizible_person_source.person_id
-    LEFT JOIN {{ ref('sfdc_contact_source') }}
-        ON sfdc_bizible_person_source.bizible_contact_id=sfdc_contact_source.contact_id
+      ON sfdc_contact_source.contact_id = sfdc_bizible_person_source.bizible_contact_id
+    LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
+      ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id     
     UNION ALL
     SELECT
         sfdc_lead_source.lead_email AS person_email,
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM {{ ref('sfdc_bizible_touchpoint_source') }}
+    FROM {{ ref('sfdc_lead_source') }} 
     LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-        ON sfdc_bizible_touchpoint_source.bizible_person_id=sfdc_bizible_person_source.person_id
-    LEFT JOIN {{ ref('sfdc_lead_source') }}
-        ON sfdc_bizible_person_source.bizible_contact_id=sfdc_lead_source.lead_id
+      ON sfdc_lead_source.lead_id = sfdc_bizible_person_source.bizible_lead_id
+    LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
+      ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id  
 
 ), final AS (
 

@@ -244,6 +244,8 @@ models:
           - not_null
       - name: user_id
         description: The trial taker's GitLab user id.
+        data_tests:
+          - not_null
       - name: trial_type_grouped
         description: The type of trial.
       - name: trial_start_date
