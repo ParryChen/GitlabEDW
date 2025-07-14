@@ -252,5 +252,92 @@ models:
         - name: user_type
           description: ' {{ doc("user_type") }} '
 
+    - name: snowplow_gitlab_context_flattened_columns
+      description: |
+        This model discovers and catalogs all fields within Snowplow context data for GitLab events.
+        This incremental model builds a comprehensive registry of available context fields without requiring
+        manual schema maintenance. It processes only clean events (event_count = 1) and tracks the first
+        occurrence of each unique field across different context schemas.
+
+        **Key Features:**
+        - Incremental processing for efficiency
+        - Automatic field discovery from JSON contexts
+        - Preserves first occurrence metadata
+
+        **Supported Context Schemas:**
+        - gitlab_standard, gitlab_service_ping, gitlab_experiment
+        - code_suggestions, ide_extension_version
+        - PerformanceTiming, web_page
+      
+      columns:
+        - name: discovery_event_id
+          description: |
+            The event ID that first discovered this field. This value is preserved across incremental
+            runs due to merge_exclude_columns configuration, ensuring we always know the original
+            event that introduced each field.
+
+        - name: discovery_date
+          description: |
+            The date when this field was first seen in the data. Preserved across incremental runs
+            to maintain historical context of field introduction. Used for tracking schema evolution.
+          tests:
+            - not_null
+
+        - name: derived_tstamp_date
+          description: |
+            Date component of the derived timestamp, used for incremental processing logic.
+            Determines which events to process in each incremental run.
+
+        - name: schema_name
+          description: |
+            The context schema name extracted from the schema URL (e.g., 'gitlab_standard', 
+            'code_suggestions', 'web_page'). Used to categorize fields by their context type.
+          tests:
+            - accepted_values:
+                values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
+                        'code_suggestions', 'ide_extension_version', 'PerformanceTiming', 'web_page']
+
+        - name: discovery_schema_version
+          description: |
+            The schema version (e.g., '1-1-6') when this field was first discovered.
+            Extracted from the schema URL and preserved for version tracking.
+
+        - name: discovery_schema_url
+          description: |
+            The complete schema URL (e.g., 'iglu:com.gitlab/gitlab_standard/jsonschema/1-1-6')
+            from the event that first discovered this field.
+
+        - name: column_name
+          description: |
+            The original JSON key name as it appears in the context data before any transformation.
+            This is the raw field name from the flattened JSON structure.
+
+        - name: cleaned_column_path
+          description: |
+            The normalized path to the field with transformations applied:
+            - Removes 'data[0].' prefixes
+            - Removes array indices like '[3]'
+            - Removes leading 'data.'
+            - Replaces dots with underscores
+            Used to create consistent column naming.
+
+        - name: field_name
+          description: |
+            The final flattened column name combining schema_name and cleaned_column_path
+            (e.g., 'gitlab_standard_user_id'). This represents the actual column name that
+            would be used in flattened context tables.
+          data_type: varchar
+          tests:
+            - not_null
+            - unique
+
+      tests:
+        - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - schema_name
+              - column_name
+              - cleaned_column_path
+              - field_name
+
     - name: snowplow_sessions_tmp
       description: '{{ doc("snowplow_sessions_tmp") }}'
