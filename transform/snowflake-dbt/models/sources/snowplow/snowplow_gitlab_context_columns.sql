@@ -1,6 +1,6 @@
 {{config({
     "materialized":"incremental",
-    "unique_key": ["schema_name", "column_name", "cleaned_column_path", "field_name"],
+    "unique_key": "field_name",
     "merge_exclude_columns": ["discovery_event_id", "discovery_date", "discovery_schema_version", "discovery_schema_url"],
     "on_schema_change":"sync_all_columns",
     "full_refresh": only_force_full_refresh(),
@@ -156,4 +156,4 @@ INNER JOIN schema_mapping schema_mapping
   ON field_data.json_sequence = schema_mapping.json_sequence 
   AND field_data.context_index = schema_mapping.context_index
 WHERE schema_mapping.context_name IS NOT NULL
-QUALIFY ROW_NUMBER() OVER (PARTITION BY schema_name, column_name, cleaned_column_path, field_name ORDER BY derived_tstamp_date DESC) = 1
+QUALIFY ROW_NUMBER() OVER (PARTITION BY field_name ORDER BY derived_tstamp_date DESC) = 1
