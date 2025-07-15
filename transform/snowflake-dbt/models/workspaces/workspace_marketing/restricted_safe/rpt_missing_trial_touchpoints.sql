@@ -87,5 +87,6 @@ WITH prep_user AS (
 
 )
 
-SELECT *
+SELECT
+  {{ hash_sensitive_columns('final') }}
 FROM final
