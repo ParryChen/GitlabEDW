@@ -312,6 +312,11 @@ models:
             The original JSON key name as it appears in the context data before any transformation.
             This is the raw field name from the flattened JSON structure.
 
+        - name: column_data_type
+          description: |
+            The Snowflake data type of the field value (VARCHAR, NUMBER, BOOLEAN, ARRAY, OBJECT).
+            Used for generating appropriate column definitions in downstream flattened models.
+
         - name: cleaned_column_path
           description: |
             The normalized path to the field with transformations applied:
