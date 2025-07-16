@@ -252,7 +252,7 @@ models:
         - name: user_type
           description: ' {{ doc("user_type") }} '
 
-    - name: snowplow_gitlab_context_flattened_columns
+    - name: snowplow_gitlab_context_columns
       description: |
         This model discovers and catalogs all fields within Snowplow context data for GitLab events.
         This incremental model builds a comprehensive registry of available context fields without requiring

@@ -23,15 +23,7 @@ filtered_source as (
       event_id,
       derived_tstamp::DATE AS derived_tstamp_date,
       TRY_PARSE_JSON(contexts) AS contexts
-    {% if target.name not in ("prod") -%}
-    
-    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
-
-    {%- else %}
-
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
-
-    {%- endif %}
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at
@@ -149,8 +141,14 @@ SELECT
     '^data\\.', ''                                              -- Remove leading data.
   ),
   '\\.', '_'                                                    -- Replace remaining dots with underscores
-)                                                                           AS cleaned_column_path,
-  schema_mapping.context_name || '_' || cleaned_column_path                 AS field_name
+  )                                                                         AS cleaned_column_path,
+  -- Convert camelCase to snake_case
+  LOWER(
+    REGEXP_REPLACE(schema_mapping.context_name, '([A-Z])', '_\\1', 2)
+  ) || '_' || 
+  LOWER(
+    REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
+  )                                                                         AS field_name
 FROM field_data
 INNER JOIN schema_mapping schema_mapping 
   ON field_data.json_sequence = schema_mapping.json_sequence 
