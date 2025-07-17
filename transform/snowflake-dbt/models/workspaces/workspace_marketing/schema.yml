@@ -238,7 +238,7 @@ models:
   - name: rpt_missing_trial_touchpoints
     description: Table of emails and trial information for trials that didn't generate Bizible touchpoints
     columns:
-      - name: email_address
+      - name: email_hash
         description: The trial taker's email address.
         data_tests:
           - not_null
