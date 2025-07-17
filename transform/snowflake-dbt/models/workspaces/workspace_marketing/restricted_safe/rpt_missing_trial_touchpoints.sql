@@ -67,6 +67,7 @@ WITH prep_user_hashed AS (
 
     SELECT
         sfdc_countact_source_hashed.contact_email_hash AS email_hash,
+        sfdc_countact_source_hashed.contact_id AS sfdc_record_id,
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
@@ -78,6 +79,7 @@ WITH prep_user_hashed AS (
     UNION ALL
     SELECT
         sfdc_lead_source_hashed.lead_email_hash AS email_hash,
+        sfdc_lead_source_hashed.lead_id AS sfdc_record_id,
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
@@ -102,6 +104,7 @@ WITH prep_user_hashed AS (
           AND bizible_touchpoint_base.bizible_landing_page=trial_base.trial_url
   WHERE dim_crm_touchpoint_id IS NULL
       AND trial_base.email_hash IS NOT NULL
+      AND sfdc_record_id IS NOT NULL
 
 )
 
