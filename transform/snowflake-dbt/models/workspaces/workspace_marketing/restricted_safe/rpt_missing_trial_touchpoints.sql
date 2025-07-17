@@ -6,7 +6,7 @@ WITH missing_mql_touchpoint AS (
         email_hash,
         marketo_lead_id,
         mql_date_first_pt
-    FROM common_mart_marketing.mart_crm_person
+    FROM {{ ref('mart_crm_person') }}
     WHERE bizible_mql_touchpoint_id IS NULL
         AND mql_date_first_pt IS NOT NULL
 
