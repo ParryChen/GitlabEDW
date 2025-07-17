@@ -1,19 +1,25 @@
-WITH prep_user AS (
+WITH prep_user_hashed AS (
+
+  SELECT
+    {{ hash_sensitive_columns('customers_db_leads_source') }}
+  FROM {{ ref('customers_db_leads_source') }}
+
+), prep_user AS (
 
     SELECT
-        email,
+        email_hash,
         leads_id,
         user_id,
         trial_start_date,
         created_at
-    FROM {{ ref('customers_db_leads_source') }}
+    FROM prep_user_hashed
     WHERE trial_start_date IS NOT NULL
     QUALIFY ROW_NUMBER () OVER (PARTITION BY user_id ORDER BY created_at DESC) = 1
 
 ), trial_base AS (
 
     SELECT DISTINCT
-        prep_user.email AS email_address,
+        prep_user.email_hash AS email_hash,
         prep_user.user_id,
         prep_trial.trial_start_date,
         CASE
@@ -45,48 +51,59 @@ WITH prep_user AS (
     WHERE prep_trial.trial_start_date >= '2024-02-01'
         AND trial_type_grouped != 'Not Grouped'
        
+), sfdc_countact_source_hashed AS (
+
+  SELECT
+    {{ hash_sensitive_columns('sfdc_contact_source') }}
+  FROM {{ ref('sfdc_contact_source') }}
+
+), sfdc_lead_source_hashed AS (
+
+  SELECT
+    {{ hash_sensitive_columns('sfdc_lead_source') }}
+  FROM {{ ref('sfdc_lead_source') }}
+
 ), bizible_touchpoint_base AS (
 
     SELECT
-        sfdc_contact_source.contact_email AS person_email,
+        sfdc_countact_source_hashed.contact_email_hash AS email_hash,
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM {{ ref('sfdc_contact_source') }}
+    FROM sfdc_countact_source_hashed
     LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-      ON sfdc_contact_source.contact_id = sfdc_bizible_person_source.bizible_contact_id
+      ON sfdc_countact_source_hashed.contact_id = sfdc_bizible_person_source.bizible_contact_id
     LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
       ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id     
     UNION ALL
     SELECT
-        sfdc_lead_source.lead_email AS person_email,
+        sfdc_lead_source_hashed.lead_email_hash AS email_hash,
         touchpoint_id AS dim_crm_touchpoint_id,
         sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
         sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM {{ ref('sfdc_lead_source') }} 
+    FROM sfdc_lead_source_hashed
     LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-      ON sfdc_lead_source.lead_id = sfdc_bizible_person_source.bizible_lead_id
+      ON sfdc_lead_source_hashed.lead_id = sfdc_bizible_person_source.bizible_lead_id
     LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
       ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id  
 
 ), final AS (
 
   SELECT
-      trial_base.email_address,
+      trial_base.email_hash,
       trial_base.user_id,
       trial_base.trial_type_grouped,
       trial_base.trial_start_date,
       trial_base.trial_url
   FROM bizible_touchpoint_base
   FULL JOIN trial_base
-      ON bizible_touchpoint_base.person_email=trial_base.email_address
+      ON bizible_touchpoint_base.email_hash=trial_base.email_hash
           AND bizible_touchpoint_base.bizible_touchpoint_date=trial_base.trial_start_date
           AND bizible_touchpoint_base.bizible_landing_page=trial_base.trial_url
   WHERE dim_crm_touchpoint_id IS NULL
-      AND trial_base.email_address IS NOT NULL
+      AND trial_base.email_hash IS NOT NULL
 
 )
 
-SELECT
-  {{ hash_sensitive_columns('final') }}
+SELECT *
 FROM final
