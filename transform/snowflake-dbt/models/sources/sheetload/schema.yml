@@ -1,6 +1,6 @@
 version: 2
 models:
-- name: all_usat_survey_summary_source
+- name: all_usat_survey_summary
   description: usat survey result from FY 25 forward.
 - name: sheetload_abuse_mitigation_source
   description: Abuse currently manually pulls data from Bouncer (Abuse mitigation Tool) in order to report on abusive account mitigation.
