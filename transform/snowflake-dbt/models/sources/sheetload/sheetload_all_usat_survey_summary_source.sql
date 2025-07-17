@@ -1,7 +1,7 @@
 
 WITH source AS (	
 SELECT *	
-FROM {{ source('sheetload', 'all_usat_survey_summary_source') }}	
+FROM {{ source('sheetload', 'all_usat_survey_summary') }}	
 
 ), renamed AS (	
 
