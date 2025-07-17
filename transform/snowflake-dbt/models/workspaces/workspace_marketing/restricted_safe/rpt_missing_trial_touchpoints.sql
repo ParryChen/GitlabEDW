@@ -1,4 +1,16 @@
-WITH prep_user_hashed AS (
+
+WITH missing_mql_touchpoint AS (
+
+    SELECT
+        sfdc_record_id,
+        email_hash,
+        marketo_lead_id,
+        mql_date_first_pt
+    FROM common_mart_marketing.mart_crm_person
+    WHERE bizible_mql_touchpoint_id IS NULL
+        AND mql_date_first_pt IS NOT NULL
+
+), prep_user_hashed AS (
 
   SELECT
     {{ hash_sensitive_columns('customers_db_leads_source') }}
@@ -51,60 +63,33 @@ WITH prep_user_hashed AS (
     WHERE prep_trial.trial_start_date >= '2024-02-01'
         AND trial_type_grouped != 'Not Grouped'
        
-), sfdc_countact_source_hashed AS (
+), joined AS (
 
   SELECT
-    {{ hash_sensitive_columns('sfdc_contact_source') }}
-  FROM {{ ref('sfdc_contact_source') }}
-
-), sfdc_lead_source_hashed AS (
-
-  SELECT
-    {{ hash_sensitive_columns('sfdc_lead_source') }}
-  FROM {{ ref('sfdc_lead_source') }}
-
-), bizible_touchpoint_base AS (
-
-    SELECT
-        sfdc_countact_source_hashed.contact_email_hash AS email_hash,
-        sfdc_countact_source_hashed.contact_id AS sfdc_record_id,
-        touchpoint_id AS dim_crm_touchpoint_id,
-        sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
-        sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM sfdc_countact_source_hashed
-    LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-      ON sfdc_countact_source_hashed.contact_id = sfdc_bizible_person_source.bizible_contact_id
-    LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
-      ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id     
-    UNION ALL
-    SELECT
-        sfdc_lead_source_hashed.lead_email_hash AS email_hash,
-        sfdc_lead_source_hashed.lead_id AS sfdc_record_id,
-        touchpoint_id AS dim_crm_touchpoint_id,
-        sfdc_bizible_touchpoint_source.bizible_touchpoint_date,
-        sfdc_bizible_touchpoint_source.bizible_landing_page
-    FROM sfdc_lead_source_hashed
-    LEFT JOIN {{ ref('sfdc_bizible_person_source') }}
-      ON sfdc_lead_source_hashed.lead_id = sfdc_bizible_person_source.bizible_lead_id
-    LEFT JOIN {{ ref('sfdc_bizible_touchpoint_source') }}
-      ON sfdc_bizible_person_source.person_id  = sfdc_bizible_touchpoint_source.bizible_person_id  
+    missing_mql_touchpoint.email_hash,
+    missing_mql_touchpoint.marketo_lead_id,
+    trial_base.user_id,
+    trial_base.trial_type_grouped,
+    trial_base.trial_start_date,
+    trial_base.trial_url,
+    ROW_NUMBER () OVER (PARTITION BY missing_mql_touchpoint.sfdc_record_id ORDER BY trial_base.trial_start_date DESC) AS trial_order_by_person
+  FROM missing_mql_touchpoint
+  LEFT JOIN trial_base
+      ON bizible_touchpoint_base.email_hash=trial_base.email_hash
+  WHERE trial_base.email_hash IS NOT NULL
+    AND trial_base.trial_start_date <= missing_mql_touchpoint.mql_date_first_pt
 
 ), final AS (
 
   SELECT
-      trial_base.email_hash,
-      trial_base.user_id,
-      trial_base.trial_type_grouped,
+      email_hash,
+      marketo_lead_id,
+      user_id,
+      trial_type_grouped,
       trial_base.trial_start_date,
       trial_base.trial_url
-  FROM bizible_touchpoint_base
-  FULL JOIN trial_base
-      ON bizible_touchpoint_base.email_hash=trial_base.email_hash
-          AND bizible_touchpoint_base.bizible_touchpoint_date=trial_base.trial_start_date
-          AND bizible_touchpoint_base.bizible_landing_page=trial_base.trial_url
-  WHERE dim_crm_touchpoint_id IS NULL
-      AND trial_base.email_hash IS NOT NULL
-      AND sfdc_record_id IS NOT NULL
+  FROM joined
+  WHERE trial_order_by_person = 1
 
 )
 
