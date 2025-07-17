@@ -75,7 +75,7 @@ WITH missing_mql_touchpoint AS (
     ROW_NUMBER () OVER (PARTITION BY missing_mql_touchpoint.sfdc_record_id ORDER BY trial_base.trial_start_date DESC) AS trial_order_by_person
   FROM missing_mql_touchpoint
   LEFT JOIN trial_base
-      ON bizible_touchpoint_base.email_hash=trial_base.email_hash
+      ON missing_mql_touchpoint.email_hash=trial_base.email_hash
   WHERE trial_base.email_hash IS NOT NULL
     AND trial_base.trial_start_date <= missing_mql_touchpoint.mql_date_first_pt
 
