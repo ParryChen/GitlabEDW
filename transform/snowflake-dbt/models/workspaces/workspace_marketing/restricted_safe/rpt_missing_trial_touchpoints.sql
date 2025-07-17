@@ -86,8 +86,8 @@ WITH missing_mql_touchpoint AS (
       marketo_lead_id,
       user_id,
       trial_type_grouped,
-      trial_base.trial_start_date,
-      trial_base.trial_url
+      trial_start_date,
+      trial_url
   FROM joined
   WHERE trial_order_by_person = 1
 
