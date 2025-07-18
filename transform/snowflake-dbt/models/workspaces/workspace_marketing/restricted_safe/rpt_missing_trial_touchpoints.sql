@@ -31,7 +31,7 @@ WITH missing_mql_touchpoint AS (
 ), trial_base AS (
 
     SELECT DISTINCT
-        prep_user.email_hash AS email_hash,
+        prep_user.email_hash,
         prep_user.user_id,
         prep_trial.trial_start_date,
         CASE
