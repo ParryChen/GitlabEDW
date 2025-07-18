@@ -235,6 +235,43 @@ Creates a base view of recurring charges that are not amortized over the months.
 
 {% enddocs %}
 
+{% docs prep_charge_base %}
+
+Creates a comprehensive base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+
+This model combines both manual (true-ups) and non-manual charges from Zuora subscription billing data:
+
+**Manual Charges (True-ups):**
+- Processes manual journal entries from Zuora Revenue
+- Handles true-up ARR allocation charges that adjust for subscription overages
+- Calculates MRR by distributing adjustments over contract periods
+- Includes manual charges created for subscription reconciliation
+
+**Non-Manual Charges:**
+- Standard recurring charges from Zuora rate plans
+- Processes subscription charges with full billing and financial metadata
+- Includes quantity calculations, delta tracking, and renewal processing
+- Handles subscription lifecycle events (renewals, cancellations, amendments)
+
+**Key Features:**
+- Discount charge identification and categorization (ecosystem, general discounts)
+- True-up charge processing from revenue contract lines
+- Subscription lineage tracking through order actions
+- Financial metrics including MRR, TCV, quantities, and pricing
+- Account mapping between Zuora billing accounts and SFDC CRM accounts
+- Comprehensive date tracking for effective periods and billing cycles
+
+**Business Logic:**
+- Excludes deleted accounts and test accounts (Batch20)
+- Filters to active and cancelled subscriptions for analysis
+- Processes both recurring and one-time charges
+- Handles subscription versioning and amendments
+- Calculates future billing obligations and payment status
+
+This model serves as the foundation for downstream revenue analysis, subscription metrics, and financial reporting.
+
+{% enddocs %}
+
 {% docs prep_sales_segment %}
 
 Creates a base view with generated keys for the sales segment shared dimension and references in facts.
@@ -283,7 +320,7 @@ This prep table contains Seat Link data at a daily grain for downstream aggregat
 
 Self-managed EE instances send [Seat Link](https://docs.gitlab.com/ee/subscriptions/self_managed/#seat-link) usage data to [CustomerDot](https://gitlab.com/gitlab-org/customers-gitlab-com) on a daily basis. This information includes a count of active users and a maximum count of users historically in order to assist the [true up process](https://docs.gitlab.com/ee/subscriptions/self_managed/#users-over-license). Additional details can be found in [this doc](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/staging/doc/reconciliations.md).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -893,9 +930,13 @@ A JSON array continaing the latest add_on_type, purchased_seats and assigned_sea
 
 Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
 
+Current possible values include: `code_suggestions`, `duo_enterprise`, `product_analytics`, `duo_amazon_q`, `duo_core`, `duo_nano`.
+
 This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
 
-Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+**Known Issues:**
+- `duo_nano` should ideally appear as `duo_core` in the source data
+- Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
 
 {% enddocs %}
 
@@ -942,6 +983,12 @@ Unioned monthly partitions for all Snowplow sessions.
 {% docs prep_team_member_history %}
 
 Directory of team_members' employment dates.
+
+{% enddocs %}
+
+{% docs prep_team_member_org_history %}
+
+Directory of team_members' department, employee type, and entity changes.
 
 {% enddocs %}
 

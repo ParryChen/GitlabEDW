@@ -45,6 +45,7 @@ WITH prep_crm_opportunity AS (
     product_details,
     products_purchased,
     intended_product_tier,
+    revenue_play,
 
     -- Risk, loss and downgrades
     opportunity_health,
@@ -66,9 +67,6 @@ WITH prep_crm_opportunity AS (
     renewal_swing_arr,
     renewal_manager, 
     renewal_forecast_health,
-
-    -- Forecast Information
-    is_net_most_likely_opportunity,
 
     -- Reporting segments
     sales_segment,

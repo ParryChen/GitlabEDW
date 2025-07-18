@@ -94,6 +94,7 @@ final as (
     dim_crm_opportunity.product_details,
     dim_crm_opportunity.products_purchased,
     dim_crm_opportunity.intended_product_tier,
+    dim_crm_opportunity.revenue_play,
     dim_crm_opportunity.opportunity_health,
     dim_crm_opportunity.risk_type,
     dim_crm_opportunity.risk_reasons,
@@ -111,7 +112,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
-    dim_crm_opportunity.is_net_most_likely_opportunity,
+    dim_crm_opportunity_flags.is_net_most_likely_opportunity,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -153,6 +154,8 @@ final as (
     dim_crm_opportunity_flags.is_eligible_asp_analysis,
     dim_crm_opportunity_flags.is_eligible_age_analysis,
     dim_crm_opportunity_flags.is_eligible_churn_contraction,
+    dim_crm_opportunity_flags.is_sales_dev_qualified_opportunity,
+    dim_crm_opportunity_flags.is_sales_dev_pipeline_created,
     dim_crm_opportunity_flags.competitors_other_flag,
     dim_crm_opportunity_flags.competitors_gitlab_core_flag,
     dim_crm_opportunity_flags.competitors_none_flag,
@@ -209,6 +212,9 @@ final as (
       WHEN close_fiscal_year < 2026
         OR close_fiscal_year IS NULL
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
+    -- capturing all opps which are being worked on by the base team in F26
+      WHEN dim_crm_user_hierarchy.crm_user_region = 'BASE' 
+        THEN 'BASE - MID-MARKET'
     -- base segments are only built on smb or null report segments, and in FY26
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
@@ -234,7 +240,9 @@ final as (
         AND close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
 
-    CASE 
+    CASE
+      WHEN dim_crm_user_hierarchy.crm_user_region = 'BASE'
+        THEN TRUE
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN TRUE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
@@ -566,6 +574,8 @@ final as (
     fct_crm_opportunity.first_order_closed_deals,
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
+    fct_crm_opportunity.booked_ps_value,
+    fct_crm_opportunity.sales_dev_first_order_booked_deal_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 
