@@ -269,6 +269,16 @@ models:
         data_tests:
           - not_null
           - unique
+    - name: sfdc_case_escalation_source
+    description: Source model for SFDC Case Escalation
+    columns:
+      - name: case_id
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+          - unique
+      - name: case_id
+        description: Saleforce Case ID from Case table.
   - name: sfdc_contact_source
     description: Source model for SFDC Contacts
     columns:
