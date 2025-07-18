@@ -55,6 +55,18 @@ parsed AS (
         uploaded_at DESC
     ) = 1
   ORDER BY field_id
+),
+
+renamed AS (
+  SELECT
+    field_id,
+    CASE WHEN field_id = 'ps_most_likely' THEN field_name = 'Professional Services Most Likely'
+      WHEN field_id = 'ps_best_case' THEN field_name = 'Professional Services Best Case'
+      ELSE field_name
+    END,
+    field_type,
+    uploaded_at
+  FROM parsed
 )
 
 SELECT *
