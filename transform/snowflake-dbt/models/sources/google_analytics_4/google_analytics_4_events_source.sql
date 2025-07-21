@@ -1,5 +1,5 @@
 {{ config(
-    static_analysis="off"
+    static_analysis="on"
 ) }}
 
 WITH source AS (
