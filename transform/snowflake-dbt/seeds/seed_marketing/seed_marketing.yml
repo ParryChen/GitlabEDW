@@ -1,4 +1,13 @@
 seeds:
+  - name: google_analytics_4_events_channel_seed
+    description: Google analytics channel mapping based on UTM parameters.
+    columns:
+      - name: medium
+        description: The UTM Medium of the engaged webpage
+      - name: source
+        description: The UTM Source of the engaged webpage
+      - name: channel_category
+        description: The bucketed channel of the engagement, grouped by source and medium.
   - name: marketing_site_file_classification_mapping
     description: This is a csv loaded by dbt seed for mapping marketing file paths to divisions/department classifications.
     columns:

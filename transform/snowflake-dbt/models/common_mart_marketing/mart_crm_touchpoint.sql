@@ -10,6 +10,8 @@
     ('dim_crm_person','dim_crm_person'),
     ('fct_crm_person', 'fct_crm_person'),
     ('dim_crm_account','dim_crm_account'),
+    ('prep_google_analytics_4_events','prep_google_analytics_4_events'),
+    ('sheetload_bizible_to_pathfactory_mapping','sheetload_bizible_to_pathfactory_mapping'),
     ('dim_crm_user','dim_crm_user')
 ]) }}
 
@@ -363,14 +365,55 @@
     SELECT *
     FROM post_mql_tps
 
-),final AS (
+  ), pathfactory_content_type_base AS (
+
+  SELECT DISTINCT
+    joined.*,
+    LOWER(bizible_form_url) AS bizible_form_url_prep,
+    REPLACE(bizible_form_url_prep,'.html','') AS bizible_form_url_clean,
+    pathfactory_content_type
+  FROM joined
+  LEFT JOIN sheetload_bizible_to_pathfactory_mapping
+    ON bizible_form_url_clean=bizible_url
+  LEFT JOIN dim_campaign
+      ON joined.dim_campaign_id = dim_campaign.dim_campaign_id
+
+), ga_session_base AS (
+
+  SELECT DISTINCT 
+    fct_crm_person.sfdc_record_id,
+    prep_google_analytics_4_events.ga_4_event_primary_key,
+    prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
+    TRIM('"' , prep_google_analytics_4_events.variant__event_params['content']) AS content,
+      REGEXP_REPLACE(
+        REGEXP_REPLACE(
+            SPLIT_PART(prep_google_analytics_4_events.page_location, '?', 1),
+            '^https?://',
+            ''
+        ),
+        '/(fr-fr|it-it|ja-jp|pt-br|de-de|es)/',
+        '/'
+    ) AS landing_page
+  FROM prep_google_analytics_4_events
+  LEFT JOIN fct_crm_person
+      ON prep_google_analytics_4_events.user_pseudo_id=fct_crm_person.ga_client_id
+
+), final AS (
 
   SELECT 
     joined.*,
-    mql_weighted_tps.pre_mql_weight
+    mql_weighted_tps.pre_mql_weight,
+    ga_session_base.ga_4_event_primary_key,
+    pathfactory_content_type_base.pathfactory_content_type
   FROM joined
-  LEFT JOIN mql_weighted_tps 
+  LEFT JOIN mql_weighted_tps
     ON joined.dim_crm_touchpoint_id=mql_weighted_tps.dim_crm_touchpoint_id
+  LEFT JOIN pathfactory_content_type_base
+    ON joined.dim_crm_touchpoint_id=pathfactory_content_type_base.dim_crm_touchpoint_id
+  LEFT JOIN ga_session_base
+    ON joined.bizible_landing_page=ga_session_base.landing_page
+        AND joined.bizible_touchpoint_date=ga_session_base.event_date
+        AND joined.sfdc_record_id=ga_session_base.sfdc_record_id
   WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )

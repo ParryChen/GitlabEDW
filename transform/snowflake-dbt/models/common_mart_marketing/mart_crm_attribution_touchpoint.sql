@@ -15,6 +15,7 @@
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_date', 'dim_date'),
+    ('prep_google_analytics_4_events', 'prep_google_analytics_4_events'),
     ('dim_order_type', 'dim_order_type')
 ]) }}
 
@@ -444,6 +445,28 @@ linear_base AS ( --the number of touches a given opp has in total
   FROM joined
   {{ dbt_utils.group_by(n=2) }}
 
+), 
+
+ga_session_base AS (
+
+  SELECT DISTINCT 
+    fct_crm_person.sfdc_record_id,
+    prep_google_analytics_4_events.ga_4_event_primary_key,
+    prep_google_analytics_4_events.event_timestamp::DATE AS event_date,
+    TRIM('"' , prep_google_analytics_4_events.variant__event_params['content']) AS content,
+      REGEXP_REPLACE(
+        REGEXP_REPLACE(
+            SPLIT_PART(prep_google_analytics_4_events.page_location, '?', 1),
+            '^https?://',
+            ''
+        ),
+        '/(fr-fr|it-it|ja-jp|pt-br|de-de|es)/',
+        '/'
+    ) AS landing_page
+  FROM prep_google_analytics_4_events
+  LEFT JOIN fct_crm_person
+      ON prep_google_analytics_4_events.user_pseudo_id=fct_crm_person.ga_client_id
+
 ),
 
 final AS (
@@ -451,11 +474,16 @@ final AS (
   SELECT
     joined.*,
     linear_base.touchpoints_per_opportunity,
+    ga_session_base.ga_4_event_primary_key,
     (joined.opps_per_touchpoint / NULLIF(linear_base.touchpoints_per_opportunity, 0)) AS l_weight,
     (joined.net_arr * l_weight)                                                       AS linear_net_arr
   FROM joined
   LEFT JOIN linear_base
     ON joined.dim_crm_opportunity_id = linear_base.dim_crm_opportunity_id
+  LEFT JOIN ga_session_base
+    ON ga_session_base.landing_page=joined.bizible_landing_page
+        AND ga_session_base.event_date=joined.bizible_touchpoint_date
+        AND ga_session_base.sfdc_record_id=joined.sfdc_record_id
   WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )
