@@ -1,4 +1,3 @@
-
 WITH source AS (	
 SELECT *	
 FROM {{ source('sheetload', 'all_usat_survey_summary') }}	
