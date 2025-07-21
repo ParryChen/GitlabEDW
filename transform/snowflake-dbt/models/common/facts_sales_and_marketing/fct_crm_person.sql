@@ -7,6 +7,11 @@ WITH account_dims_mapping AS (
   SELECT *
   FROM {{ ref('map_crm_account') }}
 
+), prep_crm_users_with_sales_dev_activity AS (
+
+  SELECT *
+  FROM {{ ref('prep_crm_users_with_sales_dev_activity') }}
+
 ), crm_person AS (
 
     SELECT
@@ -203,6 +208,24 @@ WITH account_dims_mapping AS (
     FROM mqls_unioned
     GROUP BY 1
 
+), crm_sdr_activity_final AS (
+
+    SELECT
+        sfdc_record_id,
+        MAX(activity_date) AS activity_date
+    FROM prep_crm_users_with_sales_dev_activity
+    GROUP BY 1
+
+), crm_sdr_activity_final_converted AS (
+
+    SELECT
+        prep_crm_users_with_sales_dev_activity.sfdc_record_id,
+        MAX(prep_crm_users_with_sales_dev_activity.activity_date) AS activity_date
+    FROM sfdc_lead_converted
+    LEFT JOIN prep_crm_users_with_sales_dev_activity
+        ON sfdc_lead_converted.lead_id = prep_crm_users_with_sales_dev_activity.sfdc_record_id
+    GROUP BY 1
+
 ), person_final AS (
 
     SELECT
@@ -347,6 +370,8 @@ WITH account_dims_mapping AS (
       crm_person.is_high_priority,
       crm_person.last_worked_by_date,
       crm_person.last_worked_by_datetime,
+      IFF(IFF(crm_sdr_activity_final_converted.activity_date >= inquiry_date, TRUE, FALSE) OR IFF(crm_sdr_activity_final.activity_date >= inquiry_date, TRUE, FALSE), TRUE, FALSE)                   AS is_worked_after_inquiry,
+      IFF(IFF(crm_sdr_activity_final_converted.activity_date >= mql_datetime_first_pt::DATE, TRUE, FALSE) OR IFF(crm_sdr_activity_final.activity_date >= mql_datetime_first_pt::DATE, TRUE, FALSE), TRUE, FALSE)                   AS is_worked_after_mql,
 
     --Groove
       crm_person.groove_last_engagement_datetime,
@@ -405,6 +430,10 @@ WITH account_dims_mapping AS (
       ON bizible_marketing_channel_path_mapping.bizible_marketing_channel_path_name_grouped = bizible_marketing_channel_path.bizible_marketing_channel_path_name
     LEFT JOIN prep_crm_user_hierarchy
       ON prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk = crm_person.dim_account_demographics_hierarchy_sk
+    LEFT JOIN crm_sdr_activity_final
+      ON crm_person.sfdc_record_id=crm_sdr_activity_final.sfdc_record_id
+    LEFT JOIN crm_sdr_activity_final_converted
+      ON sfdc_lead_converted.lead_id = crm_sdr_activity_final_converted.sfdc_record_id
 
 ), inquiry_base AS (
   
@@ -497,14 +526,8 @@ WITH account_dims_mapping AS (
   FROM person_final
   LEFT JOIN abm_tier_final
     ON person_final.dim_crm_person_id=abm_tier_final.dim_crm_person_id
-  
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-12-01",
-    updated_date="2024-10-07"
-) }}
+SELECT *
+FROM final
