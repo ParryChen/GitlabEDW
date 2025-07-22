@@ -449,6 +449,7 @@ final AS (
     opp_to_lead.bdr_stage_1_net_arr,
     opp_to_lead.bdr_stage_3_net_arr,
     opp_to_lead.net_arr_stage_1,
+    
     opp_to_lead.xdr_net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_3,
     opp_to_lead.sales_accepted_date,
