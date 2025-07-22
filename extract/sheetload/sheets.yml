@@ -414,3 +414,7 @@ sheets:
     owner: '@annie'
     tabs:
       - static_targets_web_direct_fy26
+  - name: all_usat_survey_summary
+    owner: '@mxiao-gitlab'
+    tabs:
+      - all_usat_survey_summary
