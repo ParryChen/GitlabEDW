@@ -62,7 +62,7 @@ SELECT
 	,IFF(what_could_we_be_doing_better IS NULL, 0, 1) AS q5_null_test
 	,q1_null_test + q2_null_test + q3_null_test + q4_null_test + q5_null_test AS num_of_questions_answered
 FROM source a
-LEFT JOIN common.dim_date d
+LEFT JOIN PROD.common.dim_date d
 	ON a.responded_date::DATE = d.date_actual
 WHERE a._fivetran_deleted = false
 	AND a.gsid NOT IN ('1SS9OLOK60IZZMA8RI6RRHVAL85P349TOR1E', '1SS9OLOK60IZZMA8RIT0N4HZU0B0KH53R0BX')
@@ -120,11 +120,11 @@ SELECT
 		  WHEN e.technical_account_manager = 'TAM Scale' THEN 'On-Demand'
  		  ELSE 'CSM/A' END AS snapshot_cs_coverage
 FROM base_csat_data a
-LEFT JOIN restricted_safe_workspace_sales.wk_gs_company b
+LEFT JOIN PROD.restricted_safe_workspace_sales.wk_gs_company b
 	ON a.gs_company_id = b.gsid
-LEFT JOIN restricted_safe_common.dim_crm_account c
+LEFT JOIN PROD.restricted_safe_common.dim_crm_account c
 	ON b.sfdc_account_id = c.dim_crm_account_id
-LEFT JOIN restricted_safe_common.dim_crm_account_daily_snapshot e
+LEFT JOIN PROD.restricted_safe_common.dim_crm_account_daily_snapshot e
 	ON b.sfdc_account_id = e.dim_crm_account_id
 		AND a.responded_day = e.snapshot_date
 )
