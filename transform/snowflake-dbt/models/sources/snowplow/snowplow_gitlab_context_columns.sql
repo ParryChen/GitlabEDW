@@ -22,6 +22,7 @@ WITH filtered_source as (
       )                                                                             AS filtered_contexts
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
     WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
+    -- For partition pruning, only select the current month date ranges
     AND derived_tstamp >= '{{ get_start_date() }}'
     AND derived_tstamp < '{{ get_end_date() }}'
     {% if is_incremental() %}
@@ -105,13 +106,10 @@ SELECT
   TYPEOF(field_data.json_value)                                             AS column_data_type,
   REGEXP_REPLACE(
   REGEXP_REPLACE(
-    REGEXP_REPLACE(
-      REGEXP_REPLACE(field_data.json_path, 'data\\[[0-9]+\\]\\.', ''),  -- Remove data[0].
-      '\\[[0-9]+\\]', ''                                        -- Remove [3] completely
-    ), 
-    '^data\\.', ''                                              -- Remove leading data.
+    REGEXP_REPLACE(json_path, '^\\[[0-9]+\\]\\.data\\.', ''),  -- Remove [0].data.
+    '\\[[0-9]+\\]', ''                                         -- Remove all [0], [1], etc.
   ),
-  '\\.', '_'                                                    -- Replace remaining dots with underscores
+  '\\.', '_'                                                   -- Replace dots with underscores
   )                                                                         AS cleaned_column_path,
   -- Convert camelCase to snake_case
   LOWER(
