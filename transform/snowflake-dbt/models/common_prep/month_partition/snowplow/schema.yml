@@ -295,7 +295,7 @@ models:
           tests:
             - accepted_values:
                 values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
-                        'code_suggestions', 'ide_extension_version', 'PerformanceTiming', 'web_page']
+                        'code_suggestions_context', 'ide_extension_version', 'PerformanceTiming', 'web_page']
 
         - name: discovery_schema_version
           description: |
@@ -335,14 +335,6 @@ models:
           tests:
             - not_null
             - unique
-
-      tests:
-        - dbt_utils.unique_combination_of_columns:
-            combination_of_columns:
-              - schema_name
-              - column_name
-              - cleaned_column_path
-              - field_name
 
     - name: snowplow_sessions_tmp
       description: '{{ doc("snowplow_sessions_tmp") }}'

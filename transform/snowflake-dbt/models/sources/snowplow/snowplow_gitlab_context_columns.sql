@@ -8,47 +8,31 @@
   })
 }}
 
-
-WITH clean_events as (
-
-    SELECT *
-    FROM {{ ref('snowplow_event_counts') }}
-    WHERE event_count = 1
-
-),
-
-filtered_source as (
+WITH filtered_source as (
 
     SELECT
       event_id,
-      derived_tstamp::DATE AS derived_tstamp_date,
+      TRY_TO_TIMESTAMP(derived_tstamp)::DATE AS derived_tstamp_date,
       TRY_PARSE_JSON(contexts) AS contexts
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
-    INNER JOIN clean_events
-      ON event_id = clean_events.clean_event_id
-      AND uploaded_at = clean_events.last_uploaded_at
     -- Single FILTER with multiple OR conditions
-    WHERE FILTER(
-      TRY_PARSE_JSON(contexts):data, 
+    WHERE 
+    -- TRY_TO_TIMESTAMP(derived_tstamp)::DATE > DATE('2025-07-22')
+    {% if is_incremental() %}
+      TRY_TO_TIMESTAMP(derived_tstamp)::DATE > (SELECT MAX(derived_tstamp_date) FROM {{this}})
+      AND
+    {% endif %}
+    AND app_id is NOT NULL
+    AND FILTER(
+      TRY_PARSE_JSON(contexts):data,
       val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_standard/jsonschema/%'
           OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_service_ping/jsonschema/%'
           OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_experiment/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/code_suggestions/jsonschema/%'
+          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/code_suggestions_context/jsonschema/%'
           OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/ide_extension_version/jsonschema/%'
           OR val['schema']::VARCHAR LIKE 'iglu:org.w3/PerformanceTiming/jsonschema/%'
           OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/%'
     )[0]['schema']::VARCHAR IS NOT NULL
-
-    -- LIMIT 10000
-      -- AND derived_tstamp >= '2025-06-01 00:00:00'
-      -- AND derived_tstamp < '2025-07-01'
-      -- AND TRY_TO_TIMESTAMP(derived_tstamp) >= '2025-06-11'
-    {% if is_incremental() %}
-
-      AND derived_tstamp::DATE > (SELECT MAX(derived_tstamp_date) FROM {{this}})
-
-    {% endif %}
-
 ),
 
 base_flatten AS (
@@ -83,7 +67,7 @@ schema_mapping AS (
       -- Generic fallback - extract the part after the last slash before /jsonschema
       ELSE 
         REGEXP_SUBSTR(json_value::VARCHAR, '/([^/]+)/jsonschema/', 1, 1, 'e', 1)
-    END                                                                                  AS context_name,
+    END                                                                                   AS context_name,
     -- Add schema version extraction
     REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1) AS schema_version,
     json_value::VARCHAR                                                                   AS full_schema_url
@@ -94,7 +78,7 @@ schema_mapping AS (
       'gitlab_standard',
       'gitlab_service_ping',
       'gitlab_experiment',
-      'code_suggestions',
+      'code_suggestions_context',
       'ide_extension_version',
       'PerformanceTiming',
       'web_page'
