@@ -12,22 +12,22 @@ WITH filtered_source as (
 
     SELECT
       event_id,
-      derived_tstamp::DATE                            AS derived_tstamp_date,
+      derived_tstamp::DATE                                                          AS derived_tstamp_date,
       -- Parse JSON once and filter contexts early
       FILTER(
         TRY_PARSE_JSON(contexts):data,
         val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/%'
             OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
             OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
-      )                                               AS filtered_contexts
+      )                                                                             AS filtered_contexts
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
-    -- Single FILTER with multiple OR conditions
-    WHERE 
-    TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
+    WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
     AND derived_tstamp >= '{{ get_start_date() }}'
     AND derived_tstamp < '{{ get_end_date() }}'
     {% if is_incremental() %}
+
       AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{ this }})
+
     {% endif %}
     AND app_id is NOT NULL
     AND contexts IS NOT NULL
