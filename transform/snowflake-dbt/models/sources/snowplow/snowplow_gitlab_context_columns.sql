@@ -12,27 +12,27 @@ WITH filtered_source as (
 
     SELECT
       event_id,
-      TRY_TO_TIMESTAMP(derived_tstamp)::DATE AS derived_tstamp_date,
-      TRY_PARSE_JSON(contexts) AS contexts
+      derived_tstamp::DATE                            AS derived_tstamp_date,
+      -- Parse JSON once and filter contexts early
+      FILTER(
+        TRY_PARSE_JSON(contexts):data,
+        val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/%'
+            OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
+            OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
+      )                                               AS filtered_contexts
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
     -- Single FILTER with multiple OR conditions
     WHERE 
-    -- TRY_TO_TIMESTAMP(derived_tstamp)::DATE > DATE('2025-07-22')
+    TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
+    AND derived_tstamp >= '{{ get_start_date() }}'
+    AND derived_tstamp < '{{ get_end_date() }}'
     {% if is_incremental() %}
-      TRY_TO_TIMESTAMP(derived_tstamp)::DATE > (SELECT MAX(derived_tstamp_date) FROM {{this}})
-      AND
+      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{ this }})
     {% endif %}
     AND app_id is NOT NULL
-    AND FILTER(
-      TRY_PARSE_JSON(contexts):data,
-      val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_standard/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_service_ping/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/gitlab_experiment/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/code_suggestions_context/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.gitlab/ide_extension_version/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:org.w3/PerformanceTiming/jsonschema/%'
-          OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/%'
-    )[0]['schema']::VARCHAR IS NOT NULL
+    AND contexts IS NOT NULL
+    -- Pre-filter to reduce data volume
+    AND ARRAY_SIZE(filtered_contexts) > 0
 ),
 
 base_flatten AS (
@@ -47,7 +47,8 @@ base_flatten AS (
     -- Extract array index for contexts
     REGEXP_SUBSTR(f.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) AS context_index,
   FROM filtered_source, 
-  LATERAL FLATTEN(input => TRY_PARSE_JSON(contexts::VARIANT), recursive => true) f
+  LATERAL FLATTEN(input => filtered_contexts, recursive => true) f
+  WHERE f.key IS NOT NULL
 ),
 
 schema_mapping AS (
@@ -55,34 +56,21 @@ schema_mapping AS (
     json_sequence,
     context_index,
     CASE 
-      -- GitLab contexts: iglu:com.gitlab/gitlab_standard/jsonschema/1-1-6
-      WHEN json_value::VARCHAR LIKE '%com.gitlab/%' THEN 
-        REGEXP_SUBSTR(json_value::VARCHAR, 'com\\.gitlab/([^/]+)/', 1, 1, 'e', 1)
-      -- Snowplow contexts: iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0  
-      WHEN json_value::VARCHAR LIKE '%com.snowplowanalytics.snowplow/%' THEN 
-        REGEXP_SUBSTR(json_value::VARCHAR, 'com\\.snowplowanalytics\\.snowplow/([^/]+)/', 1, 1, 'e', 1)
-      -- W3 contexts: iglu:org.w3/PerformanceTiming/jsonschema/1-0-0
-      WHEN json_value::VARCHAR LIKE '%org.w3/%' THEN 
-        REGEXP_SUBSTR(json_value::VARCHAR, 'org\\.w3/([^/]+)/', 1, 1, 'e', 1)
-      -- Generic fallback - extract the part after the last slash before /jsonschema
-      ELSE 
-        REGEXP_SUBSTR(json_value::VARCHAR, '/([^/]+)/jsonschema/', 1, 1, 'e', 1)
-    END                                                                                   AS context_name,
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_standard/%' THEN 'gitlab_standard'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_service_ping/%' THEN 'gitlab_service_ping'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_experiment/%' THEN 'gitlab_experiment'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/code_suggestions_context/%' THEN 'code_suggestions_context'
+      WHEN json_value::VARCHAR LIKE '%com.gitlab/ide_extension_version/%' THEN 'ide_extension_version'
+      WHEN json_value::VARCHAR LIKE '%org.w3/PerformanceTiming/%' THEN 'PerformanceTiming'
+      WHEN json_value::VARCHAR LIKE '%com.snowplowanalytics.snowplow/web_page/%' THEN 'web_page'
+    END                                                                                                       AS context_name,
     -- Add schema version extraction
-    REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1) AS schema_version,
-    json_value::VARCHAR                                                                   AS full_schema_url
+    REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1)                     AS schema_version,
+    json_value::VARCHAR                                                                                       AS full_schema_url
   FROM base_flatten
   WHERE json_key = 'schema' -- Take the base & flatenned schema records
   AND context_index IS NOT NULL -- Ignore the base schema record
-  AND context_name IN (
-      'gitlab_standard',
-      'gitlab_service_ping',
-      'gitlab_experiment',
-      'code_suggestions_context',
-      'ide_extension_version',
-      'PerformanceTiming',
-      'web_page'
-  )
+  AND context_name IS NOT NULL  -- Filter out non-matching schemas immediately
 ),
 
 field_data AS (
@@ -95,13 +83,12 @@ field_data AS (
     json_path,
     json_value
   FROM base_flatten
-    WHERE NOT CONTAINS(json_value, '{')
-    AND NOT CONTAINS(json_value, '[')
-    AND json_key != 'schema'
+  WHERE json_key != 'schema'
     AND json_key IS NOT NULL
     -- Exclude purely numeric keys (like '1', '10', '11', '12')
-    AND NOT REGEXP_LIKE(json_key, '^[0-9]+$')
-
+    AND NOT REGEXP_LIKE(json_key, '^[0-9]+$') 
+    AND NOT CONTAINS(json_value, '{') -- Exclude objects
+    AND NOT CONTAINS(json_value, '[')  -- Exclude arrays
 )
 
 SELECT
@@ -134,7 +121,7 @@ SELECT
     REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
   )                                                                         AS field_name
 FROM field_data
-INNER JOIN schema_mapping schema_mapping 
+INNER JOIN schema_mapping 
   ON field_data.json_sequence = schema_mapping.json_sequence 
   AND field_data.context_index = schema_mapping.context_index
 WHERE schema_mapping.context_name IS NOT NULL
