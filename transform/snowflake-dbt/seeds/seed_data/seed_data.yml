@@ -47,3 +47,22 @@ seeds:
       description: ''
     - name: description
       description: ''
+
+  - name: snowplow_gitlab_context_field_exclusions
+    description: '{{ doc("snowplow_gitlab_context_field_exclusions") }}'
+    columns:
+      - name: schema_name
+        description: |
+          The name of the Snowplow context schema from which the field should be excluded.
+          Examples include 'code_suggestions_context', 'gitlab_standard', etc.
+      
+      - name: column_name
+        description: |
+          The specific column/field name within the schema that should be excluded 
+          from the flattening process. This corresponds to the actual field names 
+          found in the context JSON structures.
+      
+      - name: reason
+        description: |
+          Human-readable explanation for why this field is excluded. Common reasons 
+          include 'excluded_field', 'performance_reasons', or other business logic justifications.

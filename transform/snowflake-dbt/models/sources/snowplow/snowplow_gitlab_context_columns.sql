@@ -92,35 +92,46 @@ field_data AS (
     AND NOT CONTAINS(json_value, '[')  -- Exclude arrays
 )
 
-SELECT
-  -- the event that first discovered this field
-  field_data.event_id                                                       AS discovery_event_id,
-  -- when this field was first seen
-  field_data.derived_tstamp_date                                            AS discovery_date,
-  -- For incremental logic
-  field_data.derived_tstamp_date,
-  schema_mapping.context_name                                               AS schema_name,
-  schema_mapping.schema_version                                             AS discovery_schema_version,
-  schema_mapping.full_schema_url                                            AS discovery_schema_url,
-  field_data.json_key                                                       AS column_name,
-  TYPEOF(field_data.json_value)                                             AS column_data_type,
-  REGEXP_REPLACE(
-  REGEXP_REPLACE(
-    REGEXP_REPLACE(json_path, '^\\[[0-9]+\\]\\.data\\.', ''),  -- Remove [0].data.
-    '\\[[0-9]+\\]', ''                                         -- Remove all [0], [1], etc.
-  ),
-  '\\.', '_'                                                   -- Replace dots with underscores
-  )                                                                         AS cleaned_column_path,
-  -- Convert camelCase to snake_case
-  LOWER(
-    REGEXP_REPLACE(schema_mapping.context_name, '([A-Z])', '_\\1', 2)
-  ) || '_' || 
-  LOWER(
-    REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
-  )                                                                         AS field_name
-FROM field_data
-INNER JOIN schema_mapping 
-  ON field_data.json_sequence = schema_mapping.json_sequence 
-  AND field_data.context_index = schema_mapping.context_index
-WHERE schema_mapping.context_name IS NOT NULL
-QUALIFY ROW_NUMBER() OVER (PARTITION BY field_name ORDER BY derived_tstamp_date DESC) = 1
+joined AS (
+  SELECT
+    -- the event that first discovered this field
+    field_data.event_id                                                       AS discovery_event_id,
+    -- when this field was first seen
+    field_data.derived_tstamp_date                                            AS discovery_date,
+    -- For incremental logic
+    field_data.derived_tstamp_date,
+    schema_mapping.context_name                                               AS schema_name,
+    schema_mapping.schema_version                                             AS discovery_schema_version,
+    schema_mapping.full_schema_url                                            AS discovery_schema_url,
+    field_data.json_key                                                       AS column_name,
+    TYPEOF(field_data.json_value)                                             AS column_data_type,
+    REGEXP_REPLACE(
+    REGEXP_REPLACE(
+      REGEXP_REPLACE(json_path, '^\\[[0-9]+\\]\\.data\\.', ''),  -- Remove [0].data.
+      '\\[[0-9]+\\]', ''                                         -- Remove all [0], [1], etc.
+    ),
+    '\\.', '_'                                                   -- Replace dots with underscores
+    )                                                                         AS cleaned_column_path,
+    -- Convert camelCase to snake_case
+    LOWER(
+      REGEXP_REPLACE(schema_mapping.context_name, '([A-Z])', '_\\1', 2)
+    ) || '_' || 
+    LOWER(
+      REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
+    )                                                                         AS field_name
+  FROM field_data
+  INNER JOIN schema_mapping 
+    ON field_data.json_sequence = schema_mapping.json_sequence 
+    AND field_data.context_index = schema_mapping.context_index
+  WHERE schema_mapping.context_name IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY field_name ORDER BY derived_tstamp_date DESC) = 1
+)
+
+SELECT *
+FROM joined
+-- Exclude unwanted fields
+WHERE NOT EXISTS (
+    SELECT 1 FROM {{ ref('snowplow_gitlab_context_field_exclusions') }} excl
+    WHERE excl.schema_name = joined.schema_name
+      AND excl.column_name = joined.column_name
+  )
