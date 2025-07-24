@@ -19,3 +19,11 @@ sources:
     tables:
       - name: gitlab_com
       - name: dedicated
+  - name: gitlab_availability_static
+    database: '{{ env_var("SNOWFLAKE_STATIC_DATABASE") }}'
+    schema: gitlab_availability
+    tables:
+      - name: gitlab_com
+        freshness: null
+      - name: dedicated
+        freshness: null
