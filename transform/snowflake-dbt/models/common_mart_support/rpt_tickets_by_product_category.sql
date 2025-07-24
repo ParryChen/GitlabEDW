@@ -194,14 +194,13 @@ final_report AS (
     
     -- Additional context
     fct_support_ticket.created_at AS ticket_created_at,
-    zendesk_fivetran_ticket_source.ticket_subject,
-    zendesk_fivetran_ticket_source.ticket_description,
+    LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) AS ticket_subject_and_description,
     
     -- Boolean flags for each product category (can overlap)
     CASE 
       WHEN (
         {%- for pattern in core_devops_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+          ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
@@ -212,7 +211,7 @@ final_report AS (
     CASE 
       WHEN (
         {%- for pattern in ai_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+          ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
@@ -223,7 +222,7 @@ final_report AS (
     CASE 
       WHEN (
         {%- for pattern in monetization_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+          ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
@@ -234,7 +233,7 @@ final_report AS (
     CASE 
       WHEN (
         {%- for pattern in platforms_infrastructure_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+         ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
@@ -245,7 +244,7 @@ final_report AS (
     CASE 
       WHEN (
         {%- for pattern in security_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+          ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
@@ -256,7 +255,7 @@ final_report AS (
     CASE 
       WHEN (
         {%- for pattern in other_patterns -%}
-          LOWER(CONCAT(COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))) LIKE '{{ pattern }}'
+          ticket_subject_and_description LIKE '{{ pattern }}'
           {%- if not loop.last %} OR {% endif -%}
         {%- endfor -%}
       )
