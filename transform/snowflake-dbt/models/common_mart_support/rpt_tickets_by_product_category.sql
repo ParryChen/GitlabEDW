@@ -64,7 +64,6 @@
 
 {{ simple_cte([
   ('dim_support_organization', 'dim_support_organization'),
-  ('dim_crm_account', 'dim_crm_account'),
   ('dim_issue', 'dim_issue'),
   ('zendesk_fivetran_ticket_source', 'zendesk_fivetran_ticket_source')
 ]) }},
