@@ -69,7 +69,6 @@ WITH prep_crm_opportunity AS (
 
       -- Deal related
       is_sdr_sao,
-      is_net_arr_pipeline_created_snapshot,
       is_swing_deal,
       is_net_most_likely_opportunity,
 
