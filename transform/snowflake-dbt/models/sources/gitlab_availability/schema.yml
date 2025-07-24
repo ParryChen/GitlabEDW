@@ -2,7 +2,7 @@ models:
   - name: gitlab_availability_gitlab_com_source
     columns:
       - name: availability_percentage
-      - name: AVAILABILITY_DATE
+      - name: availability_date
       - name: tenant
       - name: datetime_recorded_s3
       - name: uploaded_at
