@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT
-        issue_id::NUMBER,
+        issue_id::NUMBER as issue_id,
         sentiment,
         sentiment_score,
         sentiment_summary,
