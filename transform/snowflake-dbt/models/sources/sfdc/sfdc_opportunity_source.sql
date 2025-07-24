@@ -139,6 +139,7 @@ renamed AS (
     renewal_risk_category,
     renewal_swing_arr,
     renewal_manager,
+    renewal_manager_notes__c,
     renewal_forecast_health,
     startup_type,
     potential_seat_count,
