@@ -94,7 +94,7 @@ field_data AS (
     AND NOT REGEXP_LIKE(json_key, '^[0-9]+$') 
     AND NOT CONTAINS(json_value, '{') -- Exclude objects
     AND NOT CONTAINS(json_value, '[')  -- Exclude arrays
-)
+),
 
 joined AS (
   SELECT
@@ -136,6 +136,6 @@ FROM joined
 -- Exclude unwanted fields
 WHERE NOT EXISTS (
     SELECT 1 FROM {{ ref('snowplow_gitlab_context_field_exclusions') }} excl
-    WHERE excl.schema_name = joined.schema_name
-      AND excl.column_name = joined.column_name
+    WHERE excl.schema_name = schema_name
+      AND excl.column_name = column_name
   )
