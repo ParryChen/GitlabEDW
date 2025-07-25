@@ -48,6 +48,39 @@ seeds:
     - name: description
       description: ''
 
+  - name: snowplow_gitlab_context_columns_baseline
+    description: '{{ doc("snowplow_gitlab_context_columns_baseline") }}'
+    columns:
+      - name: discovery_event_id
+        description: "{{ doc('snowplow_context_discovery_event_id') }}"
+
+      - name: discovery_date
+        description: "{{ doc('snowplow_context_discovery_date') }}"
+
+      - name: derived_tstamp_date
+        description: "{{ doc('snowplow_context_derived_tstamp_date') }}"
+
+      - name: schema_name
+        description: "{{ doc('snowplow_context_schema_name') }}"
+
+      - name: discovery_schema_version
+        description: "{{ doc('snowplow_context_discovery_schema_version') }}"
+
+      - name: discovery_schema_url
+        description: "{{ doc('snowplow_context_discovery_schema_url') }}"
+
+      - name: column_name
+        description: "{{ doc('snowplow_context_column_name') }}"
+
+      - name: column_data_type
+        description: "{{ doc('snowplow_context_column_data_type') }}"
+
+      - name: cleaned_column_path
+        description: "{{ doc('snowplow_context_cleaned_column_path') }}"
+
+      - name: field_name
+        description: "{{ doc('snowplow_context_field_name') }}"
+    
   - name: snowplow_gitlab_context_field_exclusions
     description: '{{ doc("snowplow_gitlab_context_field_exclusions") }}'
     columns:
