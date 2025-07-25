@@ -1,5 +1,5 @@
 {{ config(
-    materialized="table"
+    materialized="ephemeral"
     )
 }}
 
@@ -10,7 +10,7 @@ WITH regular AS (
     tenant,
     datetime_recorded_s3,
     uploaded_at,
-    'S3'                        AS data_source
+    'S3' AS data_source
   FROM {{ ref('gitlab_availability_dedicated_source') }}
 ),
 
