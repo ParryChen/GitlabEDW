@@ -22,7 +22,7 @@ static AS (
     NULL     AS datetime_recorded_s3,
     NULL     AS uploaded_at,
     'static' AS data_source
-  FROM {{ source('gitlab_availability_static', 'gitlab_com') }}
+  FROM {{ ref('static_gitlab_availability_gitlab_com_source') }}
 ),
 
 unioned AS (
