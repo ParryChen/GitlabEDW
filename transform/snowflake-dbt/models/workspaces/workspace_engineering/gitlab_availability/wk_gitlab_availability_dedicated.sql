@@ -7,10 +7,10 @@ WITH regular AS (
   SELECT
     availability_percentage,
     availability_date,
-    tenant,
+    LOWER(tenant) AS tenant,
     datetime_recorded_s3,
     uploaded_at,
-    'S3' AS data_source
+    'S3'          AS data_source
   FROM {{ ref('gitlab_availability_dedicated_source') }}
 ),
 
@@ -18,10 +18,10 @@ static AS (
   SELECT
     availability_percentage,
     availability_date,
-    tenant,
-    NULL     AS datetime_recorded_s3,
-    NULL     AS uploaded_at,
-    'static' AS data_source
+    LOWER(tenant) AS tenant,
+    NULL          AS datetime_recorded_s3,
+    NULL          AS uploaded_at,
+    'static'      AS data_source
   FROM {{ ref('static_gitlab_availability_dedicated_source') }}
 ),
 
