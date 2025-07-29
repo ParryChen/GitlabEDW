@@ -90,25 +90,20 @@ exposures:
   - name: propensity_to_purchase_trials
     type: ml
     maturity: high
-    url: https://gitlab.com/gitlab-data/data-science-projects/propensity-to-purchase/-/blob/main/prod/saas-trials/ptp_trials_base_query.sql
+    url: https://gitlab.com/gitlab-data/data-science-projects/feast-feature-store/-/blob/main/feature_repo/models/propensity_to_purchase_trial/ptpt_v3.yaml
     depends_on:
-      - ref('map_gitlab_dotcom_xmau_metrics') 
-      - ref('dim_behavior_event') 
-      - ref('dim_behavior_operating_system') 
       - ref('dim_namespace') 
-      - ref('dim_order_hist') 
-      - ref('dim_project') 
-      - ref('fct_behavior_structured_event') 
-      - ref('fct_event') 
       - ref('gitlab_dotcom_memberships') 
-      - ref('gitlab_dotcom_namespace_lineage_historical_daily') 
-      - ref('gitlab_dotcom_plans_source') 
-      - ref('gitlab_dotcom_users_source') 
-      - ref('gitlab_dotcom_users_xf') 
-      - ref('map_gitlab_dotcom_xmau_metrics') 
+      - ref('dim_user') 
       - ref('mart_product_usage_free_user_metrics_monthly') 
+      - ref('fct_event') 
+      - ref('map_gitlab_dotcom_xmau_metrics') 
       - ref('monthly_stage_usage_by_namespace') 
+      - ref('dim_behavior_event') 
+      - ref('dim_behavior_event_operating_system') 
+      - ref('fct_behavior_structured_event') 
       - ref('prep_namespace_order_trial') 
+      - ref('dim_order_hist') 
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -228,3 +223,19 @@ exposures:
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
+
+  - name: propensity_to_purchase_free_self_managed
+    type: ml
+    maturity: high
+    url: https://gitlab.com/gitlab-data/data-science-projects/propensity-to-purchase/-/blob/main/prod/sm-free/scoring_query.sql
+    depends_on:
+      - ref('mart_ping_instance')
+      - ref('map_free_instances_to_crm_account')
+      - ref('dim_crm_account_daily_snapshot')
+      - ref('mart_product_usage_free_user_metrics_monthly')
+      - ref('mart_ping_instance_metric_monthly')
+      - ref('dim_ping_metric')
+      - source('salesforce', 'hg_insights_technographics') 
+    owner:
+      name: Jean Peguero
+      email: jpeguero@gitlab.com
