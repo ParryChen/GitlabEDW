@@ -41,7 +41,7 @@ core_dev AS (
     dim_installation_id,
     SUM(CASE WHEN metrics_path = 'counts.source_code_pushes' THEN monthly_metric_value ELSE 0 END)                                           AS push_count,
     SUM(CASE WHEN metrics_path = 'counts.merge_requests' THEN monthly_metric_value ELSE 0 END)                                               AS mr_count,
-    SUM(CASE WHEN metrics_path = 'counts.ci_builds' THEN monthly_metric_value ELSE 0 END)                                                    AS ci_build_count,
+    SUM(CASE WHEN metrics_path = 'counts.count_total_create_ci_build' THEN monthly_metric_value ELSE 0 END)                                                    AS ci_build_count,
     SUM(CASE WHEN metrics_path = 'counts.ci_pipeline_config_repository' THEN monthly_metric_value ELSE 0 END)                                AS pipeline_config_count,
     SUM(CASE WHEN metrics_path = 'counts.ci_triggers' THEN monthly_metric_value ELSE 0 END)                                                  AS pipeline_trigger_count,
     -- User metrics
@@ -697,7 +697,7 @@ pipeline_metrics_for_use_summary AS (
         THEN monthly_metric_value
       ELSE 0
     END) AS internal_pipelines,
-    MAX(CASE WHEN metrics_path = 'counts.ci_builds'
+    MAX(CASE WHEN metrics_path = 'counts.count_total_create_ci_build'
         THEN monthly_metric_value
       ELSE 0
     END) AS ci_builds,
@@ -1739,3 +1739,4 @@ FROM weighted_scores
 LEFT JOIN product_usage_summary_aggregation
   ON weighted_scores.dim_installation_id = product_usage_summary_aggregation.dim_installation_id
 ORDER BY total_score DESC
+

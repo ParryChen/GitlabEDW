@@ -87,7 +87,6 @@
       "usage_activity_by_stage_monthly.verify.ci_internal_pipelines"                            AS ci_internal_pipelines_28_days_user,
       "usage_activity_by_stage_monthly.verify.ci_builds"                                        AS ci_builds_28_days_user,
       "usage_activity_by_stage.verify.ci_builds"                                                AS ci_builds_all_time_user,
-      "counts.ci_builds"                                                                        AS ci_builds_all_time_event,
       "counts.ci_runners"                                                                       AS ci_runners_all_time_event,
       "counts.auto_devops_enabled"                                                              AS auto_devops_enabled_all_time_event,
       "gitlab_shared_runners_enabled"                                                           AS gitlab_shared_runners_enabled,

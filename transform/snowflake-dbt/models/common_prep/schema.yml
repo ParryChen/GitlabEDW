@@ -1409,10 +1409,6 @@ models:
         description: ci_builds_28_days_user
       - name: usage_activity_by_stage.verify.ci_builds
         description: ci_builds_all_time_user
-      - name: counts.ci_builds
-        description: ci_builds_all_time_event
-      - name: counts.ci_runners
-        description: ci_runners_all_time_event
       - name: counts.auto_devops_enabled
         description: auto_devops_enabled_all_time_event
       - name: gitlab_shared_runners_enabled

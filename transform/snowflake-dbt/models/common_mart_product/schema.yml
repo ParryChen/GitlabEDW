@@ -170,8 +170,6 @@ models:
         description: Monthly count of unique users running CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyverifyci_builds))
       - name: ci_builds_all_time_user
         description: All-time count of unique users running CI builds ([source]()https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stageverifyci_builds)
-      - name: ci_builds_all_time_event
-        description: All-time count of CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsci_builds))
       - name: ci_runners_all_time_event
         description: All-time count of CI Runners ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsci_runners))
       - name: auto_devops_enabled_all_time_event
@@ -697,8 +695,6 @@ models:
         description: '{{ doc("ci_builds_28_days_user_desc") }}'
       - name: ci_builds_all_time_user
         description: '{{ doc("ci_builds_all_time_user_desc") }}'
-      - name: ci_builds_all_time_event
-        description: '{{ doc("ci_builds_all_time_event_desc") }}'
       - name: ci_runners_all_time_event
         description: '{{ doc("ci_runners_all_time_event") }}'
       - name: auto_devops_enabled_all_time_event
@@ -1091,8 +1087,6 @@ models:
         description: '{{ doc("counts_network_policy_forwards") }}'
       - name: usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo
         description: '{{ doc("usage_activity_by_stage_monthly_create_action_monthly_active_users_project_repo") }}'
-      - name: counts.ci_builds
-        description: '{{ doc("counts_ci_builds") }}'
       - name: usage_activity_by_stage.verify.ci_pipeline_config_repository
         description: Count of repositories with CI pipeline configurations within the namespace.
       - name: usage_activity_by_stage_monthly.plan.service_desk_issues

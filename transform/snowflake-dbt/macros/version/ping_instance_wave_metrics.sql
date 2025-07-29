@@ -11,7 +11,6 @@ MAX(CASE WHEN metrics_path = 'usage_activity_by_stage_monthly.verify.ci_pipeline
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage_monthly.verify.ci_internal_pipelines' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_internal_pipelines_28_days_user,
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage_monthly.verify.ci_builds' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_builds_28_days_user,
 MAX(CASE WHEN metrics_path = 'usage_activity_by_stage.verify.ci_builds' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_builds_all_time_user,
-MAX(CASE WHEN metrics_path = 'counts.ci_builds' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_builds_all_time_event,
 MAX(CASE WHEN metrics_path = 'counts.ci_runners' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_runners_all_time_event,
 MAX(CASE WHEN metrics_path = 'counts.auto_devops_enabled' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS auto_devops_enabled_all_time_event,
 MAX(CASE WHEN metrics_path = 'gitlab_shared_runners_enabled' THEN  {{ convert_variant_to_boolean_field("metric_value") }} ELSE 0 END ) AS gitlab_shared_runners_enabled,

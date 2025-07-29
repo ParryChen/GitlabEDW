@@ -38,10 +38,6 @@ Unique monthly builds in project.[link](https://gitlab.com/gitlab-org/gitlab/-/b
 Unique count of builds in project.[link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_all/20210216175525_ci_builds.yml)
 {% enddocs %}
 
-{% docs ci_builds_all_time_event_desc %}
-Unique builds in project.[link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_all/20210216175510_ci_builds.yml)
-{% enddocs %}
-
 {% docs protected_branches_28_days_user_desc %}
 Count of users creating projects with repositories making use of at least one protected branch in last 28 days. [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/20210216182051_protected_branches.yml)
 {% enddocs %}

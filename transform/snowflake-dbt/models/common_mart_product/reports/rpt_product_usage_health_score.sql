@@ -141,7 +141,6 @@ joined AS (
     DIV0(paid_user_metrics.ci_pipelines_28_days_user, paid_user_metrics.billable_user_count)                                                                                                                                            AS ci_pipeline_utilization,
     paid_user_metrics.ci_builds_28_days_user,
     paid_user_metrics.ci_builds_all_time_user,
-    paid_user_metrics.ci_builds_all_time_event,
     paid_user_metrics.ci_runners_all_time_event,
     CASE WHEN ci_pipeline_utilization > 0.333 THEN 88
       WHEN ci_pipeline_utilization > 0.1 AND ci_pipeline_utilization <= 0.333 THEN 63

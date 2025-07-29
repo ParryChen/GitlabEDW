@@ -101,7 +101,6 @@
       ping_instance_wave_sm.ci_internal_pipelines_28_days_user,
       ping_instance_wave_sm.ci_builds_28_days_user,
       ping_instance_wave_sm.ci_builds_all_time_user,
-      ping_instance_wave_sm.ci_builds_all_time_event,
       ping_instance_wave_sm.ci_runners_all_time_event,
       ping_instance_wave_sm.auto_devops_enabled_all_time_event,
       ping_instance_wave_sm.gitlab_shared_runners_enabled,
