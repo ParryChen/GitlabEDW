@@ -1637,6 +1637,10 @@ models:
           - not_null
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
+      - name: email
+        description: User's email address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: role
         description: User role in company selected during registration
       - name: last_activity_date
@@ -3170,10 +3174,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: internal_customer_id
-        description: Membership Customer ID. This is internal to a Customer in CDot and can only be joined back to Customers db data.
-        data_tests:
-          - not_null
       - name: dim_billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
       - name: subscription_name
@@ -4373,23 +4373,14 @@ models:
           - not_null
           - unique
 
-  - name: prep_support_user
-    description: This model prepares data for the dimension model for users in Zendesk.
+  - name: prep_support_ticket_comment
+    description: This model prepares data for the dimension model for support ticket comments.
     columns:
-      - name: dim_support_user_id
-        description: A unique ID for each support user.
+      - name: dim_support_ticket_comment_id
+        description: A unique ID for each support ticket
         data_tests:
           - not_null
           - unique
-
-  - name: prep_support_organization
-    description: This model prepares data for the dimension model for organizations in Zendesk.
-    columns:
-      - name: dim_support_organization_id
-        description: A unique ID for each organizations in Zendesk.
-        data_tests:
-          - not_null
-          - unique  
             
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
