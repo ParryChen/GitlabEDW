@@ -20,7 +20,7 @@ WITH filtered_source as (
             OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
             OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
       )                                                                             AS filtered_contexts
-    FROM snowplow_gitlab_good_events_sample_source -- temporarily using sample data until we incorporate this model downstream
+    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- temporarily using sample data until we incorporate this model downstream
     WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
     -- For partition pruning, only select the current month date ranges
     AND derived_tstamp >= '{{ get_start_date() }}'
