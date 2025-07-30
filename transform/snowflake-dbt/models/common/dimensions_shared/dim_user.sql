@@ -6,7 +6,7 @@
 
 WITH prep_user AS (
 
-  SELECT
+  SELECT 
     --surrogate_key
     dim_user_sk,
 
