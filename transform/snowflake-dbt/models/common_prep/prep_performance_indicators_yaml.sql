@@ -19,7 +19,6 @@ WITH unioned AS (
           ref('performance_indicators_dev_section_source'),
           ref('performance_indicators_development_department_source'),
           ref('performance_indicators_enablement_section_source'),
-          ref('performance_indicators_engineering_source'),
           ref('performance_indicators_finance_source'),
           ref('performance_indicators_infrastructure_department_source'),
           ref('performance_indicators_marketing_source'),

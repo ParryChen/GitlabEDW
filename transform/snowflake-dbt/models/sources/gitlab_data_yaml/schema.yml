@@ -57,9 +57,6 @@ models:
   - name: performance_indicators_enablement_section_source
     description: Emphemeral layer for extracting and cleaning data from [enablement_section.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/performance_indicators/enablement_section.yml) in the GitLab Handbook.
 
-  - name: performance_indicators_engineering_source
-    description: Emphemeral layer for extracting and cleaning data from [engineering_function.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/performance_indicators/engineering_function.yml) in the GitLab Handbook.
-
   - name: performance_indicators_finance_source
     description: Emphemeral layer for extracting and cleaning data from [finance_team.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/performance_indicators/finance_team.yml) in the GitLab Handbook.
 
