@@ -4,6 +4,7 @@ WITH source AS (
   SELECT *
   FROM {{ source('cornerstone','user_customer_field') }}
   QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY _fivetran_synced DESC) = 1
+  }}
 ),
 
 renamed AS (
