@@ -132,7 +132,7 @@ dotcom_add_on_assignments AS (
 
   SELECT
     DISTINCT -- Unique assignments per namespace_id
-    memebership.namespace_id,
+    purchases.namespace_id,
     assignments.add_on_purchase_id,
     assignments.user_id,
     assignments.created_at,
@@ -144,9 +144,6 @@ dotcom_add_on_assignments AS (
   FROM gitlab_dotcom_subscription_user_add_on_assignments AS assignments
   INNER JOIN dotcom_add_on_purchases AS purchases
     ON assignments.add_on_purchase_id = purchases.id
-  INNER JOIN gitlab_dotcom_memberships AS memebership
-    ON memebership.user_id = assignments.user_id
-    AND memebership.namespace_id = purchases.namespace_id
   -- Track deleted assignments, we can only track the exact deleted_at date for the records after 2024-11-08, before that date the deleted assignments are simply exluded from the calculation
   -- Related issue: https://gitlab.com/gitlab-org/gitlab/-/issues/508335
   LEFT JOIN dotcom_add_on_deleted_assignments AS deleted_assignments
