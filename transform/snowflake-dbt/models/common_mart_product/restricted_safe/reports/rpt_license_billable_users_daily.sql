@@ -15,7 +15,6 @@
     ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base'),
     ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
-    ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('dim_date', 'dim_date'),
     ('prep_subscription', 'prep_subscription'),
     ('customers_db_trials', 'customers_db_trials'),
@@ -111,6 +110,7 @@ dotcom_add_on_purchases AS (
     purchases_snapshot.corrected_valid_from_date,
     purchases_snapshot.corrected_valid_to_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
+  WHERE namespace_id != 52862669 -- Exclude GitLab Learn Labs Assignment tracking
 ),
 
 dotcom_add_on_deleted_assignments AS (
