@@ -1,3 +1,4 @@
+
 # ======
 # Project Details
 # ======
@@ -593,6 +594,16 @@ models:
         +schema: restricted_safe_common_mart_product
         +tags: ["safe", "product"]
         secure: true
+      +tags: ["product"]
+
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
 
     common_mart_customer_success:
       +materialized: table
@@ -831,11 +842,12 @@ models:
         +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
         +schema: pumps
         +materialized: table
-
+          
       pumps_sensitive:
         +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
         +schema: pumps_sensitive
         +materialized: table
+
 
 
     # ------------------
