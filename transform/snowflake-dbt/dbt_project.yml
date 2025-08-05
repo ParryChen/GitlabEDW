@@ -208,8 +208,14 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      cornerstone:
+        +schema: cornerstone
+
       coupa:
         +schema: coupa
+
+      reddit_ads:
+        +schema: reddit_ads
 
       customers:
         +schema: customers
@@ -589,6 +595,15 @@ models:
         +tags: ["safe", "product"]
         secure: true
       +tags: ["product"]
+
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
 
     common_mart_customer_success:
       +materialized: table
