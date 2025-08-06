@@ -1,62 +1,80 @@
-{{config({
+{{ config({
     "materialized":"incremental",
     "unique_key": "field_name",
     "merge_exclude_columns": ["discovery_event_id", "discovery_date", "discovery_schema_version", "discovery_schema_url"],
     "on_schema_change":"sync_all_columns",
+    "tmp_relation_type":"table",
     "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
-WITH filtered_source as (
+WITH event_source AS (
+  SELECT 
+    event_id,
+    contexts,
+    uploaded_at
+  FROM {{ ref('snowplow_gitlab_good_events_source') }} -- temporarily using sample data until we incorporate this model downstream _sample
+  {% if not is_incremental() %}
+  LIMIT 0
+  {% endif %}
+),
 
-    SELECT
-      event_id,
-      derived_tstamp::DATE                                                          AS derived_tstamp_date,
-      -- Parse JSON once and filter contexts early
-      FILTER(
-        TRY_PARSE_JSON(contexts):data,
-        val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/%'
-            OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
-            OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
-      )                                                                             AS filtered_contexts
-    FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- temporarily using sample data until we incorporate this model downstream
-    WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-    -- For partition pruning, only select the current month date ranges
-    AND derived_tstamp >= '{{ get_start_date() }}'
-    AND derived_tstamp < '{{ get_end_date() }}'
-    {% if is_incremental() %}
+exclusions AS (
+  SELECT *
+  FROM {{ ref('snowplow_gitlab_context_field_exclusions') }}
+),
 
-      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{ this }})
+baseline AS (
+  SELECT *
+  FROM {{ ref('snowplow_gitlab_context_columns_baseline') }}
+  {% if is_incremental() %}
+  LIMIT 0
+  {% endif %}
+),
 
-    {% endif %}
-    AND app_id is NOT NULL
+filtered_source AS (
+
+  SELECT
+    event_id,
+    uploaded_at AS discovery_at,
+    -- Parse JSON once and filter contexts early
+    FILTER(
+      TRY_PARSE_JSON(contexts)['data'],
+      val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/%'
+      OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
+      OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
+    )                                AS filtered_contexts
+
+  FROM event_source
+  WHERE uploaded_at > (SELECT MAX(discovery_at) FROM {{ this }})
     AND contexts IS NOT NULL
     -- Pre-filter to reduce data volume
-    AND ARRAY_SIZE(filtered_contexts) > 0
+    --AND ARRAY_SIZE(filtered_contexts) > 0
+
 ),
 
 base_flatten AS (
 
   SELECT
-    event_id,
-    derived_tstamp_date,
-    f.seq                                                 AS json_sequence,
-    f.key                                                 AS json_key,
-    f.path                                                AS json_path,
-    f.value                                               AS json_value,
+    filtered_source.event_id,
+    filtered_source.discovery_at,
+    contexts.seq                                                 AS json_sequence,
+    contexts.key                                                 AS json_key,
+    contexts.path                                                AS json_path,
+    contexts.value                                               AS json_value,
     -- Extract array index for contexts
-    REGEXP_SUBSTR(f.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) AS context_index,
-  FROM filtered_source, 
-  LATERAL FLATTEN(input => filtered_contexts, recursive => true) f
-  WHERE f.key IS NOT NULL
+    REGEXP_SUBSTR(contexts.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) AS context_index
+  FROM filtered_source,
+    LATERAL FLATTEN(input => filtered_source.filtered_contexts, recursive => TRUE) AS contexts
+  WHERE contexts.key IS NOT NULL
 ),
 
 schema_mapping AS (
   SELECT
     json_sequence,
     context_index,
-    CASE 
+    CASE
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_standard/%' THEN 'gitlab_standard'
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_service_ping/%' THEN 'gitlab_service_ping'
       WHEN json_value::VARCHAR LIKE '%com.gitlab/gitlab_experiment/%' THEN 'gitlab_experiment'
@@ -64,20 +82,20 @@ schema_mapping AS (
       WHEN json_value::VARCHAR LIKE '%com.gitlab/ide_extension_version/%' THEN 'ide_extension_version'
       WHEN json_value::VARCHAR LIKE '%org.w3/PerformanceTiming/%' THEN 'PerformanceTiming'
       WHEN json_value::VARCHAR LIKE '%com.snowplowanalytics.snowplow/web_page/%' THEN 'web_page'
-    END                                                                                                       AS context_name,
+    END                                                                                   AS context_name,
     -- Add schema version extraction
-    REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1)                     AS schema_version,
-    json_value::VARCHAR                                                                                       AS full_schema_url
+    REGEXP_SUBSTR(json_value::VARCHAR, 'jsonschema/([0-9]+-[0-9]+-[0-9]+)', 1, 1, 'e', 1) AS schema_version,
+    json_value::VARCHAR                                                                   AS full_schema_url
   FROM base_flatten
   WHERE json_key = 'schema' -- Take the base & flatenned schema records
-  AND context_index IS NOT NULL -- Ignore the base schema record
-  AND context_name IS NOT NULL  -- Filter out non-matching schemas immediately
+    AND context_index IS NOT NULL -- Ignore the base schema record
+    AND context_name IS NOT NULL  -- Filter out non-matching schemas immediately
 ),
 
 field_data AS (
   SELECT
     event_id,
-    derived_tstamp_date,
+    discovery_at,
     json_sequence,
     context_index,
     json_key,
@@ -87,51 +105,65 @@ field_data AS (
   WHERE json_key != 'schema'
     AND json_key IS NOT NULL
     -- Exclude purely numeric keys (like '1', '10', '11', '12')
-    AND NOT REGEXP_LIKE(json_key, '^[0-9]+$') 
+    AND NOT REGEXP_LIKE(json_key, '^[0-9]+$')
     AND NOT CONTAINS(json_value, '{') -- Exclude objects
     AND NOT CONTAINS(json_value, '[')  -- Exclude arrays
 ),
 
 joined AS (
   SELECT
-    -- the event that first discovered this field
-    field_data.event_id                                                       AS discovery_event_id,
+  -- the event that first discovered this field
+    field_data.event_id            AS discovery_event_id,
     -- when this field was first seen
-    field_data.derived_tstamp_date                                            AS discovery_date,
     -- For incremental logic
-    field_data.derived_tstamp_date,
-    schema_mapping.context_name                                               AS schema_name,
-    schema_mapping.schema_version                                             AS discovery_schema_version,
-    schema_mapping.full_schema_url                                            AS discovery_schema_url,
-    field_data.json_key                                                       AS column_name,
-    TYPEOF(field_data.json_value)                                             AS column_data_type,
+    field_data.discovery_at,
+    schema_mapping.context_name    AS schema_name,
+    schema_mapping.schema_version  AS discovery_schema_version,
+    schema_mapping.full_schema_url AS discovery_schema_url,
+    field_data.json_key            AS column_name,
+    CASE
+      WHEN schema_name = 'PerformanceTiming' THEN 'TIMESTAMP' -- All fields in PerformanceTiming are unix timestamps
+      WHEN REGEXP_LIKE(field_data.json_value, '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}.*') THEN 'TIMESTAMP'
+      ELSE TYPEOF(field_data.json_value)
+    END                            AS column_data_type,
     REGEXP_REPLACE(
-    REGEXP_REPLACE(
-      REGEXP_REPLACE(json_path, '^\\[[0-9]+\\]\\.data\\.', ''),  -- Remove [0].data.
-      '\\[[0-9]+\\]', ''                                         -- Remove all [0], [1], etc.
-    ),
-    '\\.', '_'                                                   -- Replace dots with underscores
-    )                                                                         AS cleaned_column_path,
+      REGEXP_REPLACE(
+        REGEXP_REPLACE(field_data.json_path, '^\\[[0-9]+\\]\\.data\\.', ''),  -- Remove [0].data.
+        '\\[[0-9]+\\]', ''                                         -- Remove all [0], [1], etc.
+      ),
+      '\\.', '_'                                                   -- Replace dots with underscores
+    )                              AS cleaned_column_path,
     -- Convert camelCase to snake_case
     LOWER(
       REGEXP_REPLACE(schema_mapping.context_name, '([A-Z])', '_\\1', 2)
-    ) || '_' || 
-    LOWER(
+    ) || '_'
+    || LOWER(
       REGEXP_REPLACE(cleaned_column_path, '([A-Z])', '_\\1', 2)
-    )                                                                         AS field_name
+    )                              AS field_name
   FROM field_data
-  INNER JOIN schema_mapping 
-    ON field_data.json_sequence = schema_mapping.json_sequence 
-    AND field_data.context_index = schema_mapping.context_index
+  INNER JOIN schema_mapping
+    ON field_data.json_sequence = schema_mapping.json_sequence
+      AND field_data.context_index = schema_mapping.context_index
   WHERE schema_mapping.context_name IS NOT NULL
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY field_name ORDER BY derived_tstamp_date DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY field_name ORDER BY field_data.discovery_at DESC) = 1
+),
+
+-- Exclude unwanted fields
+final AS (
+  SELECT joined.*
+  FROM joined
+  LEFT JOIN exclusions
+    ON joined.schema_name = exclusions.schema_name
+      AND joined.column_name = exclusions.column_name
+  WHERE exclusions.schema_name IS NULL
+    AND exclusions.column_name IS NULL
+),
+
+union_baseline AS (
+  SELECT * FROM final
+  UNION ALL
+  SELECT * FROM baseline
 )
 
 SELECT *
-FROM joined
--- Exclude unwanted fields
-WHERE NOT EXISTS (
-    SELECT 1 FROM {{ ref('snowplow_gitlab_context_field_exclusions') }} excl
-    WHERE excl.schema_name = schema_name
-      AND excl.column_name = column_name
-  )
+FROM union_baseline

@@ -50,15 +50,15 @@ seeds:
 
   - name: snowplow_gitlab_context_columns_baseline
     description: '{{ doc("snowplow_gitlab_context_columns_baseline") }}'
+    config:
+      column_types:
+        DISCOVERY_AT: timestamp
     columns:
       - name: discovery_event_id
         description: "{{ doc('snowplow_context_discovery_event_id') }}"
 
-      - name: discovery_date
+      - name: discovery_at
         description: "{{ doc('snowplow_context_discovery_date') }}"
-
-      - name: derived_tstamp_date
-        description: "{{ doc('snowplow_context_derived_tstamp_date') }}"
 
       - name: schema_name
         description: "{{ doc('snowplow_context_schema_name') }}"
