@@ -41,6 +41,8 @@ sources:
         description: '{{ doc("sfdc_case_source") }}'
       - name: casehistory
         description: '{{ doc("sfdc_case_history_source")}}'
+      - name: case_escalation
+        description: '{{ doc("sfdc_case_escalation_source")}}'
       - name: contact
         description: '{{ doc("sfdc_contact_source") }}'
       - name: contact_history
