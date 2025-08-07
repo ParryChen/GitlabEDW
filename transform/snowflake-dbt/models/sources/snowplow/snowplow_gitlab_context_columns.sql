@@ -10,13 +10,21 @@
 }}
 
 WITH event_source AS (
-  SELECT 
+  SELECT
     event_id,
     contexts,
     uploaded_at
-  FROM {{ ref('snowplow_gitlab_good_events_source') }} -- temporarily using sample data until we incorporate this model downstream _sample
+  FROM {{ ref('snowplow_gitlab_good_events_source') }} SAMPLE (1000000 ROWS) -- Sample to maintain performance.
   {% if not is_incremental() %}
   LIMIT 0
+  {% endif %}
+),
+
+baseline AS (
+  SELECT *
+  FROM {{ ref('snowplow_gitlab_context_columns_baseline') }}
+  {% if is_incremental() %}
+    LIMIT 0
   {% endif %}
 ),
 
@@ -25,32 +33,43 @@ exclusions AS (
   FROM {{ ref('snowplow_gitlab_context_field_exclusions') }}
 ),
 
-baseline AS (
-  SELECT *
-  FROM {{ ref('snowplow_gitlab_context_columns_baseline') }}
-  {% if is_incremental() %}
-  LIMIT 0
-  {% endif %}
-),
-
 filtered_source AS (
 
   SELECT
     event_id,
-    uploaded_at AS discovery_at,
+    uploaded_at                                   AS discovery_at,
     -- Parse JSON once and filter contexts early
     FILTER(
       TRY_PARSE_JSON(contexts)['data'],
       val -> val['schema']::VARCHAR LIKE 'iglu:com.gitlab/%'
       OR val['schema']::VARCHAR LIKE 'iglu:org.w3/%'
       OR val['schema']::VARCHAR LIKE 'iglu:com.snowplowanalytics.snowplow/%'
-    )                                AS filtered_contexts
+    )                                             AS filtered_contexts,
+    REDUCE(
+      ARRAY_SORT(filtered_contexts), [], (acc, val) ->
+      ARRAY_APPEND(
+        acc,
+        OBJECT_CONSTRUCT(
+          val['schema']::VARCHAR,
+          ARRAY_SORT(
+            ARRAY_CAT(
+              OBJECT_KEYS(val['data']),
+              COALESCE(OBJECT_KEYS(val['data']['extra']), [])
+            )
+          )
+        )
+      )
+    )                                             AS context_field_list,
+    MD5(ARRAY_TO_STRING(context_field_list, ',')) AS fields_key
 
   FROM event_source
-  WHERE uploaded_at > (SELECT MAX(discovery_at) FROM {{ this }})
-    AND contexts IS NOT NULL
+  WHERE contexts IS NOT NULL
     -- Pre-filter to reduce data volume
-    --AND ARRAY_SIZE(filtered_contexts) > 0
+    AND ARRAY_SIZE(filtered_contexts) > 0
+    {% if is_incremental() %}
+      AND uploaded_at > (SELECT MAX(discovery_at) FROM {{ this }})
+    {% endif %}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY fields_key ORDER BY uploaded_at DESC) = 1
 
 ),
 
@@ -65,8 +84,8 @@ base_flatten AS (
     contexts.value                                               AS json_value,
     -- Extract array index for contexts
     REGEXP_SUBSTR(contexts.path, '\\[([0-9]+)\\]', 1, 1, 'e', 1) AS context_index
-  FROM filtered_source,
-    LATERAL FLATTEN(input => filtered_source.filtered_contexts, recursive => TRUE) AS contexts
+  FROM filtered_source
+  INNER JOIN LATERAL FLATTEN(input => filtered_source.filtered_contexts, recursive => TRUE) AS contexts
   WHERE contexts.key IS NOT NULL
 ),
 
