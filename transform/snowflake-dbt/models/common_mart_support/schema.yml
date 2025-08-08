@@ -62,7 +62,7 @@ models:
 
 
   - name: rpt_tickets_by_product_category
-    description: A report that 
+    description: '{{ doc("rpt_tickets_by_product_category") }}'
     columns:
       - name: dim_support_ticket_id
         description: Unique identifier per Zendesk ticket.

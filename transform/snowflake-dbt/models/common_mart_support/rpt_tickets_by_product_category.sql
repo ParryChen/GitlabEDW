@@ -13,49 +13,97 @@
   'free user'
 ] %}
 
-{% set core_devops_patterns_string = "'%environments%', '%container registry%', '%package registry%', '%ci platform%', '%hosted runners%', '%pipeline authoring%', '%pipeline execution%', '%runner%', '%code creation%', '%code review%', '%editor extensions%', '%remote development%', '%source code%', '%knowledge%', '%optimize%', '%product planning%', '%project management%', '%auto_devops%', '%continuous_delivery%', '%deployment_management%', '%environment_management%', '%feature_flags%', '%infrastructure_as_code%', '%release_orchestration%', '%virtual_registry%', '%dependency_firewall%', '%helm_chart_registry%', '%ci_scaling%', '%pipeline_composition%', '%ci_variables%', '%component_catalog%', '%continuous_integration%', '%merge_trains%', '%code_testing%', '%review_apps%', '%job_artifacts%', '%pipeline_reports%', '%fleet_visibility%', '%code_suggestions%', '%code_review_workflow%', '%gitlab_cli%', '%editor_extensions%', '%web_ide%', '%workspaces%', '%source_code_management%', '%wiki%', '%pages%', '%text_editors%', '%markdown%', '%value_stream_management%', '%dora_metrics%', '%devops_reports%', '%portfolio_management%', '%okr_management%', '%design_management%', '%requirements_management%', '%quality_management%', '%team_planning%', '%service_desk%'" %}
+{% set core_devops_patterns_string = "
+'%environments%', '%container registry%', '%package registry%', '%ci platform%', '%hosted runners%',
+'%pipeline authoring%', '%pipeline execution%', '%runner%', '%code creation%', '%code review%',
+'%editor extensions%', '%remote development%', '%source code%', '%knowledge%', '%optimize%',
+'%product planning%', '%project management%', '%auto_devops%', '%continuous_delivery%', '%deployment_management%',
+'%environment_management%', '%feature_flags%', '%infrastructure_as_code%', '%release_orchestration%', '%virtual_registry%',
+'%dependency_firewall%', '%helm_chart_registry%', '%ci_scaling%', '%pipeline_composition%', '%ci_variables%',
+'%component_catalog%', '%continuous_integration%', '%merge_trains%', '%code_testing%', '%review_apps%',
+'%job_artifacts%', '%pipeline_reports%', '%fleet_visibility%', '%code_suggestions%', '%code_review_workflow%',
+'%gitlab_cli%', '%editor_extensions%', '%web_ide%', '%workspaces%', '%source_code_management%',
+'%wiki%', '%pages%', '%text_editors%', '%markdown%', '%value_stream_management%',
+'%dora_metrics%', '%devops_reports%', '%portfolio_management%', '%okr_management%', '%design_management%',
+'%requirements_management%', '%quality_management%', '%team_planning%', '%service_desk%',
+'%merge request%', '%deployment%', '%ci pipeline%', '%build pipeline%', '%release pipeline%',
+'%code pipeline%', '%test automation%', '%artifact storage%', '%container deployment%', '%helm deployment%'" %}
 
-{% set ai_patterns_string = "'%ai framework%', '%ai model validation%', '%custom models%', '%duo chat%', '%duo workflow%', '%dataops%', '%mlops%', '%ai_abstraction_layer%', '%ai_evaluation%', '%ai_research%', '%model_personalization%', '%self-hosted_models%', '%duo_chat%', '%duo_workflow%', '%dataops%', '%mlops%', '%ai_agents%'" %}
+{% set ai_patterns_string = "
+'%ai framework%', '%ai model validation%', '%custom models%', '%duo chat%', '%duo workflow%',
+'%dataops%', '%mlops%', '%ai_abstraction_layer%', '%ai_evaluation%', '%ai_research%',
+'%model_personalization%', '%self-hosted_models%', '%duo_chat%', '%duo_workflow%', '%ai_agents%',
+'%gitlab duo%', '%duo pro%', '%duo enterprise%', '%duo premium%', '%duo trial%'" %}
 
-{% set monetization_patterns_string = "'%fulfillment platform%', '%provision%', '%subscription management%', '%utilization%', '%acquisition%', '%activation%', '%fulfillment_infradev%', '%customersdot_and_quote_to_cash_integrations%', '%fulfillment_internal_admin_tooling%', '%plan_provisioning%', '%add-on_provisioning%', '%user_management%', '%subscription_management%', '%consumables_cost_management%', '%seat_cost_management%', '%acquisition%', '%onboarding%', '%activation%'" %}
+{% set monetization_patterns_string = "
+'%fulfillment platform%', '%provision%', '%subscription management%', '%utilization%', '%acquisition%',
+'%activation%', '%fulfillment_infradev%', '%customersdot_and_quote_to_cash_integrations%', '%fulfillment_internal_admin_tooling%', 
+'%plan_provisioning%', '%add-on_provisioning%', '%user_management%', '%subscription_management%', '%consumables_cost_management%', 
+'%seat_cost_management%', '%acquisition%', '%onboarding%', '%activation%',
+'%license%', '%licensing%', '%renewal%', '%billing%', '%invoice%',
+'%payment%', '%subscription%', '%plan upgrade%', '%plan downgrade%', '%seat count%',
+'%quota exceeded%', '%usage limit%', '%overage%', '%trial%', '%entitlement%'" %}
 
-{% set platforms_infrastructure_patterns_string = "'%database frameworks%', '%database operations%', '%durability%', '%git%', '%gitaly%', '%developer tooling%', '%development analytics%', '%engineering productivity%', '%feature readiness%', '%performance enablement%', '%test governance%', '%environment automation%', '%switchboard%', '%us public sector services%', '%framework%', '%gitlab build%', '%gitlab deploy%', '%gitlab release%', '%self managed%', '%cloud connector%', '%foundations%', '%observability%', '%ops%', '%runway%', '%cells infrastructure%', '%geo%', '%organizations%', '%database%', '%backup_restore%', '%redis%', '%sidekiq%', '%git%', '%gitaly%', '%dedicated%', '%switchboard%', '%pubsec_services%', '%delivery%', '%build%', '%omnibus_package%', '%cloud_native_installation%', '%cloud_connector%', '%rate_limiting%', '%error_budgets%', '%infra_cost_data%', '%capacity_planning%', '%scalability%', '%runway%', '%cell%', '%geo_replication%', '%disaster_recovery%', '%groups_and_projects%', '%organization%'" %}
+{% set platforms_infrastructure_patterns_string = "
+'%database frameworks%', '%database operations%', '%database performance%', '%durability%', '%gitaly%',
+'%developer tooling%', '%development analytics%', '%engineering productivity%', '%feature readiness%', '%performance enablement%',
+'%test governance%', '%environment automation%', '%switchboard%', '%us public sector services%', '%gitlab build%',
+'%gitlab deploy%', '%gitlab release%', '%self managed%', '%cloud connector%', '%foundations%',
+'%observability%', '%runway%', '%cells infrastructure%', '%geo replication%', '%backup_restore%',
+'%redis%', '%sidekiq%', '%dedicated infrastructure%', '%gitlab dedicated%', '%pubsec_services%',
+'%omnibus_package%', '%cloud_native_installation%', '%rate_limiting%', '%error_budgets%', '%infra_cost_data%',
+'%capacity_planning%', '%scalability%', '%cell%', '%disaster_recovery%', '%groups_and_projects%',
+'%git clone%', '%git push%', '%git pull%', '%git commit%', '%git merge%',
+'%git branch%', '%git repository%', '%git user%', '%git lfs%', '%infrastructure monitoring%',
+'%system performance%',
+'%upgrade%', '%system upgrade%', '%configuration%', '%server configuration%', '%backup%',
+'%system backup%', '%restore%', '%migration%', '%server migration%', '%infrastructure setup%',
+'%performance issue%', '%system performance%', '%database migration%', '%ssl certificate%', '%dns configuration%'" %}
 
-{% set security_patterns_string = "'%composition analysis%', '%dynamic analysis%', '%secret detection%', '%static analysis%', '%vulnerability research%', '%security infrastructure%', '%security insights%', '%security platform management%', '%security policies%', '%authentication%', '%authorization%', '%compliance%', '%pipeline security%', '%software_composition_analysis%', '%container_scanning%', '%dynamic_application_security_testing%', '%fuzz_testing%', '%api_security%', '%attack_emulation%', '%secret_detection%', '%static_application_security_testing%', '%code_quality%', '%advisory_database%', '%vulnerability_management%', '%dependency_management%', '%security_testing_configuration%', '%security_asset_inventories%', '%security_testing_integrations%', '%security_policy_management%', '%system_access%', '%user_profile%', '%permissions%', '%instance_resiliency%', '%insider_threat%', '%audit_events%', '%compliance_management%', '%release_evidence%', '%sscs%', '%artifact_security%', '%secrets_management%'" %}
+{% set security_patterns_string = "
+'%composition analysis%', '%dynamic analysis%', '%secret detection%', '%static analysis%', '%vulnerability research%',
+'%security infrastructure%', '%security insights%', '%security platform management%', '%security policies%', '%authentication%',
+'%authorization%', '%compliance%', '%pipeline security%', '%software_composition_analysis%', '%container_scanning%',
+'%dynamic_application_security_testing%', '%fuzz_testing%', '%api_security%', '%attack_emulation%', '%secret_detection%',
+'%static_application_security_testing%', '%code_quality%', '%advisory_database%', '%vulnerability_management%', '%dependency_management%',
+'%security_testing_configuration%', '%security_asset_inventories%', '%security_testing_integrations%', '%security_policy_management%', '%system_access%',
+'%user_profile%', '%permissions%', '%instance_resiliency%', '%insider_threat%', '%audit_events%',
+'%compliance_management%', '%release_evidence%', '%sscs%', '%artifact_security%', '%secrets_management%',
+'%2fa%', '%two factor%', '%sso%', '%single sign%', '%access control%',
+'%permission denied%', '%access denied%', '%unauthorized%', '%security audit%', '%vulnerability scan%'" %}
 
-{% set other_patterns_string = "'%mobile devops%', '%contributor success%', '%infrastructure%', '%technical writing%', '%analytics instrumentation%', '%platform insights%', '%design system%', '%global search%', '%import and integrate%', '%personal productivity%', '%ux paper cuts%', '%mobile_devops%', '%service_ping%', '%application_instrumentation%', '%custom_dashboards_foundation%', '%observability%', '%product_analytics%', '%incident_management%', '%on_call_schedule_management%', '%design_system%', '%global_search%', '%code_search%', '%api%', '%integrations%', '%webhooks%', '%importers%', '%internationalization%', '%navigation%', '%settings%', '%notifications%'" %}
-
-
+{% set other_patterns_string = "
+'%mobile devops%', '%contributor success%', '%infrastructure%', '%technical writing%', '%analytics instrumentation%',
+'%platform insights%', '%design system%', '%global search%', '%import and integrate%', '%personal productivity%',
+'%ux paper cuts%', '%mobile_devops%', '%service_ping%', '%application_instrumentation%', '%custom_dashboards_foundation%',
+'%observability%', '%product_analytics%', '%incident_management%', '%on_call_schedule_management%', '%design_system%',
+'%global_search%', '%code_search%', '%api%', '%integrations%', '%webhooks%',
+'%importers%', '%internationalization%', '%navigation%', '%settings%', '%notifications%',
+'%email%', '%notification%', '%search%', '%import%', '%export%',
+'%user interface%', '%group management%', '%member management%', '%project management%'" %}
 
 {{ simple_cte([
+  ('fct_support_ticket', 'fct_support_ticket'),
+  ('dim_support_ticket', 'dim_support_ticket'),
   ('dim_support_organization', 'dim_support_organization'),
   ('dim_issue', 'dim_issue'),
-  ('zendesk_fivetran_ticket_source', 'zendesk_fivetran_ticket_source')
+  ('zendesk_fivetran_ticket_source', 'zendesk_fivetran_ticket_source'),
+  ('dim_namespace', 'dim_namespace')
 ]) }},
 
-fct_support_ticket AS (
-  SELECT *
-  FROM {{ ref('fct_support_ticket') }}
-  limit 100000
-),
 
-dim_support_ticket AS (
-  SELECT *
-  FROM {{ ref('dim_support_ticket') }}
-  limit 100000
-),
-
+-- Extract GitLab issue references from support ticket tags
 ticket_issue_tags AS (
-  -- Extract GitLab issue references from support ticket tags using TEXT field
+
   SELECT 
     fct_support_ticket.dim_support_ticket_id,
     dim_support_ticket.ticket_tags,
     
     -- Extract issue IID from different tag formats using REGEX on the full string
-    REGEXP_SUBSTR(ticket_tags, 'gitlab-org_gitlab_issues_([0-9]+)', 1, 1, 'i', 1)::NUMBER AS gitlab_main_issue_iid,
+    REGEXP_SUBSTR(ticket_tags, 'gitlab-org_gitlab_issues_([0-9]+)', 1, 1, 'i', 1)::NUMBER               AS gitlab_main_issue_iid,
     REGEXP_SUBSTR(ticket_tags, 'gitlab-org_customers-gitlab-com_issues_([0-9]+)', 1, 1, 'i', 1)::NUMBER AS customers_gitlab_issue_iid,
-    REGEXP_SUBSTR(ticket_tags, 'issue_([0-9]+)_([0-9]+)', 1, 1, 'i', 2)::NUMBER AS general_issue_iid,
-    REGEXP_SUBSTR(ticket_tags, 'issue_([0-9]+)_([0-9]+)', 1, 1, 'i', 1)::NUMBER AS project_id_from_tag,
+    REGEXP_SUBSTR(ticket_tags, 'issue_([0-9]+)_([0-9]+)', 1, 1, 'i', 2)::NUMBER                         AS general_issue_iid,
+    REGEXP_SUBSTR(ticket_tags, 'issue_([0-9]+)_([0-9]+)', 1, 1, 'i', 1)::NUMBER                         AS project_id_from_tag,
     
     -- Determine which issue IID to use (prioritize in order of specificity)
     COALESCE(
@@ -71,21 +119,22 @@ ticket_issue_tags AS (
       WHEN general_issue_iid IS NOT NULL THEN 'from_project_id'
       ELSE NULL
     END AS project_path_from_tag
-    
-  FROM fct_support_ticket
-  INNER JOIN dim_support_ticket
+  FROM fct_support_ticket 
+  INNER JOIN dim_support_ticket 
     ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
-  INNER JOIN dim_support_organization
+  INNER JOIN dim_support_organization dim_support_organization
     ON fct_support_ticket.dim_support_organization_id = dim_support_organization.dim_support_organization_id
   WHERE dim_support_ticket.ticket_tags IS NOT NULL
     AND (
       ticket_tags LIKE '%gitlab-org%_issues_%'
       OR ticket_tags LIKE '%issue_%_%'
     )
+
 ),
 
+-- Filter to only tickets with valid issue references
 tickets_with_valid_issues AS (
-  -- Filter to only tickets with valid issue references
+
   SELECT 
     dim_support_ticket_id,
     issue_iid,
@@ -94,27 +143,70 @@ tickets_with_valid_issues AS (
   WHERE issue_iid IS NOT NULL
 ),
 
-issue_labels_parsed AS (
-  -- Parse labels from dim_issue to extract group and section
+-- Get only the issues referenced by support tickets
+relevant_issues AS (
+
   SELECT 
-    dim_issue.issue_id,
-    dim_issue.issue_internal_id,
-    dim_issue.dim_project_sk,
-    dim_issue.issue_title,
-    dim_issue.issue_url,
-    dim_issue.labels,
-    
+    issue_id,
+    issue_internal_id,
+    dim_project_sk,
+    issue_title,
+    issue_url,
+    labels,
+    ultimate_parent_namespace_id  
+  FROM dim_issue
+  WHERE (issue_internal_id, COALESCE(dim_project_sk, -1)) IN (
+    SELECT issue_iid, COALESCE(project_id_from_tag, -1) 
+    FROM tickets_with_valid_issues
+  )
+  -- Filter out excluded labels 
+  AND NOT ARRAYS_OVERLAP(labels, [
+    {%- for label in excluded_issue_labels -%}
+      '{{ label }}'
+      {%- if not loop.last %}, {% endif -%}
+    {%- endfor -%}
+  ])
+
+),
+
+-- Get namespace data only for the issues we need
+relevant_namespaces AS (
+
+  SELECT DISTINCT
+    ultimate_parent_namespace_id,
+    gitlab_plan_is_paid,
+    gitlab_plan_title
+  FROM dim_namespace
+  WHERE ultimate_parent_namespace_id IN (
+    SELECT DISTINCT ultimate_parent_namespace_id 
+    FROM relevant_issues
+    WHERE ultimate_parent_namespace_id IS NOT NULL
+  )
+
+),
+
+-- Parse labels from the filtered issues to extract group and section information
+issue_labels_parsed AS (
+
+  SELECT 
+    relevant_issues.issue_id,
+    relevant_issues.issue_internal_id,
+    relevant_issues.dim_project_sk,
+    relevant_issues.issue_title,
+    relevant_issues.issue_url,
+    relevant_issues.labels,
+    relevant_issues.ultimate_parent_namespace_id,
     -- Extract group from labels (format: "group::group_name")
     MAX(CASE 
         WHEN label_value.value::STRING LIKE 'group::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'group::(.+)', 1, 1, 'i', 1)
-    END) AS issue_group,
+    END)                                                                              AS issue_group,
     
     -- Extract section from labels (format: "section::section_name") 
     MAX(CASE 
         WHEN label_value.value::STRING LIKE 'section::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'section::(.+)', 1, 1, 'i', 1)
-    END) AS issue_section,
+    END)                                                                              AS issue_section,
     
     -- Extract all categories and combine them
     LISTAGG(
@@ -122,29 +214,23 @@ issue_labels_parsed AS (
             WHEN label_value.value::STRING LIKE 'category:%' 
             THEN REGEXP_SUBSTR(label_value.value::STRING, 'category:(.+)', 1, 1, 'i', 1)
         END, ', '
-    ) WITHIN GROUP (ORDER BY label_value.value::STRING) AS issue_category
+    ) WITHIN GROUP (ORDER BY label_value.value::STRING)                               AS issue_category
     
-  FROM dim_issue,
-  LATERAL FLATTEN(dim_issue.labels) AS label_value
-  WHERE dim_issue.labels IS NOT NULL
-    -- Filter out issues with excluded labels using NOT ARRAYS_OVERLAP
-    AND NOT ARRAYS_OVERLAP(dim_issue.labels, [
-      {%- for label in excluded_issue_labels -%}
-        '{{ label }}'
-        {%- if not loop.last %}, {% endif -%}
-      {%- endfor -%}
-    ])
+  FROM relevant_issues ,
+  LATERAL FLATTEN(relevant_issues.labels) AS label_value
   GROUP BY 
-    dim_issue.issue_id,
-    dim_issue.issue_internal_id,
-    dim_issue.dim_project_sk,
-    dim_issue.issue_title,
-    dim_issue.issue_url,
-    dim_issue.labels
+    relevant_issues.issue_id,
+    relevant_issues.issue_internal_id,
+    relevant_issues.dim_project_sk,
+    relevant_issues.issue_title,
+    relevant_issues.issue_url,
+    relevant_issues.labels,
+    relevant_issues.ultimate_parent_namespace_id
+
 ),
 
 final_report AS (
-  -- Join tickets with issue data to get group and section information
+
   SELECT 
     fct_support_ticket.dim_support_ticket_id,
     dim_support_organization.salesforce_account_id,
@@ -158,62 +244,40 @@ final_report AS (
     issue_labels_parsed.issue_group,
     issue_labels_parsed.issue_section,
     issue_labels_parsed.issue_category,
+
+    -- GitLab plan fields
+    relevant_namespaces.gitlab_plan_is_paid,
+    relevant_namespaces.gitlab_plan_title,
     
     -- Additional context
-    fct_support_ticket.created_at AS ticket_created_at,
+    fct_support_ticket.created_at                                                                               AS ticket_created_at,
     LOWER(CONCAT(
       COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', 
       COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))
-    ) AS ticket_subject_and_description,
+    )                                                                                                           AS ticket_subject_and_description,
     
     -- Boolean flags for each product category (can overlap)
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ core_devops_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_core_devops,
-    
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ ai_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_ai,
-    
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ monetization_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_monetization,
-    
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ platforms_infrastructure_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_platforms_and_infrastructure,
-    
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ security_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_security,
-    
-    CASE 
-      WHEN ticket_subject_and_description LIKE ANY ({{ other_patterns_string }})
-      THEN TRUE
-      ELSE FALSE
-    END AS is_other_product_area
+    IFF(ticket_subject_and_description LIKE ANY ({{ core_devops_patterns_string }}), TRUE, FALSE)               AS is_core_devops,
+    IFF(ticket_subject_and_description LIKE ANY ({{ ai_patterns_string }}), TRUE, FALSE)                        AS is_ai,
+    IFF(ticket_subject_and_description LIKE ANY ({{ monetization_patterns_string }}), TRUE, FALSE)              AS is_monetization,
+    IFF(ticket_subject_and_description LIKE ANY ({{ platforms_infrastructure_patterns_string }}), TRUE, FALSE)  AS is_platforms_and_infrastructure,
+    IFF(ticket_subject_and_description LIKE ANY ({{ security_patterns_string }}), TRUE, FALSE)                  AS is_security,
+    IFF(ticket_subject_and_description LIKE ANY ({{ other_patterns_string }}), TRUE, FALSE)                     AS is_other_product_area
     
   FROM fct_support_ticket 
-  LEFT JOIN tickets_with_valid_issues
-    ON tickets_with_valid_issues.dim_support_ticket_id = fct_support_ticket.dim_support_ticket_id
-  LEFT JOIN dim_support_organization
-    ON fct_support_ticket.dim_support_organization_id = dim_support_organization.dim_support_organization_id
-  LEFT JOIN zendesk_fivetran_ticket_source
+  LEFT JOIN zendesk_fivetran_ticket_source 
     ON fct_support_ticket.dim_support_ticket_id = zendesk_fivetran_ticket_source.ticket_id
-  LEFT JOIN issue_labels_parsed
+  LEFT JOIN tickets_with_valid_issues 
+    ON tickets_with_valid_issues.dim_support_ticket_id = fct_support_ticket.dim_support_ticket_id
+  LEFT JOIN dim_support_organization 
+    ON fct_support_ticket.dim_support_organization_id = dim_support_organization.dim_support_organization_id
+  LEFT JOIN issue_labels_parsed issue_labels_parsed
     ON tickets_with_valid_issues.issue_iid = issue_labels_parsed.issue_internal_id 
     AND COALESCE(tickets_with_valid_issues.project_id_from_tag, issue_labels_parsed.dim_project_sk) = issue_labels_parsed.dim_project_sk
-  WHERE dim_support_organization.salesforce_account_id IS NOT NULL
+  -- Join namespace data using the pre-filtered set
+  LEFT JOIN relevant_namespaces 
+    ON issue_labels_parsed.ultimate_parent_namespace_id = relevant_namespaces.ultimate_parent_namespace_id
+
 )
 
 SELECT 
@@ -226,6 +290,8 @@ SELECT
   issue_section,
   issue_category,
   ticket_created_at,
+  gitlab_plan_is_paid,
+  gitlab_plan_title,
   
   -- Boolean product category flags
   is_core_devops,
