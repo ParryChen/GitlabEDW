@@ -204,7 +204,7 @@ WITH map_merged_crm_account AS (
       account_owner.user_area                                             AS crm_account_owner_area,
       account_owner.user_segment_geo_region_area                          AS crm_account_owner_sales_segment_geo_region_area,
       account_owner.title                                                 AS crm_account_owner_title,
-      sfdc_user_roles_source.developername                                AS crm_account_owner_role,
+      sfdc_user_roles_source.user_role_name                               AS crm_account_owner_role,
 
       ----ultimate parent crm account info
        sfdc_account.ultimate_parent_account_name                          AS parent_crm_account_name,
@@ -252,6 +252,26 @@ WITH map_merged_crm_account AS (
       sfdc_account.qualified_signals_research_score,
       sfdc_account.qualified_signals_session_count,
       sfdc_account.qualified_visitors_count,
+
+      --Product Activity
+      sfdc_account.core_score,
+      sfdc_account.usage_data_last_updated_date,
+      sfdc_account.first_ping_date,
+      sfdc_account.last_ping_date,
+      sfdc_account.gitlab_version,
+      sfdc_account.monthly_active_users,
+      sfdc_account.devops_score,
+      sfdc_account.collaboration_score,
+      sfdc_account.security_score,
+      sfdc_account.total_activity_score,
+      sfdc_account.activity_level,
+      sfdc_account.match_confidence,
+      sfdc_account.gitlab_edition,
+      sfdc_account.product_usage_summary,
+      sfdc_account.notable_product_usage_detail,
+      sfdc_account.ptp_scores,
+      sfdc_account.host_name,
+      sfdc_account.ptp_insight,
 
       --descriptive attributes
       sfdc_account.account_name                                           AS crm_account_name,
@@ -704,7 +724,7 @@ WITH map_merged_crm_account AS (
         AND sfdc_account.snapshot_id = crm_user.snapshot_id
     {%- endif %}
      LEFT JOIN sfdc_user_roles_source
-      ON account_owner.user_role_id = sfdc_user_roles_source.id
+      ON account_owner.user_role_id = sfdc_user_roles_source.user_role_id
      LEFT JOIN current_fiscal_year
 
 

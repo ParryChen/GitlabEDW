@@ -60,17 +60,11 @@ Unlike rpt_pipeline_coverage and rpt_pipeline_coverage_daily, it uses Close Fisc
 
 {% docs rpt_pipeline_coverage_daily %}
 
-This report table is an updated version of rpt_pipeline_coverage that supports daily reporting instead of weekly (7-day interval) reporting.
-Like rpt_pipeline_coverage, this model is designed for users to use Snapshot Quarters as the primary date axis.
-
-{% enddocs %}
-
-{% docs rpt_pipeline_coverage %}
-
-This report table simplifies tracking sales performance by showing targets and actuals combined, every seven days within a quarter. 
+This report table simplifies tracking sales performance by showing targets and actuals combined. 
 It combines daily targets, daily actuals along with the total quarterly targets and actuals. The daily actuals come from the snapshot data, whereas the quarterly actuals
 come from the live data. This is because there are many deals are closed on the last day of the quarter but are not settled until a few days into the new quarter.
 This model includes both the numerator and denominator for calculating coverage throughout a quarter.
+This model is designed for users to use Snapshot Quarters as the primary date axis.
 
 {% enddocs %}
 
@@ -83,5 +77,25 @@ This report table is an updated version of rpt_targets_actuals_multi_grain, supp
 {% docs rpt_sales_clari_net_arr_forecast %}
 
 This model combines Clari Net ARR forecast data from multiple sources. It joins forecast entries with user information, field definitions and time frame data, ensuring only the latest forecast entry per user is kept. The model then unions this with historical forecast data to maintain a complete historical record. 
+
+{% enddocs %}
+
+{% docs rpt_crm_opportunity_bookings_snapshot %}
+
+This report model provides a combined view of bookings metrics from the snapshot model (`mart_crm_opportunity_daily_snapshot`) for past quarters and from the live model (`mart_crm_opportunity`) for current and recent quarters where quarter-end closing is not yet complete.
+
+For past quarters (completed):
+Uses snapshot data from the third business day of the following quarter.
+This timing ensures we capture all bookings adjustments made during quarter-end closing processes.
+Applies a filter to only include opportunities that were scheduled to close in that specific quarter.
+
+For current and recent quarters (in progress):
+Uses live data from `mart_crm_opportunity` for:
+- The current fiscal quarter (always)
+- The previous fiscal quarter (only if we haven't yet reached the third business day of the current quarter)
+This provides up-to-date bookings information while quarter-end closing processes are still ongoing.
+
+Bookings perspective:
+When examining historical quarters, the model looks at opportunities that were expected to close in each quarter (based on their `close_fiscal_quarter_name`). This ensures bookings are attributed to the correct reporting period.
 
 {% enddocs %}

@@ -19,10 +19,6 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - abuse_top_storage_data
-  - name: ar_aging_details
-    owner: '@s_mccauley'
-    tabs:
-      - ar_aging_details
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 
@@ -71,6 +67,10 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
+  - name: fy_mql_targets
+    owner: '@rkohnke'
+    tabs:
+      - fy_mql_targets
   - name: fy23_quota
     owner: '@hselim'
     tabs:
@@ -137,6 +137,10 @@ sheets:
     owner: '@pempey'
     tabs:
       - hiring_manager_survey_responses
+  - name: instance_classification_university_oss
+    owner: '@lmai'
+    tabs:
+      - instance_classification_university_oss
   - name: job_roles_prior_to_2020_02
     owner: '@pluthra'
     tabs:
@@ -145,6 +149,11 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - kpi_status
+  - name: lead_to_country_code_mapping
+    owner: '@dmicovic'
+    tabs:
+      - lead_to_country_code_mapping
+      - lead_country_to_territory_mapping
   - name: linkedin_recruiter
     owner: '@pluthra'
     tabs:
@@ -206,6 +215,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - percent_over_comp_band_historical
+  - name: persona_mapping_keywords
+    owner: '@rkohnke'
+    tabs:
+      - persona_mapping_keywords
   - name: planned_values
     owner: '@iweeks'
     tabs:
@@ -401,3 +414,12 @@ sheets:
     owner: '@annie'
     tabs:
       - static_targets_web_direct_fy26
+  - name: new_prod_adjusted_opportunities
+    owner: '@adwivedi3'
+    tabs:
+      - new_prod_adjusted_opportunities
+  - name: cocreate_status_pipeline_source
+    owner: '@mxiao-gitlab'
+    tabs:
+      - cocreate_status_pipeline
+

@@ -206,10 +206,12 @@ selectors:
           - config.database:{{ env_var('SNOWFLAKE_PREP_DATABASE') }}
           - config.schema:restricted_safe_common
           - config.schema:restricted_safe_common_mapping
+          - config.schema:restricted_safe_common_mart_customer_success
           - config.schema:restricted_safe_common_mart_finance
           - config.schema:restricted_safe_common_mart_sales
           - config.schema:restricted_safe_common_mart_marketing
           - config.schema:restricted_safe_common_mart_product
+          - config.schema:restricted_safe_common_mart_support
           - config.schema:restricted_safe_common_prep
           - config.schema:restricted_safe_legacy
           - config.schema:restricted_safe_workspace_finance
@@ -222,3 +224,36 @@ selectors:
     description: This selector designed for use with the `make build-changes` command and will select the intersection of the passed list of models.
     definition:
       intersection: [{"union": "{{ var('DOWNSTREAM_LIST','[]').split(',') }}"},{"union": "{{ var('UPSTREAM_LIST','[]').split(',') }}"}]
+
+  - name: snowplow_monthly_models
+    description: Selection of models that are downstream from gitlab_snowplow.events and use monthly partition schema
+    definition:
+      intersection:
+        - method: source
+          value: gitlab_snowplow.events
+          children: true
+        - method: path
+          value: models/common_prep/month_partition/snowplow
+
+
+  - name: snowplow_source_models
+    description: Selection of models that are downstream from gitlab_snowplow.events and gitlab_snowplow_staging.events that lead up to the monthly partition models
+    definition:
+      union:
+        - intersection:
+          - method: source
+            value: gitlab_snowplow.events
+            children: true
+          - method: path
+            value: models/common_prep/month_partition/snowplow
+            parents: true
+        - intersection:
+          - method: source
+            value: gitlab_snowplow_staging.events
+            children: true
+          - method: path
+            value: models/common_prep/month_partition/snowplow
+            parents: true
+        - exclude:
+          - method: selector
+            value: snowplow_monthly_models

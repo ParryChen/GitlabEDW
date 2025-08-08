@@ -4,43 +4,463 @@ models:
   - name: prep_base_prospect_fy25
     description: '{{ doc("prep_base_prospect_fy25") }}'
     columns:
-      - name: dim_crm_account_id
-        description: The unique identifier of the accounts in this model.
+      - name: dim_crm_opportunity_id
+        description: The unique identifier and grain in this model.
         data_tests:
           - not_null
           - unique
+      - name: is_base_prospect_opportunity_fy25
+        description: '{{ doc("is_base_prospect_opportunity_fy25") }}'
 
 
   - name: prep_charge
     description: '{{ doc("prep_charge") }}'
+    versions:
+      - v: 1
+        columns:
+          - name: dim_charge_id
+            description: The unique identifier of the rate plan charge.
+            data_tests:
+              - not_null
+              - unique
+          - name: dim_date_id
+            description: The identifier of date month in dim_date
+          - name: dim_subscription_id
+            description: The identifier of subscription in dim_subscriptions table
+            data_tests:
+              - not_null
+          - name: dim_product_detail_id
+            description: The identifier of product details in dim_product_detail
+            data_tests:
+              - not_null
+          - name: dim_billing_account_id
+            description: Zuora account id
+          - name:  dim_crm_account_id
+            description: account id frm crm
+          - name: mrr
+            description: Monthly Recurring Revenue value for given month
+          - name: arr
+            description: Annual Recurring Revenue value for given month
+          - name: quantity
+            description: Total quantity
+          - name: extended_list_price
+            description: Extended List Price
+      - v: 2
+        columns:
+          # Natural Keys
+          - name: subscription_name
+            description: The unique name of the subscription
+            data_tests:
+              - not_null
+          - name: subscription_name_slugify
+            description: URL-friendly version of the subscription name
+          - name: subscription_version
+            description: Version number of the subscription
+          - name: subscription_created_by_id
+            description: ID of the user who created the subscription
+          - name: rate_plan_charge_number
+            description: Unique number identifying the rate plan charge
+          - name: rate_plan_charge_version
+            description: Version number of the rate plan charge
+          - name: rate_plan_charge_segment
+            description: Segment identifier for the rate plan charge
+          
+          # Surrogate Keys
+          - name: dim_charge_id
+            description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
+            data_tests:
+              - not_null
+              - unique
+          - name: dim_product_detail_id
+            description: The identifier of product details in dim_product_detail
+            data_tests:
+              - not_null
+          - name: dim_amendment_id_charge
+            description: Amendment ID associated with the charge
+          - name: dim_subscription_id
+            description: The identifier of subscription in dim_subscriptions table
+            data_tests:
+              - not_null
+          - name: dim_billing_account_id
+            description: Zuora billing account ID
+            data_tests:
+              - not_null
+          - name: dim_crm_account_id
+            description: CRM account ID from Salesforce
+          - name: dim_parent_crm_account_id
+            description: Ultimate parent CRM account ID from Salesforce
+          - name: dim_order_id
+            description: Order ID associated with the charge
+          - name: effective_start_date_id
+            description: Date ID for the effective start date (YYYYMMDD format)
+          - name: effective_end_date_id
+            description: Date ID for the effective end date (YYYYMMDD format)
+          
+          # Subscription Information
+          - name: subscription_status
+            description: Current status of the subscription (Active, Cancelled, etc.)
+            data_tests:
+              - not_null
+          - name: rate_plan_name
+            description: Name of the rate plan
+          - name: rate_plan_charge_name
+            description: Name of the rate plan charge
+          - name: rate_plan_charge_description
+            description: Description of the rate plan charge
+          - name: is_last_segment
+            description: Boolean indicating if this is the last segment of the charge
+          - name: charge_type
+            description: Type of charge (Recurring, One-time, etc.)
+          - name: rate_plan_charge_amendment_type
+            description: Type of amendment for the rate plan charge
+          - name: unit_of_measure
+            description: Unit of measure for the charge (e.g., 'Seats', 'GB')
+          - name: is_paid_in_full
+            description: Boolean indicating if the charge is paid in full
+          - name: months_of_future_billings
+            description: Number of months of future billings remaining
+          - name: is_included_in_arr_calc
+            description: Boolean indicating if charge is included in ARR calculations
+          
+          # Date Fields
+          - name: subscription_start_date
+            description: Start date of the subscription
+          - name: subscription_end_date
+            description: End date of the subscription
+          - name: effective_start_date
+            description: Effective start date of the charge
+          - name: effective_end_date
+            description: Effective end date of the charge
+          - name: effective_start_month
+            description: Month of the effective start date
+          - name: effective_end_month
+            description: Month of the effective end date
+          - name: charged_through_date
+            description: Date through which the customer has been charged
+          - name: charge_created_date
+            description: Date when the charge was created
+          - name: charge_updated_date
+            description: Date when the charge was last updated
+          - name: charge_term
+            description: Term length of the charge in months
+          - name: billing_period
+            description: Billing period for the charge
+          - name: specific_billing_period
+            description: Specific billing period details
+          
+          # Financial Fields
+          - name: mrr
+            description: Monthly Recurring Revenue value for the charge
+          - name: previous_mrr_calc
+            description: Retrieves the MRR value from the previous segment/version for the same subscription and charge number
+          - name: previous_mrr
+            description: Coalesce of previous_mrr_calc with 0 to handle null values when there is no previous segment
+          - name: delta_mrr_calc
+            description: Calculation of current MRR minus previous_mrr to show the change in monthly recurring revenue
+          - name: delta_mrr
+            description: delta_mrr_calc with special churn logic that sets the value to negative previous_mrr for cancelled or expired subscriptions.
+          - name: delta_mrc
+            description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
+          - name: arr
+            description: Annual Recurring Revenue calculated as MRR multiplied by 12
+          - name: previous_arr
+            description: Previous MRR multiplied by 12 to get the annual recurring revenue from the prior period
+          - name: delta_arc
+            description: delta_mrc multiplied by 12 to annualize the monthly recurring charge change
+          - name: delta_arr
+            description: delta_mrr multiplied by 12 to annualize the monthly recurring revenue change
+          - name: list_price
+            description: List price per unit for the charge
+          - name: extended_list_price
+            description: Extended list price (list price * quantity)
+          - name: quantity
+            description: Quantity of units for the charge
+          - name: previous_quantity_calc
+            description: Calculated previous quantity (from LAG function)
+          - name: previous_quantity
+            description: Previous quantity (coalesced to 0 if null)
+          - name: delta_quantity_calc
+            description: Calculated change in quantity
+          - name: delta_quantity
+            description: Final delta quantity considering subscription status
+          - name: tcv
+            description: Total Contract Value for the charge
+          - name: delta_tcv
+            description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+          - name: is_manual_charge
+            description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
+          - name: type_of_arr_change
+            description: Classification field that categorizes subscription changes as 'New', 'Churn', 'Contraction', 'Expansion', or 'No Impact' based on subscription version and ARR comparison logic
+    latest_version: 1
+      
+
+  - name: prep_charge_base
+    description: '{{ doc("prep_charge_base") }}'
     columns:
+      # Natural Keys
+      - name: subscription_name
+        description: The unique name of the subscription
+        data_tests:
+          - not_null
+      - name: subscription_name_slugify
+        description: URL-friendly version of the subscription name
+      - name: subscription_version
+        description: Version number of the subscription
+      - name: subscription_created_by_id
+        description: ID of the user who created the subscription
+      - name: rate_plan_charge_number
+        description: Unique number identifying the rate plan charge
+      - name: rate_plan_charge_version
+        description: Version number of the rate plan charge
+      - name: rate_plan_charge_segment
+        description: Segment identifier for the rate plan charge
+      
+      # Surrogate Keys
       - name: dim_charge_id
-        description: The unique identifier of the rate plan charge.
+        description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
         data_tests:
           - not_null
           - unique
-      - name: dim_date_id
-        description: The identifier of date month in dim_date
-      - name: dim_subscription_id
-        description: The identifier of subscription in dim_subscriptions table
-        data_tests:
-          - not_null
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
           - not_null
+      - name: dim_amendment_id_charge
+        description: Amendment ID associated with the charge
+      - name: dim_subscription_id
+        description: The identifier of subscription in dim_subscriptions table
+        data_tests:
+          - not_null
       - name: dim_billing_account_id
-        description: Zuora account id
-      - name:  dim_crm_account_id
-        description: account id frm crm
+        description: Zuora billing account ID
+        data_tests:
+          - not_null
+      - name: dim_crm_account_id
+        description: CRM account ID from Salesforce
+      - name: dim_parent_crm_account_id
+        description: Ultimate parent CRM account ID from Salesforce
+      - name: dim_order_id
+        description: Order ID associated with the charge
+      - name: effective_start_date_id
+        description: Date ID for the effective start date (YYYYMMDD format)
+      - name: effective_end_date_id
+        description: Date ID for the effective end date (YYYYMMDD format)
+      
+      # Subscription Information
+      - name: subscription_status
+        description: Current status of the subscription (Active, Cancelled, etc.)
+        data_tests:
+          - not_null
+      - name: rate_plan_name
+        description: Name of the rate plan
+      - name: rate_plan_charge_name
+        description: Name of the rate plan charge
+      - name: rate_plan_charge_description
+        description: Description of the rate plan charge
+      - name: is_last_segment
+        description: Boolean indicating if this is the last segment of the charge
+      - name: charge_type
+        description: Type of charge (Recurring, One-time, etc.)
+      - name: rate_plan_charge_amendment_type
+        description: Type of amendment for the rate plan charge
+      - name: unit_of_measure
+        description: Unit of measure for the charge (e.g., 'Seats', 'GB')
+      - name: is_paid_in_full
+        description: Boolean indicating if the charge is paid in full
+      - name: months_of_future_billings
+        description: Number of months of future billings remaining
+      - name: is_included_in_arr_calc
+        description: Boolean indicating if charge is included in ARR calculations
+      
+      # Date Fields
+      - name: subscription_start_date
+        description: Start date of the subscription
+      - name: subscription_end_date
+        description: End date of the subscription
+      - name: effective_start_date
+        description: Effective start date of the charge
+      - name: effective_end_date
+        description: Effective end date of the charge
+      - name: effective_start_month
+        description: Month of the effective start date
+      - name: effective_end_month
+        description: Month of the effective end date
+      - name: charged_through_date
+        description: Date through which the customer has been charged
+      - name: charge_created_date
+        description: Date when the charge was created
+      - name: charge_updated_date
+        description: Date when the charge was last updated
+      - name: charge_term
+        description: Term length of the charge in months
+      - name: billing_period
+        description: Billing period for the charge
+      - name: specific_billing_period
+        description: Specific billing period details
+      
+      # Financial Fields
       - name: mrr
-        description: Monthly Recurring Revenue value for given month
-      - name: arr
-        description: Annual Recurring Revenue value for given month
-      - name: quantity
-        description: Total quantity
+        description: Monthly Recurring Revenue value for the charge
+      - name: delta_mrc
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
+      - name: list_price
+        description: List price per unit for the charge
       - name: extended_list_price
-        description: Extended List Price
+        description: Extended list price (list price * quantity)
+      - name: quantity
+        description: Quantity of units for the charge
+      - name: previous_quantity_calc
+        description: Calculated previous quantity (from LAG function)
+      - name: previous_quantity
+        description: Previous quantity (coalesced to 0 if null)
+      - name: delta_quantity_calc
+        description: Calculated change in quantity
+      - name: delta_quantity
+        description: Final delta quantity considering subscription status
+      - name: tcv
+        description: Total Contract Value for the charge
+      - name: delta_tcv
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+      - name: is_manual_charge
+        description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
+      
+      # Discount Fields
+      - name: otc_discountpercentage__c
+        description: One-time charge discount percentage (placeholder for future implementation)
+      - name: is_discount_charge
+        description: Boolean indicating if this is a discount charge
+      - name: discount_charge_type
+        description: Type of discount charge (Ecosystem discount, N/A discount, Other discount)
+
+  - name: prep_charge_discount_application
+    description: '{{ doc("prep_charge_discount_application") }}'
+    columns:
+      # Natural Keys
+      - name: subscription_name
+        description: The unique name of the subscription
+        data_tests:
+          - not_null
+      - name: subscription_name_slugify
+        description: URL-friendly version of the subscription name
+      - name: subscription_version
+        description: Version number of the subscription
+      - name: subscription_created_by_id
+        description: ID of the user who created the subscription
+      - name: rate_plan_charge_number
+        description: Unique number identifying the rate plan charge
+      - name: rate_plan_charge_version
+        description: Version number of the rate plan charge
+      - name: rate_plan_charge_segment
+        description: Segment identifier for the rate plan charge
+      
+      # Surrogate Keys
+      - name: dim_charge_id
+        description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_product_detail_id
+        description: The identifier of product details in dim_product_detail
+        data_tests:
+          - not_null
+      - name: dim_amendment_id_charge
+        description: Amendment ID associated with the charge
+      - name: dim_subscription_id
+        description: The identifier of subscription in dim_subscriptions table
+        data_tests:
+          - not_null
+      - name: dim_billing_account_id
+        description: Zuora billing account ID
+        data_tests:
+          - not_null
+      - name: dim_crm_account_id
+        description: CRM account ID from Salesforce
+      - name: dim_parent_crm_account_id
+        description: Ultimate parent CRM account ID from Salesforce
+      - name: dim_order_id
+        description: Order ID associated with the charge
+      - name: effective_start_date_id
+        description: Date ID for the effective start date (YYYYMMDD format)
+      - name: effective_end_date_id
+        description: Date ID for the effective end date (YYYYMMDD format)
+      
+      # Subscription Information
+      - name: subscription_status
+        description: Current status of the subscription (Active, Cancelled, etc.)
+        data_tests:
+          - not_null
+      - name: rate_plan_name
+        description: Name of the rate plan
+      - name: rate_plan_charge_name
+        description: Name of the rate plan charge
+      - name: rate_plan_charge_description
+        description: Description of the rate plan charge
+      - name: is_last_segment
+        description: Boolean indicating if this is the last segment of the charge
+      - name: charge_type
+        description: Type of charge (Recurring, One-time, etc.)
+      - name: rate_plan_charge_amendment_type
+        description: Type of amendment for the rate plan charge
+      - name: unit_of_measure
+        description: Unit of measure for the charge (e.g., 'Seats', 'GB')
+      - name: is_paid_in_full
+        description: Boolean indicating if the charge is paid in full
+      - name: months_of_future_billings
+        description: Number of months of future billings remaining
+      - name: is_included_in_arr_calc
+        description: Boolean indicating if charge is included in ARR calculations
+      
+      # Date Fields
+      - name: subscription_start_date
+        description: Start date of the subscription
+      - name: subscription_end_date
+        description: End date of the subscription
+      - name: effective_start_date
+        description: Effective start date of the charge
+      - name: effective_end_date
+        description: Effective end date of the charge
+      - name: effective_start_month
+        description: Month of the effective start date
+      - name: effective_end_month
+        description: Month of the effective end date
+      - name: charged_through_date
+        description: Date through which the customer has been charged
+      - name: charge_created_date
+        description: Date when the charge was created
+      - name: charge_updated_date
+        description: Date when the charge was last updated
+      - name: charge_term
+        description: Term length of the charge in months
+      - name: billing_period
+        description: Billing period for the charge
+      - name: specific_billing_period
+        description: Specific billing period details
+      
+      # Financial Fields
+      - name: mrr
+        description: Monthly Recurring Revenue value for the charge
+      - name: delta_mrc
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the mrr in the prep_charge as the prep_charge shows the net_mrr. The field delta_mrr should be used instead
+      - name: list_price
+        description: List price per unit for the charge
+      - name: extended_list_price
+        description: Extended list price (list price * quantity)
+      - name: quantity
+        description: Quantity of units for the charge
+      - name: previous_quantity_calc
+        description: Calculated previous quantity (from LAG function)
+      - name: previous_quantity
+        description: Previous quantity (coalesced to 0 if null)
+      - name: delta_quantity_calc
+        description: Calculated change in quantity
+      - name: delta_quantity
+        description: Final delta quantity considering subscription status
+      - name: tcv
+        description: Total Contract Value for the charge
+      - name: delta_tcv
+        description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
+      - name: is_manual_charge
+        description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
   
   - name: prep_charge_mrr
     description: '{{ doc("prep_charge_mrr") }}'
@@ -381,6 +801,8 @@ models:
               - dim_crm_opportunity_id
               - snapshot_id
     columns:
+      - name: deal_size_bucket
+        description: This field allocates opportunities into one of five buckets based on opportunity Net ARR to be used in global reporting.
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
       - name: auto_renewal_status
@@ -520,6 +942,95 @@ models:
         description: A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
       - name: dim_sales_qualified_source_id_simplified
         description: An ID based on the sales_qualified_source_name_simplified field. This allows a join to dim_sales_qualified_source using the grouped value
+      - name: first_order_open_1plus_saos
+        description: >
+          Count of open 1+ First Order Sales Accepted Opportunities (FO Open Pipeline in 1+ stage) 
+      - name: first_order_open_3plus_saos
+        description: >
+          Count of open 3+ First Order Sales Accepted Opportunities (FO Open Pipeline in 3+ stage) 
+      - name: first_order_open_4plus_saos
+        description: >
+          Count of open 4+ First Order Sales Accepted Opportunities (FO Open Pipeline in 4+ stage)         
+      - name: first_order_saos_generated
+        description: > 
+          Count of First Order Sales Accepted Opportunities generated (FO Pipeline Generation)
+      - name: first_order_booked_deals
+        description: >
+          Count of First Order deals that were booked 
+      - name: first_order_closed_deals
+        description: >
+          Count of First Order deals that were closed 
+      - name: first_order_closed_opps
+        description: >
+          Count of First Order Opportunities that are included in win rate calculations. 
+          Calculated as the sum of `new_logo_count` where `is_win_rate_calc` = TRUE.
+      - name: first_order_closed_won_opps
+        description: >
+          Count of First Order Opportunities that were closed and won, used for win rate calculations.
+          Calculated as the sum of `new_logo_count` where `is_closed_won` = TRUE AND `is_win_rate_calc` = TRUE. This is the numerator in win rate calculations.
+      - name: first_order_open_1plus_pipeline
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 1+ stage 
+      - name: first_order_open_3plus_pipeline
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 3+ stage 
+      - name: first_order_open_4plus_pipeline
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 4+ stage
+      - name: first_order_pipeline_generated
+        description: >
+          Total Net ARR value of First Order Pipeline generated 
+      - name: first_order_bookings
+        description: >
+          Total Net ARR value of First Order bookings.
+      - name: first_order_closed_net_arr
+        description: >
+          Total Net ARR value of closed First Order deals
+      - name: first_order_open_1plus_saos_in_snapshot_quarter
+        description: >
+          Count of open 1+ First Order Sales Accepted Opportunities (FO Open Pipeline in 1+ stage) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_open_3plus_saos_in_snapshot_quarter
+        description: >
+          Count of open 3+ First Order Sales Accepted Opportunities (FO Open Pipeline in 3+ stage) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_open_4plus_saos_in_snapshot_quarter
+        description: >
+          Count of open 4+ First Order Sales Accepted Opportunities (FO Open Pipeline in 4+ stage) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_saos_generated_in_snapshot_quarter
+        description: >
+          Count of First Order Sales Accepted Opportunities generated (FO Pipeline Generation) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date)
+      - name: first_order_booked_deals_in_snapshot_quarter
+        description: >
+          Count of First Order deals that were booked within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_closed_deals_in_snapshot_quarter
+        description: >
+          Count of First Order deals that were closed within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_closed_opps_in_snapshot_quarter
+        description: >
+          Count of First Order Closed Opportunities (with `is_win_rate_calc` = TRUE filter) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_closed_won_opps_in_snapshot_quarter
+        description: >
+          Count of First Order Opportunities that were closed and won (with `is_closed_won` = TRUE AND `is_win_rate_calc` = TRUE filters) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_open_1plus_pipeline_in_snapshot_quarter
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 1+ stage within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_open_3plus_pipeline_in_snapshot_quarter
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 3+ stage within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_open_4plus_pipeline_in_snapshot_quarter
+        description: >
+          Total Net ARR value of First Order Open Pipeline in 4+ stage within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_pipeline_generated_in_snapshot_quarter
+        description: >
+          Total Net ARR value of First Order Pipeline generated within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date)
+      - name: first_order_bookings_in_snapshot_quarter
+        description: >
+          Total Net ARR value of First Order bookings within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: first_order_closed_net_arr_in_snapshot_quarter
+        description: >
+          Total Net ARR value of closed First Order deals within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
+
 
   - name: prep_crm_opportunity_live
     description: '{{ doc("prep_crm_opportunity_live") }}'
@@ -1608,12 +2119,12 @@ models:
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         description: Identifier of the original subscription in lineage of a given Subscription ID
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         description: ID of the Zuora account associated with a given Subscription ID
         data_tests:
@@ -1630,7 +2141,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: unit_of_measure
       - name: total_mrr
         description: Monthly Recurring Revenue value for given month for a given Subscription ID
@@ -1661,16 +2172,6 @@ models:
 
   - name: prep_mart_arr_snapshot_base
     description: Base model for the mart_arr snapshot data
-    columns:
-      - name: primary_key
-        data_tests:
-          - not_null
-      - name: dbt_valid_from
-        data_tests:
-          - not_null
-
-  - name: prep_mart_available_to_renew_snapshot_base
-    description: Base model for the mart_available_to_renew snapshot data
     columns:
       - name: primary_key
         data_tests:
@@ -1962,7 +2463,8 @@ models:
       - name: sales_dev_rep_user_role_level_3
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
-        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used. 
+        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.          
+
   - name: prep_zendesk_users_masked_source  
     description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
     columns:
@@ -2010,204 +2512,24 @@ models:
         description: Timestamp when the Zendesk user was last updated
         tests:
           - not_null
-  - name: prep_current_hierarchy
-    description: This model creates a comprehensive hierarchical view of the organizational structure from Workday HCM data.
-      It builds a 10-level deep hierarchy of supervisory organizations, mapping each team to its superior teams
-      and capturing team details and manager information at each level.
-    
+  - name: prep_add_on_assignment_license_billable_user
+    description: '{{ doc("prep_add_on_assignment_license_billable_user") }}'
     columns:
-      - name: team_id
-        description: Unique identifier for the team/supervisory organization
-        tests:
-          - not_null
-
-      - name: team_code
-        description: Code identifier for the team/supervisory organization
-        tests:
-          - not_null
-
-      - name: team_name
-        description: Name of the team/supervisory organization
-        tests:
-          - not_null
-
-      - name: team_manager_employee_id
-        description: Employee ID of the team manager
-
-      - name: team_manager_name
-        description: Full name of the team manager
-
-      - name: is_team_active
-        description: Boolean flag indicating if the team is currently active
-        tests:
-          - not_null
-
-      - name: hierarchy_level
-        description: Numeric value (1-10) indicating the depth of the team in the organizational hierarchy
-        tests:
-          - not_null
-          - accepted_values:
-              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-
-      # Level 1 (Top level) information
-      - name: lvl_1_team_name
-        description: Name of the level 1 (top level) team in the hierarchy
-
-      - name: lvl_1_team_manager_name
-        description: Name of the level 1 team manager
-
-      - name: lvl_1_team_manager_employee_id
-        description: Employee ID of the level 1 team manager
-
-      - name: lvl_1_team_code
-        description: Code of the level 1 team
-
-      - name: lvl_1_team_id
-        description: ID of the level 1 team
-
-      # Level 2 information
-      - name: lvl_2_team_name
-        description: Name of the level 2 team in the hierarchy
-
-      - name: lvl_2_team_manager_name
-        description: Name of the level 2 team manager
-
-      - name: lvl_2_team_manager_employee_id
-        description: Employee ID of the level 2 team manager
-
-      - name: lvl_2_team_code
-        description: Code of the level 2 team
-
-      - name: lvl_2_team_id
-        description: ID of the level 2 team
-
-      # Level 3 information
-      - name: lvl_3_team_name
-        description: Name of the level 3 team in the hierarchy
-
-      - name: lvl_3_team_manager_name
-        description: Name of the level 3 team manager
-
-      - name: lvl_3_team_manager_employee_id
-        description: Employee ID of the level 3 team manager
-
-      - name: lvl_3_team_code
-        description: Code of the level 3 team
-
-      - name: lvl_3_team_id
-        description: ID of the level 3 team
-
-      # Level 4 information
-      - name: lvl_4_team_name
-        description: Name of the level 4 team in the hierarchy
-
-      - name: lvl_4_team_manager_name
-        description: Name of the level 4 team manager
-
-      - name: lvl_4_team_manager_employee_id
-        description: Employee ID of the level 4 team manager
-
-      - name: lvl_4_team_code
-        description: Code of the level 4 team
-
-      - name: lvl_4_team_id
-        description: ID of the level 4 team
-
-      # Level 5 information
-      - name: lvl_5_team_name
-        description: Name of the level 5 team in the hierarchy
-
-      - name: lvl_5_team_manager_name
-        description: Name of the level 5 team manager
-
-      - name: lvl_5_team_manager_employee_id
-        description: Employee ID of the level 5 team manager
-
-      - name: lvl_5_team_code
-        description: Code of the level 5 team
-
-      - name: lvl_5_team_id
-        description: ID of the level 5 team
-
-      # Level 6 information
-      - name: lvl_6_team_name
-        description: Name of the level 6 team in the hierarchy
-
-      - name: lvl_6_team_manager_name
-        description: Name of the level 6 team manager
-
-      - name: lvl_6_team_manager_employee_id
-        description: Employee ID of the level 6 team manager
-
-      - name: lvl_6_team_code
-        description: Code of the level 6 team
-
-      - name: lvl_6_team_id
-        description: ID of the level 6 team
-
-      # Level 7 information
-      - name: lvl_7_team_name
-        description: Name of the level 7 team in the hierarchy
-
-      - name: lvl_7_team_manager_name
-        description: Name of the level 7 team manager
-
-      - name: lvl_7_team_manager_employee_id
-        description: Employee ID of the level 7 team manager
-
-      - name: lvl_7_team_code
-        description: Code of the level 7 team
-
-      - name: lvl_7_team_id
-        description: ID of the level 7 team
-
-      # Level 8 information
-      - name: lvl_8_team_name
-        description: Name of the level 8 team in the hierarchy
-
-      - name: lvl_8_team_manager_name
-        description: Name of the level 8 team manager
-
-      - name: lvl_8_team_manager_employee_id
-        description: Employee ID of the level 8 team manager
-
-      - name: lvl_8_team_code
-        description: Code of the level 8 team
-
-      - name: lvl_8_team_id
-        description: ID of the level 8 team
-
-      # Level 9 information
-      - name: lvl_9_team_name
-        description: Name of the level 9 team in the hierarchy
-
-      - name: lvl_9_team_manager_name
-        description: Name of the level 9 team manager
-
-      - name: lvl_9_team_manager_employee_id
-        description: Employee ID of the level 9 team manager
-
-      - name: lvl_9_team_code
-        description: Code of the level 9 team
-
-      - name: lvl_9_team_id
-        description: ID of the level 9 team
-
-      # Level 10 information
-      - name: lvl_10_team_name
-        description: Name of the level 10 team in the hierarchy
-
-      - name: lvl_10_team_manager_name
-        description: Name of the level 10 team manager
-
-      - name: lvl_10_team_manager_employee_id
-        description: Employee ID of the level 10 team manager
-
-      - name: lvl_10_team_code
-        description: Code of the level 10 team
-
-      - name: lvl_10_team_id
-        description: ID of the level 10 team
-
-
-    
+      - name: report_date
+        description: '{{ doc("report_date") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: trial_pk
+        description: The primary key for the trial if the add-on is part of a trial
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: assignable_feature_set
+        description: '{{ doc("assignable_feature_set") }}'
+      - name: license_users
+        description: '{{ doc("license_user_count") }}'
+      - name: billable_users
+        description: '{{ doc("billable_user_count") }}'

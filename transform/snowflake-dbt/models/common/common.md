@@ -88,7 +88,7 @@ The Customer Account Management business process can be found in the [handbook](
 
 The grain of the table is the SalesForce Account, also referred to as `DIM_CRM_ACCOUNT_ID`.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -119,10 +119,15 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 {% enddocs %}
 
+{% enddocs %}
 
+{% docs dim_crm_opportunity_daily_snapshot %}
+This model contains a snapshot for each day for a given opportunity. The grain is crm_opportunity_snapshot_id which is a combination of dim_crm_opportunity and the snapshot date. 
+
+{% enddocs %}
 
 {% docs dim_crm_opportunity_deal %}
-Contains information on sales opportunities related to deal size and category.
+Contains information on sales opportunities related to deal size and category, creating a dimension table with unique combinations of CRM opportunity deal fields.
 
 {% enddocs %}
 
@@ -139,13 +144,11 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% docs dim_crm_opportunity_partner %}
 
-Contains information about partners that assisted in either bringing in or closing an opportunity.
-
+Contains information about partners that assisted in either bringing in or closing an opportunity, creating a dimension table with unique combinations of CRM opportunity partner fields.
 {% enddocs %}
 
 {% docs dim_crm_opportunity_source_and_path %}
-Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
-
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source, creating a dimension table with unique combinations of CRM opportunity source and path fields.
 {% enddocs %}
 
 {% docs dim_crm_person %}
@@ -181,7 +184,7 @@ Data comes from [Zuora Documentation](https://www.zuora.com/developer/api-refere
 
 The grain of the table is the Zuora Account.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -233,7 +236,7 @@ Data comes from [Zuora Documentation](https://www.zuora.com/developer/api-refere
 
 The grain of the table is the Product Rate Plan Charge.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -244,7 +247,7 @@ Data comes from [Zuora Documentation](https://www.zuora.com/developer/api-refere
 
 The grain of the table is the Product Tier Name.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -255,7 +258,7 @@ Data comes from [Gitlab Postgres db](https://gitlab.com/gitlab-org/gitlab/-/blob
 
 The grain of the table is the Project ID.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -296,7 +299,7 @@ Data comes from [Zuora Documentation](https://www.zuora.com/developer/api-refere
 
 The grain of the table is the version of a Zuora subscription.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -305,7 +308,7 @@ Dimensional table representing both calendar year and fiscal year date details.
 
 The grain of the table is a calendar day.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -335,7 +338,7 @@ The Customer Account Management business process can be found in the [handbook](
 
 The grain of the table is the SalesForce Account, also referred to as `DIM_CRM_ACCOUNT_ID`.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -390,7 +393,7 @@ The invoicing to customers business process can be found in the [handbook](https
 
 Data comes from [Zuora Documentation](https://knowledgecenter.zuora.com/Billing/Reporting_and_Analytics/D_Data_Sources_and_Exports/C_Data_Source_Reference/Invoice_Item_Data_Source).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -461,7 +464,7 @@ Rate Plan Charges are created as part of the Quote Creation business process and
 
 Data comes from [Zuora Documentation](https://www.zuora.com/developer/api-reference/#tag/Rate-Plan-Charges).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -470,7 +473,7 @@ Dimensional table representing the best email address for GitLab employees from 
 
 The grain of the table is a GitLab.com user_id.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -480,7 +483,7 @@ Dimensional table representing the best email address for GitLab team members fr
 
 The grain of the table is a Ops.GitLab.Net user_id.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -491,7 +494,7 @@ The grain of the table is a major_minor_version.
 
 Additional information can be found on the [GitLab Releases](https://about.gitlab.com/releases/categories/releases/) page.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -502,7 +505,7 @@ The grain of the table is a major_minor_version.
 
 Additional information can be found on the [GitLab Releases](https://about.gitlab.com/releases/categories/releases/) page.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -513,7 +516,7 @@ The grain of the table is the major, minor and patch version together with the a
 
 Additional information specific to the GitLab Releases can be found in the following [page](https://about.gitlab.com/releases/categories/releases/).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -587,7 +590,7 @@ Namespaces from the `namespace_snapshots_monthly_all` CTE that are not present i
 
 It also adds two additional columns which aren't calculated in the UI, which are `limit_based_plan` and `status_based_plan` which are independent of whether there aren't projects with `shared_runners_enabled` inside the namespaces and only take into account how many minutes have been used from the monthly quota based in the plan of the namespace.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -596,7 +599,7 @@ This table builds on the set of all Zuora subscriptions that are associated with
 
 The data from this table will be used to create a mart table (`mart_product_usage_wave_1_3_metrics_latest`) for Gainsight Customer Product Insights.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -605,7 +608,7 @@ This table builds on the set of all Zuora subscriptions that are associated with
 
 The data from this table will be used to create a mart table (`mart_saas_product_usage_monthly`) for Gainsight Customer Product Insights.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 **Note**: This model DOES NOT include data from SaaS Dedicated instances, as the grain of the data is different (namespace_id vs instance_id). From a data perspective, SaaS Dedicated, is more closely related to Self-Managed data.
 
@@ -614,7 +617,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 {% docs fct_event_valid %}
 
 **Description:** Atomic level GitLab.com usage event data with only valid events
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_pk
@@ -641,7 +644,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 {% docs fct_event %}
 
 **Description:** Atomic level GitLab.com usage event data
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 - Atomic (lowest grain) data
 
 **Data Grain:**
@@ -654,7 +657,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 - None - this model does not contain any business logic
 
 **Other Comments:**
-- The `fct_event` table is built directly from the [prep_event lineage](https://gitlab-data.gitlab.io/analytics/#!/model/model.gitlab_snowflake.prep_event) which brings all of the different types of events together. A handbook page on this table can be found [here](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-product-events-data/) .
+- The `fct_event` table is built directly from the [prep_event lineage](https://gitlab-data.gitlab.io/analytics/#!/model/model.gitlab_snowflake.prep_event) which brings all of the different types of events together. A handbook page on this table can be found [here](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-product-events-data/) .
 - Note about the `action` event: This "event" captures everything from the [Events API](https://docs.gitlab.com/ee/api/events.html) - issue comments, MRs created, etc. While the `action` event is mapped to the Manage stage, the events included actually span multiple stages (plan, create, etc), which is why this is used for UMAU. Be mindful of the impact of including `action` during stage adoption analysis.
 
 {% enddocs %}
@@ -678,7 +681,7 @@ This table has the exact same grain as the `fct_event_user_daily` table, but it 
 {% docs fct_event_user_daily %}
 
 **Description:** GitLab.com usage event data for valid events, grouped by date, user, ultimate parent namespace, and event name
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_date
@@ -708,7 +711,7 @@ This table has the exact same grain as the `fct_event_user_daily` table, but it 
 {% docs fct_event_namespace_daily %}
 
 **Description:** GitLab.com usage event data for valid events, grouped by date, event name, and ultimate parent namespace
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_date
@@ -737,7 +740,7 @@ This table has the exact same grain as the `fct_event_user_daily` table, but it 
 {% docs fct_usage_ping_metric_all_time %}
 Factual table on the grain of an individual metric received as part of a usage ping payload.  This model specifically includes only metrics that represent usage over the entire lifetime of the instance.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -745,7 +748,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 
 Self-managed EE instances send [Seat Link](https://docs.gitlab.com/ee/subscriptions/self_managed/#seat-link) usage data to [CustomerDot](https://gitlab.com/gitlab-org/customers-gitlab-com) on a daily basis. This information includes a count of active users and a maximum count of users historically in order to assist the [true up process](https://docs.gitlab.com/ee/subscriptions/self_managed/#users-over-license). Counts are reported from the last day of the month for historical months, and the most recent `reported_date` for the current month. Additional details can be found in [this doc](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/staging/doc/reconciliations.md).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -758,7 +761,7 @@ Since this table reports at the top level namespace grain, aggregation of the in
 
 For the purpose of this table, all child namespaces under a top level namespace with unlimited storage are also assumed to have unlimited storage. Also, storage sizes are converted to MiB and GiB in this table because these are the values being reported under the hood, even though on a project page storage is reported as "MB" or "GB".
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -777,7 +780,7 @@ Dimension table providing instance type for a given UUID/HostName pair or Namesp
 {% docs dim_instances %}
 Dimension that contains statistical data for instances from usage ping data
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -909,7 +912,7 @@ Dimensional table representing Zuora quotes and associated metadata.
 
 The grain of the table is a quote_id.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -919,7 +922,7 @@ Dimensional table representing generated licenses and associated metadata.
 
 The grain of the table is a license_id.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -1133,7 +1136,7 @@ The grain of the table is the `dim_locality_id` and the `valid_from` date filed.
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1184,7 +1187,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 | 2022-05-01 | 3000 |
 
 **Other Comments:**
-- More information on how to set these values on the [Product Manager Toolkit handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/product-manager-toolkit.html#how-to-show-dynamic-targets-from-pi-yaml-files)
+- More information on how to set these values on the [Product Manager Toolkit handbook page](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/xmau-analysis/product-manager-toolkit.html#how-to-show-dynamic-targets-from-pi-yaml-files)
 
 {% enddocs %}
 
@@ -1218,7 +1221,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1256,7 +1259,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1294,7 +1297,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1327,7 +1330,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1533,7 +1536,7 @@ The grain of this table is `hostname` per `dim_instance_id(uuid)` per `dim_subsc
 
 The data from this table will be used to create a mart tables -  `mart_product_usage_paid_user_metrics_monthly` and `mart_product_usage_wave_1_3_metrics_monthly_diff` for Gainsight Customer Product Insights.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -1593,7 +1596,7 @@ This table unions the sets of all Self-Managed and SaaS **free users**. The data
 
 The grain of this table is namespace || uuid-hostname per month.
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 
 {% enddocs %}
@@ -1818,74 +1821,6 @@ This model only includes structured events implemented for experiments. Experime
 
 {% enddocs %}
 
-{% docs fct_behavior_structured_event_without_assignment %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
-{% docs fct_behavior_structured_event_without_assignment_190 %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events** for the **last 190 days**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model only includes structured events for the last 190 days
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
-{% docs fct_behavior_structured_event_without_assignment_400 %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events** for the **last 400 days**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model only includes structured events for the last 400 days
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
 {% docs fct_behavior_structured_event_redis_hll_counters %}
 
 **Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events related to redis hll metrics.
@@ -1922,9 +1857,9 @@ The model ties out 100% to mart_arr with the below 3 exceptions:
 
 1. The model removes subscriptions with data quality problems in the subscription_name_slugify field that is used for the subscription lineage. These were 5 subscriptions at the time of model creation and they do not have a material impact on the model insights.
 
-1. The model removes Storage product charges. The model is intended to focus on the paid plan tiers only.
+2. The model removes Storage product charges. The model is intended to focus on the paid plan tiers only.
 
-1. At the time of model creation, there were 23 subscriptions that were part of lineages where subscriptions in the lineage roll up to different Salesforce ultimate parent accounts. All of the ARR for these subscriptions is in the model; however, the model rolls up the ARR for these subscriptions to the ultimate parent account of the oldest subscription in the lineage. This results in these 23 parent accounts not tieing out 100% to mart_arr.
+3. At the time of model creation, there were 23 subscriptions that were part of lineages where subscriptions in the lineage roll up to different Salesforce ultimate parent accounts. All of the ARR for these subscriptions is in the model; however, the model rolls up the ARR for these subscriptions to the ultimate parent account of the oldest subscription in the lineage. This results in these 23 parent accounts not tieing out 100% to mart_arr.
 
 Model Caveat:
 
@@ -2120,11 +2055,9 @@ This table aggregates key sales metrics and attributes from the actuals table to
 
 {% enddocs %}
 
-{% docs fct_targets_actuals_7th_day_weekly_snapshot %}
+{% docs fct_targets_actuals_daily_snapshot %}
 
-Derived fact table from `fct_crm_opportunity_daily_snapshot` and `fct_sales_funnel_target_daily`. This fct table simplifies tracking sales performance by showing targets and actuals combined, every seven days within a quarter.
-
-It combines daily targets, daily actuals along with the total quarterly targets and actuals. This model includes both the numerator and denominator for calculating coverage throughout a quarter
+Derived fact table from `fct_crm_opportunity_daily_snapshot` and `fct_sales_funnel_target_pivoted`. This fct table simplifies tracking sales performance by showing targets and actuals combined.
 
 {% enddocs %}
 
@@ -2138,6 +2071,12 @@ The grain of this table is one row per pto_uuid per absence_date per dim_team_me
 {% docs fct_team_member_history %}
 
 Contains the team members' employment history.
+
+{% enddocs %}
+
+{% docs fct_team_member_org_history %}
+
+Contains the team member's history for department, division, cost center, entity, and employee type.
 
 {% enddocs %}
 
@@ -2174,5 +2113,13 @@ Dimension table representing each Partner Category. Partner Category is derived 
 {% docs fct_gcp_billing_line_item %}
 
 GCP billing line items with credits
+
+{% enddocs %}
+
+{% docs fct_license_utilization %}
+
+This fact model consolidates license and billable user data from multiple sources including Zuora, 
+Seat Link, Service Ping, GitLab.com add-on assignments, and GitLab.com subscriptions. It provides 
+a unified view of license utilization across all GitLab deployment types and product features.
 
 {% enddocs %}

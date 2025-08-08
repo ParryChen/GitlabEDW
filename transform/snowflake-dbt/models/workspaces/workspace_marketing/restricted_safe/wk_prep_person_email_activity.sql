@@ -221,6 +221,54 @@ levelup_emails AS (
   SELECT *
   FROM levelup_unsubscribe
 ),
+mailgun_unsubscribe AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Unsubscribe'        AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+    END                 AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'unsubscribed'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
+mailgun_delivered AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Delivered'          AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'delivered'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
+mailgun_failed AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Failed'             AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'failed'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
 -- ), iterable_emails AS (
 
 --     SELECT
@@ -248,14 +296,14 @@ zendesk_emails AS (
     'Send'                                         AS email_activity_type,
     zendesk_tickets_source.requester_id            AS zendesk_person_id,
     zendesk_tickets_source.ticket_id               AS email_activity_id,
-    zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
+    zendesk_tickets_source.created_at::DATE        AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
     user.email                                     AS from_email,
     requester.email                                AS zendesk_email_address
-  FROM {{ ref('zendesk_tickets_source') }}
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS user
+  FROM {{ ref('zendesk_fivetran_ticket_source') }} AS zendesk_tickets_source
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS user
     ON zendesk_tickets_source.assignee_id = user.user_id
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS requester
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
 -- qualtrics_emails AS (
@@ -382,7 +430,16 @@ gainsight_emails AS (
   SELECT * FROM gainsight_unsubscribes
 
 ),
--- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, and zendesk_emails are up until here 
+
+mailgun_emails AS
+(
+    SELECT * FROM mailgun_unsubscribe
+    UNION ALL
+    SELECT * FROM mailgun_delivered
+    UNION ALL
+    SELECT * FROM mailgun_failed
+),
+-- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, mailgun_emails,levelup_emails and zendesk_emails are up until here 
 
 combined_emails AS (
   -- Handling Marketo separately since it's the largest
@@ -424,6 +481,12 @@ combined_emails AS (
         email_activity_type,
         activity_date
       FROM levelup_emails
+      UNION ALL
+      SELECT
+        source_system,
+        email_activity_type,
+        activity_date
+      FROM mailgun_emails
     -- UNION ALL
     -- SELECT
     --     source_system,
@@ -449,7 +512,7 @@ final AS (
     combined_emails.source_system,
     combined_emails.email_activity_type,
     combined_emails.activity_date,
-    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address) AS person_email_address,
+    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address,mailgun_emails.mailgun_email_address) AS person_email_address,
     marketo_emails.dim_marketo_person_id,
     marketo_emails.email_activity_id                                                                                                                                                                            AS marketo_email_activity_id,
     gainsight_emails.gainsight_person_id,
@@ -487,6 +550,10 @@ final AS (
     ON combined_emails.source_system = levelup_emails.source_system
       AND combined_emails.email_activity_type = levelup_emails.email_activity_type
       AND combined_emails.activity_date = levelup_emails.activity_date
+  LEFT JOIN mailgun_emails
+    ON combined_emails.source_system = mailgun_emails.source_system
+      AND combined_emails.email_activity_type = mailgun_emails.email_activity_type
+      AND combined_emails.activity_date = mailgun_emails.activity_date
 )
 
 SELECT *

@@ -101,6 +101,7 @@ calculated AS (
     IFF(DATE_TRUNC('month', last_day_of_fiscal_year) = date_actual, TRUE, FALSE)            AS is_first_day_of_last_month_of_fiscal_year,
     DATEADD('day', 7, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa,
     DATEADD('day', 4, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa_fifth,
+    DATEADD('day', 3, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa_fourth,
     DATEADD('day', 44, DATEADD('month', 1, first_day_of_month))                             AS snapshot_date_billings,
     COUNT(date_actual) OVER (PARTITION BY first_day_of_month)                               AS days_in_month_count,
     COUNT(date_actual) OVER (PARTITION BY fiscal_quarter_name_fy)                           AS days_in_fiscal_quarter_count,
@@ -137,7 +138,9 @@ calculated AS (
       WHEN business_day_of_quarter = 3 
         THEN 1 
       ELSE 0 
-    END                                                                                     AS is_third_business_day_of_fiscal_quarter
+    END                                                                                     AS is_third_business_day_of_fiscal_quarter,
+    IFF(DATE_TRUNC('week', date_actual) = DATE_TRUNC('week',DATEADD('day',-7,CURRENT_DATE)), 
+      TRUE, FALSE)                                                                          AS is_last_week_from_current_date
 
   FROM date_spine
 
@@ -159,7 +162,8 @@ current_date_information AS (
     week_of_fiscal_quarter            AS current_week_of_fiscal_quarter,
     day_of_month                      AS current_day_of_month,
     day_of_fiscal_quarter             AS current_day_of_fiscal_quarter,
-    day_of_fiscal_year                AS current_day_of_fiscal_year
+    day_of_fiscal_year                AS current_day_of_fiscal_year,
+    days_in_fiscal_quarter_count      AS current_days_in_fiscal_quarter_count
 
   FROM calculated
   WHERE CURRENT_DATE = date_actual
@@ -214,6 +218,7 @@ final AS (
     calculated.is_first_day_of_last_month_of_fiscal_year,
     calculated.snapshot_date_fpa,
     calculated.snapshot_date_fpa_fifth,
+    calculated.snapshot_date_fpa_fourth,
     calculated.snapshot_date_billings,
     calculated.days_in_month_count,
     calculated.days_in_fiscal_quarter_count,
@@ -224,6 +229,7 @@ final AS (
     calculated.is_first_day_of_fiscal_quarter_week,
     calculated.days_until_last_day_of_month,
     calculated.is_third_business_day_of_fiscal_quarter,
+    calculated.is_last_week_from_current_date,
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,
@@ -235,6 +241,7 @@ final AS (
     current_date_information.current_fiscal_quarter_name_fy,
     current_date_information.current_first_day_of_month,
     current_date_information.current_first_day_of_fiscal_quarter,
+    current_date_information.current_days_in_fiscal_quarter_count,
     current_date_information.current_day_of_month,
     current_date_information.current_day_of_fiscal_quarter,
     current_date_information.current_day_of_fiscal_year,
@@ -246,7 +253,9 @@ final AS (
     DATEDIFF('months', calculated.first_day_of_month, current_date_information.current_first_day_of_month)                                 AS fiscal_months_ago,
     ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_quarter, current_date_information.current_first_day_of_fiscal_quarter) / 3, 0) AS fiscal_quarters_ago,
     ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago,
-    IFF(calculated.date_actual = CURRENT_DATE, 1,0)                                                                                        AS is_current_date
+    IFF(calculated.date_actual = CURRENT_DATE, 1,0)                                                                                        AS is_current_date,
+    IFF(date_actual BETWEEN DATEADD('day',-7,current_first_day_of_fiscal_quarter) 
+      AND DATEADD('day',-1,current_first_day_of_fiscal_quarter), TRUE, FALSE)                                                              AS is_last_week_of_prior_quarter
 
   FROM calculated
   CROSS JOIN current_date_information

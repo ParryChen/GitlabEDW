@@ -27,6 +27,19 @@ SELECT
   gsc_pseudonymized_user_id                                                                                         AS gsc_pseudonymized_user_id,
   page_urlhost                                                                                                      AS page_url_host,
   app_id                                                                                                            AS app_id,
+  /* Deployment type:
+
+    - Dedicated: Check app_id suffix first as it's the most specific identifier
+    - SM: Check app_id suffix or Self-Managed delivery type 
+    - GitLab.com: Default for remaining SaaS instances or specific instance ID
+
+    This order helps avoid misclassifying Dedicated instances as GitLab.com
+  */
+  CASE  
+    WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
+    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
+    WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
+  END                                                                                                               AS deployment_type,
   domain_sessionid                                                                                                  AS session_id,
   lc_targeturl                                                                                                      AS link_click_target_url,
   NULLIF(lc_elementid,'')                                                                                           AS link_click_element_id,
@@ -87,7 +100,6 @@ SELECT
   dvce_type                                                                                                         AS device_type,
   -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
   IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                        AS is_device_mobile,
-  refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,
   refr_urlscheme                                                                                                    AS referrer_url_scheme,
@@ -221,7 +233,10 @@ SELECT
   resolution_strategies                                                                                             AS resolution_strategies,
   total_tokens                                                                                                      AS total_tokens,
   model_provider                                                                                                    AS model_provider,
-  feature_enablement_type                                                                                           AS feature_enablement_type
+  feature_enablement_type                                                                                           AS feature_enablement_type,
+  unique_instance_id                                                                                                AS unique_instance_id,
+  ultimate_parent_namespace_id                                                                                      AS dim_ultimate_parent_namespace_id,
+  user_type                                                                                                         AS user_type
 FROM unioned_view
 
 {% endmacro %}

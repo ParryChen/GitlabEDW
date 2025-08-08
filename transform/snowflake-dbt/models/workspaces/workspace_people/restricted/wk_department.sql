@@ -53,21 +53,19 @@ SELECT
     WHEN department IN ('Enablement', 'Field Ops - Child')
       THEN 'Field Operations'
     WHEN department = 'Development'
-      THEN 'Core Development'
-    WHEN department IN ('Quality', 'Platforms')
+      THEN 'DevOps Engineering'
+    WHEN department IN ('Quality', 'Internal Infrastructure (inactive)')
       THEN 'Internal Infrastructure'
     WHEN department = 'Infrastructure'
-      THEN 'Infrastructure Platforms'
+      THEN 'Platforms Engineering'
     WHEN department = 'Incubation Engineering'
-      THEN 'Sec & Monetization'
-    WHEN department = 'Expansion'
-      THEN 'Sec & Monetization'      
+      THEN 'Sec Engineering'
     WHEN department = 'Assigned Support Engineer'
       THEN 'ASE'
     WHEN department = 'Product Management'
-      THEN 'Product Leadership'
+      THEN 'Office of CPO'
     WHEN department = 'Product Monetization'
-      THEN 'Monetization'
+      THEN 'Monetization & Analytics'
     WHEN department = 'UX'
       THEN 'UX Research'
     WHEN department = 'Marketing Strategy and Analytics'
@@ -89,9 +87,17 @@ SELECT
     ELSE department
   END AS modified_department,
   CASE
-    WHEN department IN ('Commercial Sales', 'Enterprise Sales')
-      THEN 'Y'
-      ELSE 'N'
+  WHEN modified_department IN ('Commercial Sales', 'Enterprise Sales', 'PubSec - FED', 'PubSec - SLED') 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Commercial' 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Enterprise'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Direct Sales -%'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Global Digital -%'
+    THEN 'Y'
+  ELSE 'N'
   END AS is_quota_carrying,
   is_active,
   current_timestamp AS last_updated

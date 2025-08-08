@@ -136,6 +136,9 @@ WITH parse_keystone AS (
     SELECT '/presentation_' UNION ALL
     SELECT '/whitepaper_' UNION ALL
     SELECT '/thesource-pf_' UNION ALL
+    SELECT '/casestudy_' UNION ALL
+    SELECT '/solutionbrief_' UNION ALL
+    SELECT '/video_' UNION ALL
 
     SELECT '/ebook-' UNION ALL
     SELECT '/report-' UNION ALL 
@@ -145,7 +148,10 @@ WITH parse_keystone AS (
     SELECT '/blog-'      UNION ALL
     SELECT '/presentation-' UNION ALL
     SELECT '/whitepaper-' UNION ALL
-    SELECT '/thesource-pf-'
+    SELECT '/thesource-pf-' UNION ALL
+    SELECT '/casestudy-' UNION ALL
+    SELECT '/solutionbrief-' UNION ALL
+    SELECT '/video-'
 
 ), offline_content_type as (
     SELECT '_ebook_' as search_string UNION ALL
@@ -156,8 +162,23 @@ WITH parse_keystone AS (
     SELECT '_blog_' UNION ALL
     SELECT '_presentation_' UNION ALL
     SELECT '_whitepaper_' UNION ALL
-    SELECT '_thesource-pf_' 
+    SELECT '_thesource-pf_' UNION ALL
+    SELECT '_casestudy_' UNION ALL
+    SELECT '_solutionbrief_' UNION ALL
+    SELECT '_video_' UNION ALL
 
+    SELECT '_ebook-' UNION ALL
+    SELECT '_report-' UNION ALL 
+    SELECT '_onepager-' UNION ALL
+    SELECT '_comparison-' UNION ALL
+    SELECT '_assessment-' UNION ALL
+    SELECT '_blog-' UNION ALL
+    SELECT '_presentation-' UNION ALL
+    SELECT '_whitepaper-' UNION ALL
+    SELECT '_thesource-pf-' UNION ALL
+    SELECT '_casestudy-' UNION ALL
+    SELECT '_solutionbrief-' UNION ALL
+    SELECT '_video-'
 
 ), content_languages as (
     SELECT '-fr-fr-' as search_language UNION ALL
@@ -312,3 +333,4 @@ WITH parse_keystone AS (
 SELECT *
 FROM combined_model
 WHERE content_name IS NOT NULL
+QUALIFY ROW_NUMBER () OVER (PARTITION BY dim_crm_touchpoint_id ORDER BY content_name,type ) = 1

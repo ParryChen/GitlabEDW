@@ -75,7 +75,7 @@ open_pipeline AS (
     ON opportunity_snapshot_base.close_date= close_date.date_actual
   WHERE
     -- filtering only relevant opportunities for coverage reporting
-    snapshot_date_normalised_180_days >=-92
+    snapshot_date_normalised_180_days >= -180
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
@@ -219,16 +219,31 @@ final AS (
     hierarchy.crm_user_role_level_1                                                                        AS report_role_level_1,
     hierarchy.crm_user_role_level_2                                                                        AS report_role_level_2,
     hierarchy.crm_user_role_level_3                                                                        AS report_role_level_3,
+    hierarchy.crm_user_geo                                                                                 AS report_geo,
+    hierarchy.crm_user_region                                                                              AS report_region,
+    hierarchy.crm_user_sales_segment                                                                       AS report_segment,
+    hierarchy.crm_user_geo_pubsec_segment                                                                  AS report_geo_pubsec_segment,
 
     dim_date.day_of_fiscal_quarter                                                                         AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_quarter_normalised                                                              AS snapshot_day_of_fiscal_quarter_normalised,
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
     today_date.current_day_of_fiscal_quarter_normalised,                                           
     DATEDIFF('quarter', today_date.current_first_day_of_fiscal_quarter, first_day_of_close_fiscal_quarter) AS quarter_diff_current_and_close,
     
-    -- This field facilitates the calculation of coverage for future quarters in Tableau
+    -- The following fields facilitate the calculation of coverage for future quarters in Tableau
+    -- latest normalized day in NQ: keeping the name `future_quarters_current_date_normalised_180_days` due to Tableau workbook dependencies
+    LAST_VALUE(
+      CASE
+        WHEN base.snapshot_date_normalised_180_days BETWEEN -92 AND 90
+        THEN base.snapshot_date_normalised_180_days
+        ELSE NULL
+      END IGNORE NULLS
+    ) OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+
+    -- latest normalized day in NQ+1
     LAST_VALUE(base.snapshot_date_normalised_180_days) 
-      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
+      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS nq_plus1_current_date_normalised_180_days,
 
     -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
     FIRST_VALUE(base.snapshot_date_normalised_180_days) 
@@ -293,7 +308,7 @@ final AS (
     ON today_date.date_actual = CURRENT_DATE()  
   LEFT JOIN hierarchy
     ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk  
-  {{ dbt_utils.group_by(n=18) }}
+  {{ dbt_utils.group_by(n=23) }}
 
 )
 

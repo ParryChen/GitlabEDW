@@ -12,24 +12,12 @@
     ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
     ('dim_crm_command_plan', 'dim_crm_command_plan'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
-    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal')
-]) }}
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
+]) }},
 
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-)
-  
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-)
-
-, dates_fields_for_opportunities AS (
+dates_fields_for_opportunities AS (
 
   {{ get_opportunity_date_fields() }}
 
@@ -100,6 +88,7 @@
       dim_crm_opportunity_deal.deal_group,
       dim_crm_opportunity_deal.deal_size,
       dim_crm_opportunity_deal.calculated_deal_size,
+      dim_crm_opportunity_deal.deal_size_bucket,
       dim_crm_opportunity_partner.dr_partner_engagement,
       dim_crm_opportunity_deal.deal_path_engagement,
       dim_crm_opportunity.forecast_category_name,
