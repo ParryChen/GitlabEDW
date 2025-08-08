@@ -1,91 +1,118 @@
--- new meetings set
-with  meetings_set_prep AS (
-    SELECT DISTINCT
+{{ config(
+    tags=["mnpi_exception"]
+) }}
 
-        DATE(DATEADD('hour',4,CREATEDDATE)) as created_date,
-        id as task_id,
-        accountid,
-        DATE(DATEADD('hour',4,ACTIVITYDATE)) as activity_date,
-        ASSIGNED_TO_ROLE__C,
-        OWNERID,
-        h.DIM_CRM_USER_HIERARCHY_SK
-    FROM raw.salesforce_v2_stitch.task
-    LEFT JOIN common.dim_crm_user AS u
-        ON task.OWNERID = u.dim_crm_user_id
-    LEFT JOIN prod.COMMON.DIM_CRM_USER_HIERARCHY h
-        ON task.ASSIGNED_TO_ROLE__C = h.CRM_USER_ROLE_NAME
-    WHERE STATUS IN ('Completed','Open')
-    AND TYPE IN ('Customer Onsite','Exec Alignment','Meeting')
-    -- AND DATE(CREATEDDATE) = '2025-07-08'
-    -- AND ACTIVITYDATE >= '2025-06-24'
-    AND DATE(CREATEDDATE) >= '2024-02-01'
-    AND subject NOT ILIKE '%cadence%'
-      AND subject NOT ILIKE '%cancelled%'
-      AND subject NOT ILIKE '%canceled%'
-      AND subject NOT ILIKE '%cancel%'
-      AND subject NOT ILIKE '%weekly%'
-      AND subject NOT ILIKE '%bi-weekly%'
-      AND subject NOT ILIKE '%working session%'
-      AND subject NOT ILIKE '%daily%'
-      AND subject NOT ILIKE '%monthly%'
-      AND subject NOT ILIKE '%internal%'
-      AND subject NOT ILIKE '%office hours%'
-      AND subject NOT ILIKE '%check up%'
-      AND subject NOT ILIKE '%fortnightly%')
-    -- ORDER BY USER_NAME, SUBJECT
+{{ simple_cte([
+    ('dim_crm_account_daily_snapshot', 'restricted_safe_common.dim_crm_account_daily_snapshot'),
+    ('dim_crm_user', 'dim_crm_user'),
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('dim_date', 'dim_date'),
+    ('sfdc_task', 'raw.salesforce_v2_stitch.task')
+]) }}
+
+, meetings_set_prep AS (
+
+    SELECT DISTINCT
+        DATE(DATEADD('hour', 4, sfdc_task.createddate)) AS created_date,
+        sfdc_task.id AS task_id,
+        sfdc_task.accountid,
+        DATE(DATEADD('hour', 4, sfdc_task.activitydate)) AS activity_date,
+        sfdc_task.assigned_to_role__c,
+        sfdc_task.ownerid,
+        dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+    FROM sfdc_task
+    LEFT JOIN dim_crm_user 
+        ON sfdc_task.ownerid = dim_crm_user.dim_crm_user_id
+    LEFT JOIN dim_crm_user_hierarchy 
+        ON sfdc_task.assigned_to_role__c = dim_crm_user_hierarchy.crm_user_role_name
+    WHERE sfdc_task.status IN ('Completed', 'Open')
+        AND sfdc_task.type IN ('Customer Onsite', 'Exec Alignment', 'Meeting')
+        AND DATE(sfdc_task.createddate) >= '2024-02-01'
+        AND sfdc_task.subject NOT ILIKE '%cadence%'
+        AND sfdc_task.subject NOT ILIKE '%cancelled%'
+        AND sfdc_task.subject NOT ILIKE '%canceled%'
+        AND sfdc_task.subject NOT ILIKE '%cancel%'
+        AND sfdc_task.subject NOT ILIKE '%weekly%'
+        AND sfdc_task.subject NOT ILIKE '%bi-weekly%'
+        AND sfdc_task.subject NOT ILIKE '%working session%'
+        AND sfdc_task.subject NOT ILIKE '%daily%'
+        AND sfdc_task.subject NOT ILIKE '%monthly%'
+        AND sfdc_task.subject NOT ILIKE '%internal%'
+        AND sfdc_task.subject NOT ILIKE '%office hours%'
+        AND sfdc_task.subject NOT ILIKE '%check up%'
+        AND sfdc_task.subject NOT ILIKE '%fortnightly%'
+
+)
 
 , meetings_set AS (
+
     SELECT
-        created_date as date_actual,
-        FISCAL_QUARTER_NAME_FY,
-        FISCAL_YEAR,
-        DIM_CRM_USER_HIERARCHY_SK,
-        COUNT(DISTINCT task_id) AS meetings_set,
+        meetings_set_prep.created_date AS date_actual,
+        dim_date.fiscal_quarter_name_fy,
+        dim_date.fiscal_year,
+        meetings_set_prep.dim_crm_user_hierarchy_sk,
+        COUNT(DISTINCT meetings_set_prep.task_id) AS meetings_set,
         NULL AS meetings_completed
-    FROM restricted_safe_common.dim_crm_account_daily_snapshot AS acc --needed for FO filter (imperfect)
-    LEFT JOIN meetings_set_prep as activity
-    ON acc.dim_crm_account_id = activity.accountid
-        AND acc.dim_crm_user_id = activity.ownerid
-    LEFT JOIN prod.COMMON.DIM_DATE
-    ON activity.created_date = dim_date.DATE_ACTUAL
-    WHERE acc.carr_account_family < 200 --fo filter
-        AND acc.snapshot_date = activity.created_date -- fo filter
-    GROUP BY 1,2,3,4 )
+    FROM dim_crm_account_daily_snapshot 
+    LEFT JOIN meetings_set_prep 
+        ON dim_crm_account_daily_snapshot.dim_crm_account_id = meetings_set_prep.accountid
+        AND dim_crm_account_daily_snapshot.dim_crm_user_id = meetings_set_prep.ownerid
+    LEFT JOIN dim_date
+        ON meetings_set_prep.created_date = dim_date.date_actual
+    WHERE dim_crm_account_daily_snapshot.carr_account_family < 200 -- fo filter
+        AND dim_crm_account_daily_snapshot.snapshot_date = meetings_set_prep.created_date -- fo filter
+    GROUP BY 1, 2, 3, 4
+
+)
 
 , meetings_completed_prep AS (
+
     SELECT
-      accountid,
-      ownerid,
-      DATE(DATEADD('hour',4,activitydate))       AS activity_date,
-      CASE WHEN type = 'Meeting' THEN 1 END      AS mtgs --if starts with 001, this is the associated account id (should match account id column); if starts with 006 this is the associated opp id
-    FROM raw.salesforce_v2_stitch.task AS activity
-    LEFT JOIN common.dim_date AS d
-    ON DATE(activity.activitydate) = d.date_actual
-    WHERE createdbyid = '005PL000003q1O6YAI'
-    AND type = 'Meeting'
-    AND (status = 'Completed' OR (DATE(activity.activitydate) <= d.current_date_actual AND LOWER(subject) NOT LIKE '%cancel%') AND LOWER(subject) NOT LIKE '%stc weekly success%')
-    AND d.first_day_of_fiscal_year = d.current_first_day_of_fiscal_year
+        sfdc_task.accountid,
+        sfdc_task.ownerid,
+        DATE(DATEADD('hour', 4, sfdc_task.activitydate)) AS activity_date,
+        CASE 
+            WHEN sfdc_task.type = 'Meeting' THEN 1 
+        END AS mtgs
+    FROM sfdc_task
+    LEFT JOIN dim_date 
+        ON DATE(sfdc_task.activitydate) = dim_date.date_actual
+    WHERE sfdc_task.createdbyid = '005PL000003q1O6YAI'
+        AND sfdc_task.type = 'Meeting'
+        AND (
+            sfdc_task.status = 'Completed' 
+            OR (
+                DATE(sfdc_task.activitydate) <= dim_date.current_date_actual 
+                AND LOWER(sfdc_task.subject) NOT LIKE '%cancel%'
+            )
+        )
+        AND LOWER(sfdc_task.subject) NOT LIKE '%stc weekly success%'
+        AND dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year
+
 )
 
 , meetings_completed AS (
-SELECT
-    activity_date as date_actual,
-    FISCAL_QUARTER_NAME_FY,
-    fiscal_year,
-    u.DIM_CRM_USER_HIERARCHY_SK,
-    NULL AS meetings_set,
-    SUM(activity.mtgs)         AS meetings_completed
-FROM restricted_safe_common.dim_crm_account_daily_snapshot AS acc
-LEFT JOIN meetings_completed_prep AS activity
-ON acc.dim_crm_account_id = activity.accountid
-       AND acc.dim_crm_user_id = activity.ownerid
-LEFT JOIN common.dim_crm_user AS u
-ON acc.dim_crm_user_id = u.dim_crm_user_id
-LEFT JOIN common.dim_date AS d
-ON activity.activity_date = d.date_actual
-WHERE acc.carr_account_family < 200
-AND acc.snapshot_date = activity.activity_date
-GROUP BY ALL)
+
+    SELECT
+        meetings_completed_prep.activity_date AS date_actual,
+        dim_date.fiscal_quarter_name_fy,
+        dim_date.fiscal_year,
+        dim_crm_user.dim_crm_user_hierarchy_sk,
+        NULL AS meetings_set,
+        SUM(meetings_completed_prep.mtgs) AS meetings_completed
+    FROM dim_crm_account_daily_snapshot 
+    LEFT JOIN meetings_completed_prep 
+        ON dim_crm_account_daily_snapshot.dim_crm_account_id = meetings_completed_prep.accountid
+        AND dim_crm_account_daily_snapshot.dim_crm_user_id = meetings_completed_prep.ownerid
+    LEFT JOIN dim_crm_user 
+        ON dim_crm_account_daily_snapshot.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    LEFT JOIN dim_date 
+        ON meetings_completed_prep.activity_date = dim_date.date_actual
+    WHERE dim_crm_account_daily_snapshot.carr_account_family < 200
+        AND dim_crm_account_daily_snapshot.snapshot_date = meetings_completed_prep.activity_date
+    GROUP BY ALL
+
+)
 
 , unioned AS (
 
@@ -95,30 +122,44 @@ GROUP BY ALL)
     UNION ALL
 
     SELECT *
-    FROM meetings_completed )
+    FROM meetings_completed
 
-,final AS (
-SELECT
-    unioned.DATE_ACTUAL                                                                                AS activity_date,
-    DATEADD('day',-7,CURRENT_DATE)  AS one_week_ago_date,
-    IFF(DATE_TRUNC('week', unioned.DATE_ACTUAL) = DATE_TRUNC('week', CURRENT_DATE), TRUE, FALSE)       AS is_past_week_flag,
-    dim_date.IS_LAST_WEEK_FROM_CURRENT_DATE as is_last_week_flag,
-    dim_date.IS_LAST_WEEK_OF_PRIOR_QUARTER,
-    unioned.FISCAL_QUARTER_NAME_FY,
-    dim_date.FIRST_DAY_OF_FISCAL_QUARTER,
-    unioned.FISCAL_YEAR,
-    dim_date.FIRST_DAY_OF_FISCAL_YEAR,
-    CRM_USER_ROLE_LEVEL_1,
-    CRM_USER_ROLE_LEVEL_2,
-    CRM_USER_ROLE_LEVEL_3,
-    SUM(meetings_completed) as meetings_completed,
-    SUM(meetings_set) as meetings_set
-FROM unioned
-FULL OUTER JOIN prod.COMMON.DIM_CRM_USER_HIERARCHY
-ON unioned.DIM_CRM_USER_HIERARCHY_SK = DIM_CRM_USER_HIERARCHY.DIM_CRM_USER_HIERARCHY_SK
-LEFT JOIN PROD.COMMON.DIM_DATE
-ON unioned.date_actual = dim_date.date_actual
-GROUP BY ALL)
+)
 
-SELECT *
-FROM final
+, final AS (
+
+    SELECT
+        unioned.date_actual AS activity_date,
+        DATEADD('day', -7, CURRENT_DATE) AS one_week_ago_date,
+        IFF(
+            DATE_TRUNC('week', unioned.date_actual) = DATE_TRUNC('week', CURRENT_DATE), 
+            TRUE, 
+            FALSE
+        ) AS is_past_week_flag,
+        dim_date.is_last_week_from_current_date AS is_last_week_flag,
+        dim_date.is_last_week_of_prior_quarter,
+        unioned.fiscal_quarter_name_fy,
+        dim_date.first_day_of_fiscal_quarter,
+        unioned.fiscal_year,
+        dim_date.first_day_of_fiscal_year,
+        dim_crm_user_hierarchy.crm_user_role_level_1,
+        dim_crm_user_hierarchy.crm_user_role_level_2,
+        dim_crm_user_hierarchy.crm_user_role_level_3,
+        SUM(unioned.meetings_completed) AS meetings_completed,
+        SUM(unioned.meetings_set) AS meetings_set
+    FROM unioned
+    FULL OUTER JOIN dim_crm_user_hierarchy
+        ON unioned.dim_crm_user_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+    LEFT JOIN dim_date
+        ON unioned.date_actual = dim_date.date_actual
+    GROUP BY ALL
+
+)
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@user",
+    updated_by="@user", 
+    created_date="2025-01-08",
+    updated_date="2025-01-08"
+) }}
