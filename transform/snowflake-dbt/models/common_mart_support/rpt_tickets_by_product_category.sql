@@ -1,16 +1,9 @@
 {% set excluded_issue_labels = [
-  'group::authentication',
-  'group::authentication and authorization [deprecated]',
-  'group::authorization',
-  'authentication',
-  'trials',
-  'duo enterprise trials - gitlab.com',
-  'duo pro trials - gitlab.com',
-  'duo pro trials - self managed',
-  'ultimate trials for premium customers',
-  'gitlab free',
-  'free user priority',
-  'free user'
+  'group::authentication', 'group::authentication and authorization [deprecated]',
+  'group::authorization', 'authentication','trials',
+  'duo enterprise trials - gitlab.com', 'duo pro trials - gitlab.com',
+  'duo pro trials - self managed', 'ultimate trials for premium customers',
+  'gitlab free', 'free user priority', 'free user', 'automation:bot-authored'
 ] %}
 
 {% set core_devops_patterns_string = "
