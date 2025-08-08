@@ -39,6 +39,9 @@ models:
   - name: rpt_gtm_scaffold
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
 
+  - name: rpt_pushed_pipe
+    description: A report table that looks at all of the pipeline that is open and projected to close in the same quarter, as of the beginning of each quarter. It then tracks what happens to these opportunities throughout the quarter (specifically looking to see how many push the close date to a future quarter). Sometimes opportunities get deleted before the end of the quarter (ex. debooking), and so this table includes an opp-day spine with all of the opportunities on each day of the quarter, so we have a full picture of what our starting pipeline was on day 1 of the quarter.
+
   - name: rpt_stage_progression
     description: '{{ doc("rpt_stage_progression") }}' 
     columns: 
