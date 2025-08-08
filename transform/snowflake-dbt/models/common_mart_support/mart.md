@@ -38,3 +38,17 @@ productivity with precise time-based analysis for support operations management.
 - Support engineer mapping from dim_support_user (GitLab email domains only)
 
 {% enddocs %}
+
+{% docs rpt_doc_hb_tags %}
+
+This report analyzes Zendesk support tickets that are tagged with document or handbook related tags.
+
+The model identifies support tickets that have tags starting with 'doc_' or containing 'hb_' (handbook), then provides analysis of tag usage patterns. This helps understand which documentation topics generate the most support requests and how documentation is used in ticket operations.
+
+Key filters applied:
+- Only tickets with tags starting with 'doc_' 
+- Only tickets with tags containing 'hb_' 
+- Includes count of tickets per tag
+- Provides list of specific ticket IDs for each tag
+
+{% enddocs %}
