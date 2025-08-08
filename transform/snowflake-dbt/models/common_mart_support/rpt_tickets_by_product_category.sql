@@ -84,7 +84,6 @@
   ('dim_namespace', 'dim_namespace')
 ]) }},
 
-
 -- Extract GitLab issue references from support ticket tags
 ticket_issue_tags AS (
 
@@ -124,7 +123,6 @@ ticket_issue_tags AS (
     )
 
 ),
-
 -- Filter to only tickets with valid issue references
 tickets_with_valid_issues AS (
 
@@ -135,7 +133,6 @@ tickets_with_valid_issues AS (
   FROM ticket_issue_tags
   WHERE issue_iid IS NOT NULL
 ),
-
 -- Get only the issues referenced by support tickets
 relevant_issues AS (
 
@@ -161,7 +158,6 @@ relevant_issues AS (
   ])
 
 ),
-
 -- Get namespace data only for the issues we need
 relevant_namespaces AS (
 
@@ -177,7 +173,6 @@ relevant_namespaces AS (
   )
 
 ),
-
 -- Parse labels from the filtered issues to extract group and section information
 issue_labels_parsed AS (
 
@@ -251,7 +246,6 @@ final_report AS (
       COALESCE(zendesk_fivetran_ticket_source.ticket_subject, ''), ' ', 
       COALESCE(zendesk_fivetran_ticket_source.ticket_description, ''))
     )                                                                                                           AS ticket_subject_and_description,
-    
     -- Boolean flags for each product category (can overlap)
     IFF(ticket_subject_and_description LIKE ANY ({{ core_devops_patterns_string }}), TRUE, FALSE)               AS is_core_devops,
     IFF(ticket_subject_and_description LIKE ANY ({{ ai_patterns_string }}), TRUE, FALSE)                        AS is_ai,
@@ -259,7 +253,6 @@ final_report AS (
     IFF(ticket_subject_and_description LIKE ANY ({{ platforms_infrastructure_patterns_string }}), TRUE, FALSE)  AS is_platforms_and_infrastructure,
     IFF(ticket_subject_and_description LIKE ANY ({{ security_patterns_string }}), TRUE, FALSE)                  AS is_security,
     IFF(ticket_subject_and_description LIKE ANY ({{ other_patterns_string }}), TRUE, FALSE)                     AS is_other_product_area
-    
   FROM fct_support_ticket 
   LEFT JOIN zendesk_fivetran_ticket_source 
     ON fct_support_ticket.dim_support_ticket_id = zendesk_fivetran_ticket_source.ticket_id
@@ -270,7 +263,6 @@ final_report AS (
   LEFT JOIN issue_labels_parsed issue_labels_parsed
     ON tickets_with_valid_issues.issue_iid = issue_labels_parsed.issue_internal_id 
     AND COALESCE(tickets_with_valid_issues.project_id_from_tag, issue_labels_parsed.dim_project_sk) = issue_labels_parsed.dim_project_sk
-  -- Join namespace data using the pre-filtered set
   LEFT JOIN relevant_namespaces 
     ON issue_labels_parsed.ultimate_parent_namespace_id = relevant_namespaces.ultimate_parent_namespace_id
 
