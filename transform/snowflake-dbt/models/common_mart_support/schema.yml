@@ -59,3 +59,18 @@ models:
         description: Date when this issue was most recently mentioned in a customer support ticket
       - name: project_path
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
+  - name: rpt_doc_hb_tags
+    description: "{{ doc('rpt_doc_hb_tags') }}"
+    columns:
+      - name: doc_or_hb_tag
+        description: Name of the document or handbook tag from Zendesk tickets
+        tests:
+          - not_null
+      - name: total_tickets
+        description: Total number of tickets that have this tag applied
+        tests:
+          - not_null
+      - name: ticket_ids
+        description: Comma-separated list of ticket IDs that have this tag
+
+
