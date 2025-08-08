@@ -201,13 +201,16 @@ issue_labels_parsed AS (
         WHEN label_value.value::STRING LIKE 'group::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'group::(.+)', 1, 1, 'i', 1)
     END)                                                                              AS issue_group,
-    
     -- Extract section from labels (format: "section::section_name") 
     MAX(CASE 
         WHEN label_value.value::STRING LIKE 'section::%' 
         THEN REGEXP_SUBSTR(label_value.value::STRING, 'section::(.+)', 1, 1, 'i', 1)
     END)                                                                              AS issue_section,
-    
+    -- Extract customer priority from labels 
+    MAX(CASE 
+        WHEN label_value.value::STRING LIKE 'customer priority::%' 
+        THEN REGEXP_SUBSTR(label_value.value::STRING, 'customer priority::(.+)', 1, 1, 'i', 1)
+    END)                                                                              AS customer_priority_label,
     -- Extract all categories and combine them
     LISTAGG(
         CASE 
@@ -215,7 +218,6 @@ issue_labels_parsed AS (
             THEN REGEXP_SUBSTR(label_value.value::STRING, 'category:(.+)', 1, 1, 'i', 1)
         END, ', '
     ) WITHIN GROUP (ORDER BY label_value.value::STRING)                               AS issue_category
-    
   FROM relevant_issues ,
   LATERAL FLATTEN(relevant_issues.labels) AS label_value
   GROUP BY 
@@ -244,6 +246,7 @@ final_report AS (
     issue_labels_parsed.issue_group,
     issue_labels_parsed.issue_section,
     issue_labels_parsed.issue_category,
+    issue_labels_parsed.customer_priority_label,
 
     -- GitLab plan fields
     relevant_namespaces.gitlab_plan_is_paid,
@@ -289,6 +292,7 @@ SELECT
   issue_group,
   issue_section,
   issue_category,
+  customer_priority_label,
   ticket_created_at,
   gitlab_plan_is_paid,
   gitlab_plan_title,
