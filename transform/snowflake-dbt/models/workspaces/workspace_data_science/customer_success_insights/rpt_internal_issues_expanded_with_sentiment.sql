@@ -54,13 +54,6 @@ SELECT DISTINCT(noteable_id) AS noteable_id
  
 ),  internal_notes_alltime_comment_level AS (
 
-sentiment_scores AS (
-
-  SELECT *,
-    issue_id::number as issue_id
-  FROM PROD.workspace_data_science.internal_issues_with_sentiment_scores
-)
-
 SELECT noteable_id AS noteable_id,
        note_id AS note_id,
        MAX(note) AS comment_content,
@@ -77,7 +70,19 @@ SELECT noteable_id AS noteable_id,
      AND note_author_id NOT IN (SELECT DISTINCT(dim_user_id) FROM PROD.COMMON.DIM_USER WHERE (user_type LIKE '%Bot%') OR (user_name LIKE 'gitlab%' AND user_name LIKE '%bot' AND user_type != 'Human') OR (notification_email_domain = 'noreply.gitlab.com'))
     AND note NOT LIKE '%This message was generated automatically%' --removes approx 300 comments
 GROUP BY noteable_id, note_id
- )
+
+ ), sentiment_scores AS (
+
+  SELECT  
+
+      issue_id AS issue_id, 
+      sentiment AS sentiment,
+      sentiment_score AS sentiment_score, 
+      sentiment_summary AS sentiment_summary,
+      score_date AS score_date 
+  FROM PROD.workspace_data_science.internal_issues_with_sentiment_scores
+)
+
 --final features
 
 SELECT DISTINCT
