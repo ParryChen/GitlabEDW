@@ -12,6 +12,7 @@ SELECT issue_id AS issue_id,
        MAX(crm_account_arr) AS crm_account_arr,
        MAX(product_group) AS product_group,
        MAX(product_category) AS product_category,
+       MAX(product_stage) AS product_stage,
        MAX(issue_epic_created_date) AS issue_epic_created_date
     FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_CRM_ACCOUNT_ISSUE_EPIC
     GROUP BY issue_id
