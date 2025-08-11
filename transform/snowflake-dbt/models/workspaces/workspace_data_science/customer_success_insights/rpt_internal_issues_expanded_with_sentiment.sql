@@ -106,8 +106,49 @@ SELECT DISTINCT
     DATEDIFF(days, issues.issue_created_at, '{reference_dt}'::DATE) AS days_since_created,
     DATEDIFF(days, issues.issue_closed_at, '{reference_dt}'::DATE) AS days_since_closed,
     DATEDIFF(days, issues.issue_updated_at, '{reference_dt}'::DATE) AS days_since_updated,
-    epics.product_category AS product_area,
     epics.product_group AS product_group,
+    epics.product_category AS product_category,
+    epics.product_stage AS product_stage,
+    CASE 
+    -- Core DevOps
+    WHEN epics.product_group IN ('environments', 'container registry', 'package registry', 'ci platform', 'hosted runners', 'pipeline authoring', 'pipeline execution', 'runner', 'code creation', 'code review', 'editor extensions', 'remote development', 'source code', 'knowledge', 'optimize', 'product planning', 'project management') 
+         OR epics.product_category IN ('auto_devops', 'continuous_delivery', 'deployment_management', 'environment_management', 'feature_flags', 'infrastructure_as_code', 'release_orchestration', 'container_registry', 'virtual_registry', 'dependency_firewall', 'package_registry', 'helm_chart_registry', 'ci_scaling', 'hosted_runners', 'pipeline_composition', 'ci_variables', 'component_catalog', 'continuous_integration', 'merge_trains', 'code_testing', 'review_apps', 'job_artifacts', 'pipeline_reports', 'runner', 'fleet_visibility', 'code_suggestions', 'code_review_workflow', 'gitlab_cli', 'editor_extensions', 'web_ide', 'workspaces', 'source_code_management', 'wiki', 'pages', 'text_editors', 'markdown', 'value_stream_management', 'dora_metrics', 'devops_reports', 'portfolio_management', 'okr_management', 'design_management', 'requirements_management', 'quality_management', 'team_planning', 'service_desk')
+         OR epics.product_stage IN ('deploy', 'package', 'verify', 'create', 'plan') 
+    THEN 'Core DevOps'
+    
+    -- AI
+    WHEN epics.product_group IN ('ai framework', 'ai model validation', 'custom models', 'duo chat', 'duo workflow', 'dataops', 'mlops') 
+         OR epics.product_category IN ('ai_abstraction_layer', 'ai_evaluation', 'ai_research', 'model_personalization', 'self-hosted_models', 'duo_chat', 'duo_workflow', 'dataops', 'mlops', 'ai_agents')
+         OR epics.product_stage IN ('ai-powered', 'modelops')
+    THEN 'AI'
+    
+    -- Monetization
+    WHEN epics.product_group IN ('fulfillment platform', 'provision', 'subscription management', 'utilization', 'acquisition', 'activation') 
+         OR epics.product_category IN ('fulfillment_infradev', 'customersdot_and_quote_to_cash_integrations', 'fulfillment_internal_admin_tooling', 'plan_provisioning', 'add-on_provisioning', 'user_management', 'subscription_management', 'consumables_cost_management', 'seat_cost_management', 'acquisition', 'onboarding', 'activation')
+         OR epics.product_stage IN ('fulfillment', 'growth')
+    THEN 'Monetization'
+    
+    -- Platforms & Infrastructure
+    WHEN epics.product_group IN ('database frameworks', 'database operations', 'durability', 'git', 'gitaly', 'developer tooling', 'development analytics', 'engineering productivity', 'feature readiness', 'performance enablement', 'test governance', 'environment automation', 'switchboard', 'us public sector services', 'framework', 'gitlab build', 'gitlab deploy', 'gitlab release', 'self managed', 'cloud connector', 'foundations', 'observability', 'ops', 'runway', 'cells infrastructure', 'geo', 'organizations') 
+         OR epics.product_category IN ('database', 'backup_restore', 'redis', 'sidekiq', 'git', 'gitaly', 'dedicated', 'switchboard', 'pubsec_services', 'delivery', 'build', 'omnibus_package', 'cloud_native_installation', 'cloud_connector', 'rate_limiting', 'error_budgets', 'infra_cost_data', 'capacity_planning', 'scalability', 'runway', 'cell', 'geo_replication', 'disaster_recovery', 'groups_and_projects', 'organization')
+         OR epics.product_stage IN ('data access', 'developer experience', 'gitlab dedicated', 'gitlab delivery', 'production engineering', 'tenant scale')
+    THEN 'Platforms & Infrastructure'
+    
+    -- Security
+    WHEN epics.product_group IN ('composition analysis', 'dynamic analysis', 'secret detection', 'static analysis', 'vulnerability research', 'security infrastructure', 'security insights', 'security platform management', 'security policies', 'authentication', 'authorization', 'compliance', 'pipeline security') 
+         OR epics.product_category IN ('software_composition_analysis', 'container_scanning', 'dynamic_application_security_testing', 'fuzz_testing', 'api_security', 'attack_emulation', 'secret_detection', 'static_application_security_testing', 'code_quality', 'advisory_database', 'vulnerability_management', 'dependency_management', 'security_testing_configuration', 'security_asset_inventories', 'security_testing_integrations', 'security_policy_management', 'system_access', 'user_profile', 'permissions', 'instance_resiliency', 'insider_threat', 'audit_events', 'compliance_management', 'release_evidence', 'sscs', 'artifact_security', 'secrets_management')
+         OR epics.product_stage IN ('application security testing', 'security risk management', 'software supply chain security')
+    THEN 'Security'
+    
+    -- Other - explicitly handle known "Other" mappings
+    WHEN epics.product_group IN ('mobile devops', 'contributor success', 'infrastructure', 'technical writing', 'analytics instrumentation', 'platform insights', 'design system', 'global search', 'import and integrate', 'personal productivity', 'ux paper cuts')
+         OR epics.product_category IN ('mobile_devops', 'service_ping', 'application_instrumentation', 'custom_dashboards_foundation', 'observability', 'product_analytics', 'incident_management', 'on_call_schedule_management', 'design_system', 'global_search', 'code_search', 'api', 'integrations', 'webhooks', 'importers', 'internationalization', 'navigation', 'settings', 'notifications')
+         OR epics.product_stage IN ('mobile', 'unlisted stage', 'monitor', 'foundations')
+    THEN 'Other'
+    
+    -- Default to 'Other' for everything else (including NULLs)
+    ELSE 'Other'
+END AS product_area,
     epics.customer_cnt AS customer_cnt,
     epics.upvote_count AS number_of_upvotes,
     COUNT(DISTINCT note_id) AS cnt_comments,
