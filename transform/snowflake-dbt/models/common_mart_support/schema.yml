@@ -61,8 +61,8 @@ models:
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
 
 
-  - name: rpt_tickets_by_product_category
-    description: '{{ doc("rpt_tickets_by_product_category") }}'
+  - name: rpt_support_tickets_with_issues_by_product_category
+    description: '{{ doc("rpt_support_tickets_with_issues_by_product_category") }}'
     columns:
       - name: dim_support_ticket_id
         description: Unique identifier per Zendesk ticket.

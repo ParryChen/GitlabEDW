@@ -13,7 +13,7 @@ Key filters applied:
 
 {% enddocs %}
 
-{% docs rpt_tickets_by_product_category %}
+{% docs rpt_support_tickets_with_issues_by_product_category %}
 
 This model categorizes support tickets by GitLab product areas based on linked GitLab issues and ticket content analysis. 
 It identifies which product domains (Core DevOps, AI, Security, Platforms & Infrastructure, Monetization, and Other) are 
