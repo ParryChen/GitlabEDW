@@ -8,7 +8,9 @@ WITH source AS (
         importance              as importance,
         grouping                as score_group,
         insights                as insights,
-        model_version           as model_version,
+        run_id::VARCHAR                        as run_id,
+        model_version::VARCHAR(50)             as model_version,
+        sub_model::VARCHAR                     as sub_model,
         uploaded_at::TIMESTAMP  as uploaded_at
     FROM {{ source('data_science', 'ptpt_scores') }}
 )
