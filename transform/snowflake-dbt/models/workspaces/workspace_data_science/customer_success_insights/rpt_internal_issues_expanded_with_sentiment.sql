@@ -45,9 +45,9 @@ SELECT DISTINCT(noteable_id) AS noteable_id
               LEFT(internal_notes.note, 4) = '<!--'
             )
     AND
-    (note_created_at >= DATEADD('{period_type}', -'{lookback_period}', '{created_dt}'::DATE)
+    (note_created_at >= DATEADD('MONTH', -6, CURRENT_DATE())
     OR
-    note_updated_at >= DATEADD('{period_type}', -'{lookback_period}', '{updated_dt}'::DATE)
+    note_updated_at >= DATEADD('MONTH', -6, CURRENT_DATE())
     )
      AND note_author_id NOT IN (2741139, 1786152)  -- bots for overdue issues and adding labels
      AND note_author_id NOT IN (SELECT DISTINCT(dim_user_id) FROM PROD.COMMON.DIM_USER WHERE (user_type LIKE '%Bot%') OR (user_name LIKE 'gitlab%' AND user_name LIKE '%bot' AND user_type != 'Human') OR (notification_email_domain = 'noreply.gitlab.com'))
