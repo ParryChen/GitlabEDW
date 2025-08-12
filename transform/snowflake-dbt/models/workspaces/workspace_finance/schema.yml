@@ -319,7 +319,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -347,7 +348,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: is_myb
         description: MYB = Multi-Year Booking. This boolean flag identifies if a subscription is booked for more than one year. This can either be by having a term greater than 12 months or having a linked subscription.
       - name: is_myb_with_multi_subs
@@ -385,7 +387,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -413,7 +416,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -534,7 +538,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Complete', 'Executing']
+              arguments:
+                values: ['Complete', 'Executing']
       - name: order_status
         data_tests:
           - not_null:
@@ -836,7 +841,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -864,7 +870,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: is_myb
         description: MYB = Multi-Year Booking. This boolean flag identifies if a subscription is booked for more than one year. This can either be by having a term greater than 12 months or having a linked subscription.
       - name: is_myb_with_multi_subs
@@ -902,7 +909,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -930,7 +938,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -1077,7 +1086,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['CreateSubscription', 'RenewSubscription', 'AddProduct', 'RemoveProduct', 'CancelSubscription', 'UpdateProduct', 'OwnerTransfer', 'TermsAndConditions']
+              arguments:
+                values: ['CreateSubscription', 'RenewSubscription', 'AddProduct', 'RemoveProduct', 'CancelSubscription', 'UpdateProduct', 'OwnerTransfer', 'TermsAndConditions']
       - name: order_action_sequence
       - name: is_auto_renew
       - name: cancellation_policy
@@ -1117,7 +1127,8 @@ models:
               config:
                 severity: warn
           - accepted_values:
-              values: ['Complete', 'Executing']
+              arguments:
+                values: ['Complete', 'Executing']
       - name: order_status
         data_tests:
           - not_null:
@@ -1262,9 +1273,10 @@ models:
     description: a model containing actual values for the yearly items. The model contains both SAFE and MNPI data.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - yearly_name
-            - quarter
+          arguments:
+            combination_of_columns:
+              - yearly_name
+              - quarter
     columns:
       - name: yearly_name
         description: name of the yearly item
@@ -1281,9 +1293,10 @@ models:
     description: a model containing both yearlies targets and actuals values. The model contains both SAFE and MNPI data.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - yearly_name
-            - quarter
+          arguments:
+            combination_of_columns:
+              - yearly_name
+              - quarter
     columns:
       - name: yearly_name
         description: name of the yearly item - not_null

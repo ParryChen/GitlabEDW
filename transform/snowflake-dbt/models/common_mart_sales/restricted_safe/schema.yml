@@ -1404,8 +1404,9 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('fct_crm_opportunity_daily_snapshot')
-              field: crm_opportunity_snapshot_id
+              arguments:
+                to: ref('fct_crm_opportunity_daily_snapshot')
+                field: crm_opportunity_snapshot_id
         config:
           tags: ["tdf"]
       - name: dim_crm_opportunity_id
@@ -1775,9 +1776,9 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('fct_targets_actuals_daily_snapshot')
-              field: targets_actuals_daily_snapshot_pk
-
+              arguments:
+                to: ref('fct_targets_actuals_daily_snapshot')
+                field: targets_actuals_daily_snapshot_pk
   - name: mart_crm_opportunity_daily_snapshot_aggregate
     description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model.
     columns:
@@ -1786,9 +1787,9 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('fct_crm_opportunity_daily_snapshot_aggregate')
-              field: opportunity_daily_snapshot_aggregate_pk
-
+              arguments:
+                to: ref('fct_crm_opportunity_daily_snapshot_aggregate')
+                field: opportunity_daily_snapshot_aggregate_pk
   - name: mart_arr_discount
     description: '{{ doc("mart_arr_discount") }}'
     columns:
@@ -1834,18 +1835,21 @@ models:
       - name: programmatic_discount
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: -0.00005
-              max_value: 1
+              arguments:
+                min_value: -0.00005
+                max_value: 1
       - name: discount_end_user
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: discount_overall
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: opportunity_name
       - name: report_geo_updated
       - name: report_area

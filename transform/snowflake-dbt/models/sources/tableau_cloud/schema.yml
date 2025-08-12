@@ -5,9 +5,10 @@ models:
     description: "{{ doc('tableau_cloud_events') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - site_luid
-            - event_id
+          arguments:
+            combination_of_columns:
+              - site_luid
+              - event_id
     columns:
       - name: site_luid
         data_tests:
@@ -43,10 +44,11 @@ models:
     description: "{{ doc('tableau_cloud_groups') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - site_luid
-            - group_luid
-            - user_luid
+          arguments:
+            combination_of_columns:
+              - site_luid
+              - group_luid
+              - user_luid
     columns:
       - name: site_luid
         data_tests:
@@ -67,12 +69,13 @@ models:
     description: "{{ doc('tableau_cloud_permissions') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - site_luid
-            - grantee_luid
-            - item_luid
-            - capability_type
-            - permission_value
+          arguments:
+            combination_of_columns:
+              - site_luid
+              - grantee_luid
+              - item_luid
+              - capability_type
+              - permission_value
     config:
       meta:
         column:
@@ -111,9 +114,10 @@ models:
     description: "{{ doc('tableau_cloud_site_content') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - site_luid
-            - item_luid
+          arguments:
+            combination_of_columns:
+              - site_luid
+              - item_luid
     columns:
       - name: created_at
       - name: data_source_content_type
@@ -171,9 +175,10 @@ models:
     description: "{{ doc('tableau_cloud_users') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - site_luid
-            - user_luid
+          arguments:
+            combination_of_columns:
+              - site_luid
+              - user_luid
     columns:
       - name: site_luid
         data_tests:

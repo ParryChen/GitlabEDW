@@ -5,13 +5,14 @@ models:
     description: Data on each media buy and corresponding performance
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - media_buy_date
-            - region
-            - country
-            - campaign_name
-            - media_buy_name
-            - creative_name
+          arguments:
+            combination_of_columns:
+              - media_buy_date
+              - region
+              - country
+              - campaign_name
+              - media_buy_name
+              - creative_name
     columns:
       - name: media_buy_date
         data_tests:

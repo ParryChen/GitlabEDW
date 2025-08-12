@@ -69,7 +69,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_ops_labels_source
@@ -103,8 +104,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_ops_merge_requests_source
@@ -144,7 +145,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
 
         config:
           tags: ["tdf"]
@@ -219,6 +221,7 @@ models:
         description: This is the integer representation of a user's role, as it's stored in the database.
         data_tests:
           - accepted_values:
-              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
         config:
           tags: ["tdf"]

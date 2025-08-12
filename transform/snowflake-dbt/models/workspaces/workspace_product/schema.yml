@@ -293,10 +293,11 @@ models:
       namespaces as additional context. The identifiers in this table have a many-to-many relationship.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ultimate_parent_namespace_id
-            - gitlab_global_user_id
-            - workflow_id
+          arguments:
+            combination_of_columns:
+              - ultimate_parent_namespace_id
+              - gitlab_global_user_id
+              - workflow_id
     columns:
       - name: workflow_id
         description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
@@ -313,8 +314,9 @@ models:
       Each row represents a single workflow with its metrics and attributes.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - workflow_id
+          arguments:
+            combination_of_columns:
+              - workflow_id
     columns:
       - name: workflow_id
         description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
@@ -369,7 +371,7 @@ models:
       - name: gsc_is_gitlab_team_member
         description: A user requesting an step in the workflow is a member of the GitLab.com namespace.
       - name: is_internal_usage_any
-        description: If namespace_is_internal or gsc_is_gitlab_team_member is TRUE, is_internal_usage_any is TRUE. Internal usage identified as either usage from a GitLab.com member or from a namesapce appearing on a list of internal namespaces. 
+        description: If namespace_is_internal or gsc_is_gitlab_team_member is TRUE, is_internal_usage_any is TRUE. Internal usage identified as either usage from a GitLab.com member or from a namesapce appearing on a list of internal namespaces.
 
   - name: wk_unify_ai_reporting
     description: '{{ doc("wk_unify_ai_reporting") }}'

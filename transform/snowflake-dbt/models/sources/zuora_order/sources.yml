@@ -22,7 +22,8 @@ sources:
             description: Primary Key for orders
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
       - name: order_action
         identifier: orderaction
         description: '{{ doc("zuora_order_action_source") }}'
@@ -31,7 +32,8 @@ sources:
             description: Primary Key for order actions
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
     config:
       tags: ["tdf", "zuora"]
       freshness:

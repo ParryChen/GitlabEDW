@@ -769,7 +769,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
         config:
           tags: ["tdf"]
       - name: state
@@ -981,7 +982,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
         config:
           tags: ["tdf"]
       - name: duplicated_to_id
@@ -1140,7 +1142,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
 
         config:
           tags: ["tdf"]
@@ -1225,7 +1228,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Group', 'User', 'Project']
+              arguments:
+                values: ['Group', 'User', 'Project']
 
       - name: namespace_name
         description: '{{ doc("visibility_documentation") }}'
@@ -1835,7 +1839,8 @@ models:
       - name: add_on_name
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+              arguments:
+                values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
 
   - name: gitlab_dotcom_system_note_metadata_source
     description: Base model for Gitlab.com system_note_metadata
@@ -1924,7 +1929,8 @@ models:
         description: This is the integer representation of a user's role, as it's stored in the database.
         data_tests:
           - accepted_values:
-              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
 
         config:
           tags: ["tdf"]

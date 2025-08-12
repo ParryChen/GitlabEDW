@@ -25,9 +25,10 @@ models:
     description: A table derived from the account [warehouse_metering_history_source view](https://docs.snowflake.com/en/sql-reference/functions/warehouse_metering_history) in Snowflake.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - warehouse_metering_start_at
-            - warehouse_id
+          arguments:
+            combination_of_columns:
+              - warehouse_metering_start_at
+              - warehouse_id
     columns:
       - name: warehouse_metering_start_at
         description: '{{ doc("warehouse_metering_start_at") }}'
@@ -64,9 +65,10 @@ models:
     description: "This model contains information about Snowflake automatic clustering usage history. https://docs.snowflake.com/en/sql-reference/account-usage/automatic_clustering_history"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - clustering_start_at
-            - table_id
+          arguments:
+            combination_of_columns:
+              - clustering_start_at
+              - table_id
     columns:
       - name: clustering_start_at
         description: "Start of the specified time range"
@@ -95,28 +97,28 @@ models:
 
   - name: snowflake_cortex_functions_usage_history_source
     description: >
-      Source model for Snowflake Cortex functions usage history. This model captures data about 
-      Cortex AI function executions, including timing, resource usage, and token consumption.
+      Source model for Snowflake Cortex functions usage history. This model captures data about  Cortex AI function executions, including timing, resource usage, and token consumption.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - cortex_function_start_at
-            - cortex_function_name
-            - cortex_model_name
-            - warehouse_id
+          arguments:
+            combination_of_columns:
+              - cortex_function_start_at
+              - cortex_function_name
+              - cortex_model_name
+              - warehouse_id
     columns:
       - name: cortex_function_start_at
-        description: Timestamp when the Cortex function execution started        
+        description: Timestamp when the Cortex function execution started
       - name: cortex_function_end_at
-        description: Timestamp when the Cortex function execution completed        
+        description: Timestamp when the Cortex function execution completed
       - name: cortex_function_name
-        description: Name of the Cortex function that was executed        
+        description: Name of the Cortex function that was executed
       - name: cortex_model_name
-        description: Name of the AI model used by the Cortex function        
+        description: Name of the AI model used by the Cortex function
       - name: warehouse_id
-        description: ID of the warehouse that processed the Cortex function execution        
+        description: ID of the warehouse that processed the Cortex function execution
       - name: cortex_function_token_credits
-        description: Number of token credits consumed by the Cortex function execution        
+        description: Number of token credits consumed by the Cortex function execution
       - name: cortex_function_tokens
         description: Count of tokens processed during the Cortex function execution
 
@@ -127,13 +129,14 @@ models:
       and provides information about queries that use Cortex AI functions, including token usage and costs.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - query_id
-            - cortex_function_name
-            - cortex_model_name
+          arguments:
+            combination_of_columns:
+              - query_id
+              - cortex_function_name
+              - cortex_model_name
     columns:
       - name: query_id
-        description: Unique identifier for the query that used Cortex functions      
+        description: Unique identifier for the query that used Cortex functions
       - name: warehouse_id
         description: Identifier for the warehouse that executed the query
       - name: cortex_model_name

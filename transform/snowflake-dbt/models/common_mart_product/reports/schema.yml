@@ -1578,8 +1578,9 @@ models:
     description: '{{ doc("rpt_namespace_onboarding") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ultimate_parent_namespace_id
+          arguments:
+            combination_of_columns:
+              - ultimate_parent_namespace_id
     columns:
       - name: ultimate_parent_namespace_id
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
@@ -2193,12 +2194,14 @@ models:
     description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
     data_tests:
       - dbt_utils.expression_is_true:
-          expression: "distinct_users_whole_month >= distinct_users_last_28d_month"
+          arguments:
+            expression: "distinct_users_whole_month >= distinct_users_last_28d_month"
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - date_month
-            - ultimate_parent_namespace_id
-            - metrics_path
+          arguments:
+            combination_of_columns:
+              - date_month
+              - ultimate_parent_namespace_id
+              - metrics_path
     columns:
       - name: ultimate_parent_namespace_id
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
@@ -2312,9 +2315,10 @@ models:
     description: '{{ doc("rpt_product_usage_health_score_account_roll_up") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reporting_month
-            - dim_crm_account_id
+          arguments:
+            combination_of_columns:
+              - reporting_month
+              - dim_crm_account_id
     columns:
       - name: reporting_month
         description: '{{ doc("reporting_month") }}'

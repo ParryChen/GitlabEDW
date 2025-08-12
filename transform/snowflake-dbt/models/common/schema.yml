@@ -779,7 +779,8 @@ models:
       - name: number_of_emails
         data_tests:
           - accepted_values:
-              values: ['1']
+              arguments:
+                values: ['1']
 
   - name: dim_gitlab_dotcom_gitlab_emails
     description: '{{ doc("dim_gitlab_dotcom_gitlab_emails") }}'
@@ -877,7 +878,8 @@ models:
     description: '{{ doc("dim_installation") }}'
     data_tests:
       - dbt_utils.expression_is_true:
-          expression: "installation_creation_date > '2000-01-01' OR dim_installation_id = 'b6a2b5c51f1e36f6fcb8568319633808'"
+          arguments:
+            expression: "installation_creation_date > '2000-01-01' OR dim_installation_id = 'b6a2b5c51f1e36f6fcb8568319633808'"
     columns:
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
@@ -1732,7 +1734,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired']
         config:
           tags: ["tdf", "gainsight"]
       - name: namespace_name
@@ -1764,7 +1767,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
         config:
           tags: ["tdf", "gainsight"]
       - name: lineage
@@ -1953,21 +1957,23 @@ models:
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: time_decay_model_weight
         description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: data_driven_model_weight
         description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
-
+              arguments:
+                min_value: 0
+                max_value: 1
   - name: fct_crm_touchpoint
     description: '{{ doc("fct_crm_touchpoint") }}'
     columns:
@@ -1999,9 +2005,10 @@ models:
         description: the accountId from contacts and lean_data_matched_account from leads to join on dim_crm_account
         data_tests:
           - dbt_utils.relationships_where:
-              to: ref('dim_crm_account')
-              field: dim_crm_account_id
-              from_condition: GREATEST(IFNULL(lead_created_date, '1999-01-01'), IFNULL(contact_created_date, '1999-01-01')) <= DATEADD('day', -2, CURRENT_DATE)::DATE
+              arguments:
+                to: ref('dim_crm_account')
+                field: dim_crm_account_id
+                from_condition: GREATEST(IFNULL(lead_created_date, '1999-01-01'), IFNULL(contact_created_date, '1999-01-01')) <= DATEADD('day', -2, CURRENT_DATE)::DATE
         config:
           tags: ["tdf"]
       - name: mql_date_first
@@ -3655,9 +3662,10 @@ models:
     description: '{{ doc("dim_locality") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - locality
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - locality
+              - valid_from
     columns:
       - name: dim_locality_id
         description: The id derived from the locality that will be used to join with other tables.
@@ -7429,16 +7437,18 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_billing_account')
-              field: dim_billing_account_id
+              arguments:
+                to: ref('dim_billing_account')
+                field: dim_billing_account_id
         config:
           tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
-              to: ref('dim_crm_account')
-              field: dim_crm_account_id
+              arguments:
+                to: ref('dim_crm_account')
+                field: dim_crm_account_id
         config:
           tags: ["tdf"]
       - name: dim_subscription_id
@@ -7446,8 +7456,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_subscription')
-              field: dim_subscription_id
+              arguments:
+                to: ref('dim_subscription')
+                field: dim_subscription_id
         config:
           tags: ["tdf"]
       - name: dim_product_detail_id
@@ -7502,16 +7513,18 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_billing_account')
-              field: dim_billing_account_id
+              arguments:
+                to: ref('dim_billing_account')
+                field: dim_billing_account_id
         config:
           tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
-              to: ref('dim_crm_account')
-              field: dim_crm_account_id
+              arguments:
+                to: ref('dim_crm_account')
+                field: dim_crm_account_id
         config:
           tags: ["tdf"]
       - name: dim_subscription_id
@@ -7519,8 +7532,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_subscription')
-              field: dim_subscription_id
+              arguments:
+                to: ref('dim_subscription')
+                field: dim_subscription_id
         config:
           tags: ["tdf"]
       - name: dim_product_detail_id
@@ -7588,9 +7602,9 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('dim_quote')
-              field: dim_quote_id
-
+              arguments:
+                to: ref('dim_quote')
+                field: dim_quote_id
   - name: fct_revenue_contract_hold
     description: '{{ doc("fct_revenue_contract_hold") }}'
     columns:
@@ -7717,11 +7731,12 @@ models:
     description: '{{ doc("bdg_metrics_redis_events") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - metrics_path
-            - redis_event
-            - filter_label
-            - filter_property
+          arguments:
+            combination_of_columns:
+              - metrics_path
+              - redis_event
+              - filter_label
+              - filter_property
     columns:
       - name: is_health_scoring_metric
         description: '{{ doc("is_health_score_metric") }}'
@@ -10110,9 +10125,10 @@ models:
     description: '{{ doc("dim_team_member") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - valid_from
     columns:
       - name: employee_id
         description: Workday Employee Identification
@@ -10187,14 +10203,16 @@ models:
   - name: dim_team
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - team_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - team_id
+              - valid_from
     columns:
       - name: team_hierarchy_level
         data_tests:
           - accepted_values:
-              values: ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+              arguments:
+                values: ['1', '2', '3', '4', '5', '6', '7', '8', '9']
       - name: dim_team_sk
         data_tests:
           - not_null
@@ -10238,10 +10256,11 @@ models:
     description: '{{ doc("fct_team_member_status") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - employment_status
-            - status_effective_date
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - employment_status
+              - status_effective_date
     columns:
       - name: employee_id
         description: Workday Employee Identification
@@ -10278,10 +10297,11 @@ models:
     description: '{{ doc("fct_team_member_position") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - team_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - team_id
+              - valid_from
     columns:
       - name: team_member_position_pk
         description: Primary key for the table
@@ -10339,9 +10359,10 @@ models:
     description: '{{ doc("fct_team_status") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_team_member_sk
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - dim_team_member_sk
+              - valid_from
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
@@ -10939,10 +10960,11 @@ models:
     description: '{{ doc("fct_team_member_absence") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_team_member_sk
-            - absence_date
-            - pto_uuid
+          arguments:
+            combination_of_columns:
+              - dim_team_member_sk
+              - absence_date
+              - pto_uuid
 
     columns:
       - name: dim_team_member_sk
@@ -11008,9 +11030,10 @@ models:
     description: '{{ doc("fct_team_member_history") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_team_member_sk
-            - hire_date
+          arguments:
+            combination_of_columns:
+              - dim_team_member_sk
+              - hire_date
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.

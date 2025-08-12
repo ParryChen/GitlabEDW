@@ -55,9 +55,10 @@ models:
     description: '{{ doc("prep_charge_mrr_daily") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_charge_id
-            - date_actual
+          arguments:
+            combination_of_columns:
+              - dim_charge_id
+              - date_actual
     columns:
       - name: date_actual
         description: Date the charge/mrr was effective
@@ -191,12 +192,13 @@ models:
     description: '{{ doc("prep_charge_mrr_daily_with_namespace_and_installation") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - date_actual
-            - dim_charge_id
-            - dim_subscription_id
-            - dim_namespace_id
-            - dim_installation_id
+          arguments:
+            combination_of_columns:
+              - date_actual
+              - dim_charge_id
+              - dim_subscription_id
+              - dim_namespace_id
+              - dim_installation_id
     columns:
       - name: date_actual
         description: Date the charge/mrr was effective
@@ -375,9 +377,10 @@ models:
     description: '{{ doc("prep_crm_opportunity") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - snapshot_id
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - snapshot_id
     columns:
       - name: deal_size_bucket
         description: This field allocates opportunities into one of five buckets based on opportunity Net ARR to be used in global reporting.
@@ -603,9 +606,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_live") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - dbt_valid_from
     columns:
       - name: account_id
       - name: account_owner
@@ -909,9 +913,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_order_type_decommissioned_opportunity_ids") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - opportunity_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - opportunity_id
+              - dbt_valid_from
     columns:
       - name: opportunity_id
       - name: order_type_of_decommissioned_opportunity
@@ -922,9 +927,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_calcs") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - dbt_valid_from
     columns:
       - name: account_id
       - name: account_owner
@@ -1709,7 +1715,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired']
         config:
           tags: ["tdf", "gainsight"]
       - name: unit_of_measure
@@ -1998,9 +2005,10 @@ models:
     description: View of the Sales Dev User Hierarchy
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_user_id
-            - snapshot_date
+          arguments:
+            combination_of_columns:
+              - dim_crm_user_id
+              - snapshot_date
     columns:
       - name: dim_crm_user_id
         description: The SFDC User id
@@ -2033,10 +2041,10 @@ models:
       - name: sales_dev_rep_user_role_level_3
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
-        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.          
+        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.
 
-  - name: prep_zendesk_users_masked_source  
-    description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
+  - name: prep_zendesk_users_masked_source
+    description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.
     columns:
       - name: user_id
         description: Unique identifier for the Zendesk user

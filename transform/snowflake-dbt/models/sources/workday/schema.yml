@@ -8,9 +8,10 @@ models:
     description: '{{ doc("workday_custom_bonus") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - workday_id
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - workday_id
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'
@@ -40,11 +41,12 @@ models:
     description: '{{ doc("workday_compensation") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - effective_date
-            - compensation_change_reason
-            - initiated_at
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - effective_date
+              - compensation_change_reason
+              - initiated_at
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'
@@ -98,9 +100,10 @@ models:
     description: '{{ doc("workday_directory") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - valid_from
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'
@@ -157,9 +160,10 @@ models:
     description: '{{ doc("workday_employee_mapping") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - uploaded_at
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - uploaded_at
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'
@@ -245,9 +249,10 @@ models:
     description: '{{ doc("workday_employment_status") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - effective_date
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - effective_date
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'
@@ -271,10 +276,11 @@ models:
     description: '{{ doc("workday_job_info") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - effective_date
-            - initiated_at
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - effective_date
+              - initiated_at
     columns:
       - name: employee_id
         description: '{{ doc("workday_employee_id") }}'

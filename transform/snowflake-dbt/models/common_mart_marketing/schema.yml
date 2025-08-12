@@ -119,21 +119,23 @@ models:
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: time_decay_model_weight
         description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: data_driven_model_weight
         description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
-
+              arguments:
+                min_value: 0
+                max_value: 1
   - name: mart_crm_touchpoint
     description: Model containing Bizible touchpoints (non-attribution) along with contact, lead, account, and campaign details.
     columns:
@@ -885,21 +887,23 @@ models:
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: time_decay_model_weight
         description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: data_driven_model_weight
         description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
-
+              arguments:
+                min_value: 0
+                max_value: 1
   - name: mart_marketo_activity
     description: The activity data mart from Marketo.
     columns:

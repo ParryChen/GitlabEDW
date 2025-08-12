@@ -4,9 +4,10 @@ models:
     description: '{{ doc("mart_team_member_directory") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - valid_from
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member
@@ -141,10 +142,11 @@ models:
     description: '{{ doc("mart_team_member_absence") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_team_member_sk
-            - absence_date
-            - pto_uuid
+          arguments:
+            combination_of_columns:
+              - dim_team_member_sk
+              - absence_date
+              - pto_uuid
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member

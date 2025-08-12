@@ -31,9 +31,10 @@ models:
     description: Represents each commit within a MR diff. Only contains diff_ids >= 208751592. Design decision https://gitlab.com/gitlab-data/analytics/-/merge_requests/8611#note_1545690079
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - merge_request_diff_id
-            - relative_order
+          arguments:
+            combination_of_columns:
+              - merge_request_diff_id
+              - relative_order
     columns:
       - name: authored_date
       - name: committed_date

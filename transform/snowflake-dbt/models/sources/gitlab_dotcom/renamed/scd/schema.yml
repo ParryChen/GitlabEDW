@@ -22,8 +22,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_gitlab_subscriptions_source
@@ -64,15 +64,16 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_group_group_links_source
     description: This table represents groups being shared with groups. {{ doc("scd_type_two_documentation") }}'
     data_tests:
       - dbt_utils.expression_is_true:
-          expression: "valid_from <= valid_to"
+          arguments:
+            expression: "valid_from <= valid_to"
     columns:
       - name: group_group_link_id
         data_tests:
@@ -121,9 +122,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_merge_request_reviewers_source
@@ -145,8 +145,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_members_source
@@ -168,8 +168,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_project_group_links_source
@@ -211,8 +211,8 @@ models:
       - name: valid_to
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
         config:
           tags: ["tdf"]
   - name: gitlab_dotcom_merge_request_diff_commit_users_source

@@ -12,9 +12,10 @@ models:
   - name: map_project_namespace
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_project_sk
-            - dim_namespace_sk
+          arguments:
+            combination_of_columns:
+              - dim_project_sk
+              - dim_namespace_sk
     columns:
       - name: dim_project_sk
         data_tests:
@@ -24,7 +25,7 @@ models:
         data_tests:
           - unique
           - not_null
-          
+
   - name: wk_fct_direct_membership
     columns:
       - name: direct_member_pk

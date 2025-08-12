@@ -116,9 +116,10 @@ models:
       fields are truncated from `TIMESTAMP` to `DATE`.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - combined_valid_from
-            - dim_namespace_id
+          arguments:
+            combination_of_columns:
+              - combined_valid_from
+              - dim_namespace_id
     columns:
       - name: combined_valid_from
       - name: combined_valid_to

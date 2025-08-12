@@ -30,6 +30,7 @@ flags:
   partial_parse: true
   #static_analysis: unsafe
   log_format: fancy
+  require_generic_test_arguments_property: true
 
 # ======
 # Snowflake Configs
@@ -124,7 +125,7 @@ models:
   +query_tag: dbt
   +static_analysis: unsafe
 
-  
+
   # ------------------
   # Snowflake Spend Package https://gitlab.com/gitlab-data/snowflake_spend
   # ------------------
@@ -448,7 +449,7 @@ models:
       vulnmapper:
         +materialized: table
         +schema: vulnmapper
-        
+
       workday:
         +schema: workday
         +materialized: table
@@ -864,4 +865,3 @@ snapshots:
 
     zuora_revenue:
       +tags: ["daily", "zuora_revenue"]
-    

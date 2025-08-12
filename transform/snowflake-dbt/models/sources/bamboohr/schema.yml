@@ -59,7 +59,8 @@ models:
       - name: work_email
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: "ILIKE '%@%.%'"
+              arguments:
+                expression: "ILIKE '%@%.%'"
         config:
           tags: ["tdf"]
   - name: bamboohr_emergency_contacts_source
@@ -95,7 +96,8 @@ models:
       - name: termination_type
         data_tests:
           - accepted_values:
-              values: ['Termination (Involuntary)', 'Resignation (Voluntary)', 'Death']
+              arguments:
+                values: ['Termination (Involuntary)', 'Resignation (Voluntary)', 'Death']
         config:
           meta:
             masking_policy: analyst_people_sensitive
@@ -105,9 +107,10 @@ models:
     description: This model is based off the custom report in bamboohr to capture additional bamboohr information. This captures a snapshot of custom fields in bamboohr everyday. Note - field names can be added at various times through this report depending on use case and it is important to understand when we started capturing these data points.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_number
-            - uploaded_at
+          arguments:
+            combination_of_columns:
+              - employee_number
+              - uploaded_at
     columns:
       - name: employee_id
       - name: employee_number

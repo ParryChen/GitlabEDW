@@ -763,11 +763,12 @@ models:
     description: '{{ doc("prep_ramp_subscription") }}'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - subscription_name
-            - subscription_version
-            - ramp_interval_start_date
-            - ramp_type
+          arguments:
+            combination_of_columns:
+              - subscription_name
+              - subscription_version
+              - ramp_interval_start_date
+              - ramp_type
     columns:
       - name: dim_subscription_id
         description: single subscription version
@@ -938,9 +939,10 @@ models:
     description: '{{ doc("prep_ptpt_scores_by_user") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_marketing_contact_id
-            - score_date
+          arguments:
+            combination_of_columns:
+              - dim_marketing_contact_id
+              - score_date
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
@@ -955,9 +957,10 @@ models:
     description: '{{ doc("prep_ptpf_scores_by_user") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_marketing_contact_id
-            - score_date
+          arguments:
+            combination_of_columns:
+              - dim_marketing_contact_id
+              - score_date
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
@@ -972,9 +975,10 @@ models:
     description: '{{ doc("prep_ptpl_scores_by_user") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_marketing_contact_id
-            - score_date
+          arguments:
+            combination_of_columns:
+              - dim_marketing_contact_id
+              - score_date
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
@@ -1029,7 +1033,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired']
         config:
           tags: ["tdf", "gainsight"]
       - name: subscription_version
@@ -1059,7 +1064,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
         config:
           tags: ["tdf"]
       - name: namespace_name
@@ -1128,7 +1134,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['1']
+              arguments:
+                values: ['1']
       - name: subscription_id
         data_tests:
           - not_null
@@ -1137,7 +1144,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Active', 'Cancelled']
+              arguments:
+                values: ['Active', 'Cancelled']
 
   - name: prep_product_tier
     description: '{{ doc("prep_product_tier") }}'
@@ -1366,7 +1374,8 @@ models:
         description: '{{ doc("add_on_type_original") }}'
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core']
+              arguments:
+                values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core']
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: active_user_count
@@ -2788,9 +2797,10 @@ models:
   - name: prep_team_member
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - valid_from
     columns:
       - name: employee_id
         description: Workday Employee Identification
@@ -2993,10 +3003,11 @@ models:
     description: '{{ doc("prep_team_member_position") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_id
-            - team_id
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - employee_id
+              - team_id
+              - valid_from
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
@@ -3051,9 +3062,10 @@ models:
   - name: prep_team_status
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_team_member_sk
-            - valid_from
+          arguments:
+            combination_of_columns:
+              - dim_team_member_sk
+              - valid_from
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
@@ -3244,10 +3256,11 @@ models:
     description: '{{ doc("prep_license_subscription") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reporting_month
-            - license_id
-            - dim_subscription_id
+          arguments:
+            combination_of_columns:
+              - reporting_month
+              - license_id
+              - dim_subscription_id
     columns:
       - name: reporting_month
         description: '{{ doc("reporting_month") }}'
@@ -4208,7 +4221,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
       # Level 1 (Top level) information
       - name: lvl_1_team_name

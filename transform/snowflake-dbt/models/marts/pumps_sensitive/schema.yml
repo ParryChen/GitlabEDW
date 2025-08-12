@@ -122,10 +122,11 @@ models:
     description: '{{ doc("pump_disaster_relief_fund") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - Employeenumber
-            - Action
-          quote_columns: true
+          arguments:
+            combination_of_columns:
+              - Employeenumber
+              - Action
+            quote_columns: true
     columns:
       - name: Fund
         quote: true
@@ -196,5 +197,3 @@ models:
 
 
 
-      
-  

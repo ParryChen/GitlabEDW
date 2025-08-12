@@ -58,7 +58,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
       # Level 1-10 fields are documented similarly to prep_current_hierarchy
       # Only showing level 1 as an example to save space
       # Level 1 (Top level) information

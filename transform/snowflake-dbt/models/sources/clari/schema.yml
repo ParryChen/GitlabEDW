@@ -8,29 +8,33 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_net_arr_time_periods_source')
-              field: fiscal_quarter
+              arguments:
+                to: ref('clari_net_arr_time_periods_source')
+                field: fiscal_quarter
       - name: time_frame_id
         description: Identifier for the specific week within the fiscal quarter
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_net_arr_time_frames_source')
-              field: time_frame_id
+              arguments:
+                to: ref('clari_net_arr_time_frames_source')
+                field: time_frame_id
       - name: user_id
         description: Unique identifier for the user who submitted the forecast
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_users_source')
-              field: user_id
+              arguments:
+                to: ref('clari_users_source')
+                field: user_id
       - name: field_id
         description: Identifier for the forecast field type being reported
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_fields_source')
-              field: field_id
+              arguments:
+                to: ref('clari_fields_source')
+                field: field_id
       - name: entries_id
         description: Unique identifier for this specific forecast entry
         data_tests:
@@ -184,29 +188,33 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_net_arr_time_periods_source')
-              field: fiscal_quarter
+              arguments:
+                to: ref('clari_net_arr_time_periods_source')
+                field: fiscal_quarter
       - name: time_frame_id
         description: Identifier for the specific week within the fiscal quarter (combined with quarter info)
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_net_arr_time_frames_source')
-              field: time_frame_id
+              arguments:
+                to: ref('clari_net_arr_time_frames_source')
+                field: time_frame_id
       - name: user_id
         description: Unique identifier for the user who submitted the forecast
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_users_source')
-              field: user_id
+              arguments:
+                to: ref('clari_users_source')
+                field: user_id
       - name: field_id
         description: Identifier for the forecast field type being reported
         data_tests:
           - not_null
           - relationships:
-              to: ref('clari_fields_source')
-              field: field_id
+              arguments:
+                to: ref('clari_fields_source')
+                field: field_id
       - name: entries_id
         description: Unique identifier for this specific forecast entry (composite key)
         data_tests:

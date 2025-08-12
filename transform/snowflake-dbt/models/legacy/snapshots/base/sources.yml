@@ -80,9 +80,10 @@ sources:
         description: Snapshot table tracking changes to employee mappings over time
         tests:
           - dbt_utils.expression_is_true:
-              expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
               config:
                 severity: error
+              arguments:
+                expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
         columns:
           - name: greenhouse_candidate_id
             tests:

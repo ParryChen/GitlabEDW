@@ -18,7 +18,8 @@ sources:
             description: Primary Key for Accounts
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
       - name: accounting_period
         identifier: accountingperiod
       - name: amendment

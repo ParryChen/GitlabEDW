@@ -237,8 +237,9 @@ models:
       - name: campaign_id
         data_tests:
           - relationships:
-              to: ref('sfdc_campaign_source')
-              field: campaign_id
+              arguments:
+                to: ref('sfdc_campaign_source')
+                field: campaign_id
         config:
           tags: ["tdf"]
   - name: sfdc_bizible_touchpoint_source
@@ -349,10 +350,11 @@ models:
       - name: account_id
         data_tests:
           - relationships:
-              to: ref('sfdc_account_source')
-              field: account_id
               config:
                 severity: warn
+              arguments:
+                to: ref('sfdc_account_source')
+                field: account_id
         config:
           tags: ["tdf"]
   - name: sfdc_executive_business_review_source
@@ -362,8 +364,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('sfdc_account')
-              field: account_id
+              arguments:
+                to: ref('sfdc_account')
+                field: account_id
         config:
           tags: ["tdf"]
       - name: ebr_id
@@ -463,8 +466,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('sfdc_opportunity_stage')
-              field: primary_label
+              arguments:
+                to: ref('sfdc_opportunity_stage')
+                field: primary_label
         config:
           tags: ["tdf"]
       - name: dr_partner_deal_type

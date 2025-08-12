@@ -4,9 +4,10 @@ models:
     description: Flattens a json object which consists of adoption usage by various gitlab groups
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - group_name
-            - aggregated_at
+          arguments:
+            combination_of_columns:
+              - group_name
+              - aggregated_at
     columns:
       - name: group_name
         data_tests:

@@ -712,12 +712,13 @@ models:
     description: ' {{ doc("mart_ping_instance_metric_weekly") }} '
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_installation_id
-            - metrics_path
-            - ping_created_date_week
           config:
             where: "ping_created_at >= DATEADD('day',-3,CURRENT_DATE())"
+          arguments:
+            combination_of_columns:
+              - dim_installation_id
+              - metrics_path
+              - ping_created_date_week
     columns:
       - name: ping_instance_metric_id
         description: Outdated, misstated primary key. Leaving in the model to not break dependencies, but can be ignored in the future.
@@ -1660,13 +1661,14 @@ models:
     description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - behavior_structured_event_pk
-            - enabled_by_namespace_id
           config:
             meta:
               accepted_values:
                 values: ['Self-Managed', 'SaaS']
+          arguments:
+            combination_of_columns:
+              - behavior_structured_event_pk
+              - enabled_by_namespace_id
     columns:
       - name: model_engine
         description: '{{ doc("model_engine") }}'

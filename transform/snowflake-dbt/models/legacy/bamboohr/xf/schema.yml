@@ -103,7 +103,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['True', 'False']
+              arguments:
+                values: ['True', 'False']
       - name: termination_type
         description: For an employment status record equal to "Terminated" the termination_type will identify if it was voluntary or involuntary.
         config:
@@ -204,9 +205,10 @@ models:
     description: This model shows the job role an employee is in and when their role changes. The data for this table comes from bamboohr_id_emmployee_number_mapping raw. We started capturing data points not in other reports starting 2020.02.27
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - employee_number
-            - effective_date
+          arguments:
+            combination_of_columns:
+              - employee_number
+              - effective_date
     columns:
       - name: employee_number
         data_tests:

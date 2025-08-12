@@ -5,9 +5,10 @@ models:
     description: '{{ doc("mart_available_to_renew_variance") }}'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - fiscal_quarter_name_fy
-            - dim_crm_account_id
+          arguments:
+            combination_of_columns:
+              - fiscal_quarter_name_fy
+              - dim_crm_account_id
     columns:
       - name: fiscal_quarter_name_fy
       - name: dim_crm_account_id

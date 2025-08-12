@@ -181,9 +181,10 @@ models:
     description: '{{ doc("map_latest_subscription_namespace_monthly") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_namespace_id
-            - date_month
+          arguments:
+            combination_of_columns:
+              - dim_namespace_id
+              - date_month
 
   - name: map_alternative_lead_demographics
     description: '{{ doc("map_alternative_lead_demographics") }}'

@@ -6,9 +6,10 @@ models:
   - name: monthly_stage_usage_by_account
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_account_id
-            - snapshot_month
+          arguments:
+            combination_of_columns:
+              - dim_crm_account_id
+              - snapshot_month
   - name: monthly_stage_usage_by_account_ultimate
     description: monthly_stage_usage_by_account filtered to only show Ultimate namespaces / instances.
   - name: monthly_stage_usage_by_namespace
@@ -22,9 +23,10 @@ models:
     description: Product usage metrics by the original subscription_id
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_subscription_id_original
-            - snapshot_month
+          arguments:
+            combination_of_columns:
+              - dim_subscription_id_original
+              - snapshot_month
   - name: prep_saas_flattened_metrics
     description: >-
       Intermediary model used to create monthly_stage_usage_by_namespace.
@@ -46,7 +48,7 @@ models:
       - name: insights
         description: Top 5 prescriptive insights that can be done to raise the score of an account. If less than 5 presciptions available, explanatory insights are provided.
   - name: ptc_scores
-    description: Propensity to churn or contract by at least 10% in the next 6 months. All Salesforce accounts > 100 USD ARR are scored and updated monthly (excludes Russian and Belarusian accounts).  
+    description: Propensity to churn or contract by at least 10% in the next 6 months. All Salesforce accounts > 100 USD ARR are scored and updated monthly (excludes Russian and Belarusian accounts).
     columns:
       - name: score
         description: 0-1 value representing the likelihood to contract/churn. For example, a value of 0.61 would mean a 61% likelihood to contract/churn in the next 6 months

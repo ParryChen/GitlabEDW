@@ -46,39 +46,27 @@ models:
           - not_null
           - unique
   - name: zengrc_program
-    description: This table is derived from the `zengrc_audits_source`,
-      `zengrc_issue_source`, and `zengrc_request_source` table until the program
-      is explicitly brought into the data warehouse.
+    description: This table is derived from the `zengrc_audits_source`, `zengrc_issue_source`, and `zengrc_request_source` table until the program is explicitly brought into the data warehouse.
     columns:
       - name: program_id
         data_tests:
           - not_null
           - unique
   - name: zengrc_person
-    description: This table is derived from the `zengrc_audit_source`,
-      `zengrc_assessment_source`, and `zengrc_requests_source` tables until the
-      person object is explicitly brought into the data warehouse.
+    description: This table is derived from the `zengrc_audit_source`, `zengrc_assessment_source`, and `zengrc_requests_source` tables until the person object is explicitly brought into the data warehouse.
     columns:
       - name: person_id
         data_tests:
           - not_null
           - unique
   - name: zengrc_assessment_to_assessors
-    description: This table lists the many to many relationship between Person, the
-      assessor, and an assessment.  Joining this table to Assessment directly
-      will result in duplicate rows.
+    description: This table lists the many to many relationship between Person, the assessor, and an assessment.  Joining this table to Assessment directly will result in duplicate rows.
   - name: zengrc_assessment_to_audit
-    description: The tables list the many to many relationship between Assessment
-      and Audit. Joining this table to Assessment or Audit directly will result
-      in duplicate rows.
+    description: The tables list the many to many relationship between Assessment and Audit. Joining this table to Assessment or Audit directly will result in duplicate rows.
   - name: zengrc_audit_to_audit_managers
-    description: This table lists the many to many relationship between Person, the
-      audit manager, and an audit.  Joining this table to Audit directly will
-      result in duplicate rows.
+    description: This table lists the many to many relationship between Person, the audit manager, and an audit.  Joining this table to Audit directly will result in duplicate rows.
   - name: zengrc_control_to_objective
-    description: The tables list the many to many relationship between Control and
-      Objective. Joining this table to Control or Objective directly will result
-      in duplicate rows.
+    description: The tables list the many to many relationship between Control and Objective. Joining this table to Control or Objective directly will result in duplicate rows.
   - name: zengrc_issue
     description: '{{ doc("zengrc_issues_desc") }}'
     columns:
@@ -87,17 +75,11 @@ models:
           - not_null
           - unique
   - name: zengrc_issue_to_audit
-    description: The tables list the many to many relationship between Issue and
-      Audit. Joining this table to Issue or Audit directly will result in
-      duplicate rows.
+    description: The tables list the many to many relationship between Issue and Audit. Joining this table to Issue or Audit directly will result in duplicate rows.
   - name: zengrc_issue_to_control
-    description: The tables list the many to many relationship between Issue and
-      Control. Joining this table to Issue or Control directly will result in
-      duplicate rows.
+    description: The tables list the many to many relationship between Issue and Control. Joining this table to Issue or Control directly will result in duplicate rows.
   - name: zengrc_issue_to_program
-    description: The tables list the many to many relationship between Issue and
-      Program. Joining this table to Issue or Program directly will result in
-      duplicate rows.
+    description: The tables list the many to many relationship between Issue and Program. Joining this table to Issue or Program directly will result in duplicate rows.
   - name: zengrc_request
     description: '{{ doc("zengrc_requests_desc") }}'
     columns:
@@ -106,21 +88,13 @@ models:
           - not_null
           - unique
   - name: zengrc_request_to_assignees
-    description: This table lists the many to many relationship between Person, the
-      assignee, and an request.  Joining this table to Request directly will
-      result in duplicate rows.
+    description: This table lists the many to many relationship between Person, the assignee, and an request.  Joining this table to Request directly will result in duplicate rows.
   - name: zengrc_request_to_control
-    description: The tables list the many to many relationship between Request and
-      Control. Joining this table to Request or Control directly will result in
-      duplicate rows.
+    description: The tables list the many to many relationship between Request and Control. Joining this table to Request or Control directly will result in duplicate rows.
   - name: zengrc_request_to_issue
-    description: The tables list the many to many relationship between Request and
-      Issue. Joining this table to Request or Issue directly will result in
-      duplicate rows.
+    description: The tables list the many to many relationship between Request and Issue. Joining this table to Request or Issue directly will result in duplicate rows.
   - name: zengrc_request_to_requestors
-    description: This table lists the many to many relationship between Person, the
-      requestor, and an request.  Joining this table to Request directly will
-      result in duplicate rows.
+    description: This table lists the many to many relationship between Person, the requestor, and an request.  Joining this table to Request directly will result in duplicate rows.
   - name: zengrc_risk
     description: '{{ doc("zengrc_risks_desc") }}'
     columns:
@@ -161,9 +135,7 @@ models:
           - not_null
           - unique
   - name: issue_note_cross_reference
-    description: A model that extracts cross-references to merge requests, other
-      issues, and epics from issue notes. This model is filtered to only include
-      issue notes with cross-references
+    description: A model that extracts cross-references to merge requests, other issues, and epics from issue notes. This model is filtered to only include issue notes with cross-references
     columns:
       - name: note_id
         data_tests:
@@ -178,41 +150,33 @@ models:
       - name: note_issue_id
         description: The issue id that contains the note entry
       - name: referenced_merge_request_id_array
-        description: An array containing all internal merge request ids cross-referenced
-          in the note entry
+        description: An array containing all internal merge request ids cross-referenced in the note entry
       - name: referenced_issue_id_array
-        description: An array containing all internal issue ids cross-reference in the
-          note entry
+        description: An array containing all internal issue ids cross-reference in the note entry
       - name: referenced_epic_id_array
-        description: An array containing all internal epic ids cross-reference in the
-          note entry
+        description: An array containing all internal epic ids cross-reference in the note entry
       - name: is_merge_request_reference
-        description: A boolean field to indentify a note entry with a merge request
-          cross-reference
+        description: A boolean field to indentify a note entry with a merge request cross-reference
       - name: is_issue_reference
         description: A boolean field to indentify a note entry with an issue cross-reference
       - name: is_epic_reference
         description: A boolean field to indentify a note entry with an epic cross-reference
   - name: infradev_issues_base
-    description: A model to limit GitLab.com issues to only thous relevant to
-      infradev engineering team.
+    description: A model to limit GitLab.com issues to only thous relevant to infradev engineering team.
   - name: infradev_current_issue_users
-    description: A model to generate a list of current assigned users on an issue.
-      Not explicitly limited to the infradev team.
+    description: A model to generate a list of current assigned users on an issue. Not explicitly limited to the infradev team.
   - name: labels_history
     description: A model identify the valid historic range of specific labels.
   - name: infradev_namespace_path
-    description: A model to concatenate the full namespace path, up to four levels
-      deep.  Not explicitly limited to the infradev team.
+    description: A model to concatenate the full namespace path, up to four levels deep.  Not explicitly limited to the infradev team.
   - name: internal_note_awards
-    description: A model to expose the awards at the note level.  This table is
-      limited to Issues and Merge Requests that are a part of internal GitLab
-      projects.
+    description: A model to expose the awards at the note level.  This table is limited to Issues and Merge Requests that are a part of internal GitLab projects.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - note_id
-            - award_emoji_id
+          arguments:
+            combination_of_columns:
+              - note_id
+              - award_emoji_id
   - name: ha_proxy_metrics
     description: >
       A table of the total bytes out various back end sources in HA Proxy. Bases
@@ -220,21 +184,19 @@ models:
       https://gitlab.com/gitlab-com/runbooks/-/blob/master/periodic-thanos-queries/daily-haproxy-bytes.queries.jsonnet        
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - backend
-            - recorded_at
+          arguments:
+            combination_of_columns:
+              - backend
+              - recorded_at
 
   - name: leading_organization_entry_dates
-    description: The entry and exit dates of organizations that are admitted into
-      our Leading Organization program
+    description: The entry and exit dates of organizations that are admitted into our Leading Organization program
 
   - name: internal_issues_enhanced
-    description: A model containing all issues. This model includes relevant and
-      common flags that are used in engineering metrics.
+    description: A model containing all issues. This model includes relevant and common flags that are used in engineering metrics.
 
   - name: internal_merge_requests_enhanced
-    description: A base model containing all internal MRs. This model
-      includes relevant and common flags that are used in engineering metrics.
+    description: A base model containing all internal MRs. This model includes relevant and common flags that are used in engineering metrics.
     columns:
       - name: merge_request_id
         data_tests:
@@ -245,8 +207,7 @@ models:
       - name: author_id
         description: The user_id that created the merge request
       - name: is_created_by_bot
-        description: Boolean field that identifies whether the merge request was created
-          by a bot
+        description: Boolean field that identifies whether the merge request was created by a bot
       - name: assignee_id
         description: The user_id that is assigned to the merge request
       - name: project_id
@@ -266,8 +227,7 @@ models:
       - name: merge_month
         description: Which month the merge request was merged
       - name: days_to_merge
-        description: Number of days it takes from when the merge request was created to
-          merged
+        description: Number of days it takes from when the merge request was created to merged
       - name: merge_request_title
         description: Title of merge request
       - name: merge_request_description
@@ -285,30 +245,21 @@ models:
       - name: masked_label_title
         description: String version of labels, separated by '|'
       - name: is_community_contribution
-        description: Boolean field that identifies whether the merge request is a
-          community contribution via labels
+        description: Boolean field that identifies whether the merge request is a community contribution via labels
       - name: is_security
-        description: Boolean field that identifies whether the merge request is related
-          to security via labels
+        description: Boolean field that identifies whether the merge request is related to security via labels
       - name: priority_label
         description: The value following a priority label ('priority::%'')
       - name: severity_label
         description: The value following a severity label ('severity::%'')
       - name: group_label
-        description: The group that the merge request is related to. This is extracted
-          from labels ('group::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The group that the merge request is related to. This is extracted from labels ('group::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: section_label
-        description: The section that the merge request is related to. This is extracted
-          from labels ('section::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The section that the merge request is related to. This is extracted from labels ('section::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: stage_label
-        description: The stage that the merge request is related to. This is extracted
-          from labels ('devops::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The stage that the merge request is related to. This is extracted from labels ('devops::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: type_label
-        description: The worktype type classification, defined as either a bug,
-          maintenance, or feature.
+        description: The worktype type classification, defined as either a bug, maintenance, or feature.
       - name: subtype_label
         description: The worktype subtype classification that matches a type_label
       - name: visibility_level
@@ -333,8 +284,7 @@ models:
         description: The date when the MR is marked ready
 
   - name: engineering_merge_requests
-    description: A model containing all MRs that affect our product. This model
-      includes relevant and common flags that are used in engineering metrics.
+    description: A model containing all MRs that affect our product. This model includes relevant and common flags that are used in engineering metrics.
     columns:
       - name: merge_request_id
         data_tests:
@@ -345,8 +295,7 @@ models:
       - name: author_id
         description: The user_id that created the merge request
       - name: is_created_by_bot
-        description: Boolean field that identifies whether the merge request was created
-          by a bot
+        description: Boolean field that identifies whether the merge request was created by a bot
       - name: assignee_id
         description: The user_id that is assigned to the merge request
       - name: project_id
@@ -366,8 +315,7 @@ models:
       - name: merge_month
         description: Which month the merge request was merged
       - name: days_to_merge
-        description: Number of days it takes from when the merge request was created to
-          merged
+        description: Number of days it takes from when the merge request was created to merged
       - name: merge_request_title
         description: Title of merge request
       - name: merge_request_description
@@ -385,30 +333,21 @@ models:
       - name: masked_label_title
         description: String version of labels, separated by '|'
       - name: is_community_contribution
-        description: Boolean field that identifies whether the merge request is a
-          community contribution via labels
+        description: Boolean field that identifies whether the merge request is a community contribution via labels
       - name: is_security
-        description: Boolean field that identifies whether the merge request is related
-          to security via labels
+        description: Boolean field that identifies whether the merge request is related to security via labels
       - name: priority_label
         description: The value following a priority label ('priority::%'')
       - name: severity_label
         description: The value following a severity label ('severity::%'')
       - name: group_label
-        description: The group that the merge request is related to. This is extracted
-          from labels ('group::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The group that the merge request is related to. This is extracted from labels ('group::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: section_label
-        description: The section that the merge request is related to. This is extracted
-          from labels ('section::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The section that the merge request is related to. This is extracted from labels ('section::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: stage_label
-        description: The stage that the merge request is related to. This is extracted
-          from labels ('devops::%''), however, if a group is not in the latest
-          yml file, it will be considered undefined.
+        description: The stage that the merge request is related to. This is extracted from labels ('devops::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: type_label
-        description: The worktype type classification, defined as either a bug,
-          maintenance, or feature.
+        description: The worktype type classification, defined as either a bug, maintenance, or feature.
       - name: subtype_label
         description: The worktype subtype classification that matches a type_label
       - name: visibility_level
@@ -418,8 +357,7 @@ models:
       - name: url
         description: Merge request URL
   - name: engineering_issues
-    description: A model containing all issues that affect our product. This model
-      includes relevant and common flags that are used in engineering metrics.
+    description: A model containing all issues that affect our product. This model includes relevant and common flags that are used in engineering metrics.
     columns:
       - name: issue_id
         data_tests:
@@ -468,30 +406,21 @@ models:
       - name: masked_label_title
         description: String version of labels, separated by '|'
       - name: is_community_contribution
-        description: Boolean field that identifies whether the issue is a community
-          contribution via labels
+        description: Boolean field that identifies whether the issue is a community contribution via labels
       - name: is_security
-        description: Boolean field that identifies whether the issue is related to
-          security via labels
+        description: Boolean field that identifies whether the issue is related to security via labels
       - name: priority_label
         description: The value following a priority label ('priority::%'')
       - name: severity_label
         description: The value following a severity label ('severity::%'')
       - name: group_label
-        description: The group that the issue is related to. This is extracted from
-          labels ('group::%''), however, if a group is not in the latest yml
-          file, it will be considered undefined.
+        description: The group that the issue is related to. This is extracted from labels ('group::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: section_label
-        description: The section that the issue is related to. This is extracted from
-          labels ('section::%''), however, if a group is not in the latest yml
-          file, it will be considered undefined.
+        description: The section that the issue is related to. This is extracted from labels ('section::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: stage_label
-        description: The stage that the issue is related to. This is extracted from
-          labels ('devops::%''), however, if a group is not in the latest yml
-          file, it will be considered undefined.
+        description: The stage that the issue is related to. This is extracted from labels ('devops::%''), however, if a group is not in the latest yml file, it will be considered undefined.
       - name: type_label
-        description: The worktype type classification, defined as either a bug,
-          maintenance, or feature.
+        description: The worktype type classification, defined as either a bug, maintenance, or feature.
       - name: subtype_label
         description: The worktype subtype classification that matches a type_label
       - name: workflow_label
@@ -514,9 +443,9 @@ models:
       - name: backend_maintainer
         description: Count of backend maintainers
       - name: frontend_maintainer
-        description: Count of frontend maintainers 
+        description: Count of frontend maintainers
       - name: database_maintainer
-        description: Count of database maintainers 
+        description: Count of database maintainers
       - name: backend_trainee
         description: Count of backend trainee
       - name: frontend_trainee
@@ -563,9 +492,7 @@ models:
   - name: projects_pl
     description: '{{ doc("finops_pipeline_desc_projects_pl") }}'
   - name: internal_notes
-    description: Table containing Gitlab.com notes from Epics, Issues and Merge
-      Requests. It includes the namespace ID and the ultimate parent namespace
-      ID.
+    description: Table containing Gitlab.com notes from Epics, Issues and Merge Requests. It includes the namespace ID and the ultimate parent namespace ID.
     columns:
       - name: note_id
         data_tests:
@@ -682,8 +609,7 @@ models:
       - name: mitigation_plan_id
         description: The ID of the associated mitigation plan
       - name: created_at
-        description: When the entity datum was first scheduled for import to the
-          mitigation plan
+        description: When the entity datum was first scheduled for import to the mitigation plan
         data_tests:
           - not_null
       - name: updated_at
@@ -751,11 +677,9 @@ models:
       - name: category
         description: The category of abuse the mitigation plan is mitigating
       - name: last_applied_mitigation_plan_template_id
-        description: The ID of the last applied mitigation plan template, if a template
-          was applied
+        description: The ID of the last applied mitigation plan template, if a template was applied
       - name: from_rule_evaluation_id
-        description: The ID of the rule evaluation that created the mitigation plan, if
-          it was created by one
+        description: The ID of the rule evaluation that created the mitigation plan, if it was created by one
       - name: created_at
         description: When the mitigation plan was created
         data_tests:
@@ -817,8 +741,7 @@ models:
       - name: elapsed_ms
         description: How long the rule took to evaluate
       - name: throttled_count
-        description: How many matched entities were throttled due to also being matched
-          in a recent evaluation of the same rule
+        description: How many matched entities were throttled due to also being matched in a recent evaluation of the same rule
       - name: duplicates_removed
         description: How many duplicate entities in the results were removed
       - name: created_at
@@ -863,8 +786,7 @@ models:
           - unique
           - not_null
       - name: username
-        description: The username of the user (this will be the gitlab email for users
-          and end in @omamori for service users)
+        description: The username of the user (this will be the gitlab email for users and end in @omamori for service users)
       - name: full_name
         description: The full name of the user
       - name: user_role
@@ -975,8 +897,8 @@ models:
         description: The percentile of MR's open days across all MRs
 
   - name: open_merge_request_review_time
-    description: A model containing review data for merge requests that affect our product. 
-  
+    description: A model containing review data for merge requests that affect our product.
+
   - name: fabrication_stats_e2e_metrics
     description: A model containing data for fabrication_stats generated from end-to-end test metrics .
 

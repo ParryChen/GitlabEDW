@@ -225,9 +225,10 @@ models:
     description: '{{ doc("customers_db_trial_histories_source") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - gl_namespace_id
-            - trial_type
+          arguments:
+            combination_of_columns:
+              - gl_namespace_id
+              - trial_type
     columns:
       - name: gl_namespace_id
         data_tests:

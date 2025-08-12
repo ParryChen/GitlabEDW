@@ -31,10 +31,11 @@ sources:
           - name: transaction_id
             data_tests:
               - relationships:
-                  to: source('netsuite', 'transactions')
-                  field: transaction_id
                   config:
                     severity: warn
+                  arguments:
+                    to: source('netsuite', 'transactions')
+                    field: transaction_id
       - name: transactions
       - name: vendors
     config:
