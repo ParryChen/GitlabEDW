@@ -1,6 +1,6 @@
 # ======
 # Globals
-# ======
+# ====== test
 
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/orchestration/:$CI_PROJECT_DIR/extract/:$CI_PROJECT_DIR/extract/shared_modules/:$PYTHONPATH"
