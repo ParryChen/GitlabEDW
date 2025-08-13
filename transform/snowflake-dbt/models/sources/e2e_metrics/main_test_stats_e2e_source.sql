@@ -25,7 +25,7 @@ final AS (
     payload:name::VARCHAR                       AS name,
     payload:time::TIMESTAMP                     AS time,
     payload:tags.blocking::BOOLEAN              AS is_blocking,
-    payload:tags.feature_category::VARCHAR      AS tags_feature_category
+    payload:tags.feature_category::VARCHAR      AS tags_feature_category,
     payload:tags.file_path::VARCHAR             AS tags_file_path,
     payload:tags.import_repo::VARCHAR           AS tags_import_repo,
     payload:tags.import_type::VARCHAR           AS tags_import_type,
