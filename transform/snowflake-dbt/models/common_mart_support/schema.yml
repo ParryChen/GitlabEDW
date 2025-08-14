@@ -59,3 +59,13 @@ models:
         description: Date when this issue was most recently mentioned in a customer support ticket
       - name: project_path
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
+
+
+  - name: rpt_support_tickets_with_issues_by_product_category
+    description: '{{ doc("rpt_support_tickets_with_issues_by_product_category") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: Unique identifier per Zendesk ticket.
+        tests:
+          - not_null
+          - unique
