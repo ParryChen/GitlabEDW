@@ -17,8 +17,90 @@
     ('dim_date', 'dim_date'),
     ('dim_order_type', 'dim_order_type'),
     ('fct_crm_opportunity', 'fct_crm_opportunity'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity')
+    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('fct_crm_opportunity_daily_snapshot', 'fct_crm_opportunity_daily_snapshot'),
+    ('marketing_progressed_pipeline_touchpoint_model_weights', 'marketing_progressed_pipeline_touchpoint_model_weights')
 ]) }}
+
+, mpp_forecast_progression AS (
+  -- Calculate first forecast progression date per opportunity
+  SELECT 
+    dim_crm_opportunity_id,
+    MIN(snapshot_date) AS first_forecast_progression_date
+  FROM fct_crm_opportunity_daily_snapshot
+  WHERE (
+    -- From Pipeline to Best Case/Commit/Closed 
+    (LAG(forecast_category_name) OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date) = 'Pipeline' 
+     AND forecast_category_name IN ('Best Case', 'Commit', 'Closed'))
+    OR
+    -- From Omitted to Pipeline
+    (LAG(forecast_category_name) OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date) = 'Omitted' 
+     AND forecast_category_name = 'Pipeline')
+  )
+  GROUP BY dim_crm_opportunity_id
+)
+
+, mpp_touchpoint_forecast_stage AS (
+  -- Get forecast category at touchpoint date
+  SELECT DISTINCT
+    fct_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+    fct_crm_attribution_touchpoint.dim_crm_opportunity_id,
+    dim_crm_touchpoint.bizible_touchpoint_date,
+    FIRST_VALUE(fct_crm_opportunity_daily_snapshot.forecast_category_name) OVER (
+      PARTITION BY fct_crm_attribution_touchpoint.dim_crm_opportunity_id, fct_crm_attribution_touchpoint.dim_crm_touchpoint_id
+      ORDER BY ABS(DATEDIFF(day, dim_crm_touchpoint.bizible_touchpoint_date, fct_crm_opportunity_daily_snapshot.snapshot_date))
+      ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS touchpoint_forecast_stage
+  FROM fct_crm_attribution_touchpoint
+  LEFT JOIN dim_crm_touchpoint
+    ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = dim_crm_touchpoint.dim_crm_touchpoint_id
+  LEFT JOIN fct_crm_opportunity_daily_snapshot
+    ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = fct_crm_opportunity_daily_snapshot.dim_crm_opportunity_id
+    AND fct_crm_opportunity_daily_snapshot.snapshot_date >= dim_crm_touchpoint.bizible_touchpoint_date - INTERVAL '7 days'
+    AND fct_crm_opportunity_daily_snapshot.snapshot_date <= dim_crm_touchpoint.bizible_touchpoint_date + INTERVAL '7 days'
+)
+
+, mpp_base_weights AS (
+  -- Join touchpoints with seed weights for 90-day lookback period
+  SELECT 
+    fct_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+    fct_crm_attribution_touchpoint.dim_crm_opportunity_id,
+    dim_crm_touchpoint.touchpoint_offer_type,
+    dim_crm_touchpoint.bizible_touchpoint_date,
+    fct_crm_opportunity.pipeline_created_date,
+    mpp_forecast_progression.first_forecast_progression_date,
+    marketing_progressed_pipeline_touchpoint_model_weights.model_weight AS seed_weight,
+    -- Apply 0.12 base + seed weight formula
+    COALESCE(0.12 + marketing_progressed_pipeline_touchpoint_model_weights.model_weight, 0) AS mpp_weight_raw
+  FROM fct_crm_attribution_touchpoint
+  LEFT JOIN dim_crm_touchpoint
+    ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = dim_crm_touchpoint.dim_crm_touchpoint_id
+  LEFT JOIN fct_crm_opportunity
+    ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN mpp_forecast_progression
+    ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = mpp_forecast_progression.dim_crm_opportunity_id
+  LEFT JOIN marketing_progressed_pipeline_touchpoint_model_weights
+    ON dim_crm_touchpoint.touchpoint_offer_type = marketing_progressed_pipeline_touchpoint_model_weights.touchpoint_offer_type
+  WHERE 
+    -- 90-day lookback: after pipeline_created_date and before first_forecast_progression_date
+    dim_crm_touchpoint.bizible_touchpoint_date >= fct_crm_opportunity.pipeline_created_date
+    AND (mpp_forecast_progression.first_forecast_progression_date IS NULL 
+         OR dim_crm_touchpoint.bizible_touchpoint_date <= mpp_forecast_progression.first_forecast_progression_date + INTERVAL '90 days')
+)
+
+, mpp_normalized_weights AS (
+  -- Normalize weights so sum equals 1 per opportunity
+  SELECT 
+    dim_crm_touchpoint_id,
+    dim_crm_opportunity_id,
+    mpp_weight_raw,
+    SUM(mpp_weight_raw) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_mpp_weight,
+    CASE 
+      WHEN total_opp_mpp_weight > 0 THEN mpp_weight_raw / total_opp_mpp_weight
+      ELSE 0 
+    END AS mpp_model_weight
+  FROM mpp_base_weights
+)
 
 , joined AS (
 
@@ -102,6 +184,10 @@
       fct_crm_attribution_touchpoint.gitlab_model_weight,
       fct_crm_attribution_touchpoint.time_decay_model_weight,
       fct_crm_attribution_touchpoint.data_driven_model_weight,
+      -- MPP (Marketing Progressed Pipeline) fields
+      mpp_touchpoint_forecast_stage.touchpoint_forecast_stage,
+      mpp_forecast_progression.first_forecast_progression_date,
+      COALESCE(mpp_normalized_weights.mpp_model_weight, 0) AS mpp_model_weight,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_first_touch / 100)) AS first_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_w_shaped / 100)) AS w_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_u_shaped / 100)) AS u_net_arr,
@@ -418,6 +504,12 @@
       ON fct_crm_opportunity.arr_created_date_id = dim_date_arr_created.date_id
     LEFT JOIN dim_order_type
       ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+    LEFT JOIN mpp_forecast_progression
+      ON fct_crm_attribution_touchpoint.dim_crm_opportunity_id = mpp_forecast_progression.dim_crm_opportunity_id
+    LEFT JOIN mpp_touchpoint_forecast_stage
+      ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = mpp_touchpoint_forecast_stage.dim_crm_touchpoint_id
+    LEFT JOIN mpp_normalized_weights
+      ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = mpp_normalized_weights.dim_crm_touchpoint_id
 
 ),
 
