@@ -55,6 +55,7 @@ snowflake_warehouse=generate_warehouse_name('XL')
       AND behavior_at <= (SELECT DATEADD(month, 1,  MAX({{ var('incremental_backfill_date', 'behavior_at') }}) )  FROM {{ this }})
 
     {% endif %}
+    limit 10000
 
 ), unstruct_event_with_dims AS (
 

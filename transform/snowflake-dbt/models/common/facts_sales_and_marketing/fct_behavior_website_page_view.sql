@@ -61,6 +61,7 @@
     WHERE max_tstamp > (SELECT max(page_view_end_at) FROM {{ this }})
 
     {% endif %}
+    limit 10000
 
 ), page_views_w_dim AS (
 

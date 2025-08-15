@@ -17,6 +17,7 @@ WITH source AS (
     {% if is_incremental() %}
       AND derived_tstamp > DATEADD('day', -7, (SELECT MAX(max_tstamp) FROM {{ this }}))
     {% endif %}
+    limit 10000
 ),
 
 filtered_events AS (
