@@ -21,6 +21,7 @@ WITH service_ping_events AS (
     WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
 
   {% endif %}
+  limit 10000
 ),
 
 metric_bridge AS (
@@ -47,7 +48,8 @@ joined AS (
     metric_bridge.metrics_path,
     metric_bridge.metrics_status,
     metric_bridge.time_frame,
-    metric_bridge.data_source
+    metric_bridge.data_source,
+    service_ping.gitlab_global_user_id
   FROM service_ping_events
   /*
     Inner join on redis event name only allows events to come through that have

@@ -14,6 +14,7 @@ WITH base AS (
          behavior_at,
          metrics_path,
          redis_event_name,
+        gitlab_global_user_id
   FROM {{ ref('mart_behavior_structured_event_service_ping_metrics') }}
   WHERE time_frame = '28d'
   AND metrics_status = 'active'
@@ -25,6 +26,7 @@ WITH base AS (
     AND behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
 
   {% endif %}
+  limit 10000
 
 )
 
