@@ -25,6 +25,7 @@ snowflake_warehouse=generate_warehouse_name('XL')
       is_staging_event,
       platform,
       gsc_pseudonymized_user_id,
+      gitlab_global_user_id,
       gsc_is_gitlab_team_member,
       user_snowplow_domain_id,
       clean_url_path,
@@ -91,7 +92,8 @@ snowflake_warehouse=generate_warehouse_name('XL')
       change_form_element_id,
       focus_form_element_id,
       focus_form_node_name,
-      gsc_is_gitlab_team_member
+      gsc_is_gitlab_team_member,
+      gitlab_global_user_id
     FROM unstruct_event
 
 )

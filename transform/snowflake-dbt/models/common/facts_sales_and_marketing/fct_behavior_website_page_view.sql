@@ -33,6 +33,7 @@
       gsc_plan,
       gsc_project_id,
       gsc_pseudonymized_user_id,
+      gitlab_global_user_id,
       gsc_source,
       gsc_is_gitlab_team_member,
       min_tstamp                                                                    AS page_view_start_at,
@@ -114,7 +115,8 @@
       page_views_w_clean_url.page_view_index,
       page_views_w_clean_url.page_view_in_session_index,
       page_views_w_clean_url.page_url_host_path,
-      page_views_w_clean_url.clean_url_path
+      page_views_w_clean_url.clean_url_path,
+      page_views_w_clean_url.gitlab_global_user_id
     FROM page_views_w_clean_url
 
 )

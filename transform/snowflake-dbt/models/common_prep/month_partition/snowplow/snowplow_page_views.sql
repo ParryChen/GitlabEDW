@@ -126,6 +126,7 @@ page_view_aggrigation AS (
         'gsc_google_analytics_client_id', gsc_google_analytics_client_id,
         'gsc_project_id', gsc_project_id,
         'gsc_pseudonymized_user_id', gsc_pseudonymized_user_id,
+        'gitlab_global_user_id', gitlab_global_user_id,
         'gsc_source', gsc_source,
         'gsc_is_gitlab_team_member', gsc_is_gitlab_team_member,
         'page_referrer', page_referrer,
@@ -399,7 +400,7 @@ SELECT
   page_view_data[0]['os_manufacturer']::VARCHAR                AS os_manufacturer,
   page_view_data[0]['os_timezone']::VARCHAR                    AS os_timezone,
 
-  -- in previsou set up timing was only comming from struct events, 
+  -- in previsou set up timing was only comming from struct events,
   redirect_time_in_ms,
   unload_time_in_ms,
   app_cache_time_in_ms,
@@ -424,6 +425,7 @@ SELECT
   page_view_data[0]['gsc_google_analytics_client_id']::VARCHAR AS gsc_google_analytics_client_id,
   page_view_data[0]['gsc_project_id']::INT                     AS gsc_project_id,
   page_view_data[0]['gsc_pseudonymized_user_id']::VARCHAR      AS gsc_pseudonymized_user_id,
+  ,
   page_view_data[0]['gsc_source']::VARCHAR                     AS gsc_source,
   page_view_data[0]['gsc_is_gitlab_team_member']::VARCHAR      AS gsc_is_gitlab_team_member,
   NULL                                                         AS cf_formid,
@@ -452,5 +454,6 @@ SELECT
   NULL                                                         AS tt_label,
   page_view_data[0]['page_referrer']::VARCHAR                  AS page_referrer,
   page_view_data[0]['page_url']::VARCHAR                       AS page_url_original,
-  IFF(is_last_page_view_in_session,1,0)                        AS last_page_view_in_session
+  IFF(is_last_page_view_in_session,1,0)                        AS last_page_view_in_session,
+  page_view_data[0]['gitlab_global_user_id']::VARCHAR AS gitlab_global_user_id
 FROM session_index
