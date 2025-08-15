@@ -12,16 +12,15 @@
 }}
 
 WITH service_ping_events AS (
-  SELECT
-    *
+  SELECT *
   FROM {{ ref('fct_behavior_structured_event_service_ping') }}
 
-   {% if is_incremental() %}
+  {% if is_incremental() %}
 
-    WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
+    WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
-  limit 10000
+  LIMIT 10000
 ),
 
 metric_bridge AS (

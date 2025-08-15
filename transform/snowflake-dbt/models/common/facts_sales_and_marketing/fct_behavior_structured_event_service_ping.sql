@@ -22,17 +22,17 @@ WITH redis_clicks AS (
     data_source
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE has_gitlab_service_ping_context = TRUE
-  AND is_staging_event = FALSE
-  AND deployment_type = 'GitLab.com'
-  AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
+    AND is_staging_event = FALSE
+    AND deployment_type = 'GitLab.com'
+    AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
 
   {% if is_incremental() %}
 
-    AND behavior_at >= (SELECT MAX(behavior_at) FROM {{this}})
+    AND behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
 
-  limit 10000
+  LIMIT 10000
 
 ),
 
