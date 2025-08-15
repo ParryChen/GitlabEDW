@@ -174,6 +174,7 @@ stitched AS (
     last_gitlab_global_user_id
 
   FROM snowplow_sessions
+  limit 10000
 
 )
 
