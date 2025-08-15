@@ -426,7 +426,6 @@ SELECT
   page_view_data[0]['gsc_google_analytics_client_id']::VARCHAR AS gsc_google_analytics_client_id,
   page_view_data[0]['gsc_project_id']::INT                     AS gsc_project_id,
   page_view_data[0]['gsc_pseudonymized_user_id']::VARCHAR      AS gsc_pseudonymized_user_id,
-  ,
   page_view_data[0]['gsc_source']::VARCHAR                     AS gsc_source,
   page_view_data[0]['gsc_is_gitlab_team_member']::VARCHAR      AS gsc_is_gitlab_team_member,
   NULL                                                         AS cf_formid,
