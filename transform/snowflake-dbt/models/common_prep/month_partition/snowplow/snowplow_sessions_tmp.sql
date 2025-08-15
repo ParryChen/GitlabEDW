@@ -10,6 +10,7 @@
 with all_web_page_views as (
 
     select * from {{ ref('snowplow_page_views') }}
+    limit 10000
 
 ),
 
