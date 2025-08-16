@@ -524,7 +524,7 @@ models:
     - name: synced_at
       description: '{{ doc("synced_at") }}'
 
-  - name: zendesk_tickets_cleaned
+  - name: zendesk_fivetran_ticket_curated_support
     description: 
       Cleaned Zendesk tickets with processed comments and filtered tags.
       This model filters out tickets with trial/free customer tags and processes

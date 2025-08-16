@@ -1,7 +1,7 @@
 {{
   config(
     materialized='table',
-    description='Cleaned Zendesk tickets with processed comments and filtered tags for analysis'
+    description='Cleaned Zendesk currated tickets with processed comments and filtered tags for analysis'
   )
 }}
 
