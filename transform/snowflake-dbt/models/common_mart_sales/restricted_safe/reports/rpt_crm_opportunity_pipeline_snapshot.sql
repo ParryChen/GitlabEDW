@@ -184,7 +184,22 @@ historical_opportunities AS (
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,
-    mart_crm_opportunity.revenue_play
+    mart_crm_opportunity.revenue_play,
+    CASE WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 0
+            AND DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) < 3
+            THEN 'CQ'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 3
+            AND DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) < 6
+            THEN 'CQ+1'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 6
+            AND DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) < 9
+            THEN 'CQ+2'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 9
+            AND DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) < 12
+            THEN 'CQ+3'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 12
+            THEN 'CQ+4 >='
+    END                                  AS landing_quarter
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
@@ -291,7 +306,22 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,
-    mart_crm_opportunity.revenue_play
+    mart_crm_opportunity.revenue_play,
+    CASE WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 0
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 3
+            THEN 'CQ'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 3
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 6
+            THEN 'CQ+1'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 6
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 9
+            THEN 'CQ+2'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 9
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 12
+            THEN 'CQ+3'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 12
+            THEN 'CQ+4 >='
+    END                                  AS landing_quarter
   FROM mart_crm_opportunity
   CROSS JOIN current_date_values
   LEFT JOIN mgp_opportunities
@@ -389,7 +419,22 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,
-    mart_crm_opportunity.revenue_play
+    mart_crm_opportunity.revenue_play,
+    CASE WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 0
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 3
+            THEN 'CQ'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 3
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 6
+            THEN 'CQ+1'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 6
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 9
+            THEN 'CQ+2'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 9
+            AND DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 12
+            THEN 'CQ+3'
+        WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 12
+            THEN 'CQ+4 >='
+    END                                  AS landing_quarter
   FROM mart_crm_opportunity
   LEFT JOIN current_quarter_opportunities
     ON mart_crm_opportunity.dim_crm_opportunity_id = current_quarter_opportunities.dim_crm_opportunity_id
@@ -599,7 +644,8 @@ SELECT
   combined_opportunities.net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_3,
-  combined_opportunities.revenue_play
+  combined_opportunities.revenue_play,
+  combined_opportunities.landing_quarter
 FROM combined_opportunities
 CROSS JOIN current_date_values
 LEFT JOIN dim_date AS stage_1_date
