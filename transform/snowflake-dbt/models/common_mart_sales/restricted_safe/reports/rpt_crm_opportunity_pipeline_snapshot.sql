@@ -179,7 +179,7 @@ historical_opportunities AS (
     mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_opportunity_daily_snapshot.crm_business_dev_rep_id                                                                          AS snapshot_business_dev_rep_id,
     mart_crm_opportunity_daily_snapshot.crm_sales_dev_rep_id                                                                             AS snapshot_sales_dev_rep_id,
-    case when mart_crm_opportunity_daily_snapshot.subscription_type = 'Renewal' and mart_crm_opportunity_daily_snapshot.pipeline_created_date = mart_crm_opportunity_daily_snapshot.created_date and mart_crm_opportunity_daily_snapshot.close_date > dateadd(d,180,mart_crm_opportunity_daily_snapshot.created_date) then 0 else net_arr end as net_arr,
+    case when mart_crm_opportunity_daily_snapshot.subscription_type = 'Renewal' and mart_crm_opportunity_daily_snapshot.pipeline_created_date = mart_crm_opportunity_daily_snapshot.created_date and mart_crm_opportunity_daily_snapshot.close_date > dateadd(d,180,mart_crm_opportunity_daily_snapshot.created_date) AND mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date >= '2025-05-01' then 0 else net_arr end as net_arr,
     mart_crm_opportunity_daily_snapshot.net_arr,
     mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
@@ -660,7 +660,8 @@ SELECT
   combined_opportunities.xdr_net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_3,
   combined_opportunities.revenue_play,
-  combined_opportunities.landing_quarter
+  combined_opportunities.landing_quarter,
+  combined_opportunities.piped_stage_bucket
 FROM combined_opportunities
 CROSS JOIN current_date_values
 LEFT JOIN dim_date AS stage_1_date
