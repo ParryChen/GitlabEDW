@@ -31,4 +31,5 @@ sources:
     - name: ptpf_self_managed_scores
     - name: model_scoring_summary
     - name: model_feature_drift
+    - name: model_scoring_all_models
     
