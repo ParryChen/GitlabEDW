@@ -17,6 +17,13 @@ WITH source AS (
 
 ),
 
+text_cleaning AS (
+
+{{ remove_sensitive_data_from_zendesk_text_field('source', 'ticket_comment_body_text') }},
+
+),
+
+
 final AS (
 
   SELECT
@@ -32,11 +39,34 @@ final AS (
     --fields
     is_public,
     comment_submission_channel,
+    
+    -- Original field
     ticket_comment_body_text,
+    
+    -- Descriptive debugging columns showing what was scrubbed at each step
+    original_text,
+    signatures_removed,
+    gitlab_paths_scrubbed,
+    migration_logs_removed,
+    ruby_paths_scrubbed,
+    jwt_tokens_scrubbed,
+    api_keys_scrubbed,
+    db_connections_scrubbed,
+    passwords_scrubbed,
+    ipv4_addresses_scrubbed,
+    mac_addresses_scrubbed,
+    credit_cards_scrubbed,
+    ssn_scrubbed,
+    emails_scrubbed,
+    phones_scrubbed,
+    urls_scrubbed,
+    numeric_ids_scrubbed,
+    whitespace_cleaned,
+    scrubbed_text
 
     --dates
     created_at                           
-  FROM source
+  FROM text_cleaning
 )
 
 SELECT *
