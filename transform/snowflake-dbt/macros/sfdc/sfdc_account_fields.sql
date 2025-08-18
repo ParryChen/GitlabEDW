@@ -488,6 +488,10 @@ WITH map_merged_crm_account AS (
       sfdc_account.compensation_target_account,
       sfdc_account.pubsec_type,
 
+      -- account qualification fields
+      sfdc_account.is_do_not_do_business_account,
+      sfdc_account.is_disqualified_account,
+
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,
       sfdc_account.is_focus_partner,
