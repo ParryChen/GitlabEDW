@@ -77,7 +77,7 @@ website_page_views AS (
     AND  fct.behavior_at > (SELECT MAX(behavior_at) FROM {{ this }})
 
   {% endif %}
-  limit 10000
+  LIMIT 10000
 
 )
 

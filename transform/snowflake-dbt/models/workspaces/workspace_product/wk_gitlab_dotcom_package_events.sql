@@ -46,6 +46,7 @@ WITH structured_events AS (
   WHERE metric IS NOT NULL
     --- filter out any internal namespaces
     AND (namespace_is_internal = FALSE OR ultimate_parent_namespace_id IS NULL)
+    and behavior_at >= '2025-08-17'
   {{ dbt_utils.group_by(n=8) }}
 
 ),
@@ -83,6 +84,7 @@ pageviews AS (
   WHERE metric IS NOT NULL
     --- filter out any namespaces that are internal and include any data from any records with no namespace
     AND (namespace_is_internal = FALSE OR ultimate_parent_namespace_id IS NULL)
+    and page_view.behavior_at >= '2025-08-17'
   {{ dbt_utils.group_by(n=8) }}
 
 ),
