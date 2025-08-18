@@ -179,7 +179,15 @@ historical_opportunities AS (
     mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_opportunity_daily_snapshot.crm_business_dev_rep_id                                                                          AS snapshot_business_dev_rep_id,
     mart_crm_opportunity_daily_snapshot.crm_sales_dev_rep_id                                                                             AS snapshot_sales_dev_rep_id,
-    case when mart_crm_opportunity_daily_snapshot.subscription_type = 'Renewal' and mart_crm_opportunity_daily_snapshot.pipeline_created_date = mart_crm_opportunity_daily_snapshot.created_date and mart_crm_opportunity_daily_snapshot.close_date > dateadd(d,180,mart_crm_opportunity_daily_snapshot.created_date) AND mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date >= '2025-05-01' then 0 else mart_crm_opportunity_daily_snapshot.net_arr end as net_arr,
+    CASE
+      WHEN 
+        mart_crm_opportunity_daily_snapshot.subscription_type = 'Renewal' AND 
+        mart_crm_opportunity_daily_snapshot.pipeline_created_date = mart_crm_opportunity_daily_snapshot.created_date AND 
+        mart_crm_opportunity_daily_snapshot.close_date > dateadd(d,180,mart_crm_opportunity_daily_snapshot.created_date) AND 
+        mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date >= '2025-05-01' 
+      THEN FALSE 
+      ELSE TRUE
+    END as renewal_pipeline_correction_flag,
     mart_crm_opportunity_daily_snapshot.net_arr,
     mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
@@ -309,7 +317,15 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_opportunity.crm_business_dev_rep_id                                                                                         AS snapshot_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
-    case when mart_crm_opportunity.subscription_type = 'Renewal' and mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date and mart_crm_opportunity.close_date > dateadd(d,180,mart_crm_opportunity.created_date) then 0 else mart_crm_opportunity.net_arr end as net_arr,
+    CASE
+      WHEN 
+        mart_crm_opportunity.subscription_type = 'Renewal' AND 
+        mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date AND 
+        mart_crm_opportunity.close_date > dateadd(d,180,mart_crm_opportunity.created_date) AND 
+        mart_crm_opportunity.pipeline_created_fiscal_quarter_date >= '2025-05-01' 
+      THEN FALSE 
+      ELSE TRUE
+    END as renewal_pipeline_correction_flag,
     case when mart_crm_opportunity.subscription_type = 'Renewal' and mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date and mart_crm_opportunity.close_date > dateadd(d,180,mart_crm_opportunity.created_date) then 0 else mart_crm_opportunity.net_arr end                                                                                                      AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
@@ -653,7 +669,8 @@ SELECT
   END                                                                                                                                     AS bdr_stage_3_net_arr,
   CASE
     WHEN combined_opportunities.is_net_arr_pipeline_created = 1
-      THEN combined_opportunities.net_arr
+  AND renewal_pipeline_correction_flag = TRUE    
+  THEN combined_opportunities.net_arr
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
