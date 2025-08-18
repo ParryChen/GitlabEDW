@@ -51,3 +51,45 @@ sources:
       - name: schedule
       - name: schedule_holiday
       - name: ticket_schedule
+
+  - name: zendesk_fivetran
+    description: Zendesk data synced via Fivetran
+    database: prep
+    schema: zendesk_fivetran
+    tables:
+      - name: zendesk_fivetran_ticket_source
+        description: Core ticket information from Zendesk
+        columns:
+          - name: ticket_id
+            description: Unique identifier for the ticket
+            tests:
+              - unique
+              - not_null
+          - name: ticket_subject
+            description: Subject line of the ticket
+          - name: ticket_description
+            description: Description/body content of the ticket
+          - name: created_at
+            description: Timestamp when the ticket was created
+          - name: ticket_status
+            description: Current status of the ticket (open, pending, solved, closed)
+          - name: ticket_form_id
+            description: ID of the form used to create the ticket
+
+      - name: zendesk_fivetran_ticket_comment_source
+        description: Comments and internal notes on tickets
+        columns:
+          - name: ticket_id
+            description: Foreign key to the ticket
+          - name: ticket_comment_id
+            description: Unique identifier for the comment
+          - name: ticket_comment_body_text
+            description: Full text content of the comment
+
+      - name: zendesk_fivetran_ticket_tag_source
+        description: Tags applied to tickets
+        columns:
+          - name: ticket_id
+            description: Foreign key to the ticket
+          - name: tag_name
+            description: Name of the tag applied to the ticket

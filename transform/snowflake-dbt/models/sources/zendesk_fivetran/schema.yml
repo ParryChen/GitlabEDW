@@ -523,3 +523,29 @@ models:
       description: '{{ doc("tag_name") }}'
     - name: synced_at
       description: '{{ doc("synced_at") }}'
+
+  - name: zendesk_fivetran_ticket_curated_support
+    description: 
+      Cleaned Zendesk tickets with processed comments and filtered tags.
+      This model filters out tickets with trial/free customer tags and processes
+      comments to remove sensitive information like file paths, IDs, and signatures.
+    columns:
+      - name: ticket_id
+        description: Unique identifier for the Zendesk ticket
+        tests:
+          - unique
+          - not_null
+      - name: ticket_subject
+        description: Subject line of the ticket
+        tests:
+          - not_null
+      - name: ticket_description
+        description: Description/body content of the ticket
+      - name: remove_tags
+        description: 
+          Tags that would cause ticket exclusion (should be NULL for all rows
+          in this model as we filter these out)
+      - name: comments
+        description: 
+          Processed and cleaned ticket comments with sensitive information
+          redacted (file paths, IDs, URLs, signatures)
