@@ -59,3 +59,6 @@ models:
         description: Date when this issue was most recently mentioned in a customer support ticket
       - name: project_path
         description: GitLab project path where the issue resides (e.g., gitlab, omnibus-gitlab, gitlab-runner)
+
+
+  - name: rpt_curated_tickets_for_llm

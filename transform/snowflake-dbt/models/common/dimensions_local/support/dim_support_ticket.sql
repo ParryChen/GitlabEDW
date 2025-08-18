@@ -46,7 +46,10 @@ final AS (
     gitlab_project_path,
     gitlab_namespace,
     resolution_codes_other_description,
-    saas_account_resolution_codes
+    saas_account_resolution_codes,
+    ticket_subject,
+    ticket_description,
+    ticket_comments_aggregated
 
 
   FROM source

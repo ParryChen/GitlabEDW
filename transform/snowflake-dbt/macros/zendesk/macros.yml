@@ -3,5 +3,5 @@ version: 2
 macros:
   - name: support_sla_met
     description: '{{ doc("support_sla_met") }}'
-  - name: remove_sensitive_data_from_zendesk_text_field
+  - name: remove_sensitive_data_from_zendesk_text_fields
     description: "A dbt macro that sanitizes text fields by removing or masking sensitive data including email signatures, file paths, JWT tokens, IP addresses, emails, phone numbers, URLs, and other PII. Returns the original text plus intermediate cleaning steps and final scrubbed_text column."

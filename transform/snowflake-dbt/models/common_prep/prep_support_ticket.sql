@@ -254,7 +254,6 @@ ticket_subject_and_description_cleaned AS (
     ['ticket_subject', 'ticket_description'], 
     'ticket_id'
   ) }}
-  limit 100 -- testing
 
 ),
 

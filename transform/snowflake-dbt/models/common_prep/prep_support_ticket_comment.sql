@@ -6,6 +6,8 @@
   )
 }}
 
+
+
 WITH source AS (
 
     SELECT *
@@ -19,7 +21,7 @@ WITH source AS (
 
 text_cleaning AS (
 
-  {{ remove_sensitive_data_from_zendesk_text_field('source', ['ticket_comment_body_text'], 'ticket_comment_id') }},
+  {{ remove_sensitive_data_from_zendesk_text_fields('source', ['ticket_comment_body_text'], 'ticket_comment_id') }},
 
 ),
 
@@ -50,4 +52,4 @@ final AS (
 
 SELECT *
 FROM final
-limit 200 -- testing
+
