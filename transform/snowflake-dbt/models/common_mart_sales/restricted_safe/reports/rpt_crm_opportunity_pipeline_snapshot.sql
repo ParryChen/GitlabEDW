@@ -183,7 +183,8 @@ historical_opportunities AS (
     mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
-    mart_crm_opportunity.xdr_net_arr_stage_3
+    mart_crm_opportunity.xdr_net_arr_stage_3,
+    mart_crm_opportunity.revenue_play
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
@@ -289,7 +290,8 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
-    mart_crm_opportunity.xdr_net_arr_stage_3
+    mart_crm_opportunity.xdr_net_arr_stage_3,
+    mart_crm_opportunity.revenue_play
   FROM mart_crm_opportunity
   CROSS JOIN current_date_values
   LEFT JOIN mgp_opportunities
@@ -386,7 +388,8 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
-    mart_crm_opportunity.xdr_net_arr_stage_3
+    mart_crm_opportunity.xdr_net_arr_stage_3,
+    mart_crm_opportunity.revenue_play
   FROM mart_crm_opportunity
   LEFT JOIN current_quarter_opportunities
     ON mart_crm_opportunity.dim_crm_opportunity_id = current_quarter_opportunities.dim_crm_opportunity_id
@@ -595,7 +598,8 @@ SELECT
   IFF(opp_row_num = 1, combined_opportunities.net_arr_live, 0)                                                                            AS net_arr_live,
   combined_opportunities.net_arr_stage_1,
   combined_opportunities.xdr_net_arr_stage_1,
-  combined_opportunities.xdr_net_arr_stage_3
+  combined_opportunities.xdr_net_arr_stage_3,
+  combined_opportunities.revenue_play
 FROM combined_opportunities
 CROSS JOIN current_date_values
 LEFT JOIN dim_date AS stage_1_date
