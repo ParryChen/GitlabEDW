@@ -449,7 +449,14 @@ non_pipeline_opportunities AS (
             THEN 'CQ+3'
         WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 12
             THEN 'CQ+4 >='
-    END                                  AS landing_quarter
+    END                                  AS landing_quarter,
+    CASE WHEN mart_crm_opportunity.stage_name = '1-Discovery' then 'S1'
+    WHEN mart_crm_opportunity.stage_name IN ('2-Scoping','3-Technical Evaluation') then 'S2-3'
+    WHEN mart_crm_opportunity.stage_name = 'Closed Won' then 'Won'
+    WHEN mart_crm_opportunity.stage_name = '8-Closed Lost' then 'Lost'
+    WHEN mart_crm_opportunity.stage_name IN ('9-Unqualified','10-Duplicate') then 'Unqualified/Duplicate'
+    WHEN mart_crm_opportunity.stage_name = '0-Pending Acceptance' then 'Prequalification'
+    else 'S4+' end as piped_stage_bucket
   FROM mart_crm_opportunity
   LEFT JOIN current_quarter_opportunities
     ON mart_crm_opportunity.dim_crm_opportunity_id = current_quarter_opportunities.dim_crm_opportunity_id
