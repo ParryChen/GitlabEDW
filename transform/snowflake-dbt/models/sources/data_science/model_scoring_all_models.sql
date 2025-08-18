@@ -25,7 +25,7 @@ with ptc_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('prod_workspace_data_science_ptc_scores') }}
+  from {{ ref('ptc_scores') }}
 ),
 
 pte_scores as (
@@ -44,7 +44,7 @@ pte_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('prod_workspace_data_science_pte_scores') }}
+  from {{ ref('pte_scores') }}
 ),
 
 ptpf_scores as (
@@ -63,7 +63,7 @@ ptpf_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('prod_workspace_data_science_ptpf_scores') }}
+  from {{ ref('ptpf_scores') }}
 
 ),
 
@@ -83,7 +83,7 @@ ptpl_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('prod_workspace_data_science_ptpl_scores') }}
+  from {{ ref('ptpl_scores') }}
 
 ),
 
@@ -103,7 +103,7 @@ ptpt_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('prod_workspace_data_science_ptpt_scores') }}
+  from {{ ref('ptpt_scores') }}
 
 )
 
