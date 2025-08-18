@@ -165,9 +165,11 @@ ticket_comments_with_roles AS (
         ticket_comments.dim_support_ticket_comment_id     AS comment_id,
         ticket_comments.dim_support_ticket_id             AS ticket_id,
         ticket_source.created_at                          AS ticket_created_at,
+        ticket_source.ticket_status,
         ticket_comments.created_at                        AS comment_created_at,
         ticket_comments.is_public,
         ticket_comments.comment_submission_channel,
+        ticket_comments.ticket_comment_body_text,
         
         -- Improved agent classification logic
         CASE 
@@ -243,6 +245,33 @@ priority_at_first_reply AS (
     ORDER BY ticket_field_history.updated_at DESC NULLS LAST
   ) = 1
   
+),
+
+ticket_subject_and_description_cleaned AS (
+
+  {{ remove_sensitive_data_from_zendesk_text_fields(
+    'ticket_source', 
+    ['ticket_subject', 'ticket_description'], 
+    'ticket_id'
+  ) }}
+  limit 100 -- testing
+
+),
+
+comments_for_concatenation AS (
+
+    SELECT 
+        ticket_id                                                           AS dim_support_ticket_id,
+        LISTAGG(
+            CONCAT(comment_id, ': ', COALESCE(ticket_comment_body_text, '')), 
+            ' | '
+        ) WITHIN GROUP (ORDER BY comment_created_at)                        AS ticket_comments_aggregated
+    FROM ticket_comments_with_roles
+    WHERE commenter_type != 'bot'  -- Exclude bot comments
+        AND COALESCE(ticket_comment_body_text, '') != ''  -- Exclude empty comments
+        AND ticket_status = 'closed' -- only concatenate closed ticket comments
+    GROUP BY ticket_id
+
 ),
 
 ticket_enriched AS (
@@ -378,7 +407,7 @@ ticket_enriched AS (
       ticket_resolution_time.time_to_resolve_minutes,
       ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
 
-      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
+      IFF(ticket_source.ticket_status in ('closed', 'solved'), TRUE, FALSE)         AS is_closed,
 
       DATEDIFF('minute', 
             ticket_source.created_at, 
@@ -400,7 +429,13 @@ ticket_enriched AS (
         NULL
       ) AS customer_wait_time_ratio,
 
-      satisfaction_ratings.satisfaction_rating_score
+      satisfaction_ratings.satisfaction_rating_score,
+
+      ticket_subject_and_description_cleaned.ticket_subject_scrubbed                             AS ticket_subject,
+      ticket_subject_and_description_cleaned.ticket_description_scrubbed                         AS ticket_description,
+      ticket_subject_and_description_cleaned.*,
+
+      comments_for_concatenation.ticket_comments_aggregated 
 
     FROM ticket_source
     LEFT JOIN ticket_tags
@@ -415,6 +450,10 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
     LEFT JOIN satisfaction_ratings
       ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
+    LEFT JOIN comments_for_concatenation
+      ON ticket_source.ticket_id = comments_for_concatenation.dim_support_ticket_id
+    LEFT JOIN ticket_subject_and_description_cleaned
+      ON ticket_source.ticket_id = ticket_subject_and_description_cleaned.ticket_id
 
 )
 
