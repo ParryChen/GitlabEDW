@@ -199,7 +199,14 @@ historical_opportunities AS (
             THEN 'CQ+3'
         WHEN DATEDIFF(MONTH, mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date, mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date) >= 12
             THEN 'CQ+4 >='
-    END                                  AS landing_quarter
+    END                                  AS landing_quarter,
+    CASE WHEN mart_crm_opportunity_daily_snapshot.stage_name = '1-Discovery' then 'S1'
+    WHEN mart_crm_opportunity_daily_snapshot.stage_name IN ('2-Scoping','3-Technical Evaluation') then 'S2-3'
+    WHEN mart_crm_opportunity_daily_snapshot.stage_name = 'Closed Won' then 'Won'
+    WHEN mart_crm_opportunity_daily_snapshot.stage_name = '8-Closed Lost' then 'Lost'
+    WHEN mart_crm_opportunity_daily_snapshot.stage_name IN ('9-Unqualified','10-Duplicate') then 'Unqualified/Duplicate'
+    WHEN mart_crm_opportunity_daily_snapshot.stage_name = '0-Pending Acceptance' then 'Prequalification'
+    else 'S4+' end as piped_stage_bucket
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
@@ -321,7 +328,14 @@ current_quarter_opportunities AS (
             THEN 'CQ+3'
         WHEN DATEDIFF(MONTH, mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 12
             THEN 'CQ+4 >='
-    END                                  AS landing_quarter
+    END                                  AS landing_quarter,
+    CASE WHEN mart_crm_opportunity.stage_name = '1-Discovery' then 'S1'
+    WHEN mart_crm_opportunity.stage_name IN ('2-Scoping','3-Technical Evaluation') then 'S2-3'
+    WHEN mart_crm_opportunity.stage_name = 'Closed Won' then 'Won'
+    WHEN mart_crm_opportunity.stage_name = '8-Closed Lost' then 'Lost'
+    WHEN mart_crm_opportunity.stage_name IN ('9-Unqualified','10-Duplicate') then 'Unqualified/Duplicate'
+    WHEN mart_crm_opportunity.stage_name = '0-Pending Acceptance' then 'Prequalification'
+    else 'S4+' end as piped_stage_bucket
   FROM mart_crm_opportunity
   CROSS JOIN current_date_values
   LEFT JOIN mgp_opportunities
