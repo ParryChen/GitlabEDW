@@ -40,7 +40,7 @@ summary_starting AS (
       report_geo_pubsec_segment,
       forecast_category_name,
       relative_quarter,
-      SUM(open_pipe) AS open_pipe
+      SUM(open_pipe)                                          AS open_pipe
     FROM starting_pipe_current_q
     GROUP BY ALL
 
@@ -50,12 +50,14 @@ summary_starting AS (
 date_spine AS (
 
     SELECT
-        dim_date.week_of_fiscal_quarter_normalised,
-        MAX(dim_date.current_week_of_fiscal_quarter_normalised) AS current_week_of_fiscal_quarter_normalised,
-        MAX(CASE
+      dim_date.week_of_fiscal_quarter_normalised,
+      MAX(dim_date.current_week_of_fiscal_quarter_normalised) AS current_week_of_fiscal_quarter_normalised,
+      MAX(
+          CASE
             WHEN dim_date.week_of_fiscal_quarter_normalised = dim_date.current_week_of_fiscal_quarter_normalised
             THEN dim_date_current.day_of_week - 1
-        END) >= 3                                        AS current_week_snap_true
+          END
+      ) >= 3                                                  AS current_week_snap_true
     FROM dim_date
     LEFT JOIN dim_date AS dim_date_current
     ON dim_date.current_date_actual = dim_date_current.date_actual
@@ -66,65 +68,68 @@ date_spine AS (
 
 -- Cross join to create full spine with all dimension combinations and all days
 full_spine AS (
+
     SELECT
-        ds.week_of_fiscal_quarter_normalised,
-        ds.current_week_of_fiscal_quarter_normalised,
-        ds.current_week_snap_true,
-        ss.close_fiscal_quarter_date,
-        ss.close_fiscal_quarter_name,
-        ss.report_role_level_1,
-        ss.report_role_level_2,
-        ss.report_role_level_3,
-        ss.report_geo_pubsec_segment,
-        ss.forecast_category_name,
-        ss.relative_quarter,
-        ss.open_pipe
-    FROM summary_starting AS ss
-    CROSS JOIN date_spine AS ds
+      date_spine.week_of_fiscal_quarter_normalised,
+      date_spine.current_week_of_fiscal_quarter_normalised,
+      date_spine.current_week_snap_true,
+      summary_starting.close_fiscal_quarter_date,
+      summary_starting.close_fiscal_quarter_name,
+      summary_starting.report_role_level_1,
+      summary_starting.report_role_level_2,
+      summary_starting.report_role_level_3,
+      summary_starting.report_geo_pubsec_segment,
+      summary_starting.forecast_category_name,
+      summary_starting.relative_quarter,
+      summary_starting.open_pipe
+    FROM summary_starting
+    CROSS JOIN date_spine
 )
 ,
 
 ending_state_current_q_pushes AS (
+
     SELECT
-    starting.dim_crm_opportunity_id,
-    starting.close_fiscal_quarter_date,
-    starting.close_fiscal_quarter_name,
-    starting.report_role_level_1,
-    starting.report_role_level_2,
-    starting.report_role_level_3,
-    starting.report_geo_pubsec_segment,
-    starting.forecast_category_name,
-    starting.relative_quarter,
-    s.week_of_fiscal_quarter_normalised,
-    snaps.net_arr AS pushed_pipe
+      starting.dim_crm_opportunity_id,
+      starting.close_fiscal_quarter_date,
+      starting.close_fiscal_quarter_name,
+      starting.report_role_level_1,
+      starting.report_role_level_2,
+      starting.report_role_level_3,
+      starting.report_geo_pubsec_segment,
+      starting.forecast_category_name,
+      starting.relative_quarter,
+      dim_date.week_of_fiscal_quarter_normalised,
+      mart_crm_opportunity_daily_snapshot.net_arr         AS pushed_pipe
     FROM starting_pipe_current_q AS starting  -- Only opportunities from starting pipeline
-    INNER JOIN prod.restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot AS snaps
-        ON starting.dim_crm_opportunity_id = snaps.dim_crm_opportunity_id
-    LEFT JOIN common.dim_date AS s
-        ON snaps.snapshot_date = s.date_actual
+    INNER JOIN mart_crm_opportunity_daily_snapshot
+        ON starting.dim_crm_opportunity_id = mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id
+    LEFT JOIN dim_date
+        ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
     WHERE
-     snaps.close_fiscal_quarter_date > starting.close_fiscal_quarter_date
-        AND (snaps.is_eligible_open_pipeline = TRUE OR snaps.is_lost = TRUE OR snaps.is_won = TRUE)
-        AND snaps.snapshot_fiscal_quarter_date = starting.close_fiscal_quarter_date
-        AND s.day_of_week = 3
-        -- AND starting.report_role_level_3 = 'AMER_EAST_LATAM'
-        -- AND starting.close_fiscal_quarter_date ='2024-11-01'
+      mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date > starting.close_fiscal_quarter_date
+      AND (mart_crm_opportunity_daily_snapshot.is_eligible_open_pipeline = TRUE 
+            OR mart_crm_opportunity_daily_snapshot.is_lost = TRUE 
+            OR mart_crm_opportunity_daily_snapshot.is_won = TRUE)
+      AND smart_crm_opportunity_daily_snapshotnaps.snapshot_fiscal_quarter_date = starting.close_fiscal_quarter_date
+      AND dim_date.day_of_week = 3
 
 )
 ,
 
 pushes_by_day AS (
+
     SELECT
-        week_of_fiscal_quarter_normalised,
-        close_fiscal_quarter_date,
-        close_fiscal_quarter_name,
-        report_role_level_1,
-        report_role_level_2,
-        report_role_level_3,
-        report_geo_pubsec_segment,
-        forecast_category_name,
-        relative_quarter,
-        SUM(pushed_pipe) AS pushed_qtd
+      week_of_fiscal_quarter_normalised,
+      close_fiscal_quarter_date,
+      close_fiscal_quarter_name,
+      report_role_level_1,
+      report_role_level_2,
+      report_role_level_3,
+      report_geo_pubsec_segment,
+      forecast_category_name,
+      relative_quarter,
+      SUM(pushed_pipe)                                   AS pushed_qtd
     FROM ending_state_current_q_pushes
     GROUP BY ALL
 ),
@@ -132,19 +137,19 @@ pushes_by_day AS (
 
 ending_state_current_q_bookings AS (
     SELECT
-    starting.dim_crm_opportunity_id,
-    starting.close_fiscal_quarter_date,
-    starting.close_fiscal_quarter_name,
-    starting.report_role_level_1,
-    starting.report_role_level_2,
-    starting.report_role_level_3,
-    starting.report_geo_pubsec_segment,
-    starting.forecast_category_name,
-    starting.relative_quarter,
-    s.week_of_fiscal_quarter_normalised,
-    snaps.net_arr AS bookings
+      starting.dim_crm_opportunity_id,
+      starting.close_fiscal_quarter_date,
+      starting.close_fiscal_quarter_name,
+      starting.report_role_level_1,
+      starting.report_role_level_2,
+      starting.report_role_level_3,
+      starting.report_geo_pubsec_segment,
+      starting.forecast_category_name,
+      starting.relative_quarter,
+      s.week_of_fiscal_quarter_normalised,
+      mart_crm_opportunity_daily_snapshot.net_arr        AS bookings
     FROM starting_pipe_current_q AS starting  -- Only opportunities from starting pipeline
-    INNER JOIN prod.restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot AS snaps
+    INNER JOIN mart_crm_opportunity_daily_snapshot AS snaps
         ON starting.dim_crm_opportunity_id = snaps.dim_crm_opportunity_id
     LEFT JOIN common.dim_date AS s
         ON snaps.snapshot_date = s.date_actual
