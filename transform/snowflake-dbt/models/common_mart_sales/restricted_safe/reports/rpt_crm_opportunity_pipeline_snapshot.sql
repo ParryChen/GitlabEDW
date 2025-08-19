@@ -445,6 +445,7 @@ SELECT
   stage_1_date.fiscal_quarters_ago                                                                                                       AS sao_fiscal_quarters_ago,
   pipeline_date.day_of_fiscal_quarter_normalised                                                                                         AS pipeline_day_of_fiscal_quarter,
   pipeline_date.day_of_fiscal_year_normalised                                                                                            AS pipeline_day_of_fiscal_year,
+  pipeline_date.week_of_fiscal_quarter_normalised                                                                                        AS pipeline_week_of_fiscal_quarter,
   pipeline_date.fiscal_quarters_ago                                                                                                      AS pipeline_fiscal_quarters_ago,
   combined_opportunities.stage_0_pending_acceptance_date,
   combined_opportunities.stage_0_pending_acceptance_month,
