@@ -50,7 +50,7 @@ base_contacts AS (
     is_in_mailgun,
     source_system_array
   FROM dim_contact_email
-  WHERE is_in_sfdc = TRUE
+  --WHERE is_in_sfdc = TRUE
 ),
 
 -- Get CRM account relationships via bridge table
@@ -70,6 +70,7 @@ sfdc_contact_enhanced AS (
     contact_id,
     account_id AS dim_crm_account_id,
     contact_role,
+    inactive_contact,
     
     -- Contact fields mapped to GS Contact 1 equivalent
     contact_email AS email_gc,
@@ -82,7 +83,7 @@ sfdc_contact_enhanced AS (
     account_id AS account_sfdc_id_gc,
     
     -- Status field
-    contact_status AS contact_status_gc,
+    contact_status AS contact_status_gc
     
   FROM sfdc_contact_source
   WHERE is_deleted = FALSE
@@ -118,6 +119,7 @@ enhanced_contacts AS (
     sfdc_enhanced.contact_sfdc_id_gc,
     sfdc_enhanced.account_sfdc_id_gc,
     sfdc_enhanced.contact_role,
+    sfdc_enhanced.contact_status_gc,
     
     -- Billing account fields (SOLDTO_GC replacement)
     billing_accounts.sold_to_country,
@@ -125,21 +127,15 @@ enhanced_contacts AS (
     
     -- Derived fields for compatibility with GS Contact 1 object
     CASE 
-      WHEN base_contacts.email IS NOT NULL 
+      WHEN sfdc_enhanced.inactive_contact = FALSE
         AND contact_crm_accounts.dim_crm_account_id IS NOT NULL 
       THEN TRUE 
       ELSE FALSE 
     END AS active_gc,
     
-    CASE
-      WHEN sfdc_enhanced.contact_sfdc_id_gc IS NOT NULL THEN 'Contact'
-      WHEN contact_crm_accounts.sfdc_record_id IS NOT NULL THEN 'Lead' 
-      ELSE NULL
-    END AS contact_status_gc,
-    
     -- Inactive logic (opposite of active)
     CASE 
-      WHEN base_contacts.email IS NOT NULL 
+      WHEN sfdc_enhanced.inactive_contact = FALSE
         AND contact_crm_accounts.dim_crm_account_id IS NOT NULL 
       THEN FALSE 
       ELSE TRUE 
@@ -214,7 +210,7 @@ final AS (
     active_gc,
     inactive_gc,
     soldto_gc,
-    sold_to_country,
+    sold_to_country
     
   FROM enhanced_contacts
 )
