@@ -186,7 +186,6 @@ historical_opportunities AS (
     mart_crm_opportunity.xdr_net_arr_stage_3,
     mart_crm_opportunity.revenue_play,
 
-    -- the following calculations will be moved to prep_crm_opportunity
     CASE
       WHEN mart_crm_opportunity_daily_snapshot.subscription_type = 'Renewal' 
         AND mart_crm_opportunity_daily_snapshot.pipeline_created_date = mart_crm_opportunity_daily_snapshot.created_date 
@@ -219,7 +218,7 @@ historical_opportunities AS (
       WHEN mart_crm_opportunity_daily_snapshot.stage_name IN ('9-Unqualified','10-Duplicate') THEN 'Unqualified/Duplicate'
       WHEN mart_crm_opportunity_daily_snapshot.stage_name = '0-Pending Acceptance' THEN 'Prequalification'
       ELSE 'S4+' 
-    END                                                                                                                                   AS piped_stage_bucket
+    END                                                                                                                                  AS piped_stage_bucket
 
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
@@ -335,7 +334,6 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.xdr_net_arr_stage_3,
     mart_crm_opportunity.revenue_play,
 
-    -- the following calculations will be moved to prep_crm_opportunity
     CASE
       WHEN mart_crm_opportunity.subscription_type = 'Renewal' 
         AND mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date 
@@ -463,14 +461,13 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
     0                                                                                                                                    AS net_arr,
     mart_crm_opportunity.net_arr 
-    END                                                                                                                                 AS net_arr_live,
+    END                                                                                                                                  AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,
     mart_crm_opportunity.revenue_play,
 
-    -- the following calculations will be moved to prep_crm_opportunity
-    FALSE                                                                                                                                  AS renewal_pipeline_correction_flag,
+    FALSE                                                                                                                                AS renewal_pipeline_correction_flag,
     CASE 
       WHEN DATEDIFF('month', mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 0
         AND DATEDIFF('month', mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 3
