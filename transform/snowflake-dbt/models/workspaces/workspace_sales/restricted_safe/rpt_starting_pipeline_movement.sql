@@ -206,6 +206,7 @@ final AS (
     full_spine.report_role_level_1,
     full_spine.report_role_level_2,
     full_spine.report_role_level_3,
+    full_spine.report_geo_pubsec_segment,
     full_spine.forecast_category_name,
     full_spine.sales_qualified_source_name,
     full_spine.open_pipe_net_arr                         AS starting_open_pipe,
