@@ -367,6 +367,6 @@ parse_db:
   stage: 🛠 dbt Misc
   script:
     - set +e
-    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0-beta.52 --to /usr/local/bin
+    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --version 2.0.0-beta.52 --to /usr/local/bin
     - /usr/local/bin/dbt run -s +dim_date --profiles-dir profile --target ci
 
