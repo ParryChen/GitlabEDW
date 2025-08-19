@@ -286,6 +286,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_opportunity.crm_business_dev_rep_id                                                                                         AS snapshot_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
+    mart_crm_opportunity.net_arr,
     CASE 
       WHEN mart_crm_opportunity.subscription_type = 'Renewal' 
         AND mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date 
