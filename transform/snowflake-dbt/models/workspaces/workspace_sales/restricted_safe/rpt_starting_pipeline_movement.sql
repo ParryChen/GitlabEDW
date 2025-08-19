@@ -1,60 +1,67 @@
-WITH
+{{ simple_cte([
+    ('dim_date', 'dim_date'),
+    ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity')
+]) }},
+
 starting_pipe_current_q AS (
+
     SELECT
-    snap.dim_crm_opportunity_id,
-    snap.close_fiscal_quarter_date,
-    snap.close_fiscal_quarter_name,
-    snap.net_arr                                                                             AS open_pipe,
-    snap.report_role_level_1,
-    snap.report_role_level_2,
-    snap.report_role_level_3,
-    snap.report_geo_pubsec_segment,
-    snap.forecast_category_name,
-    DATEDIFF(QUARTER, snap.close_fiscal_quarter_date, s.current_first_day_of_fiscal_quarter) AS relative_quarter
-    FROM restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot AS snap
-    LEFT JOIN common.dim_date AS s
-        ON snap.snapshot_date = s.date_actual
+      opportunity.dim_crm_opportunity_id,
+      opportunity.close_fiscal_quarter_date,
+      opportunity.close_fiscal_quarter_name,
+      opportunity.net_arr                                                                                      AS open_pipe,
+      opportunity.report_role_level_1,
+      opportunity.report_role_level_2,
+      opportunity.report_role_level_3,
+      opportunity.report_geo_pubsec_segment,
+      opportunity.forecast_category_name,
+      DATEDIFF('quarter', opportunity.close_fiscal_quarter_date, dim_date.current_first_day_of_fiscal_quarter) AS relative_quarter
+    FROM mart_crm_opportunity_daily_snapshot AS opportunity
+    LEFT JOIN dim_date
+        ON snap.snapshot_date = dim_date.date_actual
     WHERE
-    s.is_third_business_day_of_fiscal_quarter = TRUE
-    AND is_eligible_open_pipeline
-    AND
-    (
-      snap.close_fiscal_quarter_date <= s.current_first_day_of_fiscal_quarter
+      dim_date.is_third_business_day_of_fiscal_quarter = TRUE
+      AND opportunity.is_eligible_open_pipeline
       AND
-      snap.close_fiscal_quarter_date >= DATEADD(QUARTER, -5, s.current_first_day_of_fiscal_quarter)
-    )
-    AND snap.snapshot_fiscal_quarter_date = snap.close_fiscal_quarter_date
+      (opportunity.close_fiscal_quarter_date <= dim_date.current_first_day_of_fiscal_quarter
+        AND opportunity.close_fiscal_quarter_date >= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter))
+      AND opportunity.snapshot_fiscal_quarter_date = opportunity.close_fiscal_quarter_date
 ),
 
 summary_starting AS (
+
     SELECT
-    close_fiscal_quarter_date,
-    close_fiscal_quarter_name,
-    report_role_level_1,
-    report_role_level_2,
-    report_role_level_3,
-    report_geo_pubsec_segment,
-    forecast_category_name,
-    relative_quarter,
-    SUM(open_pipe) AS open_pipe
+      close_fiscal_quarter_date,
+      close_fiscal_quarter_name,
+      report_role_level_1,
+      report_role_level_2,
+      report_role_level_3,
+      report_geo_pubsec_segment,
+      forecast_category_name,
+      relative_quarter,
+      SUM(open_pipe) AS open_pipe
     FROM starting_pipe_current_q
     GROUP BY ALL
+
 ),
 
 -- Create date spine with current_day_of_fiscal_quarter_normalised
 date_spine AS (
-    SELECT DISTINCT
-        a.week_of_fiscal_quarter_normalised,
-        MAX(a.current_week_of_fiscal_quarter_normalised) AS current_week_of_fiscal_quarter_normalised,
+
+    SELECT
+        dim_date.week_of_fiscal_quarter_normalised,
+        MAX(dim_date.current_week_of_fiscal_quarter_normalised) AS current_week_of_fiscal_quarter_normalised,
         MAX(CASE
-            WHEN a.week_of_fiscal_quarter_normalised = a.current_week_of_fiscal_quarter_normalised
-            THEN b.day_of_week - 1
+            WHEN dim_date.week_of_fiscal_quarter_normalised = dim_date.current_week_of_fiscal_quarter_normalised
+            THEN dim_date_current.day_of_week - 1
         END) >= 3                                        AS current_week_snap_true
-    FROM common.dim_date AS a
-    LEFT JOIN common.dim_date AS b
-    ON a.current_date_actual = b.date_actual
-    WHERE b.day_of_fiscal_quarter_normalised BETWEEN 1 AND 90
+    FROM dim_date
+    LEFT JOIN dim_date AS dim_date_current
+    ON dim_date.current_date_actual = dim_date_current.date_actual
+    WHERE dim_date_current.day_of_fiscal_quarter_normalised BETWEEN 1 AND 90
     GROUP BY ALL
+
 ),
 
 -- Cross join to create full spine with all dimension combinations and all days
