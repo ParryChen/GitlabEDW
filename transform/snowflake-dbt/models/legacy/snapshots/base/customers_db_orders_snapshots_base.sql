@@ -6,7 +6,8 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('snapshots', 'customers_db_orders_snapshots') }}
+    FROM {{ source('snapshots', 'customers_db_orders_snapshots')
+}}
 
 ), renamed AS (
 
