@@ -203,10 +203,10 @@ final AS (
     full_spine.open_pipe_net_arr                         AS starting_open_pipe,
     COALESCE(
       SUM(pushes_by_day.pushed_qtd), 0
-    )                                                    AS pushed_qtd,
+    )                                                    AS pushed_pipe_net_arr_qtd,
     COALESCE(
         SUM(bookings_by_day.booked_qtd), 0
-    )                                                    AS booked_qtd
+    )                                                    AS booked_pipe_net_arr_qtd
   FROM full_spine
   LEFT JOIN pushes_by_day
       ON full_spine.week_of_fiscal_quarter_normalised = pushes_by_day.week_of_fiscal_quarter_normalised
