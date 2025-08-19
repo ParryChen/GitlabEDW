@@ -96,7 +96,7 @@ SELECT
   
   REGEXP_REPLACE(
     {{ column_name }}_urls_scrubbed,
-    '\\b\\d{11,}\\b', 
+    '\\b\\d{5,}\\b', 
     '[ID]', 1, 0, 'i'
   ) AS {{ column_name }}_numeric_ids_scrubbed,
   
