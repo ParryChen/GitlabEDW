@@ -17,6 +17,7 @@ report_role_level_2,
 report_role_level_3,
 report_geo_pubsec_segment,
 forecast_category_name,
+sales_qualified_source_name,
 CASE WHEN o.close_fiscal_quarter_date = c.current_first_day_of_fiscal_quarter THEN 'CQ' ELSE 'NQ' END AS quarter,
 SUM(net_arr)                                                                                          AS open_pipeline
 FROM mart_crm_opportunity AS o
