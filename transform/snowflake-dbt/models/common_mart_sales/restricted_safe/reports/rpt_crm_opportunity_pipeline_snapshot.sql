@@ -627,6 +627,7 @@ SELECT
         THEN 'CQ+4 >='
   END                                                                                                                                     AS landing_quarter,
   CASE 
+    WHEN combined_opportunities.data_source = 'Non - Pipeline' THEN 'Non - Pipeline'
     WHEN combined_opportunities.stage_name_snapshot = '1-Discovery' THEN 'S1'
     WHEN combined_opportunities.stage_name_snapshot IN ('2-Scoping','3-Technical Evaluation') THEN 'S2-3'
     WHEN combined_opportunities.stage_name_snapshot = 'Closed Won' THEN 'Won'
