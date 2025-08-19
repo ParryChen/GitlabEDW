@@ -8,8 +8,16 @@
   )
 }}
 
+{{ simple_cte([
+    ('ptc_scores' ,   'ptc_scores' ),
+    ('pte_scores' ,   'pte_scores' ),
+    ('ptpf_scores',   'ptpf_scores'),
+    ('ptpl_scores',   'ptpl_scores'),
+    ('ptpt_scores',   'ptpt_scores')
+]) }},
 
-with ptc_scores as (
+
+ptc_scores as (
   select
     'PTC' as model_name,
     crm_account_id as entity_id,
@@ -25,7 +33,7 @@ with ptc_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('ptc_scores') }}
+  from ptc_scores
 ),
 
 pte_scores as (
@@ -44,7 +52,7 @@ pte_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('pte_scores') }}
+  from pte_scores
 ),
 
 ptpf_scores as (
@@ -63,8 +71,7 @@ ptpf_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('ptpf_scores') }}
-
+  from ptpf_scores
 ),
 
 ptpl_scores as (
@@ -83,7 +90,7 @@ ptpl_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('ptpl_scores') }}
+  from ptpl_scores
 
 ),
 
@@ -103,7 +110,7 @@ ptpt_scores as (
     model_version,
     sub_model,
     uploaded_at
-  from {{ ref('ptpt_scores') }}
+  from ptpt_scores
 
 )
 
