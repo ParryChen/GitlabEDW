@@ -20,7 +20,7 @@ forecast_category_name,
 sales_qualified_source_name,
 CASE WHEN o.close_fiscal_quarter_date = c.current_first_day_of_fiscal_quarter THEN 'CQ' ELSE 'NQ' END AS quarter,
 SUM(net_arr)                                                                                          AS open_pipeline
-FROM mart_crm_opportunity AS o
+FROM prod.restricted_safe_common_mart_sales.mart_crm_opportunity AS o
 LEFT JOIN common.dim_date AS c
 ON o.close_date = c.date_actual
 WHERE is_eligible_open_pipeline = TRUE
