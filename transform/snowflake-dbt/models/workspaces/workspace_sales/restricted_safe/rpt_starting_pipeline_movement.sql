@@ -9,7 +9,7 @@ starting_pipe_current_q AS (
       opportunity.dim_crm_opportunity_id,
       opportunity.close_fiscal_quarter_date,
       opportunity.close_fiscal_quarter_name,
-      opportunity.net_arr                                     AS open_pipe,
+      opportunity.net_arr                                     AS open_pipe_net_arr,
       opportunity.report_role_level_1,
       opportunity.report_role_level_2,
       opportunity.report_role_level_3,
@@ -39,7 +39,7 @@ summary_starting AS (
       report_geo_pubsec_segment,
       forecast_category_name,
       relative_quarter,
-      SUM(open_pipe)                                          AS open_pipe
+      SUM(open_pipe_net_arr)                                   AS open_pipe_net_arr
     FROM starting_pipe_current_q
     GROUP BY ALL
 
@@ -82,7 +82,7 @@ full_spine AS (
       summary_starting.report_geo_pubsec_segment,
       summary_starting.forecast_category_name,
       summary_starting.relative_quarter,
-      summary_starting.open_pipe
+      summary_starting.open_pipe_net_arr
     FROM summary_starting
     CROSS JOIN date_spine
 )
@@ -101,7 +101,7 @@ ending_state_current_q_pushes AS (
       starting.forecast_category_name,
       starting.relative_quarter,
       dim_date.week_of_fiscal_quarter_normalised,
-      mart_crm_opportunity_daily_snapshot.net_arr          AS pushed_pipe_net_arr
+      mart_crm_opportunity_daily_snapshot.net_arr         AS pushed_pipe_net_arr
     FROM starting_pipe_current_q AS starting  -- Only opportunities from starting pipeline
     INNER JOIN mart_crm_opportunity_daily_snapshot
         ON starting.dim_crm_opportunity_id = mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id
@@ -182,6 +182,7 @@ bookings_by_day AS (
       SUM(booked_net_arr)                                  AS booked_qtd
     FROM ending_state_current_q_bookings
     GROUP BY ALL
+
 ),
 
 final AS (
@@ -196,7 +197,7 @@ final AS (
     full_spine.report_role_level_2,
     full_spine.report_role_level_3,
     full_spine.forecast_category_name,
-    full_spine.open_pipe                                 AS starting_open_pipe,
+    full_spine.open_pipe_net_arr                         AS starting_open_pipe,
     COALESCE(
       SUM(pushes_by_day.pushed_qtd), 0
     )                                                    AS pushed_qtd,
