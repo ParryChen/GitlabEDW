@@ -462,12 +462,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.crm_business_dev_rep_id                                                                                         AS snapshot_business_dev_rep_id,
     mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
     0                                                                                                                                    AS net_arr,
-    CASE 
-      WHEN mart_crm_opportunity.subscription_type = 'Renewal' 
-        AND mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date 
-        AND mart_crm_opportunity.close_date > DATEADD('day', 180, mart_crm_opportunity.created_date) 
-      THEN 0 
-      ELSE mart_crm_opportunity.net_arr 
+    mart_crm_opportunity.net_arr 
     END                                                                                                                                 AS net_arr_live,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
@@ -475,14 +470,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.revenue_play,
 
     -- the following calculations will be moved to prep_crm_opportunity
-    CASE
-      WHEN mart_crm_opportunity.subscription_type = 'Renewal' 
-        AND mart_crm_opportunity.pipeline_created_date = mart_crm_opportunity.created_date 
-        AND mart_crm_opportunity.close_date > DATEADD('day', 180, mart_crm_opportunity.created_date) 
-        AND mart_crm_opportunity.pipeline_created_fiscal_quarter_date >= '2025-05-01' 
-          THEN FALSE 
-    ELSE TRUE
-    END                                                                                                                                  AS renewal_pipeline_correction_flag,
+    FALSE                                                                                                                                  AS renewal_pipeline_correction_flag,
     CASE 
       WHEN DATEDIFF('month', mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 0
         AND DATEDIFF('month', mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) < 3
@@ -499,15 +487,7 @@ non_pipeline_opportunities AS (
       WHEN DATEDIFF('month', mart_crm_opportunity.pipeline_created_fiscal_quarter_date, mart_crm_opportunity.close_fiscal_quarter_date) >= 12
           THEN 'CQ+4 >='
     END                                                                                                                                  AS landing_quarter,
-    CASE 
-      WHEN mart_crm_opportunity.stage_name = '1-Discovery' THEN 'S1'
-      WHEN mart_crm_opportunity.stage_name IN ('2-Scoping','3-Technical Evaluation') THEN 'S2-3'
-      WHEN mart_crm_opportunity.stage_name = 'Closed Won' THEN 'Won'
-      WHEN mart_crm_opportunity.stage_name = '8-Closed Lost' THEN 'Lost'
-      WHEN mart_crm_opportunity.stage_name IN ('9-Unqualified','10-Duplicate') THEN 'Unqualified/Duplicate'
-      WHEN mart_crm_opportunity.stage_name = '0-Pending Acceptance' THEN 'Prequalification'
-      ELSE 'S4+' 
-    END                                                                                                                                  AS piped_stage_bucket
+    'Non-Pipeline Opportunity'                                                                                                           AS piped_stage_bucket
   FROM mart_crm_opportunity
   LEFT JOIN current_quarter_opportunities
     ON mart_crm_opportunity.dim_crm_opportunity_id = current_quarter_opportunities.dim_crm_opportunity_id
