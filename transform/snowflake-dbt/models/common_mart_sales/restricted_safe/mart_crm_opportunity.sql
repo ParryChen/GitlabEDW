@@ -429,9 +429,6 @@ final as (
     dates_fields_for_opportunities.net_arr_created_fiscal_quarter_name,
     dates_fields_for_opportunities.net_arr_created_fiscal_year,
 
-    fct_crm_opportunity.landing_quarter_relative_to_arr_created_date,
-    fct_crm_opportunity.landing_quarter_relative_to_snapshot_date,
-
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.stage_name_3plus,
     fct_crm_opportunity.stage_name_4plus,

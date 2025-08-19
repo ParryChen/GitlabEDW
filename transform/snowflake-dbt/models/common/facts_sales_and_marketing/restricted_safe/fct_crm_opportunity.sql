@@ -244,10 +244,6 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.first_order_closed_won_opps,
     prep_crm_opportunity.sales_dev_first_order_booked_deal_count,
 
-    -- Landing Quarter
-    prep_crm_opportunity.landing_quarter_relative_to_arr_created_date,
-    prep_crm_opportunity.landing_quarter_relative_to_snapshot_date,
-
     -- Churn AND Contraction Metrics
     prep_crm_opportunity.churned_contraction_deal_count,
     prep_crm_opportunity.churned_contraction_net_arr,
