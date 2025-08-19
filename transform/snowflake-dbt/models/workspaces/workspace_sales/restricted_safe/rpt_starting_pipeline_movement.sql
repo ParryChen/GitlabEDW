@@ -6,26 +6,29 @@
 starting_pipe_current_q AS (
 
     SELECT
-      opportunity.dim_crm_opportunity_id,
-      opportunity.close_fiscal_quarter_date,
-      opportunity.close_fiscal_quarter_name,
-      opportunity.net_arr                                     AS open_pipe_net_arr,
-      opportunity.report_role_level_1,
-      opportunity.report_role_level_2,
-      opportunity.report_role_level_3,
-      opportunity.report_geo_pubsec_segment,
-      opportunity.forecast_category_name,
-      DATEDIFF('quarter', opportunity.close_fiscal_quarter_date, dim_date.current_first_day_of_fiscal_quarter) AS relative_quarter
-    FROM mart_crm_opportunity_daily_snapshot AS opportunity
+      mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
+      mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date,
+      mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_name,
+      mart_crm_opportunity_daily_snapshot.net_arr                              AS open_pipe_net_arr,
+      mart_crm_opportunity_daily_snapshot.report_role_level_1,
+      mart_crm_opportunity_daily_snapshot.report_role_level_2,
+      mart_crm_opportunity_daily_snapshot.report_role_level_3,
+      mart_crm_opportunity_daily_snapshot.report_geo_pubsec_segment,
+      mart_crm_opportunity_daily_snapshot.forecast_category_name,
+      DATEDIFF(
+        'quarter', 
+        mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date, 
+        dim_date.current_first_day_of_fiscal_quarter
+      )                                                                        AS relative_quarter
+    FROM mart_crm_opportunity_daily_snapshot
     LEFT JOIN dim_date
-        ON snap.snapshot_date = dim_date.date_actual
+      ON mart_crm_opportunity_daily_snapshot.snapshot_date = dim_date.date_actual
     WHERE
       dim_date.is_third_business_day_of_fiscal_quarter = TRUE
-      AND opportunity.is_eligible_open_pipeline
-      AND
-      (opportunity.close_fiscal_quarter_date <= dim_date.current_first_day_of_fiscal_quarter
-        AND opportunity.close_fiscal_quarter_date >= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter))
-      AND opportunity.snapshot_fiscal_quarter_date = opportunity.close_fiscal_quarter_date
+      AND mart_crm_opportunity_daily_snapshot.is_eligible_open_pipeline = TRUE
+      AND (mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date <= dim_date.current_first_day_of_fiscal_quarter
+      AND mart_crm_opportunity_daily_snapshot.close_fiscal_quarter_date >= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter))
+      AND mart_crm_opportunity_daily_snapshot.snapshot_fiscal_quarter_date = opportunity.close_fiscal_quarter_date
 ),
 
 summary_starting AS (
