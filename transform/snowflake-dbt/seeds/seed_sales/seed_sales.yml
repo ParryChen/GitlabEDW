@@ -1,0 +1,48 @@
+seeds:
+  - name: gds_case_inputs
+    description: Case field keys and data for SMB SFDC case creation
+    columns:
+    - name: case_trigger_id
+      description: ''
+    - name: case_trigger
+      description: ''
+    - name: owner_id
+      description: ''
+    - name: status
+      description: ''
+    - name: case_origin
+      description: ''
+    - name: type
+      description: ''
+    - name: case_subject
+      description: ''
+    - name: case_reason
+      description: ''
+    - name: record_type_id
+      description: ''
+    - name: priority
+      description: ''
+    - name: live
+      description: ''
+    - name: case_cta
+      description: ''
+    - name: case_context
+      description: ''
+  - name: net_iacv_to_net_arr_ratio
+    description: ''
+    columns:
+    - name: order_type
+      description: ''
+    - name: user_segment_stamped
+      description: ''
+    - name: ratio_net_iacv_to_net_arr
+      description: ''
+  - name: base_opportunity_hierarchy_sk_override_fy26
+    description: >
+      A static file containing a list of `dim_crm_opportunity_id` values and the corresponding new values for `dim_crm_current_account_set_hierarchy_sk` that will override the existing hierarchy keys. 
+      This is intended to temporarily reconcile incorrect hierarchy keys for BASE Opportunities.
+    columns:
+    - name: dim_crm_opportunity_id
+      description: ''
+    - name: dim_crm_current_account_set_hierarchy_sk
+      description: ''

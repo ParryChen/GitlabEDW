@@ -1,0 +1,423 @@
+version: 2
+
+models:
+  - name: dim_subscription_snapshot_model
+    description: '{{ doc("dim_subscription_snapshot_model") }}'
+
+  - name: dim_plan
+    columns:
+      - name: dim_plan_sk
+        data_tests:
+          - not_null
+          - unique
+        description: '{{ doc("dim_plan_sk") }}'
+      - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
+      - name: plan_id_modified
+        description: '{{ doc("plan_id_modified") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name") }}'
+      - name: plan_name_modified
+        description: '{{ doc("plan_name_modified") }}'
+      - name: plan_title
+        description: '{{ doc("plan_title") }}'
+      - name: is_plan_paid
+        description: '{{ doc("is_plan_paid") }}'
+  - name: dim_current_hierarchy
+    description: Dimension table representing the current organizational hierarchy structure.
+      This model is built from prep_current_hierarchy and provides a comprehensive view
+      of teams, their managers, and their position within the 10-level organizational hierarchy.
+    columns:
+      - name: team_dim_id
+        description: Primary key - unique identifier for the team
+        tests:
+          - unique
+          - not_null
+      
+      - name: team_code
+        description: Code identifier for the team/supervisory organization
+        tests:
+          - not_null
+      
+      - name: team_name
+        description: Name of the team/supervisory organization
+        tests:
+          - not_null
+      
+      - name: team_manager_employee_id
+        description: Employee ID of the team manager
+      
+      - name: team_manager_name
+        description: Full name of the team manager
+      
+      - name: is_team_active
+        description: Boolean flag indicating if the team is currently active
+        tests:
+          - not_null
+      
+      - name: hierarchy_level
+        description: Numeric value (1-10) indicating the depth of the team in the organizational hierarchy
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      
+      # Level 1-10 fields are documented similarly to prep_current_hierarchy
+      # Only showing level 1 as an example to save space
+      
+      # Level 1 (Top level) information
+      - name: lvl_1_team_id
+        description: ID of the level 1 (top level) team
+        
+      - name: lvl_1_team_code
+        description: Code of the level 1 team
+        
+      - name: lvl_1_team_name
+        description: Name of the level 1 team in the hierarchy
+        
+      - name: lvl_1_team_manager_employee_id
+        description: Employee ID of the level 1 team manager
+        
+      - name: lvl_1_team_manager_name
+        description: Name of the level 1 team manager
+        
+      # Level 2 information
+      - name: lvl_2_team_id
+        description: ID of the level 2 team
+        
+      - name: lvl_2_team_code
+        description: Code of the level 2 team
+        
+      - name: lvl_2_team_name
+        description: Name of the level 2 team in the hierarchy
+        
+      - name: lvl_2_team_manager_employee_id
+        description: Employee ID of the level 2 team manager
+        
+      - name: lvl_2_team_manager_name
+        description: Name of the level 2 team manager
+        
+      # Level 3 information
+      - name: lvl_3_team_id
+        description: ID of the level 3 team
+        
+      - name: lvl_3_team_code
+        description: Code of the level 3 team
+        
+      - name: lvl_3_team_name
+        description: Name of the level 3 team in the hierarchy
+        
+      - name: lvl_3_team_manager_employee_id
+        description: Employee ID of the level 3 team manager
+        
+      - name: lvl_3_team_manager_name
+        description: Name of the level 3 team manager
+        
+      # Level 4 information
+      - name: lvl_4_team_id
+        description: ID of the level 4 team
+        
+      - name: lvl_4_team_code
+        description: Code of the level 4 team
+        
+      - name: lvl_4_team_name
+        description: Name of the level 4 team in the hierarchy
+        
+      - name: lvl_4_team_manager_employee_id
+        description: Employee ID of the level 4 team manager
+        
+      - name: lvl_4_team_manager_name
+        description: Name of the level 4 team manager
+        
+      # Level 5 information
+      - name: lvl_5_team_id
+        description: ID of the level 5 team
+        
+      - name: lvl_5_team_code
+        description: Code of the level 5 team
+        
+      - name: lvl_5_team_name
+        description: Name of the level 5 team in the hierarchy
+        
+      - name: lvl_5_team_manager_employee_id
+        description: Employee ID of the level 5 team manager
+        
+      - name: lvl_5_team_manager_name
+        description: Name of the level 5 team manager
+        
+      # Level 6 information
+      - name: lvl_6_team_id
+        description: ID of the level 6 team
+        
+      - name: lvl_6_team_code
+        description: Code of the level 6 team
+        
+      - name: lvl_6_team_name
+        description: Name of the level 6 team in the hierarchy
+        
+      - name: lvl_6_team_manager_employee_id
+        description: Employee ID of the level 6 team manager
+        
+      - name: lvl_6_team_manager_name
+        description: Name of the level 6 team manager
+        
+      # Level 7 information
+      - name: lvl_7_team_id
+        description: ID of the level 7 team
+        
+      - name: lvl_7_team_code
+        description: Code of the level 7 team
+        
+      - name: lvl_7_team_name
+        description: Name of the level 7 team in the hierarchy
+        
+      - name: lvl_7_team_manager_employee_id
+        description: Employee ID of the level 7 team manager
+        
+      - name: lvl_7_team_manager_name
+        description: Name of the level 7 team manager
+        
+      # Level 8 information
+      - name: lvl_8_team_id
+        description: ID of the level 8 team
+        
+      - name: lvl_8_team_code
+        description: Code of the level 8 team
+        
+      - name: lvl_8_team_name
+        description: Name of the level 8 team in the hierarchy
+        
+      - name: lvl_8_team_manager_employee_id
+        description: Employee ID of the level 8 team manager
+        
+      - name: lvl_8_team_manager_name
+        description: Name of the level 8 team manager
+        
+      # Level 9 information
+      - name: lvl_9_team_id
+        description: ID of the level 9 team
+        
+      - name: lvl_9_team_code
+        description: Code of the level 9 team
+        
+      - name: lvl_9_team_name
+        description: Name of the level 9 team in the hierarchy
+        
+      - name: lvl_9_team_manager_employee_id
+        description: Employee ID of the level 9 team manager
+        
+      - name: lvl_9_team_manager_name
+        description: Name of the level 9 team manager
+        
+      # Level 10 information
+      - name: lvl_10_team_id
+        description: ID of the level 10 team
+        
+      - name: lvl_10_team_code
+        description: Code of the level 10 team
+        
+      - name: lvl_10_team_name
+        description: Name of the level 10 team in the hierarchy
+        
+      - name: lvl_10_team_manager_employee_id
+        description: Employee ID of the level 10 team manager
+        
+      - name: lvl_10_team_manager_name
+        description: Name of the level 10 team manager
+  - name: dim_job_profiles
+    description: Dimension table containing job profile information from Workday.
+    columns:
+      - name: dim_job_profile_sk
+        description: Surrogate key for the job profile dimension.
+      - name: job_workday_id
+        description: Natural key - unique identifier for the job profile from Workday
+        tests:
+          - not_null
+      - name: job_code
+        description: Standardized code representing the job profile from Workday
+      - name: job_profile
+        description: The job profile as defined in Workday
+      - name: management_level
+        description: Management level associated with the job profile (e.g., Individual Contributor, Manager, Director)
+      - name: job_level
+        description: Masked. Hierarchical level of the job within the organization structure
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_family
+        description: Functional area or family that the job belongs to (e.g., Engineering, Sales, Marketing)
+      - name: is_job_profile_active
+        description: Boolean flag indicating whether the job profile is currently active. 
+      - name: valid_from
+        description: Start date when this job profile record became effective. 
+      - name: valid_to
+        description: End date when this job profile record is no longer effective.
+
+  - name: dim_contact_email
+    description: >
+      Dimension table for contact email data, providing a single source of truth for contact 
+      information across 13 source systems. Built from prep_contact_email with additional 
+      dimensional modeling structure added. 
+    config:
+      materialized: table
+      tags: ["mnpi_exception"]
+    
+    columns:
+      - name: dim_contact_email_id
+        description: Surrogate key for the contact email dimension (primary key)
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: Primary email address (natural key)
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+          - unique   
+      - name: domain_name
+        description: Email domain
+        meta:
+           masking_policy: sensitive_pii_data_viewer 
+      - name: job_title
+        description: Contact's job title
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: first_name
+        description: Contact's first name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: last_name
+        description: Contact's last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: full_name
+        description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: created_date
+        description: Contact creation date
+      - name: street
+        description: Street address
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: city
+        description: City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: state
+        description: State/province
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: country
+        description: Country
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: postal_code
+        description: Postal/ZIP code
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: account_name
+        description: Associated account/company name
+      - name: phone
+        description: Phone number
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      
+      # External System IDs
+      - name: iterable_user_fivetran_id
+        description:  The contact's Iterable Person ID
+      - name: commonroom_id
+        description: CommonRoom ID
+      - name: dim_user_id
+        description: GitLab.com user ID
+      - name: zuora_account_id
+        description: Zuora account ID
+      - name: customer_dot_person_id
+        description: CustomersDot person ID
+      - name: zendesk_person_id
+        description: Zendesk person ID
+      - name: zendesk_company_id
+        description: Zendesk organization ID
+      - name: qualtrics_person_id
+        description: Qualtrics Person ID
+      - name: levelup_person_id
+        description: LevelUp person ID
+      
+      # Opt-in Status
+      - name: is_opted_out
+        description: Global Email opt-out status, prioritized from Salesforce > Marketo > Gainsight > Rally
+        data_type: boolean
+      - name: is_marketo_opted_out
+        description: Email opt-out status from Marketo system
+        data_type: boolean
+      - name: is_sfdc_opted_out
+        description: Email opt-out status from Salesforce CRM system
+        data_type: boolean
+      - name: is_gainsight_opted_out
+        description: Email opt-out status from Gainsight system
+        data_type: boolean
+      - name: is_rally_opted_out
+        description: Email opt-out status from Rally system
+        data_type: boolean
+      - name: is_gldc_opted_in
+        description: GitLab.com initial email opt-in value
+        data_type: boolean
+      
+      # SFDC Enrichment Fields
+      - name: is_zoominfo_enriched_sfdc
+        description: Whether contact is enriched with ZoomInfo data in SFDC
+      - name: is_cognism_enriched_sfdc
+        description: Whether contact is enriched with Cognism data in SFDC
+      - name: zoominfo_contact_id_sfdc
+        description: contact ID from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_city_sfdc
+        description: contact city from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_country_sfdc
+        description: contact country from SFDC via ZoomInfo enrichment
+      - name: zoominfo_contact_state_sfdc
+        description: contact state from SFDC via ZoomInfo enrichment
+      - name: zoominfo_mobile_phone_number_sfdc
+        description: mobile phone from SFDC via ZoomInfo enrichment
+      - name: zoominfo_phone_number_sfdc
+        description: phone number from SFDC via ZoomInfo enrichment
+      - name: cognism_city_sfdc
+        description: city data from SFDC via cognism enrichment
+      - name: cognism_country_sfdc
+        description: country data from SFDC via cognism enrichment
+      - name: cognism_state_sfdc
+        description: state data from SFDC via cognism enrichment
+      
+      # Source System Presence Flags
+      - name: is_in_marketo
+        description: Whether contact exists in Marketo
+      - name: is_in_iterable
+        description: Whether contact exists in Iterable
+      - name: is_in_sfdc
+        description: Whether contact exists in Salesforce
+      - name: is_in_commonroom
+        description: Whether contact exists in CommonRoom
+      - name: is_in_gitlabdotcom
+        description: Whether contact exists in GitLab.com
+      - name: is_in_zuora
+        description: Whether contact exists in Zuora
+      - name: is_in_customerdot
+        description: Whether contact exists in CustomersDot
+      - name: is_in_zendesk
+        description: Whether contact exists in Zendesk
+      - name: is_in_qualtrics
+        description: Whether contact exists in Qualtrics
+      - name: is_in_gainsight
+        description: Whether contact exists in Gainsight
+      - name: is_in_levelup
+        description: Whether contact exists in LevelUp
+      - name: is_in_rally
+        description: Whether contact exists in Rally
+      - name: is_in_mailgun
+        description: Whether contact exists in Mailgun
+      - name: source_system_array
+        description: Comma-separated list of source systems containing this email, ordered by priority
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_contact_email_id
+            - email

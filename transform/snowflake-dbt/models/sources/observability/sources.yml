@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: monte_carlo_prod_data_exports
+    database: "MONTE_CARLO"
+    schema: PROD_DATA_EXPORTS
+    loader: Snowflake Data Exchange
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: alerts
+        identifier: ALERTS
+        description: "Monte Carlo alerts including incidents and anomalies"
+      - name: monitors
+        identifier: MONITORS
+        description: "Monte Carlo monitor configurations and metadata"
+      - name: assets
+        identifier: ASSETS
+        description: "Monte Carlo monitored assets (tables, views, etc.)"
+      - name: events
+        identifier: EVENTS
+        description: "Monte Carlo events and anomalies"

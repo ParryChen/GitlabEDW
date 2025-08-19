@@ -1,0 +1,14 @@
+version: 2
+
+models:
+    - name: events
+      description: "Monte Carlo exported list of events."
+      
+    - name: alerts
+      description: "Monte Carlo alerts including incidents and anomalies."
+      
+    - name: monitors
+      description: "Monte Carlo monitor configurations and metadata."
+      
+    - name: assets
+      description: "Monte Carlo monitored assets (tables, views, etc.)."
