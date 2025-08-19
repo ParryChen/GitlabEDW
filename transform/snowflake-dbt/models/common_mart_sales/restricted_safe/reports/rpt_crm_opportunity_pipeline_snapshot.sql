@@ -601,6 +601,8 @@ SELECT
   END                                                                                                                                     AS bdr_stage_3_net_arr,
 
   CASE
+    WHEN combined_opportunities.data_source = 'Non - Pipeline' 
+        THEN FALSE
     WHEN combined_opportunities.subscription_type = 'Renewal' 
       AND combined_opportunities.pipeline_created_date = combined_opportunities.created_date 
       AND combined_opportunities.close_date_snapshot > DATEADD('day', 180, combined_opportunities.created_date) 
