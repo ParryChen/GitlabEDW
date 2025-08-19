@@ -3,7 +3,7 @@
 ) }}
 
 {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_id') }}"
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_id') }}"
     })
 }}
 

@@ -1,5 +1,5 @@
 {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'unit_primitive_pk')}}"
+    "post_hook": "{{ missing_member_column(primary_key = 'unit_primitive_pk')}}"
 }) }}
 
 SELECT 

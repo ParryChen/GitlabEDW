@@ -4,7 +4,9 @@
     unique_key = ['clean_event_id'],
     full_refresh = only_force_full_refresh(),
     incremental_strategy = "merge_sum",
-    merge_sum_columns = ['event_count'],
+    meta = {
+      "merge_sum_columns": ['event_count']
+    },
     on_schema_change = "sync_all_columns",
     tmp_relation_type = "table",
     cluster_by = ['SUBSTRING(clean_event_id, 1, 4)','last_uploaded_at::DATE'],

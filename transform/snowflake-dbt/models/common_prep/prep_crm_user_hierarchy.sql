@@ -1,6 +1,6 @@
 {{ config({
     "tags": ["mnpi_exception"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}"
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}"
 }) }} 
 
 {{ simple_cte([

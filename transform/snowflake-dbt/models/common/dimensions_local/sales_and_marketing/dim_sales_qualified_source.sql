@@ -1,6 +1,6 @@
 {{ config({
     "tags": ["mnpi_exception"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_sales_qualified_source_id', not_null_test_cols = []) }}"
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_sales_qualified_source_id', not_null_test_cols = []) }}"
 }) }}
 
 WITH sales_qualified_source AS (
