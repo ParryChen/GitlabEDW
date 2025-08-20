@@ -14,9 +14,11 @@ WITH event_source AS (
     event_id,
     contexts,
     uploaded_at
-  FROM {{ ref('snowplow_gitlab_good_events_source') }} SAMPLE (1000000 ROWS) -- Sample to maintain performance.
+  FROM {{ ref('snowplow_gitlab_good_events_source') }}  -- Sample to maintain performance.
   {% if not is_incremental() %}
   LIMIT 0
+  {% else %}
+  SAMPLE (0.1) --(1000000 ROWS)
   {% endif %}
 ),
 
