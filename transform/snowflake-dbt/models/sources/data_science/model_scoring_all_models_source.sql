@@ -105,7 +105,7 @@ ptpt_scores as (
 
 ),
 
-ptpf_scores as (
+ptpfsm_scores as (
   select 'Propensity to Purchase - SM Free' AS model_name,
     DIM_CRM_ACCOUNT_ID                      AS entity_id, 
     FIRST_PING,
@@ -120,7 +120,7 @@ ptpf_scores as (
     null                                    AS SUB_MODEL,
     UPLOADED_AT 
 from {{ ref('ptpf_sm_plus_pu_descriptions') }}
-),
+)
 
 select * from ptc_scores
 union all
@@ -131,3 +131,5 @@ union all
 select * from ptpl_scores
 union all
 select * from ptpt_scores
+union all
+select * from ptpfsm_scores
