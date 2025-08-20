@@ -335,3 +335,53 @@ models:
       - name: effective_end_date
         description: The end date of the product rate plan.
         data_type: timestamp_tz
+
+  - name: map_add_on_subscription_product
+    description: '{{ doc("map_add_on_subscription_product") }}'
+    columns:
+      - name: primary_key
+        data_tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: The date for which the add-on subscription data is valid
+      - name: product_entity_type
+        description: Type of product entity - either 'namespace' for GitLab.com or 'installation' for Self-Managed/Dedicated
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['namespace', 'installation']
+      - name: product_entity_id
+        description: The ID of the product entity (either dim_namespace_id or dim_installation_id)
+        data_tests:
+          - not_null
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: subscription_version
+        description: '{{ doc("subscription_version") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: charge_type
+        description: '{{ doc("charge_type") }}'
+      - name: is_positive_mrr
+        description: '{{ doc("is_positive_mrr") }}'
+      - name: product_category
+        description: The category of the product (Base Products, Add On Services)
+      - name: product_rate_plan_name
+        description: The original product rate plan name from Zuora
+      - name: product_rate_plan_category
+        description: The product rate plan category from Zuora
+      - name: add_on_product_name_standardized
+        description: Standardized add-on product name for consistent reporting
+      - name: add_ons_at_event_date
+        description: Comma-separated list of all active add-on products for the product entity on the given date
+      - name: is_current_date
+        description: '{{ doc("is_current_date") }}'

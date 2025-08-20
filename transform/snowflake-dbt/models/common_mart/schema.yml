@@ -1505,6 +1505,12 @@ models:
       description: ' {{ doc("unique_instance_id") }}'
     - name: user_type
       description: ' {{ doc("user_type") }} '
+    - name: add_ons_at_event_date
+      description: '{{ doc("add_ons_at_event_date") }}'
+    - name: add_ons_at_event_week
+      description: '{{ doc("add_ons_at_event_week") }}'
+    - name: add_ons_at_event_month
+      description: '{{ doc("add_ons_at_event_month") }}'
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'
