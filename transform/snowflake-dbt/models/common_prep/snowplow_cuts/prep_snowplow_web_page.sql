@@ -98,7 +98,7 @@ SELECT
     
     -- Performance Timing Metrics
     performance_timing_navigationStart,
-    performance_timing_redirectStart
+    performance_timing_redirectStart,
     performance_timing_redirectEnd,
     performance_timing_fetchStart,
     performance_timing_domainLookupStart,
