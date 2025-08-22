@@ -72,7 +72,6 @@ final as (
     dim_crm_opportunity.qsr_status,
     dim_crm_opportunity.startup_type,
     dim_crm_opportunity.next_steps,
-    dim_crm_opportunity.next_steps_date__c                                   AS next_steps_date,
     dim_crm_opportunity.next_steps_history__c                               AS next_steps_history,
     dim_crm_opportunity.competitors,
     dim_crm_opportunity.solutions_to_be_replaced,
