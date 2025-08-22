@@ -132,7 +132,6 @@ renamed AS (
     comp_new_logo_override,
     is_pipeline_created_eligible,
     next_steps,
-    next_steps_date__c,
     next_steps_history__c,
     auto_renewal_status,
     qsr_notes,
