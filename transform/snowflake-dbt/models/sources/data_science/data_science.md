@@ -57,3 +57,7 @@ Feature-level drift metrics for individual features in machine learning models
 {% docs model_scoring_summary_source %}
 Batch-level metrics for machine learning model scoring runs
 {% enddocs %}
+
+{% docs model_scoring_all_models_source %}
+Unification of all machine learning model scores
+{% enddocs %}

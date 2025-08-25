@@ -31,8 +31,5 @@ models:
       description: '{{ doc("model_scoring_summary_source") }}'
     - name: model_feature_drift_source
       description: '{{ doc("model_feature_drift_source") }}'
-
-
-
-
-
+    - name: model_scoring_all_models_source
+      description: '{{ doc("model_scoring_all_models_source") }}'
