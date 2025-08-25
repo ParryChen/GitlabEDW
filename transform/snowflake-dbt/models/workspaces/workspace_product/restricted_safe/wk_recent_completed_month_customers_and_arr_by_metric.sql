@@ -18,7 +18,7 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
         SUM(mrr)                  AS mrr,
         SUM(arr)                  AS arr,
         SUM(quantity)             AS seat_count
-    FROM restricted_safe_common_mart_sales.mart_arr
+    FROM {{ ref('mart_arr') }}
     WHERE arr_month = DATE_TRUNC('month', DATEADD(month, -1, current_date)) --latest full month
     AND product_category = 'Base Products'
         AND is_licensed_user_base_product = TRUE
@@ -37,7 +37,7 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
         section_name,
         metrics_path,
         MAX(monthly_metric_value) as monthly_metric_value
-    FROM workspace_product.wk_mart_ping_product_entity_metric_monthly_all_deployments
+    FROM {{ ref('wk_mart_ping_product_entity_metric_monthly_all_deployments') }}
     WHERE monthly_metric_value > 0
         AND ping_created_date_month = DATE_TRUNC('month', DATEADD(month, -1, current_date)) --latest full month;
         --- not including free installations as part of "customers"
