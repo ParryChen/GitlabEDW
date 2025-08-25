@@ -1,3 +1,9 @@
+{{ config({
+  "materialized": "table",
+  "tags": ["product", "mnpi_exception"]
+  })
+}}
+
 WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery types can exist per customer per month
     
     SELECT 
@@ -74,10 +80,8 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
     GROUP BY ALL
     ORDER BY 2
 
-
 )
-
 
 SELECT 
 * 
-FROM base;
+FROM base
