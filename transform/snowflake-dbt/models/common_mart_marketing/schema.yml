@@ -3,6 +3,11 @@ version: 2
 models:
     - name: mart_crm_attribution_touchpoint
       description: Model containing Bizible attribution touchpoints along with contact, lead, account, campaign, and opportunity details.
+      data_tests:
+        - dbt_utils.expression_is_true:
+            expression: "ABS(SUM(mpp_model_weight) - 1) < 0.001"
+            group_by_columns: ["dim_crm_opportunity_id"]
+            where: "mpp_model_weight > 0"
       columns:
         - name: dim_crm_touchpoint_id
           data_tests:
@@ -134,6 +139,16 @@ models:
                 max_value: 1
         - name: data_driven_model_weight
           description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
+        - name: touchpoint_forecast_stage
+          description: The forecast category name of the opportunity at the time of the touchpoint date, representing the sales stage when the touchpoint occurred.
+        - name: first_forecast_progression_date
+          description: The first date that the opportunity progressed from Pipeline to Best Case/Commit/Closed or from Omitted to Pipeline, used for MPP 90-day lookback calculations.
+        - name: mpp_model_weight
+          description: Marketing Progressed Pipeline (MPP) attribution model weight. Calculated using seed weights for touchpoint offer types with the formula 0.12 + seed_weight, normalized so the sum equals 1 per opportunity. Only applicable for touchpoints within 90 days after pipeline_created_date and before first_forecast_progression_date.
           data_tests:
             - dbt_utils.accepted_range:
                 min_value: 0
@@ -905,6 +920,16 @@ models:
                 max_value: 1
         - name: data_driven_model_weight
           description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
+        - name: touchpoint_forecast_stage
+          description: The forecast category name of the opportunity at the time of the touchpoint date, representing the sales stage when the touchpoint occurred.
+        - name: first_forecast_progression_date
+          description: The first date that the opportunity progressed from Pipeline to Best Case/Commit/Closed or from Omitted to Pipeline, used for MPP 90-day lookback calculations.
+        - name: mpp_model_weight
+          description: Marketing Progressed Pipeline (MPP) attribution model weight. Calculated using seed weights for touchpoint offer types with the formula 0.12 + seed_weight, normalized so the sum equals 1 per opportunity. Only applicable for touchpoints within 90 days after pipeline_created_date and before first_forecast_progression_date.
           data_tests:
             - dbt_utils.accepted_range:
                 min_value: 0
