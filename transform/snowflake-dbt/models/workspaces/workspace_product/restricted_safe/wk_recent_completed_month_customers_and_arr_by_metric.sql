@@ -36,11 +36,11 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
         ping_deployment_type,
         section_name,
         metrics_path,
-        MAX(monthly_metric_value) as monthly_metric_value
+        MAX(monthly_metric_value)               AS monthly_metric_value,
+        MAX(metric_value)                       AS total_metric_value
     FROM {{ ref('wk_mart_ping_product_entity_metric_monthly_all_deployments') }}
     WHERE monthly_metric_value > 0
         AND ping_created_date_month = DATE_TRUNC('month', DATEADD(month, -1, current_date)) --latest full month;
-        --- not including free installations as part of "customers"
     GROUP BY ALL
 
 ), base AS (
@@ -70,7 +70,8 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
            WHEN seat_count > 350 THEN '> 350'
            ELSE 'error'        END          AS seat_count_bins,  -- informed by percentile calculations ran on 2024-04-15
       a.section_name,
-      a.monthly_metric_value
+      a.monthly_metric_value,
+      a.total_metric_value
     FROM mart_arr m
     INNER JOIN metric_name_customers a
       ON a.dim_crm_account_id = m.dim_crm_account_id
