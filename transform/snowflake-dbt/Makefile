@@ -50,11 +50,11 @@ SQLFLUFF_DEV_COMMAND=$$(if [ -z "$(FIX)" ]; then echo "lint"; else echo "fix"; f
 SQLFLUFF_DEV_CONFIG=$$(if [ "$(MODE)" = "CI" ] ; then echo "--config .sqlfluff-ci" ; else echo ""; fi)
 
 ## Commands
-DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) $(DBT_DEV_STATE) $(DBT_DEV_VARS)
-DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
+DBT_DEV_BUILD_CHANGES_CLONE_COMMAND=  /Users/pempey/.local/bin/dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) $(DBT_DEV_STATE) $(DBT_DEV_VARS)
+DBT_DEV_BUILD_CHANGES_BUILD_COMMAND=  /Users/pempey/.local/bin/dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
-DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
-DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_DEV_CHANGES_OPERATORS) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
+DBT_DEV_SAFE_CHECK_COMMAND=  /Users/pempey/.local/bin/dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
+DBT_UPSTREAM_CHECK_COMMAND =  /Users/pempey/.local/bin/dbt --quiet list --select $(DBT_DEV_CHANGES_OPERATORS) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
 
 
 SQLFLUFF_COMMAND= sqlfluff $(SQLFLUFF_DEV_COMMAND) $(SQLFLUFF_DEV_MODELS) $(SQLFLUFF_DEV_CONFIG)

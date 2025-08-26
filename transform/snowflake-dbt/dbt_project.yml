@@ -28,7 +28,6 @@ flags:
   send_anonymous_usage_stats: false
   use_colors: true
   partial_parse: true
-  #static_analysis: unsafe
   log_format: fancy
   require_generic_test_arguments_property: true
 
