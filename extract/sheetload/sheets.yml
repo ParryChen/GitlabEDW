@@ -433,5 +433,5 @@ sheets:
   - name: csat_open_text_themes_upload
     owner: '@mxiao-gitlab'
     tabs:
-      - sheetload.csat_open_text_themes_upload
+      - csat_open_text_themes_upload
 
