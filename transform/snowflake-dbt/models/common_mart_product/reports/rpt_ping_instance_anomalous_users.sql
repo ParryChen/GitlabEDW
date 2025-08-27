@@ -21,7 +21,7 @@ ping_instance_users AS (
     CASE WHEN instance_user_count < umau_value THEN umau_value
          ELSE instance_user_count
          END AS corrected_user_count, -- in those rare instances that umau > instance_user_count, make instance_user_count = umau_value. othewise it would skew the data needed to compute the z-scores
-    CASE WHEN umau_value < 0 THEN 0 ELSE umau_value END as umau,
+    CASE WHEN umau_value < 0 THEN 0 ELSE umau_value END AS umau,
     umau::FLOAT / corrected_user_count AS umau_ratio
   FROM mart_ping_instance
   WHERE ping_deployment_type = 'Self-Managed'
@@ -42,10 +42,10 @@ ping_instance_users AS (
 , ping_statistics AS (
   SELECT 
     ping_created_date_month,
-    AVG(umau_ratio) as avg_ratio,
-    STDDEV(umau_ratio) as stddev_ratio,
-    AVG(LN(umau_ratio + 0.000001)) as avg_log_ratio, -- add a small constant because you can't take the LN of zero
-    STDDEV(LN(umau_ratio + 0.000001)) as stddev_log_ratio -- add a small constant because you can't take the LN of zero
+    AVG(umau_ratio) AS avg_ratio,
+    STDDEV(umau_ratio) AS stddev_ratio,
+    AVG(LN(umau_ratio + 0.000001)) AS avg_log_ratio, -- add a small constant because you can't take the LN of zero
+    STDDEV(LN(umau_ratio + 0.000001)) AS stddev_log_ratio -- add a small constant because you can't take the LN of zero
   FROM ping_instance_users
   GROUP by ping_created_date_month
 )
@@ -53,15 +53,15 @@ ping_instance_users AS (
 , z_scores AS (
   SELECT 
     ping_instance_users.*,
-    LN(ping_instance_users.umau_ratio + 0.000001) as log_umau_ratio, -- add a small constant because you can't take the LN of zero
+    LN(ping_instance_users.umau_ratio + 0.000001) AS log_umau_ratio, -- add a small constant because you can't take the LN of zero
     ping_statistics.avg_ratio,
     ping_statistics.stddev_ratio,
     ping_statistics.avg_log_ratio,
     ping_statistics.stddev_log_ratio,
     -- Raw Z-score
-    (ping_instance_users.umau_ratio - ping_statistics.avg_ratio) / ping_statistics.stddev_ratio as z_score_raw,
+    (ping_instance_users.umau_ratio - ping_statistics.avg_ratio) / ping_statistics.stddev_ratio AS z_score_raw,
     -- Log-transformed Z-score
-    (log_umau_ratio - ping_statistics.avg_log_ratio) / ping_statistics.stddev_log_ratio as z_score_log
+    (log_umau_ratio - ping_statistics.avg_log_ratio) / ping_statistics.stddev_log_ratio AS z_score_log
   FROM ping_instance_users 
   LEFT JOIN ping_statistics 
      ON ping_instance_users.ping_created_date_month = ping_statistics.ping_created_date_month
