@@ -1544,6 +1544,3 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: feature_enablement_type
       description: ' {{ doc("feature_enablement_type") }}'
-
-- name: rpt_ping_instance_anomalous_users
-  description: This is a test report for detecting anomalous users from ping instance data. It is to be deleted once we incorporate the logic into mart_ping_instance.
