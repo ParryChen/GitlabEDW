@@ -10,7 +10,7 @@ renamed AS (
     SELECT
 
         --ids
-        id                                                  AS satisfaction_rating_id,
+        satisfaction_rating_id                              AS satisfaction_rating_id,
         assignee_id                                         AS assignee_id,
         group_id                                            AS group_id,
 
@@ -20,7 +20,7 @@ renamed AS (
         --field
         rating_comment                                      AS comment,
         rating_reason                                       AS reason,
-        score,
+        satisfaction_score                                  AS score,
         rating_url                                          AS satisfaction_rating_url,
 
 
