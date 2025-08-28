@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('mart_arr', 'mart_arr'),
-    ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly')
+    ('mart_product_usage_paid_user_metrics_monthly', 'prod.restricted_safe_marts.mart_product_usage_paid_user_metrics_monthly')
     ])
 
 }},
