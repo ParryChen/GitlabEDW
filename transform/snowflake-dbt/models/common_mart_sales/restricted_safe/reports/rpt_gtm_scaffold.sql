@@ -26,10 +26,19 @@ scaffold AS (
 
   UNION
 
-  -- snapshot actuals
+  -- pipeline snapshot actuals
   SELECT DISTINCT
-    
-  FROM from rpt_crm_opportunity_pipeline_snapshot
+    dim_date.date_id,
+    dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type.order_type_id,
+    dim_sales_qualified_source.sales_qualified_source_id
+  FROM rpt_crm_opportunity_pipeline_snapshot
+  LEFT JOIN prod.common.dim_date
+  ON rpt_crm_opportunity_pipeline_snapshot.close_date = dim_date.date_actual
+  LEFT JOIN prod.common.dim_order_type
+  ON rpt_crm_opportunity_pipeline_snapshot.order_type = dim_order_type.order_type
+  LEFT JOIN prod.common.dim_sales_qualified_source
+  ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
   
   UNION
 
