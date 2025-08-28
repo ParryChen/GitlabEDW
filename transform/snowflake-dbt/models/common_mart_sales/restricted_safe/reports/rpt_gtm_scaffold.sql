@@ -8,7 +8,7 @@
     ('dim_date','dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_sales_qualified_source', 'dim_sales_qualified_source')
+    ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
 ]) }},
 
