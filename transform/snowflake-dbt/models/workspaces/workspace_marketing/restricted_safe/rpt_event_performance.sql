@@ -36,6 +36,12 @@
     dim_campaign.total_planned_mqls,
     dim_campaign.will_there_be_mdf_funding,
     dim_campaign.campaign_partner_crm_id,
+    dim_campaign.is_white_glove_campaign,
+    dim_campaign.is_brand_request_campaign,
+    dim_campaign.is_content_request_campaign,
+    dim_campaign.is_field_cto_supported,
+    dim_campaign.is_sa_supported,
+    dim_campaign.is_customer_speaker_present,
     dim_campaign.type                                                                           AS campaign_type,
     fct_campaign.campaign_owner_id,
     campaign_owner.user_name                                                                    AS campaign_owner_name,
@@ -108,7 +114,6 @@ campaign_members AS (
 
     -- person
     mart_crm_person.dim_crm_user_id                               AS person_owner_id,
-    COALESCE(mart_crm_person.dim_crm_account_id, 'No Account ID') AS person_account_id,
     mart_crm_person.sfdc_record_id                                AS person_sfdc_record_id,
     mart_crm_person.mql_date_latest,
     mart_crm_person.created_date                                  AS person_created_date,
@@ -135,6 +140,15 @@ campaign_members AS (
     map_person_territory.report_region                            AS report_person_region,
     map_person_territory.report_area                              AS report_person_area,
     map_person_territory.report_sales_segment                     AS report_person_segment, 
+    -- necessary for the fixed calculation in Tableau for Attendance of records with no Account ID.
+    {{ dbt_utils.generate_surrogate_key([
+    'sfdc_campaign_member.campaign_id',
+    'map_person_territory.report_geo',
+    'map_person_territory.report_region',
+    'map_person_territory.report_area',
+    'map_person_territory.report_sales_segment'
+    ]) }}                                                         AS pseudo_account_id,
+    IFNULL(mart_crm_person.dim_crm_account_id, pseudo_account_id) AS person_account_id,
 
     -- partner from the campaign
     campaign_partner_account.crm_account_name                     AS campaign_partner_crm_account_name,
@@ -151,7 +165,7 @@ campaign_members AS (
     ON campaigns.campaign_partner_crm_id = campaign_partner_account.dim_crm_account_id
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
-    AND person_account_id = 'No Account ID'
+    AND mart_crm_person.dim_crm_account_id IS NULL 
   WHERE mart_crm_person.email_domain != 'gitlab.com'
 
 ),
@@ -719,6 +733,12 @@ final AS (
     campaigns.total_planned_mqls,
     campaigns.will_there_be_mdf_funding,
     campaigns.campaign_partner_crm_id,
+    campaigns.is_white_glove_campaign,
+    campaigns.is_brand_request_campaign,
+    campaigns.is_content_request_campaign,
+    campaigns.is_field_cto_supported,
+    campaigns.is_sa_supported,
+    campaigns.is_customer_speaker_present,
     campaigns.campaign_type,
     campaigns.campaign_owner_id,
     campaigns.campaign_owner_name,
