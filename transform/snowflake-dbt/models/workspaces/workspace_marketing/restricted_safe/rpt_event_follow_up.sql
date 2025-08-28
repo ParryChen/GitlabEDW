@@ -17,7 +17,7 @@
     ('sfdc_lead_snapshots_source','sfdc_lead_snapshots_source'),
     ('sfdc_contact_snapshots_source','sfdc_contact_snapshots_source'),
     ('sfdc_lead','sfdc_lead'),
-    ('mart_crm_touchpoint','mart_crm_touchpoint'),
+    ('mart_crm_touchpoint','mart_crm_touchpoint')
   ]) 
 }}
 ,
