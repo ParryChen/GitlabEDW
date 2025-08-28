@@ -9,13 +9,15 @@
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('dim_order_type', 'dim_order_type'),
     ('dim_sales_qualified_source', 'dim_sales_qualified_source')
+    ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
 ]) }},
 
 --scaffold
 
 scaffold AS (
 
-  SELECT
+  -- live actuals
+  SELECT DISTINCT
     rpt_gtm_crm_actuals.actual_date_id AS date_id,
     rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_gtm_crm_actuals.dim_order_type_id,
@@ -24,7 +26,15 @@ scaffold AS (
 
   UNION
 
-  SELECT
+  -- snapshot actuals
+  SELECT DISTINCT
+    
+  FROM from rpt_crm_opportunity_pipeline_snapshot
+  
+  UNION
+
+  --targets
+  SELECT DISTINCT
     rpt_gtm_pivoted_targets.target_date_id,
     rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk,
     rpt_gtm_pivoted_targets.dim_order_type_id,
@@ -90,6 +100,7 @@ SELECT *
 FROM base
 
 
+--
 
 select distinct
 report_role_level_1 as role_level_1,
