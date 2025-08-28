@@ -236,7 +236,6 @@ final AS (
     campaign_members_snapshot_base.true_event_date,
     campaign_members_snapshot_base.event_snapshot_type,
     campaign_members_snapshot_base.event_snapshot_date,
-    -- snapshot_dates.date_day AS event_snapshot_date,
     campaign_members_snapshot_base.campaign_name,
     campaign_members_snapshot_base.campaign_fiscal_quarter_name_fy,
     campaign_members_snapshot_base.campaign_type,
