@@ -142,6 +142,7 @@ historical_opportunities AS (
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     mart_crm_opportunity.pipe_council_grouping,
     mart_crm_opportunity.parent_crm_account_territory,
     mart_crm_opportunity.parent_crm_account_sales_segment,
@@ -254,6 +255,7 @@ current_quarter_opportunities AS (
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk
     mart_crm_opportunity.pipe_council_grouping,
     mart_crm_opportunity.parent_crm_account_territory,
     mart_crm_opportunity.parent_crm_account_sales_segment,
@@ -358,6 +360,7 @@ non_pipeline_opportunities AS (
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk
     mart_crm_opportunity.pipe_council_grouping,
     mart_crm_opportunity.parent_crm_account_territory,
     mart_crm_opportunity.parent_crm_account_sales_segment,
@@ -492,6 +495,7 @@ SELECT
   combined_opportunities.report_role_level_1,
   combined_opportunities.report_role_level_2,
   combined_opportunities.report_role_level_3,
+  combined_opportunities.dim_crm_current_account_set_hierarchy_sk
   combined_opportunities.pipe_council_grouping,
   combined_opportunities.parent_crm_account_territory,
   combined_opportunities.parent_crm_account_sales_segment,
