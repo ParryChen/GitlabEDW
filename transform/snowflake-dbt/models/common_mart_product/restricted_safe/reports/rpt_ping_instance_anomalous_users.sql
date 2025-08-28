@@ -2,8 +2,8 @@
 /*
 - Want to exaine which instances' UMAU:Total Users looks highly suspicous based on a high z-score (e.g. more than 1 in 5 million chance that ratio would be observed naturally). Must meet the following critera:
    - Must have non-null values for both instance_user_count and umau_value (i.e. reporting both metrics)
-   - Excluding from analysis small instances (less than 1000 total users) who have zero umau
-   - Including in the analysis large instances (1000+ total Users) with zero umau. This will allow us to focus on true "zero" umau
+   - Excluding from analysis small instances (less than 100 total users) who have zero umau
+   - Including in the analysis large instances (100+ total Users) with zero umau. This will allow us to focus on true "zero" umau
 */
 
 
@@ -18,25 +18,18 @@ ping_instance_users AS (
     ping_created_date_month,
     dim_instance_id,
     host_name,
+    dim_installation_id,
+    ping_deployment_type,
     CASE WHEN instance_user_count < umau_value THEN umau_value
          ELSE instance_user_count
          END AS corrected_user_count, -- in those rare instances that umau > instance_user_count, make instance_user_count = umau_value. othewise it would skew the data needed to compute the z-scores
     CASE WHEN umau_value < 0 THEN 0 ELSE umau_value END AS umau,
     umau::FLOAT / corrected_user_count AS umau_ratio
   FROM mart_ping_instance
-  WHERE ping_deployment_type = 'Self-Managed'
-    AND is_last_ping_of_month = TRUE
-    AND is_internal = FALSE
-    AND ping_product_tier = 'Free'
+  WHERE is_internal = FALSE
     AND corrected_user_count > 0
     AND umau IS NOT NULL
-    --AND (umau > 0 -- Want to exlude small instances (< $USER_THRESHOLD) with zero UMUA because that drastically skews the data towards zero
-    --   OR (umau = 0 AND corrected_user_count > $USER_THRESHOLD) -- But we want to include large instances (> $USER_THRESHOLD) with zero UMUA because those could be legitimate anomalies
-    --   )
-    --AND umau > 0
     AND (umau > 0 OR corrected_user_count > {{ user_threshold }})
-    --AND umau > 0 AND corrected_user_count > $USER_THRESHOLD
-    AND ping_created_date_month >= '2023-07-01'
 )
 
 , ping_statistics AS (
