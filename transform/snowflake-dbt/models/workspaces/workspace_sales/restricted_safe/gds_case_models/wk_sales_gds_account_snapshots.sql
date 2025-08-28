@@ -6,7 +6,7 @@
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
     ('dim_product_detail', 'dim_product_detail'),
     ('mart_charge', 'mart_charge'),
-    ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly'),
+    ('mart_product_usage_paid_user_metrics_monthly', 'prod.restricted_safe_marts.mart_product_usage_paid_user_metrics_monthly'),
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
     ('mart_arr','mart_arr'),
     ('mart_crm_account','mart_crm_account')
