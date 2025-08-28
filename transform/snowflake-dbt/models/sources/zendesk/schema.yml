@@ -1,28 +1,23 @@
 version: 2
 
 models:
-    - name: zendesk_ticket_audits
-      description: This is the base model for Zendesk ticket audit events.
+
+    - name: zendesk_satisfaction_ratings_source
       columns:
-      - name: audit_id
-        data_tests:
+        - name: satisfaction_rating_id
+          data_tests:
             - not_null
-      - name: ticket_id
-        data_tests:
-            - not_null
-    - name: zendesk_ticket_custom_fields
-      description: Dimension / base model of only custom fields available for tickets with extra infromation.
-    - name: zendesk_ticket_custom_field_values_clean
-      description: This is the ticket custom field values filtered to only necessary, non-sensitive fields.
-    - name: zendesk_ticket_custom_field_values_sensitive
-      description: This is the fully exploded, sensitive, zendesk ticket custom field values.
+            - unique
+
+    - name: zendesk_tags_source
       columns:
-      - name: ticket_custom_field_id
-        data_tests:
-          - not_null:
-              severity: warn
-    - name: zendesk_ticket_metrics
-      description: This is the base model for Zendesk ticket metrics.
+        - name: tag_name
+          data_tests:
+            - not_null
+            - unique
+
+    - name: zendesk_ticket_metrics_source
+      description: This is the source model for Zendesk ticket metrics.
       columns:
       - name: ticket_id
         data_tests:
@@ -31,15 +26,48 @@ models:
       - name: ticket_metrics_id
         data_tests:
             - unique
-            - not_null                  
-    - name: zendesk_ticket_tags
-      columns:
-        - name: ticket_id
-          data_tests:
             - not_null
-    - name: zendesk_users
-      description: This is the base model for Zendesk Users
+    - name: zendesk_tickets_dedupe_source
+      description: This is the dedupe source model for Zendesk tickets.
+      columns:
+      - name: id
+        data_tests:
+            - unique                
+    - name: zendesk_tickets_source
+      description: This is the source model for Zendesk tickets.
+      columns:
+      - name: ticket_id
+        data_tests:
+            - unique
+            - not_null
+    - name: zendesk_ticket_fields_source
+      description: This is the source model for Zendesk tickets fields.
+      columns:
+      - name: ticket_field_id
+        data_tests:
+            - unique
+            - not_null
+
+    - name: zendesk_users_masked_source
+      description: This is the masked source model for Zendesk all users.
       columns:
       - name: user_id
         data_tests:
+            - unique
             - not_null
+      - name: organization_id
+      - name: name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: email
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: phone
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: is_restricted_agent
+      - name: role
+      - name: user_region
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: tags

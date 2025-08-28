@@ -1,21 +1,21 @@
-
 {{config({
     "schema": "legacy"
-})}}
-
+  })
+}}
 WITH source AS (
-    -- Use Fivetran ticket tag source instead of parsing from ticket_tags field
-    SELECT 
-        TICKET_ID,
-        TAG_NAME
-    FROM {{ ref('zendesk_fivetran_ticket_tag_source') }}
+
+    SELECT *
+    FROM {{ ref('zendesk_tickets_source') }}
 
 ), renamed AS (
-    -- Transform TAG_NAME to match legacy TICKET_TAG format: "''tag_name''"  
+
+    -- Parse lists to values
     SELECT
-        ticket_id AS ticket_id,
-        PARSE_JSON('"' || '''' || TAG_NAME || '''' || '"') AS ticket_tag
-    FROM source
+      ticket_id     AS ticket_id,
+      f.VALUE       AS ticket_tag
+    FROM
+      source,
+    TABLE(FLATTEN(INPUT => STRTOK_TO_ARRAY(ticket_tags, '[], "'))) f
 
 )
 
