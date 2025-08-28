@@ -63,6 +63,7 @@ ping_instance_users AS (
 SELECT 
   ping_created_date_month,
   dim_instance_id,
+  dim_installation_id,
   host_name,
   corrected_user_count,
   umau,
@@ -71,7 +72,7 @@ SELECT
   z_score_raw,
   z_score_log,
   -- Primary anomaly flag
-  IFF(z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_log,
+  IFF(z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_log
 FROM z_scores
 WHERE corrected_user_count > 1000  -- Focus on instances large enough to be concerning
 ORDER BY z_score_log ASC, corrected_user_count DESC  -- Most anomalous first
