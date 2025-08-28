@@ -221,7 +221,7 @@ sales_dev_activity AS (
     dim_crm_person_id,
     MAX(last_sales_dev_activity_date)                           AS last_sales_dev_activity_date
   FROM 
-    restricted_safe_common.fct_sales_dev_lead_conversion
+    fct_sales_dev_lead_conversion
   GROUP BY ALL
 ),
 
