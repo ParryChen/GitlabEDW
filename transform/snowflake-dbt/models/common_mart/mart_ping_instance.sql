@@ -6,8 +6,6 @@
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
-{% set user_threshold_for_anomaly_detection = 100 %} 
-
 {{ simple_cte([
     ('dim_ping_instance', 'dim_ping_instance'),
     ('dim_product_tier', 'dim_product_tier'),
@@ -115,66 +113,7 @@ license_subscriptions AS (
     ON fct_charge.effective_start_month <= dim_date.date_day AND fct_charge.effective_end_month > dim_date.date_day
   {{ dbt_utils.group_by(n=23)}}
 
-),
 
-ping_instance_users AS (
-  SELECT 
-    dim_date.first_day_of_month                                               AS ping_created_date_month,
-    fct_ping_instance.dim_instance_id,
-    dim_ping_instance.host_name,
-    fct_ping_instance.ping_instance_id,  
-    IFF(dim_ping_instance.instance_user_count < fct_ping_instance.umau_value, 
-        fct_ping_instance.umau_value, 
-        dim_ping_instance.instance_user_count)                                AS corrected_user_count,
-    IFF(fct_ping_instance.umau_value < 0, 0, fct_ping_instance.umau_value)    AS umau,
-    umau::FLOAT / corrected_user_count                                        AS umau_ratio
-  FROM fct_ping_instance
-  INNER JOIN dim_date
-    ON fct_ping_instance.dim_ping_date_id = dim_date.date_id
-  LEFT JOIN dim_ping_instance
-    ON fct_ping_instance.dim_ping_instance_id = dim_ping_instance.dim_ping_instance_id
-  WHERE ping_deployment_type = 'Self-Managed'
-    AND is_last_ping_of_month = TRUE
-    AND is_internal = FALSE
-    AND dim_ping_instance.product_tier = 'Free'
-    AND corrected_user_count > 0
-    AND umau_value IS NOT NULL
-    AND (umau_value > 0 OR corrected_user_count > {{ user_threshold_for_anomaly_detection }})
-    AND ping_created_date_month >= '2023-07-01' -- for us to expand this range for anomaly detection
-    {% if is_incremental() %}
-      -- currently this model is configured to be incremental but I'm adding this here to make 
-      -- provision for incremental loading if we change the config
-      AND ping_created_at >= (SELECT MAX(ping_created_at) FROM {{ this }})
-    {% endif %}
-),
-
-ping_statistics AS (
-  SELECT 
-    ping_created_date_month,
-    AVG(umau_ratio)                   AS avg_ratio,
-    STDDEV(umau_ratio)                AS stddev_ratio,
-    AVG(LN(umau_ratio + 0.000001))    AS avg_log_ratio, -- add a small constant because you can't take the LN of zero
-    STDDEV(LN(umau_ratio + 0.000001)) AS stddev_log_ratio -- add a small constant because you can't take the LN of zero
-  FROM ping_instance_users
-  GROUP BY ping_created_date_month
-),
-
-z_scores AS (
-  SELECT 
-    ping_instance_users.ping_instance_id,
-    ping_instance_users.dim_instance_id,
-    ping_instance_users.ping_created_date_month,
-    LN(ping_instance_users.umau_ratio + 0.000001) AS log_umau_ratio, -- add a small constant because you can't take the LN of zero
-    ping_statistics.avg_log_ratio,
-    ping_statistics.stddev_log_ratio,
-    -- Log-transformed Z-score 
-    (log_umau_ratio - ping_statistics.avg_log_ratio) / ping_statistics.stddev_log_ratio AS z_score_log,
-    -- Primary anomaly flag
-    IFF(z_score_log < -5, TRUE, FALSE) AS is_anomalous_z_score_umau_ratio
-  FROM ping_instance_users 
-  LEFT JOIN ping_statistics 
-    ON ping_instance_users.ping_created_date_month = ping_statistics.ping_created_date_month
-  WHERE ping_instance_users.corrected_user_count > 1000  -- Focus on large instances only
 ),
 
 joined AS (
@@ -259,8 +198,7 @@ joined AS (
     dim_location.country_name                                                                               AS country_name,
     dim_location.iso_2_country_code                                                                         AS iso_2_country_code,
     dim_ping_instance.collected_data_categories                                                             AS collected_data_categories,
-    dim_ping_instance.installation_type                                                                     AS installation_type,
-    z_scores.is_anomalous_z_score_umau_ratio                                                                AS is_anomalous_z_score_umau_ratio 
+    dim_ping_instance.installation_type                                                                     AS installation_type
   FROM fct_ping_instance
   INNER JOIN dim_date
     ON fct_ping_instance.dim_ping_date_id = dim_date.date_id
@@ -278,9 +216,6 @@ joined AS (
     ON fct_ping_instance.dim_app_release_major_minor_sk = dim_app_release_major_minor.dim_app_release_major_minor_sk
   LEFT JOIN dim_app_release_major_minor AS latest_version
     ON fct_ping_instance.dim_latest_available_app_release_major_minor_sk = latest_version.dim_app_release_major_minor_sk
-  LEFT JOIN z_scores
-    ON fct_ping_instance.ping_instance_id = z_scores.ping_instance_id
-    AND dim_date.first_day_of_month = z_scores.ping_created_date_month
   WHERE dim_ping_instance.ping_deployment_type IN ('Self-Managed', 'Dedicated')
     OR (dim_ping_instance.ping_delivery_type = 'SaaS' AND fct_ping_instance.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7')
 
@@ -330,7 +265,6 @@ sorted AS (
     is_staging,
     is_trial,
     umau_value,
-    is_anomalous_z_score_umau_ratio,
     duo_pro_purchased_seats,
     duo_pro_assigned_seats,
     duo_enterprise_purchased_seats,
