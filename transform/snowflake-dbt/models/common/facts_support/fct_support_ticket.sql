@@ -37,7 +37,7 @@ final AS (
     -- GitLab custom fields 
     ticket_weight,
     ces_score,
-
+    
     -- Timestamps
     created_at,
     updated_at,
@@ -45,6 +45,10 @@ final AS (
     solved_at,
     first_reply_at,
     satisfaction_rating_created_at,
+    initially_assigned_at,
+    assigned_at,
+    assignee_updated_at,
+    latest_comment_added_at,
 
     -- Flags
     is_public,
@@ -73,6 +77,14 @@ final AS (
     customer_wait_time_minutes,
     customer_wait_time_hours,
     customer_wait_time_ratio,
+    
+    -- Agent and operational metrics
+    agent_wait_time_minutes,
+    on_hold_time_minutes,
+    total_replies,
+    reopens,
+    assignee_station_number,
+    group_station_number,
 
     satisfaction_rating_score
 
