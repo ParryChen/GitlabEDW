@@ -205,9 +205,15 @@ lead_status_daily AS (
   SELECT DISTINCT
     dim_date.date_day                                           AS snapshot_date,
     sfdc_record_id,
-    LAST_VALUE(lead_status) OVER (PARTITION BY sfdc_record_id, snapshot_date ORDER BY snapshot_date) AS lead_status_snapshot,
-    FIRST_VALUE(lead_status) OVER (PARTITION BY sfdc_record_id ORDER BY snapshot_date) AS initial_lead_status,
-    FIRST_VALUE(snapshot_date) OVER (PARTITION BY sfdc_record_id ORDER BY snapshot_date) AS initial_lead_status_date
+    LAST_VALUE(lead_status) OVER 
+      (PARTITION BY sfdc_record_id, snapshot_date 
+      ORDER BY snapshot_date)                                   AS lead_status_snapshot,
+    FIRST_VALUE(lead_status) OVER 
+      (PARTITION BY sfdc_record_id 
+      ORDER BY snapshot_date)                                   AS initial_lead_status,
+    FIRST_VALUE(snapshot_date) OVER 
+      (PARTITION BY sfdc_record_id 
+      ORDER BY snapshot_date)                                   AS initial_lead_status_date
   FROM
     dim_date
   INNER JOIN
@@ -261,14 +267,14 @@ final AS (
     map_person_territory.report_region                          AS report_person_region,
     map_person_territory.report_area                            AS report_person_area,
     map_person_territory.report_sales_segment                   AS report_person_segment,
-    mart_crm_person.dim_crm_user_id                               AS person_owner_id,
+    mart_crm_person.dim_crm_user_id                             AS person_owner_id,
     mart_crm_person.mql_date_first_pt,
     mart_crm_person.mql_date_latest_pt,
-    mart_crm_person.created_date                                  AS person_created_date,
+    mart_crm_person.created_date                                AS person_created_date,
     mart_crm_person.inquiry_date_pt,
-    mart_crm_person.accepted_date                                 AS person_accepted_date,
+    mart_crm_person.accepted_date                               AS person_accepted_date,
     mart_crm_person.email_domain_type,
-    mart_crm_person.status                                        AS person_status,
+    mart_crm_person.status                                      AS person_status,
     mart_crm_person.lead_source,
     mart_crm_person.source_buckets,
     sales_dev_activity.last_sales_dev_activity_date,
@@ -311,18 +317,24 @@ final AS (
         )                                                       AS is_high_priority_snapshot,
     CASE
       WHEN campaign_member_has_responded
-        AND (is_mql_snapshot = TRUE OR is_re_mql_snapshot = TRUE OR is_high_priority_snapshot = TRUE)
+        AND (is_mql_snapshot = TRUE OR 
+            is_re_mql_snapshot = TRUE OR 
+            is_high_priority_snapshot = TRUE)
       THEN TRUE
       ELSE FALSE
     END                                                         AS is_follow_up_requested,
     CASE
-      WHEN is_follow_up_requested = TRUE AND lead_status_snapshot != initial_lead_status 
+      WHEN is_follow_up_requested = TRUE 
+        AND lead_status_snapshot != initial_lead_status 
       THEN TRUE
       ELSE FALSE
     END                                                         AS is_follow_up_completed,
-    IFF(is_follow_up_requested = TRUE, mart_crm_person.dim_crm_person_id, NULL) AS follow_up_requested_person_id,
-    IFF(is_follow_up_requested = TRUE, mart_crm_person.dim_crm_person_id, NULL) AS follow_up_completed_person_id,
-    IFF(campaign_members_snapshot_base.campaign_member_has_responded, mart_crm_person.dim_crm_person_id, FALSE) AS attended_person_id
+    IFF(is_follow_up_requested = TRUE, 
+        mart_crm_person.dim_crm_person_id, NULL)                AS follow_up_requested_person_id,
+    IFF(is_follow_up_requested = TRUE,
+        mart_crm_person.dim_crm_person_id, NULL)                AS follow_up_completed_person_id,
+    IFF(campaign_members_snapshot_base.campaign_member_has_responded, 
+        mart_crm_person.dim_crm_person_id, FALSE)               AS attended_person_id
   FROM campaign_members_snapshot_base
   LEFT JOIN mart_crm_person
     ON campaign_members_snapshot_base.sfdc_record_id = mart_crm_person.sfdc_record_id
@@ -343,4 +355,3 @@ SELECT
   *
 FROM
   final
-  
