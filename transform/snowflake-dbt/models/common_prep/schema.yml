@@ -4378,8 +4378,9 @@ models:
       - name: previous_field_updated_at
         description: The timestamp for when that previous ticket field was updated.
 
+
   - name: prep_support_ticket
-    description: This model prepares data for the dimension model for support tickets.
+    description: '{{ doc("prep_support_ticket") }}'
     columns:
       - name: dim_support_ticket_id
         description: '{{ doc("dim_support_ticket_id") }}'
@@ -4416,86 +4417,30 @@ models:
         description: '{{ doc("ticket_priority") }}'
       - name: ticket_status
         description: '{{ doc("ticket_status") }}'
-      - name: recipient_email
-        description: '{{ doc("recipient_email") }}'
-      - name: has_incidents
-        description: '{{ doc("has_incidents") }}'
-      - name: is_public
-        description: '{{ doc("is_public") }}'
-      - name: allow_channelback
-        description: '{{ doc("allow_channelback") }}'
-      - name: allow_attachments
-        description: '{{ doc("allow_attachments") }}'
-      - name: submission_channel
-        description: '{{ doc("submission_channel") }}'
-      - name: is_from_messaging_channel
-        description: '{{ doc("is_from_messaging_channel") }}'
-      - name: ticket_url
-        description: '{{ doc("ticket_url") }}'
-      - name: area_of_focus
-        description: '{{ doc("area_of_focus") }}'
-      - name: support_category
-        description: '{{ doc("support_category") }}'
-      - name: ticket_stage
-        description: '{{ doc("ticket_stage") }}'
-      - name: company_name
-        description: '{{ doc("company_name") }}'
-      - name: support_ticket_category
-        description: '{{ doc("support_ticket_category") }}'
-      - name: gitlab_install_type
-        description: '{{ doc("gitlab_install_type") }}'
-      - name: is_assignee_ooo
-        description: '{{ doc("is_assignee_ooo") }}'
-      - name: ticket_weight
-        description: '{{ doc("ticket_weight") }}'
-      - name: gitlab_version
-        description: '{{ doc("gitlab_version") }}'
-      - name: customer_priority
-        description: '{{ doc("customer_priority") }}'
-      - name: gitlab_plan
-        description: '{{ doc("gitlab_plan") }}'
-      - name: support_resolution_codes
-        description: '{{ doc("support_resolution_codes") }}'
-      - name: ticket_arr
-        description: '{{ doc("ticket_arr") }}'
-      - name: billing_region
-        description: '{{ doc("billing_region") }}'
-      - name: sales_contact_email
-        description: '{{ doc("sales_contact_email") }}'
-      - name: sales_contact_name
-        description: '{{ doc("sales_contact_name") }}'
-      - name: subscription_email
-        description: '{{ doc("subscription_email") }}'
-      - name: ces_score
-        description: '{{ doc("ces_score") }}'
-      - name: gitlab_issue_or_merge_request
-        description: '{{ doc("gitlab_issue_or_merge_request") }}'
-      - name: gitlab_issue
-        description: '{{ doc("gitlab_issue") }}'
-      - name: gitlab_project_path
-        description: '{{ doc("gitlab_project_path") }}'
-      - name: gitlab_namespace
-        description: '{{ doc("gitlab_namespace") }}'
-      - name: ticket_priority_at_first_reply
-        description: '{{ doc("ticket_priority_at_first_reply") }}'
-      - name: merged_ticket_ids
-        description: '{{ doc("merged_ticket_ids") }}'
-      - name: followup_ids
-        description: '{{ doc("followup_ids") }}'
-      - name: created_at
-        description: '{{ doc("created_at") }}'
-      - name: updated_at
-        description: '{{ doc("updated_at") }}'
-      - name: due_at
-        description: '{{ doc("due_at") }}'
       - name: first_reply_at
         description: '{{ doc("first_reply_at") }}'
-      - name: satisfaction_rating_created_at
-        description: '{{ doc("satisfaction_rating_created_at") }}'
-      - name: ticket_tags
-        description: '{{ doc("ticket_tags") }}'
-      - name: ticket_tags_array
-        description: '{{ doc("ticket_tags_array") }}'
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: solved_at
+        description: '{{ doc("solved_at") }}'
+      - name: time_to_resolve_minutes
+        description: '{{ doc("time_to_resolve_minutes") }}'
+      - name: time_to_resolve_hours
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: requester_wait_time_minutes
+        description: '{{ doc("requester_wait_time_minutes") }}'
+      - name: requester_wait_time_hours
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
+      - name: customer_wait_time_ratio
+        description: '{{ doc("customer_wait_time_ratio") }}'
       - name: is_duplicate
         description: '{{ doc("is_duplicate") }}'
       - name: is_follow_up
@@ -4508,31 +4453,33 @@ models:
         description: '{{ doc("is_reduced_effort") }}'
       - name: has_plan
         description: '{{ doc("has_plan") }}'
-      - name: solved_at
-        description: '{{ doc("solved_at") }}'
-      - name: time_to_resolve_minutes
-        description: '{{ doc("time_to_resolve_minutes") }}'
-      - name: time_to_resolve_hours
-        description: '{{ doc("time_to_resolve_hours") }}'
       - name: is_closed
-        description: Whether the ticket has been closed.
-      - name: first_reply_time_minutes
-        description: '{{ doc("first_reply_time_minutes") }}'
-      - name: first_reply_time_hours
-        description: '{{ doc("first_reply_time_hours") }}'
-      - name: requester_wait_time_minutes
-        description: '{{ doc("requester_wait_time_minutes") }}'
-      - name: requester_wait_time_hours
-        description: '{{ doc("requester_wait_time_hours") }}'
-      - name: customer_wait_time_minutes
-        description: '{{ doc("customer_wait_time_minutes") }}'
-      - name: customer_wait_time_hours
-        description: '{{ doc("customer_wait_time_hours") }}'
-      - name: customer_wait_time_ratio
-        description: '{{ doc("customer_wait_time_ratio") }}'
+        description: '{{ doc("is_closed") }}'
       - name: satisfaction_rating_score
         description: '{{ doc("satisfaction_rating_score") }}'
-
+      - name: agent_wait_time_minutes
+        description: '{{ doc("agent_wait_time_minutes") }}'
+      - name: on_hold_time_minutes
+        description: '{{ doc("on_hold_time_minutes") }}'
+      - name: total_replies
+        description: '{{ doc("total_replies") }}'
+      - name: reopens
+        description: '{{ doc("reopens") }}'
+      - name: assignee_station_number
+        description: '{{ doc("assignee_station_number") }}'
+      - name: group_station_number
+        description: '{{ doc("group_station_number") }}'
+      - name: time_to_resolve_minutes_business_hours
+        description: '{{ doc("time_to_resolve_minutes_business_hours") }}'
+      - name: first_reply_time_minutes_business_hours
+        description: '{{ doc("first_reply_time_minutes_business_hours") }}'
+      - name: requester_wait_time_minutes_business_hours
+        description: '{{ doc("requester_wait_time_minutes_business_hours") }}'
+      - name: agent_wait_time_minutes_business_hours
+        description: '{{ doc("agent_wait_time_minutes_business_hours") }}'
+      - name: on_hold_time_minutes_business_hours
+        description: '{{ doc("on_hold_time_minutes_business_hours") }}'
+        
   - name: prep_support_ticket_sla
     description: '{{ doc("prep_support_ticket_sla") }}'
     columns:
@@ -4942,6 +4889,169 @@ models:
           combination_of_columns:
             - email
 
-    
+  - name: prep_support_ticket_base
+    description: '{{ doc("prep_support_ticket_base") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: external_id
+        description: '{{ doc("external_id") }}'
+      - name: assignee_id
+        description: '{{ doc("assignee_id") }}'
+      - name: brand_id
+        description: '{{ doc("brand_id") }}'
+      - name: forum_topic_id
+        description: '{{ doc("forum_topic_id") }}'
+      - name: dim_support_organization_id
+        description: '{{ doc("dim_support_organization_id") }}'
+      - name: requester_id
+        description: '{{ doc("requester_id") }}'
+      - name: submitter_id
+        description: '{{ doc("submitter_id") }}'
+      - name: group_id
+        description: '{{ doc("group_id") }}'
+      - name: custom_status_id
+        description: '{{ doc("custom_status_id") }}'
+      - name: problem_id
+        description: '{{ doc("problem_id") }}'
+      - name: dim_support_ticket_form_id
+        description: '{{ doc("dim_support_ticket_form_id") }}'
+      - name: satisfaction_rating_id
+        description: '{{ doc("satisfaction_rating_id") }}'
+      - name: ticket_type
+        description: '{{ doc("ticket_type") }}'
+      - name: ticket_priority
+        description: '{{ doc("ticket_priority") }}'
+      - name: ticket_status
+        description: '{{ doc("ticket_status") }}'
+      - name: recipient_email
+        description: '{{ doc("recipient_email") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
+      - name: is_public
+        description: '{{ doc("is_public") }}'
+      - name: allow_channelback
+        description: '{{ doc("allow_channelback") }}'
+      - name: allow_attachments
+        description: '{{ doc("allow_attachments") }}'
+      - name: submission_channel
+        description: '{{ doc("submission_channel") }}'
+      - name: is_from_messaging_channel
+        description: '{{ doc("is_from_messaging_channel") }}'
+      - name: ticket_url
+        description: '{{ doc("ticket_url") }}'
+      - name: ticket_tags
+        description: '{{ doc("ticket_tags") }}'
+      - name: ticket_tags_array
+        description: '{{ doc("ticket_tags_array") }}'
+      - name: is_duplicate
+        description: '{{ doc("is_duplicate") }}'
+      - name: is_follow_up
+        description: '{{ doc("is_follow_up") }}'
+      - name: is_2fa
+        description: '{{ doc("is_2fa") }}'
+      - name: is_engineering_involved
+        description: '{{ doc("is_engineering_involved") }}'
+      - name: is_reduced_effort
+        description: '{{ doc("is_reduced_effort") }}'
+      - name: has_plan
+        description: '{{ doc("has_plan") }}'
+      - name: is_closed
+        description: '{{ doc("is_closed") }}'
+      - name: satisfaction_rating_score
+        description: '{{ doc("satisfaction_rating_score") }}'
+
+  - name: prep_support_ticket_timing_metrics
+    description: '{{ doc("prep_support_ticket_timing_metrics") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: solved_at
+        description: '{{ doc("solved_at") }}'
+      - name: time_to_resolve_minutes
+        description: '{{ doc("time_to_resolve_minutes") }}'
+      - name: time_to_resolve_hours
+        description: '{{ doc("time_to_resolve_hours") }}'
+      - name: requester_wait_time_minutes
+        description: '{{ doc("requester_wait_time_minutes") }}'
+      - name: requester_wait_time_hours
+        description: '{{ doc("requester_wait_time_hours") }}'
+      - name: customer_wait_time_minutes
+        description: '{{ doc("customer_wait_time_minutes") }}'
+      - name: customer_wait_time_hours
+        description: '{{ doc("customer_wait_time_hours") }}'
+      - name: customer_wait_time_ratio
+        description: '{{ doc("customer_wait_time_ratio") }}'
+      - name: on_hold_time_minutes
+        description: Time in minutes the ticket spent in hold status
+      - name: reopens
+        description: Number of times the ticket was reopened (transitioned from solved/closed back to open/new)
+
+  - name: prep_support_ticket_reply_metrics
+    description: '{{ doc("prep_support_ticket_reply_metrics") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: first_reply_at
+        description: '{{ doc("first_reply_at") }}'
+      - name: first_reply_time_minutes
+        description: '{{ doc("first_reply_time_minutes") }}'
+      - name: first_reply_time_hours
+        description: '{{ doc("first_reply_time_hours") }}'
+      - name: ticket_priority_at_first_reply
+        description: '{{ doc("ticket_priority_at_first_reply") }}'
+      - name: total_replies
+        description: Total number of public agent replies to the ticket
+      - name: latest_comment_added_at
+        description: Timestamp of the most recent public comment on the ticket
+
+  - name: prep_support_ticket_assignment_metrics
+    description: '{{ doc("prep_support_ticket_assignment_metrics") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: initially_assigned_at
+        description: Timestamp when the ticket was first assigned to an agent
+      - name: assigned_at
+        description: Timestamp of the most recent assignment change
+      - name: assignee_updated_at
+        description: Timestamp when the assignee was last updated
+      - name: assignee_station_number
+        description: Number of different agents who have been assigned to this ticket
+      - name: group_station_number
+        description: Number of different groups this ticket has been assigned to
+
+  - name: prep_support_ticket_business_hours
+    description: '{{ doc("prep_support_ticket_business_hours") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
+      - name: agent_wait_time_minutes
+        description: Time in minutes between initial assignment and first agent reply
+      - name: time_to_resolve_minutes_business_hours
+        description: Time to resolve adjusted for business hours using GitLab's business hour multipliers
+      - name: first_reply_time_minutes_business_hours
+        description: First reply time adjusted for business hours using GitLab's business hour multipliers
+      - name: requester_wait_time_minutes_business_hours
+        description: Requester wait time adjusted for business hours using GitLab's business hour multipliers
+      - name: agent_wait_time_minutes_business_hours
+        description: Agent wait time adjusted for business hours using GitLab's business hour multipliers
+      - name: on_hold_time_minutes_business_hours
+        description: On-hold time adjusted for business hours using GitLab's business hour multipliers
 
 

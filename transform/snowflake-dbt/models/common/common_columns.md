@@ -11540,6 +11540,72 @@ Non-MPP touchpoints have a weight of 0.
 
 {% enddocs %}
 
+{% docs agent_wait_time_minutes %}
+
+Time in minutes between initial ticket assignment and first agent reply (calendar hours)
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes %}
+
+Total time in minutes the ticket spent in hold status (calendar hours)
+
+{% enddocs %}
+
+{% docs total_replies %}
+
+Total number of public agent replies to the ticket
+
+{% enddocs %}
+
+{% docs reopens %}
+
+Number of times the ticket was reopened (transitioned from solved/closed back to open/new)
+
+{% enddocs %}
+
+{% docs assignee_station_number %}
+
+Number of different agents who have been assigned to this ticket
+
+{% enddocs %}
+
+{% docs group_station_number %}
+
+Number of different groups this ticket has been assigned to
+
+{% enddocs %}
+
+{% docs time_to_resolve_minutes_business_hours %}
+
+Time to resolve in minutes adjusted for business hours using GitLab's business hour multipliers
+
+{% enddocs %}
+
+{% docs first_reply_time_minutes_business_hours %}
+
+First reply time in minutes adjusted for business hours using GitLab's business hour multipliers
+
+{% enddocs %}
+
+{% docs requester_wait_time_minutes_business_hours %}
+
+Requester wait time in minutes adjusted for business hours using GitLab's business hour multipliers
+
+{% enddocs %}
+
+{% docs agent_wait_time_minutes_business_hours %}
+
+Agent wait time in minutes adjusted for business hours using GitLab's business hour multipliers
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes_business_hours %}
+
+On-hold time in minutes adjusted for business hours using GitLab's business hour multipliers
+
+{% enddocs %}
+
 
 
 
