@@ -24,7 +24,7 @@ unit_tests:
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
-      - input: ref('snowplow_gitlab_events')
+      - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
 
@@ -57,7 +57,7 @@ unit_tests:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
           - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01'}
-      - input: ref('snowplow_gitlab_events')
+      - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
     expect:
@@ -94,7 +94,7 @@ unit_tests:
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
           - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01'}
           - {event_id: '423e4567-e89b-12d3-a456-426614174003', derived_tstamp_date: '2023-05-01'}
-      - input: ref('snowplow_gitlab_events')
+      - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
     expect:
@@ -128,7 +128,7 @@ unit_tests:
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
           - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01'}
           - {event_id: '323e4567-e89b-12d3-a456-426614174005', derived_tstamp_date: '2023-05-02'}
-      - input: ref('snowplow_gitlab_events')
+      - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
     expect:
@@ -164,7 +164,7 @@ unit_tests:
           - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01', web_page_id: 'page3'}
           - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp_date: '2023-05-01', web_page_id: 'page3'} # Duplicate
           - {event_id: '423e4567-e89b-12d3-a456-426614174003', derived_tstamp_date: '2023-05-01', web_page_id: null}
-      - input: ref('snowplow_gitlab_events')
+      - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
     expect:
@@ -190,7 +190,7 @@ unit_tests:
         rows:
           - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
           - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
-      - input: ref('snowplow_gitlab_events_context_flattened')
+      - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}
 
@@ -215,7 +215,7 @@ unit_tests:
       - input: ref('snowplow_event_counts')
         rows:
           - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 11:05:00'}
-      - input: ref('snowplow_gitlab_events_context_flattened')
+      - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}
 
@@ -238,7 +238,7 @@ unit_tests:
       - input: ref('snowplow_event_counts')
         rows:
           - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
-      - input: ref('snowplow_gitlab_events_context_flattened')
+      - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}
 

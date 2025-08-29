@@ -42,12 +42,6 @@ query-comment:
   comment: "{{ query_comment(node) }}"
   append: true
 
-data_tests:
-  +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
-  #+schema: data_tests
-  +store_failures: false
-
-
 # ======
 # Run Hooks
 # ======
@@ -116,6 +110,14 @@ vars:
 
   dbt_utils:
     surrogate_key_treat_nulls_as_empty_strings: true
+
+# ==================
+# Data Test Configs
+# ==================
+data_tests:
+  +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
+  #+schema: data_tests
+  +store_failures: false
 
 # ==================
 # Model Configs

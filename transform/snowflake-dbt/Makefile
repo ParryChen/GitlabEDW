@@ -117,6 +117,10 @@ lint-models:
 	@$(SQLFLUFF_COMMAND)
 
 dbtf-safe-check:
+	@echo "\n***** Getting List of un-SAFE Models *******\n"
+	@echo "$(DBT_DEV_SAFE_CHECK_COMMAND)"
+	@$(DBT_DEV_SAFE_CHECK_COMMAND) || (echo "Error collecting non-SAFE list in dbt"; exit 1)
+	@echo "\n***** Checking List of un-SAFE Models *******\n"
 	@uv run --no-project --with 'fire,pandas' /Users/pempey/repos/analytics/transform/snowflake-dbt/dbt_ci_utils.py clean_up_json --file safe_models.json 
 	@uv run --no-project --with 'fire,pandas' /Users/pempey/repos/analytics/transform/snowflake-dbt/dbt_ci_utils.py check_safe_models --file safe_models.json 
 
