@@ -4,7 +4,6 @@ sources:
   - name: cornerstone
     database: RAW
     schema: cornerstone
-    loaded_at_field: _fivetran_synced
     loader: fivetran
     description: Cornerstone Learning Module data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/22790)
 
@@ -23,3 +22,5 @@ sources:
       - name: training_curricula
       - name: users
       - name: user_customer_field
+    config:
+      loaded_at_field: _fivetran_synced

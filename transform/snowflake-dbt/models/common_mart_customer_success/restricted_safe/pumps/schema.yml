@@ -1,5 +1,5 @@
 version: 2
-  
+
 models:
 
   - name: pump_gainsight_metrics_monthly_paid
@@ -19,16 +19,19 @@ models:
         description: Returns unknown ID (MD5(-1)) if the `account_id` from `fct_product_usage_wave_1_3_metrics_monthly` is not found in `dim_billing_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: Returns unknown ID (MD5(-1)) if the `dim_crm_account_id` from `dim_billing_account` is not found in `dim_crm_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: subscription_status
         description: Status of the subscription at the time the usage ping was created.
       - name: subscription_start_date
@@ -44,7 +47,8 @@ models:
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: Actual date that the usage ping was created.
       - name: dim_usage_ping_id

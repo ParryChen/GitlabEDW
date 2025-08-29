@@ -8,12 +8,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: account_name
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: account_id_18
       - name: master_record_id
       - name: owner_id
@@ -54,7 +56,8 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: lam
       - name: lam_dev_count
       - name: is_jihu_account
@@ -196,7 +199,6 @@ models:
         description: A visual representation of the Propensity to Purchase score
       - name: pubsec_type
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
-
   - name: sfdc_account_history_source
     description: Source model for SFDC Account History
     columns:
@@ -205,12 +207,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: account_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_case_history_source
     description: Source model for SFDC Case History
     columns:
@@ -218,13 +222,15 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: case_history_id
         data_tests:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_bizible_attribution_touchpoint_source
     description: Attribution touchpoints are on opportunities.
     columns:
@@ -233,7 +239,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: campaign_id
         data_tests:
           - relationships:
@@ -241,7 +248,8 @@ models:
                 to: ref('sfdc_campaign_source')
                 field: campaign_id
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_bizible_touchpoint_source
     description: Touch points are on leads and contacts.
     columns:
@@ -257,12 +265,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: campaign_name
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_campaign_member_source
     description: The source model for SFDC Campaign Members
     columns:
@@ -271,7 +281,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: campaign_member_status
         description: Status of the campaign member response.
   - name: sfdc_case_source
@@ -282,7 +293,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_contact_source
     description: Source model for SFDC Contacts
     columns:
@@ -291,7 +303,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: contact_email
         config:
           meta:
@@ -300,7 +313,8 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
           meta:
             sensitive: true
       - name: zoominfo_company_id
@@ -326,13 +340,15 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: contact_history_id
         data_tests:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_event_source
     description: Source model for SFDC Event
     columns:
@@ -341,12 +357,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: owner_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: account_id
         data_tests:
           - relationships:
@@ -356,7 +374,8 @@ models:
                 to: ref('sfdc_account_source')
                 field: account_id
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_executive_business_review_source
     description: Source model for SFDC Executive Business Reviews
     columns:
@@ -368,28 +387,33 @@ models:
                 to: ref('sfdc_account')
                 field: account_id
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: ebr_id
         data_tests:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: ebr_date
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: owner_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: ebr_name
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_hg_insights_technographics_source
     description: '{{ doc("sfdc_hg_insights_technographics_source") }}'
   - name: sfdc_lead_source
@@ -400,7 +424,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: lead_email
         config:
           meta:
@@ -409,7 +434,8 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
           meta:
             sensitive: true
       - name: zoominfo_company_id
@@ -433,14 +459,15 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: lead_history_id
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_source
     description: Source model for SFDC Opportunities. Deleted records must be filtered out to maintain parity with v1
     config:
@@ -450,18 +477,21 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: opportunity_id
         data_tests:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: opportunity_name
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: stage_name
         data_tests:
           - not_null
@@ -470,7 +500,8 @@ models:
                 to: ref('sfdc_opportunity_stage')
                 field: primary_label
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: dr_partner_deal_type
         description: Map field from Lead object during conversion. Lead Field Name = [Partners] Deal Registration Type
       - name: dr_partner_engagement
@@ -522,7 +553,6 @@ models:
         description: Amount on an opportunity that is from Investment Services only
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-
   - name: sfdc_opportunity_product_source
     description: '{{ doc("sfdc_opportunity_product_source") }}'
     columns:
@@ -536,7 +566,8 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: quote_rate_plan_charge
         description: ID field that links to the QuoteRatePlanCharge object in Salesforce
       - name: quote_id
@@ -623,8 +654,6 @@ models:
         description: Start date of Delta Total Contract Billing
       - name: charge_type
         description: Type of charge
-
-
   - name: sfdc_opportunity_history_source
     description: Source model for SFDC Opportunity History
     columns:
@@ -633,12 +662,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: opportunity_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_field_history_source
     description: Source model for SFDC Opportunity Field History
     columns:
@@ -646,40 +677,41 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: opportunity_id
         data_tests:
           - not_null
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_split_source
     description: Source model for SFDC Opportunity Splits
     columns:
       - name: opportunity_split_id
         data_tests:
           - not_null
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_split_type_source
     description: Source model for SFDC Opportunity Split types
     columns:
       - name: opportunity_split_type_id
         data_tests:
           - not_null
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_team_member_source
     description: Source model for SFDC Opportunity Team Members
     columns:
       - name: opportunity_team_member_id
         data_tests:
           - not_null
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_stage_source
     description: Source model for SFDC Opportunity Stages
     columns:
@@ -688,7 +720,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_statement_of_work_source
     description: Source model for SFDC statement of work
     columns:
@@ -697,12 +730,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: opportunity_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_proof_of_concept_source
     description: base model for SFDC Proof of Concept
     columns:
@@ -710,18 +745,21 @@ models:
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: pov_id
         data_tests:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: pov_status
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_quote_source
     description: Source model for SFDC Zuora Quotes
     columns:
@@ -730,12 +768,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: owner_id
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_record_type_source
     description: Source model for SFDC Record Types
     columns:
@@ -744,12 +784,14 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: record_type_name
         data_tests:
           - not_null
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_traction_history_log_source
     description: Source model for SFDC Traction History Log
     columns:
@@ -758,19 +800,19 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_user_roles_source
     description: Source model for SFDC User Roles
     columns:
       - name: id
       - name: user_role_id
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
         data_tests:
           - not_null
           - unique
-        config:
-          tags: ["tdf"]
   - name: sfdc_users_source
     description: Source model for SFDC Users
     columns:
@@ -779,7 +821,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_quote_source
     description: Source model for SFDC custom object representing a quote from Zuora
     columns:
@@ -788,7 +831,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_quote_amendment_source
     description: Source model for SFDC custom object representing a quote amendment from Zuora
     columns:
@@ -796,9 +840,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_quote_rate_plan_source
     description: Source model for SFDC custom object representing a quote rate plan from Zuora
     columns:
@@ -806,9 +850,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_quote_rate_plan_charge_source
     description: Source model for SFDC custom object representing a quote rate plan charge from Zuora
     columns:
@@ -816,9 +860,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_task_source
     description: Source model for SFDC Tasks
     columns:
@@ -827,7 +871,8 @@ models:
           - not_null
           - unique
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
       - name: full_comments
         config:
           meta:
@@ -838,7 +883,6 @@ models:
             masking_policy: data_science_sensitive
       - name: products_positioned
         description: A multi-select field for SA Activity Capture purposes
-
   - name: sfdc_customer_subscription_source
     description: Source model for SFDC custom object customer customer_subscription
     columns:
@@ -846,9 +890,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_impartner_mdf_funds_request_source
     description: Source model for SFDC custom object from impartner with parter MDF fund requests
     columns:
@@ -856,9 +900,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_impartner_mdf_funds_claim_source
     description: Source model for SFDC custom object from impartner with parter MDF fund claims after requests
     columns:
@@ -866,9 +910,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_vartopia_drs_registration_source
     description: Source model for SFDC custom object from Vartopia with all Deal Registraitons
     columns:
@@ -898,7 +942,6 @@ models:
         description: The SFDC account id of the distributor for the deal
       - name: deal_submitter_type
         description: The account type of the submitter (Partner, Distributor, etc...)
-
   - name: sfdc_permission_set_assignment_source
     description: '{{ doc("sfdc_permission_set_assignment_source") }}'
     columns:
@@ -906,9 +949,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_profile_source
     description: '{{ doc("sfdc_profile_source") }}'
     columns:
@@ -916,9 +959,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_group_member_source
     description: '{{ doc("sfdc_group_member_source") }}'
     columns:
@@ -926,9 +969,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_group_source
     description: '{{ doc("sfdc_group_source") }}'
     columns:
@@ -936,9 +979,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_account_share_source
     description: '{{ doc("sfdc_account_share_source") }}'
     columns:
@@ -946,9 +989,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_account_team_member_source
     description: '{{ doc("sfdc_account_team_member_source") }}'
     columns:
@@ -956,9 +999,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_opportunity_share_source
     description: '{{ doc("sfdc_opportunity_share_source") }}'
     columns:
@@ -966,9 +1009,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_user_territory_association_source
     description: '{{ doc("sfdc_user_territory_association_source") }}'
     columns:
@@ -976,9 +1019,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_product_rate_plan_source
     description: '{{ doc("sfdc_zqu_product_rate_plan_source") }}'
     columns:
@@ -986,9 +1029,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_zproduct_source
     description: '{{ doc("sfdc_zqu_zproduct_source") }}'
     columns:
@@ -996,9 +1039,9 @@ models:
         data_tests:
           - not_null
           - unique
-
         config:
-          tags: ["tdf"]
+          tags:
+            - tdf
   - name: sfdc_zqu_quote_history_source
     description: Contains historical data for quotes in Zuora CPQ.
     columns:

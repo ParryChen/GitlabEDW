@@ -1513,8 +1513,10 @@ models:
         description: '{{ doc("code_suggestions_language") }}'
       - name: delivery_type
         description: '{{ doc("code_suggestions_delivery_type") }}'
-        accepted_values:
-          values: ['Self-Managed', 'SaaS']
+        config:
+          meta:
+            accepted_values:
+              values: ['Self-Managed', 'SaaS']
       - name: product_deployment_type
         description: ' {{ doc("product_deployment_type") }} '
       - name: prefix_length

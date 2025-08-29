@@ -5,7 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: stack_adapt
     loader: fivetran
-    loaded_at_field: _fivetran_synced
     description: StackAdapt advertising platform data
 
     quoting:
@@ -56,3 +55,5 @@ sources:
       - name: stats_delivery_conversion_tracker
       - name: stats_delivery_native_ad
       - name: supply_source_option
+    config:
+      loaded_at_field: _fivetran_synced

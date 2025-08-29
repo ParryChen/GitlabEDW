@@ -712,9 +712,8 @@ models:
         description: The timestamp of the absence approval event
       - name: country
         description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
-  
+
   - name: blended_absence_source
-    desription: The combined Absence data from Workday (2024-01-01 forward) and Deel (2023-12-31 and earlier)
     columns:
       - name: employee_id
         description: The unique employee ID in workday, excluding contractor IDs.
@@ -733,11 +732,14 @@ models:
       - name: scheduled_work_hours
         description: The scheduled working hours of the team member per day
       - name: fte_percent
-        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members. 
+        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members.
       - name: datetime_approved
         description: The timestamp of the absence approval event
       - name: country
         description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
       - name: time_off_day_percent
         description: The percentage of hours taken relative to scheduled work hours
-    
+
+    config:
+      meta:
+        desription: The combined Absence data from Workday (2024-01-01 forward) and Deel (2023-12-31 and earlier)

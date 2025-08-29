@@ -600,8 +600,7 @@ models:
       restricted_safe:
         +schema: restricted_safe_common_mart_customer_success
         +tags: ["safe", "product"]
-        secure: true
-
+        +secure: true
     common_mart_sales:
       +materialized: table
       +schema: common_mart_sales
@@ -633,7 +632,7 @@ models:
       restricted_safe:
         +schema: restricted_safe_common_mart_support
         +tags: ["safe"]
-        secure: true
+        +secure: true
     # ------------------
     # Legacy (formerly Staging)
     # ------------------
@@ -714,10 +713,11 @@ models:
     # Workspaces
     # ------------------
       zuora:
-        restricted_safe:
-          +schema: restricted_safe_legacy
-          +tags: ["safe"]
-          +secure: true
+        +meta:
+          restricted_safe:
+            +schema: restricted_safe_legacy
+            +tags: ["safe"]
+            +secure: true
     workspaces:
       +tags: ["workspace"]
 

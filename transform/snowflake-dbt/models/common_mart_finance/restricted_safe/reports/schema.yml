@@ -375,28 +375,32 @@ models:
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
-              min_value: 0
+              arguments:
+                min_value: 0
       - name: output_tokens
         description: Total number of output tokens generated for the aggregated usage
         data_type: number
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
-              min_value: 0
+              arguments:
+                min_value: 0
       - name: total_tokens
         description: Total number of tokens (input + output) for the aggregated usage
         data_type: number
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
-              min_value: 0
+              arguments:
+                min_value: 0
       - name: active_users
         description: Count of distinct users who used AI features during the period
         data_type: number
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
-              min_value: 0
+              arguments:
+                min_value: 0
       - name: enabled_by_duo_category
         description: The Duo category that enabled this usage (e.g., 'Duo Pro', 'Duo Enterprise')
         data_type: varchar
@@ -417,7 +421,8 @@ models:
         data_type: number
         data_tests:
           - dbt_utils.accepted_range:
-              min_value: 0
+              arguments:
+                min_value: 0
       - name: parent_crm_account_name
         description: The name of the parent CRM account for account hierarchy reporting
         data_type: varchar
@@ -533,4 +538,3 @@ models:
         description: '{{ doc("seat_change_arr") }}'
       - name: type_of_arr_change
         description: '{{ doc("type_of_arr_change") }}'
-

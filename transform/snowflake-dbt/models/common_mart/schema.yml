@@ -1532,8 +1532,8 @@ models:
       - name: delivery_type
         description: '{{ doc("code_suggestions_delivery_type") }}'
         config:
-          where: "ping_created_at >= DATEADD('day',-3,CURRENT_DATE())"
-
+          meta:
+            where: "ping_created_at >= DATEADD('day',-3,CURRENT_DATE())"
   - name: mart_ping_instance_metric_7_day
     description: ' {{ doc("mart_ping_instance_metric_7_day") }} '
     columns:
@@ -1561,7 +1561,7 @@ models:
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
       - name: latest_subscription_id
-        description:  '{{ doc("latest_subscription_id") }}'
+        description: '{{ doc("latest_subscription_id") }}'
       - name: dim_billing_account_id
         description: '{{ doc("dim_billing_account_id") }}'
       - name: dim_crm_account_id
@@ -1705,7 +1705,7 @@ models:
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
       - name: latest_subscription_id
-        description:  '{{ doc("latest_subscription_id") }}'
+        description: '{{ doc("latest_subscription_id") }}'
       - name: dim_billing_account_id
         description: '{{ doc("dim_billing_account_id") }}'
       - name: dim_crm_account_id
@@ -1849,7 +1849,7 @@ models:
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
       - name: latest_subscription_id
-        description:  '{{ doc("latest_subscription_id") }}'
+        description: '{{ doc("latest_subscription_id") }}'
       - name: dim_billing_account_id
         description: '{{ doc("dim_billing_account_id") }}'
       - name: dim_crm_account_id
@@ -2213,8 +2213,10 @@ models:
         description: '{{ doc("code_suggestions_language") }}'
       - name: delivery_type
         description: '{{ doc("code_suggestions_delivery_type") }}'
-        accepted_values:
-          values: ['Self-Managed', 'SaaS']
+        config:
+          meta:
+            accepted_values:
+              values: ['Self-Managed', 'SaaS']
       - name: model_engine
         description: '{{ doc("model_engine") }}'
       - name: model_name
@@ -2337,16 +2339,16 @@ models:
         description: ' {{ doc("unique_instance_id") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
-        
   - name: mart_behavior_structured_event_ai_gateway_flattened
-    description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
+    description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - behavior_structured_event_pk
-            - enabled_by_namespace_id
           config:
-              where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
+            where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
+          arguments:
+            combination_of_columns:
+              - behavior_structured_event_pk
+              - enabled_by_namespace_id
     columns:
       - name: behavior_structured_event_pk
         description: '{{ doc("behavior_structured_event_pk") }}'
@@ -2397,7 +2399,7 @@ models:
       - name: gsc_instance_version
         description: '{{ doc("gsc_instance_version") }}'
       - name: enabled_by_major_minor_version_at_event_time
-        description:  '{{ doc("major_minor_version") }}'
+        description: '{{ doc("major_minor_version") }}'
       - name: enabled_by_major_minor_version_num_at_event_time
         description: '{{ doc("major_minor_version_num") }}'
       - name: user_country
@@ -2435,7 +2437,7 @@ models:
       - name: enabled_by_dim_crm_account_id_at_event_time
         description: Based on the `gsc_feature_enabled_by_namespace_ids`, this event was tied a namespace, which was then mapped to its subscritpion(s) at the time of the event, which can then be associated with a CRM account id.
       - name: enabled_by_crm_account_name_at_event_time
-        description:  Based on the `gsc_feature_enabled_by_namespace_ids`, this event was tied a namespace, which was then mapped to its subscritpion(s) at the time of the event, which can then be associated with a CRM account name.
+        description: Based on the `gsc_feature_enabled_by_namespace_ids`, this event was tied a namespace, which was then mapped to its subscritpion(s) at the time of the event, which can then be associated with a CRM account name.
       - name: enabled_by_product_tier_names_at_event_time
         description: The list of product tiers associated with the namespace that enabled this event.
       - name: enabled_by_product_at_event_time
@@ -2479,7 +2481,7 @@ models:
       - name: enabled_by_internal_product_entity
         description: Usage enabled by a product entity that is flagged as either an internal namespace or internal installation
       - name: enabled_by_product_tier
-        description:  The list of product tiers associated with the namespace that enabled this event. Transformed to a string format from enabled_by_product_tier_names_at_event_time for easier consumption in Tableau.
+        description: The list of product tiers associated with the namespace that enabled this event. Transformed to a string format from enabled_by_product_tier_names_at_event_time for easier consumption in Tableau.
       - name: duo_subscription_clean
         description: Displaying only Duo products from enabled_by_add_on_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
       - name: enabled_by_duo_add_on_detail
@@ -2487,7 +2489,7 @@ models:
       - name: enabled_by_duo_add_on
         description: Simplified categorization of Duo entitlements as 'Duo Core', 'Duo Subscription' 'Duo Trial' and 'None'
       - name: is_internal_usage_any
-        description: True if user is a member of the GitLab.com group or if the enabling product entity is identified as internal based on a manually maintained list of namespaces and installations.  
+        description: True if user is a member of the GitLab.com group or if the enabling product entity is identified as internal based on a manually maintained list of namespaces and installations.
       - name: duo_trial_clean
         description: Displaying only Duo trials from enabled_by_add_on_trial_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
       - name: enabled_by_duo_category
@@ -2506,5 +2508,4 @@ models:
         description: Technical account manager(s) associated with the subscription that enabled this event at the time of the event
       - name: enabled_by_parent_crm_account_region_at_event_time
         description: Parent CRM account region(s) associated with the subscription that enabled this event at the time of the event
-    
 

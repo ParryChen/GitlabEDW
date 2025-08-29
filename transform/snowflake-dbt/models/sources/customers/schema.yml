@@ -223,12 +223,13 @@ models:
     description: '{{ doc("customers_db_trials_source") }}'
     columns:
       - name: id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: trial_account_id
       - name: gitlab_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
@@ -394,57 +395,61 @@ models:
             - tdf
             - customers_db
       - name: subscription_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
         description: Zuora subscription id
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: subscription_version
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
         description: Zuora subscription version number
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: state
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
         description: The state of the provision
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: state_reason
-        tags:
-          - tdf
-          - customers_db
         description: Reason to justify the set status after auditing
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: contract_effective_date
-        tags:
-          - tdf
-          - customers_db
         description: Contract effective date
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_billing_account_contacts_source
     description: '{{ doc("customers_db_billing_account_contacts_source") }}'
     columns:
       - name: billing_account_contact_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique

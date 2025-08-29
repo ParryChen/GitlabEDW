@@ -73,8 +73,9 @@ sources:
         columns:
           - name: email
             description: User's email address
-            meta:
-              masking_policy: sensitive_pii_data_viewer
+            config:
+              meta:
+                masking_policy: sensitive_pii_data_viewer
       - name: customers_db_billing_accounts_snapshots
       - name: job_profiles_snapshots
       - name: customers_db_billing_account_contacts_snapshots

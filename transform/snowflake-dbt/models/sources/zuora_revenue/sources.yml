@@ -61,12 +61,9 @@ sources:
 
   # New Zuora Revenue source (Snowflake Share-based)
   - name: zuora_revenue_share
-    tags: ["tdf","zuora_revenue"]
     database: ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
     schema: zuora_inhevie
     loader: Snowflake Share
-    loaded_at_field: incrementalrefreshdate
-
     quoting:
       database: true
       schema: false
@@ -85,3 +82,6 @@ sources:
       - name: zuora_revenue_share_invoice_accounting_summary
         identifier: revenueaccountingsummary
         description: '{{ doc("zuora_revenue_invoice_accounting_summary_source") }}'
+    config:
+      tags: ["tdf", "zuora_revenue"]
+      loaded_at_field: incrementalrefreshdate

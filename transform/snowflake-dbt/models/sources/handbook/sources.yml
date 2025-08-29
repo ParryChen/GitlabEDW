@@ -33,13 +33,16 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
 
     tables:
       - name: codeowners_public_handbook
         description: '{{ doc("codeowners_public_handbook") }}'
-        loaded_at_field: uploaded_at
+        config:
+          loaded_at_field: uploaded_at
       - name: codeowners_internal_handbook
         description: '{{ doc("codeowners_internal_handbook") }}'
-        loaded_at_field: uploaded_at
+        config:
+          loaded_at_field: uploaded_at
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}

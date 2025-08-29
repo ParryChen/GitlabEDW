@@ -1677,8 +1677,9 @@ models:
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: email
         description: User's email address
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: role
         description: User role in company selected during registration
       - name: last_activity_date
@@ -4402,7 +4403,7 @@ models:
       - name: valid_from
         description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
       - name: valid_to
-        description: The last date the record was valid  
+        description: The last date the record was valid
       - name: org_combination_id
         description: A unique ID for each team member and their organization information
       - name: department_id
@@ -4779,23 +4780,24 @@ models:
         description: '{{ doc("comment_submission_channel") }}'
       - name: ticket_comment_body_text
         description: Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: created_at
         description: '{{ doc("created_at") }}'
 
             
   - name: prep_contact_email_activity
-    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). 
-                Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').
+    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes etc) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun). Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - source_system
-            - email_activity_type
-            - activity_date
-            - contact_email_address
-            - email_activity_id
+          arguments:
+            combination_of_columns:
+              - source_system
+              - email_activity_type
+              - activity_date
+              - contact_email_address
+              - email_activity_id
     columns:
       - name: email_activity_pk
         description: Surrogate key generated from source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
@@ -4804,16 +4806,18 @@ models:
           - unique
       - name: contact_email_address
         description: The email address of the contact
-        meta:
-           masking_policy: sensitive_pii_data_viewer
         tests:
           - not_null
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: source_system
         description: The system that originated the email activity (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun)
         tests:
           - not_null
           - accepted_values:
-              values: ['Marketo', 'Gainsight', 'Zuora', 'Zendesk', 'Levelup', 'Mailgun']
+              arguments:
+                values: ['Marketo', 'Gainsight', 'Zuora', 'Zendesk', 'Levelup', 'Mailgun']
       - name: email_activity_type
         description: The type of email activity (Send, Open, Click, Bounce, Soft Bounce, Unsubscribe, Delivered, Failed)
       - name: activity_date
@@ -4827,76 +4831,83 @@ models:
 
   - name: prep_contact_email
     description: >
-      Consolidated contact email data from multiple source systems including Marketo, SFDC, 
-      Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight, 
-      LevelUp, Rally, and Mailgun. This model creates a unified view of contact information 
-      with source system prioritization and data coalescing logic.
-    
+      Consolidated contact email data from multiple source systems including Marketo, SFDC,  Iterable, CommonRoom, GitLab.com, Zuora, CustomersDot, Zendesk, Qualtrics, Gainsight,  LevelUp, Rally, and Mailgun. This model creates a unified view of contact information  with source system prioritization and data coalescing logic.
+
     config:
       materialized: table
       tags: ["mnpi_exception"]
-    
     columns:
       - name: email
         description: Primary email address (natural key)
-        meta:
-           masking_policy: sensitive_pii_data_viewer
         tests:
           - not_null
           - unique
-      
+
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: domain_name
         description: Email domain extracted from email address
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: job_title
         description: Contact's job title
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: first_name
         description: Contact's first name
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: last_name
         description: Contact's last name
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: full_name
         description: Contact's full name, either from source systems or concatenated from first/last name
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: created_date
         description: Contact creation date
       - name: street
         description: Street address
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: city
         description: City
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: state
         description: State/province
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: country
         description: Country where contact is located
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: postal_code
         description: Postal/ZIP code
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: account_name
         description: Name of the organization or workspace the user belongs to
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: phone
         description: Phone number of the contact
-        meta:
-           masking_policy: sensitive_pii_data_viewer
-
-      # Foreign Keys
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: iterable_user_fivetran_id
         description: The contact's Iterable Person ID
       - name: commonroom_id
@@ -4935,7 +4946,7 @@ models:
       - name: is_gldc_opted_in
         description: GitLab.com initial email opt-in value
         data_type: boolean
-      
+
       # SFDC Enrichment Fields
       - name: is_zoominfo_enriched_sfdc
         description: Whether contact is enriched with ZoomInfo data in SFDC
@@ -4962,7 +4973,7 @@ models:
       # Source System Presence Flags
       - name: is_in_marketo
         description: Whether contact exists in Marketo
-        data_type: boolean 
+        data_type: boolean
       - name: is_in_iterable
         description: Whether contact exists in Iterable
         data_type: boolean
@@ -5004,9 +5015,9 @@ models:
         description: Comma-separated list of source systems containing this email, ordered by priority
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - email
+          arguments:
+            combination_of_columns:
+              - email
 
-    
 
 
