@@ -3,9 +3,6 @@
   })
 }}
 
--- Migrated zendesk_ticket_metrics.sql using new Fivetran-powered models
--- This model calculates various ticket metrics using the new data structure
-
 {{ simple_cte([
     ('fct_support_ticket', 'fct_support_ticket'),
     ('ticket_comments', 'prep_support_ticket_comment'),
@@ -18,9 +15,9 @@ status_changes AS (
     SELECT 
         dim_support_ticket_id,
         field_value AS status,
-        previous_field_value AS previous_status,
+        previous_non_null_field_value AS previous_status,
         updated_at AS status_changed_at,
-        previous_field_updated_at AS previous_status_changed_at,
+        previous_non_null_field_updated_at AS previous_status_changed_at,
         -- Get the next status change time using LEAD
         LEAD(updated_at) OVER (
             PARTITION BY dim_support_ticket_id 
