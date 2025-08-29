@@ -118,19 +118,19 @@ final AS (
     ticket_base.dim_support_ticket_id,
 
     -- First reply timing
-    first_reply_time.first_agent_response_at                              AS first_reply_at,
+    first_reply_time.first_agent_response_at       AS first_reply_at,
     DATEDIFF(
       'minute',
       ticket_base.created_at,
       first_reply_time.first_agent_response_at
-    )                                                                     AS first_reply_time_minutes,
-    ROUND(first_reply_time_minutes / 60.0, 2)                             AS first_reply_time_hours,
+    )                                              AS first_reply_time_minutes,
+    ROUND(first_reply_time_minutes / 60.0, 2)      AS first_reply_time_hours,
 
     -- Priority at first reply
     priority_at_first_reply.ticket_priority_at_first_reply,
 
     -- Agent reply metrics
-    COALESCE(agent_replies.total_agent_replies, 0)                        AS total_replies,
+    COALESCE(agent_replies.total_agent_replies, 0) AS total_replies,
 
     -- Latest comment timing
     latest_comments.latest_comment_added_at

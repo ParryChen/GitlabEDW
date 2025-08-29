@@ -27,7 +27,7 @@ final AS (
     ticket_base.dim_support_ticket_id,
 
     -- Agent wait time
-    COALESCE(agent_wait_times.agent_wait_time_minutes, 0)                 AS agent_wait_time_minutes,
+    COALESCE(agent_wait_times.agent_wait_time_minutes, 0) AS agent_wait_time_minutes,
 
     -- Business hours calculations for resolution time
     ROUND(
@@ -60,7 +60,7 @@ final AS (
         ELSE 0.70
       END,
       0
-    )                                                                     AS time_to_resolve_minutes_business_hours,
+    )                                                     AS time_to_resolve_minutes_business_hours,
 
     -- Business hours calculations for first reply time
     ROUND(
@@ -91,7 +91,7 @@ final AS (
         ELSE 0.85
       END,
       0
-    )                                                                     AS first_reply_time_minutes_business_hours,
+    )                                                     AS first_reply_time_minutes_business_hours,
 
     -- Business hours calculations for requester wait time (using resolution multiplier)
     ROUND(
@@ -124,7 +124,7 @@ final AS (
         ELSE 0.70
       END,
       0
-    )                                                                     AS requester_wait_time_minutes_business_hours,
+    )                                                     AS requester_wait_time_minutes_business_hours,
 
     -- Business hours calculations for agent wait time (using first reply multiplier)
     ROUND(
@@ -155,7 +155,7 @@ final AS (
         ELSE 0.85
       END,
       0
-    )                                                                     AS agent_wait_time_minutes_business_hours,
+    )                                                     AS agent_wait_time_minutes_business_hours,
 
     -- Business hours calculations for on-hold time (using resolution multiplier)
     ROUND(
@@ -188,7 +188,7 @@ final AS (
         ELSE 0.70
       END,
       0
-    )                                                                     AS on_hold_time_minutes_business_hours
+    )                                                     AS on_hold_time_minutes_business_hours
 
   FROM ticket_base
   LEFT JOIN timing_metrics

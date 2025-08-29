@@ -72,11 +72,11 @@ final AS (
     -- Assignment timestamps
     initial_assignments.initially_assigned_at,
     latest_assignments.assigned_at,
-    latest_assignments.assigned_at                                        AS assignee_updated_at,  -- Approximation
+    latest_assignments.assigned_at                        AS assignee_updated_at,  -- Approximation
 
     -- Station counts
-    COALESCE(assignee_stations.assignee_station_count, 0)                 AS assignee_station_number,
-    COALESCE(group_stations.group_station_count, 0)                       AS group_station_number
+    COALESCE(assignee_stations.assignee_station_count, 0) AS assignee_station_number,
+    COALESCE(group_stations.group_station_count, 0)       AS group_station_number
 
   FROM ticket_base
   LEFT JOIN initial_assignments

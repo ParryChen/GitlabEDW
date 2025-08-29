@@ -124,7 +124,7 @@ ticket_resolution_time AS (
 
       -- No adjustment
       ELSE DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at)
-    END                      AS time_to_resolve_minutes
+    END                    AS time_to_resolve_minutes
   FROM ticket_base
   INNER JOIN solved_tickets
     ON ticket_base.dim_support_ticket_id = solved_tickets.dim_support_ticket_id
