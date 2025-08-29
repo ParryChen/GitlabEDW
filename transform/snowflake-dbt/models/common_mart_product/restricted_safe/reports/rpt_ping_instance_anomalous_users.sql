@@ -16,6 +16,7 @@
 ping_instance_users AS (
   SELECT 
     ping_created_date_month,
+    dim_ping_instance_id,
     dim_instance_id,
     host_name,
     dim_installation_id,
@@ -63,6 +64,7 @@ ping_instance_users AS (
 SELECT 
   ping_created_date_month,
   dim_instance_id,
+  dim_ping_instance_id,
   dim_installation_id,
   host_name,
   corrected_user_count,
