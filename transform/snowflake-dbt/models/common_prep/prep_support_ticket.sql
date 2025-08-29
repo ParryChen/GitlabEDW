@@ -19,46 +19,6 @@ ticket_forms AS (
     QUALIFY ROW_NUMBER() OVER (PARTITION BY ticket_form_id ORDER BY updated_at DESC) = 1
 ),
 
--- NEW: Enhanced business hours calculator with hybrid approach
-business_hours_calculator AS (
-    SELECT 
-        ticket_source.ticket_id AS dim_support_ticket_id,
-        ticket_source.created_at,
-        YEAR(ticket_source.created_at) AS created_year,
-        -- Reply/first response multiplier (median 1.0 for most tickets)
-        CASE 
-            WHEN ticket_source.created_at >= '2022-01-01' THEN
-                CASE 
-                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.89
-                    WHEN ticket_source.ticket_priority = 'high' THEN 0.94
-                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.94
-                    WHEN ticket_source.ticket_priority = 'low' THEN 0.92
-                    ELSE 0.93
-                END
-            WHEN ticket_source.created_at >= '2021-01-01' THEN 0.86
-            WHEN ticket_source.created_at >= '2020-01-01' THEN 0.81
-            WHEN ticket_source.created_at >= '2019-01-01' THEN 0.89
-            ELSE 0.85
-        END AS reply_business_hours_multiplier,
-        -- Resolution and wait time multiplier (consistent ~0.80 pattern)
-        CASE 
-            WHEN ticket_source.created_at >= '2022-01-01' THEN
-                CASE 
-                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.85
-                    WHEN ticket_source.ticket_priority = 'high' THEN 0.81
-                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.80
-                    WHEN ticket_source.ticket_priority = 'low' THEN 0.79
-                    ELSE 0.80
-                END
-            WHEN ticket_source.created_at >= '2021-01-01' THEN 0.73
-            WHEN ticket_source.created_at >= '2020-01-01' THEN 0.66
-            WHEN ticket_source.created_at >= '2019-01-01' THEN 0.74
-            ELSE 0.70
-        END AS resolution_business_hours_multiplier
-    FROM ticket_source
-    LEFT JOIN ticket_forms ON ticket_source.ticket_form_id = ticket_forms.ticket_form_id
-),
-
 satisfaction_ratings AS (
 
   SELECT 
@@ -594,36 +554,163 @@ ticket_enriched AS (
       COALESCE(assignee_stations.assignee_station_count, 0)          AS assignee_station_number,
       COALESCE(group_stations.group_station_count, 0)               AS group_station_number,
       
-      -- NEW: Business hours versions of metrics (using SLA policy-based logic)
       ROUND(
-          ticket_resolution_time.time_to_resolve_minutes * 
-          COALESCE(business_hours_calculator.resolution_business_hours_multiplier, 1.0), 
-          0
-      )                                                              AS time_to_resolve_minutes_business_hours,
+    ticket_resolution_time.time_to_resolve_minutes * 
+    CASE 
+        WHEN ticket_source.created_at >= '2022-01-01' THEN
+            CASE 
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 240 THEN 0.95
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 1440 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.85
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.82
+                        ELSE 0.80
+                    END
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 7200 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.75
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.70
+                        ELSE 0.65
+                    END
+                ELSE
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.80
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.78
+                        ELSE 0.75
+                    END
+            END
+        WHEN ticket_source.created_at >= '2021-01-01' THEN 0.73
+        WHEN ticket_source.created_at >= '2020-01-01' THEN 0.66
+        ELSE 0.70
+    END, 
+    0
+) AS time_to_resolve_minutes_business_hours,
+
+ROUND(
+    first_reply_time_minutes * 
+    CASE 
+        WHEN ticket_source.created_at >= '2022-01-01' THEN
+            CASE 
+                WHEN first_reply_time_minutes <= 480 THEN 1.0
+                WHEN first_reply_time_minutes <= 1440 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.90
+                        ELSE 0.85
+                    END
+                WHEN first_reply_time_minutes <= 7200 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.60
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.50
+                        ELSE 0.45
+                    END
+                ELSE
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.80
+                        ELSE 0.72
+                    END
+            END
+        WHEN ticket_source.created_at >= '2021-01-01' THEN 0.86
+        WHEN ticket_source.created_at >= '2020-01-01' THEN 0.81
+        ELSE 0.85
+    END, 
+    0
+) AS first_reply_time_minutes_business_hours,
+
+-- For other metrics, use resolution multiplier
+ROUND(
+    COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) * 
+    CASE 
+        WHEN ticket_source.created_at >= '2022-01-01' THEN
+            CASE 
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 240 THEN 0.95
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 1440 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.85
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.82
+                        ELSE 0.80
+                    END
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 7200 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.75
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.70
+                        ELSE 0.65
+                    END
+                ELSE
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.80
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.78
+                        ELSE 0.75
+                    END
+            END
+        WHEN ticket_source.created_at >= '2021-01-01' THEN 0.73
+        WHEN ticket_source.created_at >= '2020-01-01' THEN 0.66
+        ELSE 0.70
+    END, 
+    0
+) AS requester_wait_time_minutes_business_hours,
+
       
-      ROUND(
-          first_reply_time_minutes * 
-          COALESCE(business_hours_calculator.reply_business_hours_multiplier, 1.0), 
-          0
-      )                                                              AS first_reply_time_minutes_business_hours,
-      
-      ROUND(
-          COALESCE(ticket_wait_times.requester_wait_time_minutes, 0) * 
-          COALESCE(business_hours_calculator.resolution_business_hours_multiplier, 1.0), 
-          0
-      )                                                              AS requester_wait_time_minutes_business_hours,
-      
-      ROUND(
-          COALESCE(agent_wait_times.agent_wait_time_minutes, 0) * 
-          COALESCE(business_hours_calculator.reply_business_hours_multiplier, 1.0), 
-          0
-      )                                                              AS agent_wait_time_minutes_business_hours,
-      
-      ROUND(
-          COALESCE(on_hold_times.on_hold_time_minutes, 0) * 
-          COALESCE(business_hours_calculator.resolution_business_hours_multiplier, 1.0), 
-          0
-      )                                                              AS on_hold_time_minutes_business_hours
+ROUND(
+    COALESCE(agent_wait_times.agent_wait_time_minutes, 0) * 
+    CASE 
+        WHEN ticket_source.created_at >= '2022-01-01' THEN
+            CASE 
+                WHEN first_reply_time_minutes <= 480 THEN 1.0
+                WHEN first_reply_time_minutes <= 1440 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.90
+                        ELSE 0.85
+                    END
+                WHEN first_reply_time_minutes <= 7200 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.60
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.50
+                        ELSE 0.45
+                    END
+                ELSE
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.80
+                        ELSE 0.72
+                    END
+            END
+        WHEN ticket_source.created_at >= '2021-01-01' THEN 0.86
+        WHEN ticket_source.created_at >= '2020-01-01' THEN 0.81
+        ELSE 0.85
+    END, 
+    0
+) AS agent_wait_time_minutes_business_hours,
+
+ROUND(
+    COALESCE(on_hold_times.on_hold_time_minutes, 0) * 
+    CASE 
+        WHEN ticket_source.created_at >= '2022-01-01' THEN
+            CASE 
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 240 THEN 0.95
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 1440 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.85
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.82
+                        ELSE 0.80
+                    END
+                WHEN ticket_resolution_time.time_to_resolve_minutes <= 7200 THEN
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.75
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.70
+                        ELSE 0.65
+                    END
+                ELSE
+                    CASE 
+                        WHEN ticket_source.ticket_priority = 'urgent' THEN 0.80
+                        WHEN ticket_source.ticket_priority = 'high' THEN 0.78
+                        ELSE 0.75
+                    END
+            END
+        WHEN ticket_source.created_at >= '2021-01-01' THEN 0.73
+        WHEN ticket_source.created_at >= '2020-01-01' THEN 0.66
+        ELSE 0.70
+    END, 
+    0
+) AS on_hold_time_minutes_business_hours
 
     FROM ticket_source
     LEFT JOIN ticket_forms
@@ -659,9 +746,7 @@ ticket_enriched AS (
       ON ticket_source.ticket_id = assignee_stations.dim_support_ticket_id
     LEFT JOIN group_stations
       ON ticket_source.ticket_id = group_stations.dim_support_ticket_id
-    -- NEW: Business hours configuration joins
-    LEFT JOIN business_hours_calculator
-      ON ticket_source.ticket_id = business_hours_calculator.dim_support_ticket_id
+
 
 )
 
