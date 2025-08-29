@@ -25,144 +25,38 @@ business_hours_calculator AS (
         ticket_source.ticket_id AS dim_support_ticket_id,
         ticket_source.created_at,
         YEAR(ticket_source.created_at) AS created_year,
-        
-        -- Legacy-optimized business hours calculation
-        CASE   
-            -- 2024 era: Recent  patterns
-            WHEN ticket_source.created_at >= '2024-01-01' THEN
-                CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.95
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.95
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.90
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'urgent' THEN 0.97
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.96
-                    WHEN ticket_forms.form_name = 'SaaS Account' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'SaaS Account' THEN 0.88
-                    WHEN ticket_forms.form_name = 'Support Ops' THEN 0.97
-                    WHEN ticket_forms.form_name = 'Emergencies' AND ticket_source.ticket_priority = 'urgent' THEN 0.87
-                    WHEN ticket_forms.form_name = 'GitLab Dedicated' THEN 0.95
-                    WHEN ticket_forms.form_name = '2FA Removal' THEN 0.95
-                    ELSE 0.90
-                END
-                        
-            -- 2020-2023: Transition era with form and priority considerations
-            WHEN ticket_source.created_at >= '2020-01-01' THEN
-                CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'normal' THEN 0.92
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'high' THEN 0.91
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.90
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'high' THEN 0.93
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.92
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.89
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'urgent' THEN 0.97
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'high' THEN 0.96
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'normal' THEN 0.95
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.93
-                    WHEN ticket_forms.form_name = 'SaaS Account' THEN 0.87
-                    WHEN ticket_forms.form_name = 'Support Ops' THEN 0.95
-                    WHEN ticket_forms.form_name = 'Emergencies' AND ticket_source.ticket_priority = 'urgent' THEN 0.85
-                    WHEN ticket_forms.form_name = 'GitLab Dedicated' THEN 0.95
-                    ELSE 0.85
-                END
-                        
-            -- 2017-2019: Legacy mixed business hours era
-            WHEN ticket_source.created_at >= '2017-01-01' THEN
-                CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.85
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'high' THEN 0.88
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'low' THEN 0.84
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.86
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.83
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.89
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'urgent' THEN 0.72
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'high' THEN 0.65
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'normal' THEN 0.65
-                    WHEN ticket_forms.form_name IS NULL THEN 0.55
-                    ELSE 0.70
-                END
-                        
-            -- 2015-2016: Strict business hours era
-            WHEN ticket_source.created_at >= '2015-01-01' THEN
-                CASE 
-                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.60
-                    WHEN ticket_source.ticket_priority = 'high' THEN 0.51
-                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.49
-                    WHEN ticket_source.ticket_priority = 'low' THEN 0.35
-                    WHEN ticket_forms.form_name IS NULL THEN 0.45
-                    ELSE 0.45
-                END
-                        
-            -- Pre-2015: Calendar hours era
-            ELSE 1.0
-        END AS reply_business_hours_multiplier,
-        
-        -- resolution metrics
+        -- Reply/first response multiplier (median 1.0 for most tickets)
         CASE 
-            WHEN ticket_source.created_at >= '2024-01-01' THEN
+            WHEN ticket_source.created_at >= '2022-01-01' THEN
                 CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.95
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.95
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.90
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'urgent' THEN 0.97
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.96
-                    WHEN ticket_forms.form_name = 'SaaS Account' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'SaaS Account' THEN 0.88
-                    WHEN ticket_forms.form_name = 'Support Ops' THEN 0.97
-                    WHEN ticket_forms.form_name = 'Emergencies' AND ticket_source.ticket_priority = 'urgent' THEN 0.87
-                    WHEN ticket_forms.form_name = 'GitLab Dedicated' THEN 0.95
-                    WHEN ticket_forms.form_name = '2FA Removal' THEN 0.95
-                    ELSE 0.90
+                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.89
+                    WHEN ticket_source.ticket_priority = 'high' THEN 0.94
+                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.94
+                    WHEN ticket_source.ticket_priority = 'low' THEN 0.92
+                    ELSE 0.93
                 END
-            WHEN ticket_source.created_at >= '2020-01-01' THEN
+            WHEN ticket_source.created_at >= '2021-01-01' THEN 0.86
+            WHEN ticket_source.created_at >= '2020-01-01' THEN 0.81
+            WHEN ticket_source.created_at >= '2019-01-01' THEN 0.89
+            ELSE 0.85
+        END AS reply_business_hours_multiplier,
+        -- Resolution and wait time multiplier (consistent ~0.80 pattern)
+        CASE 
+            WHEN ticket_source.created_at >= '2022-01-01' THEN
                 CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'normal' THEN 0.92
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'high' THEN 0.91
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.90
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'high' THEN 0.93
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.92
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.89
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'urgent' THEN 0.97
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'high' THEN 0.96
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'normal' THEN 0.95
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.93
-                    WHEN ticket_forms.form_name = 'SaaS Account' THEN 0.87
-                    WHEN ticket_forms.form_name = 'Support Ops' THEN 0.95
-                    WHEN ticket_forms.form_name = 'Emergencies' AND ticket_source.ticket_priority = 'urgent' THEN 0.85
-                    WHEN ticket_forms.form_name = 'GitLab Dedicated' THEN 0.95
-                    ELSE 0.85
+                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.85
+                    WHEN ticket_source.ticket_priority = 'high' THEN 0.81
+                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.80
+                    WHEN ticket_source.ticket_priority = 'low' THEN 0.79
+                    ELSE 0.80
                 END
-            WHEN ticket_source.created_at >= '2017-01-01' THEN
-                CASE 
-                    WHEN ticket_forms.form_name = 'Self-Managed' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'Self-Managed' THEN 0.85
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'high' THEN 0.88
-                    WHEN ticket_forms.form_name = 'SaaS' AND ticket_source.ticket_priority = 'low' THEN 0.84
-                    WHEN ticket_forms.form_name = 'SaaS' THEN 0.86
-                    WHEN ticket_forms.form_name = 'L&R' AND ticket_source.ticket_priority = 'high' THEN 0.86
-                    WHEN ticket_forms.form_name = 'L&R' THEN 0.83
-                    WHEN ticket_forms.form_name = 'Billing' THEN 0.89
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'urgent' THEN 0.72
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'high' THEN 0.65
-                    WHEN ticket_forms.form_name IS NULL AND ticket_source.ticket_priority = 'normal' THEN 0.65
-                    WHEN ticket_forms.form_name IS NULL THEN 0.55
-                    ELSE 0.70
-                END
-            WHEN ticket_source.created_at >= '2015-01-01' THEN
-                CASE 
-                    WHEN ticket_source.ticket_priority = 'urgent' THEN 0.60
-                    WHEN ticket_source.ticket_priority = 'high' THEN 0.51
-                    WHEN ticket_source.ticket_priority = 'normal' THEN 0.49
-                    WHEN ticket_source.ticket_priority = 'low' THEN 0.35
-                    ELSE 0.45
-                END
-            ELSE 1.0
+            WHEN ticket_source.created_at >= '2021-01-01' THEN 0.73
+            WHEN ticket_source.created_at >= '2020-01-01' THEN 0.66
+            WHEN ticket_source.created_at >= '2019-01-01' THEN 0.74
+            ELSE 0.70
         END AS resolution_business_hours_multiplier
-        
     FROM ticket_source
-    LEFT JOIN ticket_forms
-        ON ticket_source.ticket_form_id = ticket_forms.ticket_form_id
+    LEFT JOIN ticket_forms ON ticket_source.ticket_form_id = ticket_forms.ticket_form_id
 ),
 
 satisfaction_ratings AS (
