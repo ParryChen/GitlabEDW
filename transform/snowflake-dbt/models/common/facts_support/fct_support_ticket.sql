@@ -37,7 +37,7 @@ final AS (
     -- GitLab custom fields 
     ticket_weight,
     ces_score,
-    
+
     -- Timestamps
     created_at,
     updated_at,
@@ -62,23 +62,23 @@ final AS (
     has_plan,
     was_first_reply_sla_achieved,
 
-    -- Resolution information
+    -- Resolution information (calendar hours)
     time_to_resolve_minutes,
     time_to_resolve_hours,
-    
-    -- First Reply Time
+
+    -- First Reply Time (calendar hours)
     first_reply_time_minutes,
     first_reply_time_hours,
     first_reply_time_sla_target_hours,
-    
-    -- Wait times
+
+    -- Wait times (calendar hours)
     requester_wait_time_minutes,
     requester_wait_time_hours,
     customer_wait_time_minutes,
     customer_wait_time_hours,
     customer_wait_time_ratio,
-    
-    -- Agent and operational metrics
+
+    -- Agent and operational metrics (calendar hours)
     agent_wait_time_minutes,
     on_hold_time_minutes,
     total_replies,
@@ -86,11 +86,16 @@ final AS (
     assignee_station_number,
     group_station_number,
 
+    -- Business hours metrics
+    time_to_resolve_minutes_business_hours,
+    first_reply_time_minutes_business_hours,
+    requester_wait_time_minutes_business_hours,
+    agent_wait_time_minutes_business_hours,
+    on_hold_time_minutes_business_hours,
+
+    -- Customer satisfaction metrics
     satisfaction_rating_score
-
-
   FROM source
-
 )
 
 SELECT * 

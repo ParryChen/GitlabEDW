@@ -1190,3 +1190,27 @@ For tickets without specific FRT policies, it applies Standard Support defaults 
 and ticket_sla_policy_at_first_reply for downstream SLA reporting and analysis.
 
 {% enddocs %}
+
+{% docs prep_support_ticket_base %}
+This model provides the foundational ticket data including core attributes, foreign keys, GitLab custom fields, ticket tags, and basic classification flags. It serves as the base layer that other prep models can reference, containing all non-calculated fields from the source ticket data along with satisfaction ratings and tag-based classifications for reduced effort, plan status, and ticket types.
+{% enddocs %}
+
+{% docs prep_support_ticket_timing_metrics %}
+This model calculates all time-related metrics for support tickets including resolution times, wait times, and status durations. It handles GitLab's business logic for autosolve adjustments, computes Requester Wait Time (RWT) and Customer Wait Time (CWT) based on ticket status transitions, and tracks on-hold periods and reopen counts. The model applies specific time adjustments based on autosolve tags to ensure accurate MTTR calculations.
+{% enddocs %}
+
+{% docs prep_support_ticket_reply_metrics %}
+This model processes ticket comments to calculate first reply times and agent response metrics. It includes sophisticated logic to classify commenters (GitLab agents vs customers vs bots) and filters out automated responses to ensure accurate First Reply Time calculations. The model also tracks priority changes at first reply time and provides counts of total agent replies and latest comment timestamps.
+{% enddocs %}
+
+{% docs prep_support_ticket_assignment_metrics %}
+This model tracks ticket assignment patterns and calculates assignment-related metrics. It identifies initial and latest assignment times, counts the number of different assignees and groups (station counts) that have worked on each ticket, and provides timestamps for assignment changes. This data is essential for understanding ticket routing and workload distribution.
+{% enddocs %}
+
+{% docs prep_support_ticket_business_hours %}
+This model applies complex business hours calculations to convert calendar-time metrics into business-hours equivalents. It uses date-based and priority-based multipliers to adjust resolution times, reply times, wait times, and other duration metrics according to GitLab's business hour definitions. The calculations vary based on ticket creation date, priority level, and duration ranges to provide accurate business-hours reporting.
+{% enddocs %}
+
+{% docs prep_support_ticket %}
+This model serves as the final preparation layer, joining all component prep models to provide a comprehensive view of ticket data with calculated metrics. It combines base ticket attributes, timing metrics, reply metrics, assignment metrics, and business hours calculations into a single, analysis-ready dataset. This model replaces the previous monolithic prep_support_ticket model with a more maintainable, modular approach.
+{% enddocs %}
