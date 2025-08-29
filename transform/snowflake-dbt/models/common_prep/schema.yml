@@ -4457,7 +4457,29 @@ models:
         description: '{{ doc("is_closed") }}'
       - name: satisfaction_rating_score
         description: '{{ doc("satisfaction_rating_score") }}'
-
+      - name: agent_wait_time_minutes
+        description: '{{ doc("agent_wait_time_minutes") }}'
+      - name: on_hold_time_minutes
+        description: '{{ doc("on_hold_time_minutes") }}'
+      - name: total_replies
+        description: '{{ doc("total_replies") }}'
+      - name: reopens
+        description: '{{ doc("reopens") }}'
+      - name: assignee_station_number
+        description: '{{ doc("assignee_station_number") }}'
+      - name: group_station_number
+        description: '{{ doc("group_station_number") }}'
+      - name: time_to_resolve_minutes_business_hours
+        description: '{{ doc("time_to_resolve_minutes_business_hours") }}'
+      - name: first_reply_time_minutes_business_hours
+        description: '{{ doc("first_reply_time_minutes_business_hours") }}'
+      - name: requester_wait_time_minutes_business_hours
+        description: '{{ doc("requester_wait_time_minutes_business_hours") }}'
+      - name: agent_wait_time_minutes_business_hours
+        description: '{{ doc("agent_wait_time_minutes_business_hours") }}'
+      - name: on_hold_time_minutes_business_hours
+        description: '{{ doc("on_hold_time_minutes_business_hours") }}'
+        
   - name: prep_support_ticket_sla
     description: '{{ doc("prep_support_ticket_sla") }}'
     columns:
