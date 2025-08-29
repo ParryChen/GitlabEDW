@@ -22,7 +22,13 @@ SELECT
                                           'identifier_containing_numbers', se_label)                                AS clean_event_label,
   se_property                                                                                                       AS event_property,
   se_value                                                                                                          AS event_value,
-  is_staging_event                                                                                                  AS is_staging_event,
+  CASE
+    WHEN COALESCE(env_source, '') = 'staging' THEN TRUE
+    WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
+    WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
+    WHEN app_id ILIKE '%staging%' THEN TRUE
+    ELSE FALSE
+  END                                                                                                               AS is_staging_event,
   platform                                                                                                          AS platform,
   gsc_pseudonymized_user_id                                                                                         AS gsc_pseudonymized_user_id,
   page_urlhost                                                                                                      AS page_url_host,
@@ -235,7 +241,8 @@ SELECT
   model_provider                                                                                                    AS model_provider,
   feature_enablement_type                                                                                           AS feature_enablement_type,
   unique_instance_id                                                                                                AS unique_instance_id,
-  ultimate_parent_namespace_id                                                                                      AS dim_ultimate_parent_namespace_id
+  ultimate_parent_namespace_id                                                                                      AS dim_ultimate_parent_namespace_id,
+  user_type                                                                                                         AS user_type
 FROM unioned_view
 
 {% endmacro %}

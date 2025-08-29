@@ -216,8 +216,14 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      cornerstone:
+        +schema: cornerstone
+
       coupa:
         +schema: coupa
+
+      reddit_ads:
+        +schema: reddit_ads
 
       customers:
         +schema: customers
@@ -287,6 +293,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_availability:
+        +schema: gitlab_availability
 
       gitlab_bigquery:
         +schema: gitlab_bigquery
@@ -437,6 +446,9 @@ models:
         +tags: ["product"]
         +schema: snowplow
 
+      stack_adapt:
+        +schema: stack_adapt
+
       tableau_cloud:
         +schema: tableau_cloud
 
@@ -454,7 +466,7 @@ models:
         +schema: version_db
 
       vulnmapper:
-        +materialized: table
+        +materialized: view
         +schema: vulnmapper
 
       workday:
@@ -581,6 +593,15 @@ models:
         +schema: restricted_safe_common_mart_product
         +tags: ["safe", "product"]
         +secure: true
+    common_mart_customer_success:
+      +materialized: table
+      +schema: common_mart_customer_success
+      +tags: ["product"]
+      restricted_safe:
+        +schema: restricted_safe_common_mart_customer_success
+        +tags: ["safe", "product"]
+        secure: true
+
     common_mart_sales:
       +materialized: table
       +schema: common_mart_sales
@@ -606,6 +627,13 @@ models:
       +materialized: table
       +schema: common_mart_people
 
+    common_mart_support:
+      +materialized: table
+      +schema: common_mart_support
+      restricted_safe:
+        +schema: restricted_safe_common_mart_support
+        +tags: ["safe"]
+        secure: true
     # ------------------
     # Legacy (formerly Staging)
     # ------------------

@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('vulnmapper', 'container_images') }}
+    FROM {{ ref('vulnmapper_container_images_dedupe_source') }}
 
 ),
 
@@ -16,6 +16,7 @@ renamed AS (
 
         --fields
         image_spec                                          AS image_specification,
+        owner                                               AS image_owner,
         url                                                 AS image_url,
 
         --dates
