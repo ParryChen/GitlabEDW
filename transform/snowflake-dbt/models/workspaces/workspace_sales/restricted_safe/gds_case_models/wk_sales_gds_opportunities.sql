@@ -10,7 +10,6 @@
     ('mart_crm_account', 'mart_crm_account'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_billing_account', 'dim_billing_account'),
-    ('mart_product_usage_paid_user_metrics_monthly', 'mart_product_usage_paid_user_metrics_monthly'),
     ('dim_subscription_snapshot_bottom_up', 'dim_subscription_snapshot_bottom_up'),
     ('mart_crm_task', 'mart_crm_task'),
     ('dim_namespace', 'dim_namespace'),
