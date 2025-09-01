@@ -21,15 +21,11 @@ final AS (
         ROUND(agent_wait_time_minutes_business_hours, 0)::FLOAT AS agent_wait_time_in_minutes_business_hours,
         ROUND(agent_wait_time_minutes, 0)::FLOAT AS agent_wait_time_in_minutes_calendar_hours,
         
-        -- UPDATED: Resolution times - now expose both first and last resolution
-        ROUND(time_to_first_manual_resolution_minutes_business_hours, 0)::FLOAT AS first_resolution_time_in_minutes_during_business_hours,
-        ROUND(time_to_first_manual_resolution_minutes, 0)::FLOAT AS first_resolution_time_in_minutes_during_calendar_hours,
-        ROUND(time_to_last_manual_resolution_minutes_business_hours, 0)::FLOAT AS full_resolution_time_in_minutes_during_business_hours,
-        ROUND(time_to_last_manual_resolution_minutes, 0)::FLOAT AS full_resolution_time_in_minutes_during_calendar_hours,
-        
-        -- Default resolution time (configurable - currently using first resolution)
-        ROUND(time_to_first_manual_resolution_minutes_business_hours, 0)::FLOAT AS resolution_time_in_minutes_during_business_hours,
-        ROUND(time_to_first_manual_resolution_minutes, 0)::FLOAT AS resolution_time_in_minutes_during_calendar_hours,
+
+        ROUND(time_to_first_resolution_minutes_business_hours, 0)::FLOAT AS first_resolution_time_in_minutes_during_business_hours,
+        ROUND(time_to_first_resolution_minutes, 0)::FLOAT AS first_resolution_time_in_minutes_during_calendar_hours,
+        ROUND(time_to_last_resolution_minutes_business_hours, 0)::FLOAT AS full_resolution_time_in_minutes_during_business_hours,
+        ROUND(time_to_last_resolution_minutes, 0)::FLOAT AS full_resolution_time_in_minutes_during_calendar_hours,
         
         -- Other timing metrics
         ROUND(on_hold_time_minutes_business_hours, 0)::FLOAT AS on_hold_time_in_minutes_during_business_hours,
