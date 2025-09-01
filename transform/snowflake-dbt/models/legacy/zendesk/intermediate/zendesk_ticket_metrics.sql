@@ -54,7 +54,7 @@ final AS (
         updated_at,
         assignee_updated_at,
         
-        -- SLA reply time calculations (using both first and full resolution) 
+        -- SLA reply times adjusted 
         LEAST_IGNORE_NULLS(
             first_resolution_time_in_minutes_during_calendar_hours,
             full_resolution_time_in_minutes_during_calendar_hours,

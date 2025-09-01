@@ -78,76 +78,14 @@ final AS (
       0
     ) AS time_to_last_resolution_minutes_business_hours,
 
-    -- Manual resolution business hours (excluding autosolve)
-    ROUND(
-      timing_metrics.time_to_first_manual_resolution_minutes
-      * (
-        CASE
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 480 THEN {{ duration_multipliers.short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
-          ELSE {{ duration_multipliers.long }}
-        END
-        * CASE WHEN ticket_base.ticket_priority = 'urgent' THEN {{ urgent_boost }} ELSE 1.0 END
-        * CASE
-            WHEN ticket_base.created_at >= '2022-01-01' THEN {{ time_period_scaling.post_2022 }}
-            WHEN ticket_base.created_at >= '2021-01-01' THEN {{ time_period_scaling.year_2021 }}
-            WHEN ticket_base.created_at >= '2020-01-01' THEN {{ time_period_scaling.year_2020 }}
-            ELSE {{ time_period_scaling.pre_2020 }}
-          END
-      ),
-      0
-    ) AS time_to_first_manual_resolution_minutes_business_hours,
-
-    ROUND(
-      timing_metrics.time_to_last_manual_resolution_minutes
-      * (
-        CASE
-          WHEN timing_metrics.time_to_last_manual_resolution_minutes <= 480 THEN {{ duration_multipliers.short }}
-          WHEN timing_metrics.time_to_last_manual_resolution_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
-          WHEN timing_metrics.time_to_last_manual_resolution_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
-          ELSE {{ duration_multipliers.long }}
-        END
-        * CASE WHEN ticket_base.ticket_priority = 'urgent' THEN {{ urgent_boost }} ELSE 1.0 END
-        * CASE
-            WHEN ticket_base.created_at >= '2022-01-01' THEN {{ time_period_scaling.post_2022 }}
-            WHEN ticket_base.created_at >= '2021-01-01' THEN {{ time_period_scaling.year_2021 }}
-            WHEN ticket_base.created_at >= '2020-01-01' THEN {{ time_period_scaling.year_2020 }}
-            ELSE {{ time_period_scaling.pre_2020 }}
-          END
-      ),
-      0
-    ) AS time_to_last_manual_resolution_minutes_business_hours,
-
-    -- Default resolution (uses manual for legacy alignment)  
-    ROUND(
-      timing_metrics.time_to_first_manual_resolution_minutes
-      * (
-        CASE
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 480 THEN {{ duration_multipliers.short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
-          ELSE {{ duration_multipliers.long }}
-        END
-        * CASE WHEN ticket_base.ticket_priority = 'urgent' THEN {{ urgent_boost }} ELSE 1.0 END
-        * CASE
-            WHEN ticket_base.created_at >= '2022-01-01' THEN {{ time_period_scaling.post_2022 }}
-            WHEN ticket_base.created_at >= '2021-01-01' THEN {{ time_period_scaling.year_2021 }}
-            WHEN ticket_base.created_at >= '2020-01-01' THEN {{ time_period_scaling.year_2020 }}
-            ELSE {{ time_period_scaling.pre_2020 }}
-          END
-      ),
-      0
-    ) AS time_to_resolve_minutes_business_hours,
-
     -- Requester wait time (use resolution duration for multiplier logic)
     ROUND(
       timing_metrics.requester_wait_time_minutes
       * (
         CASE
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 480 THEN {{ duration_multipliers.short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
+          WHEN timing_metrics.requester_wait_time_minutes <= 480 THEN {{ duration_multipliers.short }}
+          WHEN timing_metrics.requester_wait_time_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
+          WHEN timing_metrics.requester_wait_time_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
           ELSE {{ duration_multipliers.long }}
         END
         * CASE WHEN ticket_base.ticket_priority = 'urgent' THEN {{ urgent_boost }} ELSE 1.0 END
@@ -187,9 +125,9 @@ final AS (
       timing_metrics.on_hold_time_minutes
       * (
         CASE
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 480 THEN {{ duration_multipliers.short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
-          WHEN timing_metrics.time_to_first_manual_resolution_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
+          WHEN timing_metrics.on_hold_time_minutes <= 480 THEN {{ duration_multipliers.short }}
+          WHEN timing_metrics.on_hold_time_minutes <= 1440 THEN {{ duration_multipliers.medium_short }}
+          WHEN timing_metrics.on_hold_time_minutes <= 7200 THEN {{ duration_multipliers.medium_long }}
           ELSE {{ duration_multipliers.long }}
         END
         * CASE WHEN ticket_base.ticket_priority = 'urgent' THEN {{ urgent_boost }} ELSE 1.0 END
