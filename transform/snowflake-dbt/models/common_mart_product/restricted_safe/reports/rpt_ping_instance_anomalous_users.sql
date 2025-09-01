@@ -60,24 +60,53 @@ ping_instance_users AS (
   LEFT JOIN ping_statistics 
      ON ping_instance_users.ping_created_date_month = ping_statistics.ping_created_date_month
 )
--- Flag instances with Z-score < -5 (extremely low ratios)
-SELECT 
-  ping_created_date_month,
-  dim_instance_id,
-  dim_ping_instance_id,
-  dim_installation_id,
-  host_name,
-  corrected_user_count,
-  umau,
-  umau_ratio,
-  log_umau_ratio,
-  z_score_raw,
-  z_score_log,
-  -- Primary anomaly flag
-  IFF(z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_log
-FROM z_scores
-WHERE corrected_user_count > 1000  -- Focus on instances large enough to be concerning
-ORDER BY z_score_log ASC, corrected_user_count DESC  -- Most anomalous first
+
+-- Option 1: Same user count across installs (>= 2 installs with same corrected_user_count)
+, same_user_count_duplicates AS (
+  SELECT DISTINCT dim_instance_id, ping_created_date_month
+  FROM ping_instance_users
+  WHERE corrected_user_count > 10
+  QUALIFY COUNT(*) OVER (
+    PARTITION BY dim_instance_id, ping_created_date_month, corrected_user_count
+  ) > 1 -- count the number of rows that have the same dim_instance_id and corrected_user_count in a given month
+)
+
+-- Option 2: Multiple installs in general
+, multi_install_duplicates AS (
+  SELECT DISTINCT dim_instance_id, ping_created_date_month
+  FROM ping_instance_users
+  QUALIFY COUNT(*) OVER (
+    PARTITION BY dim_instance_id, ping_created_date_month
+  ) > 1
+)
+
+, final AS (
+  -- Flag instances with Z-score < -5 (extremely low ratios)
+  SELECT 
+    z_scores.ping_created_date_month,
+    z_scores.dim_instance_id,
+    z_scores.dim_ping_instance_id,
+    z_scores.dim_installation_id,
+    z_scores.host_name,
+    z_scores.corrected_user_count,
+    z_scores.umau,
+    z_scores.umau_ratio,
+    z_scores.log_umau_ratio,
+    z_scores.z_score_raw,
+    z_scores.z_score_log,
+    -- Anomaly flags
+    IFF(z_scores.z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_log,
+    IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
+    IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_multiple_installs
+  FROM z_scores
+  LEFT JOIN same_user_count_duplicates 
+        ON z_scores.dim_instance_id = same_user_count_duplicates.dim_instance_id
+  LEFT JOIN multi_install_duplicates  
+        ON z_scores.dim_instance_id = multi_install_duplicates.dim_instance_id
+  WHERE corrected_user_count > 1000  -- Focus on instances large enough to be concerning
+)
+SELECT * 
+FROM final
 
 
 
