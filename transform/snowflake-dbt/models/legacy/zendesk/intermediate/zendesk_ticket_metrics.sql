@@ -55,29 +55,17 @@ final AS (
         assignee_updated_at,
         
         -- SLA reply time calculations (using both first and full resolution) 
-        CASE
-            WHEN first_resolution_time_in_minutes_during_calendar_hours IS NULL
-              AND full_resolution_time_in_minutes_during_calendar_hours IS NULL
-              AND reply_time_in_minutes_during_calendar_hours IS NULL
-            THEN NULL
-            ELSE LEAST(
-              COALESCE(first_resolution_time_in_minutes_during_calendar_hours, 50000000),
-              COALESCE(full_resolution_time_in_minutes_during_calendar_hours, 50000000),
-              COALESCE(reply_time_in_minutes_during_calendar_hours, 50000000)
-            )
-        END                                                 AS sla_reply_time_calendar_hours,
-        
-        CASE
-            WHEN first_resolution_time_in_minutes_during_business_hours IS NULL
-              AND full_resolution_time_in_minutes_during_business_hours IS NULL
-              AND reply_time_in_minutes_during_business_hours IS NULL
-            THEN NULL
-            ELSE LEAST(
-              COALESCE(first_resolution_time_in_minutes_during_business_hours, 50000000),
-              COALESCE(full_resolution_time_in_minutes_during_business_hours, 50000000),
-              COALESCE(reply_time_in_minutes_during_business_hours, 50000000)
-            )
-        END                                                 AS sla_reply_time_business_hours
+        LEAST_IGNORE_NULLS(
+            first_resolution_time_in_minutes_during_calendar_hours,
+            full_resolution_time_in_minutes_during_calendar_hours,
+            reply_time_in_minutes_during_calendar_hours
+        ) AS sla_reply_time_calendar_hours,
+
+        LEAST_IGNORE_NULLS(
+            first_resolution_time_in_minutes_during_business_hours,
+            full_resolution_time_in_minutes_during_business_hours,
+            reply_time_in_minutes_during_business_hours
+        ) AS sla_reply_time_business_hours
 
     FROM source
 
