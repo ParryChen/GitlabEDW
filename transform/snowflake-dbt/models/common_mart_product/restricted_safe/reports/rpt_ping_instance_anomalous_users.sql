@@ -66,7 +66,6 @@ ping_instance_users AS (
 , same_user_count_duplicates AS (
   SELECT 
     dim_instance_id, 
-    dim_installation_id,
     ping_created_date_month
   FROM ping_instance_users
   WHERE corrected_user_count > 10
