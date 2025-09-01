@@ -21,21 +21,22 @@ solved_tickets AS (
 
 -- Calculate wait times: RWT and CWT  
 ticket_status_transitions AS (
-
-  -- Get all status transitions with their timestamps
+  -- Get all status transitions with their timestamps and previous status
   SELECT
     dim_support_ticket_id,
     field_value AS status,
     updated_at  AS status_start_time,
-    -- Get the next status change time using LEAD function
     LEAD(updated_at) OVER (
       PARTITION BY dim_support_ticket_id
       ORDER BY updated_at
-    )           AS status_end_time
+    ) AS status_end_time,
+    LAG(field_value) OVER (
+      PARTITION BY dim_support_ticket_id
+      ORDER BY updated_at
+    ) AS previous_status
   FROM ticket_field_history
   WHERE field_name = 'status'
     AND field_value IS NOT NULL
-
 ),
 
 status_durations AS (
@@ -182,19 +183,13 @@ reopens AS (
   SELECT
     dim_support_ticket_id,
     COUNT(*) AS reopen_count
-  FROM (
-    SELECT
-      dim_support_ticket_id,
-      status,
-      status_start_time,
-      LAG(status) OVER (
-        PARTITION BY dim_support_ticket_id
-        ORDER BY status_start_time
-      ) AS previous_status
-    FROM ticket_status_transitions
-  ) AS status_with_previous
-  WHERE status_with_previous.status IN ('new', 'open', 'pending')
-    AND status_with_previous.previous_status IN ('solved', 'closed')
+  FROM ticket_status_transitions
+  WHERE status IN ('new', 'open')
+    AND previous_status IN ('solved', 'closed')
+    AND (
+      status_end_time IS NULL OR 
+      DATEDIFF('minute', status_start_time, status_end_time) >= 1 -- excludes system events
+    )
   GROUP BY dim_support_ticket_id
 ),
 
