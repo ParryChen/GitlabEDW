@@ -3,32 +3,23 @@
     ('ticket_base', 'prep_support_ticket_base')
 ]) }},
 
+-- Updated to capture both first and last solved timestamps
 solved_tickets AS (
 
   SELECT
     dim_support_ticket_id,
-    MIN(updated_at) AS solved_at  
+    MIN(CASE WHEN field_value = 'solved' THEN updated_at END) AS first_solved_at,
+    MAX(CASE WHEN field_value = 'solved' THEN updated_at END) AS last_solved_at,
+    -- Also capture last closed for potential future use
+    MAX(CASE WHEN field_value = 'closed' THEN updated_at END) AS last_closed_at
   FROM ticket_field_history
   WHERE field_name = 'status'
-    AND field_value IN ('solved')
+    AND field_value IN ('solved', 'closed')
   GROUP BY 1
 
 ),
 
-closed_tickets AS (
-
-  SELECT
-    dim_support_ticket_id,
-    MIN(updated_at) AS closed_at  
-  FROM ticket_field_history
-  WHERE field_name = 'status'
-    AND field_value IN ('closed')
-  GROUP BY 1
-
-),
-
-
--- Calculate wait times: RWT and CWT
+-- Calculate wait times: RWT and CWT  
 ticket_status_transitions AS (
 
   -- Get all status transitions with their timestamps
@@ -53,10 +44,11 @@ status_durations AS (
   SELECT
     ticket_status_transitions.dim_support_ticket_id,
     ticket_status_transitions.status,
-    -- Use solved_at as end time if no next status change (for final status)
+    -- Use appropriate solved_at as end time if no next status change (for final status)
     COALESCE(
       ticket_status_transitions.status_end_time,
-      solved_tickets.solved_at,
+      -- Use last_solved_at for final resolution time (matching legacy logic)
+      solved_tickets.last_solved_at,
       CURRENT_TIMESTAMP() -- For tickets still open
     ) AS status_end_time,
 
@@ -113,30 +105,59 @@ ticket_resolution_time AS (
   SELECT
     ticket_base.dim_support_ticket_id,
     ticket_base.created_at AS ticket_created_at,
-    solved_tickets.solved_at,
+    
+    -- Provide both solved timestamps for comparison and flexibility
+    solved_tickets.first_solved_at,
+    solved_tickets.last_solved_at,
+    solved_tickets.last_closed_at,
 
-    -- Apply GitLab business rules for MTTR calculation (based on autosolve tags)
+    -- Calculate resolution times for both first and last solved
+    -- First resolved time (current new table logic)
     CASE
       -- skip_autosolve: no adjustment
       WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['skip_autosolve'::VARIANT])
-        THEN DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at)
+        THEN DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at)
 
       -- autosolve_ticket: subtract 168 hours (7 days), minimum 0
       WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['autosolve_ticket'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at) - (168 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at) - (168 * 60))
 
       -- pending_followup_notification + ticket_autosolve: subtract 336 hours (14 days), minimum 0
       WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['pending_followup_notification'::VARIANT])
         AND ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['ticket_autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at) - (336 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at) - (336 * 60))
 
       -- autosolve: subtract 480 hours (20 days), minimum 0
       WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['autosolve'::VARIANT])
-        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at) - (480 * 60))
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at) - (480 * 60))
 
       -- No adjustment
-      ELSE DATEDIFF('minute', ticket_base.created_at, solved_tickets.solved_at)
-    END                    AS time_to_resolve_minutes
+      ELSE DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at)
+    END AS time_to_first_resolution_minutes,
+
+    -- Last resolved time (legacy table logic) 
+    CASE
+      -- skip_autosolve: no adjustment
+      WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['skip_autosolve'::VARIANT])
+        THEN DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at)
+
+      -- autosolve_ticket: subtract 168 hours (7 days), minimum 0
+      WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['autosolve_ticket'::VARIANT])
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at) - (168 * 60))
+
+      -- pending_followup_notification + ticket_autosolve: subtract 336 hours (14 days), minimum 0
+      WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['pending_followup_notification'::VARIANT])
+        AND ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['ticket_autosolve'::VARIANT])
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at) - (336 * 60))
+
+      -- autosolve: subtract 480 hours (20 days), minimum 0
+      WHEN ARRAYS_OVERLAP(ticket_base.ticket_tags_array, ['autosolve'::VARIANT])
+        THEN GREATEST(0, DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at) - (480 * 60))
+
+      -- No adjustment
+      ELSE DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at)
+    END AS time_to_last_resolution_minutes
+
   FROM ticket_base
   INNER JOIN solved_tickets
     ON ticket_base.dim_support_ticket_id = solved_tickets.dim_support_ticket_id
@@ -181,9 +202,21 @@ final AS (
     ticket_base.dim_support_ticket_id,
 
     -- Resolution information with business logic applied
-    ticket_resolution_time.solved_at,
-    ticket_resolution_time.time_to_resolve_minutes,
-    ROUND(ticket_resolution_time.time_to_resolve_minutes / 60.0, 2) AS time_to_resolve_hours,
+    -- Provide both first and last solved timestamps
+    ticket_resolution_time.first_solved_at,
+    ticket_resolution_time.last_solved_at,
+    ticket_resolution_time.last_closed_at,
+    
+    -- Default to first_solved_at for backward compatibility (current behavior)
+    ticket_resolution_time.first_solved_at AS solved_at,
+    
+    -- Provide both resolution time calculations
+    ticket_resolution_time.time_to_first_resolution_minutes,
+    ticket_resolution_time.time_to_last_resolution_minutes,
+    
+    -- Default to first resolution for backward compatibility (current behavior)
+    ticket_resolution_time.time_to_first_resolution_minutes AS time_to_resolve_minutes,
+    ROUND(ticket_resolution_time.time_to_first_resolution_minutes / 60.0, 2) AS time_to_resolve_hours,
 
     -- Wait time calculations
     COALESCE(ticket_wait_times.requester_wait_time_minutes, 0)      AS requester_wait_time_minutes,
@@ -195,13 +228,11 @@ final AS (
     COALESCE(agent_wait_time_calculation.agent_wait_time_minutes, 0) AS agent_wait_time_minutes,
     ROUND(COALESCE(agent_wait_time_calculation.agent_wait_time_minutes, 0) / 60.0, 2) AS agent_wait_time_hours,
 
-
     -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
-    -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
-    -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
+    -- Using first resolution time for consistency with default behavior
     IFF(
-      COALESCE(ticket_resolution_time.time_to_resolve_minutes, 0) > 0,
-      ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_resolve_minutes, 2),
+      COALESCE(ticket_resolution_time.time_to_first_resolution_minutes, 0) > 0,
+      ROUND(COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)::FLOAT / ticket_resolution_time.time_to_first_resolution_minutes, 2),
       NULL
     )                                                               AS customer_wait_time_ratio,
 

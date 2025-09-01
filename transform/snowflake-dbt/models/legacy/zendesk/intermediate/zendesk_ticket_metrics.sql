@@ -1,80 +1,91 @@
 {{config({
     "schema": "legacy"
-})}}
+  })
+}}
 
 WITH source AS (
-    SELECT
-        -- Basic identifiers (matching legacy format)
-        dim_support_ticket_id                                         AS ticket_id,
-        dim_support_ticket_id                                         AS ticket_metrics_id,
 
-        -- Timestamps (matching legacy format)
-        created_at,
-        updated_at,
-        solved_at,
-        initially_assigned_at,
-        assigned_at,
-        assignee_updated_at,
-        latest_comment_added_at,
-
-        -- Agent wait time (business vs calendar hours fields)
-        agent_wait_time_minutes_business_hours::FLOAT                 AS agent_wait_time_in_minutes_business_hours,
-        agent_wait_time_minutes::FLOAT                                AS agent_wait_time_in_minutes_calendar_hours,
-
-        -- Resolution time metrics (simplified naming)
-        time_to_resolve_minutes_business_hours::FLOAT                 AS resolution_time_in_minutes_during_business_hours,
-        time_to_resolve_minutes::FLOAT                                AS resolution_time_in_minutes_during_calendar_hours,
-
-        -- On hold time (business vs calendar hours fields)
-        on_hold_time_minutes_business_hours::FLOAT                    AS on_hold_time_in_minutes_during_business_hours,
-        on_hold_time_minutes::FLOAT                                   AS on_hold_time_in_minutes_during_calendar_hours,
-
-        -- Reply time (business vs calendar hours fields)
-        first_reply_time_minutes_business_hours::FLOAT                AS reply_time_in_minutes_during_business_hours,
-        first_reply_time_minutes::FLOAT                               AS reply_time_in_minutes_during_calendar_hours,
-
-        -- Requester wait time (business vs calendar hours fields)
-        requester_wait_time_minutes_business_hours::FLOAT             AS requester_wait_time_in_minutes_during_business_hours,
-        requester_wait_time_minutes::FLOAT                            AS requester_wait_time_in_minutes_during_calendar_hours,
-
-        -- Count metrics
-        total_replies,
-        reopens,
-        assignee_station_number,
-        group_station_number
-
+    SELECT *
     FROM {{ ref('fct_support_ticket') }}
+
 ),
 
-renamed AS (
+final AS (
+
     SELECT
-        *,
-        /* The following is a stopgap solution to set the minimum value between resolution
-           and reply time for calendar and business hours respectively.
-           In Snowflake, LEAST will always return NULL if any input to the function is NULL.
-           In the event all metrics are NULL, NULL should be returned */
+        -- IDs
+        dim_support_ticket_id AS ticket_metrics_id, 
+        dim_support_ticket_id AS ticket_id,
+
+        -- Agent wait times (calendar hours not available in fct, so use minutes converted)
+        ROUND(agent_wait_time_minutes_business_hours, 0)::FLOAT AS agent_wait_time_in_minutes_business_hours,
+        ROUND(agent_wait_time_minutes, 0)::FLOAT AS agent_wait_time_in_minutes_calendar_hours,
+        
+        -- UPDATED: Resolution times - now expose both first and last resolution
+        ROUND(time_to_first_resolution_minutes_business_hours, 0)::FLOAT AS first_resolution_time_in_minutes_during_business_hours,
+        ROUND(time_to_first_resolution_minutes, 0)::FLOAT AS first_resolution_time_in_minutes_during_calendar_hours,
+        ROUND(time_to_last_resolution_minutes_business_hours, 0)::FLOAT AS full_resolution_time_in_minutes_during_business_hours,
+        ROUND(time_to_last_resolution_minutes, 0)::FLOAT AS full_resolution_time_in_minutes_during_calendar_hours,
+        
+        -- Default resolution time (configurable - currently using first resolution)
+        ROUND(time_to_resolve_minutes_business_hours, 0)::FLOAT AS resolution_time_in_minutes_during_business_hours,
+        ROUND(time_to_resolve_minutes, 0)::FLOAT AS resolution_time_in_minutes_during_calendar_hours,
+        
+        -- Other timing metrics
+        ROUND(on_hold_time_minutes_business_hours, 0)::FLOAT AS on_hold_time_in_minutes_during_business_hours,
+        ROUND(on_hold_time_minutes, 0)::FLOAT AS on_hold_time_in_minutes_during_calendar_hours,
+        reopens,
+        total_replies,
+        
+        -- Reply times  
+        ROUND(first_reply_time_minutes_business_hours, 0)::FLOAT AS reply_time_in_minutes_during_business_hours,
+        ROUND(first_reply_time_minutes, 0)::FLOAT AS reply_time_in_minutes_during_calendar_hours,
+        
+        -- Wait times
+        ROUND(requester_wait_time_minutes_business_hours, 0)::FLOAT AS requester_wait_time_in_minutes_during_business_hours,
+        ROUND(requester_wait_time_minutes, 0)::FLOAT AS requester_wait_time_in_minutes_during_calendar_hours,
+        
+        -- Station numbers
+        assignee_station_number,
+        group_station_number,
+
+        -- Timestamps
+        created_at,
+        assigned_at,
+        initially_assigned_at,
+        latest_comment_added_at,
+        solved_at,  -- Default: first_solved_at
+        updated_at,
+        assignee_updated_at,
+        
+        -- SLA reply time calculations (using both first and full resolution) 
         CASE
-            WHEN resolution_time_in_minutes_during_calendar_hours IS NULL
+            WHEN first_resolution_time_in_minutes_during_calendar_hours IS NULL
+              AND full_resolution_time_in_minutes_during_calendar_hours IS NULL
               AND reply_time_in_minutes_during_calendar_hours IS NULL
             THEN NULL
             ELSE LEAST(
-              COALESCE(resolution_time_in_minutes_during_calendar_hours, 50000000),
-              -- 50,000,000 is roughly 100 years, sufficient to not be the LEAST value
+              COALESCE(first_resolution_time_in_minutes_during_calendar_hours, 50000000),
+              COALESCE(full_resolution_time_in_minutes_during_calendar_hours, 50000000),
               COALESCE(reply_time_in_minutes_during_calendar_hours, 50000000)
             )
-        END                                                     AS sla_reply_time_calendar_hours,
+        END                                                 AS sla_reply_time_calendar_hours,
+        
         CASE
-            WHEN resolution_time_in_minutes_during_business_hours IS NULL
+            WHEN first_resolution_time_in_minutes_during_business_hours IS NULL
+              AND full_resolution_time_in_minutes_during_business_hours IS NULL
               AND reply_time_in_minutes_during_business_hours IS NULL
             THEN NULL
             ELSE LEAST(
-              COALESCE(resolution_time_in_minutes_during_business_hours, 50000000),
+              COALESCE(first_resolution_time_in_minutes_during_business_hours, 50000000),
+              COALESCE(full_resolution_time_in_minutes_during_business_hours, 50000000),
               COALESCE(reply_time_in_minutes_during_business_hours, 50000000)
             )
-        END                                                     AS sla_reply_time_business_hours
+        END                                                 AS sla_reply_time_business_hours
 
     FROM source
+
 )
 
 SELECT *
-FROM renamed
+FROM final

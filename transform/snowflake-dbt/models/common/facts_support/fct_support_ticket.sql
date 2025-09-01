@@ -42,13 +42,16 @@ final AS (
     created_at,
     updated_at,
     due_at,
-    solved_at,
     first_reply_at,
-    satisfaction_rating_created_at,
     initially_assigned_at,
     assigned_at,
     assignee_updated_at,
     latest_comment_added_at,
+    first_solved_at,        
+    last_solved_at,         
+    last_closed_at,         
+    solved_at,              -- Default: first_solved_at for backward compatibility
+    satisfaction_rating_created_at,
 
     -- Flags
     is_public,
@@ -63,31 +66,35 @@ final AS (
     was_first_reply_sla_achieved,
 
     -- Resolution information (calendar hours)
-    time_to_resolve_minutes,
+    time_to_first_resolution_minutes,  
+    time_to_last_resolution_minutes,   
+    time_to_resolve_minutes,           -- Default: first_resolution for backward compatibility
     time_to_resolve_hours,
-
-    -- First Reply Time (calendar hours)
+    
+    -- First Reply Time
     first_reply_time_minutes,
     first_reply_time_hours,
     first_reply_time_sla_target_hours,
-
-    -- Wait times (calendar hours)
-    requester_wait_time_minutes,
-    requester_wait_time_hours,
-    customer_wait_time_minutes,
-    customer_wait_time_hours,
-    customer_wait_time_ratio,
 
     -- Agent and operational metrics (calendar hours)
     agent_wait_time_minutes,
     on_hold_time_minutes,
     total_replies,
-    reopens,
+    reopens,  
     assignee_station_number,
     group_station_number,
 
+    -- Wait time metrics (calendar hours)
+    requester_wait_time_minutes,
+    customer_wait_time_minutes,
+    customer_wait_time_hours,
+    customer_wait_time_ratio,
+    requester_wait_time_hours,
+
     -- Business hours metrics
     time_to_resolve_minutes_business_hours,
+    time_to_first_resolution_minutes_business_hours,
+    time_to_last_resolution_minutes_business_hours,
     first_reply_time_minutes_business_hours,
     requester_wait_time_minutes_business_hours,
     agent_wait_time_minutes_business_hours,
