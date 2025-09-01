@@ -5,29 +5,12 @@
     ('assignment_metrics', 'prep_support_ticket_assignment_metrics')
 ]) }},
 
--- Calculate agent wait time (time between assignment and first reply)
-agent_wait_times AS (
-  SELECT
-    assignment_metrics.dim_support_ticket_id,
-    COALESCE(
-      DATEDIFF(
-        'minute',
-        assignment_metrics.initially_assigned_at,
-        reply_metrics.first_reply_at
-      ), 0
-    ) AS agent_wait_time_minutes
-  FROM assignment_metrics
-  LEFT JOIN reply_metrics
-    ON assignment_metrics.dim_support_ticket_id = reply_metrics.dim_support_ticket_id
-),
+
 
 final AS (
 
   SELECT
     ticket_base.dim_support_ticket_id,
-
-    -- Agent wait time
-    COALESCE(agent_wait_times.agent_wait_time_minutes, 0) AS agent_wait_time_minutes,
 
     -- Business hours calculations for resolution time
     ROUND(
@@ -128,7 +111,7 @@ final AS (
 
     -- Business hours calculations for agent wait time (using first reply multiplier)
     ROUND(
-      agent_wait_times.agent_wait_time_minutes
+      timing_metrics.agent_wait_time_minutes
       * CASE
         WHEN ticket_base.created_at >= '2022-01-01'
           THEN
@@ -197,8 +180,6 @@ final AS (
     ON ticket_base.dim_support_ticket_id = reply_metrics.dim_support_ticket_id
   LEFT JOIN assignment_metrics
     ON ticket_base.dim_support_ticket_id = assignment_metrics.dim_support_ticket_id
-  LEFT JOIN agent_wait_times
-    ON ticket_base.dim_support_ticket_id = agent_wait_times.dim_support_ticket_id
 
 )
 

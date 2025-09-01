@@ -92,6 +92,8 @@ final AS (
     timing_metrics.customer_wait_time_minutes,
     timing_metrics.customer_wait_time_hours,
     timing_metrics.customer_wait_time_ratio,
+    timing_metrics.agent_wait_time_minutes,
+    timing_metrics.agent_wait_time_hours,
     timing_metrics.on_hold_time_minutes,
     timing_metrics.reopens,
 
@@ -103,7 +105,6 @@ final AS (
     assignment_metrics.group_station_number,
 
     -- From business_hours
-    business_hours.agent_wait_time_minutes,
     business_hours.time_to_resolve_minutes_business_hours,
     business_hours.first_reply_time_minutes_business_hours,
     business_hours.requester_wait_time_minutes_business_hours,

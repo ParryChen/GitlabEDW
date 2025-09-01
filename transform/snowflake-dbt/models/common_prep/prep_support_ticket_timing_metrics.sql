@@ -3,18 +3,30 @@
     ('ticket_base', 'prep_support_ticket_base')
 ]) }},
 
--- Enhanced solved_tickets CTE to calculate resolution time
 solved_tickets AS (
 
   SELECT
     dim_support_ticket_id,
-    MAX(updated_at) AS solved_at  -- Use MAX instead of MIN to get the latest solved timestamp
+    MIN(updated_at) AS solved_at  
   FROM ticket_field_history
   WHERE field_name = 'status'
-    AND field_value = 'solved'
+    AND field_value IN ('solved')
   GROUP BY 1
 
 ),
+
+closed_tickets AS (
+
+  SELECT
+    dim_support_ticket_id,
+    MIN(updated_at) AS closed_at  
+  FROM ticket_field_history
+  WHERE field_name = 'status'
+    AND field_value IN ('closed')
+  GROUP BY 1
+
+),
+
 
 -- Calculate wait times: RWT and CWT
 ticket_status_transitions AS (
@@ -131,6 +143,17 @@ ticket_resolution_time AS (
 
 ),
 
+agent_wait_time_calculation AS (
+  -- Calculate time spent in 'pending' status for each ticket
+  SELECT
+    dim_support_ticket_id,
+    -- Sum all time spent in pending status across multiple pending periods
+    SUM(status_duration_minutes) AS agent_wait_time_minutes
+  FROM status_durations  -- This should be your existing status_durations CTE
+  WHERE LOWER(status) = 'pending'
+  GROUP BY dim_support_ticket_id
+),
+
 -- Count reopens (transitions from solved/closed back to open/new)
 reopens AS (
   SELECT
@@ -168,6 +191,11 @@ final AS (
     COALESCE(ticket_wait_times.customer_wait_time_minutes, 0)       AS customer_wait_time_minutes,
     ROUND(customer_wait_time_minutes / 60.0, 2)                     AS customer_wait_time_hours,
 
+    -- Agent wait time 
+    COALESCE(agent_wait_time_calculation.agent_wait_time_minutes, 0) AS agent_wait_time_minutes,
+    ROUND(COALESCE(agent_wait_time_calculation.agent_wait_time_minutes, 0) / 60.0, 2) AS agent_wait_time_hours,
+
+
     -- Customer Wait Time Ratio: CWT as percentage of TTR (time customer waits vs total resolution time)
     -- Formula: customer_wait_time_minutes / time_to_resolve_minutes  
     -- Example: 0.50 means 50% of total resolution time was spent with customer waiting for response
@@ -190,6 +218,8 @@ final AS (
     ON ticket_base.dim_support_ticket_id = ticket_wait_times.dim_support_ticket_id
   LEFT JOIN on_hold_times
     ON ticket_base.dim_support_ticket_id = on_hold_times.dim_support_ticket_id
+  LEFT JOIN agent_wait_time_calculation
+    ON ticket_base.dim_support_ticket_id = agent_wait_time_calculation.dim_support_ticket_id
   LEFT JOIN reopens
     ON ticket_base.dim_support_ticket_id = reopens.dim_support_ticket_id
 
