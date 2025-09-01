@@ -2,15 +2,10 @@ WITH unioned AS (
 
   {{ union_tables(
     [
-        ref('mart_crm_opportunity_daily_snapshot'),
         ref('mart_crm_opportunity_daily_snapshot_aggregate'),
         ref('rpt_pipeline_coverage_daily'),
         ref('rpt_final_bookings')
-    ],
-    filters={
-        'mart_crm_opportunity_daily_snapshot': 'is_current_snapshot_quarter = true',
-        'mart_crm_opportunity_daily_snapshot_aggregate': 'is_current_snapshot_quarter = false'
-    }
+    ]
 ) }}
 
 ),
