@@ -70,6 +70,8 @@ final AS (
     time_to_last_resolution_minutes,   
     time_to_resolve_minutes,           -- Default: first_resolution for backward compatibility
     time_to_resolve_hours,
+    time_to_first_manual_resolution_minutes,
+    time_to_last_manual_resolution_minutes,
     
     -- First Reply Time
     first_reply_time_minutes,
@@ -95,6 +97,8 @@ final AS (
     time_to_resolve_minutes_business_hours,
     time_to_first_resolution_minutes_business_hours,
     time_to_last_resolution_minutes_business_hours,
+    time_to_first_manual_resolution_minutes_business_hours,
+    time_to_last_manual_resolution_minutes_business_hours,
     first_reply_time_minutes_business_hours,
     requester_wait_time_minutes_business_hours,
     agent_wait_time_minutes_business_hours,

@@ -97,6 +97,8 @@ final AS (
     timing_metrics.time_to_last_resolution_minutes,
     timing_metrics.time_to_resolve_minutes,  -- Default: first_resolution for backward compatibility
     timing_metrics.time_to_resolve_hours,
+    timing_metrics.time_to_first_manual_resolution_minutes,
+    timing_metrics.time_to_last_manual_resolution_minutes,
 
     -- Wait times
     timing_metrics.requester_wait_time_minutes,
@@ -108,6 +110,7 @@ final AS (
     timing_metrics.agent_wait_time_hours,
     timing_metrics.on_hold_time_minutes,
     timing_metrics.reopens,
+
 
     -- First Reply Time from reply metrics
     reply_metrics.first_reply_at,
@@ -131,7 +134,9 @@ final AS (
     business_hours_metrics.agent_wait_time_minutes_business_hours,
     business_hours_metrics.on_hold_time_minutes_business_hours,
     business_hours_metrics.time_to_first_resolution_minutes_business_hours,
-    business_hours_metrics.time_to_last_resolution_minutes_business_hours
+    business_hours_metrics.time_to_last_resolution_minutes_business_hours,
+    business_hours_metrics.time_to_first_manual_resolution_minutes_business_hours,
+    business_hours_metrics.time_to_last_manual_resolution_minutes_business_hours
 
   FROM ticket_base
   LEFT JOIN timing_metrics

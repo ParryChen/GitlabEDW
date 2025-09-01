@@ -110,8 +110,8 @@ ticket_resolution_time AS (
     solved_tickets.first_solved_at,
     solved_tickets.last_solved_at,
     solved_tickets.last_closed_at,
-    DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at) AS time_to_first_resolution_excluding_autosolve_minutes,
-    DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at) AS time_to_last_resolution_excluding_autosolve_minutes,
+    DATEDIFF('minute', ticket_base.created_at, solved_tickets.first_solved_at) AS time_to_first_manual_resolution_minutes,
+    DATEDIFF('minute', ticket_base.created_at, solved_tickets.last_solved_at) AS time_to_last_manual_resolution_minutes,
 
     -- Calculate resolution times for both first and last solved
     -- First resolved time (current new table logic)
@@ -215,8 +215,8 @@ final AS (
     -- Provide both resolution time calculations
     ticket_resolution_time.time_to_first_resolution_minutes,
     ticket_resolution_time.time_to_last_resolution_minutes,
-    ticket_resolution_time.time_to_first_resolution_excluding_autosolve_minutes,
-    ticket_resolution_time.time_to_last_resolution_excluding_autosolve_minutes,
+    ticket_resolution_time.time_to_first_manual_resolution_minutes,
+    ticket_resolution_time.time_to_last_manual_resolution_minutes,
     
     -- Default to first resolution for backward compatibility (current behavior)
     ticket_resolution_time.time_to_first_resolution_minutes AS time_to_resolve_minutes,
