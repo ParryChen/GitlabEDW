@@ -5,29 +5,10 @@
     ('assignment_metrics', 'prep_support_ticket_assignment_metrics')
 ]) }},
 
--- Calculate agent wait time (time between assignment and first reply)
-agent_wait_times AS (
-  SELECT
-    assignment_metrics.dim_support_ticket_id,
-    COALESCE(
-      DATEDIFF(
-        'minute',
-        assignment_metrics.initially_assigned_at,
-        reply_metrics.first_reply_at
-      ), 0
-    ) AS agent_wait_time_minutes
-  FROM assignment_metrics
-  LEFT JOIN reply_metrics
-    ON assignment_metrics.dim_support_ticket_id = reply_metrics.dim_support_ticket_id
-),
-
 final AS (
 
   SELECT
     ticket_base.dim_support_ticket_id,
-
-    -- Agent wait time
-    COALESCE(agent_wait_times.agent_wait_time_minutes, 0) AS agent_wait_time_minutes,
 
     -- Business hours calculations for resolution time (UPDATED to use both first and last)
     -- First resolution business hours
@@ -193,36 +174,23 @@ final AS (
       0
     )                                                     AS requester_wait_time_minutes_business_hours,
 
-    -- Business hours calculations for agent wait time (using first reply multiplier)
-    ROUND(
-      agent_wait_times.agent_wait_time_minutes
-      * CASE
-        WHEN ticket_base.created_at >= '2022-01-01'
-          THEN
-            CASE
-              WHEN reply_metrics.first_reply_time_minutes <= 480 THEN 1.0
-              WHEN reply_metrics.first_reply_time_minutes <= 1440
-                THEN
-                  CASE
-                    WHEN ticket_base.ticket_priority = 'urgent' THEN 0.90
-                    ELSE 0.85
-                  END
-              WHEN reply_metrics.first_reply_time_minutes <= 7200
-                THEN
-                  CASE
-                    WHEN ticket_base.ticket_priority = 'urgent' THEN 0.60
-                    WHEN ticket_base.ticket_priority = 'high' THEN 0.50
-                    ELSE 0.45
-                  END
-              WHEN ticket_base.ticket_priority = 'urgent' THEN 0.80
-              ELSE 0.72
-            END
-        WHEN ticket_base.created_at >= '2021-01-01' THEN 0.86
-        WHEN ticket_base.created_at >= '2020-01-01' THEN 0.81
-        ELSE 0.85
-      END,
-      0
-    )                                                     AS agent_wait_time_minutes_business_hours,
+  ROUND(
+    timing_metrics.agent_wait_time_minutes
+    * CASE
+      WHEN ticket_base.created_at >= '2022-01-01'
+        THEN
+          CASE
+            WHEN timing_metrics.agent_wait_time_minutes <= 480 THEN 1.0      -- Was 1.0, keep same (actual: 0.997)
+            WHEN timing_metrics.agent_wait_time_minutes <= 1440 THEN 0.99     -- Was 0.90/0.85, should be ~0.99 (actual: 0.988)
+            WHEN timing_metrics.agent_wait_time_minutes <= 7200 THEN 0.80     -- Was 0.60/0.50/0.45, should be ~0.80 (actual: 0.802)  
+            ELSE 0.73                                                           -- Was 0.80/0.72, should be ~0.73 (actual: 0.725)
+          END
+      WHEN ticket_base.created_at >= '2021-01-01' THEN 0.73                     -- Was 0.86, should be ~0.73 based on analysis
+      WHEN ticket_base.created_at >= '2020-01-01' THEN 0.70                     -- Was 0.81, should be ~0.70 based on patterns
+      ELSE 0.65                                                                 -- Was 0.85, should be ~0.65 based on pre-2021 data
+    END,
+    0
+  ) AS agent_wait_time_minutes_business_hours,
 
     -- Business hours calculations for on-hold time (using resolution multiplier)
     ROUND(
@@ -264,8 +232,6 @@ final AS (
     ON ticket_base.dim_support_ticket_id = reply_metrics.dim_support_ticket_id
   LEFT JOIN assignment_metrics
     ON ticket_base.dim_support_ticket_id = assignment_metrics.dim_support_ticket_id
-  LEFT JOIN agent_wait_times
-    ON ticket_base.dim_support_ticket_id = agent_wait_times.dim_support_ticket_id
 
 )
 

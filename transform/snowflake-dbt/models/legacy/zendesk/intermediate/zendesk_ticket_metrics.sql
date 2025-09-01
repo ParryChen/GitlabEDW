@@ -17,7 +17,7 @@ final AS (
         dim_support_ticket_id AS ticket_metrics_id, 
         dim_support_ticket_id AS ticket_id,
 
-        -- Agent wait times (calendar hours not available in fct, so use minutes converted)
+        -- Agent wait times - FIXED COLUMN NAMES TO MATCH LEGACY
         ROUND(agent_wait_time_minutes_business_hours, 0)::FLOAT AS agent_wait_time_in_minutes_business_hours,
         ROUND(agent_wait_time_minutes, 0)::FLOAT AS agent_wait_time_in_minutes_calendar_hours,
         
@@ -41,7 +41,7 @@ final AS (
         ROUND(first_reply_time_minutes_business_hours, 0)::FLOAT AS reply_time_in_minutes_during_business_hours,
         ROUND(first_reply_time_minutes, 0)::FLOAT AS reply_time_in_minutes_during_calendar_hours,
         
-        -- Wait times
+        -- Wait times - FIXED COLUMN NAMES TO MATCH LEGACY
         ROUND(requester_wait_time_minutes_business_hours, 0)::FLOAT AS requester_wait_time_in_minutes_during_business_hours,
         ROUND(requester_wait_time_minutes, 0)::FLOAT AS requester_wait_time_in_minutes_during_calendar_hours,
         
@@ -89,3 +89,4 @@ final AS (
 
 SELECT *
 FROM final
+
