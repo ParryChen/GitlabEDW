@@ -7,7 +7,9 @@
 */
 
 
-{% set user_threshold = 100 %}  --Analysis suggest is an appropriate size to use, as 157 instances are identified with zero UMAU but collectively contain 1.15MM total userping_statistics. Could also look at user_threshold = 5000 (38 instances w/ 0.91MM users)
+{% set corrected_user_count_threshold = 100 %}  --Analysis suggest is an appropriate size to use, as 157 instances are identified with zero UMAU but collectively contain 1.15MM total userping_statistics. Could also look at user_threshold = 5000 (38 instances w/ 0.91MM users)
+{% set umau_threshold = 100 %}
+
 
 {{ simple_cte([
     ('mart_ping_instance', 'mart_ping_instance')
@@ -28,9 +30,8 @@ ping_instance_users AS (
     umau::FLOAT / corrected_user_count AS umau_ratio
   FROM mart_ping_instance
   WHERE is_internal = FALSE
-    AND corrected_user_count > 0
     AND umau IS NOT NULL
-    AND (umau > 0 OR corrected_user_count > {{ user_threshold }})
+    AND (umau > {{ umau_threshold }} OR corrected_user_count > {{ corrected_user_count_threshold }})
 )
 
 , ping_statistics AS (
@@ -61,23 +62,26 @@ ping_instance_users AS (
      ON ping_instance_users.ping_created_date_month = ping_statistics.ping_created_date_month
 )
 
--- Option 1: Same user count across installs (>= 2 installs with same corrected_user_count)
+-- Duplicate detection Option 1: Same user count across installs (>= 2 installs with same corrected_user_count)
 , same_user_count_duplicates AS (
-  SELECT DISTINCT dim_instance_id, ping_created_date_month
+  SELECT 
+    dim_instance_id, 
+    dim_installation_id,
+    ping_created_date_month
   FROM ping_instance_users
   WHERE corrected_user_count > 10
-  QUALIFY COUNT(*) OVER (
-    PARTITION BY dim_instance_id, ping_created_date_month, corrected_user_count
-  ) > 1 -- count the number of rows that have the same dim_instance_id and corrected_user_count in a given month
+  GROUP BY dim_instance_id, ping_created_date_month, corrected_user_count -- note we also group by corrected_user_count 
+  HAVING COUNT(dim_installation_id) > 1
 )
 
--- Option 2: Multiple installs in general
+-- Duplicate detection Option 2: Multiple installs in general
 , multi_install_duplicates AS (
-  SELECT DISTINCT dim_instance_id, ping_created_date_month
+  SELECT 
+    dim_instance_id, 
+    ping_created_date_month
   FROM ping_instance_users
-  QUALIFY COUNT(*) OVER (
-    PARTITION BY dim_instance_id, ping_created_date_month
-  ) > 1
+  GROUP BY dim_instance_id, ping_created_date_month
+  HAVING COUNT(dim_installation_id) > 1
 )
 
 , final AS (
@@ -97,16 +101,18 @@ ping_instance_users AS (
     -- Anomaly flags
     IFF(z_scores.z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_log,
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
-    IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_multiple_installs
+    IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE)  AS is_likely_duplicate_multiple_installs
   FROM z_scores
-  LEFT JOIN same_user_count_duplicates 
-        ON z_scores.dim_instance_id = same_user_count_duplicates.dim_instance_id
-  LEFT JOIN multi_install_duplicates  
-        ON z_scores.dim_instance_id = multi_install_duplicates.dim_instance_id
-  WHERE corrected_user_count > 1000  -- Focus on instances large enough to be concerning
+  LEFT JOIN same_user_count_duplicates
+    ON z_scores.dim_instance_id = same_user_count_duplicates.dim_instance_id
+   AND z_scores.ping_created_date_month = same_user_count_duplicates.ping_created_date_month
+  LEFT JOIN multi_install_duplicates
+    ON z_scores.dim_instance_id = multi_install_duplicates.dim_instance_id
+   AND z_scores.ping_created_date_month = multi_install_duplicates.ping_created_date_month
 )
 SELECT * 
 FROM final
+
 
 
 
