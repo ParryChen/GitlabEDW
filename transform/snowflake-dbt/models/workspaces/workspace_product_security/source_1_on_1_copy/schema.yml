@@ -50,4 +50,5 @@ models:
     description: "Mapping between vulnerabilities and affected software packages"
 
   - name: wk_vulnmapper_vulnerabilities_servers_mapping
+  - name: wk_vulnmapper_vulnerabilities_servers_mapping
     description: "Mapping between vulnerabilities and affected servers"
