@@ -1,3 +1,4 @@
+-- The SQL Melissa already uses as part of the process: ordering issues by ticket count, then using that issue ID to pull the respective issue data
 SELECT
   tt.tag,
   COUNT(DISTINCT t.id) AS count,
