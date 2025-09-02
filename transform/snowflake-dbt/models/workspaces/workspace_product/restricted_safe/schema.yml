@@ -63,7 +63,7 @@ models:
       - name: metrics_path
         description: The unique JSON key path of the identifier of the metric in the Service Ping payload. This appears as key_path in the metric definition YAML files
       - name: seat_count_bins
-        description: Customer size segmentation based on seat count ranges. Bins determined by percentile analysis performed on 2024-04-15. Ranges: 1-5, 6-10, 11-15, 16-25, 26-35, 36-55, 56-85, 86-150, 151-350, >350
+        description: Customer size segmentation based on seat count ranges. Bins determined by percentile analysis performed on 2024-04-15.
       - name: section_name
         description: 'Product section or module name from usage ping data'
       - name: monthly_metric_value
