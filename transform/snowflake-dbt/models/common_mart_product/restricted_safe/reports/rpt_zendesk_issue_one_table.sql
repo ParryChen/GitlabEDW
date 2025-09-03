@@ -83,6 +83,8 @@ final AS (
     zendesk_data.customer_wait_time_ratio,
     zendesk_data.gitlab_issue_or_merge_request, 
     zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. 
+    -- dim date fields
+    --solved_dim_date.......
   FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about?
   LEFT JOIN rpt_issue_data
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
