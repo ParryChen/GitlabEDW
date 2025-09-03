@@ -1,6 +1,6 @@
 # General Variables
 DBT_REFERENCE= "curl http://dbt.gitlabdata.com/manifest.json -o reference_state/manifest.json"
-GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
+GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master 2>/dev/null || git merge-base HEAD origin/master)
 DBT_DEV_STATE=--state reference_state
 DEV_LOCAL_CHANGES:=$(shell { git diff --name-only $(GIT_BRANCH_BASE) ; git ls-files --other --exclude-standard ; })
 CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
