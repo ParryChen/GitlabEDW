@@ -8,7 +8,10 @@ SELECT
   ) AS ticket_ids
 FROM
   ticket AS t
-  JOIN ticket_tag AS tt ON t.id = tt.ticket_id
+  JOIN ticket_tag AS tt 
+  ON t.id = tt.ticket_id
+  -- A: Recommend keeping the JOIN on a different line from ON 
+  -- A: Recommend keeping the names of these without an alias, since they are short anyways
 WHERE
   t.created_at BETWEEN $start_date
   AND $end_date

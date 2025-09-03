@@ -1,3 +1,4 @@
+with zendesk_data AS (
 -- Pulls Zendesk ticket data  
   SELECT
       dim_support_ticket_id,
@@ -16,9 +17,9 @@
     ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKETS.dim_support_ticket_id
   WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
 
+),
 
---
--- issue
+rpt_issue_data AS (
 
   SELECT 
     issue_id,
@@ -34,10 +35,9 @@
     upvote_count
   FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
 
+),
 
---
-
--- common_issue_data 
+common_issue_data AS (
 
   SELECT 
     issue_id,
@@ -49,7 +49,7 @@
     priority
   FROM PROD.COMMON.DIM_ISSUE
 
-
+)
 --
 
 -- The SQL Melissa already uses as part of the process: ordering issues by ticket count, then using that issue ID to pull the respective issue data
@@ -62,7 +62,8 @@ SELECT
   ) AS ticket_ids
 FROM
   ticket AS t
-  JOIN ticket_tag AS tt ON t.id = tt.ticket_id
+  INNER JOIN ticket_tag AS tt 
+  ON t.id = tt.ticket_id
 WHERE
   t.created_at BETWEEN $start_date
   AND $end_date
