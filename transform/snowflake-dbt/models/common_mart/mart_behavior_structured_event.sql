@@ -20,8 +20,7 @@
     ('browser','dim_behavior_browser'),
     ('plan','dim_plan'),
     ('dates', 'dim_date'),
-    ('installation', 'dim_installation'),
-    ('internal_installations', 'internal_gitlab_installations')
+    ('installation', 'dim_installation')
 ]) }},
 
 structured_behavior AS (
