@@ -1,5 +1,4 @@
 {{ config(
-
     materialized='incremental',
     incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
@@ -21,7 +20,8 @@
     ('browser','dim_behavior_browser'),
     ('plan','dim_plan'),
     ('dates', 'dim_date'),
-    ('installation', 'dim_installation')
+    ('installation', 'dim_installation'),
+    ('internal_installations', 'internal_gitlab_installations')
 ]) }},
 
 structured_behavior AS (
@@ -52,6 +52,8 @@ structured_behavior AS (
     dim_namespace_id,
     dim_project_id,
     dim_behavior_operating_system_sk,
+    page_url_host_path,
+    page_url_host,
     dim_behavior_browser_sk,
     dim_plan_sk,
     user_region,
@@ -145,6 +147,8 @@ report AS (
     structured_behavior.model_provider,
     structured_behavior.feature_enablement_type,
     structured_behavior.user_type,
+    structured_behavior.page_url_host_path,
+    structured_behavior.page_url_host,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -164,7 +168,8 @@ report AS (
     plan.plan_id_modified,
     plan.plan_name,
     plan.plan_name_modified,
-    structured_behavior.dim_behavior_referrer_page_sk
+    structured_behavior.dim_behavior_referrer_page_sk,
+    installation.is_internal AS is_internal_installation
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
@@ -184,12 +189,13 @@ report AS (
   LEFT JOIN installation
     ON structured_behavior.dim_instance_id = installation.dim_instance_id
       AND structured_behavior.host_name = installation.host_name
+
 )
 
 {{ dbt_audit(
     cte_ref="report",
     created_by="@pempey",
-    updated_by="@michellecooper",
+    updated_by="@lisvinueza",
     created_date="2023-02-22",
-    updated_date="2025-06-23"
+    updated_date="2025-09-03"
 ) }}
