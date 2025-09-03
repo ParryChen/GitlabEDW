@@ -18,7 +18,7 @@ scaffold AS (
 
   -- live actuals
   SELECT DISTINCT
-    rpt_gtm_crm_actuals.actual_date_id AS date_id,
+    rpt_gtm_crm_actuals.actual_date_id                AS date_id,
     rpt_gtm_crm_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_gtm_crm_actuals.dim_order_type_id,
     rpt_gtm_crm_actuals.dim_sales_qualified_source_id
@@ -29,23 +29,23 @@ scaffold AS (
   -- pipeline snapshot actuals
   SELECT DISTINCT
     dim_date.date_id,
-    dim_crm_user_hierarchy_sk,
-    dim_order_type.order_type_id,
-    dim_sales_qualified_source.sales_qualified_source_id
+    dim_crm_user_hierarchy_sk                         AS dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type.dim_order_type_id,
+    dim_sales_qualified_source.dim_sales_qualified_source_id
   FROM rpt_crm_opportunity_pipeline_snapshot
-  LEFT JOIN prod.common.dim_date
-  ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
-  LEFT JOIN prod.common.dim_order_type
-  ON rpt_crm_opportunity_pipeline_snapshot.order_type = dim_order_type.order_type
-  LEFT JOIN prod.common.dim_sales_qualified_source
-  ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
+  LEFT JOIN dim_date
+    ON rpt_crm_opportunity_pipeline_snapshot.pipeline_created_date = dim_date.date_actual
+  LEFT JOIN dim_order_type
+    ON rpt_crm_opportunity_pipeline_snapshot.order_type = dim_order_type.order_type_name
+  LEFT JOIN dim_sales_qualified_source
+    ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
   
   UNION
 
   --targets
   SELECT DISTINCT
     rpt_gtm_pivoted_targets.target_date_id,
-    rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk,
+    rpt_gtm_pivoted_targets.dim_crm_user_hierarchy_sk AS dim_crm_current_account_set_hierarchy_sk,
     rpt_gtm_pivoted_targets.dim_order_type_id,
     rpt_gtm_pivoted_targets.dim_sales_qualified_source_id
   FROM rpt_gtm_pivoted_targets
@@ -57,7 +57,6 @@ base AS (
     scaffold.date_id,
     scaffold.dim_crm_current_account_set_hierarchy_sk,
     scaffold.dim_order_type_id,
-    scaffold.dim_crm_user_hierarchy_sk,
     scaffold.dim_sales_qualified_source_id,
     dim_crm_user_hierarchy.crm_user_geo,
     dim_crm_user_hierarchy.crm_user_region,
