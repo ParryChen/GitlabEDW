@@ -1,23 +1,29 @@
-with common_issue_data AS (
+with gitlab_issue_data AS (
 
   SELECT *
-  FROM PROD.COMMON.DIM_ISSUE
+  FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
 )
 ,
 
 
 final AS (
-/*This will be joined on the issue ID to pull Severity & Priority fields*/
+
   SELECT 
     issue_id,
-    issue_title,
-    issue_url,
-    issue_state,
-    issue_type,
-    severity,
-    priority
-      
-  FROM common_issue_data 
+    issue_epic_title,
+    issue_epic_url,
+    issue_status,
+    issue_epic_type,
+    milestone_title,
+    product_group,
+    product_stage,
+    product_category,
+    zendesk_ticket_id_array,
+    upvote_count
+    
+    
+    
+  FROM gitlab_issue_data 
 
 )
 SELECT *
