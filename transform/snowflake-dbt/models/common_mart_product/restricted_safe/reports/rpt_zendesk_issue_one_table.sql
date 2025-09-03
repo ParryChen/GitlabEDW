@@ -1,13 +1,13 @@
 with common_issue_data AS (
 
   SELECT 
-    issue_id,
-    issue_title,
-    issue_url,
-    issue_state,
-    issue_type,
-    severity,
-    priority
+    DIM_ISSUE.issue_id,
+    DIM_ISSUE.issue_title,
+    DIM_ISSUE.issue_url,
+    DIM_ISSUE.issue_state,
+    DIM_ISSUE.issue_type,
+    DIM_ISSUE.severity,
+    DIM_ISSUE.priority
   FROM PROD.COMMON.DIM_ISSUE
 
 ),
@@ -15,17 +15,17 @@ with common_issue_data AS (
 rpt_issue_data AS (
 
   SELECT 
-    issue_id,
-    issue_epic_title,
-    issue_epic_url,
-    issue_status,
-    issue_epic_type,
-    milestone_title,
-    product_group,
-    product_stage,
-    product_category,
-    zendesk_ticket_id_array,
-    upvote_count
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_id,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_title,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_url,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_status,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_type,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.milestone_title,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_group,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_stage,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_category,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.zendesk_ticket_id_array,
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.upvote_count
   FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
 
 ),
@@ -34,15 +34,15 @@ zendesk_data AS (
 -- Pulls Zendesk ticket data  
   SELECT
       FCT_SUPPORT_TICKET.dim_support_ticket_id,
-      has_plan,
-      created_at,
-      solved_at,
-      is_engineering_involved,
-      requester_wait_time_hours,
-      time_to_resolve_hours,
-      customer_wait_time_ratio,
-      gitlab_issue_or_merge_request, 
-      gitlab_issue
+      FCT_SUPPORT_TICKET.has_plan,
+      FCT_SUPPORT_TICKET.created_at,
+      FCT_SUPPORT_TICKET.solved_at,
+      FCT_SUPPORT_TICKET.is_engineering_involved,
+      FCT_SUPPORT_TICKET.requester_wait_time_hours,
+      FCT_SUPPORT_TICKET.time_to_resolve_hours,
+      FCT_SUPPORT_TICKET.customer_wait_time_ratio,
+      FCT_SUPPORT_TICKET.gitlab_issue_or_merge_request, 
+      FCT_SUPPORT_TICKET.gitlab_issue
   FROM
     PROD.COMMON.FCT_SUPPORT_TICKET 
     LEFT JOIN PROD.COMMON.DIM_SUPPORT_TICKET 
@@ -82,12 +82,13 @@ final AS (
     zendesk_data.time_to_resolve_hours,
     zendesk_data.customer_wait_time_ratio,
     zendesk_data.gitlab_issue_or_merge_request, 
-    zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. 
-  FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about?
+    zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. M: This is the URL, not the issue ID
+
+  FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about? M: I'm thinking zendesk_data should be our LEFT most table then we can also view ticketts without issues. 
   LEFT JOIN rpt_issue_data
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
   LEFT JOIN zendesk_data
-    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: need to check this join. Is gitlab_issue the issue_id?
+    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: need to check this join. Is gitlab_issue the issue_id? --M: gitlab_issue is the issue URL. this schema does not have issue_id
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON DATE(zendesk_data.solved_at) = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
