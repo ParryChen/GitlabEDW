@@ -28,6 +28,7 @@ rpt_issue_data AS (
     RESTRICTED_SAFE_COMMON_MART_PRODUCT.upvote_count,
     -- add URL of the issue
   FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
+  -- M: Try out joining this with the above. Reminder you need to update the final CTE to point to only one issue data cte
 
 ),
 
@@ -43,7 +44,7 @@ zendesk_data AS (
       FCT_SUPPORT_TICKET.time_to_resolve_hours,
       FCT_SUPPORT_TICKET.customer_wait_time_ratio,
       FCT_SUPPORT_TICKET.gitlab_issue_or_merge_request, 
-      FCT_SUPPORT_TICKET.gitlab_issue -- make sure the format of this matches the gitlab issue one. If a " needs to be cleaned out, do that tranformation here. (Duo can help), 
+      FCT_SUPPORT_TICKET.gitlab_issue -- M: make sure the format of this matches the gitlab issue one. If a " needs to be cleaned out, do that tranformation here. (Duo can help), 
       -- might help to alias to gitlab_issue_url 
   FROM
     PROD.COMMON.FCT_SUPPORT_TICKET 
@@ -85,13 +86,13 @@ final AS (
     zendesk_data.customer_wait_time_ratio,
     zendesk_data.gitlab_issue_or_merge_request, 
     zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. M: This is the URL, not the issue ID
-    -- add any fields from the V3 that are needed for filtering in Tableau (like tags)
+    -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags)
 
   FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about? M: I'm thinking zendesk_data should be our LEFT most table then we can also view ticketts without issues. 
   LEFT JOIN rpt_issue_data
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
   LEFT JOIN zendesk_data
-    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: switch with the URL field
+    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- M: switch with the URL field
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON DATE(zendesk_data.solved_at) = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
