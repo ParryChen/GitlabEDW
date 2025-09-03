@@ -39,6 +39,8 @@ zendesk_data AS (
       FCT_SUPPORT_TICKET.has_plan,
       FCT_SUPPORT_TICKET.created_at,
       FCT_SUPPORT_TICKET.solved_at,
+      DATE(FCT_SUPPORT_TICKET.solved_at) AS solved_at_date,
+      DATE(FCT_SUPPORT_TICKET.created_at) AS created_at_date
       FCT_SUPPORT_TICKET.is_engineering_involved,
       FCT_SUPPORT_TICKET.requester_wait_time_hours,
       FCT_SUPPORT_TICKET.time_to_resolve_hours,
@@ -85,8 +87,10 @@ final AS (
     zendesk_data.time_to_resolve_hours,
     zendesk_data.customer_wait_time_ratio,
     zendesk_data.gitlab_issue_or_merge_request, 
-    zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. M: This is the URL, not the issue ID
-    -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags)
+    zendesk_data.gitlab_issue, -- A: If this is the same as the issue ID, we don't need this field. M: This is the URL, not the issue ID
+    zendesk_data.solved_at_date,
+    zendesk_data.created_at_date
+    -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags) remember to add comma to line above when adding new columns
     -- flags usually start with `is` `is_solved_last_week`
   FROM zendesk_data 
   LEFT JOIN common_issue_data
@@ -94,9 +98,9 @@ final AS (
   LEFT JOIN rpt_issue_data
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
   LEFT JOIN prod.common.dim_date AS solved_dim_date
-    ON DATE(zendesk_data.solved_at) = solved_dim_date.date_actual
+    ON solved_at_date = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
-    ON DATE(zendesk_data.created_at) = created_dim_date.date_actual
+    ON created_at_date = created_dim_date.date_actual
 
 )
 
