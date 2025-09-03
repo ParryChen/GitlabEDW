@@ -30,7 +30,6 @@ rpt_issue_data AS (
 
 ),
 
-
 zendesk_data AS (
 -- Pulls Zendesk ticket data  
   SELECT
@@ -90,7 +89,7 @@ final AS (
   LEFT JOIN zendesk_data
     ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: need to check this join. Is gitlab_issue the issue_id?
 
-),
+)
 
 SELECT *
 FROM final
