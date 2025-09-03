@@ -30,6 +30,7 @@ ping_instance_users AS (
     umau::FLOAT / corrected_user_count AS umau_ratio
   FROM mart_ping_instance
   WHERE is_internal = FALSE
+    AND is_last_ping_of_month = TRUE
     AND umau IS NOT NULL
     AND (umau > {{ umau_threshold }} OR corrected_user_count > {{ corrected_user_count_threshold }})
 )
