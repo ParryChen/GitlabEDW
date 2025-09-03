@@ -33,7 +33,7 @@ rpt_issue_data AS (
 zendesk_data AS (
 -- Pulls Zendesk ticket data  
   SELECT
-      dim_support_ticket_id,
+      FCT_SUPPORT_TICKET.dim_support_ticket_id,
       has_plan,
       created_at,
       solved_at,
@@ -46,7 +46,7 @@ zendesk_data AS (
   FROM
     PROD.COMMON.FCT_SUPPORT_TICKET 
     LEFT JOIN PROD.COMMON.DIM_SUPPORT_TICKET 
-    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKETS.dim_support_ticket_id
+    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
   WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
 
 ),
@@ -88,6 +88,10 @@ final AS (
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
   LEFT JOIN zendesk_data
     ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: need to check this join. Is gitlab_issue the issue_id?
+  LEFT JOIN prod.common.dim_date AS solved_dim_date
+    ON DATE(zendesk_data.solved_at) = solved_dim_date.date_actual
+  LEFT JOIN prod.common_dim_date AS created_dim_date
+    ON DATE(zendesk_data.created_at) = created_dim_date.date_actual
 
 )
 
