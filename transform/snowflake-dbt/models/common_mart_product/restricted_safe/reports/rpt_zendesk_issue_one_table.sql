@@ -88,11 +88,11 @@ final AS (
     zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. M: This is the URL, not the issue ID
     -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags)
     -- flags usually start with `is` `is_solved_last_week`
-  FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about? M: I'm thinking zendesk_data should be our LEFT most table then we can also view ticketts without issues. 
+  FROM zendesk_data 
+  LEFT JOIN common_issue_data
+    ON zendesk_data.gitlab_issue = common_issue_data.issue_id -- M: switch with the URL field
   LEFT JOIN rpt_issue_data
     ON common_issue_data.issue_id = rpt_issue_data.issue_id
-  LEFT JOIN zendesk_data
-    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- M: switch with the URL field
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON DATE(zendesk_data.solved_at) = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
