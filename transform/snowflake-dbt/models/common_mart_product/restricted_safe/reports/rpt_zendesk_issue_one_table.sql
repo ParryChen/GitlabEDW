@@ -1,21 +1,14 @@
-with zendesk_data AS (
--- Pulls Zendesk ticket data  
-  SELECT
-      dim_support_ticket_id,
-      has_plan,
-      created_at,
-      solved_at,
-      is_engineering_involved,
-      requester_wait_time_hours,
-      time_to_resolve_hours,
-      customer_wait_time_ratio,
-      gitlab_issue_or_merge_request, 
-      gitlab_issue
-  FROM
-    PROD.COMMON.FCT_SUPPORT_TICKET 
-    LEFT JOIN PROD.COMMON.DIM_SUPPORT_TICKET 
-    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKETS.dim_support_ticket_id
-  WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
+with common_issue_data AS (
+
+  SELECT 
+    issue_id,
+    issue_title,
+    issue_url,
+    issue_state,
+    issue_type,
+    severity,
+    priority
+  FROM PROD.COMMON.DIM_ISSUE
 
 ),
 
@@ -37,45 +30,67 @@ rpt_issue_data AS (
 
 ),
 
-common_issue_data AS (
+
+zendesk_data AS (
+-- Pulls Zendesk ticket data  
+  SELECT
+      dim_support_ticket_id,
+      has_plan,
+      created_at,
+      solved_at,
+      is_engineering_involved,
+      requester_wait_time_hours,
+      time_to_resolve_hours,
+      customer_wait_time_ratio,
+      gitlab_issue_or_merge_request, 
+      gitlab_issue
+  FROM
+    PROD.COMMON.FCT_SUPPORT_TICKET 
+    LEFT JOIN PROD.COMMON.DIM_SUPPORT_TICKET 
+    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKETS.dim_support_ticket_id
+  WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
+
+),
+
+final AS (
 
   SELECT 
-    issue_id,
-    issue_title,
-    issue_url,
-    issue_state,
-    issue_type,
-    severity,
-    priority
-  FROM PROD.COMMON.DIM_ISSUE
+    common_issue_data.issue_id,
+    common_issue_data.issue_title,
+    common_issue_data.issue_url,
+    common_issue_data.issue_state,
+    common_issue_data.issue_type,
+    common_issue_data.severity,
+    common_issue_data.priority,
+    -- rpt table fields
+    rpt_issue_data.issue_epic_title,
+    rpt_issue_data.issue_epic_url,
+    rpt_issue_data.issue_status,
+    rpt_issue_data.issue_epic_type,
+    rpt_issue_data.milestone_title,
+    rpt_issue_data.product_group,
+    rpt_issue_data.product_stage,
+    rpt_issue_data.product_category,
+    rpt_issue_data.zendesk_ticket_id_array,
+    rpt_issue_data.upvote_count,
+    -- zendesk fields
+    zendesk_data.dim_support_ticket_id,
+    zendesk_data.has_plan,
+    zendesk_data.created_at,
+    zendesk_data.solved_at,
+    zendesk_data.is_engineering_involved,
+    zendesk_data.requester_wait_time_hours,
+    zendesk_data.time_to_resolve_hours,
+    zendesk_data.customer_wait_time_ratio,
+    zendesk_data.gitlab_issue_or_merge_request, 
+    zendesk_data.gitlab_issue -- A: If this is the same as the issue ID, we don't need this field. 
+  FROM common_issue_data -- A: should this be our LEFT most table or will there be tickets without issues that we want to know about?
+  LEFT JOIN rpt_issue_data
+    ON common_issue_data.issue_id = rpt_issue_data.issue_id
+  LEFT JOIN zendesk_data
+    ON common_issue_data.issue_id = zendesk_data.gitlab_issue -- A: need to check this join. Is gitlab_issue the issue_id?
 
-)
---
+),
 
--- The SQL Melissa already uses as part of the process: ordering issues by ticket count, then using that issue ID to pull the respective issue data
-SELECT
-  tt.tag,
-  COUNT(DISTINCT t.id) AS count,
-  LISTAGG (t.id, ',') WITHIN GROUP (
-    ORDER BY
-      t.id
-  ) AS ticket_ids
-FROM
-  ticket AS t
-  INNER JOIN ticket_tag AS tt 
-  ON t.id = tt.ticket_id
-WHERE
-  t.created_at BETWEEN $start_date
-  AND $end_date
-  AND (
-    tt.tag ILIKE '%_mergerequests_%'
-    OR tt.tag ILIKE '%_issues_%'
-  )
-  AND (
-    tt.tag ILIKE '%gitlab-com%'
-    OR tt.tag ILIKE '%gitlab-org%'
-  )
-GROUP BY
-  tt.tag
-ORDER BY
-  count DESC
+SELECT *
+FROM final
