@@ -173,6 +173,7 @@ final AS (
     prep_crm_account.groove_engagement_status,
     prep_crm_account.groove_inferred_status,
     prep_crm_account.compensation_target_account,
+    prep_crm_account.account_startup_type,
     prep_crm_account.pubsec_type,
 
     --measures (maintain for now to not break reporting)
@@ -252,6 +253,10 @@ final AS (
     prep_crm_account.is_excluded_from_zoom_info_enrich,
     prep_crm_account.is_base_prospect_account,
     prep_crm_account.it_spend,
+
+    --Account Qualification Fields
+    prep_crm_account.is_do_not_do_business_account,
+    prep_crm_account.is_disqualified_account,
 
     --dates
     prep_crm_account.crm_account_created_date,

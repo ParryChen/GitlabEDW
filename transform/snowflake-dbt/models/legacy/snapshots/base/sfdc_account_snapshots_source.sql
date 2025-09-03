@@ -282,6 +282,7 @@ renamed AS (
     ptp_insights__c                                                                   AS ptp_insights,
     ptp_score_value__c                                                                AS ptp_score_value,
     ptp_score__c                                                                      AS ptp_score,
+    startup_type__c                                                                   AS account_startup_type,
 
     -- NF: Added on 20220427 to support EMEA reporting
     key_account__c                                                                    AS is_key_account,
@@ -308,6 +309,10 @@ renamed AS (
     dascoopcomposer__engagement_status__c                                             AS groove_engagement_status,
     dascoopcomposer__groove_notes__c                                                  AS groove_notes,
     dascoopcomposer__inferred_status__c                                               AS groove_inferred_status,
+
+    -- Account Qualification Fields
+    do_not_do_business__c::BOOLEAN                                                    AS is_do_not_do_business_account,
+    disqualified_accounts__c::BOOLEAN                                                 AS is_disqualified_account,
 
     -- metadata
     createdbyid                                                                       AS created_by_id,
