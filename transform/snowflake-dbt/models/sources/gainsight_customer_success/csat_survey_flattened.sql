@@ -7,6 +7,11 @@ WITH source AS (
   FROM {{ source('gainsight_customer_success','sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k') }}
 ),
 
+csat_sheetload AS (
+  SELECT *
+  FROM {{ source('SHEETLOAD','csat_open_text_themes_upload') }}
+),
+
 renamed AS (
 
   SELECT
@@ -41,8 +46,8 @@ renamed AS (
     sq_000579_answers::VARCHAR              AS sq_000579_answers,
     comment_themes::VARCHAR                 AS csat_open_text_themes,
   FROM source
-  left join {{ ref('SHEETLOAD', 'sheetload_csat_open_text_themes_upload_source') }} 
-    ON {{ ref('SHEETLOAD', 'sheetload_csat_open_text_themes_upload_source') }}.gsid = source.gsid
+  left join csat_sheetload 
+    ON csat_sheetload.gsid = source.gsid
 )
 
 SELECT *
