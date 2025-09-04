@@ -53,16 +53,18 @@ most_recent_subscription_version AS (
 subscription_with_deployment_type AS (
 
   SELECT DISTINCT
-    charges.dim_subscription_id,
-    dim_product_detail.product_delivery_type,
-    dim_product_detail.product_deployment_type
-  FROM charges
-  LEFT JOIN dim_product_detail
-    ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
-  LEFT JOIN exclude_charge_ids
-    ON charges.dim_charge_id = exclude_charge_ids.dim_charge_id
-  WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
-    AND exclude_charge_ids.dim_charge_id IS NULL
+      charges.dim_subscription_id,
+      dim_product_detail.product_delivery_type,
+      dim_product_detail.product_deployment_type,
+      MIN(charges.effective_start_date) AS effective_start_date,
+      MAX(charges.effective_end_month) AS effective_end_month
+    FROM charges
+    LEFT JOIN dim_product_detail
+      ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+    WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
+      AND DATEDIFF(day, charges.effective_start_date, charges.effective_end_date) > 1 -- Exclude canceled charges which is usually done by setting the effective start date = effective end date
+      AND dim_product_detail.product_category = 'Base Products' -- remove customers who have a SM subscription and Dedicated Success Services running concurrently
+    {{ dbt_utils.group_by(n = 3) }}
 
 ),
 
@@ -389,6 +391,8 @@ sm_paid_user_metrics AS (
     ON monthly_sm_metrics.dim_subscription_id = subscriptions.dim_subscription_id
   LEFT JOIN subscription_with_deployment_type
     ON monthly_sm_metrics.dim_subscription_id = subscription_with_deployment_type.dim_subscription_id
+      AND subscription_with_deployment_type.effective_start_date <= monthly_sm_metrics.snapshot_month
+      AND subscription_with_deployment_type.effective_end_month > monthly_sm_metrics.snapshot_month
   LEFT JOIN most_recent_subscription_version
     ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
   LEFT JOIN zuora_licenses_per_subscription
