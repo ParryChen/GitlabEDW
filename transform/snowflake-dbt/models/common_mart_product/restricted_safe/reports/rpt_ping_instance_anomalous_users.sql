@@ -13,7 +13,6 @@ Key additions:
 */
 
 {% set corrected_user_count_threshold = 100 %}  
-{% set umau_threshold = 100 %}
 
 {{ simple_cte([
     ('mart_ping_instance', 'mart_ping_instance')
@@ -40,7 +39,7 @@ ping_instance_users_with_history AS (
   WHERE is_internal = FALSE
     AND is_last_ping_of_month = TRUE
     AND umau_value IS NOT NULL
-    AND (umau_value > {{ umau_threshold }} OR corrected_user_count > {{ corrected_user_count_threshold }})
+    AND corrected_user_count > {{ corrected_user_count_threshold }}
 ),
 
 -- UMAU Month-over-Month Growth Analysis
