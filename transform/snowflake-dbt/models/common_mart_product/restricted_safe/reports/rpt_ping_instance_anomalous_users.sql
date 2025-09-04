@@ -4,7 +4,6 @@
     ('mart_ping_instance', 'mart_ping_instance')
 ]) }},
 
--- Base data with enhanced UMAU floor logic and full field referencing
 ping_instance_users_with_history AS (
   SELECT 
     mart_ping_instance.ping_created_date_month,
@@ -22,30 +21,29 @@ ping_instance_users_with_history AS (
     -- Store original UMAU for reference  
     mart_ping_instance.umau_value AS original_umau_value,
     
-    -- ENHANCED UMAU with floor value using Snowflake field referencing
     CASE 
       WHEN mart_ping_instance.umau_value < 0 THEN 0 
       WHEN mart_ping_instance.umau_value = 0 AND corrected_user_count > {{ corrected_user_count_threshold }} THEN 1  -- Floor value approach
       ELSE mart_ping_instance.umau_value 
     END AS umau,
     
-    -- Previous month UMAU using Snowflake field referencing
+    -- Previous month UMAU u
     LAG(umau) OVER (PARTITION BY mart_ping_instance.dim_instance_id ORDER BY mart_ping_instance.ping_created_date_month) AS prev_umau,
     
-    -- UMAU ratio using Snowflake field referencing 
+    -- UMAU ratio 
     umau::FLOAT / corrected_user_count AS umau_ratio,
     
-    -- Flag for tracking floor value application using Snowflake field referencing
+    -- Flag for tracking floor value application
     CASE WHEN mart_ping_instance.umau_value = 0 AND corrected_user_count > {{ corrected_user_count_threshold }} THEN TRUE ELSE FALSE END AS had_zero_umau_floored
     
   FROM mart_ping_instance
   WHERE mart_ping_instance.is_internal = FALSE
     AND mart_ping_instance.is_last_ping_of_month = TRUE
     AND mart_ping_instance.umau_value IS NOT NULL
-    AND corrected_user_count > {{ corrected_user_count_threshold }} 
+    AND corrected_user_count > {{ corrected_user_count_threshold }}  -- Only user count threshold needed now
 ),
 
--- UMAU growth analysis using full Snowflake field referencing
+-- UMAU growth analysis u
 umau_mom_growth_analysis AS (
   SELECT 
     ping_instance_users_with_history.ping_created_date_month,
@@ -61,7 +59,7 @@ umau_mom_growth_analysis AS (
     ping_instance_users_with_history.umau_ratio,
     ping_instance_users_with_history.had_zero_umau_floored,
     
-    -- UMAU growth calculation using Snowflake field referencing
+    -- UMAU growth calculation 
     CASE 
       WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL 
       THEN ((ping_instance_users_with_history.umau - ping_instance_users_with_history.prev_umau) / ping_instance_users_with_history.prev_umau::FLOAT) * 100
@@ -70,7 +68,7 @@ umau_mom_growth_analysis AS (
       ELSE 0
     END as umau_growth_pct,
     
-    -- Log transformation using Snowflake field referencing
+    -- Log transformation 
     LN(
       CASE 
         WHEN ping_instance_users_with_history.prev_umau > 0 AND ping_instance_users_with_history.prev_umau IS NOT NULL 
@@ -84,7 +82,7 @@ umau_mom_growth_analysis AS (
   WHERE ping_instance_users_with_history.prev_umau IS NOT NULL
 ),
 
--- Growth statistics using full field referencing
+-- Growth statistics 
 umau_growth_statistics AS (
   SELECT 
     umau_mom_growth_analysis.ping_created_date_month,
@@ -101,7 +99,7 @@ umau_growth_statistics AS (
   HAVING COUNT(*) >= 50
 ),
 
--- Enhanced ping instance data using full field referencing  
+-- Enhanced ping instance data 
 ping_instance_users AS (
   SELECT 
     umau_mom_growth_analysis.ping_created_date_month,
@@ -123,7 +121,7 @@ ping_instance_users AS (
     umau_growth_statistics.avg_log_umau_growth,
     umau_growth_statistics.stddev_log_umau_growth,
     
-    -- Z-score calculations using Snowflake field referencing
+    -- Z-score calculations 
     CASE 
       WHEN umau_growth_statistics.stddev_umau_growth_pct > 0 
       THEN (umau_mom_growth_analysis.umau_growth_pct - umau_growth_statistics.avg_umau_growth_pct) / umau_growth_statistics.stddev_umau_growth_pct
@@ -141,7 +139,7 @@ ping_instance_users AS (
     ON umau_mom_growth_analysis.ping_created_date_month = umau_growth_statistics.ping_created_date_month
 ),
 
--- Ratio statistics using full field referencing
+-- Ratio statistics 
 ping_statistics AS (
   SELECT 
     ping_instance_users.ping_created_date_month,
@@ -153,7 +151,7 @@ ping_statistics AS (
   GROUP BY ping_instance_users.ping_created_date_month
 ),
 
--- Combined z-scores using full field referencing
+-- Combined z-scores
 z_scores AS (
   SELECT 
     ping_instance_users.ping_created_date_month,
@@ -173,13 +171,13 @@ z_scores AS (
     ping_instance_users.umau_growth_zscore_log,
     ping_instance_users.avg_umau_growth_pct,
     ping_instance_users.stddev_umau_growth_pct,
-    LN(ping_instance_users.umau_ratio + 0.000001) AS log_umau_ratio,  -- Using field reference
+    LN(ping_instance_users.umau_ratio + 0.000001) AS log_umau_ratio, 
     ping_statistics.avg_ratio,
     ping_statistics.stddev_ratio,
     ping_statistics.avg_log_ratio,
     ping_statistics.stddev_log_ratio,
     
-    -- Ratio Z-scores using Snowflake field referencing
+    -- Ratio Z-scores 
     (ping_instance_users.umau_ratio - ping_statistics.avg_ratio) / ping_statistics.stddev_ratio AS z_score_raw,
     (log_umau_ratio - ping_statistics.avg_log_ratio) / ping_statistics.stddev_log_ratio AS z_score_log
     
@@ -188,28 +186,30 @@ z_scores AS (
      ON ping_instance_users.ping_created_date_month = ping_statistics.ping_created_date_month
 ),
 
--- Duplicate detection Option 1: Same user count across installs using full references
+-- Duplicate detection Option 1: Same user count across installs 
 same_user_count_duplicates AS (
   SELECT 
-    z_scores.dim_instance_id, 
-    z_scores.ping_created_date_month
-  FROM z_scores
-  WHERE z_scores.corrected_user_count > 10
-  GROUP BY z_scores.dim_instance_id, z_scores.ping_created_date_month, z_scores.corrected_user_count
-  HAVING COUNT(z_scores.dim_installation_id) > 1
+    mart_ping_instance.dim_instance_id, 
+    mart_ping_instance.ping_created_date_month
+  FROM mart_ping_instance
+  WHERE mart_ping_instance.is_internal = FALSE
+    AND mart_ping_instance.is_last_ping_of_month = TRUE
+  GROUP BY mart_ping_instance.dim_instance_id, mart_ping_instance.ping_created_date_month, mart_ping_instance.instance_user_count
+  HAVING COUNT(mart_ping_instance.dim_installation_id) > 1
 ),
 
--- Duplicate detection Option 2: Multiple installs in general using full references
+-- Duplicate detection Option 2: Multiple installs in general
 multi_install_duplicates AS (
   SELECT 
-    z_scores.dim_instance_id, 
-    z_scores.ping_created_date_month
-  FROM z_scores
-  GROUP BY z_scores.dim_instance_id, z_scores.ping_created_date_month
-  HAVING COUNT(z_scores.dim_installation_id) > 1
+    mart_ping_instance.dim_instance_id, 
+    mart_ping_instance.ping_created_date_month
+  FROM mart_ping_instance
+  WHERE mart_ping_instance.is_internal = FALSE
+    AND mart_ping_instance.is_last_ping_of_month = TRUE
+  GROUP BY mart_ping_instance.dim_instance_id, mart_ping_instance.ping_created_date_month
+  HAVING COUNT(mart_ping_instance.dim_installation_id) > 1
 ),
 
--- Final output with enhanced flags using full Snowflake field references
 final AS (
   SELECT 
     z_scores.ping_created_date_month,
@@ -229,39 +229,37 @@ final AS (
     z_scores.umau_growth_zscore_raw,
     z_scores.umau_growth_zscore_log,
     z_scores.had_zero_umau_floored,
-    
-    -- ENHANCED ANOMALY FLAGS using full Snowflake field referencing
-    
+        
     -- Original flags (now enhanced due to floor approach)
     IFF(z_scores.z_score_log < -5, TRUE, FALSE) AS is_improbable_zscore_umau_ratio_log,
     IFF(ABS(z_scores.umau_growth_zscore_log) > 3, TRUE, FALSE) AS is_anomalous_umau_growth_zscore,
     IFF(z_scores.umau_growth_zscore_log > 3, TRUE, FALSE) AS is_extreme_umau_growth_spike,
     IFF(z_scores.umau_growth_zscore_log < -3, TRUE, FALSE) AS is_extreme_umau_growth_crash,
     
-    -- Zero engagement flags using full Snowflake field referencing
+    -- Zero engagement flags 
     IFF(z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000, TRUE, FALSE) AS is_mega_zero_engagement,
     IFF(z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000, TRUE, FALSE) AS is_enterprise_zero_engagement,
     IFF(z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 10000, TRUE, FALSE) AS is_large_zero_engagement,
     IFF(z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 1000, TRUE, FALSE) AS is_small_zero_engagement,
     
-    -- Low engagement flags using full Snowflake field referencing  
+    -- Low engagement flags
     IFF(z_scores.umau_ratio <= 0.00001, TRUE, FALSE) AS is_minimal_ratio_anomaly,
     IFF(z_scores.z_score_log < -3, TRUE, FALSE) AS is_low_ratio_zscore,
     IFF(z_scores.z_score_log < -2, TRUE, FALSE) AS is_moderate_ratio_zscore,
     
-    -- Size-based minimal engagement using full field referencing
+    -- Size-based minimal engagement 
     IFF(z_scores.corrected_user_count >= 100000 AND z_scores.umau_ratio < 0.001, TRUE, FALSE) AS is_mega_minimal_engagement,
     IFF(z_scores.corrected_user_count >= 50000 AND z_scores.umau_ratio < 0.005, TRUE, FALSE) AS is_enterprise_minimal_engagement,
     IFF(z_scores.corrected_user_count >= 10000 AND z_scores.umau_ratio < 0.01, TRUE, FALSE) AS is_large_minimal_engagement,
     
-    -- Advanced pattern detection using full field referencing
+    -- Advanced pattern detection 
     IFF(
       z_scores.corrected_user_count >= 20000 AND 
       z_scores.umau <= 10, -- Massive user base but single-digit UMAU
       TRUE, FALSE
     ) AS is_impossible_scale_mismatch,
     
-    -- Combined confidence levels using full Snowflake field referencing
+    -- Combined confidence levels 
     IFF(
       (z_scores.z_score_log < -5) OR 
       (ABS(z_scores.umau_growth_zscore_log) > 3) OR
@@ -284,7 +282,7 @@ final AS (
       TRUE, FALSE
     ) AS is_low_confidence_anomaly,
     
-    -- Classification using full Snowflake field referencing
+    -- Classification 
     CASE 
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 'CRITICAL: Mega Zero Engagement'
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 'HIGH: Enterprise Zero Engagement'
@@ -297,7 +295,7 @@ final AS (
       ELSE 'NORMAL: Standard Pattern'
     END as classification,
     
-    -- Risk scoring using full Snowflake field referencing
+    -- Risk scoring 
     CASE
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 100
       WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 95
@@ -314,7 +312,7 @@ final AS (
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
     IFF(multi_install_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_multiple_installs,
     
-    -- Context fields using full Snowflake field referencing
+    -- Context fields
     z_scores.avg_umau_growth_pct AS monthly_population_avg_umau_growth,
     z_scores.stddev_umau_growth_pct AS monthly_population_stddev_umau_growth
     
