@@ -42,7 +42,7 @@ ping_instance_users_with_history AS (
   WHERE mart_ping_instance.is_internal = FALSE
     AND mart_ping_instance.is_last_ping_of_month = TRUE
     AND mart_ping_instance.umau_value IS NOT NULL
-    AND corrected_user_count > {{ corrected_user_count_threshold }}  -- Only user count threshold needed now
+    AND corrected_user_count > {{ corrected_user_count_threshold }} 
 ),
 
 -- UMAU growth analysis using full Snowflake field referencing
