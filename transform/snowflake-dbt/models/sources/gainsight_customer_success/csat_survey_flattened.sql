@@ -38,8 +38,11 @@ renamed AS (
     person_id::VARCHAR                      AS person_id,
     sq_000576_value::VARCHAR                AS sq_000576_value,
     saa_0002360_sq_000579_value::NUMBER     AS saa_0002360_sq_000579_value,
-    sq_000579_answers::VARCHAR              AS sq_000579_answers
+    sq_000579_answers::VARCHAR              AS sq_000579_answers,
+    comment_themes::VARCHAR                 AS csat_open_text_themes,
   FROM source
+  left join {{ ref('SHEETLOAD', 'sheetload_csat_open_text_themes_upload_source') }} 
+    ON {{ ref('SHEETLOAD', 'sheetload_csat_open_text_themes_upload_source') }}.gsid = source.gsid
 )
 
 SELECT *
