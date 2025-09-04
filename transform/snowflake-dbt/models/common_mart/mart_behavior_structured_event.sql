@@ -54,6 +54,7 @@ structured_behavior AS (
     page_url_host_path,
     page_url_host,
     dim_behavior_browser_sk,
+    dim_behavior_website_page_sk,
     dim_plan_sk,
     user_region,
     user_region_name,
@@ -168,6 +169,7 @@ report AS (
     plan.plan_name,
     plan.plan_name_modified,
     structured_behavior.dim_behavior_referrer_page_sk,
+    structured_behavior.dim_behavior_website_page_sk,
     installation.is_internal AS is_internal_installation
   FROM structured_behavior
   LEFT JOIN event
