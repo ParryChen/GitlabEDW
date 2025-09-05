@@ -89,7 +89,7 @@ structured_behavior AS (
       AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
       AND behavior_at <= (SELECT DATEADD(MONTH, 1, MAX({{ var('incremental_backfill_date', 'behavior_at') }})) FROM {{ this }})
 
-  {% else %}
+    {% else %}
       -- This will cover the first creation of the table or a full refresh and requires that the table be backfilled
       AND behavior_at > DATEADD('day', -30, CURRENT_DATE())
 
@@ -101,7 +101,7 @@ report AS (
   SELECT
     structured_behavior.behavior_structured_event_pk,
     structured_behavior.behavior_at,
-    dates.date_actual AS behavior_date,
+    dates.date_actual        AS behavior_date,
     structured_behavior.app_id,
     installation.dim_installation_id,
     structured_behavior.deployment_type,
