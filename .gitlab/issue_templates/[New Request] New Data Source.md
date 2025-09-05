@@ -83,10 +83,10 @@ use contact the Data Engineer assigned below for confirmation.
     - [ ] Privacy (Lead Legal Counsel - Privacy)
     - [ ] Not applicable - this data source is already extracted and it concerns extending the current pipeline
 * [ ] If it is indicated that the data source contains Personal Data and the data is intended to be extracted, work with our Legal Privacy team to obtain approval:
-    - [ ] Legal Privacy (@emccrann).
+    - [ ] Legal Privacy (`@emccrann`).
 * [ ] Will the Personal Data to be extracted include "sensitive Personal Data," which is data related to race/ethnicity, health or medical details, biometric or genetic data, religion, political affiliation or philosophy, sexual orientation, criminal offenses, citizenship/immigraion, or trade unions. Sensitive Personal Data may be prohibited from being processed under certain privacy legislation. If checked, the following approvals are required:
-    - [ ] Legal Privacy (@emccrann)
-    - [ ] People Operations, if sensitive Personal Data is related to Team Members (@mpatel8).
+    - [ ] Legal Privacy (`@emccrann`)
+    - [ ] People Operations, if sensitive Personal Data is related to Team Members (-------).
 * [ ] If this requrest is related to ****Workday**, look in the [handbook](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#fivetranworkday---change-management) for additional steps to perform. 
  
 **Admin**
