@@ -577,7 +577,7 @@ combined_models AS (
 
     --Touchpoint Dimensions
     consolidated_attribution_touchpoints.event_snapshot_type,
-    -- Campaign Dimensions 
+    --Campaign Dimensions 
     campaigns.campaign_name,
     campaigns.campaign_status,
     campaigns.campaign_description,
@@ -754,7 +754,7 @@ final AS (
     campaigns.future_event_flag,
     campaigns.series_campaign_id,
     campaigns.series_campaign_name,
-  -- Opportunity dimensions
+  --Opportunity dimensions
     opportunity_snapshot_base.snapshot_stage_name,
     opportunity_snapshot_base.live_stage_name,
     opportunity_snapshot_base.opportunity_stage_progression,
@@ -848,29 +848,5 @@ final AS (
 )
 
 
-SELECT
-*
---  opportunity_campaign_snapshot_base.*,
-
-
-
-    -- aggregated_opportunity_influenced_performance.dim_crm_account_id as agg_o,
-    -- aggregated_opportunity_influenced_performance.is_mgp_opportunity,
--- 
-    -- aggregated_opportunity_influenced_performance.event_snapshot_type as agg_es,
-    -- aggregated_opportunity_influenced_performance.marketing_generated_pipeline
-
-
-FROM 
--- aggregated_opportunity_influenced_performance
--- opportunity_campaign_snapshot_base
-final
--- ;
--- opportunity_snapshot_base
-
--- opportunity_campaign_snapshot_base
---     LEFT JOIN aggregated_opportunity_influenced_performance 
---     ON opportunity_campaign_snapshot_base.dim_crm_opportunity_id = aggregated_opportunity_influenced_performance.dim_crm_opportunity_id
---     AND opportunity_campaign_snapshot_base.dim_campaign_id = aggregated_opportunity_influenced_performance.dim_campaign_id
---     AND opportunity_campaign_snapshot_base.true_event_date = aggregated_opportunity_influenced_performance.true_event_date 
---     AND opportunity_campaign_snapshot_base.snapshot_date = aggregated_opportunity_influenced_performance.opportunity_snapshot_date  
+SELECT *
+FROM final
