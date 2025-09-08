@@ -99,7 +99,7 @@ country_codes AS (
     SELECT DISTINCT
       id,
       trachier__primary_master_account__c,
-      lam_dev_count__c AS child_account_lam_dev_count,
+      lam_dev_count__c                                                              AS child_account_lam_dev_count,
       MAX(lam_dev_count__c) OVER (PARTITION BY trachier__primary_master_account__c) AS parent_account_lam_dev_count
     FROM account
     GROUP BY 1,2,3
@@ -112,11 +112,11 @@ country_codes AS (
       SUM(CASE WHEN fiscal_year = '2025' THEN arr END) AS fy25_atr,
       SUM(CASE WHEN fiscal_year = '2026' THEN arr END) AS fy26_atr,
       SUM(CASE WHEN fiscal_year = '2027' THEN arr END) AS fy27_atr,
-      SUM(CASE WHEN fiscal_year=2026 AND fiscal_quarter_name_fy = 'FY26-Q4' THEN arr ELSE 0 END) AS fy26_q4_atr,
-      COUNT(DISTINCT CASE WHEN fiscal_year = '2025' THEN subscription_name END) AS fy25_sub_atr,
-      COUNT(DISTINCT CASE WHEN fiscal_year = '2026' THEN subscription_name END) AS fy26_sub_atr,
+      SUM(CASE WHEN fiscal_year=2026 AND fiscal_quarter_name_fy = 'FY26-Q4' THEN arr ELSE 0 END)                       AS fy26_q4_atr,
+      COUNT(DISTINCT CASE WHEN fiscal_year = '2025' THEN subscription_name END)                                        AS fy25_sub_atr,
+      COUNT(DISTINCT CASE WHEN fiscal_year = '2026' THEN subscription_name END)                                        AS fy26_sub_atr,
       COUNT(DISTINCT CASE WHEN fiscal_year = '2026' AND fiscal_quarter_name_fy = 'FY26-Q4' THEN subscription_name END) AS fy26_q4_sub_atr,
-      COUNT(DISTINCT CASE WHEN fiscal_year = '2027' THEN subscription_name END) AS fy27_sub_atr
+      COUNT(DISTINCT CASE WHEN fiscal_year = '2027' THEN subscription_name END)                                        AS fy27_sub_atr
     FROM fct_available_to_renew
     WHERE arr != 0
     GROUP BY 1
@@ -125,12 +125,12 @@ country_codes AS (
 
     SELECT
       dim_crm_account_id,
-      SUM(fy24_atr) AS fy24_atr,
-      SUM(fy25_atr) AS fy25_atr,
-      SUM(fy26_atr) AS fy26_atr,
-      SUM(fy27_atr + fy26_q4_atr) AS fy27_atr,
-      SUM(fy25_sub_atr) AS fy25_sub_atr,
-      SUM(fy26_sub_atr) AS fy26_sub_atr,
+      SUM(fy24_atr)                       AS fy24_atr,
+      SUM(fy25_atr)                       AS fy25_atr,
+      SUM(fy26_atr)                       AS fy26_atr,
+      SUM(fy27_atr + fy26_q4_atr)         AS fy27_atr,
+      SUM(fy25_sub_atr)                   AS fy25_sub_atr,
+      SUM(fy26_sub_atr)                   AS fy26_sub_atr,
       SUM(fy27_sub_atr + fy26_q4_sub_atr) AS fy27_sub_atr,
     FROM atr_base
     GROUP BY 1
@@ -182,7 +182,9 @@ country_codes AS (
     LEFT JOIN rpt_product_usage_health_score
       ON mart_arr.dim_subscription_id = rpt_product_usage_health_score.dim_subscription_id
     WHERE arr_month = DATE('2024-10-01')
-    {{ dbt_utils.group_by(n=10)}}
+    
+    -- keeping GROUP BY ALL with gitlab_version calculation and referencing it in the case statements
+    GROUP BY ALL
 
 ), version_17_2_seat_count_cte_2 AS (
 
@@ -293,7 +295,7 @@ country_codes AS (
       SUM(CASE WHEN fiscal_year = 2024 THEN arr END)      AS fy24_arr,
       SUM(CASE WHEN fiscal_year = 2025 THEN arr END)      AS fy25_arr,
       SUM(CASE WHEN fiscal_year = 2026 THEN arr END)      AS fy26_arr,
-      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)      AS cur_arr,
+      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END) AS cur_arr,
 
       SUM(CASE WHEN fiscal_year = 2022 AND is_arpu = TRUE THEN quantity END)      AS fy22_seats,
       SUM(CASE WHEN fiscal_year = 2023 AND is_arpu = TRUE THEN quantity END)      AS fy23_seats,
@@ -303,11 +305,11 @@ country_codes AS (
       SUM(CASE WHEN arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) AND is_arpu = TRUE THEN quantity END) AS cur_seats,
 
       -- for 2YCAGR calc
-      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -13, CURRENT_DATE())) THEN arr END)      AS py_cur_arr,
-      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -25, CURRENT_DATE())) THEN arr END)      AS py2_cur_arr,
+      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -13, CURRENT_DATE())) THEN arr END) AS py_cur_arr,
+      SUM(CASE WHEN arr_month =  DATE_TRUNC('month', DATEADD(month, -25, CURRENT_DATE())) THEN arr END) AS py2_cur_arr,
 
-      SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END) AS cur_ultimate_arr,
-      SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END) AS cur_premium_arr,
+      SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)     AS cur_ultimate_arr,
+      SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN arr END)      AS cur_premium_arr,
       SUM(CASE WHEN LOWER(product_tier_name) LIKE '%ultimate' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_ultimate_seats,
       SUM(CASE WHEN LOWER(product_tier_name) LIKE '%premium%' AND arr_month = DATE_TRUNC('month', DATEADD('month', -1, CURRENT_DATE())) THEN quantity END) AS cur_premium_seats
 
@@ -317,8 +319,8 @@ country_codes AS (
 ), combined_historic_scores AS (
 
     SELECT
-      COALESCE(prep_ptpt_scores_by_user.dim_marketing_contact_id, prep_ptpf_scores_by_user.dim_marketing_contact_id, prep_ptpt_scores_by_user.dim_marketing_contact_id) as dim_marketing_contact_id_combined,
-      COALESCE(prep_ptpt_scores_by_user.score_date, prep_ptpf_scores_by_user.score_date, prep_ptpl_scores_by_user.score_date) as score_date_combined,
+      COALESCE(prep_ptpt_scores_by_user.dim_marketing_contact_id, prep_ptpf_scores_by_user.dim_marketing_contact_id, prep_ptpt_scores_by_user.dim_marketing_contact_id) AS dim_marketing_contact_id_combined,
+      COALESCE(prep_ptpt_scores_by_user.score_date, prep_ptpf_scores_by_user.score_date, prep_ptpl_scores_by_user.score_date) AS score_date_combined,
 
     /*
     -- Logic is as follows:
@@ -329,13 +331,13 @@ country_codes AS (
     */
 
       prep_ptpt_scores_by_user.score_group as latest_ptpt,
-      COALESCE(prep_ptpf_scores_by_user.score_group, LAG(prep_ptpf_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) as latest_ptpf,
-      COALESCE(prep_ptpl_scores_by_user.score_group, LAG(prep_ptpl_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) as latest_ptpl,
+      COALESCE(prep_ptpf_scores_by_user.score_group, LAG(prep_ptpf_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) AS latest_ptpf,
+      COALESCE(prep_ptpl_scores_by_user.score_group, LAG(prep_ptpl_scores_by_user.score_group, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) AS latest_ptpl,
       prep_ptpf_scores_by_user.score_group as ptpf_score_group,
       prep_ptpl_scores_by_user.score_group as ptpl_score_group,
-      COALESCE(prep_ptpt_scores_by_user.score_date, LAG(prep_ptpt_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))  as latest_ptpt_score_date,
-      COALESCE(prep_ptpf_scores_by_user.score_date, LAG(prep_ptpf_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) as latest_ptpf_score_date,
-      COALESCE(prep_ptpl_scores_by_user.score_date, LAG(prep_ptpl_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined)) as latest_ptpl_score_date,
+      COALESCE(prep_ptpt_scores_by_user.score_date, LAG(prep_ptpt_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpt_score_date,
+      COALESCE(prep_ptpf_scores_by_user.score_date, LAG(prep_ptpf_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpf_score_date,
+      COALESCE(prep_ptpl_scores_by_user.score_date, LAG(prep_ptpl_scores_by_user.score_date, 1,NULL) IGNORE NULLS OVER (PARTITION BY dim_marketing_contact_id_combined ORDER BY score_date_combined))   AS latest_ptpl_score_date,
 
 
       --Create Logic for which score source to use
