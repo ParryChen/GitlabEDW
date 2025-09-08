@@ -43,7 +43,7 @@ ticket_comments_with_roles AS (
     ticket_comments.is_public,
     ticket_comments.comment_submission_channel,
 
-    -- Improved agent classification logic (from your existing prep_support_ticket_reply_metrics)
+    -- Agent classification logic 
     CASE
       -- All GitLab Support Organization users are considered agents
       WHEN user_source.organization_id = 28655938 THEN 'gitlab_agent'
@@ -64,7 +64,7 @@ ticket_comments_with_roles AS (
   FROM ticket_comments
   INNER JOIN ticket_source ON ticket_comments.dim_support_ticket_id = ticket_source.ticket_id
   LEFT JOIN user_source ON ticket_comments.dim_support_user_id = user_source.user_id
-  WHERE ticket_comments.is_public = TRUE  -- Only public comments count for FRT
+  WHERE ticket_comments.is_public = TRUE  -- Only public comments count for first reply time
 ),
 
 -- Filter for legitimate agent responses
@@ -113,7 +113,8 @@ priority_at_first_reply AS (
     first_reply_timestamps.dim_support_ticket_id,
     ticket_source.ticket_priority AS ticket_priority_at_first_reply
   FROM first_reply_timestamps
-  INNER JOIN ticket_source AS ticket_source ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
+  INNER JOIN ticket_source 
+    ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
 ),
 
 satisfaction_ratings AS (
