@@ -701,7 +701,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_plan_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -710,7 +710,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_create_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -719,7 +719,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_verify_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -728,7 +728,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_package_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -737,7 +737,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_monitor_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -746,7 +746,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_analytics_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -755,7 +755,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_secure_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -764,7 +764,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_govern_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -773,7 +773,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_deploy_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
@@ -782,7 +782,7 @@ SELECT
         ELSE
             ROW_NUMBER() OVER (
                 PARTITION BY
-                    flattened_metrics.dim_crm_account_id,
+                    dim_subscription.dim_subscription_id_original,
                     CASE WHEN stage_foundations_28days_features > 0 THEN 1 END
                 ORDER BY flattened_metrics.snapshot_month
             )
