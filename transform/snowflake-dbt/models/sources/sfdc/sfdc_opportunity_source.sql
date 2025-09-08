@@ -132,6 +132,8 @@ renamed AS (
     comp_new_logo_override,
     is_pipeline_created_eligible,
     next_steps,
+    next_steps_date,
+    next_steps_history,
     auto_renewal_status,
     qsr_notes,
     qsr_status,
@@ -139,7 +141,9 @@ renamed AS (
     renewal_risk_category,
     renewal_swing_arr,
     renewal_manager,
+    renewal_manager_notes,
     renewal_forecast_health,
+    engagement_manager,
     startup_type,
     potential_seat_count,
 
