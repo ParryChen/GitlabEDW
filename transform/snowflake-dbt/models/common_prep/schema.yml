@@ -4975,6 +4975,10 @@ models:
           combination_of_columns:
             - email
 
-    
+  - name: prep_support_ticket_timestamps
+    description: This model calculates support ticket metrics including when a ticket was first solved and when the first reply happened.
+
+  - name: prep_support_ticket_durations
+    description: This model calculates support ticket duration metrics including resolution time and wait times.
 
 
