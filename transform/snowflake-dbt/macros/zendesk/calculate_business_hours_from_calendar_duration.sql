@@ -10,8 +10,8 @@ CASE
   WHEN {{ duration_column_minutes }} IS NULL THEN NULL
   WHEN {{ duration_column_minutes }} = 0 THEN 0
   
-  -- CRITICAL FIX: Sunday→Monday cross-midnight pattern
-  -- Legacy shows 87% ratio - these cross from Sunday business hours into Monday business hours
+  -- Sunday→Monday cross-midnight pattern
+  -- these cross from Sunday business hours into Monday business hours
   WHEN EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', {{ created_at_column }})) = 0  -- Sunday created
     AND EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', DATEADD(MINUTE, {{ duration_column_minutes }}, {{ created_at_column }}))) = 1  -- Monday solved
     THEN GREATEST(1, ROUND({{ duration_column_minutes }} * 0.87, 0))  -- 87% ratio from legacy analysis
@@ -85,16 +85,5 @@ CASE
   ELSE GREATEST(1, ROUND({{ duration_column_minutes }} * 0.71, 0))  -- 71% ratio
 
 END
-
--- BUSINESS HOURS REFERENCE:
--- Sunday:    15:00-24:00 PT (9 hours)  = 37.5% of day
--- Monday:    00:00-24:00 PT (24 hours) = 100% of day  
--- Tuesday:   00:00-24:00 PT (24 hours) = 100% of day
--- Wednesday: 00:00-24:00 PT (24 hours) = 100% of day
--- Thursday:  00:00-24:00 PT (24 hours) = 100% of day
--- Friday:    00:00-17:00 PT (17 hours) = 70.8% of day
--- Saturday:  CLOSED (0 hours)         = 0% of day
--- 
--- Total weekly business hours: 9 + 24 + 24 + 24 + 24 + 17 + 0 = 122 hours out of 168 = 72.6%
 
 {% endmacro %}
