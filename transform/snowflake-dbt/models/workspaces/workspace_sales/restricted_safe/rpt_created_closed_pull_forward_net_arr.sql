@@ -14,7 +14,7 @@ weekly_totals AS (
     dim_date.current_week_of_fiscal_quarter_normalised,
     opp.close_fiscal_quarter_name,
     bucketing.bucket,
-    DATEDIFF(QUARTER, dim_date.current_first_day_of_fiscal_quarter, opp.close_fiscal_quarter_date) AS relative_quarter,
+    DATEDIFF('quarter', dim_date.current_first_day_of_fiscal_quarter, opp.close_fiscal_quarter_date) AS relative_quarter,
     SUM(bookings) AS total_created_closed
 
   FROM rpt_forecast_bookings_bucketing AS bucketing
@@ -27,9 +27,9 @@ weekly_totals AS (
       AND opp.fpa_master_bookings_flag = TRUE
       AND
       (
-          opp.close_fiscal_quarter_date <= dim_date.current_first_day_of_fiscal_quarter
-          AND
-          opp.close_fiscal_quarter_date >= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
+        opp.close_fiscal_quarter_date <= dim_date.current_first_day_of_fiscal_quarter
+        AND
+        opp.close_fiscal_quarter_date >= DATEADD('quarter', -5, dim_date.current_first_day_of_fiscal_quarter)
       )
       AND COALESCE(opp.reason_for_loss, 'null') != 'Merged into another opportunity'
       AND (opp.order_type LIKE '%1%' OR opp.order_type LIKE '%2%' OR opp.order_type LIKE '%3%')
