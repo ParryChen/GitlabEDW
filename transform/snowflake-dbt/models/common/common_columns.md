@@ -2599,13 +2599,6 @@ Provides a human-readable name corresponding to the trial_type. This field trans
 
 {% enddocs %}
 
-{% docs dim_trial_latest_sk %}
-
-The surrogate key of `dim_trial_latest` model. Currently identified by hashing the `order_snapshot_id` field that is being sourced from Snapshotted Orders model.
-
-{% enddocs %}
-
-
 {% docs dim_package_sk %}
 
 The surrogate key of `dim_package` model. Currently identified by hashing the `package_id` field.
@@ -8239,6 +8232,13 @@ Boolean flag indicating if the account is a JiHu account.
 
 {% enddocs %}
 
+{% docs account_startup_type %}
+
+Indicates what type of startup Account (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL00000001c1/view)
+
+{% enddocs %}
+
 {% docs admin_manual_source_number_of_employees %}
 
 Based on `admin_manual_source_number_of_employees` from SFDC Account Object
@@ -11530,6 +11530,12 @@ Boolean flag indicating if the opportunity has any qualifying MPP touchpoints
 Normalized MPP attribution weight for the touchpoint. For qualifying MPP touchpoints,
 this represents the touchpoint's share of credit (sums to 1.0 per opportunity).
 Non-MPP touchpoints have a weight of 0.
+
+{% enddocs %}
+
+{% docs customer_id %}
+
+For GitLab.com trials, a customer record is always created. For Self-Managed (SM) trials, however, no customer record is created. In those cases, the email address serves as the identifier, and the database enforces a uniqueness constraint on it
 
 {% enddocs %}
 
