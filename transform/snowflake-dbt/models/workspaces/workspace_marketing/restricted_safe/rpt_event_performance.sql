@@ -835,9 +835,10 @@ final AS (
 
     LEFT JOIN aggregated_opportunity_influenced_performance 
     ON opportunity_campaign_snapshot_base.dim_crm_opportunity_id = aggregated_opportunity_influenced_performance.dim_crm_opportunity_id
-    AND opportunity_campaign_snapshot_base.dim_campaign_id = aggregated_opportunity_influenced_performance.dim_campaign_id
-    AND opportunity_campaign_snapshot_base.true_event_date = aggregated_opportunity_influenced_performance.true_event_date 
-    AND opportunity_campaign_snapshot_base.snapshot_date = aggregated_opportunity_influenced_performance.opportunity_snapshot_date  
+    AND opportunity_campaign_snapshot_base.dim_campaign_id       = aggregated_opportunity_influenced_performance.dim_campaign_id
+    AND opportunity_campaign_snapshot_base.true_event_date       = aggregated_opportunity_influenced_performance.true_event_date 
+    AND opportunity_campaign_snapshot_base.snapshot_date         = aggregated_opportunity_influenced_performance.opportunity_snapshot_date
+    AND opportunity_campaign_snapshot_base.event_snapshot_type   = aggregated_opportunity_influenced_performance.event_snapshot_type
 
     LEFT JOIN mart_crm_account
     ON opportunity_campaign_snapshot_base.dim_crm_account_id = mart_crm_account.dim_crm_account_id
