@@ -149,6 +149,7 @@ final AS (
     dim_crm_account.groove_engagement_status,
     dim_crm_account.groove_inferred_status,
     dim_crm_account.compensation_target_account,
+    dim_crm_account.account_startup_type,
 
     --D&B Fields
     dim_crm_account.dnb_match_confidence_score,
@@ -242,6 +243,10 @@ final AS (
     dim_crm_account.is_zi_circle_ci_present,
     dim_crm_account.is_zi_bit_bucket_present,
     dim_crm_account.is_base_prospect_account,
+
+    --Account Qualification Fields
+    dim_crm_account.is_do_not_do_business_account,
+    dim_crm_account.is_disqualified_account,
 
     --dates
     dim_crm_account.crm_account_created_date,
