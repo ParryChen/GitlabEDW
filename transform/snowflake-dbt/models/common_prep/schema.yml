@@ -4976,9 +4976,21 @@ models:
             - email
 
   - name: prep_support_ticket_timestamps
-    description: This model calculates support ticket metrics including when a ticket was first solved and when the first reply happened.
+    description: '{{ doc("prep_support_ticket_timestamps") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
 
   - name: prep_support_ticket_durations
-    description: This model calculates support ticket duration metrics including resolution time and wait times.
+    description: '{{ doc("prep_support_ticket_durations") }}'
+    columns:
+      - name: dim_support_ticket_id
+        description: '{{ doc("dim_support_ticket_id") }}'
+        data_tests:
+          - not_null
+          - unique
 
 
