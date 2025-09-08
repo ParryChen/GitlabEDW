@@ -75,4 +75,3 @@ joined AS (
 
 SELECT *
 FROM joined
-LIMIT 1000
