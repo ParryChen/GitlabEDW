@@ -143,8 +143,7 @@ final AS (
     resolution_timestamps.first_solved_at,
     resolution_timestamps.last_solved_at,
     resolution_timestamps.last_closed_at,
-    -- Default to first_solved_at for backward compatibility
-    resolution_timestamps.first_solved_at  AS solved_at,
+    resolution_timestamps.last_solved_at  AS solved_at,
 
     -- Assignment timestamps
     assignment_timestamps.initially_assigned_at,

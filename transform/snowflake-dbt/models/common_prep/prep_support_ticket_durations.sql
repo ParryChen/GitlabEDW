@@ -183,7 +183,12 @@ final AS (
       COALESCE(resolution_times.time_to_first_resolution_minutes, 0) > 0,
       ROUND(COALESCE(wait_durations.customer_wait_time_minutes, 0)::FLOAT / resolution_times.time_to_first_resolution_minutes, 2),
       NULL
-    )                                                                        AS customer_wait_time_ratio,
+    )                                                                        AS customer_wait_time_ratio_first_resolution,
+    IFF(
+      COALESCE(resolution_times.time_to_last_resolution_minutes, 0) > 0,
+      ROUND(COALESCE(wait_durations.customer_wait_time_minutes, 0)::FLOAT / resolution_times.time_to_last_resolution_minutes, 2),
+      NULL
+    )                                                                        AS customer_wait_time_ratio_last_resolution,
 
     -- Operational metrics
     COALESCE(reopen_counts.reopens, 0)                                       AS reopens,
