@@ -105,6 +105,8 @@
       gitlab_dotcom_epics_dedupe_source.relative_position::NUMBER                            AS relative_position,
       gitlab_dotcom_epics_dedupe_source.start_date_sourcing_epic_id::NUMBER                  AS start_date_sourcing_epic_id,
       gitlab_dotcom_epics_dedupe_source.confidential::BOOLEAN                                AS is_confidential,
+      gitlab_dotcom_epics_dedupe_source.issue_id::NUMBER                                     AS issue_id,
+      gitlab_dotcom_epics_dedupe_source.work_item_parent_link_id::NUMBER                     AS work_item_parent_link_id,
       namespace_prep.namespace_is_internal                                                   AS is_internal_epic,
       {{ map_state_id('gitlab_dotcom_epics_dedupe_source.state_id') }}                       AS epic_state,
       LENGTH(gitlab_dotcom_epics_dedupe_source.title)::NUMBER                                AS epic_title_length,

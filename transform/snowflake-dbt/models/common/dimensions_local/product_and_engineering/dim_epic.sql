@@ -44,6 +44,8 @@ WITH prep_epic AS (
       relative_position,
       start_date_sourcing_epic_id,
       is_confidential,
+      issue_id,
+      work_item_parent_link_id,
       is_internal_epic,
       epic_state,
       epic_title_length,
