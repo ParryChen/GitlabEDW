@@ -51,7 +51,8 @@ duo_workflow_events AS (
     -- Token usage metrics
     PARSE_JSON(contexts):data[0]:data:extra:input_tokens AS input_tokens,
     PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS output_tokens, 
-    PARSE_JSON(contexts):data[0]:data:extra:input_tokens + PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS total_tokens
+    PARSE_JSON(contexts):data[0]:data:extra:input_tokens + PARSE_JSON(contexts):data[0]:data:extra:output_tokens AS total_tokens,
+    IFF(se_property LIKE "CancelledError('Terminated workflow%", "CancelledError('Terminated workflow')", se_property) AS failure_reason_prep
   FROM mart_behavior_structured_event
 WHERE 
   event_value IS NOT NULL
@@ -279,7 +280,30 @@ workflow_actions AS ( -- Grouping metrics for workflows
     MAX(IFF(m.event_action = 'pause_duo_workflow', TRUE, FALSE)) AS has_flow_pause,
     MAX(IFF(m.event_action = 'retry_request_duo_workflow', TRUE, FALSE)) AS has_flow_retry,
     MAX(IFF(m.event_action = 'tokens_per_user_request_prompt', TRUE, FALSE)) AS has_token_usage,
-    MAX(IFF(m.event_action = 'message_duo_workflow', TRUE, FALSE)) AS has_flow_message
+    MAX(IFF(m.event_action = 'message_duo_workflow', TRUE, FALSE)) AS has_flow_message,
+    -- Error status classification following engineering query logic from https://session-error-rates-dashboard-87d159.gitlab.io/ exactly
+    ARRAY_AGG(CASE WHEN event_name = 'duo_workflow_tool_failure' OR event_name = 'request_duo_workflow_failure' THEN property END) AS failure_reason,
+    CASE 
+      WHEN MAX(IFF(m.event_action = 'cleanup_stuck_agent_platform_session', 1, 0)) >= 1 
+        THEN 'Cleaned up'
+      WHEN COUNT(DISTINCT m.event_action) >= 2 
+        AND MAX(IFF(m.event_action = 'duo_workflow_tool_failure', 1, 0)) >= 1 
+        AND MAX(IFF(m.event_action = 'request_duo_workflow_failure', 1, 0)) = 0 
+        THEN 'Tool failure'
+      WHEN COUNT(DISTINCT m.event_action) >= 2 
+        AND MAX(IFF(m.event_action = 'request_duo_workflow_success', 1, 0)) >= 1 
+        THEN 'No errors'
+      WHEN COUNT(DISTINCT m.event_action) >= 2 
+        AND MAX(IFF(m.event_action = 'request_duo_workflow_aborted', 1, 0)) >= 1 
+        THEN 'Aborted'
+      WHEN COUNT(DISTINCT m.event_action) >= 2 
+        AND MAX(IFF(m.workflow_cancelled_by_user, 1, 0)) >= 1 
+        THEN 'Stopped'
+      WHEN COUNT(DISTINCT m.event_action) >= 2 
+        AND MAX(IFF(m.event_action = 'request_duo_workflow_failure', 1, 0)) >= 1 
+        THEN 'Fatal error'
+      ELSE 'No errors'
+    END AS error_status
   FROM duo_workflow_events AS m
   INNER JOIN first_actions AS f 
     ON m.workflow_id = f.workflow_id
@@ -439,7 +463,9 @@ SELECT DISTINCT
       WHEN workflow_duration_minutes <= 15 THEN 'Medium (5-15 min)'
       WHEN workflow_duration_minutes <= 60 THEN 'Long (15-60 min)'
       ELSE 'Extended (>60 min)'
-    END AS duration_category
+    END AS duration_category,
+    w.failure_reason,
+    w.error_status
   FROM workflow_actions AS w
   LEFT JOIN tokens AS t
     ON t.workflow_id = w.workflow_id

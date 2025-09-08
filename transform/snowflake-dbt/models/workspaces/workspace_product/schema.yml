@@ -444,6 +444,13 @@ models:
         description: >
           Categorized duration of the workflow: 'Quick (≤1 min)', 'Short (1-5 min)', 'Medium (5-15 min)', 
           'Long (15-60 min)', or 'Extended (>60 min)'.
+      - name: failure_reason
+        description: Array containing distinct error messages or properties from tool failure and workflow failure events. Provides specific details about what went wrong when failures occur.
+      - name: error_status
+        description: >
+          Categorizes workflow completion status following engineering classification logic: 
+          'Cleaned up' for stuck sessions, 'Tool failure' for tool-only failures, 'No errors' for successful completions, 
+          'Aborted' for intentional stops, 'Stopped' for user cancellations, and 'Fatal error' for session-level failures.  
 
   - name: wk_unify_ai_reporting
     description: '{{ doc("wk_unify_ai_reporting") }}'
