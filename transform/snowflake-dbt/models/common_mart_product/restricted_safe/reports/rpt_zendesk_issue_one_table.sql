@@ -1,19 +1,22 @@
 with rpt_issue_data AS (
 
   SELECT 
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_id,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_title,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_url,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_status,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_epic_type,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.milestone_title,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_group,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_stage,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.product_category,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.zendesk_ticket_id_array,
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.upvote_count,
-    PROD.COMMON.DIM_ISSUE.severity,
-    PROD.COMMON.DIM_ISSUE.priority
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_id,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_title,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_url,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_status,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_type,
+    RPT_USER_REQUEST_ISSUE_EPIC.milestone_title,
+    RPT_USER_REQUEST_ISSUE_EPIC.product_group,
+    RPT_USER_REQUEST_ISSUE_EPIC.product_stage,
+    RPT_USER_REQUEST_ISSUE_EPIC.product_category,
+    RPT_USER_REQUEST_ISSUE_EPIC.zendesk_ticket_id_array,
+    RPT_USER_REQUEST_ISSUE_EPIC.upvote_count,
+    DIM_ISSUE.severity,
+    DIM_ISSUE.priority,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_created_at,
+    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_closed_at
+    RESTRICTED_SAFE_COMMON_MART_PRODUCT.
   FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
   LEFT JOIN PROD.COMMON.DIM_ISSUE
   ON RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_id = DIM_ISSUE.issue_id
@@ -61,6 +64,8 @@ final AS (
     rpt_issue_data.upvote_count,
     rpt_issue_data.severity,
     rpt_issue_data.priority,
+    rpt_issue_data.issue_epic_created_at,
+    rpt_issue_data.issue_epic_closed_at,
     -- zendesk fields
     zendesk_data.dim_support_ticket_id,
     zendesk_data.has_plan,
