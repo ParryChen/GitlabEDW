@@ -34,3 +34,22 @@ gitlab-snowflake:
       role: "{{ env_var('SNOWFLAKE_TRANSFORM_ROLE') }}"
       warehouse: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
       schema: "{{ env_var('SNOWFLAKE_PREPARATION_SCHEMA') }}"
+
+
+
+import psycopg2
+conn = psycopg2.connect(
+    host="10.255.34.101",
+    database="gitlabhq_production",
+    user="analytics",
+    password="***REMOVED***",
+    port=5432,
+    options='-c statement_timeout=9000'
+    )
+cur=conn.cursor()
+cur.execute("select pg_last_xact_replay_timestamp();")
+
+print(cur.fetchall());
+
+
+
