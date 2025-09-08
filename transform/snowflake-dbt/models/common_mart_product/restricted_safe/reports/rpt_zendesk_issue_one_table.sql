@@ -21,7 +21,7 @@ with rpt_issue_data AS (
   LEFT JOIN PROD.COMMON.DIM_ISSUE
   ON RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_id = DIM_ISSUE.issue_id
   -- M: Try out joining this with the above. Reminder you need to update the final CTE to
-  -- M: Try out joining this with the above. Reminder you need to update the final CTE to point to only one issue data cte
+  -- M: To add DIM_ISSUE as LEFT most table, confirm if DIM_ISSUE is only 'Has Plan' issues - confirm lineage 
 
 ),
 
@@ -66,6 +66,13 @@ final AS (
     rpt_issue_data.priority,
     rpt_issue_data.issue_epic_created_at,
     rpt_issue_data.issue_epic_closed_at,
+      -- Add days open calculation
+    CASE 
+      WHEN rpt_issue_data.issue_epic_closed_at IS NULL 
+        THEN DATEDIFF('day', rpt_issue_data.issue_epic_created_at, CURRENT_DATE())
+      ELSE DATEDIFF('day', rpt_issue_data.issue_epic_created_at, rpt_issue_data.issue_epic_closed_at)
+    END AS days_open,
+
     -- zendesk fields
     zendesk_data.dim_support_ticket_id,
     zendesk_data.has_plan,
@@ -96,4 +103,3 @@ final AS (
 SELECT *
 FROM final 
 
--- test comment 
