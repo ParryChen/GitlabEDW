@@ -792,8 +792,11 @@ FROM flattened_metrics
 LEFT JOIN
     usage_ping_metrics ON
         flattened_metrics.metrics_path = usage_ping_metrics.metrics_path
+LEFT JOIN
+    dim_subscription ON
+        dim_subscription.dim_subscription_id = flattened_metrics.dim_subscription_id
 WHERE usage_ping_metrics.metrics_status = 'active'
-      AND flattened_metrics.dim_crm_account_id IS NOT NULL
+      AND dim_subscription.dim_subscription_id_original IS NOT NULL
 GROUP BY
-    flattened_metrics.dim_crm_account_id,
+    dim_subscription.dim_subscription_id_original,
     flattened_metrics.snapshot_month
