@@ -176,23 +176,23 @@ final AS (
     ) AS customer_wait_time_ratio,
     
     -- Operational metrics
-    COALESCE(reopen_counts.reopens, 0) AS reopens,
+    COALESCE(reopen_counts.reopens, 0)                                      AS reopens,
     COALESCE(station_counts.assignee_station_number, 0) AS assignee_station_number,
-    COALESCE(station_counts.group_station_number, 0) AS group_station_number,
+    COALESCE(station_counts.group_station_number, 0)    AS group_station_number,
     
     -- Business hours calculations using centralized macro
     -- Note: You'll need to implement the calculate_business_hours_from_calendar_duration macro
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_source.created_at') }} AS time_to_first_resolution_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_resolution_minutes', 'ticket_source.created_at') }} AS time_to_last_resolution_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_source.created_at') }} AS time_to_resolve_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_source.created_at') }}        AS time_to_first_resolution_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_resolution_minutes', 'ticket_source.created_at') }}         AS time_to_last_resolution_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_resolution_minutes', 'ticket_source.created_at') }}        AS time_to_resolve_minutes_business_hours,
     {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_first_manual_resolution_minutes', 'ticket_source.created_at') }} AS time_to_first_manual_resolution_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_manual_resolution_minutes', 'ticket_source.created_at') }} AS time_to_last_manual_resolution_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('resolution_times.time_to_last_manual_resolution_minutes', 'ticket_source.created_at') }}  AS time_to_last_manual_resolution_minutes_business_hours,
     
-    {{ calculate_business_hours_from_calendar_duration('first_reply_times.first_reply_time_minutes', 'ticket_source.created_at') }} AS first_reply_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('first_reply_times.first_reply_time_minutes', 'ticket_source.created_at') }}               AS first_reply_time_minutes_business_hours,
     
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.requester_wait_time_minutes', 'ticket_source.created_at') }} AS requester_wait_time_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.agent_wait_time_minutes', 'ticket_source.created_at') }} AS agent_wait_time_minutes_business_hours,
-    {{ calculate_business_hours_from_calendar_duration('wait_durations.on_hold_time_minutes', 'ticket_source.created_at') }} AS on_hold_time_minutes_business_hours
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.requester_wait_time_minutes', 'ticket_source.created_at') }}               AS requester_wait_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.agent_wait_time_minutes', 'ticket_source.created_at') }}                   AS agent_wait_time_minutes_business_hours,
+    {{ calculate_business_hours_from_calendar_duration('wait_durations.on_hold_time_minutes', 'ticket_source.created_at') }}                      AS on_hold_time_minutes_business_hours
 
   FROM ticket_source
   LEFT JOIN resolution_times  

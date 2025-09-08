@@ -3,7 +3,7 @@
   ('ticket_comments', 'prep_support_ticket_comment'),
   ('user_source', 'zendesk_fivetran_user_source'),
   ('ticket_source', 'zendesk_fivetran_ticket_source'),
-  ('satisfaction_ratings', 'zendesk_satisfaction_ratings_source')
+  ('satisfaction_ratings_source', 'zendesk_fivetran_satisfaction_rating_source')
 ]) }},
 
 -- Get resolution timestamps from field events
@@ -115,6 +115,20 @@ priority_at_first_reply AS (
   INNER JOIN ticket_source ticket_source ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
 ),
 
+satisfaction_ratings AS (
+
+  SELECT 
+    ticket_id               AS dim_support_ticket_id,
+    satisfaction_score,
+    created_at              AS satisfaction_rating_created_at
+  FROM satisfaction_ratings_source
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY ticket_id 
+    ORDER BY created_at DESC NULLS LAST
+  ) = 1
+
+),
+
 final AS (
   SELECT
     ticket_source.ticket_id AS dim_support_ticket_id,
@@ -144,8 +158,9 @@ final AS (
     total_replies.total_replies,
     priority_at_first_reply.ticket_priority_at_first_reply,
     
-    -- Satisfaction rating timestamp
-    satisfaction_ratings.created_at AS satisfaction_rating_created_at
+    -- Satisfaction ratings 
+    satisfaction_ratings.satisfaction_score, 
+    satisfaction_ratings.satisfaction_rating_created_at
 
   FROM ticket_source
   LEFT JOIN resolution_timestamps 
@@ -161,7 +176,7 @@ final AS (
   LEFT JOIN priority_at_first_reply 
     ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
   LEFT JOIN satisfaction_ratings 
-    ON ticket_source.ticket_id = satisfaction_ratings.ticket_id
+    ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
 )
 
 SELECT * 
