@@ -1,0 +1,82 @@
+version: 2
+
+sources:
+  - name: gong_cloud
+    database: GONG
+    schema: GONG_DATA_CLOUD
+    loader: gong_native
+    loaded_at_field: _fivetran_synced
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+    
+    tables:
+      # Core entities
+      - name: accounts
+        description: "Company/account information from Gong"
+      - name: contacts
+        description: "Contact information from Gong"
+      - name: deals
+        description: "Deal/opportunity information from Gong"
+      - name: users
+        description: "Gong user information"
+      
+      # Call-related tables
+      - name: calls
+        description: "Call records from Gong"
+      - name: call_participants
+        description: "Participants in each call"
+      - name: call_transcripts
+        description: "Call transcript data"
+      - name: call_recordings
+        description: "Call recording metadata"
+      - name: call_topics
+        description: "Topics discussed in calls"
+      - name: call_trackers
+        description: "Tracker matches in calls"
+      - name: call_moments
+        description: "Key moments identified in calls"
+      - name: call_questions
+        description: "Questions asked during calls"
+      - name: call_action_items
+        description: "Action items from calls"
+      
+      # Email-related tables
+      - name: emails
+        description: "Email records from Gong"
+      - name: email_participants
+        description: "Participants in email threads"
+      
+      # Meeting-related tables
+      - name: meetings
+        description: "Meeting records from Gong"
+      - name: meeting_participants
+        description: "Participants in meetings"
+      
+      # Configuration tables
+      - name: trackers
+        description: "Configured trackers in Gong"
+      - name: workspaces
+        description: "Gong workspace configuration"
+      - name: teams
+        description: "Team configuration in Gong"
+      
+      # Analytics tables
+      - name: scorecards
+        description: "Scorecard evaluations"
+      - name: scorecard_questions
+        description: "Questions in scorecards"
+      - name: coaching_sessions
+        description: "Coaching session data"
+      
+      # Integration tables
+      - name: crm_activities
+        description: "CRM activity sync data"
+      - name: crm_accounts
+        description: "CRM account sync data"
+      - name: crm_contacts
+        description: "CRM contact sync data"
+      - name: crm_deals
+        description: "CRM deal sync data"

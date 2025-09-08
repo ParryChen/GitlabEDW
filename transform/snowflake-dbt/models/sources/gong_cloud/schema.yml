@@ -1,0 +1,296 @@
+version: 2
+
+models:
+  # Core Entity Models
+  - name: gong_cloud_accounts_source
+    description: "Company/account information from Gong Data Cloud"
+    columns:
+      - name: account_id
+        description: "Unique identifier for the account"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: account_name
+        description: "Name of the account/company"
+      - name: domain
+        description: "Company domain"
+      - name: created_at
+        description: "When the account was created"
+      - name: _fivetran_synced
+        description: "Timestamp of last Fivetran sync"
+
+  - name: gong_cloud_contacts_source
+    description: "Contact information from Gong Data Cloud"
+    columns:
+      - name: contact_id
+        description: "Unique identifier for the contact"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: account_id
+        description: "Associated account identifier"
+      - name: email
+        description: "Contact email address"
+      - name: full_name
+        description: "Full name of the contact"
+
+  - name: gong_cloud_deals_source
+    description: "Deal/opportunity information from Gong Data Cloud"
+    columns:
+      - name: deal_id
+        description: "Unique identifier for the deal"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: account_id
+        description: "Associated account identifier"
+      - name: deal_name
+        description: "Name of the deal"
+      - name: amount
+        description: "Deal amount"
+      - name: stage
+        description: "Current deal stage"
+
+  - name: gong_cloud_users_source
+    description: "Gong user information from Data Cloud"
+    columns:
+      - name: user_id
+        description: "Unique identifier for the user"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: email
+        description: "User email address"
+      - name: full_name
+        description: "Full name of the user"
+      - name: is_active
+        description: "Whether the user is active"
+
+  # Call-Related Models
+  - name: gong_cloud_calls_source
+    description: "Call records from Gong Data Cloud"
+    columns:
+      - name: call_id
+        description: "Unique identifier for the call"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: title
+        description: "Call title"
+      - name: duration_seconds
+        description: "Call duration in seconds"
+      - name: started_at
+        description: "When the call started"
+      - name: ended_at
+        description: "When the call ended"
+
+  - name: gong_cloud_call_participants_source
+    description: "Participants in each call from Gong Data Cloud"
+    columns:
+      - name: call_participant_id
+        description: "Unique identifier for the call participant record"
+        tests:
+          - not_null
+          - unique
+      - name: call_id
+        description: "Associated call identifier"
+        tests:
+          - not_null
+      - name: participant_name
+        description: "Name of the participant"
+      - name: talk_time_seconds
+        description: "Time participant spent talking in seconds"
+
+  - name: gong_cloud_call_transcripts_source
+    description: "Call transcript data from Gong Data Cloud"
+    columns:
+      - name: transcript_id
+        description: "Unique identifier for the transcript segment"
+        tests:
+          - not_null
+          - unique
+      - name: call_id
+        description: "Associated call identifier"
+        tests:
+          - not_null
+      - name: speaker_name
+        description: "Name of the speaker"
+      - name: text
+        description: "Transcript text"
+      - name: start_time_seconds
+        description: "Start time of the segment in seconds"
+
+  - name: gong_cloud_call_trackers_source
+    description: "Tracker matches in calls from Gong Data Cloud"
+    columns:
+      - name: call_tracker_id
+        description: "Unique identifier for the call tracker match"
+        tests:
+          - not_null
+          - unique
+      - name: call_id
+        description: "Associated call identifier"
+        tests:
+          - not_null
+      - name: tracker_id
+        description: "Associated tracker identifier"
+      - name: tracker_name
+        description: "Name of the tracker"
+      - name: phrase
+        description: "Matched phrase"
+
+  # Configuration Models
+  - name: gong_cloud_trackers_source
+    description: "Configured trackers in Gong Data Cloud"
+    columns:
+      - name: tracker_id
+        description: "Unique identifier for the tracker"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: tracker_name
+        description: "Name of the tracker"
+      - name: tracker_type
+        description: "Type of tracker"
+      - name: is_active
+        description: "Whether the tracker is active"
+
+  - name: gong_cloud_workspaces_source
+    description: "Gong workspace configuration from Data Cloud"
+    columns:
+      - name: workspace_id
+        description: "Unique identifier for the workspace"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_name
+        description: "Name of the workspace"
+      - name: timezone
+        description: "Workspace timezone"
+      - name: is_active
+        description: "Whether the workspace is active"
+
+  # Email and Meeting Models
+  - name: gong_cloud_emails_source
+    description: "Email records from Gong Data Cloud"
+    columns:
+      - name: email_id
+        description: "Unique identifier for the email"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: subject
+        description: "Email subject"
+      - name: direction
+        description: "Email direction (inbound/outbound)"
+      - name: sent_at
+        description: "When the email was sent"
+
+  - name: gong_cloud_meetings_source
+    description: "Meeting records from Gong Data Cloud"
+    columns:
+      - name: meeting_id
+        description: "Unique identifier for the meeting"
+        tests:
+          - not_null
+          - unique
+      - name: workspace_id
+        description: "Workspace identifier"
+        tests:
+          - not_null
+      - name: title
+        description: "Meeting title"
+      - name: start_time
+        description: "Meeting start time"
+      - name: duration_minutes
+        description: "Meeting duration in minutes"
+
+  # Analytics Models
+  - name: gong_cloud_scorecards_source
+    description: "Scorecard evaluations from Gong Data Cloud"
+    columns:
+      - name: scorecard_id
+        description: "Unique identifier for the scorecard"
+        tests:
+          - not_null
+          - unique
+      - name: call_id
+        description: "Associated call identifier"
+      - name: total_score
+        description: "Total score achieved"
+      - name: score_percentage
+        description: "Score as percentage"
+
+  # CRM Integration Models
+  - name: gong_cloud_crm_activities_source
+    description: "CRM activity sync data from Gong Data Cloud"
+    columns:
+      - name: activity_id
+        description: "Unique identifier for the activity"
+        tests:
+          - not_null
+          - unique
+      - name: crm_activity_id
+        description: "CRM system activity identifier"
+      - name: crm_system
+        description: "Source CRM system"
+      - name: activity_type
+        description: "Type of CRM activity"
+
+  - name: gong_cloud_crm_accounts_source
+    description: "CRM account sync data from Gong Data Cloud"
+    columns:
+      - name: crm_account_id
+        description: "CRM system account identifier"
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: "Associated Gong account identifier"
+      - name: crm_system
+        description: "Source CRM system"
+      - name: sync_status
+        description: "Sync status with CRM"
+
+  - name: gong_cloud_crm_deals_source
+    description: "CRM deal sync data from Gong Data Cloud"
+    columns:
+      - name: crm_deal_id
+        description: "CRM system deal identifier"
+        tests:
+          - not_null
+          - unique
+      - name: deal_id
+        description: "Associated Gong deal identifier"
+      - name: crm_system
+        description: "Source CRM system"
+      - name: sync_status
+        description: "Sync status with CRM"
