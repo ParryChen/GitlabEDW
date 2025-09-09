@@ -61,6 +61,7 @@ WHERE
         'request_duo_workflow', 
         'request_duo_workflow_success', 
         'request_duo_workflow_failure', 
+        'request_duo_workflow_stopped',
         'duo_workflow_tool_failure', 
         'request_duo_workflow_aborted',
         'duo_workflow_tool_success',
@@ -282,6 +283,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
       WITHIN GROUP (ORDER BY m.event_action) AS event_action_array,      
     MAX(m.namespace_is_internal) AS namespace_is_internal,
     MAX(m.gsc_is_gitlab_team_member) AS gsc_is_gitlab_team_member,
+    MAX(m.is_internal_installation) AS is_internal_installation,
     CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE
       WHEN deployment_type != 'GitLab.com' AND MAX(is_internal_installation) = TRUE THEN TRUE
       WHEN MAX(m.namespace_is_internal) = FALSE OR MAX(m.gsc_is_gitlab_team_member) = FALSE OR MAX(is_internal_installation) = FALSE THEN FALSE END 
@@ -294,6 +296,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
     COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_success', gsc_correlation_id, null)) AS count_flow_successes,
     COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_failure' OR m.event_action = 'cleanup_stuck_agent_platform_session' OR m.event_action = 'request_duo_workflow_aborted', gsc_correlation_id, null)) AS count_flow_failures,
     COUNT(DISTINCT IFF( m.event_action = 'message_duo_workflow', gsc_correlation_id, null)) AS count_messages,
+    COUNT(DISTINCT IFF( m.event_action = 'request_duo_workflow_stopped', gsc_correlation_id, null)) AS count_flow_stops,
     COUNT(DISTINCT gsc_correlation_id) AS total_unique_interactions,
     COUNT(DISTINCT behavior_structured_event_pk) AS total_api_calls,
     MAX(IFF(m.event_action = 'request_duo_workflow_success', TRUE, FALSE)) AS has_flow_success,
@@ -304,6 +307,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
     MAX(IFF(m.event_action = 'pause_duo_workflow', TRUE, FALSE)) AS has_flow_pause,
     MAX(IFF(m.event_action = 'retry_request_duo_workflow', TRUE, FALSE)) AS has_flow_retry,
     MAX(IFF(m.event_action = 'message_duo_workflow', TRUE, FALSE)) AS has_flow_message,
+    MAX(IFF(m.event_action = 'request_duo_workflow_stopped', TRUE, FALSE)) AS has_flow_stop,
     -- Error status classification following engineering query logic from https://session-error-rates-dashboard-87d159.gitlab.io/ exactly
     ARRAY_AGG(CASE WHEN m.event_action = 'duo_workflow_tool_failure' OR m.event_action = 'request_duo_workflow_failure' THEN failure_reason_prep END) AS failure_reason,
     CASE 
@@ -320,7 +324,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
         AND MAX(IFF(m.event_action = 'request_duo_workflow_aborted', 1, 0)) >= 1 
         THEN 'Aborted'
       WHEN COUNT(DISTINCT m.event_action) >= 2 
-        AND MAX(IFF(m.workflow_cancelled_by_user, 1, 0)) >= 1 
+        AND MAX(IFF(m.event_action = 'request_duo_workflow_stopped', 1, 0)) >= 1 
         THEN 'Stopped'
       WHEN COUNT(DISTINCT m.event_action) >= 2 
         AND MAX(IFF(m.event_action = 'request_duo_workflow_failure', 1, 0)) >= 1 
@@ -401,6 +405,7 @@ SELECT DISTINCT
     w.has_flow_resume,
     w.has_flow_pause,
     w.has_flow_retry,
+    w.has_flow_stop,
     IFF(t.workflow_id IS NOT NULL, TRUE, FALSE) AS has_token_usage,
     w.has_flow_message,
     -- Workflow status classification
@@ -458,6 +463,7 @@ SELECT DISTINCT
     w.count_flow_successes,
     w.count_flow_failures, 
     w.count_messages,
+    w.count_flow_stops,
     w.last_action,
     w.first_action,
     w.total_unique_interactions,
