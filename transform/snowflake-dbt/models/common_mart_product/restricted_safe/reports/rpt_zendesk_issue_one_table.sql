@@ -16,10 +16,9 @@ with rpt_issue_data AS (
     DIM_ISSUE.priority,
     RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_created_at,
     RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_closed_at
-    RESTRICTED_SAFE_COMMON_MART_PRODUCT.
-  FROM PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
-  LEFT JOIN PROD.COMMON.DIM_ISSUE
-  ON RESTRICTED_SAFE_COMMON_MART_PRODUCT.issue_id = DIM_ISSUE.issue_id
+  FROM PROD.COMMON.DIM_ISSUE
+  LEFT JOIN PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
+  ON DIM_ISSUE.issue_id = RPT_USER_REQUEST_ISSUE_EPIC.issue_id
   -- M: Try out joining this with the above. Reminder you need to update the final CTE to
   -- M: To add DIM_ISSUE as LEFT most table, confirm if DIM_ISSUE is only 'Has Plan' issues - confirm lineage 
 
@@ -48,7 +47,7 @@ zendesk_data AS (
 
 ),
 
-final AS (
+joined AS (
 
   SELECT 
     -- rpt issue fields
@@ -101,5 +100,5 @@ final AS (
 )
 
 SELECT *
-FROM final 
+FROM joined
 
