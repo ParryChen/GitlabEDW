@@ -29,6 +29,7 @@ open_pipeline_metrics AS (
     report_role_level_3,
     report_geo_pubsec_segment,
     forecast_category_name,
+    sales_qualified_source_name,
 
     IFF(DATEDIFF('quarter', snapshot_fiscal_quarter_date, close_fiscal_quarter_date) = 0, 'CQ', 'NQ')                AS quarter_name_cq_or_nq,
     DATEDIFF('quarter', close_date.current_first_day_of_fiscal_quarter, opportunity.snapshot_fiscal_quarter_date)    AS relative_quarter,
