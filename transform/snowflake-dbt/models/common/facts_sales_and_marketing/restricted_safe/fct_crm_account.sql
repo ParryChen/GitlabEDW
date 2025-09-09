@@ -81,7 +81,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@lisvinueza",
+    updated_by="@izwoodhouse",
     created_date="2022-08-10",
-    updated_date="2023-05-21"
+    updated_date="2025-09-08"
 ) }}
