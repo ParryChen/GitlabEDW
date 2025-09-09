@@ -46,6 +46,7 @@ renamed AS (
 
     -- solutions_architect__c                     AS solutions_architect,
     technical_account_manager_lu__c                                                   AS technical_account_manager_id,
+    engagement_manager__c                                                             AS account_engagement_manager_id
 
     -- info
     "{{ this.database }}".{{ target.schema }}.ID15TO18(SUBSTRING(REGEXP_REPLACE(
