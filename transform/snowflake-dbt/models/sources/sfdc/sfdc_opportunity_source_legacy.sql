@@ -321,6 +321,9 @@ renamed AS (
     intended_product_tier__c                                                         AS intended_product_tier,
     parent_opportunity__c                                                            AS parent_opportunity_id,
 
+    -- additional ps field - issue: https://gitlab.com/gitlab-data/analytics/-/issues/24833
+    engagement_manager__c                                                            AS account_engagement_manager_id
+
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr__c                                                             AS ptc_predicted_arr,
     ptc_predicted_renewal_risk_category__c                                           AS ptc_predicted_renewal_risk_category,

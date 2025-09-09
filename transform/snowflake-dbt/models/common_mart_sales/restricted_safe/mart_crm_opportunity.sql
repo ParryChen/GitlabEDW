@@ -100,6 +100,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
+    dim_crm_opportunity.account_engagement_manager_id,
     dim_crm_opportunity_flags.is_net_most_likely_opportunity,
   
     -- Useful flags
@@ -574,7 +575,7 @@ final as (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@dnel",
-    updated_by="@chrissharp",
+    updated_by="@izwoodhouse",
     created_date="2025-02-01",
-    updated_date="2025-03-25"
+    updated_date="2025-09-08"
   ) }}
