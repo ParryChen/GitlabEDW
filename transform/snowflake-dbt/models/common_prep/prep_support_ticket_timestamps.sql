@@ -10,8 +10,8 @@
 resolution_timestamps AS (
   SELECT
     dim_support_ticket_id,
-    MIN(CASE WHEN is_resolution_event THEN updated_at END) AS first_solved_at,
-    MAX(CASE WHEN is_resolution_event THEN updated_at END) AS last_solved_at,
+    MIN(CASE WHEN is_resolution_event = TRUE THEN updated_at END) AS first_solved_at,
+    MAX(CASE WHEN is_resolution_event = TRUE THEN updated_at END) AS last_solved_at,
     -- Also get last closed timestamp for completeness
     MAX(CASE WHEN event_type = 'status_change' AND field_value = 'closed'
         THEN updated_at
@@ -36,8 +36,8 @@ assignment_timestamps AS (
 -- Enhanced first reply calculation using the existing comment logic
 ticket_comments_with_roles AS (
   SELECT
-    ticket_comments.dim_support_ticket_comment_id AS comment_id,
-    ticket_comments.dim_support_ticket_id         AS ticket_id,
+    ticket_comments.dim_support_ticket_comment_id,
+    ticket_comments.dim_support_ticket_id,
     ticket_source.created_at                      AS ticket_created_at,
     ticket_comments.created_at                    AS comment_created_at,
     ticket_comments.is_public,
@@ -83,10 +83,10 @@ filtered_agent_comments AS (
 -- Calculate first reply timestamp
 first_reply_timestamps AS (
   SELECT
-    ticket_id               AS dim_support_ticket_id,
+    dim_support_ticket_id,
     MIN(comment_created_at) AS first_reply_at
   FROM filtered_agent_comments
-  GROUP BY ticket_id
+  GROUP BY 1
 ),
 
 -- Get latest comment timestamp for all tickets
@@ -96,16 +96,16 @@ latest_comment_timestamps AS (
     MAX(created_at) AS latest_comment_added_at
   FROM ticket_comments
   WHERE is_public = TRUE
-  GROUP BY dim_support_ticket_id
+  GROUP BY 1
 ),
 
 -- Get total agent replies count
 total_replies AS (
   SELECT
-    ticket_id AS dim_support_ticket_id,
+    dim_support_ticket_id,
     COUNT(*)  AS total_replies
   FROM filtered_agent_comments
-  GROUP BY ticket_id
+  GROUP BY 1
 ),
 
 priority_at_first_reply AS (
@@ -144,7 +144,6 @@ final AS (
     resolution_timestamps.first_solved_at,
     resolution_timestamps.last_solved_at,
     resolution_timestamps.last_closed_at,
-    resolution_timestamps.last_solved_at  AS solved_at,
 
     -- Assignment timestamps
     assignment_timestamps.initially_assigned_at,

@@ -5024,10 +5024,6 @@ models:
         description: '{{ doc("time_to_first_manual_resolution_minutes") }}'
       - name: time_to_last_manual_resolution_minutes
         description: '{{ doc("time_to_last_manual_resolution_minutes") }}'
-      - name: time_to_resolve_minutes
-        description: '{{ doc("time_to_resolve_minutes") }}'
-      - name: time_to_resolve_hours
-        description: '{{ doc("time_to_resolve_hours") }}'
       - name: first_reply_time_minutes
         description: '{{ doc("first_reply_time_minutes") }}'
       - name: first_reply_time_hours
@@ -5058,8 +5054,6 @@ models:
         description: '{{ doc("time_to_first_resolution_minutes_business_hours") }}'
       - name: time_to_last_resolution_minutes_business_hours
         description: '{{ doc("time_to_last_resolution_minutes_business_hours") }}'
-      - name: time_to_resolve_minutes_business_hours
-        description: '{{ doc("time_to_resolve_minutes_business_hours") }}'
       - name: time_to_first_manual_resolution_minutes_business_hours
         description: '{{ doc("time_to_first_manual_resolution_minutes_business_hours") }}'
       - name: time_to_last_manual_resolution_minutes_business_hours

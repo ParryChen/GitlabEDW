@@ -11611,12 +11611,6 @@ Time in business hours (minutes) to last resolution with GitLab business rule ad
 
 {% enddocs %}
 
-{% docs time_to_resolve_minutes_business_hours %}
-
-Time in business hours (minutes) to resolve the ticket. Calculated using business hours only, excluding weekends and holidays, and includes GitLab business rule adjustments for autosolve scenarios.
-
-{% enddocs %}
-
 {% docs time_to_first_manual_resolution_minutes_business_hours %}
 
 Time in business hours (minutes) to first resolution without business rule adjustments. Raw business hours calculation from ticket creation to first solved timestamp without autosolve time deductions.
