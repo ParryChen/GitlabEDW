@@ -247,7 +247,7 @@ SELECT
   SUM(input_tokens) AS input_tokens,
   SUM(output_tokens) AS output_tokens,
   SUM(overall_tokens) AS overall_tokens
-FROM base
+FROM tokens_prep
 GROUP BY 1
 
 ), 
