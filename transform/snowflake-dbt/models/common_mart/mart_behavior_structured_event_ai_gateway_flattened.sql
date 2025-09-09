@@ -65,7 +65,7 @@ up_events AS (
   Filters:
   - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
   - event_action indicates it is a unit primitive
-  - event occurred in AI Gateway OR Duo Agent Platform
+  - event occurred in AI Gateway OR Duo Workflow service
   - inner join on unit primitive naming convention will ensure only request_ events in ai app_ids that are unit primitive requests are included
   */
   WHERE behavior_at >= '2024-08-03'
