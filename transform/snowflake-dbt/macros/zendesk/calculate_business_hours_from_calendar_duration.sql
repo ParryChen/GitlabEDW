@@ -57,7 +57,7 @@ CASE
   WHEN EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', {{ created_at_column }})) BETWEEN 1 AND 4  -- Mon-Thu created
     AND EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', DATEADD(MINUTE, {{ duration_column_minutes }}, {{ created_at_column }}))) BETWEEN 1 AND 4  -- Mon-Thu solved
     AND EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', DATEADD(MINUTE, {{ duration_column_minutes }}, {{ created_at_column }}))) >= EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', {{ created_at_column }}))  -- No week rollover
-    THEN ROUND({{ duration_column_minutes }} * 0.95, 0)  -- 95% ratio (nearly all business hours)
+    THEN GREATEST(1, ROUND({{ duration_column_minutes }} * 0.95, 0))  -- 95% ratio (nearly all business hours)
     
   -- Weekday short duration (likely within business hours)
   WHEN {{ duration_column_minutes }} <= 480  -- ≤8 hours
