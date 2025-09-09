@@ -235,7 +235,7 @@ renamed AS (
     parent_opportunity_id,
 
     -- additional ps field - issue: https://gitlab.com/gitlab-data/analytics/-/issues/24833
-    account_engagement_manager_id,
+   engagement_manager_id,
 
     -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
     ptc_predicted_arr,
