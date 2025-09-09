@@ -74,6 +74,9 @@ renamed AS (
     ee_trial_end_date__c AS ee_trial_end_date,
     industry__c AS industry,
     -- maybe we can exclude this if it's not relevant
+    cdbispaidtier__c as is_cdb_paid_tier,
+    cdb_is_group_namespace_owner__c as is_group_namespace_owner,
+    cdb_group_maintainer_of_saas_paid_tier__c as is_group_maintainer_of_saas_paid_tier,
     responded_to_githost_price_change__c AS responded_to_githost_price_change,
     core_check_in_notes__c AS core_check_in_notes,
     leadsource AS lead_source,
