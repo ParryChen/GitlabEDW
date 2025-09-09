@@ -10585,7 +10585,7 @@ Boolean value indicating whether the first public reply for a ticket was sent wi
 
 {% docs time_to_resolve_minutes %}
 
-The time taken for a ticket to be resolved, in minutes.
+The time taken for a ticket to be resolved, in minutes. 
 
 {% enddocs %}
 
