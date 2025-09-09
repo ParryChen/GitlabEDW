@@ -1,47 +1,48 @@
-with rpt_issue_data AS (
+with issue_data AS (
 
-  SELECT 
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_id,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_title,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_url,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_status,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_type,
-    RPT_USER_REQUEST_ISSUE_EPIC.milestone_title,
-    RPT_USER_REQUEST_ISSUE_EPIC.product_group,
-    RPT_USER_REQUEST_ISSUE_EPIC.product_stage,
-    RPT_USER_REQUEST_ISSUE_EPIC.product_category,
-    RPT_USER_REQUEST_ISSUE_EPIC.zendesk_ticket_id_array,
-    RPT_USER_REQUEST_ISSUE_EPIC.upvote_count,
-    DIM_ISSUE.severity,
-    DIM_ISSUE.priority,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_created_at,
-    RPT_USER_REQUEST_ISSUE_EPIC.issue_epic_closed_at
-  FROM PROD.COMMON.DIM_ISSUE
-  LEFT JOIN PROD.RESTRICTED_SAFE_COMMON_MART_PRODUCT.RPT_USER_REQUEST_ISSUE_EPIC
-  ON DIM_ISSUE.issue_id = RPT_USER_REQUEST_ISSUE_EPIC.issue_id
+  SELECT
+    rpt_user_request_issue_epic.issue_id,
+    rpt_user_request_issue_epic.issue_epic_title,
+    rpt_user_request_issue_epic.issue_epic_url,
+    rpt_user_request_issue_epic.issue_status,
+    rpt_user_request_issue_epic.issue_epic_type,
+    rpt_user_request_issue_epic.milestone_title,
+    rpt_user_request_issue_epic.product_group,
+    rpt_user_request_issue_epic.product_stage,
+    rpt_user_request_issue_epic.product_category,
+    rpt_user_request_issue_epic.zendesk_ticket_id_array,
+    rpt_user_request_issue_epic.upvote_count,
+    dim_issue.severity,
+    dim_issue.priority,
+    dim_issue.issue_url,
+    rpt_user_request_issue_epic.issue_epic_created_at,
+    rpt_user_request_issue_epic.issue_epic_closed_at
+  FROM prod.common.dim_issue
+  LEFT JOIN prod.restricted_safe_common_mart_product.rpt_user_request_issue_epic
+  ON dim_issue.issue_id = rpt_user_request_issue_epic.issue_id
   -- M: Try out joining this with the above. Reminder you need to update the final CTE to
-  -- M: To add DIM_ISSUE as LEFT most table, confirm if DIM_ISSUE is only 'Has Plan' issues - confirm lineage 
+  -- M: To add DIM_ISSUE as LEFT most table, confirm if DIM_ISSUE is only 'Has Plan' issues - confirm lineage
 
 ),
 
 zendesk_data AS (
--- Pulls Zendesk ticket data  
+-- Pulls Zendesk ticket data
   SELECT
-      FCT_SUPPORT_TICKET.dim_support_ticket_id,
-      FCT_SUPPORT_TICKET.has_plan,
-      FCT_SUPPORT_TICKET.created_at,
-      FCT_SUPPORT_TICKET.solved_at,
-      DATE(FCT_SUPPORT_TICKET.solved_at) AS solved_at_date,
-      DATE(FCT_SUPPORT_TICKET.created_at) AS created_at_date
-      FCT_SUPPORT_TICKET.is_engineering_involved,
-      FCT_SUPPORT_TICKET.requester_wait_time_hours,
-      FCT_SUPPORT_TICKET.time_to_resolve_hours,
-      FCT_SUPPORT_TICKET.customer_wait_time_ratio,
-      FCT_SUPPORT_TICKET.gitlab_issue_or_merge_request, 
-      FCT_SUPPORT_TICKET.gitlab_issue AS gitlab_issue_url  
+      fct_support_ticket.dim_support_ticket_id,
+      fct_support_ticket.has_plan,
+      fct_support_ticket.created_at,
+      fct_support_ticket.solved_at,
+      date(fct_support_ticket.solved_at) as solved_at_date,
+      date(fct_support_ticket.created_at) as created_at_date,
+      fct_support_ticket.is_engineering_involved,
+      fct_support_ticket.requester_wait_time_hours,
+      fct_support_ticket.time_to_resolve_hours,
+      fct_support_ticket.customer_wait_time_ratio,
+      dim_support_ticket.gitlab_issue_or_merge_request,
+      dim_support_ticket.gitlab_issue as gitlab_issue_url
   FROM
-    PROD.COMMON.FCT_SUPPORT_TICKET 
-    LEFT JOIN PROD.COMMON.DIM_SUPPORT_TICKET 
+    prod.common.fct_support_ticket
+  LEFT JOIN prod.common.dim_support_ticket
     ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
   WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
 
@@ -49,27 +50,28 @@ zendesk_data AS (
 
 joined AS (
 
-  SELECT 
+  SELECT
     -- rpt issue fields
-    rpt_issue_data.issue_epic_title,
-    rpt_issue_data.issue_epic_url,
-    rpt_issue_data.issue_status,
-    rpt_issue_data.issue_epic_type,
-    rpt_issue_data.milestone_title,
-    rpt_issue_data.product_group,
-    rpt_issue_data.product_stage,
-    rpt_issue_data.product_category,
-    rpt_issue_data.zendesk_ticket_id_array,
-    rpt_issue_data.upvote_count,
-    rpt_issue_data.severity,
-    rpt_issue_data.priority,
-    rpt_issue_data.issue_epic_created_at,
-    rpt_issue_data.issue_epic_closed_at,
+    issue_data.issue_epic_title,
+    issue_data.issue_epic_url,
+    issue_data.issue_status,
+    issue_data.issue_epic_type,
+    issue_data.milestone_title,
+    issue_data.product_group,
+    issue_data.product_stage,
+    issue_data.product_category,
+    issue_data.zendesk_ticket_id_array,
+    issue_data.upvote_count,
+    issue_data.severity,
+    issue_data.priority,
+    issue_data.issue_url,
+    issue_data.issue_epic_created_at,
+    issue_data.issue_epic_closed_at,
       -- Add days open calculation
-    CASE 
-      WHEN rpt_issue_data.issue_epic_closed_at IS NULL 
-        THEN DATEDIFF('day', rpt_issue_data.issue_epic_created_at, CURRENT_DATE())
-      ELSE DATEDIFF('day', rpt_issue_data.issue_epic_created_at, rpt_issue_data.issue_epic_closed_at)
+    CASE
+      WHEN issue_data.issue_epic_closed_at IS NULL
+        THEN DATEDIFF('day', issue_data.issue_epic_created_at, CURRENT_DATE())
+      ELSE DATEDIFF('day', issue_data.issue_epic_created_at, issue_data.issue_epic_closed_at)
     END AS days_open,
 
     -- zendesk fields
@@ -81,24 +83,99 @@ joined AS (
     zendesk_data.requester_wait_time_hours,
     zendesk_data.time_to_resolve_hours,
     zendesk_data.customer_wait_time_ratio,
-    zendesk_data.gitlab_issue_or_merge_request, 
-    zendesk_data.gitlab_issue_url, 
+    zendesk_data.gitlab_issue_or_merge_request,
+    zendesk_data.gitlab_issue_url,
     zendesk_data.solved_at_date,
     zendesk_data.created_at_date
     -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags) remember to add comma to line above when adding new columns
     -- flags usually start with `is` `is_solved_last_week`
-  FROM zendesk_data 
-  LEFT JOIN common_issue_data
-    ON zendesk_data.gitlab_issue = common_issue_data.issue_id -- M: switch with the URL field
-  LEFT JOIN rpt_issue_data
-    ON common_issue_data.issue_id = rpt_issue_data.issue_id
+  FROM zendesk_data
+  LEFT JOIN issue_data
+    ON zendesk_data.gitlab_issue_url = issue_data.issue_url -- M: switch with the URL field
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON solved_at_date = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
     ON created_at_date = created_dim_date.date_actual
 
-)
+),
+
+created_at_cte AS (
+-- for a union later (need to unify around just one date)
+    SELECT
+       issue_epic_title,
+       issue_epic_url,
+       issue_status,
+       issue_epic_type,
+       milestone_title,
+       product_group,
+       product_stage,
+       product_category,
+       zendesk_ticket_id_array,
+       upvote_count,
+       severity,
+       priority,
+       issue_epic_created_at,
+       issue_epic_closed_at,
+       days_open,
+       dim_support_ticket_id,
+       has_plan,
+       created_at,
+       solved_at,
+       is_engineering_involved,
+       requester_wait_time_hours,
+       time_to_resolve_hours,
+       customer_wait_time_ratio,
+       gitlab_issue_or_merge_request,
+       gitlab_issue_url,
+       created_at_date AS actual_date
+FROM joined
+),
+
+solved_at_cte AS (
+
+    SELECT issue_epic_title,
+           issue_epic_url,
+           issue_status,
+           issue_epic_type,
+           milestone_title,
+           product_group,
+           product_stage,
+           product_category,
+           zendesk_ticket_id_array,
+           upvote_count,
+           severity,
+           priority,
+           issue_epic_created_at,
+           issue_epic_closed_at,
+           days_open,
+           dim_support_ticket_id,
+           has_plan,
+           created_at,
+           solved_at,
+           is_engineering_involved,
+           requester_wait_time_hours,
+           time_to_resolve_hours,
+           customer_wait_time_ratio,
+           gitlab_issue_or_merge_request,
+           gitlab_issue_url,
+           solved_at_date AS actual_date
+    FROM joined
+    WHERE solved_at_date IS NOT NULL
+
+),
+
+unioned AS (
+-- This union creates one row for when the ticket was created, and another for when it was solved. This enables single pane of glass tableau reporting
+    SELECT *
+    FROM created_at_cte
+
+    UNION ALL
+
+    SELECT *
+    FROM solved_at_cte
+
+    )
 
 SELECT *
-FROM joined
+FROM unioned
 
