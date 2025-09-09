@@ -38,7 +38,7 @@ weekly_totals AS (
       AND opp.report_role_level_1 IN ('AMER', 'EMEA', 'PUBSEC', 'SMB', 'APJ')
       AND opp.close_date <= dim_date.current_date_actual
       AND bucket IN ('Created and Closed', 'Pulled Forward')
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=8) }}
 
 ),
 
