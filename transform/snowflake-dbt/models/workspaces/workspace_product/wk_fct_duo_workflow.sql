@@ -282,7 +282,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
     MAX(IFF(m.event_action = 'tokens_per_user_request_prompt', TRUE, FALSE)) AS has_token_usage,
     MAX(IFF(m.event_action = 'message_duo_workflow', TRUE, FALSE)) AS has_flow_message,
     -- Error status classification following engineering query logic from https://session-error-rates-dashboard-87d159.gitlab.io/ exactly
-    ARRAY_AGG(CASE WHEN event_name = 'duo_workflow_tool_failure' OR event_name = 'request_duo_workflow_failure' THEN failure_reason_prep END) AS failure_reason,
+    ARRAY_AGG(CASE WHEN m.event_action = 'duo_workflow_tool_failure' OR m.event_action = 'request_duo_workflow_failure' THEN failure_reason_prep END) AS failure_reason,
     CASE 
       WHEN MAX(IFF(m.event_action = 'cleanup_stuck_agent_platform_session', 1, 0)) >= 1 
         THEN 'Cleaned up'
