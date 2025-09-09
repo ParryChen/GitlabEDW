@@ -57,4 +57,5 @@ CASE
   WHEN {{ duration_column_minutes }} <= 7200 THEN GREATEST(1, ROUND({{ duration_column_minutes }} * 0.65, 0))    -- ≤5days: 65% (cross weekend)
   ELSE GREATEST(1, ROUND({{ duration_column_minutes }} * 0.71, 0))                                        -- >5days: 71% (long duration)
 END
+
 {% endmacro %}
