@@ -9,8 +9,7 @@
 CASE 
   WHEN {{ duration_column_minutes }} IS NULL THEN NULL
   WHEN {{ duration_column_minutes }} = 0 THEN 0
-  
-  -- CRITICAL FIX: Sunday→Monday cross-midnight pattern
+
   -- Legacy shows 87% ratio - these cross from Sunday business hours into Monday business hours
   WHEN EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', {{ created_at_column }})) = 0  -- Sunday created
     AND EXTRACT(DOW FROM CONVERT_TIMEZONE('America/Los_Angeles', DATEADD(MINUTE, {{ duration_column_minutes }}, {{ created_at_column }}))) = 1  -- Monday solved
