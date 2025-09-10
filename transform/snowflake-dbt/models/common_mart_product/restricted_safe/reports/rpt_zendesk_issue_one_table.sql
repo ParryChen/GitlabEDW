@@ -1,5 +1,5 @@
 with zendesk_data AS (
--- Pulls Zendesk ticket data
+-- Pulls Zendesk ticket data M: Changed the order here too to keep it consistent
   SELECT
       fct_support_ticket.dim_support_ticket_id,
       fct_support_ticket.has_plan,
@@ -41,7 +41,7 @@ issue_data AS (
   FROM prod.common.dim_issue
   LEFT JOIN prod.restricted_safe_common_mart_product.rpt_user_request_issue_epic
   ON dim_issue.issue_id = rpt_user_request_issue_epic.issue_id
-  -- M: dim.issue seems to only display 'Has Plan' issues, the lineage is from prep.issues
+  -- M: dim_issue seems to only display 'Has Plan' issues, the lineage is from prep_issue
 ),
 
 joined AS (
