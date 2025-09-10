@@ -3,17 +3,35 @@
 ) }}
 
 {{ simple_cte([
-    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
-    ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),
     ('dim_date','dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('dim_order_type', 'dim_order_type'),
     ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
+    ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
+    ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),
     ('rpt_crm_opportunity_pipeline_snapshot', 'rpt_crm_opportunity_pipeline_snapshot')
 ]) }},
 
---scaffold
+mart_crm_opportunity_daily_snapshot_filtered AS (
 
+  SELECT *
+  FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
+  WHERE snapshot_first_day_of_fiscal_quarter >= DATEADD('quarter', -6, current_first_day_of_fiscal_quarter)
+
+),
+
+close_fiscal_quarters AS (
+
+  SELECT DISTINCT 
+    fiscal_quarter_name_fy AS close_fiscal_quarter_name
+  FROM dim_date
+  WHERE 
+    date_actual  > DATEADD('year', -1, current_first_day_of_fiscal_year)
+    AND date_actual <= DATEADD('year', +1, current_first_day_of_fiscal_year)
+
+),
+
+--scaffold
 scaffold AS (
 
   -- live actuals
@@ -40,6 +58,22 @@ scaffold AS (
   LEFT JOIN dim_sales_qualified_source
     ON rpt_crm_opportunity_pipeline_snapshot.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
   
+  UNION
+
+  -- filtered mart_crm_opportunity_daily_snapshot
+  SELECT DISTINCT
+    dim_date.date_id,
+    dim_crm_current_account_set_hierarchy_sk,
+    dim_order_type.dim_order_type_id,
+    dim_sales_qualified_source.dim_sales_qualified_source_id
+  FROM mart_crm_opportunity_daily_snapshot_filtered
+  LEFT JOIN dim_date
+    ON mart_crm_opportunity_daily_snapshot_filtered.snapshot_date = dim_date.date_actual
+  LEFT JOIN dim_order_type
+    ON mart_crm_opportunity_daily_snapshot_filtered.order_type = dim_order_type.order_type_name
+  LEFT JOIN dim_sales_qualified_source
+    ON mart_crm_opportunity_daily_snapshot_filtered.sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
+
   UNION
 
   --targets
@@ -96,7 +130,8 @@ base AS (
     dim_date.week_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised,
     dim_date.fiscal_quarters_ago,
-    DATEDIFF(quarter, dim_date.first_day_of_fiscal_quarter , dim_date.current_first_day_of_fiscal_quarter) as relative_quarter
+    DATEDIFF(quarter, dim_date.first_day_of_fiscal_quarter , dim_date.current_first_day_of_fiscal_quarter) as relative_quarter,
+    close_fiscal_quarters.close_fiscal_quarter_name
   FROM scaffold
   INNER JOIN dim_crm_user_hierarchy
     ON scaffold.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
@@ -106,6 +141,7 @@ base AS (
     ON scaffold.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
   FULL OUTER JOIN dim_date
     ON scaffold.date_id = dim_date.date_id
+  CROSS JOIN close_fiscal_quarters
 )
 
 SELECT *
