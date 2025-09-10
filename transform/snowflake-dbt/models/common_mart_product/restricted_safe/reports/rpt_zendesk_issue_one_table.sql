@@ -1,5 +1,26 @@
-with issue_data AS (
+with zendesk_data AS (
+-- Pulls Zendesk ticket data
+  SELECT
+      fct_support_ticket.dim_support_ticket_id,
+      fct_support_ticket.has_plan,
+      fct_support_ticket.created_at,
+      fct_support_ticket.solved_at,
+      date(fct_support_ticket.solved_at) as solved_at_date,
+      date(fct_support_ticket.created_at) as created_at_date,
+      fct_support_ticket.is_engineering_involved,
+      fct_support_ticket.requester_wait_time_hours,
+      fct_support_ticket.time_to_resolve_hours,
+      fct_support_ticket.customer_wait_time_ratio,
+      dim_support_ticket.gitlab_issue_or_merge_request,
+      dim_support_ticket.gitlab_issue as gitlab_issue_url
+  FROM
+    prod.common.fct_support_ticket
+  LEFT JOIN prod.common.dim_support_ticket
+    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
+  WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
+),
 
+issue_data AS (
   SELECT
     rpt_user_request_issue_epic.issue_id,
     rpt_user_request_issue_epic.issue_epic_title,
@@ -20,37 +41,25 @@ with issue_data AS (
   FROM prod.common.dim_issue
   LEFT JOIN prod.restricted_safe_common_mart_product.rpt_user_request_issue_epic
   ON dim_issue.issue_id = rpt_user_request_issue_epic.issue_id
-  -- M: Try out joining this with the above. Reminder you need to update the final CTE to
-  -- M: To add DIM_ISSUE as LEFT most table, confirm if DIM_ISSUE is only 'Has Plan' issues - confirm lineage
-
-),
-
-zendesk_data AS (
--- Pulls Zendesk ticket data
-  SELECT
-      fct_support_ticket.dim_support_ticket_id,
-      fct_support_ticket.has_plan,
-      fct_support_ticket.created_at,
-      fct_support_ticket.solved_at,
-      date(fct_support_ticket.solved_at) as solved_at_date,
-      date(fct_support_ticket.created_at) as created_at_date,
-      fct_support_ticket.is_engineering_involved,
-      fct_support_ticket.requester_wait_time_hours,
-      fct_support_ticket.time_to_resolve_hours,
-      fct_support_ticket.customer_wait_time_ratio,
-      dim_support_ticket.gitlab_issue_or_merge_request,
-      dim_support_ticket.gitlab_issue as gitlab_issue_url
-  FROM
-    prod.common.fct_support_ticket
-  LEFT JOIN prod.common.dim_support_ticket
-    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
-  WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
-
+  -- M: dim.issue seems to only display 'Has Plan' issues, the lineage is from prep.issues
 ),
 
 joined AS (
-
   SELECT
+    --zendesk fields M: Put the ticket fields first cause otherwise it's pretty empty 
+    zendesk_data.dim_support_ticket_id,
+    zendesk_data.has_plan,
+    zendesk_data.created_at,
+    zendesk_data.solved_at,
+    zendesk_data.is_engineering_involved,
+    zendesk_data.requester_wait_time_hours,
+    zendesk_data.time_to_resolve_hours,
+    zendesk_data.customer_wait_time_ratio,
+    zendesk_data.gitlab_issue_or_merge_request,
+    zendesk_data.gitlab_issue_url,
+    zendesk_data.solved_at_date,
+    zendesk_data.created_at_date,
+    
     -- rpt issue fields
     issue_data.issue_epic_title,
     issue_data.issue_epic_url,
@@ -67,41 +76,41 @@ joined AS (
     issue_data.issue_url,
     issue_data.issue_epic_created_at,
     issue_data.issue_epic_closed_at,
-      -- Add days open calculation
+    
+    -- Add days open calculation
     CASE
       WHEN issue_data.issue_epic_closed_at IS NULL
         THEN DATEDIFF('day', issue_data.issue_epic_created_at, CURRENT_DATE())
       ELSE DATEDIFF('day', issue_data.issue_epic_created_at, issue_data.issue_epic_closed_at)
-    END AS days_open,
+    END AS days_open
 
-    -- zendesk fields
-    zendesk_data.dim_support_ticket_id,
-    zendesk_data.has_plan,
-    zendesk_data.created_at,
-    zendesk_data.solved_at,
-    zendesk_data.is_engineering_involved,
-    zendesk_data.requester_wait_time_hours,
-    zendesk_data.time_to_resolve_hours,
-    zendesk_data.customer_wait_time_ratio,
-    zendesk_data.gitlab_issue_or_merge_request,
-    zendesk_data.gitlab_issue_url,
-    zendesk_data.solved_at_date,
-    zendesk_data.created_at_date
     -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags) remember to add comma to line above when adding new columns
     -- flags usually start with `is` `is_solved_last_week`
   FROM zendesk_data
   LEFT JOIN issue_data
     ON zendesk_data.gitlab_issue_url = issue_data.issue_url -- M: switch with the URL field
   LEFT JOIN prod.common.dim_date AS solved_dim_date
-    ON solved_at_date = solved_dim_date.date_actual
+    ON zendesk_data.solved_at_date = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
-    ON created_at_date = created_dim_date.date_actual
-
+    ON zendesk_data.created_at_date = created_dim_date.date_actual
 ),
 
 created_at_cte AS (
--- for a union later (need to unify around just one date)
+-- for a union later (need to unify around just one date) M: Changed the order here so we could see tickets first 
     SELECT
+       -- zendesk fields first
+       dim_support_ticket_id,
+       has_plan,
+       created_at,
+       solved_at,
+       is_engineering_involved,
+       requester_wait_time_hours,
+       time_to_resolve_hours,
+       customer_wait_time_ratio,
+       gitlab_issue_or_merge_request,
+       gitlab_issue_url,
+       
+       -- issue fields second
        issue_epic_title,
        issue_epic_url,
        issue_status,
@@ -114,9 +123,18 @@ created_at_cte AS (
        upvote_count,
        severity,
        priority,
+       issue_url,
        issue_epic_created_at,
        issue_epic_closed_at,
        days_open,
+       
+       created_at_date AS actual_date
+FROM joined
+),
+
+solved_at_cte AS (
+    SELECT 
+       -- zendesk fields first M: Changed the order here so we could see tickets first
        dim_support_ticket_id,
        has_plan,
        created_at,
@@ -127,41 +145,28 @@ created_at_cte AS (
        customer_wait_time_ratio,
        gitlab_issue_or_merge_request,
        gitlab_issue_url,
-       created_at_date AS actual_date
-FROM joined
-),
-
-solved_at_cte AS (
-
-    SELECT issue_epic_title,
-           issue_epic_url,
-           issue_status,
-           issue_epic_type,
-           milestone_title,
-           product_group,
-           product_stage,
-           product_category,
-           zendesk_ticket_id_array,
-           upvote_count,
-           severity,
-           priority,
-           issue_epic_created_at,
-           issue_epic_closed_at,
-           days_open,
-           dim_support_ticket_id,
-           has_plan,
-           created_at,
-           solved_at,
-           is_engineering_involved,
-           requester_wait_time_hours,
-           time_to_resolve_hours,
-           customer_wait_time_ratio,
-           gitlab_issue_or_merge_request,
-           gitlab_issue_url,
-           solved_at_date AS actual_date
+       
+       -- issue fields second
+       issue_epic_title,
+       issue_epic_url,
+       issue_status,
+       issue_epic_type,
+       milestone_title,
+       product_group,
+       product_stage,
+       product_category,
+       zendesk_ticket_id_array,
+       upvote_count,
+       severity,
+       priority,
+       issue_url,
+       issue_epic_created_at,
+       issue_epic_closed_at,
+       days_open,
+       
+       solved_at_date AS actual_date
     FROM joined
     WHERE solved_at_date IS NOT NULL
-
 ),
 
 unioned AS (
@@ -173,9 +178,7 @@ unioned AS (
 
     SELECT *
     FROM solved_at_cte
-
-    )
+)
 
 SELECT *
 FROM unioned
-
