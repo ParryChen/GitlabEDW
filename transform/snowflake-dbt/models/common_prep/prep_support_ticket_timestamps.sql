@@ -116,8 +116,6 @@ priority_at_first_reply AS (
     ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
 ),
 
-
-
 final AS (
   SELECT
     ticket_source.ticket_id                                 AS dim_support_ticket_id,
