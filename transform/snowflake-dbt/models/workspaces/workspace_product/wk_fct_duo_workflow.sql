@@ -218,7 +218,7 @@ tokens_prep AS (
     SUM(PARSE_JSON(contexts):data[0]:data:extra:input_tokens) AS input_tokens,
     SUM(PARSE_JSON(contexts):data[0]:data:extra:output_tokens) AS output_tokens,
     SUM(PARSE_JSON(contexts):data[0]:data:extra:input_tokens + PARSE_JSON(contexts):data[0]:data:extra:output_tokens) AS overall_tokens
-  FROM mart_behavior_structured_event
+  FROM {{ ref('mart_behavior_structured_event') }}
   WHERE event_action = 'tokens_per_user_request_prompt'
     AND app_id = 'gitlab_duo_workflow'
     AND behavior_date < '2025-09-01'
@@ -233,7 +233,7 @@ tokens_prep AS (
     SUM(input_tokens) AS input_tokens,
     SUM(output_tokens) AS output_tokens,
     SUM(total_tokens) AS overall_tokens
-  FROM mart_behavior_structured_event
+  FROM {{ ref('mart_behavior_structured_event') }}
   WHERE event_action LIKE 'token_usage_%'
     AND app_id = 'gitlab_duo_workflow'
     AND behavior_date >= '2025-09-01'
