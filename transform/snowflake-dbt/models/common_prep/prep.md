@@ -1268,7 +1268,7 @@ The model identifies resolution timestamps (first and last solved events), assig
 
 {% docs prep_support_ticket_tags_and_flags %}
 
-This model centralizes ticket tag processing and computed flag generation by extracting tags from the source system and applying business logic to create standardized boolean flags for downstream analysis.
+This model centralizes ticket tag processing and applying business logic to those tags to create standardized boolean flags such as "is_duplicate" or "is_engineering_involved".
 Additionally, the model processes satisfaction ratings, selecting the most recent rating per ticket.
 
 {% enddocs %}

@@ -36,7 +36,6 @@ satisfaction_ratings AS (
 
 ),
 
-
 final AS (
 
   SELECT
