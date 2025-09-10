@@ -6,7 +6,7 @@ WITH source AS (
 ), renamed AS (
   
     SELECT
-      id::NUMBER                                AS work_item_type_id,
+      correct_id::NUMBER                        AS work_item_type_id,
       name::VARCHAR                             AS work_item_type_name,
       created_at::TIMESTAMP                     AS created_at,
       updated_at::TIMESTAMP                     AS updated_at,
