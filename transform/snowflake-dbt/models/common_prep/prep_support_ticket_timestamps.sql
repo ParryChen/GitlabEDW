@@ -2,8 +2,7 @@
   ('field_events', 'prep_support_ticket_field_history'),
   ('ticket_comments', 'prep_support_ticket_comment'),
   ('user_source', 'zendesk_fivetran_user_source'),
-  ('ticket_source', 'zendesk_fivetran_ticket_source'),
-  ('satisfaction_ratings_source', 'zendesk_fivetran_satisfaction_rating_source')
+  ('ticket_source', 'zendesk_fivetran_ticket_source')
 ]) }}, 
 
 -- Get resolution timestamps from field events
@@ -117,23 +116,11 @@ priority_at_first_reply AS (
     ON first_reply_timestamps.dim_support_ticket_id = ticket_source.ticket_id
 ),
 
-satisfaction_ratings AS (
 
-  SELECT
-    ticket_id  AS dim_support_ticket_id,
-    satisfaction_score,
-    created_at AS satisfaction_rating_created_at
-  FROM satisfaction_ratings_source
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY ticket_id
-    ORDER BY created_at DESC NULLS LAST
-  ) = 1
-
-),
 
 final AS (
   SELECT
-    ticket_source.ticket_id                AS dim_support_ticket_id,
+    ticket_source.ticket_id                                 AS dim_support_ticket_id,
 
     -- Core ticket timestamps
     ticket_source.created_at,
@@ -147,7 +134,7 @@ final AS (
 
     -- Assignment timestamps
     assignment_timestamps.initially_assigned_at,
-    assignment_timestamps.last_assigned_at AS assigned_at,
+    assignment_timestamps.last_assigned_at                  AS assigned_at,
     assignment_timestamps.assignee_updated_at,
 
     -- Reply timestamps
@@ -156,12 +143,7 @@ final AS (
 
     -- Reply context
     total_replies.total_replies,
-    priority_at_first_reply.ticket_priority_at_first_reply,
-
-    -- Satisfaction ratings 
-    satisfaction_ratings.satisfaction_score,
-    satisfaction_ratings.satisfaction_rating_created_at
-
+    priority_at_first_reply.ticket_priority_at_first_reply
   FROM ticket_source
   LEFT JOIN resolution_timestamps
     ON ticket_source.ticket_id = resolution_timestamps.dim_support_ticket_id
@@ -175,8 +157,6 @@ final AS (
     ON ticket_source.ticket_id = total_replies.dim_support_ticket_id
   LEFT JOIN priority_at_first_reply
     ON ticket_source.ticket_id = priority_at_first_reply.dim_support_ticket_id
-  LEFT JOIN satisfaction_ratings
-    ON ticket_source.ticket_id = satisfaction_ratings.dim_support_ticket_id
 )
 
 SELECT *
