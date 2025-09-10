@@ -1505,6 +1505,14 @@ models:
       description: ' {{ doc("unique_instance_id") }}'
     - name: user_type
       description: ' {{ doc("user_type") }} '
+    - name: page_url_host
+      description: ' {{ doc("page_url_host") }} '
+    - name: page_url_host_path
+      description: ' {{ doc("page_url_host_path") }} '
+    - name: is_internal_installation
+      description: ' {{ doc("is_internal_installation") }} '
+    - name: dim_behavior_website_sk
+      description: ' {{ doc("dim_behavior_website_page_sk") }} '
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'
@@ -1658,7 +1666,7 @@ models:
       description: ' {{ doc("feature_enablement_type") }}'
       
 - name: mart_behavior_structured_event_ai_gateway_flattened
-  description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
+  description: '{{ doc("mart_behavior_structured_event_ai_gateway_flattened") }}' 
   data_tests:
     - dbt_utils.unique_combination_of_columns:
         combination_of_columns:
