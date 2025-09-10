@@ -31,8 +31,7 @@ WITH map_merged_crm_account AS (
 ), zuora_rate_plan_charge AS (
 
     SELECT *
-    FROM {{ ref('zuora_rate_plan_charge_source') }}
-    WHERE is_deleted = FALSE
+    FROM {{ ref('prep_charge_discount_application') }}
 
 ), zuora_subscription AS (
 
@@ -52,17 +51,19 @@ WITH map_merged_crm_account AS (
       zuora_account.account_id                                                  AS billing_account_id_subscription,
       map_merged_crm_account.dim_crm_account_id                                 AS crm_account_id_subscription,
       zuora_subscription.subscription_id,
-      zuora_rate_plan_charge.rate_plan_charge_id                                AS charge_id,
+      zuora_rate_plan_charge.dim_charge_id                                      AS charge_id,
       zuora_rate_plan_charge.rate_plan_charge_number,
       zuora_rate_plan_charge.rate_plan_charge_name,
       zuora_rate_plan.rate_plan_name,
-      zuora_rate_plan_charge.segment                                            AS rate_plan_charge_segment,
-      zuora_rate_plan_charge.version                                            AS rate_plan_charge_version,
-      zuora_rate_plan_charge.mrr,
-      zuora_rate_plan_charge.mrr*12                                             AS arr,
+      zuora_rate_plan_charge.rate_plan_charge_segment,
+      zuora_rate_plan_charge.rate_plan_charge_version,
+      zuora_rate_plan_charge.final_mrr                                          AS mrr,
+      zuora_rate_plan_charge.final_mrr*12                                       AS arr,
       zuora_rate_plan_charge.quantity,
       DATE_TRUNC('month',zuora_rate_plan_charge.effective_start_date::DATE)     AS effective_start_month,
-      DATE_TRUNC('month',zuora_rate_plan_charge.effective_end_date::DATE)       AS effective_end_month
+      DATE_TRUNC('month',zuora_rate_plan_charge.effective_end_date::DATE)       AS effective_end_month,
+      zuora_rate_plan_charge.effective_start_date::DATE                         AS effective_start_date,
+      zuora_rate_plan_charge.effective_end_date::DATE                           AS effective_end_date
     FROM zuora_account
     INNER JOIN zuora_subscription
       ON zuora_account.account_id = zuora_subscription.account_id
@@ -120,6 +121,8 @@ WITH map_merged_crm_account AS (
       invoice_charges.service_end_date,
       base_charges.effective_start_month,
       base_charges.effective_end_month,
+      base_charges.effective_start_date,
+      base_charges.effective_end_date,
       base_charges.quantity,
       base_charges.mrr,
       base_charges.arr,
@@ -166,7 +169,7 @@ WITH map_merged_crm_account AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@chrissharp",
+    updated_by="@apiaseczna",
     created_date="2021-01-15",
-    updated_date="2023-10-26"
+    updated_date="2025-09-02"
 ) }}

@@ -15,6 +15,8 @@ models:
   description: Mapping file for bizible URLs to PathFactory content types. 
 - name: sheetload_abm_key_account_list
   description: Mapping file for quarterly ABM key account lists to enable historical reporting.
+- name: sheetload_ae_targets
+  description: AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for Account Executives.
 - name: sheetload_books
   description: Book rating data used in @lisvinueza's data internship program.
 - name: sheetload_certificates_unioned
@@ -72,8 +74,6 @@ models:
 - name: sheetload_job_roles_prior_to_2020_02
 - name: sheetload_kpi_status
 - name: sheetload_linkedin_recruiter
-- name: sheetload_lead_country_to_territory_mapping
-- name: sheetload_lead_to_country_code_mapping
 - name: sheetload_location_factor_targets
 - name: sheetload_manual_arr_true_up_allocation
 - name: sheetload_manual_public_company_metrics

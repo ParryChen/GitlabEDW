@@ -19,6 +19,10 @@ sheets:
     owner: '@jeanpeguero'
     tabs:
       - crm_accounts_pricing_eoa
+  - name: csat_results_november_2024
+    owner: '@kmagda1'
+    tabs:
+      - csat_results_november_2024
   - name: ecommerce_expanded
     owner: '@jeanpeguero'
     tabs:
@@ -40,12 +44,10 @@ sheets:
     owner: '@kwiebers'
     tabs:
       - gitlab_product_mrs_size
-  - name: icp_scores
+  - name: icp_f500_accounts
     owner: '@kdietz'
     tabs:
-      - icp_non_successful_customer_predictions
-      - icp_non_successful_customer_lookalike
-      - icp_leads
+      - icp_f500_accounts
   - name: low_touch_targets_fy23
     owner: '@mfleisher'
     tabs:
@@ -82,3 +84,7 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - us_cities_latitude_longitude
+  - name: usat_survey_summary
+    owner: '@kmagda1'
+    tabs:
+      - usat_survey_summary

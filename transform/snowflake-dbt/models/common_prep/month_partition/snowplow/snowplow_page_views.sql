@@ -14,7 +14,7 @@ WITH source AS (
     AND domain_sessionid IS NOT NULL
     AND domain_sessionidx IS NOT NULL
     AND domain_userid IS NOT NULL
-    {% if is_incremental() %}
+  {% if is_incremental() %}
       AND derived_tstamp > DATEADD('day', -7, (SELECT MAX(max_tstamp) FROM {{ this }}))
     {% endif %}
 ),
@@ -108,7 +108,9 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'SystemV/MST7' THEN NULL
             WHEN os_timezone = 'UTC' THEN 'UTC'
             WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
-            WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
+            WHEN os_timezone = 'Asia/Singaporegpad8vnkdm' THEN 'Asia/Singapore'
+            WHEN os_timezone = 'Asia/Singaporere6mvs9sb0' THEN 'Asia/Singapore'
+            WHEN NOT REGEXP_LIKE(os_timezone, '^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
           '%2F', '/'
@@ -124,6 +126,7 @@ page_view_aggrigation AS (
         'gsc_google_analytics_client_id', gsc_google_analytics_client_id,
         'gsc_project_id', gsc_project_id,
         'gsc_pseudonymized_user_id', gsc_pseudonymized_user_id,
+        'gitlab_global_user_id', gitlab_global_user_id,
         'gsc_source', gsc_source,
         'gsc_is_gitlab_team_member', gsc_is_gitlab_team_member,
         'page_referrer', page_referrer,
@@ -265,8 +268,8 @@ session_index AS (
     CONVERT_TIMEZONE('UTC', 'America/New_York', min_derived_at)                                                              AS page_view_start,
     CONVERT_TIMEZONE('UTC', 'America/New_York', max_derived_at)                                                              AS page_view_end,
 
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), min_derived_at)                  AS page_view_start_local,
-    CONVERT_TIMEZONE('UTC', COALESCE(page_view_data[0]['os_timezone'], 'America/New_York'), max_derived_at)                  AS page_view_end_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_start_local,
+    COALESCE(page_view_data[0]['os_timezone'], 'America/New_York')                                                           AS page_view_end_local,
 
     CASE
       WHEN seconds_engaged BETWEEN 0 AND 9 THEN '0s to 9s'
@@ -331,7 +334,6 @@ session_index AS (
 )
 
 SELECT
-  NULL                                                         AS user_custom_id,
   page_view_data[0]['domain_userid']::VARCHAR                  AS user_snowplow_domain_id,
   page_view_data[0]['network_userid']::VARCHAR                 AS user_snowplow_crossdomain_id,
   min_derived_at                                               AS min_tstamp,
@@ -371,16 +373,6 @@ SELECT
   page_view_data[0]['refr_urlquery']::VARCHAR                  AS referer_url_query,
   page_view_data[0]['refr_urlfragment']::VARCHAR               AS referer_url_fragment,
   referer_url_host || referer_url_path                         AS referer_url,
-  NULL                                                         AS referer_medium,
-  NULL                                                         AS referer_source,
-  NULL                                                         AS referer_term,
-  NULL                                                         AS marketing_medium,
-  NULL                                                         AS marketing_source,
-  NULL                                                         AS marketing_term,
-  NULL                                                         AS marketing_content,
-  NULL                                                         AS marketing_campaign,
-  NULL                                                         AS marketing_click_id,
-  NULL                                                         AS marketing_network,
   page_view_data[0]['geo_country']::VARCHAR                    AS geo_country,
   page_view_data[0]['geo_region']::VARCHAR                     AS geo_region,
   page_view_data[0]['geo_region_name']::VARCHAR                AS geo_region_name,
@@ -390,10 +382,6 @@ SELECT
   NULL                                                         AS geo_longitude,
   page_view_data[0]['geo_timezone']::VARCHAR                   AS geo_timezone,
   NULL                                                         AS ip_address,
-  NULL                                                         AS ip_isp,
-  NULL                                                         AS ip_organization,
-  NULL                                                         AS ip_domain,
-  NULL                                                         AS ip_net_speed,
   page_view_data[0]['app_id']::VARCHAR                         AS app_id,
   NULL                                                         AS browser,
   page_view_data[0]['br_family']::VARCHAR                      AS browser_name,
@@ -412,7 +400,7 @@ SELECT
   page_view_data[0]['os_manufacturer']::VARCHAR                AS os_manufacturer,
   page_view_data[0]['os_timezone']::VARCHAR                    AS os_timezone,
 
-  -- in previsou set up timing was only comming from struct events, 
+  -- in previsou set up timing was only comming from struct events,
   redirect_time_in_ms,
   unload_time_in_ms,
   app_cache_time_in_ms,
@@ -465,5 +453,6 @@ SELECT
   NULL                                                         AS tt_label,
   page_view_data[0]['page_referrer']::VARCHAR                  AS page_referrer,
   page_view_data[0]['page_url']::VARCHAR                       AS page_url_original,
-  IFF(is_last_page_view_in_session,1,0)                        AS last_page_view_in_session
+  IFF(is_last_page_view_in_session, 1, 0)                      AS last_page_view_in_session,
+  page_view_data[0]['gitlab_global_user_id']::VARCHAR          AS gitlab_global_user_id
 FROM session_index

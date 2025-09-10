@@ -231,7 +231,82 @@ To align the subscriptions in this table with `prep_recurring_charge`, filter on
 
 {% docs prep_charge %}
 
-Creates a base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+The prep_charge model serves as the foundation for analyzing Zuora subscription charges, integrating multiple discount types and billing scenarios to provide accurate net ARR calculations. 
+
+Data Sources - This model lineage is constructed from several key data sources:
+zuora_subscription_source: Live Zuora subscription data
+zuora_rate_plan_source: Rate plan configuration data
+zuora_rate_plan_charge_source: Individual charge details from rate plans
+zuora_revenue_manual_journal_entry_source: Manual adjustments and true-up entries
+zuora_query_api_order_delta_mrr_source: Order-level discount amounts (ecosystem discounts)
+zuora_query_api_charge_metrics_source: Charge-level gross and net amounts
+sfdc_account_source: Salesforce account mapping for CRM integration
+map_merged_crm_account: Account mapping between Zuora and Salesforce systems
+
+Modeling: The prep_charge data model transforms Zuora billing data through a modular three-stage architecture. Each stage serves a specific purpose in preparing and transforming subscription charge data, ensuring accurate discount application and maintaining data lineage. This document outlines each stage of the transformation process.
+
+This is the final model that calculates all financial metrics, subscription lifecycle tracking, and ARR change classification using the discount-adjusted amounts from the previous stage. The model performs comprehensive financial metric calculations using the final MRR and TCV values:
+
+{% enddocs %}
+
+{% docs prep_charge_base %}
+
+Creates a comprehensive base view of recurring charges that are not amortized over the months. This prep table is used for transaction line analyses that do not require amortization of charges.
+
+This model combines both manual (true-ups) and non-manual charges from Zuora subscription billing data:
+
+**Manual Charges (True-ups):**
+- Processes manual journal entries from Zuora Revenue
+- Handles true-up ARR allocation charges that adjust for subscription overages
+- Calculates MRR by distributing adjustments over contract periods
+- Includes manual charges created for subscription reconciliation
+
+**Non-Manual Charges:**
+- Standard recurring charges from Zuora rate plans
+- Processes subscription charges with full billing and financial metadata
+- Includes quantity calculations, delta tracking, and renewal processing
+- Handles subscription lifecycle events (renewals, cancellations, amendments)
+
+**Key Features:**
+- Discount charge identification and categorization (ecosystem, general discounts)
+- True-up charge processing from revenue contract lines
+- Subscription lineage tracking through order actions
+- Financial metrics including MRR, TCV, quantities, and pricing
+- Account mapping between Zuora billing accounts and SFDC CRM accounts
+- Comprehensive date tracking for effective periods and billing cycles
+
+**Business Logic:**
+- Excludes deleted accounts and test accounts (Batch20)
+- Filters to active and cancelled subscriptions for analysis
+- Processes both recurring and one-time charges
+- Handles subscription versioning and amendments
+- Calculates future billing obligations and payment status
+
+This model serves as the foundation for downstream revenue analysis, subscription metrics, and financial reporting.
+
+{% enddocs %}
+
+{% docs prep_charge_discount_application %}
+
+**Overview**
+The prep_charge_discount_application model applies discount logic to subscription charges by calculating net amounts from multiple data sources and determining the final MRR/TCV values based on discount detection. This is the second module of the prep_charge architecture, following the prep_charge_base.
+
+**Data Sources**
+- prep_charge_base: Foundation model with base charge information
+- order_delta_mrr: Net amounts from order-level changes (ecosystem discounts)
+- charge_metrics: Gross and net amounts with discount details
+
+**Model Structure**
+1. charge_net_amounts_prep: Aggregates net amounts from discount sources using MAX() to handle duplicates.
+2. mrr_order_delta_and_charge_metrics: Applies discount hierarchy: order_delta_mrr → charge_metrics → original mrr
+Uses COALESCE and ABS() to select first non-null positive value.
+3. mrr_replacement
+Determines when to apply discounts by comparing mrr > net_mrr.
+Only uses net amounts when discount is explicitly detected.
+
+**Discount Detection Logic**
+
+Detection rule for where separate discount charges were used: Discount exists when mrr > net_mrr
 
 {% enddocs %}
 
@@ -283,7 +358,7 @@ This prep table contains Seat Link data at a daily grain for downstream aggregat
 
 Self-managed EE instances send [Seat Link](https://docs.gitlab.com/ee/subscriptions/self_managed/#seat-link) usage data to [CustomerDot](https://gitlab.com/gitlab-org/customers-gitlab-com) on a daily basis. This information includes a count of active users and a maximum count of users historically in order to assist the [true up process](https://docs.gitlab.com/ee/subscriptions/self_managed/#users-over-license). Additional details can be found in [this doc](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/staging/doc/reconciliations.md).
 
-Information on the Enterprise Dimensional Model can be found in the [handbook](https://about.gitlab.com/handbook/business-ops/data-team/platform/edw/)
+Information on the Enterprise Dimensional Model can be found in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 {% enddocs %}
 
@@ -957,18 +1032,54 @@ Directory of team_members' department, employee type, and entity changes.
 
 {% docs prep_trial %}
 
-Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`
+Grain: `internal_order_id` - `dim_namespace_id` - `order_updated_at`
 
-This model collects all trials that start from the subscription portal. For this we use the `customers_db_orders_snapshots_base` model in order to isolate them. This model does the following:
+## Overview
 
-* It isolates the orders that are flagged with the column `is_trial = TRUE`
-* It joins with customers, users and namespaces. 
+This model collects all GitLab.com trials that start from the subscription portal. It combines data from two sources:
 
-Finally, this model identifies if a trial has been converted or not. To achieve that, we join the trials to the `order_snapshots` by selecting only the orders that converted to subscription after the trial starting date (an example has been provided below). We exclude ci_minutes/compute_minutes orders from the `order_snapshots`.   
+1. **Historical trials** (before 2025-08-12): From `customers_db_orders_snapshots_base`
+2. **New trials** (from 2025-08-12 onwards): From `customers_db_trials_snapshots_source`
 
-In order to identify which subscriptions are actually valid and not refunded, we join to `zuora_rate_plan` and `zuora_base_mrr` models to filter out subscriptions that have (mrr <= 0 and tcv <=0). In this case, we also filter out those subscriptions that are cancelled instantly or fully refunded after a certain period.
+## Data Source Migration
 
-Examples:
+On 2025-08-12, the Fulfillment Platform team [migrated](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/12719) GitLab.com (SaaS) trials from the `customers_db_orders` table to `customers_db_trials` table. Important migration details:
+
+- The trials table was backfilled with active trials as of the migration date
+- Converted trials were not backfilled in the trials table
+- Trial IDs are offset by 10000000 to distinguish them from order IDs and avoid conflicts
+
+## Behavioral Differences Between Data Sources
+
+- **Historical behavior (orders table)**: When a trial converted, the same order_id record was updated with `order_is_trial = FALSE` and populated with subscription information
+- **New behavior (trials table)**: The trials table doesn't create conversion records - it only tracks the trial itself. When a trial expires, the product_rate_plan_id may change, but no new record is created to track conversion status.
+
+## Trial Expiration Behavior
+
+When trials expire:
+- The `product_rate_plan_id` changes to 'free-plan-id'
+- The quantity is set to 0
+- This behavior applies to:
+  - Ultimate trials (`ultimate-saas-trial-plan-id`)
+  - Duo Enterprise trials (`saas-gitlab-duo-enterprise-trial-plan-id` and related plans)
+  
+This means that for each trial, you may see multiple records in the snapshot:
+1. The initial record with the original product_rate_plan_id (e.g., 'ultimate-saas-trial-plan-id')
+2. A subsequent record with 'free-plan-id' after expiration
+
+This pattern is consistent across both historical data (orders table) and new trials (trials table).
+
+## Model Logic
+
+This model:
+
+* Combines historical trials from orders_snapshots (pre-2025-08-12) with new trials from trials_snapshots (post-2025-08-12)
+* Joins with customers, users, and namespaces to enrich trial data
+* Uses a primary key structure of (order_id, namespace_id, updated_at) since trials don't have subscription_id
+
+## Historical Example
+
+The example below shows how trials were tracked in the orders table before the migration:
 
 | ORDER_ID | ORDER_UPDATED_AT        | ORDER_START_DATE  | ORDER_END_DATE | ORDER_IS_TRIAL | SUBSCRIPTION_NAME_SLUGIFY |
 |----------|-------------------------|-------------------|----------------|----------------|---------------------------|
@@ -981,8 +1092,7 @@ Examples:
 
 Note: The column `subscription_name_slugify` has been anonymised.
 
-This order exemplifies perfectly what is happening in the table `customers_db_orders`. When the order starts, 17th Aug, 2019, it is a trial. That means that the flag `order_is_trial` is set to TRUE. But it doesn't have either a subscription_id or a subscription_name (`subscription_name_slugify` is null). When it converts, 2nd Nov, 2019, the `order_is_trial` flag is set to `FALSE`, the order_start_date (and order_end_date) is changed and a `subscription_name` and `subscription_id` are set! (last row of the table)
-
+When a trial converted (as shown in the last row), the `order_is_trial` flag changed to `FALSE`, and subscription details were populated. This pattern is only present in historical data before 2025-08-12.
 
 {% enddocs %}
 
@@ -1116,5 +1226,49 @@ This model captures events related to milestone assignments for issues and merge
 {% docs prep_epic_issue %}
 
 This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_sla %}
+
+This model enhances the base support ticket data with First Reply Time (FRT) SLA calculations and achievement status. 
+
+The model determines appropriate SLA targets by prioritizing explicit FRT policies (policies containing 'FRT' in the title) over default Standard/Priority Support policies, while completely ignoring Next Reply Time (NRT) policies for FRT calculations. 
+
+For tickets without specific FRT policies, it applies Standard Support defaults (24 hours) for normal/low priority tickets and Priority Support defaults for high/urgent priority tickets. The model calculates whether each ticket achieved its FRT SLA target and identifies the applicable policy name, ensuring clean separation between first reply and subsequent reply time policies. Key output columns include first_reply_time_sla_target_hours, was_first_reply_sla_achieved, 
+and ticket_sla_policy_at_first_reply for downstream SLA reporting and analysis.
+
+{% enddocs %}
+
+{% docs prep_order_union %}
+
+The Fulfillment team is working to align CustomersDot Orders with Zuora objects as part of their architecture improvement initiative. They identified that the existing Orders model in CDot was misleading and caused data accuracy problems.
+
+To address this, the team migrated trial data from the Orders model to a separate Trials model. However, this created a downstream issue since the data models still expect trial information to be included in orders data.
+
+As an interim solution, we're using this model to re-create the previous Orders object (which combined orders and trial data). This will unblock the Fulfillment team's current work until we have capacity to update downstream dependencies to properly consume Orders and Trials as separate entities.
+
+{% enddocs %} 
+
+{% docs prep_support_ticket_durations %}
+
+This model calculates comprehensive duration metrics and wait times for support tickets using field history events and business rule adjustments. 
+
+The model processes status transitions to compute requester wait time (time spent in new, open, and hold statuses), customer wait time (time spent in new and open statuses only, excluding hold), and agent wait time (time spent in pending status). It applies GitLab-specific business rules for resolution time calculations, adjusting for various autosolve scenarios by subtracting predetermined timeframes based on ticket tags (e.g., 168 hours for 'autosolve_ticket', 480 hours for 'autosolve'). The model also tracks operational metrics including reopen counts and station changes (assignee and group transfers). Key output columns include time_to_resolve_minutes with business rule adjustments, customer_wait_time_ratio showing the percentage of resolution time spent waiting for agent responses, and separate business hours calculations for all duration metrics.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_timestamps %}
+
+This model centralizes all timestamp calculations for support tickets by processing field events, comment history, and user role classifications to determine key milestone timestamps.
+
+The model identifies resolution timestamps (first and last solved events), assignment timestamps (initial and latest assignments), and calculates first reply times using enhanced agent classification logic that properly distinguishes GitLab support agents from customers and automated systems. It uses organization membership (GitLab Support Organization ID 28655938) and submission channels to classify comment authors, filtering out bot-generated responses and ensuring first reply time calculations reflect genuine agent responses. The model also captures satisfaction rating timestamps and provides backward-compatible aliases for existing downstream dependencies. Key output columns include first_reply_at, first_solved_at, last_solved_at, and total_replies for comprehensive ticket lifecycle tracking and SLA calculations.
+
+{% enddocs %}
+
+{% docs prep_support_ticket_tags_and_flags %}
+
+This model centralizes ticket tag processing and applying business logic to those tags to create standardized boolean flags such as "is_duplicate" or "is_engineering_involved".
+Additionally, the model processes satisfaction ratings, selecting the most recent rating per ticket.
 
 {% enddocs %}

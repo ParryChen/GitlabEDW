@@ -67,7 +67,7 @@ renamed AS (
     support_level__c                                                                  AS support_level,
     named_account__c                                                                  AS named_account,
     billingcountry                                                                    AS billing_country,
-    account_demographics_upa_country__c                                               AS billing_country_code,
+    billingcountrycode                                                                AS billing_country_code,
     billingpostalcode                                                                 AS billing_postal_code,
     sdr_target_account__c::BOOLEAN                                                    AS is_sdr_target_account,
     lam_tier__c                                                                       AS lam,
@@ -270,6 +270,7 @@ renamed AS (
     ptp_insights__c                                                                   AS ptp_insights,
     ptp_score_value__c                                                                AS ptp_score_value,
     ptp_score__c                                                                      AS ptp_score,
+    startup_type__c                                                                   AS account_startup_type,
     -- NF: Added on 20220427 to support EMEA reporting
     NULL                                                                              AS is_key_account,
 
@@ -295,6 +296,10 @@ renamed AS (
     dascoopcomposer__engagement_status__c                                             AS groove_engagement_status,
     dascoopcomposer__groove_notes__c                                                  AS groove_notes,
     dascoopcomposer__inferred_status__c                                               AS groove_inferred_status,
+
+    -- Account Qualification Fields
+    do_not_do_business__c::BOOLEAN                                                    AS is_do_not_do_business_account,
+    disqualified_accounts__c::BOOLEAN                                                 AS is_disqualified_account,
 
     -- metadata
     createdbyid                                                                       AS created_by_id,

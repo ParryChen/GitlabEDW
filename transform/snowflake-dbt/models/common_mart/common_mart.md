@@ -1,7 +1,7 @@
 {% docs mart_event_valid %}
 
 **Description:** Enriched GitLab.com usage event data for valid events. This is an enhanced version of `fct_event_valid`, filtered to the last 24 months
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 - This data is enriched with additional user, namespace, and project attributes for ease of analysis
 
 **Data Grain:**
@@ -118,7 +118,7 @@
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
 - Sums, Counts and Percents of Usage (called metrics) is captured along with the Implementation Information at the Instance Level and sent to GitLab. The Instance Owner determines whether Service Ping data will be sent or not.
 - GitLab implementations can be Customer Hosted (Self-Managed), GitLab Hosted (referred to as SaaS or Dotcom data) or GitLab Dedicated Hosted (where each Installation is Hosted by GitLab but on Separate Servers).   
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -155,7 +155,7 @@
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -192,7 +192,7 @@
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -229,7 +229,7 @@
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -263,7 +263,7 @@
 - `dim_ping_instance_id` is the unique identifier for the service ping and is synonymous with `id` in the source data
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -303,7 +303,7 @@
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -341,7 +341,7 @@
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - `dim_instance_id` is synonymous with `uuid` in the source data
 - Metric time frames are set in the metric definition yaml file and can be found in the [Service Ping Metrics Dictionary](https://metrics.gitlab.com/)
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -437,5 +437,32 @@ This ID is generated using `event_id` from [prep_snowplow_unnested_events_all](h
 - A visual representation of the different Snowplow events coming from the IDE extension can be found [here](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/docs/telemetry.md)
 - Structured events are custom events implemented with five parameters: event_category, event_action, event_label, event_property and event_value. Snowplow documentation on [types of events](https://docs.snowplow.io/docs/understanding-tracking-design/out-of-the-box-vs-custom-events-and-entities/).
 - There is information on some Snowplow structured events in the [Snowplow event dictionary](https://metrics.gitlab.com/snowplow)
+
+{% enddocs %}
+
+{% docs mart_behavior_structured_event_ai_gateway_flattened %}
+
+**Description:** Snowplow events coming from the AI Gateway and Duo Workflow services, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). This model captures AI-related unit primitive events from both traditional AI Gateway services and the newer Duo Workflow service architecture.
+
+**Data Grain:** 
+- behavior_structured_event_pk
+- enabled_by_namespace_id
+
+**Filters Applied to Model:**
+- Include events from both AI Gateway and Duo Workflow service (`app_id IN ('gitlab_ai_gateway', 'gitlab_duo_workflow')`)
+- Include only unit primitive requests (`event_action LIKE 'request_%'`)
+- Include events from 2024-08-03 onwards (after pseudonymization was fixed)
+- Inner join on unit primitive naming convention ensures only valid unit primitive requests are included
+
+**Business Logic in this Model:**
+- Events are flattened to show one row per namespace that enabled the feature usage
+- Subscription and billing information reflects the state at the time of the event
+- Product tier and add-on information is captured for both SaaS and Self-Managed deployments
+- Duo subscription and trial information is enriched for comprehensive AI feature tracking
+
+**Other Comments:**
+- This model covers both AI Gateway (`gitlab_ai_gateway`) and Duo Workflow (`gitlab_duo_workflow`) events
+- Traditional Duo Chat goes through AI Gateway, while Agentic Duo Chat goes through Duo Workflow
+- The model provides comprehensive coverage of GitLab's AI ecosystem for analytics and reporting
 
 {% enddocs %}

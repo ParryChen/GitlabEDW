@@ -87,7 +87,7 @@ WITH source AS (
         downgrade_iacv__c                               AS downgrade_iacv,
         renewal_acv__c                                  AS renewal_acv,
         renewal_amount__c                               AS renewal_amount,
-        {{ sales_qualified_source_cleaning('sql_source__c') }}
+        {{ sales_qualified_source_cleaning('sql_source__c', 'opportunity_category__c') }}
                                                         AS sales_qualified_source,
         {{ sales_qualified_source_grouped('sales_qualified_source') }}  AS sales_qualified_source_grouped,
         {{ sqs_bucket_engagement('sales_qualified_source') }}           AS sqs_bucket_engagement,
@@ -108,7 +108,7 @@ WITH source AS (
         start_date__c::DATE                             AS subscription_start_date,
         end_date__c::DATE                               AS subscription_end_date,
         NULL                                            AS true_up_value,
-        order_type_live__c                              AS order_type_current,
+        order_type_test__c                              AS order_type_current,
         order_type_test__c                              AS order_type_stamped,
         CASE
           WHEN order_type_stamped = '1. New - First Order'

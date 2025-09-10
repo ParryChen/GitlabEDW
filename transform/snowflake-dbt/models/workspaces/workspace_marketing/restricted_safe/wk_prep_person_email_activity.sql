@@ -242,7 +242,11 @@ mailgun_delivered AS (
     SELECT
     'Mailgun'            AS source_system,
     'Delivered'          AS email_activity_type,
-    message_headers_to   AS mailgun_email_address,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
     timestamp_updated::DATE AS activity_date
   FROM {{ ref('mailgun_events') }}
   WHERE event = 'delivered'
@@ -254,7 +258,11 @@ mailgun_failed AS (
     SELECT
     'Mailgun'            AS source_system,
     'Failed'             AS email_activity_type,
-    message_headers_to   AS mailgun_email_address,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
     timestamp_updated::DATE AS activity_date
   FROM {{ ref('mailgun_events') }}
   WHERE event = 'failed'
@@ -288,14 +296,14 @@ zendesk_emails AS (
     'Send'                                         AS email_activity_type,
     zendesk_tickets_source.requester_id            AS zendesk_person_id,
     zendesk_tickets_source.ticket_id               AS email_activity_id,
-    zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
+    zendesk_tickets_source.created_at::DATE        AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
     user.email                                     AS from_email,
     requester.email                                AS zendesk_email_address
-  FROM {{ ref('zendesk_tickets_source') }}
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS user
+  FROM {{ ref('zendesk_fivetran_ticket_source') }} AS zendesk_tickets_source
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS user
     ON zendesk_tickets_source.assignee_id = user.user_id
-  LEFT JOIN {{ ref('zendesk_users_source') }} AS requester
+  LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
 -- qualtrics_emails AS (
@@ -504,7 +512,7 @@ final AS (
     combined_emails.source_system,
     combined_emails.email_activity_type,
     combined_emails.activity_date,
-    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address) AS person_email_address,
+    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address,mailgun_emails.mailgun_email_address) AS person_email_address,
     marketo_emails.dim_marketo_person_id,
     marketo_emails.email_activity_id                                                                                                                                                                            AS marketo_email_activity_id,
     gainsight_emails.gainsight_person_id,

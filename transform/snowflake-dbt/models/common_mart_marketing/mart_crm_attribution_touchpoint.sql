@@ -15,22 +15,11 @@
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_date', 'dim_date'),
-    ('dim_order_type', 'dim_order_type')
+    ('dim_order_type', 'dim_order_type'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('fct_marketing_progressed_pipeline_touchpoint', 'fct_marketing_progressed_pipeline_touchpoint')
 ]) }}
-
-, fct_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('fct_crm_opportunity', v=2) }}
-
-)
-  
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-)
 
 , joined AS (
 
@@ -350,6 +339,14 @@
       fct_crm_opportunity.count_campaigns                                  AS count_campaigns_per_opp,
       (fct_crm_opportunity.iacv / NULLIF(fct_crm_opportunity.count_campaigns,0))     AS iacv_per_campaign,
 
+      -- Marketing Progressed Pipeline Fields 
+      fct_marketing_progressed_pipeline_touchpoint.first_forecast_progression_date,
+      fct_marketing_progressed_pipeline_touchpoint.touchpoint_forecast_stage,
+      fct_marketing_progressed_pipeline_touchpoint.touchpoint_to_first_progression_days,
+      fct_marketing_progressed_pipeline_touchpoint.is_mpp_touchpoint_flag,
+      fct_marketing_progressed_pipeline_touchpoint.is_mpp_opportunity_flag,
+      fct_marketing_progressed_pipeline_touchpoint.mpp_model_weight,
+
       -- bizible influenced
        CASE
         WHEN dim_campaign.budget_holder = 'fmm'
@@ -430,6 +427,8 @@
       ON fct_crm_opportunity.arr_created_date_id = dim_date_arr_created.date_id
     LEFT JOIN dim_order_type
       ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+    LEFT JOIN fct_marketing_progressed_pipeline_touchpoint
+      ON fct_crm_attribution_touchpoint.dim_crm_touchpoint_id = fct_marketing_progressed_pipeline_touchpoint.dim_crm_touchpoint_id
 
 ),
 

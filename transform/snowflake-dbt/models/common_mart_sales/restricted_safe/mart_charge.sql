@@ -18,15 +18,11 @@
     ('fct_charge','fct_charge'),
     ('prep_billing_account_user', 'prep_billing_account_user'),
     ('fct_trial_latest', 'fct_trial_latest'),
-    ('fct_trial_first', 'fct_trial_first')
+    ('fct_trial_first', 'fct_trial_first'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity')
 ]) }}
 
-, dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity', v=2) }}
-
-), unique_fct_trial_first AS (
+, unique_fct_trial_first AS (
     SELECT
       dim_namespace_id,
       trial_start_date
@@ -132,7 +128,6 @@
 
       -- customer db info
       fct_trial_latest.internal_customer_id                                           AS internal_customer_id,
-      fct_trial_latest.is_trial_converted                                             AS is_trial_converted_namespace,
       unique_fct_trial_first.trial_start_date                                         AS first_trial_start_date,
       fct_trial_latest.latest_trial_start_date                                        AS latest_trial_start_date,
       CASE WHEN 
@@ -296,7 +291,7 @@
 {{ dbt_audit(
     cte_ref="mart_charge",
     created_by="@iweeks",
-    updated_by="@apiaseczna",
+    updated_by="@utkarsh060",
     created_date="2021-06-07",
-    updated_date="2025-04-05"
+    updated_date="2025-08-22"
 ) }}

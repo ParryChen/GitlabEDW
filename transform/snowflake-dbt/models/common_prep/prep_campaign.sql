@@ -45,6 +45,12 @@ WITH sfdc_campaign_info AS (
       mdf_request_id,
       campaign_partner_crm_id,
       form_submission_page,
+      is_white_glove_campaign,
+      is_brand_request_campaign,
+      is_content_request_campaign,
+      is_field_cto_supported,
+      is_sa_supported,
+      is_customer_speaker_present,
 
       -- user ids
       campaign_owner_id,

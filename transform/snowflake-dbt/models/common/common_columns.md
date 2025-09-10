@@ -1,3 +1,213 @@
+{% docs prior_year_quantity %}
+
+Quantity amount from the same period in the previous year for usage comparison
+
+{% enddocs %}
+
+{% docs prior_year_arr %}
+
+ARR amount from the same period in the previous year for year-over-year comparison
+
+{% enddocs %}
+
+{% docs prior_year_mrr %}
+
+MRR amount from the same period in the previous year for trend analysis
+
+{% enddocs %}
+
+{% docs contract_auto_renewal %}
+
+Boolean indicating whether the contract automatically renews at term end
+
+{% enddocs %}
+
+{% docs sold_to_country %}
+
+The country of the sold to contact
+
+{% enddocs %}
+
+{% docs sold_to_state %}
+
+The state of the sold to contact
+
+{% enddocs %}
+
+{% docs billing_account_name %}
+
+The name of the Zuora account
+
+{% enddocs %}
+
+{% docs oldest_subscription_in_cohort %}
+
+Zuora subscriptions can have lineages of linked subscriptions. This field provides the dimension key for the oldest subscription name slugify in a lineage
+
+{% enddocs %}
+
+{% docs subscription_cohort_quarter %}
+
+Quarter when the subscription was first created
+
+{% enddocs %}
+
+{% docs subscription_lineage %}
+
+Historical relationship or evolution path of subscriptions through renewals
+
+{% enddocs %}
+
+{% docs contract_operational_metrics %}
+
+Flag indicating whether operational metrics collection is enabled for the contract
+
+{% enddocs %}
+
+{% docs contract_seat_reconciliation %}
+
+Flag indicating whether seat count reconciliation is enabled for the contract
+
+{% enddocs %}
+
+{% docs subscription_sales_type %}
+
+Identifies whether a subscription is sales-assisted or self-service / web direct. 
+
+{% enddocs %}
+
+{% docs dim_subscription_id_previous %}
+
+The previous dim_subscription
+
+{% enddocs %}
+
+{% docs ssp_channel %}
+
+Standalone selling price channel that the customer pursued - reseller or non-reseller
+
+{% enddocs %}
+
+{% docs po_required %}
+
+Customer's requirement for their PO stated on the invoice
+
+{% enddocs %}
+
+{% docs billing_account_number %}
+
+Unique identifier number assigned to the billing account for system processing
+
+{% enddocs %}
+
+{% docs fiscal_year %}
+
+The fiscal year period for financial reporting and business planning purposes.
+
+{% enddocs %}
+
+{% docs period %}
+
+Time period identifier used for temporal analysis and reporting aggregations.
+
+{% enddocs %}
+
+{% docs fiscal_quarter_name_fy %}
+
+Fiscal quarter name with fiscal year for standardized time period reporting.
+
+{% enddocs %}
+
+{% docs fiscal_quarter %}
+
+Fiscal quarter number for quarterly business performance analysis and reporting.
+
+{% enddocs %}
+
+{% docs arr_month %}
+
+Specific month for ARR calculation and monthly recurring revenue trend analysis.
+
+{% enddocs %}
+
+{% docs subscription_name_slugify %}
+
+No spaces included version of the subscription name for technical processing.
+
+{% enddocs %}
+
+{% docs dim_invoice_id %}
+
+The reference to invoice dimension table for billing and accounts receivable tracking.
+
+{% enddocs %}
+
+{% docs dim_revenue_contract_line_id %}
+
+The reference to revenue contract line items for revenue recognition.
+
+{% enddocs %}
+
+{% docs gross_retention_arr %}
+
+The minimum of either the current year's ARR or the retained ARR from existing customers, representing the portion of last year's ARR that was successfully retained (excluding any expansion revenue).
+
+{% enddocs %}
+
+{% docs churn_arr %}
+
+The negative ARR value representing revenue lost from customers who had ARR in the prior year but have zero ARR in the current year.
+
+{% enddocs %}
+
+{% docs is_arr_month_finalized %}
+
+Boolean flag indicating whether ARR calculations are finalized for the month.
+
+{% enddocs %}
+
+{% docs parent_account_cohort_month %}
+
+Month when the parent account relationship was first established.
+
+{% enddocs %}
+
+{% docs security_attribute_value %}
+
+Security classification or access control value for data governance and compliance.
+
+{% enddocs %}
+
+{% docs turn_on_auto_renewal %}
+
+Configuration flag to enable or disable automatic renewal functionality.
+
+{% enddocs %}
+
+{% docs turn_on_cloud_licensing %}
+
+Configuration flag to enable or disable cloud-based licensing features.
+
+{% enddocs %}
+
+{% docs turn_on_operational_metrics %}
+
+Configuration flag to enable or disable operational metrics collection.
+
+{% enddocs %}
+
+{% docs turn_on_seat_reconciliation %}
+
+Configuration flag to enable or disable seat count reconciliation processes.
+
+{% enddocs %}
+
+{% docs book_name %}
+
+Name of the revenue recognition book or accounting entity for financial reporting purposes.
+
+{% enddocs %}
+
 {% docs event_pk %}
 
 The unique identifier of an event. This is a generated primary key and will not join back to the source models
@@ -1489,7 +1699,9 @@ The name of the associated sales funnel KPI.
 
 {% docs order_type_current %}
 
-The current Order Type of an opportunity, potentially after it has been stamped on its close date. Per the [documentation in Salesforce](https://gitlab.my.salesforce.com/00N4M00000Ib8Ok?setupid=OpportunityFields), this field is used to track movement of values post deal close and is for analysis purposes only.
+Originally based on the [Order Type (Live) field in SFDC](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib8Ok/view), this field has been updated to be sourced from Stamped Order Type, which makes the field identical to `order_type_stamped`.
+
+We are in the process of deprecating `order_type_current` in SFDC.
 
 {% enddocs %}
 
@@ -2214,6 +2426,20 @@ The date the Value Stream Assessment readout is presented to the prospect/custom
 
 {% enddocs %}
 
+{% docs proposed_success_tier %}
+
+The Success Tier being proposed for the opportunity. Before a quote is generated, CSA Leadership manually selects this value. Once a quote is created, the system automatically updates this field to show the highest Success Tier that was quoted, and the field becomes read-only.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i1/view)
+
+{% enddocs %}
+
+{% docs success_tier_value %}
+
+The monetary value associated with the Success Tier(s). Before quoting, CSA Leadership manually enters this amount. After quoting, the system automatically displays the total value from all quoted Success Tiers combined. The field becomes read-only once a quote is generated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000BL2i2/view)
+
+{% enddocs %}
+
 {% docs installation_creation_date %}
 
 Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml)
@@ -2372,13 +2598,6 @@ Represents the numerical identifier for different trial offerings in the GitLab 
 Provides a human-readable name corresponding to the trial_type. This field translates the numerical trial_type into descriptive labels that clearly identify the nature of each trial offering. It includes names for standalone product trials as well as combination trials that include multiple GitLab tiers or add-ons.
 
 {% enddocs %}
-
-{% docs dim_trial_latest_sk %}
-
-The surrogate key of `dim_trial_latest` model. Currently identified by hashing the `order_snapshot_id` field that is being sourced from Snapshotted Orders model.
-
-{% enddocs %}
-
 
 {% docs dim_package_sk %}
 
@@ -2915,6 +3134,18 @@ Flag indicating the Snowplow event includes fields from the [Web Page Context](h
 
 {% enddocs %}
 
+{% docs is_bad_unstructed_event %}
+
+is_bad_unstructed_event
+
+{% enddocs %}
+
+{% docs referrer_url_host_path %}
+
+referrer_url_host_path
+
+{% enddocs %}
+
 {% docs web_page_id %}
 
 Web page id provided by Snowplow event.
@@ -3023,15 +3254,9 @@ HTTP status code of GitLab API.
 
 {% enddocs %}
 
-{% docs code_suggestions_duo_namespace_ids %}
-
-List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
-
-{% enddocs %}
-
 {% docs code_suggestions_saas_namespace_ids %}
 
-List of the namespace IDs that the user has a Code Suggestions subscription in SaaS for.
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
 
 {% enddocs %}
 
@@ -8007,6 +8232,13 @@ Boolean flag indicating if the account is a JiHu account.
 
 {% enddocs %}
 
+{% docs account_startup_type %}
+
+Indicates what type of startup Account (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL00000001c1/view)
+
+{% enddocs %}
+
 {% docs admin_manual_source_number_of_employees %}
 
 Based on `admin_manual_source_number_of_employees` from SFDC Account Object
@@ -8052,7 +8284,31 @@ Indicates the reporting segment for base accounts (e.g. 'Base -Large') determine
 
 {% docs is_mid_market_plus %}
 
-Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+Boolean flag indicating if the opportunity is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs is_mid_market_plus_calculated %}
+
+Boolean flag aligned with company objectives that indicates if the opportunity is either not a part of SMB, or is part of SMB but belongs to the BASE team. This flag enables easy YoY reporting (pre-FY26) on company new logo targets, which are set for mid market plus.
+
+{% enddocs %}
+
+{% docs base_prospect_report_segment %}
+
+The report segment for BASE accounts.
+
+{% enddocs %}
+
+{% docs calculated_base_prospect_region %}
+
+Field used for year on year reporting for BASE opportunity regions.
+
+{% enddocs %}
+
+{% docs is_base_prospect_opportunity_fy25 %}
+
+Boolean field to indicate if the opportunity was linked to a FY25 base account.
 
 {% enddocs %}
 
@@ -8989,6 +9245,14 @@ Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
 
+{% docs revenue_play %}
+
+Opportunities that are related to a particular revenue play are tagged by the sales rep in this field.
+`revenue_play` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000AxDoH/view)
+
+{% enddocs %}
+
 {% docs assignable_feature_set %}
 
 The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)
@@ -9382,6 +9646,24 @@ Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
 
+{% docs duo_core_license_user_count %}
+
+The number of users licensed to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_billable_user_count %}
+
+The number of users billable to Duo Core based on usage patterns. Calculated as Base Billable Users minus Add-on Billable Users. This represents users who are actively using GitLab features and are not counted as billable users for any paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_utilization_rate %}
+
+The ratio of Duo Core Billable Users to Duo Core Licensed Users. This metric shows what percentage of eligible users are actively using GitLab features with Duo Core capabilities. Unlike traditional license utilization, this metric uses a different calculation methodology specific to Duo Core's implementation.
+
+{% enddocs %}
+
 {% docs booked_ps_value %}
 
 Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
@@ -9391,5 +9673,2097 @@ Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). S
 {% docs target_branch %}
 
 Branch someone requests to merge changes into.
+
+{% enddocs %}
+
+{% docs focus_form_form_id %}
+
+The id of the focus form the element belongs to
+
+{% enddocs %}
+
+{% docs etl_timestamp %}
+
+Timestamp for when the event was validated and enriched. Note: the name is historical and does not mean that the event is loaded at this point (this is further downstream).
+
+{% enddocs %}
+
+{% docs browser_color_depth %}
+
+Bit depth of the browser color palette
+
+{% enddocs %}
+
+{% docs submit_form_classes %}
+
+An array of the classes on the submit form
+
+{% enddocs %}
+
+{% docs etl_version %}
+
+ETL version in Snowplow
+
+{% enddocs %}
+
+{% docs link_click_element_classes %}
+
+Array of element classes for a link click
+
+{% enddocs %}
+
+{% docs has_browser_features_gears %}
+
+Whether Google Gears is installed
+
+{% enddocs %}
+
+{% docs page_url_port %}
+
+Port if specified, scheme dependent if not (443 for https, 80 for http)
+
+{% enddocs %}
+
+{% docs device_sent_timestamp %}
+
+When the Snowplow event was actually sent by the client device
+
+{% enddocs %}
+
+{% docs device_screen_width %}
+
+Screen width in pixels
+
+{% enddocs %}
+
+{% docs is_good_snowplow_record %}
+
+Flag indicating the Snowplow record meets our criteria for inclusion in downstream models
+
+{% enddocs %}
+
+{% docs google_analytics_id %}
+
+Google Analytics ID from the marketing site
+
+{% enddocs %}
+
+{% docs google_analytics_client_id %}
+
+Google Analytics Client ID calculated from the Google Analytics ID from the marketing site
+
+{% enddocs %}
+
+{% docs focus_form_element_classes %}
+
+An array of the classes on the element in the focus form
+
+{% enddocs %}
+
+{% docs is_gitlab_team_member %}
+
+Boolean flag that aims to distinguish between GitLab team members and non-team members. This is defined using the [gitlab-com namespace members list](https://gitlab.com/groups/gitlab-com/-/group_members), meaning that non-team members like contractors and core team members could trigger `gsc_is_gitlab_team_member = TRUE`. When `gsc_is_gitlab_team_member = TRUE`, the event was triggered by a member of the gitlab-com namespace. When `gsc_is_gitlab_team_member = FALSE`, the event was not triggered by a member of the gitlab-com namespace.
+
+{% enddocs %}
+
+{% docs network_user_id %}
+
+User ID set by Snowplow using server-set cookie, which may be 1st or 3rd party, depending on collector configuration.
+
+{% enddocs %}
+
+{% docs link_click_element_target %}
+
+Where the linked document is opened, such as a new tab or new window
+
+{% enddocs %}
+
+{% docs feature_enabled_by_namespace_ids %}
+
+List of namespaces that allow the user to use the tracked feature. This list does not have to be 1:1 with the event and does not necessarily correspond to where the event took place.
+
+{% enddocs %}
+
+{% docs has_browser_features_silverlight %}
+
+Whether Microsoft Silverlight is installed
+
+{% enddocs %}
+
+{% docs has_browser_features_realplayer %}
+
+Whether RealPlayer is installed
+
+{% enddocs %}
+
+{% docs source %}
+
+Name of the source application/ event tracker, such as gitlab-rails or gitlab-javascript. This field can be used to distinguish front-end events V/S back-end events. When `gsc_source = 'gitlab-rails'` THEN back-end event i.e. event was tracked using Ruby. When `gsc_source = 'gitlab-javascript'` THEN front-end event i.e. event was tracked using Javascript.
+
+{% enddocs %}
+
+{% docs referrer_url_fragment %}
+
+Referrer URL fragment
+
+{% enddocs %}
+
+{% docs track_timing_category %}
+
+Defines the timing category
+
+{% enddocs %}
+
+{% docs browser_view_width %}
+
+Viewport width
+
+{% enddocs %}
+
+{% docs has_browser_features_flash %}
+
+has_browser_features_flash
+
+{% enddocs %}
+
+{% docs track_timing_label %}
+
+An optional string to further identify the timing event
+
+{% enddocs %}
+
+{% docs browser_view_height %}
+
+Viewport height
+
+{% enddocs %}
+
+{% docs collector_timestamp %}
+
+Timestamp for the event recorded by the collector
+
+{% enddocs %}
+
+{% docs device_screen_height %}
+
+Screen height in pixels
+
+{% enddocs %}
+
+{% docs extra %}
+
+Any additional data associated with the event, in the form of key-value pairs.
+
+{% enddocs %}
+
+{% docs change_form_node_name %}
+
+The node type of the element in the change form
+
+{% enddocs %}
+
+{% docs has_browser_features_quicktime %}
+
+Whether QuickTime is installed
+
+{% enddocs %}
+
+{% docs change_form_value %}
+
+The value of the element in the change form when it gained focus
+
+{% enddocs %}
+
+{% docs collector_version %}
+
+Collector version
+
+{% enddocs %}
+
+{% docs track_timing_variable %}
+
+Defines the timing variable measured.
+
+{% enddocs %}
+
+{% docs is_page_view_event %}
+
+Flag to indicate if a Snowplow event is a page view
+
+{% enddocs %}
+
+{% docs submit_form_elements %}
+
+Elements of a submit form including name, value, node name, and type
+
+{% enddocs %}
+
+{% docs track_timing_timing %}
+
+Represents the time tracked
+
+{% enddocs %}
+
+{% docs has_browser_features_java %}
+
+Whether Java is installed
+
+{% enddocs %}
+
+{% docs focus_form_element_type %}
+
+The type of input element in focus form (ex. "button", "checkbox", "color", "date", "datetime", "datetime-local", "email", "file", "hidden", "image")
+
+{% enddocs %}
+
+{% docs browser_type %}
+
+Browser type
+
+{% enddocs %}
+
+{% docs unstructured_event %}
+
+[Unstructured/Self-describing events](https://docs.snowplow.io/docs/fundamentals/canonical-event/#self-describing-events) can contain their own set of fields, defined by their schema. For each type of self-describing event, there will be a dedicated column that holds the event-specific fields.
+
+{% enddocs %}
+
+{% docs change_form_element_classes %}
+
+An array of the classes on the element in a change form
+
+{% enddocs %}
+
+{% docs focus_form_value %}
+
+The value of the element when it gained focus
+
+{% enddocs %}
+
+{% docs pseudonymized_user_id %}
+
+User database record ID attribute. This value undergoes a pseudonymization process at the collector level. Note: This field is only populated after a user successfully registers on GitLab.com i.e. they verify their e-mail and log-in for the first time. This value will be NULL in the following situations:
+
+- The event occurred before `2021-09-29` (when the collection of this data started)
+- A user is not logged in
+- The event occurs on a page outside of the SaaS product (ex. about.gitlab.com, docs.gitlab.com)
+- It is an unstructured event
+- The event is not associated with a user (some backend events)
+
+{% enddocs %}
+
+{% docs referrer_url_port %}
+
+referrer_url_port
+
+{% enddocs %}
+
+{% docs link_click_element_content %}
+
+Link click content
+
+{% enddocs %}
+
+{% docs has_browser_features_pdf %}
+
+Whether the browser recognizes PDFs
+
+{% enddocs %}
+
+{% docs has_browser_features_windowsmedia %}
+
+Whether mplayer2 is installed
+
+{% enddocs %}
+
+{% docs device_created_timestamp %}
+
+Timestamp for the event recorded on the client device
+
+{% enddocs %}
+
+{% docs has_browser_features_director %}
+
+Whether Adobe Shockwave is installed
+
+{% enddocs %}
+
+{% docs has_browser_cookies %}
+
+Whether cookies are enabled
+
+{% enddocs %}
+
+{% docs doc_charset %}
+
+The page’s character encoding
+
+{% enddocs %}
+
+{% docs doc_height %}
+
+The page's height in pixels
+
+{% enddocs %}
+
+{% docs doc_width %}
+
+The page's width in pixels
+
+{% enddocs %}
+
+{% docs event_type %}
+
+The type of event recorded
+
+{% enddocs %}
+
+{% docs event_format %}
+
+Format for event
+
+{% enddocs %}
+
+{% docs event_vendor %}
+
+Who defined the event
+
+{% enddocs %}
+
+{% docs event_version %}
+
+Version of event schema
+
+{% enddocs %}
+
+{% docs name_tracker %}
+
+Tracker namespace
+
+{% enddocs %}
+
+{% docs page_title %}
+
+Web page title
+
+{% enddocs %}
+
+{% docs platform %}
+
+Platform, limited to specific values
+
+{% enddocs %}
+
+{% docs pp_xoffset_max %}
+
+Maximum page x offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_xoffset_min %}
+
+Minimum page x offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_yoffset_max %}
+
+Minimum page y offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs pp_yoffset_min %}
+
+Maximum page y offset seen in the last ping period
+
+{% enddocs %}
+
+{% docs referrer_url_host %}
+
+Referrer host
+
+{% enddocs %}
+
+{% docs referrer_url_path %}
+
+Referrer page path
+
+{% enddocs %}
+
+{% docs referrer_url_query %}
+
+Referrer URL query string
+
+{% enddocs %}
+
+{% docs referrer_url_scheme %}
+
+Referrer scheme
+
+{% enddocs %}
+
+{% docs user_fingerprint %}
+
+A user fingerprint generated by looking at the individual browser features
+
+{% enddocs %}
+
+{% docs useragent %}
+
+Raw useragent
+
+{% enddocs %}
+
+{% docs instance_version %}
+
+Version of the GitLab instance where the event comes from.
+
+{% enddocs %}
+
+{% docs context_items_count %}
+
+The count of context items sent to AI Gateway
+
+{% enddocs %}
+
+{% docs environment %}
+
+Name of the source environment, such as `production` or `staging.
+
+{% enddocs %}
+
+{% docs correlation_id %}
+
+Unique request id for each request in Snowplow.
+
+{% enddocs %}
+
+{% docs glm_source %}
+
+Source taken from page url
+
+{% enddocs %}
+
+{% enddocs %}
+
+{% docs prefix_length %}
+
+Length of the prefix in characters.
+
+{% enddocs %}
+
+{% docs suffix_length %}
+
+Length of the suffix in characters.
+
+{% enddocs %}
+
+{% docs language %}
+
+Programming language of the completions request.
+
+{% enddocs %}
+
+{% docs user_agent %}
+
+User-agent string of the request (holds information about the origin of the request).
+
+{% enddocs %}
+
+{% docs api_status_code %}
+
+HTTP status code of GitLab API.
+
+{% enddocs %}
+
+{% docs code_suggestions_duo_namespace_ids %}
+
+List of the namespace IDs that the user has a Duo Pro Add-Onn provisioned from (available GitLab.com only).
+
+{% enddocs %}
+
+{% docs namespace_ids %}
+
+Coalesced list of namespace ids from `duo_namespace_ids` and `saas_namespace_ids` to create a complete list of namespaces that provide access to Code Suggestions/Duo Pro.
+
+{% enddocs %}
+
+{% docs is_streaming %}
+
+Code suggestions can be returned to the user in a single response or as a stream (in chunks). This boolean field distinguishes between the streamed and non-streamed responses.
+
+{% enddocs %}
+
+{% docs is_invoked %}
+
+Flag to indicate whether the request for a suggestion was triggered automatically while the user was typing or invoked by the user hovering over the suggestion to get more options.
+
+{% enddocs %}
+
+{% docs options_count %}
+
+The total number of options provided for the current suggestion. A user can select from one of these options.
+
+{% enddocs %}
+
+{% docs accepted_option %}
+
+When the suggestion is accepted, this field indicates the option number which was chosen by the user out of the possible options provided. This is a 1-based index.
+
+{% enddocs %}
+
+{% docs has_advanced_context %}
+
+Flag indicating whether the suggestion was requested with additional context. NULL means that the feature flags for the advanced context feature are not enabled
+
+{% enddocs %}
+
+{% docs is_direct_connection %}
+
+Flag indicating whether the suggestion request was sent to monolith or directly to AI gateway.
+
+{% enddocs %}
+
+{% docs suggestion_source %}
+
+Source where the suggestion is retrieved from. This can be either the cache or network.
+
+{% enddocs %}
+
+{% docs total_context_size_bytes %}
+
+Total byte size of all context items in request
+
+{% enddocs %}
+
+{% docs content_above_cursor_size_bytes %}
+
+Total byte size of text above cursor
+
+{% enddocs %}
+
+{% docs content_below_cursor_size_bytes %}
+
+Total byte size of text below cursor
+
+{% enddocs %}
+
+{% docs context_items %}
+
+Set of final context items sent to AI Gateway
+
+{% enddocs %}
+
+{% docs resolution_strategies %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs context_tokens_sent %}
+
+Total tokens sent as context to AI Gateway
+
+{% enddocs %}
+
+{% docs context_tokens_used %}
+
+Total context tokens used in request to model provider
+
+{% enddocs %}
+
+{% docs debounce_interval%}
+
+Number of milliseconds we wait between last keystroke and API request for Code Suggestions
+
+{% enddocs %}
+
+{% docs region%}
+
+GCP location where the code suggestions request was processed
+
+{% enddocs %}
+
+{% docs context_items_resolution_strategies_summary %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
+{% docs key_path %}
+
+`key_path` attribute from metrics YAML definition. This is a legacy field and is combined with `data_source` to get full coverage on metrics.
+
+{% enddocs %}
+
+
+## Identifiers and Keys
+
+{% docs dim_support_ticket_id %}
+
+A unique ID for each support ticket
+
+{% enddocs %}
+
+{% docs dim_support_user_id %}
+
+ID of the user (can be assignee, requester, submitter, or commenter depending on context)
+
+{% enddocs %}
+
+{% docs dim_support_organization_id %}
+
+ID of the organization associated with the record
+
+{% enddocs %}
+
+{% docs dim_support_ticket_form_id %}
+
+ID of the form used to create the ticket
+
+{% enddocs %}
+
+{% docs dim_support_sla_policy_id %}
+
+ID of the SLA policy
+
+{% enddocs %}
+
+{% docs external_id %}
+
+External identifier for the record
+
+{% enddocs %}
+
+{% docs assignee_id %}
+
+ID of the user assigned to the ticket
+
+{% enddocs %}
+
+{% docs requester_id %}
+
+ID of the user who requested the ticket
+
+{% enddocs %}
+
+{% docs submitter_id %}
+
+ID of the user who submitted the ticket
+
+{% enddocs %}
+
+{% docs group_id %}
+
+ID of the group assigned to the ticket
+
+{% enddocs %}
+
+{% docs brand_id %}
+
+ID of the brand associated with the ticket
+
+{% enddocs %}
+
+{% docs custom_status_id %}
+
+ID of the custom status for the ticket
+
+{% enddocs %}
+
+{% docs problem_id %}
+
+ID of the problem ticket if this is an incident
+
+{% enddocs %}
+
+{% docs forum_topic_id %}
+
+ID of the forum topic if ticket originated from forum
+
+{% enddocs %}
+
+{% docs satisfaction_rating_id %}
+
+ID of the satisfaction rating for the ticket
+
+{% enddocs %}
+
+{% docs organization_id %}
+
+ID of the organization
+
+{% enddocs %}
+
+{% docs ticket_id %}
+
+ID of the ticket
+
+{% enddocs %}
+
+{% docs user_id %}
+
+ID of the user
+
+{% enddocs %}
+
+{% docs sla_policy_id %}
+
+ID of the SLA policy
+
+{% enddocs %}
+
+{% docs ticket_form_id %}
+
+ID of the ticket form
+
+{% enddocs %}
+
+{% docs schedule_id %}
+
+ID of the schedule
+
+{% enddocs %}
+
+{% docs holiday_id %}
+
+ID of the holiday
+
+{% enddocs %}
+
+{% docs ticket_comment_id %}
+
+ID of the ticket comment
+
+{% enddocs %}
+
+## Ticket Properties
+
+{% docs ticket_type %}
+
+Type of ticket (question, incident, problem, task)
+
+{% enddocs %}
+
+{% docs ticket_priority %}
+
+Priority level of the ticket
+
+{% enddocs %}
+
+{% docs ticket_status %}
+
+Current status of the ticket
+
+{% enddocs %}
+
+{% docs ticket_url %}
+
+URL of the ticket in Zendesk
+
+{% enddocs %}
+
+{% docs ticket_weight %}
+
+Weight/priority of the ticket
+
+{% enddocs %}
+
+{% docs ticket_stage %}
+
+Current stage of the ticket
+
+{% enddocs %}
+
+{% docs is_public %}
+
+Whether the ticket is public
+
+{% enddocs %}
+
+{% docs is_assignee_ooo %}
+
+Whether the assignee is out of office
+
+{% enddocs %}
+
+{% docs is_duplicate %}
+
+Whether the ticket is a duplicate (closed by merge)
+
+{% enddocs %}
+
+{% docs is_follow_up %}
+
+Whether the ticket is a follow-up ticket
+
+{% enddocs %}
+
+{% docs is_2fa %}
+
+Whether the ticket is related to 2FA (autoresponder)
+
+{% enddocs %}
+
+{% docs is_engineering_involved %}
+
+Whether engineering is involved (has GitLab issue/MR links)
+
+{% enddocs %}
+
+{% docs is_reduced_effort %}
+
+Whether the ticket required reduced effort (automated responses)
+
+{% enddocs %}
+
+{% docs has_plan %}
+
+Whether the customer has a paid plan
+
+{% enddocs %}
+
+{% docs merged_ticket_ids %}
+
+IDs of tickets that were merged into this ticket
+
+{% enddocs %}
+
+{% docs followup_ids %}
+
+IDs of follow-up tickets
+
+{% enddocs %}
+
+{% docs tag_name %}
+
+Name of the tag
+
+{% enddocs %}
+
+{% docs ticket_comment_body_text %}
+
+Note this is RED data. This is the text contained in a given comment and may contain sensitive data.
+
+{% enddocs %}
+
+{% docs has_incidents %}
+
+Whether that ticket has any incidents related to it.
+
+{% enddocs %}
+
+{% docs allow_channelback %}
+
+Whether agent replies to this ticket can be mirrored back to the original external service (e.g., posting agent comments back to Instagram, Facebook, or other integrated platforms where the ticket originated).
+
+{% enddocs %}
+
+{% docs allow_attachments %}
+
+Whether a ticket form allows attachments to be added by a customer.
+
+{% enddocs %}
+
+{% docs due_at %}
+
+Deadline for a ticket to be resolved.
+
+{% enddocs %}
+
+{% docs solved_at %}
+
+Timestamp when a ticket was resolved.
+
+{% enddocs %}
+
+{% docs was_first_reply_sla_achieved %}
+
+Boolean value indicating whether the first public reply for a ticket was sent within the target time for the first reply time SLA for that ticket, dependent on its priority.
+
+{% enddocs %}
+
+{% docs time_to_resolve_minutes %}
+
+The time taken for a ticket to be resolved, in minutes. 
+
+{% enddocs %}
+
+{% docs time_to_resolve_hours %}
+
+The time taken for a ticket to be resolved, in hours.
+
+{% enddocs %}
+
+{% docs first_reply_time_minutes %}
+
+The time taken for a first public reply comment to be sent for that ticket, in minutes.
+
+{% enddocs %}
+
+{% docs first_reply_time_hours %}
+
+The time taken for a first public reply comment to be sent for that ticket, in hours.
+
+{% enddocs %}
+
+{% docs first_reply_time_sla_target_hours %}
+
+The target time SLA for a first public reply comment to be sent for that ticket, based on its priority.
+
+{% enddocs %}
+
+{% docs requester_wait_time_minutes %}
+
+Total time in minutes the requester waited for resolution, calculated as time spent in New, Open, and Hold statuses. This includes time when the ticket was waiting for initial assignment (New), actively being worked (Open), and temporarily paused (Hold). This metric represents the complete customer experience from ticket creation to resolution, including any delays or holds.
+
+{% enddocs %}
+
+{% docs requester_wait_time_hours %}
+
+Total time in hours the requester waited for resolution, calculated as time spent in New, Open, and Hold statuses. This includes time when the ticket was waiting for initial assignment (New), actively being worked (Open), and temporarily paused (Hold). This metric represents the complete customer experience from ticket creation to resolution, including any delays or holds.
+
+{% enddocs %}
+
+{% docs customer_wait_time_minutes %}
+
+Time in minutes the customer actively waited for agent responses, calculated as time spent in New and Open statuses only. This excludes Hold status where the ticket was intentionally paused (e.g., waiting for customer information, scheduled maintenance, etc.). This metric represents the actual time customers spent waiting for support team action, providing a more accurate measure of agent responsiveness than total resolution time.
+
+{% enddocs %}
+
+{% docs customer_wait_time_hours %}
+
+Time in hours the customer actively waited for agent responses, calculated as time spent in New and Open statuses only. This excludes Hold status where the ticket was intentionally paused (e.g., waiting for customer information, scheduled maintenance, etc.). This metric represents the actual time customers spent waiting for support team action, providing a more accurate measure of agent responsiveness than total resolution time.
+
+{% enddocs %}
+
+{% docs customer_wait_time_ratio %}
+
+Customer Wait Time as a percentage of total resolution time, calculated as (Customer Wait Time ÷ Time to Resolve). This ratio shows what portion of the ticket lifecycle was spent with the customer actively waiting for agent responses versus other activities like agent work, customer responses, or intentional holds. A lower ratio indicates more efficient support delivery. For example, 0.30 means 30% of the ticket's total resolution time was spent with the customer waiting for agent action.
+
+{% enddocs %}
+
+{% docs recipient_email %}
+
+Email address where ticket notifications and updates are sent, which may differ from the requester's email address.
+
+{% enddocs %}
+
+{% docs ticket_tags %}
+
+All the tags associated with a ticket, as a comma separated list of strings.
+
+{% enddocs %}
+
+{% docs ticket_tags_array %}
+
+All the tags associated with a ticket, as an array.
+
+{% enddocs %}
+
+{% docs submission_channel %}
+
+Where the ticket was submitted from.
+
+{% enddocs %}
+
+{% docs area_of_focus %}
+
+High-level category or business area that the ticket relates to (e.g., Billing, Technical Support, Account Management, Product Features).
+
+{% enddocs %}
+
+## Business/Customer Fields
+
+{% docs company_name %}
+
+Name of the company associated with the ticket
+
+{% enddocs %}
+
+{% docs support_ticket_category %}
+
+Support ticket category
+
+{% enddocs %}
+
+{% docs gitlab_install_type %}
+
+Type of GitLab installation
+
+{% enddocs %}
+
+{% docs gitlab_version %}
+
+Version of GitLab being used
+
+{% enddocs %}
+
+{% docs customer_priority %}
+
+Priority level from customer perspective
+
+{% enddocs %}
+
+{% docs support_resolution_codes %}
+
+Codes indicating how the ticket was resolved
+
+{% enddocs %}
+
+{% docs ticket_arr %}
+
+Annual Recurring Revenue associated with the ticket
+
+{% enddocs %}
+
+{% docs billing_region %}
+
+Billing region for the customer
+
+{% enddocs %}
+
+{% docs sales_contact_email %}
+
+Email of the sales contact
+
+{% enddocs %}
+
+{% docs sales_contact_name %}
+
+Name of the sales contact
+
+{% enddocs %}
+
+{% docs subscription_email %}
+
+Email associated with the subscription
+
+{% enddocs %}
+
+{% docs ces_score %}
+
+Customer Effort Score for the ticket
+
+{% enddocs %}
+
+{% docs gitlab_issue_or_merge_request %}
+
+Associated GitLab issue or merge request
+
+{% enddocs %}
+
+{% docs gitlab_issue %}
+
+Associated GitLab issue
+
+{% enddocs %}
+
+{% docs gitlab_project_path %}
+
+Path to the GitLab project
+
+{% enddocs %}
+
+{% docs gitlab_namespace %}
+
+GitLab namespace
+
+{% enddocs %}
+
+## Messaging/Communication
+
+{% docs is_from_messaging_channel %}
+
+Whether the ticket originated from a messaging channel
+
+{% enddocs %}
+
+{% docs synced_at %}
+
+Timestamp when the record was last synced from the source system
+
+{% enddocs %}
+
+## Timestamps
+
+{% docs first_reply_at %}
+
+Timestamp of the first agent reply
+
+{% enddocs %}
+
+{% docs satisfaction_rating_created_at %}
+
+Timestamp when satisfaction rating was created
+
+{% enddocs %}
+
+{% docs start_time %}
+
+Start time of the schedule
+
+{% enddocs %}
+
+{% docs end_time %}
+
+End time of the schedule
+
+{% enddocs %}
+
+{% docs holiday_start_date_at %}
+
+Start date and time of the holiday
+
+{% enddocs %}
+
+{% docs holiday_end_date_at %}
+
+End date and time of the holiday
+
+{% enddocs %}
+
+## Ratings
+
+{% docs satisfaction_rating_score %}
+
+Customer satisfaction rating score
+
+{% enddocs %}
+
+## Organization Fields
+
+{% docs organization_url %}
+
+URL of the organization
+
+{% enddocs %}
+
+{% docs organization_name %}
+
+Name of the organization
+
+{% enddocs %}
+
+{% docs salesforce_account_id %}
+
+Salesforce account ID associated with this organization
+
+{% enddocs %}
+
+{% docs has_gitlab_com_premium %}
+
+Whether the organization has GitLab.com Premium subscription
+
+{% enddocs %}
+
+{% docs has_community_oss %}
+
+Whether the organization has Community OSS subscription
+
+{% enddocs %}
+
+{% docs has_manual_support_upgrade %}
+
+Whether the organization has manual support upgrade
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_premium %}
+
+Whether the organization has GitLab Duo Premium subscription
+
+{% enddocs %}
+
+{% docs has_professional_services %}
+
+Whether the organization has professional services
+
+{% enddocs %}
+
+{% docs is_partner_customer %}
+
+Whether the organization is a partner customer
+
+{% enddocs %}
+
+{% docs contact_management_project_id %}
+
+Project ID for contact management
+
+{% enddocs %}
+
+{% docs is_restricted_account %}
+
+Whether the account is restricted
+
+{% enddocs %}
+
+{% docs has_support_services_ase %}
+
+Whether the organization has support services ASE
+
+{% enddocs %}
+
+{% docs am_project_id %}
+
+Account management project ID
+
+{% enddocs %}
+
+{% docs has_us_government_24x7 %}
+
+Whether the organization has US Government 24x7 support
+
+{% enddocs %}
+
+{% docs number_of_seats %}
+
+Number of seats for the organization
+
+{% enddocs %}
+
+{% docs has_community_other %}
+
+Whether the organization has other community subscriptions
+
+{% enddocs %}
+
+{% docs expiration_date %}
+
+Expiration date for the organization's subscription
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_amazon_q %}
+
+Whether the organization has GitLab Duo powered by Amazon Q
+
+{% enddocs %}
+
+{% docs has_gitlab_com_ultimate %}
+
+Whether the organization has GitLab.com Ultimate subscription
+
+{% enddocs %}
+
+{% docs has_subscription_other %}
+
+Whether the organization has other subscriptions
+
+{% enddocs %}
+
+{% docs account_type %}
+
+Type of account for the organization
+
+{% enddocs %}
+
+{% docs is_escalated %}
+
+Whether the organization is in escalated state
+
+{% enddocs %}
+
+{% docs has_consumption_storage %}
+
+Whether the organization has consumption storage
+
+{% enddocs %}
+
+{% docs health_score %}
+
+Health score for the organization
+
+{% enddocs %}
+
+{% docs has_gitlab_dedicated %}
+
+Whether the organization has GitLab Dedicated
+
+{% enddocs %}
+
+{% docs is_support_hold %}
+
+Whether the organization is on support hold
+
+{% enddocs %}
+
+{% docs has_enterprise_agile_planning %}
+
+Whether the organization has Enterprise Agile Planning
+
+{% enddocs %}
+
+{% docs has_self_managed_premium %}
+
+Whether the organization has Self-Managed Premium
+
+{% enddocs %}
+
+{% docs assigned_se_id %}
+
+ID of the assigned sales engineer
+
+{% enddocs %}
+
+{% docs has_self_managed_starter %}
+
+Whether the organization has Self-Managed Starter
+
+{% enddocs %}
+
+{% docs has_community_edu %}
+
+Whether the organization has Community Education subscription
+
+{% enddocs %}
+
+{% docs has_us_government_12x5 %}
+
+Whether the organization has US Government 12x5 support
+
+{% enddocs %}
+
+{% docs sfdc_short_id %}
+
+Salesforce short ID for the organization
+
+{% enddocs %}
+
+{% docs has_gitlab_duo_enterprise %}
+
+Whether the organization has GitLab Duo Enterprise
+
+{% enddocs %}
+
+{% docs has_success_signature %}
+
+Whether the organization has Success Signature services
+
+{% enddocs %}
+
+{% docs has_consumption_ai %}
+
+Whether the organization has AI consumption
+
+{% enddocs %}
+
+{% docs is_not_in_sfdc %}
+
+Whether the organization is not synced to Salesforce
+
+{% enddocs %}
+
+{% docs is_greatly_expired %}
+
+Whether the organization is greatly expired
+
+{% enddocs %}
+
+{% docs has_consumption_ci_cd_minutes %}
+
+Whether the organization has CI/CD minutes consumption
+
+{% enddocs %}
+
+{% docs has_self_managed_ultimate %}
+
+Whether the organization has Self-Managed Ultimate
+
+{% enddocs %}
+
+{% docs has_success_advanced %}
+
+Whether the organization has Success Advanced services
+
+{% enddocs %}
+
+## User Fields
+
+{% docs custom_role_id %}
+
+ID of the custom role assigned to the user
+
+{% enddocs %}
+
+{% docs user_role %}
+
+Role of the user in Zendesk (admin, agent, end-user)
+
+{% enddocs %}
+
+{% docs email %}
+
+Email address of the user (hashed for non-GitLab users)
+
+{% enddocs %}
+
+{% docs phone %}
+
+Phone number of the user
+
+{% enddocs %}
+
+{% docs is_restricted_agent %}
+
+Whether the user is a restricted agent
+
+{% enddocs %}
+
+{% docs is_suspended %}
+
+Whether the user is suspended
+
+{% enddocs %}
+
+{% docs time_zone %}
+
+Time zone of the user or schedule
+
+{% enddocs %}
+
+{% docs default_group_id %}
+
+Default group the Zendesk user is assigned to. 
+
+{% enddocs %}
+
+
+
+## SLA Fields
+
+{% docs sla_policy_title %}
+
+Title of the SLA policy
+
+{% enddocs %}
+
+{% docs sla_policy_description %}
+
+Description of the SLA policy
+
+{% enddocs %}
+
+{% docs sla_target_minutes %}
+
+Target time in minutes for this SLA metric
+
+{% enddocs %}
+
+{% docs sla_target_hours %}
+
+Target time in hours for this SLA metric
+
+{% enddocs %}
+
+{% docs uses_business_hours %}
+
+Whether this SLA metric uses business hours for calculation
+
+{% enddocs %}
+
+{% docs sla_policy_applied_at %}
+
+Timestamp when the SLA policy was applied to the ticket
+
+{% enddocs %}
+
+{% docs metric_priority %}
+
+Priority level that determines when this SLA metric applies to a ticket, typically corresponding to ticket priority levels (e.g., Low, Normal, High, Urgent). SLA policies can have different response time targets based on ticket priority - for example, High priority tickets might have a 2-hour first response target while Normal priority tickets have an 8-hour target. This field links the SLA metric to the appropriate priority tier for enforcement.
+
+{% enddocs %}
+
+{% docs metric_type %}
+
+Type of SLA metric (e.g., first_reply_time, resolution_time).
+
+{% enddocs %}
+
+{% docs ticket_priority_at_first_reply %}
+
+What the priority of the ticket was at the time when the first public reply was sent. 
+
+{% enddocs %}
+
+{% docs ticket_sla_policy_at_first_reply %}
+
+What the first reply SLA was at the time when the first public reply was sent. The FRT SLA could change later if the ticket priority were to change.
+
+{% enddocs %}
+
+## Field History
+
+{% docs field_name %}
+
+Name of the ticket field that was changed
+
+{% enddocs %}
+
+{% docs field_value %}
+
+New value of the ticket field after the change
+
+{% enddocs %}
+
+## Form Fields
+
+{% docs form_raw_display_name %}
+
+Raw display name of the form from the source system
+
+{% enddocs %}
+
+{% docs is_end_user_visible %}
+
+Whether the form is visible to end users
+
+{% enddocs %}
+
+{% docs is_active %}
+
+Whether the form is currently active
+
+{% enddocs %}
+
+{% docs is_in_all_brands %}
+
+Whether the form is available in all brands
+
+{% enddocs %}
+
+{% docs form_position %}
+
+Position/order of the form
+
+{% enddocs %}
+
+{% docs form_url %}
+
+URL of the form
+
+{% enddocs %}
+
+{% docs is_default_form %}
+
+Whether this is the default form
+
+{% enddocs %}
+
+## Schedule Fields
+
+{% docs schedule_name %}
+
+Name of the schedule
+
+{% enddocs %}
+
+{% docs holiday_name %}
+
+Name of the holiday
+
+{% enddocs %}
+
+{% docs fct_support_ticket_field_change_id %}
+
+A unique ID for each time a ticket field changes.
+
+{% enddocs %}
+
+{% docs previous_field_value %}
+
+The previous value for that ticket field.
+
+{% enddocs %}
+
+{% docs previous_field_updated_at %}
+
+The timestamp for when that previous ticket field was updated.
+
+{% enddocs %}
+
+{% docs form_name %}
+
+Name of the form used to create the ticket.
+
+{% enddocs %}
+
+{% docs form_display_name %}
+
+Display name of the form as shown in the user interface.
+
+{% enddocs %}
+
+{% docs form_raw_name %}
+
+Raw display name of the form from the source system.
+
+{% enddocs %}
+
+{% docs fct_support_ticket_sk %}
+
+A unique ID for each row in the support ticket fact table.
+
+{% enddocs %}
+
+{% docs dim_support_group_id %}
+
+ID of the support group.
+
+{% enddocs %}
+
+{% docs organization_details %}
+
+Details about the organization.
+
+{% enddocs %}
+
+{% docs organization_notes %}
+
+Notes associated with the organization.
+
+{% enddocs %}
+
+{% docs has_shared_tickets %}
+
+Whether the organization has shared tickets enabled.
+
+{% enddocs %}
+
+{% docs has_shared_comments %}
+
+Whether the organization has shared comments enabled.
+
+{% enddocs %}
+
+{% docs solutions_architect %}
+
+Solutions architect assigned to the organization.
+
+{% enddocs %}
+
+{% docs sales_segmentation %}
+
+Sales segmentation category for the organization.
+
+{% enddocs %}
+
+{% docs customer_success_manager %}
+
+Customer success manager assigned to the organization.
+
+{% enddocs %}
+
+{% docs account_owner %}
+
+Account owner for the organization.
+
+{% enddocs %}
+
+{% docs gitlab_plan %}
+
+GitLab plan associated with the organization.
+
+{% enddocs %}
+
+{% docs fct_support_ticket_sla_policy_sk %}
+
+A unique ID for each event when a SLA policy was applied to a support ticket.
+
+{% enddocs %}
+
+{% docs support_category %}
+
+Category classification for the support ticket.
+
+{% enddocs %}
+
+{% docs sla_policy_position %}
+
+Position/order of the SLA policy.
+
+{% enddocs %}
+
+{% docs metric_index %}
+
+Index position of the metric within the SLA policy.
+
+{% enddocs %}
+
+{% docs sla_policy_updated_at %}
+
+Timestamp when the SLA policy was last updated.
+
+{% enddocs %}
+
+{% docs salesforce_case_id %}
+
+Salesforce case ID associated with the ticket.
+
+{% enddocs %}
+
+{% docs system_location %}
+
+System location information.
+
+{% enddocs %}
+
+{% docs system_client %}
+
+System client information.
+
+{% enddocs %}
+
+{% docs system_latitude %}
+
+System latitude coordinate.
+
+{% enddocs %}
+
+{% docs system_longitude %}
+
+System longitude coordinate.
+
+{% enddocs %}
+
+{% docs system_ip_address %}
+
+System IP address.
+
+{% enddocs %}
+
+{% docs system_raw_email_identifier %}
+
+System raw email identifier.
+
+{% enddocs %}
+
+{% docs system_eml_redacted %}
+
+Whether system EML is redacted.
+
+{% enddocs %}
+
+{% docs system_json_email_identifier %}
+
+System JSON email identifier.
+
+{% enddocs %}
+
+{% docs system_email_id %}
+
+System email ID.
+
+{% enddocs %}
+
+{% docs system_message_id %}
+
+System message ID.
+
+{% enddocs %}
+
+{% docs system_machine_generated %}
+
+Whether the ticket was machine generated.
+
+{% enddocs %}
+
+{% docs system_ccs %}
+
+System CC information.
+
+{% enddocs %}
+
+{% docs ticket_weight_for_sorting %}
+
+Weight used for sorting tickets.
+
+{% enddocs %}
+
+{% docs policy_applied_at %}
+
+Timestamp when the policy was applied.
+
+{% enddocs %}
+
+{% docs user_name %}
+
+Name of the user (masked for non-GitLab users).
+
+{% enddocs %}
+
+{% docs comment_submission_channel %}
+
+Channel through which the comment was submitted.
+
+{% enddocs %}
+
+{% docs first_forecast_progression_date %}
+
+First date when the opportunity progressed forward in forecast stages 
+(Pipeline to Best Case/Commit/Closed or Omitted to Pipeline/Best Case/Commit)
+
+{% enddocs %}
+
+{% docs dim_crm_person_id %}
+
+A dbt generated surrogate key combining the Salesforce lead id and contact id.
+
+{% enddocs %}
+
+{% docs touchpoint_forecast_stage %}
+
+Forecast category stage of the opportunity at the time the touchpoint occurred
+(Pipeline, Best Case, Commit, Closed, or null if prior to opportunity creation)
+
+{% enddocs %}
+
+{% docs is_mpp_opportunity_flag %}
+
+Boolean flag indicating if the opportunity has any qualifying MPP touchpoints
+
+{% enddocs %}
+
+{% docs mpp_model_weight %}
+
+Normalized MPP attribution weight for the touchpoint. For qualifying MPP touchpoints,
+this represents the touchpoint's share of credit (sums to 1.0 per opportunity).
+Non-MPP touchpoints have a weight of 0.
+
+{% enddocs %}
+
+{% docs customer_id %}
+
+For GitLab.com trials, a customer record is always created. For Self-Managed (SM) trials, however, no customer record is created. In those cases, the email address serves as the identifier, and the database enforces a uniqueness constraint on it
+
+{% enddocs %}
+
+{% docs time_to_first_resolution_minutes %}
+
+Time in minutes to first resolution with GitLab business rule adjustments for autosolve scenarios. This applies tag-based adjustments including subtracting 168 hours for 'autosolve_ticket', 480 hours for 'autosolve', and 336 hours for combined 'pending_followup_notification' and 'ticket_autosolve' tags.
+
+{% enddocs %}
+
+{% docs time_to_last_resolution_minutes %}
+
+Time in minutes to last resolution with GitLab business rule adjustments for autosolve scenarios. For tickets that were reopened and resolved multiple times, this represents the final resolution time with the same tag-based adjustments applied as first resolution.
+
+{% enddocs %}
+
+{% docs time_to_first_manual_resolution_minutes %}
+
+Time in minutes to first resolution without any business rule adjustments. This is the raw calculation from ticket creation to first solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs time_to_last_manual_resolution_minutes %}
+
+Time in minutes to last resolution without any business rule adjustments. This is the raw calculation from ticket creation to final solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs agent_wait_time_minutes %}
+
+Time in minutes the agent waited for customer responses, calculated as time spent in pending status. This represents periods when the ticket was waiting for customer action or information.
+
+{% enddocs %}
+
+{% docs agent_wait_time_hours %}
+
+Time in hours the agent waited for customer responses, calculated as time spent in pending status. This represents periods when the ticket was waiting for customer action or information.
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes %}
+
+Time in minutes the ticket spent in hold status. Hold status is typically used for planned delays such as scheduled maintenance, waiting for internal processes, or other intentional pauses in ticket processing.
+
+{% enddocs %}
+
+{% docs reopens %}
+
+Number of times the ticket was reopened, calculated by counting transitions from solved or closed status back to new or open status. This metric indicates how often resolved tickets required additional work.
+
+{% enddocs %}
+
+{% docs assignee_station_number %}
+
+Number of distinct agents the ticket was assigned to throughout its lifecycle. Higher values may indicate complex tickets requiring escalation or handoffs between team members.
+
+{% enddocs %}
+
+{% docs group_station_number %}
+
+Number of distinct groups the ticket was assigned to throughout its lifecycle. This tracks how many different support teams or departments handled the ticket.
+
+{% enddocs %}
+
+{% docs time_to_first_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to first resolution with GitLab business rule adjustments. Calculated using business hours only, excluding weekends and holidays, with autosolve time deductions applied.
+
+{% enddocs %}
+
+{% docs time_to_last_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to last resolution with GitLab business rule adjustments. Calculated using business hours only, excluding weekends and holidays, with autosolve time deductions applied.
+
+{% enddocs %}
+
+{% docs time_to_first_manual_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to first resolution without business rule adjustments. Raw business hours calculation from ticket creation to first solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs time_to_last_manual_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to last resolution without business rule adjustments. Raw business hours calculation from ticket creation to final solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs first_reply_time_minutes_business_hours %}
+
+Time in business hours (minutes) for the first agent reply. Calculated using business hours only, excluding weekends and holidays, from ticket creation to first legitimate agent response.
+
+{% enddocs %}
+
+{% docs requester_wait_time_minutes_business_hours %}
+
+Time in business hours (minutes) the requester waited for resolution. Calculated using business hours only, excluding weekends and holidays, for time spent in new, open, and hold statuses.
+
+{% enddocs %}
+
+{% docs agent_wait_time_minutes_business_hours %}
+
+Time in business hours (minutes) the agent waited for customer responses. Calculated using business hours only, excluding weekends and holidays, for time spent in pending status.
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes_business_hours %}
+
+Time in business hours (minutes) the ticket spent in hold status. Calculated using business hours only, excluding weekends and holidays, for planned delays and intentional processing pauses.
+
+{% enddocs %}
+
+{% docs first_solved_at %}
+
+Timestamp when the ticket was first marked as solved. For tickets that are reopened and resolved multiple times, this captures the initial resolution event.
+
+{% enddocs %}
+
+{% docs last_solved_at %}
+
+Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp.
+
+{% enddocs %}
+
+{% docs last_closed_at %}
+
+Timestamp when the ticket was last marked as closed. Closed status typically follows solved status and represents the final state of a completed ticket.
+
+{% enddocs %}
+
+{% docs initially_assigned_at %}
+
+Timestamp when the ticket was first assigned to an agent. This marks the transition from unassigned to having an owner responsible for resolution.
+
+{% enddocs %}
+
+{% docs assigned_at %}
+
+Timestamp when the ticket was last assigned to an agent. For tickets that were reassigned multiple times, this represents the most recent assignment event.
+
+{% enddocs %}
+
+{% docs assignee_updated_at %}
+
+Timestamp when the assignee field was last updated. This includes both assignments and unassignments, providing the most recent change to ticket ownership.
+
+{% enddocs %}
+
+{% docs latest_comment_added_at %}
+
+Timestamp when the most recent public comment was added to the ticket. This includes both agent and customer comments that are visible to all parties.
+
+{% enddocs %}
+
+{% docs total_replies %}
+
+Total number of agent replies on the ticket. This counts legitimate agent responses excluding automated messages and bot-generated content.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_event_id %}
+
+The event ID that first discovered this field. This value is preserved across incremental runs due to merge_exclude_columns configuration, ensuring we always know the original event that introduced each field.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_date %}
+
+The date when this field was first seen in the data. Preserved across incremental runs to maintain historical context of field introduction. Used for tracking schema evolution.
+
+{% enddocs %}
+
+{% docs snowplow_context_derived_tstamp_date %}
+
+Date component of the derived timestamp, used for incremental processing logic.
+Determines which events to process in each incremental run.
+
+{% enddocs %}
+
+{% docs snowplow_context_schema_name %}
+
+The context schema name extracted from the schema URL (e.g., 'gitlab_standard', 
+'code_suggestions', 'web_page'). Used to categorize fields by their context type.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_schema_version %}
+
+The schema version (e.g., '1-1-6') when this field was first discovered.
+Extracted from the schema URL and preserved for version tracking.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_schema_url %}
+
+The complete schema URL (e.g., 'iglu:com.gitlab/gitlab_standard/jsonschema/1-1-6')
+from the event that first discovered this field.
+
+{% enddocs %}
+
+{% docs snowplow_context_column_name %}
+
+The original JSON key name as it appears in the context data before any transformation.
+This is the raw field name from the flattened JSON structure.
+
+{% enddocs %}
+
+{% docs snowplow_context_column_data_type %}
+
+The Snowflake data type of the field value (VARCHAR, NUMBER, BOOLEAN, ARRAY, OBJECT).
+Used for generating appropriate column definitions in downstream flattened models.
+
+{% enddocs %}
+
+{% docs snowplow_context_cleaned_column_path %}
+
+The normalized path to the field with transformations applied:
+- Removes 'data[0].' prefixes
+- Removes array indices like '[3]'
+- Removes leading 'data.'
+- Replaces dots with underscores
+Used to create consistent column naming.
+
+{% enddocs %}
+
+{% docs snowplow_context_field_name %}
+
+The final flattened column name combining schema_name and cleaned_column_path
+(e.g., 'gitlab_standard_user_id'). This represents the actual column name that
+would be used in flattened context tables.
 
 {% enddocs %}

@@ -26,13 +26,13 @@ SELECT
   division,
   CASE
     WHEN department = 'Sales Development'
-      THEN 'Marketing (SDR)'
+      THEN 'Sales Development'
     WHEN department = 'Meltano'
       THEN 'Engineering'
     WHEN department = 'UX'
       THEN 'Product'
-    WHEN department in ('Data', 'Data (inactive)')
-      THEN 'Marketing' 
+    WHEN department in ('Enterprise Data', 'Enterprise Applications')
+      THEN 'CIO' 
     WHEN department = 'Security'
       THEN 'Security'
     WHEN department = 'Product'
@@ -53,21 +53,19 @@ SELECT
     WHEN department IN ('Enablement', 'Field Ops - Child')
       THEN 'Field Operations'
     WHEN department = 'Development'
-      THEN 'Core Development'
-    WHEN department IN ('Quality', 'Platforms')
+      THEN 'DevOps Engineering'
+    WHEN department IN ('Quality', 'Internal Infrastructure (inactive)')
       THEN 'Internal Infrastructure'
     WHEN department = 'Infrastructure'
-      THEN 'Infrastructure Platforms'
+      THEN 'Platforms Engineering'
     WHEN department = 'Incubation Engineering'
-      THEN 'Sec & Monetization'
-    WHEN department = 'Expansion'
-      THEN 'Sec & Monetization'      
+      THEN 'Sec Engineering'
     WHEN department = 'Assigned Support Engineer'
       THEN 'ASE'
     WHEN department = 'Product Management'
-      THEN 'Product Leadership'
+      THEN 'Office of CPO'
     WHEN department = 'Product Monetization'
-      THEN 'Monetization'
+      THEN 'Monetization & Analytics'
     WHEN department = 'UX'
       THEN 'UX Research'
     WHEN department = 'Marketing Strategy and Analytics'
@@ -78,8 +76,8 @@ SELECT
       THEN 'Regional Marketing'
     WHEN department in ('Account Based Marketing', 'Account Based Marketing (inactive)', 'Campaigns', 'Search Marketing', 'Search Marketing (inactive)')
       THEN 'Digital Marketing'
-    WHEN department in ('Data', 'Data (inactive)')
-      THEN 'Enterprise Data'
+    WHEN department = 'Enterprise Data'
+      THEN 'Data'
     WHEN department = 'Community Relations'
       THEN 'Developer Relations'
     WHEN department = 'Accounting'

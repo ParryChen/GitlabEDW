@@ -18,6 +18,10 @@ This table contains historical information about SLA policy metrics in Zendesk.
 This table contains information about tickets in Zendesk.
 {% enddocs %}
 
+{% docs zendesk_fivetran_ticket_comment_source %}
+This table contains comments related to each ticket.
+{% enddocs %}
+
 {% docs zendesk_fivetran_ticket_field_history_source %}
 This table contains information about ticket field history for tickets in Zendesk.
 {% enddocs %}
@@ -48,4 +52,28 @@ Table containing holiday information for schedules
 
 {% docs zendesk_fivetran_ticket_schedule_source %}
 Table containing the relationship between tickets and schedules
+{% enddocs %}
+
+{% docs zendesk_fivetran_user_tag_source %}
+Table containing tags for each Zendesk user
+{% enddocs %}
+
+{% docs zendesk_fivetran_organization_tag_source %}
+Table containing tags for each Zendesk organization
+{% enddocs %}
+
+{% docs resolution_codes_other_description %}
+The resolution code selected by the customer support agent describing other reasons for ticket resolution. 
+{% enddocs %}
+
+{% docs saas_account_resolution_codes %}
+Predefined resolution codes for SaaS accounts.
+{% enddocs %}
+
+{% docs zendesk_fivetran_ticket_custom_field_source %}
+This table contains the definitions and metadata for custom fields that can be applied to Zendesk tickets. For the legacy custom fields migration, this source model includes only the essential columns needed: field ID, title for identification, and active status for filtering. The full Fivetran table contains additional metadata like field types, validation rules, and portal settings that are not required for the legacy table recreation.
+{% enddocs %}
+
+{% docs zendesk_fivetran_ticket_field_option_source %}
+This table contains the available options for dropdown and multi-select custom fields. Each row represents one selectable option for a tagger or multiselect custom field, including both the display name shown to users and the internal value stored in the system. Only custom fields of type 'tagger' or 'multiselect' will have entries in this table, as text and numeric fields don't have predefined options.
 {% enddocs %}

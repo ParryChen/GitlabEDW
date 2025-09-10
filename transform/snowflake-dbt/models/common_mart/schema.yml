@@ -1503,6 +1503,16 @@ models:
       description: ' {{ doc("model_provider") }}'
     - name: unique_instance_id
       description: ' {{ doc("unique_instance_id") }}'
+    - name: user_type
+      description: ' {{ doc("user_type") }} '
+    - name: page_url_host
+      description: ' {{ doc("page_url_host") }} '
+    - name: page_url_host_path
+      description: ' {{ doc("page_url_host_path") }} '
+    - name: is_internal_installation
+      description: ' {{ doc("is_internal_installation") }} '
+    - name: dim_behavior_website_sk
+      description: ' {{ doc("dim_behavior_website_page_sk") }} '
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'
@@ -1656,7 +1666,7 @@ models:
       description: ' {{ doc("feature_enablement_type") }}'
       
 - name: mart_behavior_structured_event_ai_gateway_flattened
-  description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
+  description: '{{ doc("mart_behavior_structured_event_ai_gateway_flattened") }}' 
   data_tests:
     - dbt_utils.unique_combination_of_columns:
         combination_of_columns:
@@ -1809,5 +1819,19 @@ models:
       description: Displaying only Duo trials from enabled_by_add_on_trial_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
     - name: enabled_by_duo_category
       description: Broad categories that enabled the feature, regardless of subscription or trial 'Duo Core'
+    - name: user_type
+      description: ' {{ doc("user_type") }} '
+    - name: enabled_by_account_owner_at_event_time
+      description: Account owner(s) associated with the subscription that enabled this event at the time of the event
+    - name: enabled_by_parent_crm_account_geo_at_event_time
+      description: Parent CRM account geographic region(s) associated with the subscription that enabled this event at the time of the event
+    - name: enabled_by_parent_crm_account_sales_segment_at_event_time
+      description: Parent CRM account sales segment(s) associated with the subscription that enabled this event at the time of the event
+    - name: enabled_by_parent_crm_account_industry_at_event_time
+      description: Parent CRM account industry(s) associated with the subscription that enabled this event at the time of the event
+    - name: enabled_by_technical_account_manager_at_event_time
+      description: Technical account manager(s) associated with the subscription that enabled this event at the time of the event
+    - name: enabled_by_parent_crm_account_region_at_event_time
+      description: Parent CRM account region(s) associated with the subscription that enabled this event at the time of the event
     
 

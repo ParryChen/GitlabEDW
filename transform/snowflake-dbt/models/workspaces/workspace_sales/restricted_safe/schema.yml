@@ -2,6 +2,9 @@ version: 2
 
 models:
 
+  - name: rpt_base_prospect_information_aggregate
+    description: An aggregate look at booked base prospects at the grain of close date, order type id, hierarchy sk, and sales qualified source name. This can be joined onto actuals for YoY reporting on 'what would have been' base prospects from FY25 to FY26+.
+
   - name: wk_rpt_crm_opportunity_reduced
     description: a table with reduced column list from mart_crm_opportunity that is used for testing entitlement tables for Tableau
     columns:
@@ -293,3 +296,8 @@ models:
         description: Number of licenses associated with subscription events
       - name: source_type_description
         description: Human-readable description of the source type
+
+  - name: rpt_pipeline_metrics_combined_snapshot
+    description: >
+      Report table for the metrics pack dashboard, used for end-of-quarter reporting. The metrics are based on the third business day of the following quarter, ensuring they reflect post-EoQ processing.
+      The table is formatted by unioning each metric to support a tabular format in Tableau.
