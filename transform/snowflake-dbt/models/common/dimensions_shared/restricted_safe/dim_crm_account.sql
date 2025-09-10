@@ -58,6 +58,7 @@ final AS (
     prep_crm_account.proposed_crm_account_owner,
     prep_crm_account.account_owner,
     prep_crm_account.technical_account_manager,
+    prep_crm_account.account_engagement_manager_id,
     prep_crm_account.tam_manager,
     prep_crm_account.executive_sponsor,
     prep_crm_account.owner_role,
@@ -305,7 +306,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@fmcwilliams",
+    updated_by="@izwoodhouse",
     created_date="2020-06-01",
-    updated_date="2024-11-21"
+    updated_date="2025-09-08"
 ) }}

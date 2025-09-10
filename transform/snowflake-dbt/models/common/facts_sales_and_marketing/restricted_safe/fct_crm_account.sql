@@ -12,6 +12,7 @@ WITH final AS (
       prep_crm_account.crm_account_owner_id,
       prep_crm_account.proposed_crm_account_owner_id,
       prep_crm_account.technical_account_manager_id,
+      prep_crm_account.account_engagement_manager_id,
       prep_crm_account.master_record_id,
       prep_crm_account.dim_crm_person_primary_contact_id,
 
@@ -80,7 +81,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@lisvinueza",
+    updated_by="@izwoodhouse",
     created_date="2022-08-10",
-    updated_date="2023-05-21"
+    updated_date="2025-09-08"
 ) }}
