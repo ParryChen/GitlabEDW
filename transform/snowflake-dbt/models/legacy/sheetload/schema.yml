@@ -125,62 +125,62 @@ models:
 - name: sheetload_values_certificate
 - name: sheetload_yc_companies
 
-  - name: data_team_milestone_capacity
-    description: This data model represents the capacity of each data team member per milestone.
-    columns:
-      - name: milestone_title
-      - name: milestone_start_date
-      - name: milestone_due_date
-      - name: milestone_status
-      - name: data_team_member_gitlab_handle
-      - name: data_team_member_capacity
-  - name: sheetload_sales_capacity_kpi
-    config:
-      meta:
-        descritpion: This is the model captures sales capacity kpis target and actual
-  - name: sheetload_sales_funnel_targets_matrix
-    description: Sales funnel target Matrix
-  - name: sheetload_deleted_mrs
-    description: Internal MR ID that were deleted and not captured by our system.
-    columns:
-      - name: deleted_merge_request_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sheetload_sales_analytics_tableau_rls_users
-    description: Users for SS&A Tableau row-level-security
-  - name: sheetload_sales_analytics_tableau_rls_roles
-    description: User roles for SS&A Tableau row-level-security
-  - name: sheetload_ga360_custom_dimensions
-    description: Custom Dimension Name field from Google Analytics (GA360). Custom dimensions are subject to change or new dimensions may be added. This Google Sheet will automatically update at the 1st of every month powered by a Google Apps Script function.
-    columns:
-      - name: dimension_name
-        data_tests:
-          - not_null
-      - name: dimension_index
-        data_tests:
-          - not_null
-          - unique
-      - name: dimension_scope
-        data_tests:
-          - not_null
+- name: data_team_milestone_capacity
+  description: This data model represents the capacity of each data team member per milestone.
+  columns:
+    - name: milestone_title
+    - name: milestone_start_date
+    - name: milestone_due_date
+    - name: milestone_status
+    - name: data_team_member_gitlab_handle
+    - name: data_team_member_capacity
+- name: sheetload_sales_capacity_kpi
+  config:
+    meta:
+      descritpion: This is the model captures sales capacity kpis target and actual
+- name: sheetload_sales_funnel_targets_matrix
+  description: Sales funnel target Matrix
+- name: sheetload_deleted_mrs
+  description: Internal MR ID that were deleted and not captured by our system.
+  columns:
+    - name: deleted_merge_request_id
+      data_tests:
+        - not_null
+        - unique
+- name: sheetload_sales_analytics_tableau_rls_users
+  description: Users for SS&A Tableau row-level-security
+- name: sheetload_sales_analytics_tableau_rls_roles
+  description: User roles for SS&A Tableau row-level-security
+- name: sheetload_ga360_custom_dimensions
+  description: Custom Dimension Name field from Google Analytics (GA360). Custom dimensions are subject to change or new dimensions may be added. This Google Sheet will automatically update at the 1st of every month powered by a Google Apps Script function.
+  columns:
+    - name: dimension_name
+      data_tests:
+        - not_null
+    - name: dimension_index
+      data_tests:
+        - not_null
+        - unique
+    - name: dimension_scope
+      data_tests:
+        - not_null
 
-  - name: sheetload_zero_dollar_subscription_to_paid_subscription
-    description: Manual mapping of $0 trial subscriptions to paid tier subscription
-    columns:
-      - name: dim_original_subscription_id_zero_duo_trial
-        data_tests:
-          - not_null
-          - unique
-      - name: dim_original_subscription_id_paid_plan
-        data_tests:
-          - not_null
+- name: sheetload_zero_dollar_subscription_to_paid_subscription
+  description: Manual mapping of $0 trial subscriptions to paid tier subscription
+  columns:
+    - name: dim_original_subscription_id_zero_duo_trial
+      data_tests:
+        - not_null
+        - unique
+    - name: dim_original_subscription_id_paid_plan
+      data_tests:
+        - not_null
 
-  - name: sheetload_license_md5_to_subscription_mapping
-    description: Manual mapping for licenses that did not have a subscription mapping
+- name: sheetload_license_md5_to_subscription_mapping
+  description: Manual mapping for licenses that did not have a subscription mapping
 
-  - name: sheetload_multiple_delivery_types_per_month_charge_ids
-    description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+- name: sheetload_multiple_delivery_types_per_month_charge_ids
+  description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
 
-  - name: sheetload_static_targets_web_direct_fy26
-    description: A static file for FY26 Web Direct New Logo Targets. Only needed for FY26.
+- name: sheetload_static_targets_web_direct_fy26
+  description: A static file for FY26 Web Direct New Logo Targets. Only needed for FY26.

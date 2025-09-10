@@ -249,8 +249,5 @@ models:
         description: ' {{ doc("unique_instance_id") }}'
       - name: ultimate_parent_namespace_id
         description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
-
-    
-
-    - name: snowplow_sessions_tmp
-      description: '{{ doc("snowplow_sessions_tmp") }}'
+      - name: snowplow_sessions_tmp
+        description: '{{ doc("snowplow_sessions_tmp") }}'
