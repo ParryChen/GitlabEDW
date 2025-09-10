@@ -130,7 +130,7 @@ models:
     - "{{ mask_model() }}"
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
-  +static_analysis: unsafe
+  +static_analysis: off
 
 
   # ------------------
@@ -487,14 +487,6 @@ models:
         +schema: zip_sandbox
         +materialized: table
 
-      zoominfo:
-        +schema: zoominfo
-        +materialized: table
-        sensitive:
-          +schema: sensitive
-          +materialized: view
-          +secure: true
-      
       zuora:
         +schema: zuora
         +tags: ["zuora"]
@@ -524,6 +516,15 @@ models:
           +schema: gong_sensitive
         +materialized: view
         +tags: ["gong"]
+      +meta:
+        zoominfo:
+          +schema: zoominfo
+          +materialized: table
+          sensitive:
+            +schema: sensitive
+            +materialized: view
+            +secure: true
+
 
     # ------------------
     # Common
@@ -710,22 +711,24 @@ models:
       trusted_data_framework:
         +tags: ["tdf"]
 
-    # ------------------
-    # Workspaces
-    # ------------------
       zuora:
         +meta:
           restricted_safe:
             +schema: restricted_safe_legacy
             +tags: ["safe"]
             +secure: true
-    workspaces:
-      +tags: ["workspace"]
 
-      workspace_product_security: 
+    # ------------------
+    # Workspaces
+    # ------------------
+    workspaces:
+      +tags: ["workspace"] 
+
+      workspace_product_security:
         +schema: workspace_product_security
-        dbt:
-          +tags: ["vulnmapper"]
+        +meta:
+          dbt:
+            +tags: ["vulnmapper"]
 
       workspace_customer_success:
         +schema: workspace_customer_success
