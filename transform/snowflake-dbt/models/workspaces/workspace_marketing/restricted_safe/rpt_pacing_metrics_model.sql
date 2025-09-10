@@ -50,10 +50,10 @@ targets AS (
     SUM(CASE WHEN kpi_name = 'New Logos' THEN daily_allocated_target ELSE 0 END) AS daily_new_logo_target,
     SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target ELSE 0 END) AS daily_bookings_target,
     
-    SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN qtd_allocated_target ELSE 0 END) AS quarterly_pipeline_target,
-    SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN qtd_allocated_target ELSE 0 END) AS quarterly_sao_target,
-    SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS quarterly_new_logo_target,
-    SUM(CASE WHEN kpi_name = 'Net ARR' THEN qtd_allocated_target ELSE 0 END) AS quarterly_bookings_target
+    SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN qtd_allocated_target ELSE 0 END) AS qtd_pipeline_target,
+    SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN qtd_allocated_target ELSE 0 END) AS qtd_sao_target,
+    SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS qtd_new_logo_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN qtd_allocated_target ELSE 0 END) AS qtd_bookings_target
     
   FROM mart_sales_funnel_target_daily
   WHERE 1=1
@@ -81,7 +81,13 @@ mgp_targets AS (
     'UNKNOWN'                                                   AS order_type_grouped,
     
     mgp_target.marketing_generated_pipeline_target             AS quarterly_mgp_target,
-    mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter AS daily_mgp_target
+    mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter AS daily_mgp_target,
+    SUM(mgp_target.marketing_generated_pipeline_target / mgp_days_in_quarter.total_days_in_quarter) 
+    OVER (
+      PARTITION BY mgp_target.fiscal_quarter_name_fy, mgp_target.geo, mgp_target.region, mgp_target.sales_qualified_source_name, mgp_target.order_type
+      ORDER BY dim_date.date_day 
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS qtd_mgp_target
     
   FROM rpt_mgp_fy_targets mgp_target
   JOIN mgp_days_in_quarter
@@ -389,10 +395,10 @@ opportunities_with_targets AS (
     targets.daily_sao_target,
     targets.daily_new_logo_target,
     targets.daily_bookings_target,
-    targets.quarterly_pipeline_target,
-    targets.quarterly_sao_target,
-    targets.quarterly_new_logo_target,
-    targets.quarterly_bookings_target
+    targets.qtd_pipeline_target,
+    targets.qtd_sao_target,
+    targets.qtd_new_logo_target,
+    targets.qtd_bookings_target
     
   FROM consolidated_metrics
   FULL OUTER JOIN targets
@@ -462,14 +468,15 @@ SELECT
   daily_sao_target,
   daily_new_logo_target,
   daily_bookings_target,
-  quarterly_pipeline_target,
-  quarterly_sao_target,
-  quarterly_new_logo_target,
-  quarterly_bookings_target,
+  qtd_pipeline_target,
+  qtd_sao_target,
+  qtd_new_logo_target,
+  qtd_bookings_target,
   
   -- MGP Target metrics
   NULL                                                          AS daily_mgp_target,
-  NULL                                                          AS quarterly_mgp_target
+  NULL                                                          AS quarterly_mgp_target,
+  NULL                                                          AS qtd_mgp_target
 
 FROM opportunities_with_targets
 
@@ -522,13 +529,14 @@ SELECT
   NULL                                                          AS daily_sao_target,
   NULL                                                          AS daily_new_logo_target,
   NULL                                                          AS daily_bookings_target,
-  NULL                                                          AS quarterly_pipeline_target,
-  NULL                                                          AS quarterly_sao_target,
-  NULL                                                          AS quarterly_new_logo_target,
-  NULL                                                          AS quarterly_bookings_target,
+  NULL                                                          AS qtd_pipeline_target,
+  NULL                                                          AS qtd_sao_target,
+  NULL                                                          AS qtd_new_logo_target,
+  NULL                                                          AS qtd_bookings_target,
   
   -- MGP Target metrics (actual values)
   mgp_targets.daily_mgp_target,
-  mgp_targets.quarterly_mgp_target
+  mgp_targets.quarterly_mgp_target,
+  mgp_targets.qtd_mgp_target
   
 FROM mgp_targets
