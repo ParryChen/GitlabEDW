@@ -180,5 +180,11 @@ unioned AS (
     FROM solved_at_cte
 )
 
-SELECT *
+final as (
+SELECT *,
+--M: create two flags - is_past_week,is_week_before 
 FROM unioned
+)
+
+SELECT *
+FROM final
