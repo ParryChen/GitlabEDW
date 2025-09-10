@@ -33,6 +33,8 @@ open_pipeline_metrics AS (
 
     IFF(DATEDIFF('quarter', snapshot_fiscal_quarter_date, close_fiscal_quarter_date) = 0, 'CQ', 'NQ')                AS quarter_name_cq_or_nq,
     DATEDIFF('quarter', close_date.current_first_day_of_fiscal_quarter, opportunity.snapshot_fiscal_quarter_date)    AS relative_quarter,
+
+    -- The following field facilitates showing the latest week value label considering whether we are at least 3 days into the week.
     MAX(
       CASE
         WHEN snapshot_date.week_of_fiscal_quarter_normalised = snapshot_date.current_week_of_fiscal_quarter_normalised
