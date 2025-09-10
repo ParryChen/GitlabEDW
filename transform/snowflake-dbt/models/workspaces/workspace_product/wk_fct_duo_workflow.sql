@@ -52,7 +52,8 @@ duo_workflow_events AS (
     IFF(CONTAINS(event_property, 'CancelledError(' || CHR(39) || 'Terminated workflow'), 'CancelledError(' || CHR(39) || 'Terminated workflow' || CHR(39) || ')', event_property) AS failure_reason_prep
   FROM mart_behavior_structured_event
 WHERE 
-  event_value IS NOT NULL
+  behavior_at >= '2024-11-12'
+  AND event_value IS NOT NULL
   AND (
     -- Flow events with app_id gitlab_duo_workflow
     (
