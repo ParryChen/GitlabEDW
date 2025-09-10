@@ -119,7 +119,17 @@ models:
     description: Reporting model that combines live results for current quarter pipeline, with the third business day snapshot following the completed quarter for completed quarter results. This model serves as a baseline for marketing reporting and aligns with Sales Analytics pipeline and bookings methodology.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - dim_crm_opportunity_id
-              - pipeline_created_date
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - pipeline_created_date
+
+  - name: rpt_first_orders_aggregate_targets_actuals
+    description: This model is an aggregated look at First Order Targets and Actuals, filtered to 'Mid-Market Plus' as that is what we are looking at when talking about first orders.
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - date_actual
+          - dim_crm_current_account_set_hierarchy_sk
+          - dim_sales_qualified_source_id
+          - dim_order_type_id
+

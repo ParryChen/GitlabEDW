@@ -155,6 +155,13 @@ sources:
       - name: new_prod_adjusted_opportunities
         description: >
           This sheetload is used for opportunity adjustments in the New Products Dashboard until an upstream solution is implemented in the source system.
+      - name: csat_open_text_themes_upload
+        description: >
+          CSAT Survey Themes Upload.
+      - name: ae_targets
+        description: >
+          AE Success Formula targets including meetings, opportunities, and PipeGen Day activities for sales reps to achieve quotas and company goals.
+
 
     config:
       loaded_at_field: DATEADD(sec, _updated_at, '1970-01-01')

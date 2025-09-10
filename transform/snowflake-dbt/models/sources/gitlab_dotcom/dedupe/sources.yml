@@ -582,6 +582,8 @@ sources:
         identifier: gitlab_db_work_item_text_field_values
       - name: work_item_text_field_values_internal_only
         identifier: gitlab_db_work_item_text_field_values_internal_only
+      - name: work_item_dates_sources
+        identifier: gitlab_db_work_item_dates_sources
       - name: workspaces
         identifier: gitlab_db_workspaces
       - name: workspaces_agent_configs
@@ -612,9 +614,7 @@ sources:
         identifier: gitlab_db_ci_pipeline_metadata_internal_only
       - name: security_policy_requirements
         identifier: gitlab_db_security_policy_requirements
-    config:
-      tags: ["tdf"]
-      freshness:
-        warn_after: {count: 24, period: hour}
-        error_after: {count: 48, period: hour}
-      loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
+      - name: ai_catalog_items
+        identifier: gitlab_db_ai_catalog_items
+      - name: ai_catalog_item_consumers
+        identifier: gitlab_db_ai_catalog_item_consumers

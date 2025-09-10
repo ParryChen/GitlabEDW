@@ -2597,13 +2597,6 @@ Provides a human-readable name corresponding to the trial_type. This field trans
 
 {% enddocs %}
 
-{% docs dim_trial_latest_sk %}
-
-The surrogate key of `dim_trial_latest` model. Currently identified by hashing the `order_snapshot_id` field that is being sourced from Snapshotted Orders model.
-
-{% enddocs %}
-
-
 {% docs dim_package_sk %}
 
 The surrogate key of `dim_package` model. Currently identified by hashing the `package_id` field.
@@ -10589,7 +10582,7 @@ Boolean value indicating whether the first public reply for a ticket was sent wi
 
 {% docs time_to_resolve_minutes %}
 
-The time taken for a ticket to be resolved, in minutes.
+The time taken for a ticket to be resolved, in minutes. 
 
 {% enddocs %}
 
@@ -11537,6 +11530,237 @@ Non-MPP touchpoints have a weight of 0.
 
 {% enddocs %}
 
+{% docs customer_id %}
 
+For GitLab.com trials, a customer record is always created. For Self-Managed (SM) trials, however, no customer record is created. In those cases, the email address serves as the identifier, and the database enforces a uniqueness constraint on it
 
+{% enddocs %}
 
+{% docs time_to_first_resolution_minutes %}
+
+Time in minutes to first resolution with GitLab business rule adjustments for autosolve scenarios. This applies tag-based adjustments including subtracting 168 hours for 'autosolve_ticket', 480 hours for 'autosolve', and 336 hours for combined 'pending_followup_notification' and 'ticket_autosolve' tags.
+
+{% enddocs %}
+
+{% docs time_to_last_resolution_minutes %}
+
+Time in minutes to last resolution with GitLab business rule adjustments for autosolve scenarios. For tickets that were reopened and resolved multiple times, this represents the final resolution time with the same tag-based adjustments applied as first resolution.
+
+{% enddocs %}
+
+{% docs time_to_first_manual_resolution_minutes %}
+
+Time in minutes to first resolution without any business rule adjustments. This is the raw calculation from ticket creation to first solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs time_to_last_manual_resolution_minutes %}
+
+Time in minutes to last resolution without any business rule adjustments. This is the raw calculation from ticket creation to final solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs agent_wait_time_minutes %}
+
+Time in minutes the agent waited for customer responses, calculated as time spent in pending status. This represents periods when the ticket was waiting for customer action or information.
+
+{% enddocs %}
+
+{% docs agent_wait_time_hours %}
+
+Time in hours the agent waited for customer responses, calculated as time spent in pending status. This represents periods when the ticket was waiting for customer action or information.
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes %}
+
+Time in minutes the ticket spent in hold status. Hold status is typically used for planned delays such as scheduled maintenance, waiting for internal processes, or other intentional pauses in ticket processing.
+
+{% enddocs %}
+
+{% docs reopens %}
+
+Number of times the ticket was reopened, calculated by counting transitions from solved or closed status back to new or open status. This metric indicates how often resolved tickets required additional work.
+
+{% enddocs %}
+
+{% docs assignee_station_number %}
+
+Number of distinct agents the ticket was assigned to throughout its lifecycle. Higher values may indicate complex tickets requiring escalation or handoffs between team members.
+
+{% enddocs %}
+
+{% docs group_station_number %}
+
+Number of distinct groups the ticket was assigned to throughout its lifecycle. This tracks how many different support teams or departments handled the ticket.
+
+{% enddocs %}
+
+{% docs time_to_first_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to first resolution with GitLab business rule adjustments. Calculated using business hours only, excluding weekends and holidays, with autosolve time deductions applied.
+
+{% enddocs %}
+
+{% docs time_to_last_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to last resolution with GitLab business rule adjustments. Calculated using business hours only, excluding weekends and holidays, with autosolve time deductions applied.
+
+{% enddocs %}
+
+{% docs time_to_first_manual_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to first resolution without business rule adjustments. Raw business hours calculation from ticket creation to first solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs time_to_last_manual_resolution_minutes_business_hours %}
+
+Time in business hours (minutes) to last resolution without business rule adjustments. Raw business hours calculation from ticket creation to final solved timestamp without autosolve time deductions.
+
+{% enddocs %}
+
+{% docs first_reply_time_minutes_business_hours %}
+
+Time in business hours (minutes) for the first agent reply. Calculated using business hours only, excluding weekends and holidays, from ticket creation to first legitimate agent response.
+
+{% enddocs %}
+
+{% docs requester_wait_time_minutes_business_hours %}
+
+Time in business hours (minutes) the requester waited for resolution. Calculated using business hours only, excluding weekends and holidays, for time spent in new, open, and hold statuses.
+
+{% enddocs %}
+
+{% docs agent_wait_time_minutes_business_hours %}
+
+Time in business hours (minutes) the agent waited for customer responses. Calculated using business hours only, excluding weekends and holidays, for time spent in pending status.
+
+{% enddocs %}
+
+{% docs on_hold_time_minutes_business_hours %}
+
+Time in business hours (minutes) the ticket spent in hold status. Calculated using business hours only, excluding weekends and holidays, for planned delays and intentional processing pauses.
+
+{% enddocs %}
+
+{% docs first_solved_at %}
+
+Timestamp when the ticket was first marked as solved. For tickets that are reopened and resolved multiple times, this captures the initial resolution event.
+
+{% enddocs %}
+
+{% docs last_solved_at %}
+
+Timestamp when the ticket was last marked as solved. For tickets that were reopened and resolved multiple times, this represents the final resolution timestamp.
+
+{% enddocs %}
+
+{% docs last_closed_at %}
+
+Timestamp when the ticket was last marked as closed. Closed status typically follows solved status and represents the final state of a completed ticket.
+
+{% enddocs %}
+
+{% docs initially_assigned_at %}
+
+Timestamp when the ticket was first assigned to an agent. This marks the transition from unassigned to having an owner responsible for resolution.
+
+{% enddocs %}
+
+{% docs assigned_at %}
+
+Timestamp when the ticket was last assigned to an agent. For tickets that were reassigned multiple times, this represents the most recent assignment event.
+
+{% enddocs %}
+
+{% docs assignee_updated_at %}
+
+Timestamp when the assignee field was last updated. This includes both assignments and unassignments, providing the most recent change to ticket ownership.
+
+{% enddocs %}
+
+{% docs latest_comment_added_at %}
+
+Timestamp when the most recent public comment was added to the ticket. This includes both agent and customer comments that are visible to all parties.
+
+{% enddocs %}
+
+{% docs total_replies %}
+
+Total number of agent replies on the ticket. This counts legitimate agent responses excluding automated messages and bot-generated content.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_event_id %}
+
+The event ID that first discovered this field. This value is preserved across incremental runs due to merge_exclude_columns configuration, ensuring we always know the original event that introduced each field.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_date %}
+
+The date when this field was first seen in the data. Preserved across incremental runs to maintain historical context of field introduction. Used for tracking schema evolution.
+
+{% enddocs %}
+
+{% docs snowplow_context_derived_tstamp_date %}
+
+Date component of the derived timestamp, used for incremental processing logic.
+Determines which events to process in each incremental run.
+
+{% enddocs %}
+
+{% docs snowplow_context_schema_name %}
+
+The context schema name extracted from the schema URL (e.g., 'gitlab_standard', 
+'code_suggestions', 'web_page'). Used to categorize fields by their context type.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_schema_version %}
+
+The schema version (e.g., '1-1-6') when this field was first discovered.
+Extracted from the schema URL and preserved for version tracking.
+
+{% enddocs %}
+
+{% docs snowplow_context_discovery_schema_url %}
+
+The complete schema URL (e.g., 'iglu:com.gitlab/gitlab_standard/jsonschema/1-1-6')
+from the event that first discovered this field.
+
+{% enddocs %}
+
+{% docs snowplow_context_column_name %}
+
+The original JSON key name as it appears in the context data before any transformation.
+This is the raw field name from the flattened JSON structure.
+
+{% enddocs %}
+
+{% docs snowplow_context_column_data_type %}
+
+The Snowflake data type of the field value (VARCHAR, NUMBER, BOOLEAN, ARRAY, OBJECT).
+Used for generating appropriate column definitions in downstream flattened models.
+
+{% enddocs %}
+
+{% docs snowplow_context_cleaned_column_path %}
+
+The normalized path to the field with transformations applied:
+- Removes 'data[0].' prefixes
+- Removes array indices like '[3]'
+- Removes leading 'data.'
+- Replaces dots with underscores
+Used to create consistent column naming.
+
+{% enddocs %}
+
+{% docs snowplow_context_field_name %}
+
+The final flattened column name combining schema_name and cleaned_column_path
+(e.g., 'gitlab_standard_user_id'). This represents the actual column name that
+would be used in flattened context tables.
+
+{% enddocs %}

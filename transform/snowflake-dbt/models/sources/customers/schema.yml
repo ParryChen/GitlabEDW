@@ -21,9 +21,11 @@ models:
             sensitive: true
       - name: customer_phone_number
       - name: customer_email
-        config:
-          meta:
-            sensitive: true
+        data_tests:
+          - not_null
+          - unique
+        meta:
+          sensitive: true
       - name: customer_created_at
         data_tests:
           - not_null

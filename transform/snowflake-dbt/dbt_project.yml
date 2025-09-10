@@ -494,6 +494,7 @@ models:
           +schema: sensitive
           +materialized: view
           +secure: true
+      
       zuora:
         +schema: zuora
         +tags: ["zuora"]
@@ -720,6 +721,11 @@ models:
             +secure: true
     workspaces:
       +tags: ["workspace"]
+
+      workspace_product_security: 
+        +schema: workspace_product_security
+        dbt:
+          +tags: ["vulnmapper"]
 
       workspace_customer_success:
         +schema: workspace_customer_success
