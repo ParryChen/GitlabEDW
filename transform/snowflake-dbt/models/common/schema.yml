@@ -11097,6 +11097,8 @@ models:
         description: '{{ doc("latest_comment_added_at") }}'
       - name: last_assigned_at
         description: '{{ doc("last_assigned_at") }}'
+      - name: initially_assigned_at
+        description: '{{ doc("initially_assigned_at") }}'
 
   - name: dim_support_ticket
     description: Dimensional model showing relevant fields for support tickets.
