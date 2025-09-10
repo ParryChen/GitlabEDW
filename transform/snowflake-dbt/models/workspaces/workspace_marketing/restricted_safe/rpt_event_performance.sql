@@ -881,4 +881,4 @@ final AS (
 SELECT
 *
 FROM
-consolidated_attribution_touchpoints
+final
