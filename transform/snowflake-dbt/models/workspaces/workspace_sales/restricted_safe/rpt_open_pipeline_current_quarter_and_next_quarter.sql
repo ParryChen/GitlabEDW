@@ -37,7 +37,7 @@ open_pipeline_metrics AS (
       CASE
         WHEN snapshot_date.week_of_fiscal_quarter_normalised = snapshot_date.current_week_of_fiscal_quarter_normalised
           THEN snapshot_current_date.day_of_week - 1
-      END) >= 3                                                                                                      AS current_week_snap_true,
+      END) >= 3                                                                                                      AS is_current_week_snap_true,
     SUM(net_arr)                                                                                                     AS open_pipeline_net_arr,
     SUM(calculated_deal_count)                                                                                       AS open_deal_count 
 
@@ -53,6 +53,7 @@ open_pipeline_metrics AS (
     is_eligible_open_pipeline = TRUE
     AND snapshot_fiscal_quarter_date >= DATEADD('quarter', -4, close_date.current_first_day_of_fiscal_quarter)
     AND DATEDIFF('quarter', snapshot_fiscal_quarter_date, close_fiscal_quarter_date) BETWEEN 0 AND 1
+    -- per business agreement, filter Wednesday snapshot dates
     AND snapshot_date.day_of_week = 3
   GROUP BY ALL
 
