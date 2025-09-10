@@ -8,26 +8,26 @@
 
 final AS (
 
-  SELECT 
+  SELECT
     -- Primary identifiers
     {{ dbt_utils.generate_surrogate_key([
       'ticket_source.ticket_id', 
       'ticket_source.updated_at'
-    ]) }}                                                           AS fct_support_ticket_sk,
-    ticket_source.ticket_id                                         AS dim_support_ticket_id,
+    ]) }} AS fct_support_ticket_sk,
+    ticket_source.ticket_id                         AS dim_support_ticket_id,
 
     -- Foreign keys from ticket_source
     ticket_source.assignee_id,
     ticket_source.brand_id,
     ticket_source.forum_topic_id,
-    ticket_source.organization_id                                   AS dim_support_organization_id,
+    ticket_source.organization_id                   AS dim_support_organization_id,
     ticket_source.requester_id,
     ticket_source.submitter_id,
     ticket_source.group_id,
     ticket_source.external_id,
     ticket_source.custom_status_id,
     ticket_source.problem_id,
-    ticket_source.ticket_form_id                                    AS dim_support_ticket_form_id,
+    ticket_source.ticket_form_id                    AS dim_support_ticket_form_id,
     ticket_source.merged_ticket_ids,
     ticket_source.followup_ids,
     prep_tags_flags.satisfaction_rating_id,
@@ -36,7 +36,7 @@ final AS (
     prep_timestamps.created_at,
     prep_timestamps.updated_at,
     prep_timestamps.due_at,
-    prep_timestamps.first_solved_at AS solved_at, -- retaining for backward compatibility with dependencies
+    prep_timestamps.first_solved_at                 AS solved_at, -- retaining for backward compatibility with dependencies
     prep_timestamps.first_reply_at,
     prep_tags_flags.satisfaction_rating_created_at,
 
@@ -57,13 +57,13 @@ final AS (
     prep_durations.time_to_last_resolution_minutes,
     prep_durations.time_to_first_resolution_minutes_business_hours,
     prep_durations.time_to_last_resolution_minutes_business_hours,
-    
+
     -- First Reply Time 
     prep_durations.first_reply_time_minutes,
     prep_durations.first_reply_time_hours,
     prep_durations.first_reply_time_minutes_business_hours,
     prep_sla.first_reply_time_sla_target_hours,
-    
+
     -- Wait times 
     prep_durations.requester_wait_time_minutes,
     prep_durations.requester_wait_time_hours,
@@ -87,7 +87,7 @@ final AS (
     prep_timestamps.total_replies,
 
     -- Satisfaction rating 
-    prep_tags_flags.satisfaction_score                              AS satisfaction_rating_score
+    prep_tags_flags.satisfaction_score              AS satisfaction_rating_score
 
   FROM ticket_source
   LEFT JOIN prep_timestamps
@@ -101,5 +101,5 @@ final AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM final

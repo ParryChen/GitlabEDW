@@ -153,5 +153,6 @@ final AS (
     ON ticket_source.ticket_id = ticket_durations.dim_support_ticket_id
 
 )
+
 SELECT *
 FROM final

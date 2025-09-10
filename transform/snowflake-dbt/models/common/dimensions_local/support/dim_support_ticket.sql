@@ -7,7 +7,7 @@
 
 final AS (
 
-  SELECT 
+  SELECT
     -- Primary identifier
     ticket_source.ticket_id AS dim_support_ticket_id,
 
@@ -47,5 +47,6 @@ final AS (
     ON ticket_source.ticket_id = prep_sla.dim_support_ticket_id
 
 )
-SELECT * 
+
+SELECT *
 FROM final

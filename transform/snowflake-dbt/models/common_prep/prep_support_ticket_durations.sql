@@ -52,7 +52,7 @@ reopen_counts AS (
 -- Calculate resolution times with business rules
 resolution_times AS (
   SELECT
-    ticket_tags.dim_support_ticket_id                                                         AS dim_support_ticket_id,
+    ticket_tags.dim_support_ticket_id,
     ticket_tags.created_at,
     ticket_timestamps.first_solved_at,
     ticket_timestamps.last_solved_at,
@@ -73,7 +73,7 @@ resolution_times AS (
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve'::VARIANT])
         THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) - (480 * 60))
       ELSE DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at)
-    END                                                                             AS time_to_first_resolution_minutes,
+    END                                                                           AS time_to_first_resolution_minutes,
 
     -- Apply business rules for autosolve adjustments to LAST resolution
     CASE
@@ -87,7 +87,7 @@ resolution_times AS (
       WHEN ARRAYS_OVERLAP(ticket_tags.ticket_tags_array, ['autosolve'::VARIANT])
         THEN GREATEST(0, DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at) - (480 * 60))
       ELSE DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.last_solved_at)
-    END                                                                             AS time_to_last_resolution_minutes,
+    END                                                                           AS time_to_last_resolution_minutes,
 
     -- Manual resolution times (no business rule adjustments)
     DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_solved_at) AS time_to_first_manual_resolution_minutes,
@@ -102,7 +102,7 @@ resolution_times AS (
 -- Calculate first reply time
 first_reply_times AS (
   SELECT
-    ticket_tags.dim_support_ticket_id                                                        AS dim_support_ticket_id,
+    ticket_tags.dim_support_ticket_id,
     DATEDIFF('minute', ticket_tags.created_at, ticket_timestamps.first_reply_at) AS first_reply_time_minutes
   FROM ticket_tags AS ticket_tags
   INNER JOIN ticket_timestamps
@@ -129,7 +129,7 @@ station_counts AS (
 
 final AS (
   SELECT
-    ticket_tags.dim_support_ticket_id                                                  AS dim_support_ticket_id,
+    ticket_tags.dim_support_ticket_id,
 
     -- Resolution times (calendar hours - base calculations)
     resolution_times.time_to_first_resolution_minutes,
