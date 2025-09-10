@@ -9,7 +9,7 @@
     ('dim_crm_user','dim_crm_user'),
     ('dim_date', 'dim_date'),
     ('mart_crm_person','mart_crm_person'),
-    ('mart_crm_opportunity','mart_crm_opportunity'),
+    ('rpt_crm_opportunity_pipeline_snapshot','rpt_crm_opportunity_pipeline_snapshot'),
     ('sfdc_campaign_member','sfdc_campaign_member'),
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('mart_crm_account','mart_crm_account'),
@@ -172,9 +172,9 @@ campaign_members AS (
 
 account_open_pipeline_live AS (
   SELECT
-    mart_crm_opportunity.dim_crm_account_id,
-    SUM(COALESCE(net_arr, 0)) AS open_pipeline_live
-  FROM mart_crm_opportunity
+    rpt_crm_opportunity_pipeline_snapshot.dim_crm_account_id,
+    SUM(COALESCE(pipeline_net_arr, 0)) AS open_pipeline_live
+  FROM rpt_crm_opportunity_pipeline_snapshot
   WHERE 
     is_net_arr_pipeline_created = TRUE AND 
     is_eligible_open_pipeline = 1 AND 
@@ -372,7 +372,7 @@ opportunity_snapshot_base AS (
     mart_crm_opportunity_daily_snapshot AS snapshot
   INNER JOIN snapshot_opportunity_dates
     ON snapshot.snapshot_date = snapshot_opportunity_dates.date_day
-  LEFT JOIN mart_crm_opportunity AS live
+  LEFT JOIN rpt_crm_opportunity_pipeline_snapshot AS live
     ON snapshot.dim_crm_opportunity_id = live.dim_crm_opportunity_id
   LEFT JOIN mart_crm_account AS account
     ON snapshot.dim_crm_account_id = account.dim_crm_account_id
