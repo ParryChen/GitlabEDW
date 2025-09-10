@@ -48,14 +48,16 @@ targets AS (
     SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN daily_allocated_target ELSE 0 END) AS daily_pipeline_target,
     SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN daily_allocated_target ELSE 0 END) AS daily_sao_target,
     SUM(CASE WHEN kpi_name = 'New Logos' THEN daily_allocated_target ELSE 0 END) AS daily_new_logo_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target ELSE 0 END) AS daily_bookings_target,
     
     SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN qtd_allocated_target ELSE 0 END) AS quarterly_pipeline_target,
     SUM(CASE WHEN kpi_name = 'Stage 1 Opportunities' THEN qtd_allocated_target ELSE 0 END) AS quarterly_sao_target,
-    SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS quarterly_new_logo_target
+    SUM(CASE WHEN kpi_name = 'New Logos' THEN qtd_allocated_target ELSE 0 END) AS quarterly_new_logo_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN qtd_allocated_target ELSE 0 END) AS quarterly_bookings_target
     
   FROM mart_sales_funnel_target_daily
   WHERE 1=1
-    AND kpi_name IN ('Net ARR Pipeline Created','Stage 1 Opportunities','New Logos')
+    AND kpi_name IN ('Net ARR Pipeline Created','Stage 1 Opportunities','New Logos','Net ARR')
   {{ dbt_utils.group_by(10) }}
 ),
 
@@ -386,9 +388,11 @@ opportunities_with_targets AS (
     targets.daily_pipeline_target,
     targets.daily_sao_target,
     targets.daily_new_logo_target,
+    targets.daily_bookings_target,
     targets.quarterly_pipeline_target,
     targets.quarterly_sao_target,
-    targets.quarterly_new_logo_target
+    targets.quarterly_new_logo_target,
+    targets.quarterly_bookings_target
     
   FROM consolidated_metrics
   FULL OUTER JOIN targets
@@ -457,9 +461,11 @@ SELECT
   daily_pipeline_target,
   daily_sao_target,
   daily_new_logo_target,
+  daily_bookings_target,
   quarterly_pipeline_target,
   quarterly_sao_target,
   quarterly_new_logo_target,
+  quarterly_bookings_target,
   
   -- MGP Target metrics
   NULL                                                          AS daily_mgp_target,
@@ -515,9 +521,11 @@ SELECT
   NULL                                                          AS daily_pipeline_target,
   NULL                                                          AS daily_sao_target,
   NULL                                                          AS daily_new_logo_target,
+  NULL                                                          AS daily_bookings_target,
   NULL                                                          AS quarterly_pipeline_target,
   NULL                                                          AS quarterly_sao_target,
   NULL                                                          AS quarterly_new_logo_target,
+  NULL                                                          AS quarterly_bookings_target,
   
   -- MGP Target metrics (actual values)
   mgp_targets.daily_mgp_target,
