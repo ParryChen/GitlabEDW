@@ -11112,6 +11112,8 @@ models:
         description: '{{ doc("ticket_status") }}'
       - name: recipient_email
         description: '{{ doc("recipient_email") }}'
+      - name: has_incidents
+        description: '{{ doc("has_incidents") }}'
       - name: ticket_url
         description: '{{ doc("ticket_url") }}'
       - name: submission_channel
@@ -11132,10 +11134,28 @@ models:
         description: '{{ doc("support_ticket_category") }}'
       - name: gitlab_install_type
         description: '{{ doc("gitlab_install_type") }}'
+      - name: ticket_weight
+        description: '{{ doc("ticket_weight") }}'
       - name: gitlab_version
         description: '{{ doc("gitlab_version") }}'
+      - name: customer_priority
+        description: '{{ doc("customer_priority") }}'
       - name: gitlab_plan
         description: '{{ doc("gitlab_plan") }}'
+      - name: support_resolution_codes
+        description: '{{ doc("support_resolution_codes") }}'
+      - name: ticket_arr
+        description: '{{ doc("ticket_arr") }}'
+      - name: billing_region
+        description: '{{ doc("billing_region") }}'
+      - name: sales_contact_email
+        description: '{{ doc("sales_contact_email") }}'
+      - name: sales_contact_name
+        description: '{{ doc("sales_contact_name") }}'
+      - name: subscription_email
+        description: '{{ doc("subscription_email") }}'
+      - name: ces_score
+        description: '{{ doc("ces_score") }}'
       - name: gitlab_issue_or_merge_request
         description: '{{ doc("gitlab_issue_or_merge_request") }}'
       - name: gitlab_issue
