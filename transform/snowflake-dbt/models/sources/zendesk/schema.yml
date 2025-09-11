@@ -2,13 +2,6 @@ version: 2
 
 models:
 
-    - name: zendesk_satisfaction_ratings_source
-      columns:
-        - name: satisfaction_rating_id
-          data_tests:
-            - not_null
-            - unique
-
     - name: zendesk_ticket_metrics_source
       description: This is the source model for Zendesk ticket metrics.
       columns:
