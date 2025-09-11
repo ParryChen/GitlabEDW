@@ -583,7 +583,10 @@ SELECT
     WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
     ELSE 'SMB'
   END AS global_segment,
-  CASE WHEN global_segment = 'SMB' AND du_region NOT IN ('JAPAN','LATAM') THEN 'SMB' ELSE final_geo END AS final_geo,
+  CASE WHEN global_segment = 'SMB' AND du_region NOT IN ('JAPAN','LATAM') THEN 'SMB' ELSE final_geo END AS carving_geo,
+  CASE WHEN final_country IN ('CA','NZ','DZ','BE','LU','MA','TN','EH') THEN 'COMM'
+    WHEN (global_segment = 'Mid-Market' AND du_region IN ('AMER','ASIA','ANZ','IN','NORNET','DACH','EGC','UKI','SEUR')) THEN 'COMM'
+    ELSE du_region END AS carving_region,
   SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
   SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
   SUM(COALESCE(atr.fy26_atr,0))                              AS fy26_atr,
