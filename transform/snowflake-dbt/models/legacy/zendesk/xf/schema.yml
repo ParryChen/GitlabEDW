@@ -16,7 +16,7 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('zendesk_organizations_source')
+                to: ref('zendesk_fivetran_organization_source')
                 field: organization_id
       - name: brand_id
       - name: group_id

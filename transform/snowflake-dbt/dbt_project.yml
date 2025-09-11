@@ -130,7 +130,7 @@ models:
     - "{{ mask_model() }}"
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
-  +static_analysis: off
+  #+static_analysis: off
 
 
   # ------------------

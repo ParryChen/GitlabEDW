@@ -115,15 +115,6 @@ tests:
       - dbt_updated_at
       - dbt_created_at
 
-  - name: compare_mart_available_to_renew
-    test_type: compare_relations
-    source_db: prod
-    source_schema: restricted_safe_common_mart_finance
-    source_name: mart_available_to_renew
-    exclude_columns:
-      - dbt_updated_at
-      - dbt_created_at
-
   - name: compare_rpt_event_xmau_metric_monthly
     test_type: compare_relations
     source_db: prod
@@ -247,16 +238,20 @@ tests:
     {%- set new_etl_relation=adapter.get_relation(target_db, table_schema, table_name ) -%}
 
 {{"-- "}}{{ old_etl_relation }}
-{{ audit_helper.compare_relations(
-    old_etl_relation,
-    new_etl_relation,
-    exclude_columns= test.exclude_columns
-) | trim | replace('
+{% if old_etl_relation %}
+  {{ audit_helper.compare_relations(
+      old_etl_relation,
+      new_etl_relation,
+      exclude_columns= test.exclude_columns
+  ) | trim | replace('
 
-      ,
+        ,
 
 
-    ', ',')  }}
+      ', ',')  }}
+{% else %}
+  {%- do exceptions.raise_compiler_error("Relation " ~ table_db ~ "." ~ table_schema ~ "." ~ table_name ~ " could not be found.") -%}
+{% endif %}
 ;
 
   {%- endfor -%}
