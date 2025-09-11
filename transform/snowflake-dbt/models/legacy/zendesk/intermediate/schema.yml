@@ -1,10 +1,6 @@
 version: 2
 
 models:
-    - name: zendesk_ticket_custom_fields
-      description: Dimension / base model of only custom fields available for tickets with extra infromation.
-
-
     - name: zendesk_ticket_metrics
       description: This is the base model for Zendesk ticket metrics.
       columns:
