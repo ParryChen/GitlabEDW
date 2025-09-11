@@ -44,6 +44,7 @@ WITH sfdc_campaign_info AS (
       will_there_be_mdf_funding,
       mdf_request_id,
       campaign_partner_crm_id,
+      form_submission_page,
       is_white_glove_campaign,
       is_brand_request_campaign,
       is_content_request_campaign,
@@ -87,8 +88,7 @@ WITH sfdc_campaign_info AS (
       count_won_opportunities,
       count_sent,
       registration_goal,
-      attendance_goal,
-
+      attendance_goal
     FROM sfdc_campaign_info
 
 ), campaign_parent AS (

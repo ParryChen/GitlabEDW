@@ -1,7 +1,14 @@
-WITH parse_keystone AS (
+{{ simple_cte([
+    ('content_keystone_source', 'content_keystone_source'),
+    ('prep_crm_attribution_touchpoint', 'prep_crm_attribution_touchpoint'),
+    ('prep_crm_touchpoint', 'prep_crm_touchpoint'),
+    ('dim_campaign', 'dim_campaign')
+]) }}
+
+, parse_keystone AS (
 
     SELECT *
-    FROM {{ ref('content_keystone_source') }},
+    FROM content_keystone_source
         
 ), union_types AS (
 
@@ -100,7 +107,7 @@ WITH parse_keystone AS (
         PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
         COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
         COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content
-    FROM {{ ref('prep_crm_attribution_touchpoint') }}
+    FROM prep_crm_attribution_touchpoint
     UNION ALL
     SELECT
         touchpoint_id AS dim_crm_touchpoint_id,
@@ -124,7 +131,7 @@ WITH parse_keystone AS (
         PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
         COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
         COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content
-    FROM {{ ref('prep_crm_touchpoint') }}
+    FROM prep_crm_touchpoint
 
 ), content_types as (
     SELECT '/ebook_' as search_string UNION ALL
@@ -205,14 +212,32 @@ WITH parse_keystone AS (
     SELECT '_zh-cn_' UNION ALL
     SELECT '_zh-tw_' UNION ALL
     SELECT '_zh-hk_'
-), create_content_code_offline as (
-    //offline touchpoints
+
+), campaigns_from_submission_pages AS (
+    SELECT
+        dim_campaign.dim_campaign_id,
+        prep_crm_unioned_touchpoint.dim_crm_touchpoint_id,
+        dim_campaign.campaign_name,
+        PARSE_URL(concat('https://', dim_campaign.form_submission_page)) AS form_submission_page_json,
+        RTRIM(CONCAT(form_submission_page_json:host::string, '/', form_submission_page_json:path::string), '/') as clean_form_url
+    FROM dim_campaign
+    LEFT JOIN prep_crm_unioned_touchpoint
+        ON clean_form_url=prep_crm_unioned_touchpoint.bizible_form_url
+    WHERE form_submission_page LIKE 'about.gitlab.com/the-source/%'
+    and form_submission_page != 'about.gitlab.com/the-source/'
+    and dim_campaign.type = 'Gated Content'
+    -- we created the content code mapping system at the start of FY26
+    and bizible_touchpoint_date > '2025-02-01'
+
+-- Limmited to The Source Right now
+), create_content_code_form_url as (
+    --offline touchpoints
     SELECT
         dim_crm_touchpoint_id,
-        bizible_ad_campaign_name,
+        campaign_name,
         search_string || SUBSTRING(
-            bizible_ad_campaign_name,
-            POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
+            campaign_name,
+            POSITION(search_string IN campaign_name) + LENGTH(search_string)
         ) AS full_content_string,
 
         REPLACE(REPLACE(search_string, '/', ''), '_', '') as content_type,
@@ -230,8 +255,40 @@ WITH parse_keystone AS (
             TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
         END AS content_key
 
+    FROM campaigns_from_submission_pages
+    INNER JOIN offline_content_type
+        ON CONTAINS(campaign_name, search_string)
+    LEFT JOIN offline_content_languages
+        ON CONTAINS(campaign_name, search_language)
+
+-- Content Syndication
+), create_content_code_offline as (
+    --offline touchpoints
+    SELECT
+        dim_crm_touchpoint_id,
+        bizible_ad_campaign_name,
+        search_string || SUBSTRING(
+            bizible_ad_campaign_name,
+            POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
+        ) AS full_content_string,
+
+        REPLACE(REPLACE(search_string, '/', ''), '_', '') as content_type,
+
+        CASE WHEN offline_content_languages.search_language IS NULL
+            THEN 'en' ELSE TRIM(offline_content_languages.search_language, '_') END AS content_language,
+
+        CASE 
+        WHEN offline_content_languages.search_language IS NULL THEN
+            REPLACE(full_content_string, search_string, '')
+        WHEN right(full_content_string, 5) = 'ja-jp' THEN
+            --support legacy naming
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_') || 'ja-jp'
+        ELSE 
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
+        END AS content_key
+
     FROM prep_crm_unioned_touchpoint
-    JOIN offline_content_type
+    INNER JOIN offline_content_type
         ON CONTAINS(bizible_ad_campaign_name, search_string)
     LEFT JOIN offline_content_languages
         ON CONTAINS(bizible_ad_campaign_name, search_language)
@@ -262,7 +319,7 @@ WITH parse_keystone AS (
         CASE WHEN CONTAINS(content_key_form_prep, '/') THEN NULL ELSE content_key_form_prep END AS content_key,
 
         FROM prep_crm_unioned_touchpoint
-        JOIN content_types
+        INNER JOIN content_types
             ON CONTAINS(bizible_form_url, search_string) 
         LEFT JOIN content_languages
             ON CONTAINS(bizible_form_url, search_language) 
@@ -280,6 +337,7 @@ WITH parse_keystone AS (
             form_urls.content_name,
             pathfactory_slug.content_name,
             create_content_code_online.content_key,
+            create_content_code_form_url.content_key,
             create_content_code_offline.content_key
         ) AS content_name,
         COALESCE(
@@ -292,6 +350,7 @@ WITH parse_keystone AS (
             form_urls.language,
             pathfactory_slug.language,
             create_content_code_online.content_language,
+            create_content_code_form_url.content_language,
             create_content_code_offline.content_language
         ) AS language,
         COALESCE(
@@ -304,6 +363,7 @@ WITH parse_keystone AS (
             form_urls.url_slug,
             pathfactory_slug.url_slug,
             create_content_code_online.content_key,
+            create_content_code_form_url.content_key,
             create_content_code_offline.content_key
         ) AS url_slug,
         COALESCE(
@@ -311,22 +371,28 @@ WITH parse_keystone AS (
             form_urls.type,
             pathfactory_slug.type,
             create_content_code_online.content_type,
+            create_content_code_form_url.content_type,
             create_content_code_offline.content_type
-        ) AS type
+        ) AS type,
+        dim_campaign.form_submission_page
     FROM prep_crm_unioned_touchpoint
-    LEFT JOIN union_types sfdc_campaigns
+    LEFT JOIN union_types AS sfdc_campaigns
         ON sfdc_campaigns.join_string_type = 'sfdc_campaigns'
         AND prep_crm_unioned_touchpoint.dim_campaign_id = sfdc_campaigns.join_string
-    LEFT JOIN union_types form_urls
+    LEFT JOIN union_types AS form_urls 
         ON form_urls.join_string_type = 'form_urls'
         AND prep_crm_unioned_touchpoint.bizible_form_url = form_urls.join_string
-    LEFT JOIN union_types pathfactory_slug
+    LEFT JOIN union_types AS pathfactory_slug
         ON pathfactory_slug.join_string_type = 'url_slug'
         AND prep_crm_unioned_touchpoint.pathfactory_slug = pathfactory_slug.join_string
     LEFT JOIN create_content_code_offline
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
+    LEFT JOIN create_content_code_form_url
+        ON create_content_code_form_url.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
+    LEFT JOIN dim_campaign
+      ON prep_crm_unioned_touchpoint.dim_campaign_id=dim_campaign.dim_campaign_id
 
 )
 

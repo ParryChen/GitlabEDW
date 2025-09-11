@@ -38,7 +38,8 @@ WITH sfdc_campaign_info AS (
       is_sa_supported,
       is_customer_speaker_present,
       series_campaign_id,
-      series_campaign_name
+      series_campaign_name,
+      form_submission_page
     FROM sfdc_campaign_info
 
 )
