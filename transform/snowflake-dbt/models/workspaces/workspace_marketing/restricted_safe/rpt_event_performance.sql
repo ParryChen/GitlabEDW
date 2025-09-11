@@ -222,7 +222,7 @@ account_summary_attended AS (
   FROM mart_crm_attribution_touchpoint
     INNER JOIN campaigns
       ON campaigns.dim_campaign_id = mart_crm_attribution_touchpoint.dim_campaign_id
-  GROUP BY ALL
+  {{dbt_utils.group_by(n=4)}}
 
 ),
 
