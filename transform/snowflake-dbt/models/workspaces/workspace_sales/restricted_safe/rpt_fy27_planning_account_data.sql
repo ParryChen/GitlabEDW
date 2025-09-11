@@ -73,6 +73,7 @@ country_codes AS (
   JOIN country_codes
     ON (account.zi_country__c = country_codes.billingcountry OR account.zi_country__c IS NULL AND account.billingcountrycode = country_codes.billingcountrycode)
   WHERE trachier__duns_global_ultimate_parent__c IS NULL
+    AND NOT isdeleted
 
 ), accounts_by_industry AS (
 
