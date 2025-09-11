@@ -504,6 +504,13 @@ country_codes AS (
 
     CASE WHEN global_geo != du_geo THEN 1 ELSE 0 END AS domestic_split_hierarchy,
 
+    --if domestic split, use child account address; otherwise use global ultimate address    
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcountrycode ELSE global_ultimate_billingcountrycode END AS final_country,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingstatecode ELSE global_ultimate_billingstatecode END AS final_state,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingcity ELSE global_ultimate_billingcity END AS final_city,
+    CASE WHEN domestic_split_hierarchy = 1 THEN child_account_billingpostalcode ELSE global_ultimate_billingpostalcode END AS final_postalcode,
+
+    --if domestic split, use du geo; otherwise use global geo
     CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END AS final_geo,
 
     CASE
