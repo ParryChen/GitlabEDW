@@ -31,6 +31,7 @@ country_codes AS (
     billingcity,
     billingpostalcode
   FROM account
+  WHERE (billingcountrycode IN ('AU','BR','CA','CN','IN','IR','IT','MX','US') AND billingstatecode IS NOT NULL) OR billingcountrycode NOT IN ('AU','BR','CA','CN','IN','IR','IT','MX','US')
 
 ), ids AS (
 
