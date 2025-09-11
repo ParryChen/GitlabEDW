@@ -507,6 +507,7 @@ country_codes AS (
     CASE WHEN domestic_split_hierarchy = 1 OR global_geo IS NULL THEN du_geo ELSE global_geo END AS final_geo,
 
     CASE
+      WHEN crm_account_owner_region = 'PUBSEC' THEN 'PUBSEC'
       WHEN child_account_billingcountrycode IN ('AU','CK','CX','FJ','HM','IO','KI','MH','NC','NF','NR','NU','PF','PG','PN','SB','TK','TL','TO','TV','VU','WS','NZ') THEN 'ANZ'
       WHEN child_account_billingcountrycode IN ('AQ','BN','CC','ID','KH','KP','KR','LA','MM','MN','MY','PH','SG','TF','TH','TW','VN') THEN 'ASIA'
       WHEN child_account_billingcountrycode IN ('AL','BA','CY','GR','HR','ME','MK','MT','RS','SI','BG','CZ','HU','PL','RO','SK','AM','AZ','GE','KG','KZ','MD','TJ','UA','UZ','IL','LT','LV','EE') THEN 'EGC'
@@ -574,6 +575,7 @@ SELECT
     WHEN ((global_geo = 'APJ' AND global_max_emp_count > 100) OR (global_geo != 'APJ' AND global_max_emp_count > 250)) THEN 'Mid-Market'
     ELSE 'SMB'
   END AS global_segment,
+  CASE WHEN global_segment = 'SMB' AND du_region NOT IN ('JAPAN','LATAM') THEN 'SMB' ELSE final_geo END AS final_geo,
   SUM(COALESCE(atr.fy24_atr,0))                              AS fy24_atr,
   SUM(COALESCE(atr.fy25_atr,0))                              AS fy25_atr,
   SUM(COALESCE(atr.fy26_atr,0))                              AS fy26_atr,
