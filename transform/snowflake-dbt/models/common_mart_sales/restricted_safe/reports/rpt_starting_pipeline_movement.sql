@@ -51,7 +51,7 @@ summary_starting AS (
       SUM(open_pipe_professional_services_value)               AS open_pipe_professional_services_value,
       SUM(open_pipe_investment_services_value)                 AS open_pipe_investment_services_value
     FROM starting_pipe_current_q
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=9)}}
 
 ),
 
@@ -62,18 +62,27 @@ date_spine AS (
       dim_date.week_of_fiscal_quarter_normalised,
       MAX(dim_date.current_week_of_fiscal_quarter_normalised) AS current_week_of_fiscal_quarter_normalised,
 
-      -- WIP documentation current_week_snap_true logic
+      -- The following field facilitates showing the latest week value label considering whether we are at least 3 days into the week.
       MAX(
           CASE
             WHEN dim_date.week_of_fiscal_quarter_normalised = dim_date.current_week_of_fiscal_quarter_normalised
             THEN dim_date_current.day_of_week - 1
           END
-      ) >= 3                                                  AS current_week_snap_true
+      ) >= 3                                                  AS current_week_snap_true,  -- to be removed/ for maintaining Tableau data source connection
+      MAX(
+          CASE
+            WHEN dim_date.week_of_fiscal_quarter_normalised = dim_date.current_week_of_fiscal_quarter_normalised
+            THEN dim_date_current.day_of_week - 1
+          END
+      ) >= 3                                                  AS is_current_week_snap_true
+
+
+
     FROM dim_date
     LEFT JOIN dim_date AS dim_date_current
       ON dim_date.current_date_actual = dim_date_current.date_actual
     WHERE dim_date_current.day_of_fiscal_quarter_normalised BETWEEN 1 AND 90
-    GROUP BY ALL
+    GROUP BY 1
 
 ),
 
@@ -84,6 +93,7 @@ full_spine AS (
       date_spine.week_of_fiscal_quarter_normalised,
       date_spine.current_week_of_fiscal_quarter_normalised,
       date_spine.current_week_snap_true,
+      date_spine.is_current_week_snap_true,
       summary_starting.close_fiscal_quarter_date,
       summary_starting.close_fiscal_quarter_name,
       summary_starting.report_role_level_1,
@@ -129,6 +139,8 @@ ending_state_current_q_pushes AS (
             OR opportunity.is_lost = TRUE 
             OR opportunity.is_won = TRUE)
       AND opportunity.snapshot_fiscal_quarter_date = starting.close_fiscal_quarter_date
+      
+      -- per business agreement, filter Wednesday snapshot dates
       AND dim_date.day_of_week = 3
 
 ),
@@ -150,7 +162,7 @@ pushes_by_day AS (
       SUM(pushed_pipe_professional_services_value)        AS pushed_pipe_professional_services_value_qtd,
       SUM(pushed_pipe_investment_services_value)          AS pushed_pipe_investment_services_value_qtd
     FROM ending_state_current_q_pushes
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=10)}}
 
 ),
 
@@ -184,6 +196,8 @@ ending_state_current_q_bookings AS (
         -- Must have closed in the quarter it was forecast for
         AND opportunity.close_fiscal_quarter_date = starting.close_fiscal_quarter_date
         AND opportunity.snapshot_fiscal_quarter_date = opportunity.close_fiscal_quarter_date
+
+        -- per business agreement, filter Wednesday snapshot dates
         AND dim_date.day_of_week = 3
         AND opportunity.close_date <= opportunity.snapshot_date
 
@@ -216,6 +230,7 @@ final AS (
     full_spine.week_of_fiscal_quarter_normalised,
     full_spine.current_week_of_fiscal_quarter_normalised,
     full_spine.current_week_snap_true,
+    full_spine.is_current_week_snap_true,
     full_spine.relative_quarter,
     full_spine.close_fiscal_quarter_name,
     full_spine.report_role_level_1,
@@ -268,7 +283,7 @@ final AS (
       AND full_spine.forecast_category_name = bookings_by_day.forecast_category_name
       AND full_spine.relative_quarter = bookings_by_day.relative_quarter
       AND full_spine.sales_qualified_source_name = bookings_by_day.sales_qualified_source_name
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=16)}}
 
 )
 

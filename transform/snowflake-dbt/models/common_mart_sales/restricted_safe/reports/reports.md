@@ -99,3 +99,15 @@ Bookings perspective:
 When examining historical quarters, the model looks at opportunities that were expected to close in each quarter (based on their `close_fiscal_quarter_name`). This ensures bookings are attributed to the correct reporting period.
 
 {% enddocs %}
+
+{% docs rpt_crm_opportunity_bookings_snapshot %}
+
+wip
+
+{% enddocs %}
+
+{% docs rpt_starting_pipeline_movement %}
+
+wip
+
+{% enddocs %}
