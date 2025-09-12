@@ -28,12 +28,12 @@ forecast_snapshots_for_opportunities AS (
     opportunity_live_dates.arr_created_date               AS pipeline_created_date,
     opportunity_live_dates.close_date,
     opportunity_live_dates.is_net_arr_pipeline_created,
-    LAG(opportunity_forecast_snapshots.forecast_category_name, 1, 'No Forecast Stage')
+    LAG(opportunity_forecast_snapshots.forecast_category_name)
       OVER (
         PARTITION BY opportunity_forecast_snapshots.dim_crm_opportunity_id
         ORDER BY opportunity_forecast_snapshots.snapshot_date
       )                                                   AS previous_touchpoint_forecast_stage,
-    LEAD(opportunity_forecast_snapshots.forecast_category_name, 1, 'No Forecast Stage')
+    LEAD(opportunity_forecast_snapshots.forecast_category_name)
       OVER (
         PARTITION BY opportunity_forecast_snapshots.dim_crm_opportunity_id
         ORDER BY opportunity_forecast_snapshots.snapshot_date
@@ -63,7 +63,7 @@ forecasts_with_computed_fields AS (
     -- 2. When an opportunity's lastest forecast rank was higher than the previous non-null forecast
     -- this uses the mapping from strings to numberic ranks in the stage_ranks CTE above
     COALESCE(
-      (forecast_snapshots_for_opportunities.previous_touchpoint_forecast_stage = 'No Forecast Stage' AND curr_rank >= 2) -- Initial Best Case or Commit
+      (forecast_snapshots_for_opportunities.previous_touchpoint_forecast_stage IS NULL AND curr_rank >= 2) -- Initial Best Case or Commit
       OR (prev_rank >= 0 AND curr_rank > prev_rank), FALSE
     )                                                                                                                     AS forward_progression_flag
   FROM forecast_snapshots_for_opportunities
@@ -114,9 +114,9 @@ touchpoint_mpp_base AS (
     COALESCE(mpp_model_weights.model_weight, 0) + 0.12                                                                       AS base_mpp_weight,
 
     -- Get forecast stages at touchpoint time. Cater to instances where no forecast exists at that date.
-    forecast_snapshots_for_opportunities.previous_touchpoint_forecast_stage,
-    forecast_snapshots_for_opportunities.current_forecast_stage                                                              AS touchpoint_forecast_stage,
-    forecast_snapshots_for_opportunities.next_touchpoint_forecast_stage
+    COALESCE(forecast_snapshots_for_opportunities.previous_touchpoint_forecast_stage, 'No Forecast Stage')                    AS previous_touchpoint_forecast_stage,
+    COALESCE(forecast_snapshots_for_opportunities.current_forecast_stage, 'No Forecast Stage')                                AS touchpoint_forecast_stage,
+    COALESCE(forecast_snapshots_for_opportunities.next_touchpoint_forecast_stage, 'No Forecast Stage')                        AS next_touchpoint_forecast_stage
   FROM prep_crm_attribution_touchpoint
   INNER JOIN opportunity_first_forward_progressions
     ON prep_crm_attribution_touchpoint.opportunity_id = opportunity_first_forward_progressions.dim_crm_opportunity_id
