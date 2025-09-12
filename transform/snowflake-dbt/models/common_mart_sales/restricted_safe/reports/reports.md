@@ -102,12 +102,13 @@ When examining historical quarters, the model looks at opportunities that were e
 
 {% docs rpt_open_pipeline_current_quarter_and_next_quarter %}
 
-wip
+This model provides weekly aggregated open pipeline metrics based on `mart_crm_opportunity_daily_snapshot` taken every Wednesday (`day_of_week` = 3). It tracks open pipeline opportunities across the current and next close fiscal quarters, categorizing them by days_in_stage_bucket, pipeline_health_bucket (Healthy/Stalled/Stale), and various reporting dimensions.
 
 {% enddocs %}
 
 {% docs rpt_starting_pipeline_movement %}
 
-wip
+This model tracks the progression of pipeline opportunities from their starting state at the beginning of each fiscal quarter through weekly snapshots. It captures the starting pipeline on the third business day of each quarter and then monitors two key outcomes: opportunities that get pushed to future quarters and opportunities that convert to bookings. The model uses Wednesday snapshots (`day_of_week` = 3) to track these movements week-by-week across multiple reporting dimensions. It covers the current close fiscal quarter and the previous 5 fiscal quarters.
+
 
 {% enddocs %}
