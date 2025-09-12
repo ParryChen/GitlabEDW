@@ -220,7 +220,7 @@ bookings_by_day AS (
       SUM(booked_professional_services_value)              AS booked_professional_services_value_qtd,
       SUM(booked_investment_services_value)                AS booked_investment_services_value_qtd
     FROM ending_state_current_q_bookings
-    GROUP BY ALL
+    {{ dbt_utils.group_by(n=10)}}
 
 ),
 
@@ -283,7 +283,7 @@ final AS (
       AND full_spine.forecast_category_name = bookings_by_day.forecast_category_name
       AND full_spine.relative_quarter = bookings_by_day.relative_quarter
       AND full_spine.sales_qualified_source_name = bookings_by_day.sales_qualified_source_name
-  {{ dbt_utils.group_by(n=16)}}
+  {{ dbt_utils.group_by(n=15)}}
 
 )
 
