@@ -353,7 +353,14 @@ structured_events_w_dim AS (
       events_with_plan.has_gitlab_experiment_context,
       events_with_plan.has_subscription_auto_renew_context,
       events_with_plan.has_code_suggestions_context,
-      events_with_plan.has_ide_extension_version_context
+      events_with_plan.has_ide_extension_version_context,
+      events_with_plan.agent_name,
+      events_with_plan.request_id,
+      events_with_plan.workflow_type,
+      events_with_plan.workflow_id,
+      events_with_plan.prompt_input_tokens,
+      events_with_plan.prompt_output_tokens,
+      events_with_plan.prompt_total_tokens
 
     FROM events_with_plan
 
@@ -363,7 +370,7 @@ structured_events_w_dim AS (
 {{ dbt_audit(
     cte_ref="structured_events_w_dim",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@lisvinueza",
     created_date="2022-09-01",
-    updated_date="2025-06-23"
+    updated_date="2025-09-12"
 ) }}

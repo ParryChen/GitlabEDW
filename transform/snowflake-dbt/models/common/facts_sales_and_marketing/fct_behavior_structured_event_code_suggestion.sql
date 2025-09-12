@@ -73,14 +73,7 @@ code_suggestion_context AS (
     fct_behavior_structured_event.has_ide_extension_version_context,
     fct_behavior_structured_event.app_id,
     fct_behavior_structured_event.deployment_type,
-    fct_behavior_structured_event.feature_enablement_type,
-    fct_behavior_structured_event.agent_name,
-    fct_behavior_structured_event.request_id,
-    fct_behavior_structured_event.workflow_type,
-    fct_behavior_structured_event.workflow_id,
-    fct_behavior_structured_event.prompt_input_tokens,
-    fct_behavior_structured_event.prompt_output_tokens,
-    fct_behavior_structured_event.prompt_total_tokens
+    fct_behavior_structured_event.feature_enablement_type
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
