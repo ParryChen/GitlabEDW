@@ -100,7 +100,7 @@ When examining historical quarters, the model looks at opportunities that were e
 
 {% enddocs %}
 
-{% docs rpt_crm_opportunity_bookings_snapshot %}
+{% docs rpt_open_pipeline_current_quarter_and_next_quarter %}
 
 wip
 
