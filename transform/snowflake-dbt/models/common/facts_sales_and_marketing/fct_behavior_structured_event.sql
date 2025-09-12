@@ -5,7 +5,7 @@
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('behavior_at','month',25) }}"],
+    post_hook=["{{ rolling_window_delete('behavior_at','month',37) }}"],
     cluster_by=['behavior_at::DATE'],
     snowflake_warehouse=generate_warehouse_name('XL')
   )
