@@ -490,13 +490,12 @@ country_codes AS (
       ELSE NULL
     END AS global_geo,
 
+    -- child account address
     CASE 
       WHEN raw.account_country_manual_admin__c = country_codes.billingcountry THEN country_codes.billingcountrycode
       WHEN raw.zi_country__c = country_codes.billingcountry THEN country_codes.billingcountrycode
       ELSE raw.billingcountrycode 
     END AS child_account_billingcountrycode,
-
-    ------------------- Please review the following case statements
     CASE 
       WHEN raw.account_state_manual_admin__c = country_codes.billingstate THEN country_codes.billingstatecode
       WHEN raw.zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
@@ -504,18 +503,16 @@ country_codes AS (
     END AS child_account_billingstatecode,
 
     CASE 
-      WHEN raw.account_city_manual_admin__c = country_codes.billingcity THEN country_codes.billingcity
-      WHEN raw.zi_city__c = country_codes.billingcity THEN country_codes.billingcity
+      WHEN raw.account_city_manual_admin__c IS NOT NULL THEN country_codes.billingcity
+      WHEN raw.zi_city__c IS NOT NULL THEN country_codes.billingcity
       ELSE raw.billingcity 
     END AS child_account_billingcity,
 
     CASE 
-      WHEN raw.account_demographics_upa_postal_code__c = country_codes.billingpostalcode THEN country_codes.billingpostalcode
-      WHEN raw.zi_zip_postal_code__c = country_codes.billingpostalcode THEN country_codes.billingpostalcode
+      WHEN raw.account_zip_manual_admin__c IS NOT NULL THEN raw.account_zip_manual_admin__c
+      WHEN raw.zi_zip_postal_code__c IS NOT NULL THEN zi_zip.postal_code__c
       ELSE raw.billingpostalcode 
     END AS child_account_billingpostalcode,
-
-    -----------------------------------------------------------------
 
     CASE
       WHEN child_account_billingcountrycode IN ('AD','AE','AF','AL','AM','AO','AT','AX','AZ','BA','BE','BF','BG','BH','BI','BJ','BV','BW','BY','CD','CF','CG','CH','CI','CM','CV','CY','CZ','DE','DJ','DK','DZ','EE','EG','EH','ER','ES','ET','FI','FO','FR','GA','GB','GE','GG','GH','GI','GL','GM','GN','GQ','GR','GW','HR','HU','IE','IL','IM','IQ','IR','IS','IT','JE','JO','KE','KG','KM','KW','KZ','LB','LI','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MG','MK','ML','MR','MT','MU','MW','MZ','NA','NE','NG','NL','NO','OM','PK','PL','PS','PT','QA','RE','RO','RS','RU','RW','SA','SC','SD','SE','SH','SI','SJ','SK','SL','SM','SN','SO','SS','ST','SY','SZ','TD','TG','TJ','TM','TN','TR','TZ','UA','UG','UZ','VA','YE','YT','ZA','ZM','ZW') THEN 'EMEA'
