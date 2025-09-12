@@ -141,6 +141,7 @@ models:
     data_tests:
     - dbt_utils.unique_combination_of_columns:
         combination_of_columns:
+          - snapshot_date
           - days_in_stage_bucket
           - pipeline_health_bucket
           - report_role_level_1
