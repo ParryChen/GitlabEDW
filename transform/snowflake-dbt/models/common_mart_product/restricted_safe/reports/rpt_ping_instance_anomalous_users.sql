@@ -284,29 +284,16 @@ final AS (
     
     -- Classification 
     CASE 
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 'CRITICAL: Mega Zero Engagement'
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 'HIGH: Enterprise Zero Engagement'
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 10 THEN 'CRITICAL: Extreme Growth Anomaly'
-      WHEN z_scores.umau_ratio <= 0.00001 AND z_scores.corrected_user_count >= 20000 THEN 'HIGH: Impossible Ratio'
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 3 THEN 'HIGH: Growth Anomaly'
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 10000 THEN 'MEDIUM: Large Zero Engagement'
-      WHEN z_scores.z_score_log < -3 THEN 'MEDIUM: Low Ratio Anomaly'
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 1000 THEN 'LOW: Small Zero Engagement'
+      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 'Massive Zero Engagement'
+      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 'Enterprise Zero Engagement'
+      WHEN ABS(z_scores.umau_growth_zscore_log) > 10 THEN 'Extreme Growth Anomaly'
+      WHEN z_scores.umau_ratio <= 0.00001 AND z_scores.corrected_user_count >= 20000 THEN 'Impossible UMAU Ratio'
+      WHEN ABS(z_scores.umau_growth_zscore_log) > 3 THEN 'UMAU Growth Anomaly'
+      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 10000 THEN 'Large Zero Engagement'
+      WHEN z_scores.z_score_log < -3 THEN 'Low Ratio Anomaly'
+      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 1000 THEN 'Small Zero Engagement'
       ELSE 'NORMAL: Standard Pattern'
-    END as classification,
-    
-    -- Risk scoring 
-    CASE
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 100000 THEN 100
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 50000 THEN 95
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 10 THEN 90
-      WHEN z_scores.umau_ratio <= 0.00001 AND z_scores.corrected_user_count >= 20000 THEN 85
-      WHEN ABS(z_scores.umau_growth_zscore_log) > 3 THEN 80
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 10000 THEN 75
-      WHEN z_scores.z_score_log < -3 THEN 70
-      WHEN z_scores.had_zero_umau_floored = TRUE AND z_scores.corrected_user_count >= 1000 THEN 50
-      ELSE 0
-    END as risk_score,
+    END as anomaly_pattern_classification,
     
     -- Duplicate flags using full reference names
     IFF(same_user_count_duplicates.dim_instance_id IS NOT NULL, TRUE, FALSE) AS is_likely_duplicate_same_large_user_count,
