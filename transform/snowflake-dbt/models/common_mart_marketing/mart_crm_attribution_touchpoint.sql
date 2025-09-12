@@ -342,6 +342,7 @@
       -- Marketing Progressed Pipeline Fields 
       fct_marketing_progressed_pipeline_touchpoint.first_forecast_progression_date,
       fct_marketing_progressed_pipeline_touchpoint.touchpoint_forecast_stage,
+      fct_marketing_progressed_pipeline_touchpoint.next_touchpoint_forecast_stage,
       fct_marketing_progressed_pipeline_touchpoint.touchpoint_to_first_progression_days,
       fct_marketing_progressed_pipeline_touchpoint.is_mpp_touchpoint_flag,
       fct_marketing_progressed_pipeline_touchpoint.is_mpp_opportunity_flag,
