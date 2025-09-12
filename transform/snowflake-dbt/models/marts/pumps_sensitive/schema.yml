@@ -114,6 +114,8 @@ models:
         description: Mapped to `zuora_created_date__c` in Marketo
       - name: last_changed
         description: use in pump copy command, but not mapped to Marketo
+      - name: is_paid_tier_marketo
+        description: The paid tier based on the last Marketo Sync. This is used to find records that moved from paid to free and sync those statuses.
 
   - name: pump_subscription_product_usage
     description: '{{ doc("pump_subscription_product_usage") }}'
