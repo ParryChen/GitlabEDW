@@ -228,7 +228,7 @@ SELECT
                 AND usage_ping_metrics.time_frame = 'all'
                 THEN flattened_metrics.metrics_path
         END
-    ) AS stage_monitor_alltime_features,
+    ) AS stage_monitor_alltime_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
     COUNT(
         DISTINCT CASE
             WHEN
@@ -236,7 +236,7 @@ SELECT
                 AND usage_ping_metrics.time_frame = '28d'
                 THEN flattened_metrics.metrics_path
         END
-    ) AS stage_monitor_28days_features,
+    ) AS stage_monitor_28days_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
 
     COUNT(
         DISTINCT CASE
@@ -545,7 +545,7 @@ SELECT
             END
         ),
         0
-    ) AS stage_monitor_alltime_features_sum, 
+    ) AS stage_monitor_alltime_features_sum,  -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
 
     COALESCE(
         SUM(

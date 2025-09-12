@@ -87,8 +87,8 @@ pivoted_data AS (
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_count END), 0) AS stage_package_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = '28d' THEN feature_count END), 0) AS stage_package_28days_features,
         
-        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END), 0) AS stage_monitor_alltime_features,
-        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END), 0) AS stage_monitor_28days_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END), 0) AS stage_monitor_alltime_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END), 0) AS stage_monitor_28days_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
 
         COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = 'all' THEN feature_count END), 0) AS stage_analytics_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = '28d' THEN feature_count END), 0) AS stage_analytics_28days_features,
@@ -139,7 +139,7 @@ pivoted_data AS (
         COALESCE(SUM(CASE WHEN stage_name = 'create' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_create_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'verify' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_verify_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_package_alltime_feature_sum,
-        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_monitor_alltime_features_sum,
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_monitor_alltime_features_sum, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
         COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_analytics_alltime_features_sum,
         COALESCE(SUM(CASE WHEN stage_name IN ('application_security_testing' ,'security_risk_management') AND time_frame = 'all' THEN feature_sum END), 0) AS stage_secure_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_govern_alltime_feature_sum,
