@@ -496,6 +496,27 @@ country_codes AS (
       ELSE raw.billingcountrycode 
     END AS child_account_billingcountrycode,
 
+    ------------------- Please review the following case statements
+    CASE 
+      WHEN raw.account_state_manual_admin__c = country_codes.billingstate THEN country_codes.billingstatecode
+      WHEN raw.zi_state_province__c = country_codes.billingstate THEN country_codes.billingstatecode
+      ELSE raw.billingstatecode 
+    END AS child_account_billingstatecode,
+
+    CASE 
+      WHEN raw.account_city_manual_admin__c = country_codes.billingcity THEN country_codes.billingcity
+      WHEN raw.zi_city__c = country_codes.billingcity THEN country_codes.billingcity
+      ELSE raw.billingcity 
+    END AS child_account_billingcity,
+
+    CASE 
+      WHEN raw.account_demographics_upa_postal_code__c = country_codes.billingpostalcode THEN country_codes.billingpostalcode
+      WHEN raw.zi_zip_postal_code__c = country_codes.billingpostalcode THEN country_codes.billingpostalcode
+      ELSE raw.billingpostalcode 
+    END AS child_account_billingpostalcode,
+
+    -----------------------------------------------------------------
+
     CASE
       WHEN child_account_billingcountrycode IN ('AD','AE','AF','AL','AM','AO','AT','AX','AZ','BA','BE','BF','BG','BH','BI','BJ','BV','BW','BY','CD','CF','CG','CH','CI','CM','CV','CY','CZ','DE','DJ','DK','DZ','EE','EG','EH','ER','ES','ET','FI','FO','FR','GA','GB','GE','GG','GH','GI','GL','GM','GN','GQ','GR','GW','HR','HU','IE','IL','IM','IQ','IR','IS','IT','JE','JO','KE','KG','KM','KW','KZ','LB','LI','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MG','MK','ML','MR','MT','MU','MW','MZ','NA','NE','NG','NL','NO','OM','PK','PL','PS','PT','QA','RE','RO','RS','RU','RW','SA','SC','SD','SE','SH','SI','SJ','SK','SL','SM','SN','SO','SS','ST','SY','SZ','TD','TG','TJ','TM','TN','TR','TZ','UA','UG','UZ','VA','YE','YT','ZA','ZM','ZW') THEN 'EMEA'
       WHEN child_account_billingcountrycode IN ('AQ','AU','BD','BN','BT','CC','CK','CX','FJ','HM','ID','IN','IO','JP','KH','KI','KP','KR','LA','LK','MH','MM','MN','MV','MY','NC','NF','NP','NR','NU','NZ','PF','PG','PH','PN','SB','SG','TF','TH','TK','TL','TO','TV','TW','VN','VU','WS') THEN 'APJ'
@@ -544,8 +565,16 @@ country_codes AS (
     FROM mart_crm_account AS a
     LEFT JOIN account AS raw
         ON a.dim_crm_account_id = raw.account_id_18__c
+
+    ----------- please review join keys
     LEFT JOIN country_codes
-        ON (raw.zi_country__c = country_codes.billingcountry OR raw.zi_country__c IS NULL AND raw.billingcountrycode = country_codes.billingcountrycode)
+        ON (raw.zi_country__c = country_codes.billingcountry OR raw.zi_country__c IS NULL 
+        AND raw.billingcountrycode = country_codes.billingcountrycode
+        AND raw.zi_state_province__c = country_codes.billingstate
+        AND raw.zi_city__c = country_codes.billingcity
+        AND raw.zi_zip_postal_code__c = country_codes.billingpostalcode
+      )
+    ----------------------------------
     LEFT JOIN ids
         ON raw.trachier__primary_master_account__c = ids.trachier__primary_master_account__c
     LEFT JOIN accounts_lam
@@ -558,7 +587,7 @@ country_codes AS (
         AND raw.do_not_do_business__c = FALSE --exclude embargoed accounts
         AND raw.disqualified_accounts__c = FALSE --exclude out of business accounts
         AND raw.recordtypeid = '01261000000it9oAAA' --exclude partner accounts
-    {{ dbt_utils.group_by(n=30)}}
+    {{ dbt_utils.group_by(n=37)}}
 
 )
 
@@ -655,4 +684,4 @@ LEFT JOIN version_17_2_seat_count_cte_2 AS versioning
   ON base.dim_crm_account_id = versioning.dim_crm_account_id
 LEFT JOIN duo_arr AS duo
   ON base.dim_crm_account_id = duo.dim_crm_account_id
-{{ dbt_utils.group_by(n=44)}}
+{{ dbt_utils.group_by(n=53)}}
