@@ -34,6 +34,7 @@ zuora_billing_account AS (
     zuora_account.currency                   AS account_currency,
     zuora_contact.country                    AS sold_to_country,
     zuora_contact.state                      AS sold_to_state,
+    zuora_contact.work_email                 AS sold_to_work_email,
     zuora_account.ssp_channel,
     CASE
       WHEN zuora_account.po_required = '' THEN 'NO'
@@ -102,6 +103,8 @@ final AS (
     zuora_billing_account.account_currency,
     zuora_billing_account.sold_to_country,
     zuora_billing_account.sold_to_state,
+    zuora_billing_account.sold_to_work_email,
+    cdot_billing_account.sfdc_account_id,
     zuora_billing_account.ssp_channel,
     zuora_billing_account.po_required,
     zuora_billing_account.auto_pay,
@@ -122,7 +125,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@snalamaru",
+    updated_by="@rakhireddy",
     created_date="2023-04-24",
-    updated_date="2023-06-14"
+    updated_date="2025-09-15"
 ) }}

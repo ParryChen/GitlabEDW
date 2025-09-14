@@ -46,6 +46,8 @@ billing_account AS (
     prep_billing_account.account_currency,
     prep_billing_account.sold_to_country,
     prep_billing_account.sold_to_state,
+    prep_billing_account.sold_to_work_email,
+    prep_billing_account.sfdc_account_id,
     prep_billing_account.ssp_channel,
     prep_billing_account.po_required,
     prep_billing_account.auto_pay,
@@ -64,7 +66,7 @@ billing_account AS (
 {{ dbt_audit(
     cte_ref="billing_account",
     created_by="@snalamaru",
-    updated_by="@jpeguero",
+    updated_by="@rakhireddy",
     created_date="2023-04-25",
-    updated_date="2023-08-14"
+    updated_date="2025-09-15"
 ) }}
