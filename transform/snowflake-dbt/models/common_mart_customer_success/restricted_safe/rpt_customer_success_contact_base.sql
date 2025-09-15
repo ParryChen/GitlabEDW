@@ -126,7 +126,6 @@ enhanced_contacts AS (
     sfdc_enhanced.is_group_maintainer_of_saas_paid_tier,
     sfdc_enhanced.account_type,
     sfdc_enhanced.account_demographics_geo,
-    sfdc_enhanced.usergem_past_company,
     sfdc_enhanced.gitlab_com_last_login_date,
 
 
