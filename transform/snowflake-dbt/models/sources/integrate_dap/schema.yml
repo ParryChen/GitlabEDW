@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: contract
+  - name: contract_source
     description: "Source model for Integrate DAP contract data with deleted records filtered out"
     columns:
       - name: id
@@ -10,7 +10,7 @@ models:
           - unique
           - not_null
 
-  - name: contract_creative_id
+  - name: contract_creative_id_source
     description: "Source model for Integrate DAP contract-creative relationship data with deleted records filtered out"
     tests:
       - dbt_utils.unique_combination_of_columns:
@@ -27,7 +27,7 @@ models:
         tests:
           - not_null
 
-  - name: list
+  - name: list_source
     description: "Source model for Integrate DAP list data with deleted records filtered out"
     columns:
       - name: id
