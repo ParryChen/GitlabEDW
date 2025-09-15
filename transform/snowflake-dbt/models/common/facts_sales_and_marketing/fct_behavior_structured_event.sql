@@ -161,9 +161,18 @@ structured_event_renamed AS (
       feature_enablement_type,
       unique_instance_id,
       dim_ultimate_parent_namespace_id,
-      user_type
-
-    FROM {{ ref('prep_snowplow_unnested_events_all') }}
+      user_type,
+      agent_name,
+      request_id,
+      workflow_type,
+      workflow_id,
+      ephemeral_5m_input_tokens,
+      ephemeral_1h_input_tokens,
+      cache_read,
+      prompt_input_tokens,
+      prompt_output_tokens,
+      prompt_total_tokens
+    FROM {{ ref('prep_snowplow_unnested_events_all') }}  SAMPLE (0.1)
     WHERE event = 'struct'
     {% if is_incremental() %}
 
@@ -358,6 +367,9 @@ structured_events_w_dim AS (
       events_with_plan.request_id,
       events_with_plan.workflow_type,
       events_with_plan.workflow_id,
+      events_with_plan.ephemeral_5m_input_tokens,
+      events_with_plan.ephemeral_1h_input_tokens,
+      events_with_plan.cache_read,
       events_with_plan.prompt_input_tokens,
       events_with_plan.prompt_output_tokens,
       events_with_plan.prompt_total_tokens
