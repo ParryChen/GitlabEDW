@@ -31,6 +31,7 @@ SELECT
     WHEN app_id ILIKE '%staging%' THEN TRUE
     ELSE FALSE
   END                                                                                                          AS is_staging_event,
+  env_source,
   platform,
   gsc_pseudonymized_user_id,
   page_urlhost                                                                                                 AS page_url_host,
