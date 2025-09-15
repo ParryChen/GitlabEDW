@@ -11873,3 +11873,21 @@ Sum of prompt input tokens and prompt output tokens for prompt-based requests, s
 Unique identifier for LLM method execution requests, specifically for execute_llm_method events
 
 {% enddocs %}
+
+{% docs cache_read %}
+
+Number of cache read operations performed during the request
+
+{% enddocs %}
+
+{% docs ephemeral_5m_input_tokens %}
+
+Input tokens used within a 5-minute ephemeral window for the request
+
+{% enddocs %}
+
+{% docs ephemeral_1h_input_tokens %}
+
+Input tokens used within a 1-hour ephemeral window for the request
+
+{% enddocs %}

@@ -251,6 +251,9 @@ SELECT
   prompt_input_tokens,
   prompt_output_tokens,
   prompt_total_tokens,
+  ephemeral_5m_input_tokens,
+  ephemeral_1h_input_tokens,
+  cache_read,
   request_id
 FROM unioned_view
 
