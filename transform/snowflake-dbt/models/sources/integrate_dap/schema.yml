@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: contract
+    description: "Source model for Integrate DAP contract data with deleted records filtered out"
+    columns:
+      - name: id
+        description: "Unique identifier for the contract"
+        tests:
+          - unique
+          - not_null
+
+  - name: contract_creative_id
+    description: "Source model for Integrate DAP contract-creative relationship data with deleted records filtered out"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - contract_id
+            - creative_id
+    columns:
+      - name: contract_id
+        description: "Foreign key to the contract"
+        tests:
+          - not_null
+      - name: creative_id
+        description: "Identifier for the creative asset"
+        tests:
+          - not_null
+
+  - name: list
+    description: "Source model for Integrate DAP list data with deleted records filtered out"
+    columns:
+      - name: id
+        description: "Unique identifier for the list"
+        tests:
+          - unique
+          - not_null
