@@ -38,9 +38,9 @@
         THEN 'Field Marketing'
       WHEN LOWER({{ utm_campaign }})  LIKE '%dmp%' 
         THEN 'Digital Marketing'
-      -- We have a Brand team that runs awareness campaings, while our Campaigns team runs CPC keyword campaings
+      -- We have a Brand team that runs awareness campaings, while our Campaigns team runs CPC keyword campaigns
       -- on words like GitLab in Google, Youtube, etc. These keyword campaigns show as brand_emea_pr_sitelink_br_exact.
-      -- This line ensures that we don't count CPC campaigns to the Brand awareness campaigns. CPC is captured latter.
+      -- This line ensures that we don't count CPC campaigns to the Brand awareness campaigns. CPC is captured later.
       WHEN LOWER({{ utm_campaign }})  LIKE '%brand%' AND lower(utm_medium) != 'cpc'
         THEN 'Brand Marketing'
       WHEN LOWER({{ utm_campaign }})  LIKE '%comm%' 
