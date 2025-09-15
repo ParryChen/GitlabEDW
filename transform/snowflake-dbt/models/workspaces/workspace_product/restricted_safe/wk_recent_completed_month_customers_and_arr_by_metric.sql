@@ -11,7 +11,7 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
         crm_account_name,
         dim_crm_account_id,
         SPLIT_PART(product_tier_name,' - ',2)   AS product_tier_clean,
-        product_delivery_type,
+        product_deployment_type,
         parent_crm_account_region,
         parent_crm_account_sales_segment,
         parent_crm_account_industry,
@@ -46,18 +46,18 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
 ), base AS (
 
     SELECT 
-      m.arr_month                           AS reporting_month,
-      m.crm_account_name,
-      m.dim_crm_account_id,
-      m.product_tier_clean                  AS product_tier,
-      m.parent_crm_account_region,
-      m.parent_crm_account_sales_segment,
-      m.parent_crm_account_industry,
-      m.mrr,
-      m.arr,
-      m.seat_count,
-      a.ping_deployment_type,
-      a.metrics_path,
+      mart_arr.arr_month                           AS reporting_month,
+      mart_arr.crm_account_name,
+      metric_name_customers.product_entity_id,
+      mart_arr.product_tier_clean                  AS product_tier,
+      mart_arr.parent_crm_account_region,
+      mart_arr.parent_crm_account_sales_segment,
+      mart_arr.parent_crm_account_industry,
+      mart_arr.mrr,
+      mart_arr.arr,
+      mart_arr.seat_count,
+      metric_name_customers.ping_deployment_type,
+      metric_name_customers.metrics_path,
       CASE WHEN seat_count BETWEEN 1 AND 5 THEN '1 - 5'
            WHEN seat_count BETWEEN 6 AND 10 THEN '6 - 10'
            WHEN seat_count BETWEEN 11 AND 15 THEN '11 - 15'
@@ -69,14 +69,15 @@ WITH mart_arr AS ( -- All SM customers -- multiple product tiers and delivery ty
            WHEN seat_count BETWEEN 151 AND 350 THEN '151 - 350'
            WHEN seat_count > 350 THEN '> 350'
            ELSE 'error'        END          AS seat_count_bins,  -- informed by percentile calculations ran on 2024-04-15
-      a.section_name,
-      a.monthly_metric_value,
-      a.total_metric_value
-    FROM mart_arr m
-    INNER JOIN metric_name_customers a
-      ON a.dim_crm_account_id = m.dim_crm_account_id
-      AND a.ping_created_date_month = m.arr_month
-      AND LOWER(a.ping_product_tier) = LOWER(m.product_tier_clean)
+      metric_name_customers.section_name,
+      metric_name_customers.monthly_metric_value,
+      metric_name_customers.total_metric_value
+    FROM mart_arr
+    INNER JOIN metric_name_customers
+      ON metric_name_customers.dim_crm_account_id = mart_arr.dim_crm_account_id
+      AND metric_name_customers.ping_created_date_month = mart_arr.arr_month
+      AND LOWER(metric_name_customers.ping_product_tier) = LOWER(mart_arr.product_tier_clean)
+      AND metric_name_customers.ping_deployment_type = mart_arr.product_deployment_type
 
 )
 

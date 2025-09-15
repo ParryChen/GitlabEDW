@@ -33,7 +33,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - reporting_month
-            - dim_crm_account_id
+            - product_entity_id
             - product_tier
             - ping_deployment_type
             - metrics_path
