@@ -172,7 +172,7 @@ structured_event_renamed AS (
       prompt_input_tokens,
       prompt_output_tokens,
       prompt_total_tokens
-    FROM {{ ref('prep_snowplow_unnested_events_all') }}  SAMPLE (0.1)
+    FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
     {% if is_incremental() %}
 
