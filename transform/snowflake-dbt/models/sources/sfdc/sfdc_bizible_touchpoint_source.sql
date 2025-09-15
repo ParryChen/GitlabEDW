@@ -3,6 +3,13 @@ WITH source AS (
   SELECT *
   FROM {{ source('salesforce', 'bizible_touchpoint') }}
 
+), campaigns AS (
+  SELECT
+    id AS campaign_id,
+    name AS campaign_name,
+    ownerid,
+  FROM {{ source('salesforce', 'campaign') }}
+  WHERE isdeleted = FALSE
 
 ), renamed AS (
 
@@ -11,7 +18,7 @@ WITH source AS (
       bizible2__bizible_person__c             AS bizible_person_id,
 
       -- sfdc object lookups
-      bizible2__sf_campaign__c                AS campaign_id,
+      COALESCE(true_campaign.campaign_id, source.bizible2__sf_campaign__c) as campaign_id,
       bizible2__contact__c                    AS bizible_contact,
       bizible2__account__c                    AS bizible_account,
 
@@ -56,11 +63,19 @@ WITH source AS (
       createddate                             AS bizible_created_date
 
 
-    FROM source
+
+  FROM source
+    --Swap offline Touchpoint's campaign ID for the correct one when they are linked to a Bizible Owned Campaign. https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2274
+    LEFT JOIN campaigns touchpoint_campaign
+      ON source.bizible2__sf_campaign__c = touchpoint_campaign.campaign_id
+    LEFT JOIN campaigns true_campaign
+      ON true_campaign.campaign_name = bizible_ad_campaign_name
+      AND bizible_form_url IS NULL
+      AND touchpoint_campaign.ownerid = '0054M000003VYp0QAG'
+  -- exclude records containing strings which cannot be parsed from the bizible_touchpoint lineage https://gitlab.com/gitlab-data/analytics/-/issues/18230 https://gitlab.com/gitlab-data/analytics/-/merge_requests/8744#note_1544239076
+  WHERE (bizible_form_url_raw LIKE 'http%' OR bizible_form_url_raw IS NULL)
+    AND (bizible_landing_page_raw LIKE 'http%' OR bizible_landing_page_raw IS NULL)
 )
 
 SELECT *
 FROM renamed
--- exclude records containing strings which cannot be parsed from the bizible_touchpoint lineage https://gitlab.com/gitlab-data/analytics/-/issues/18230 https://gitlab.com/gitlab-data/analytics/-/merge_requests/8744#note_1544239076
-WHERE (bizible_form_url_raw LIKE 'http%' OR bizible_form_url_raw IS NULL)
-  AND (bizible_landing_page_raw LIKE 'http%' OR bizible_landing_page_raw IS NULL)
