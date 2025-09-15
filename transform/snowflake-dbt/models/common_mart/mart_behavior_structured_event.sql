@@ -88,7 +88,10 @@ structured_behavior AS (
     workflow_id,
     prompt_input_tokens,
     prompt_output_tokens,
-    prompt_total_tokens
+    prompt_total_tokens,
+    ephemeral_5m_input_tokens,
+    ephemeral_1h_input_tokens,
+    cache_read
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
     {% if is_incremental() %}
@@ -182,6 +185,9 @@ report AS (
     structured_behavior.request_id,
     structured_behavior.workflow_type,
     structured_behavior.workflow_id,
+    structured_behavior.ephemeral_5m_input_tokens,
+    structured_behavior.ephemeral_1h_input_tokens,
+    structured_behavior.cache_read,
     structured_behavior.prompt_input_tokens,
     structured_behavior.prompt_output_tokens,
     structured_behavior.prompt_total_tokens

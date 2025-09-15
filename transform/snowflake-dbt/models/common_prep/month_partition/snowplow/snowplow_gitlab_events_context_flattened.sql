@@ -100,6 +100,9 @@ filtered_source as (
             {'field':'prompt_input_tokens', 'formula':"gitlab_standard_context['extra']['input_tokens']", 'data_type':'int'}, 
             {'field':'prompt_output_tokens', 'formula':"gitlab_standard_context['extra']['output_tokens']", 'data_type':'int'},
             {'field':'prompt_total_tokens', 'formula':"gitlab_standard_context['extra']['total_tokens']", 'data_type':'int'},
+            {'field':'cache_read', 'formula':"gitlab_standard_context['extra']['cache_read']", 'data_type':'int'},
+            {'field':'ephemeral_5m_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_5m_input_tokens']", 'data_type':'int'},
+            {'field':'ephemeral_1h_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_1h_input_tokens']", 'data_type':'int'},
             {'field':'request_id', 'formula':"gitlab_standard_context['extra']['requestId']", 'data_type':'varchar'}
             ]
         )

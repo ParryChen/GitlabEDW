@@ -402,6 +402,9 @@ base_with_sorted_columns AS (
     events_with_flattened_context.agent_name,
     events_with_flattened_context.workflow_type,
     events_with_flattened_context.workflow_id,
+    events_with_flattened_context.ephemeral_5m_input_tokens,
+    events_with_flattened_context.ephemeral_1h_input_tokens,
+    events_with_flattened_context.cache_read,
     events_with_flattened_context.prompt_input_tokens,
     events_with_flattened_context.prompt_output_tokens,
     events_with_flattened_context.prompt_total_tokens
