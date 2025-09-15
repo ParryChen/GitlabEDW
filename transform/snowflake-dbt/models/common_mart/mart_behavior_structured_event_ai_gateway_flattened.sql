@@ -409,7 +409,7 @@ joined AS (
     flattened_with_installation_id.cache_read,
     flattened_with_installation_id.prompt_input_tokens,
     flattened_with_installation_id.prompt_output_tokens,
-    flattened_with_installation_id.prompt_total_tokens
+    flattened_with_installation_id.prompt_total_tokens,
 
 
     -- customer ids/product information
