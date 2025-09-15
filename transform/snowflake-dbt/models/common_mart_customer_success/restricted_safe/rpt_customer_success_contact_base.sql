@@ -66,7 +66,7 @@ sfdc_contact_enhanced AS (
     inactive_contact,
     account_type,
     account_demographics_geo,
-    usergem_not_longer_at_company,
+    usergem_no_longer_at_company,
 
     -- Contact fields mapped to GS Contact 1 equivalent
     contact_email  AS email_gc,
@@ -125,6 +125,7 @@ enhanced_contacts AS (
     sfdc_enhanced.is_group_namespace_owner,
     sfdc_enhanced.is_group_maintainer_of_saas_paid_tier,
     sfdc_enhanced.account_type,
+    sfdc_enhanced.usergem_no_longer_at_company,
     sfdc_enhanced.account_demographics_geo,
     sfdc_enhanced.gitlab_com_last_login_date,
 
@@ -246,7 +247,7 @@ final AS (
       AND restricted_account != 'Restricted Party'
       AND account_sfdc_id_gc IS NOT NULL
       AND account_demographics_geo != 'JIHU'
-      AND (usergem_not_longer_at_company = FALSE OR usergem_not_longer_at_company IS NOT NULL), FALSE
+      AND (usergem_no_longer_at_company = FALSE OR usergem_no_longer_at_company IS NOT NULL), FALSE
     )                                                                                                                            AS cs_source_filter,
     inactive_gc,
     -- SOLDTO_GC 

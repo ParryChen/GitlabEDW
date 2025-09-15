@@ -198,7 +198,7 @@ renamed AS (
     usergem__pastaccounttype__c AS usergem_past_account_type,
     usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
     usergem__pastcompany__c AS usergem_past_company,
-    usergem__nolongeratcompany__c as usergem_not_longer_at_company,
+    usergem__nolongeratcompany__c as usergem_no_longer_at_company,
 
     --Groove
     groove_active_flows_count__c AS groove_active_flows_count,
