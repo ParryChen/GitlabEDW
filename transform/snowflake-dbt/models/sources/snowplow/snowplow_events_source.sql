@@ -1,7 +1,7 @@
 {{ config(
     materialized = 'incremental',
     unique_key = "event_id",
-    post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],
+    post_hook =["{{ rolling_window_delete('behavior_at','month', 37) }}"],
     on_schema_change = "sync_all_columns",
     cluster_by = ['behavior_at::DATE'],
     automatic_clustering = true,
@@ -27,7 +27,7 @@ WITH clean_events as (
 
 filtered_source as (
 
-    SELECT 
+    SELECT
       snowplow_gitlab_good_events_sample_source.* EXCLUDE(contexts),
       TRY_PARSE_JSON(contexts)                                          AS contexts
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
@@ -40,11 +40,11 @@ filtered_source as (
 
     {% endif %}
 
-), 
+),
 
 renaming AS (
 
-    SELECT 
+    SELECT
       -- Most data types taken from https://docs.snowplow.io/docs/fundamentals/canonical-event/
       app_id::VARCHAR AS app_id,
       br_colordepth::VARCHAR                                                                                 AS browser_color_depth,
@@ -134,16 +134,16 @@ renaming AS (
     FROM filtered_source
 
 
-), 
+),
 
 context_flattening AS (
 
-    SELECT 
+    SELECT
 
       renaming.*,
 
       /*
-      This will eventually be replaced with a new macro that automatically pulls all columns 
+      This will eventually be replaced with a new macro that automatically pulls all columns
       from the contexts and flattens them.
 
       For now, we will maintain the current macro logic where new columns must be identified and added manually.
@@ -331,7 +331,7 @@ context_flattening AS (
 
   derived_fields AS (
 
-    SELECT 
+    SELECT
 
       context_flattening.* EXCLUDE(os_timezone, is_device_mobile),
 
@@ -356,7 +356,7 @@ context_flattening AS (
           THEN NULL
         ELSE realm
       END                                                                                                                                                              AS product_delivery_type,
-      IFF(gitlab_standard_google_analytics_id = '', 
+      IFF(gitlab_standard_google_analytics_id = '',
           NULL,
           SPLIT_PART(gitlab_standard_google_analytics_id, '.', 3) || '.' || SPLIT_PART(gitlab_standard_google_analytics_id, '.', 4)
           )::VARCHAR                                                                                                                                                  AS google_analytics_client_id,
@@ -397,19 +397,19 @@ context_flattening AS (
         )                                                                                                                                                   AS os_timezone,
       IFF(
         DATE_PART('year', derived_timestamp) > 1970,
-        derived_timestamp, 
+        derived_timestamp,
         collector_timestamp
         )::TIMESTAMP                                                                                                                                        AS behavior_at,
       IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN                                           AS is_device_mobile,
       /* Deployment type:
 
       - Dedicated: Check app_id suffix first as it's the most specific identifier
-      - SM: Check app_id suffix or Self-Managed delivery type 
+      - SM: Check app_id suffix or Self-Managed delivery type
       - GitLab.com: Default for remaining SaaS instances or specific instance ID
 
       This order helps avoid misclassifying Dedicated instances as GitLab.com
       */
-      CASE  
+      CASE
         WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
         WHEN app_id LIKE '%_sm' OR product_delivery_type = 'Self-Managed' THEN 'Self-Managed'
         WHEN product_delivery_type = 'SaaS' OR dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
@@ -417,7 +417,7 @@ context_flattening AS (
       CASE
         WHEN LENGTH(unstructured_event) > 0 AND TRY_PARSE_JSON(unstructured_event) IS NULL
           THEN TRUE
-        ELSE FALSE 
+        ELSE FALSE
       END                                                                                                                                                            AS is_bad_unstructed_event,
       REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                       AS page_url_host_path,
       REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                                                                  AS referrer_url_host_path,
