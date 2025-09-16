@@ -7,7 +7,7 @@ WITH source AS (
 
     SELECT
         report_id::VARCHAR             AS report_id,
-        field::VARCHAR                 AS field,
+        field::VARIANT                 AS field,
         _fivetran_synced::TIMESTAMP_TZ AS _fivetran_synced,
         _fivetran_deleted::BOOLEAN     AS _fivetran_deleted
     FROM source
