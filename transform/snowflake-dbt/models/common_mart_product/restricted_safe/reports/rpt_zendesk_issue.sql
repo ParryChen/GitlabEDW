@@ -9,8 +9,8 @@ with zendesk_data AS (
       date(fct_support_ticket.created_at) as created_at_date,
       fct_support_ticket.is_engineering_involved,
       fct_support_ticket.requester_wait_time_hours,
-      fct_support_ticket.time_to_resolve_hours,
-      fct_support_ticket.customer_wait_time_ratio,
+      fct_support_ticket.time_to_last_resolution_minutes,--not sure what this field pulls, but assuming its better than 'first resolution', will sync w Dante on this 
+      fct_support_ticket.customer_wait_time_ratio_last_resolution,--same for this field 
       dim_support_ticket.gitlab_issue_or_merge_request,
       dim_support_ticket.gitlab_issue as gitlab_issue_url
   FROM
@@ -53,8 +53,8 @@ joined AS (
     zendesk_data.solved_at,
     zendesk_data.is_engineering_involved,
     zendesk_data.requester_wait_time_hours,
-    zendesk_data.time_to_resolve_hours,
-    zendesk_data.customer_wait_time_ratio,
+    zendesk_data.time_to_last_resolution_minutes,
+    zendesk_data.customer_wait_time_ratio_last_resolution,
     zendesk_data.gitlab_issue_or_merge_request,
     zendesk_data.gitlab_issue_url,
     zendesk_data.solved_at_date,
@@ -105,8 +105,8 @@ created_at_cte AS (
        solved_at,
        is_engineering_involved,
        requester_wait_time_hours,
-       time_to_resolve_hours,
-       customer_wait_time_ratio,
+       time_to_last_resolution_minutes,
+       customer_wait_time_ratio_last_resolution,
        gitlab_issue_or_merge_request,
        gitlab_issue_url,
        
@@ -141,8 +141,8 @@ solved_at_cte AS (
        solved_at,
        is_engineering_involved,
        requester_wait_time_hours,
-       time_to_resolve_hours,
-       customer_wait_time_ratio,
+       time_to_last_resolution_minutes,
+       customer_wait_time_ratio_last_resolution,
        gitlab_issue_or_merge_request,
        gitlab_issue_url,
        
@@ -178,11 +178,25 @@ unioned AS (
 
     SELECT *
     FROM solved_at_cte
-)
+),
 
 final as (
 SELECT *,
 --M: create two flags - is_past_week,is_week_before 
+-- Create flag for past week (last 7 days)
+  CASE 
+    WHEN DATEDIFF('day', actual_date, CURRENT_DATE()) <= 7 
+    THEN TRUE 
+    ELSE FALSE 
+  END AS is_past_week,
+  
+  -- Create flag for week before the past week (8-14 days ago)
+  CASE 
+    WHEN DATEDIFF('day', actual_date, CURRENT_DATE()) > 7 
+      AND DATEDIFF('day', actual_date, CURRENT_DATE()) <= 14 
+    THEN TRUE 
+    ELSE FALSE 
+  END AS is_week_before
 FROM unioned
 )
 
