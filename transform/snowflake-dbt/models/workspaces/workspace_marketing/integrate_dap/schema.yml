@@ -59,3 +59,24 @@ models:
         description: "Source system or origin of the list"
       - name: owner_id
         description: "Identifier for the list owner"
+
+  - name: integrate_dap_report
+    description: "Marketing workspace model for Integrate DAP report data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_auto_campaign_id
+    description: "Marketing workspace model for Integrate DAP report auto campaign ID relationships - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_campaign_status
+    description: "Marketing workspace model for Integrate DAP report campaign status data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_contract_id
+    description: "Marketing workspace model for Integrate DAP report contract ID relationships - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_field
+    description: "Marketing workspace model for Integrate DAP report field configuration data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_lead_status
+    description: "Marketing workspace model for Integrate DAP report lead status data - 1:1 copy of source for marketing team access"
+
+  - name: integrate_dap_report_mapper
+    description: "Marketing workspace model for Integrate DAP report mapper configuration data - 1:1 copy of source for marketing team access"

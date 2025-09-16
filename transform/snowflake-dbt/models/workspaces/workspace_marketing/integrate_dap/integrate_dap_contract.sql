@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('contract_source') }}
+    FROM {{ ref('integrate_dap_contract_source') }}
 
 )
 
