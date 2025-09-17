@@ -141,6 +141,7 @@ base AS (
     ON scaffold.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
   FULL OUTER JOIN dim_date
     ON scaffold.date_id = dim_date.date_id
+  -- Cross-join close fiscal quarters to include dimension combinations needed for joining the pipeline coverage report table
   CROSS JOIN close_fiscal_quarters
 )
 
