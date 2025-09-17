@@ -358,7 +358,6 @@ WITH account_dims_mapping AS (
       crm_person.groove_removed_from_flow_date,
       crm_person.groove_engagement_score,
       crm_person.groove_outbound_email_counter,
-      crm_person.groove_tag,
 
      -- information fields
       crm_person.name_of_active_sequence,
