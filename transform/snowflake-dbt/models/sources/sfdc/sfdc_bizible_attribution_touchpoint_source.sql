@@ -92,7 +92,6 @@ WITH source AS (
       AND bizible_form_url IS NULL
       AND touchpoint_campaign.ownerid = '0054M000003VYp0QAG'
 )
-)
 
 SELECT *
 FROM renamed
