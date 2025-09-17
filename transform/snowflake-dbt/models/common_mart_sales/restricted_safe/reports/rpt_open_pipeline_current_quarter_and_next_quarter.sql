@@ -1,6 +1,6 @@
 {{ simple_cte([
-    ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
     ('dim_date', 'dim_date'),
+    ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot')
 ]) }},
 
 open_pipeline_metrics AS (

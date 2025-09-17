@@ -135,4 +135,35 @@ models:
           - dim_crm_current_account_set_hierarchy_sk
           - dim_sales_qualified_source_id
           - dim_order_type_id
+  
+  - name: rpt_open_pipeline_current_quarter_and_next_quarter
+    description: '{{ doc("rpt_open_pipeline_current_quarter_and_next_quarter") }}'
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - snapshot_date
+          - days_in_stage_bucket
+          - pipeline_health_bucket
+          - report_role_level_1
+          - report_role_level_2
+          - report_role_level_3
+          - report_geo_pubsec_segment
+          - forecast_category_name
+          - sales_qualified_source_name
+          - quarter_name_cq_or_nq
 
+  - name: rpt_starting_pipeline_movement
+    description: '{{ doc("rpt_starting_pipeline_movement") }}'
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - week_of_fiscal_quarter_normalised
+          - is_current_week_snap_true
+          - relative_quarter
+          - close_fiscal_quarter_name
+          - report_role_level_1
+          - report_role_level_2
+          - report_role_level_3
+          - report_geo_pubsec_segment
+          - forecast_category_name
+          - sales_qualified_source_name
