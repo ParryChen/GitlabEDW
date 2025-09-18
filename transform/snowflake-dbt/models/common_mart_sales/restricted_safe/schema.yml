@@ -2211,6 +2211,8 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
       - name: subscription_name
         data_tests:
           - not_null
@@ -2221,6 +2223,8 @@ models:
       - name: parent_crm_account_region
         description: '{{ doc("parent_crm_account_region") }}'
       - name: parent_crm_account_country
+      - name: parent_crm_account_upa_country_name
+        description: The name of the country for the ultimate parent account, providing enhanced geographical reporting capabilities beyond the country code.
       - name: product_name
       - name: product_delivery_type
       - name: product_tier_name
