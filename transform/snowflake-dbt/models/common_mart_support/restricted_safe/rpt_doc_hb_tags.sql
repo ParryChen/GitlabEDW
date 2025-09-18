@@ -7,7 +7,7 @@ WITH tag_data AS (
   FROM
     raw.zendesk_fivetran.ticket_tag
   WHERE --filtering to docs & hb tags only 
-  ticket_tag.tag ILIKE '%doc&'
+  ticket_tag.tag ILIKE '%doc%'
   OR ticket_tag.tag ILIKE '%hb%'
 ),
 
