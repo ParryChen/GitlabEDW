@@ -6,6 +6,9 @@ WITH tag_data AS (
     ticket_tag.ticket_id
   FROM
     raw.zendesk_fivetran.ticket_tag
+  WHERE --filtering to docs & hb tags only 
+  ticket_tag.tag ILIKE '%doc&'
+  OR ticket_tag.tag ILIKE '%hb%'
 ),
 
 
