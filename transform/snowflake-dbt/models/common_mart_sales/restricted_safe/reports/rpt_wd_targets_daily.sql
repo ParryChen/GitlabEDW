@@ -1,0 +1,130 @@
+with prep_date AS (
+
+    SELECT *
+    FROM "PROD".common_prep.prep_date)
+
+, targets_fy as
+    (select
+      geo
+     , first_day_of_fiscal_year
+      , SUM(target) as booked_target_fy
+    from prod.legacy.sheetload_static_targets_web_direct_fy26 targets
+    LEFT JOIN prod.COMMON.DIM_DATE
+    ON targets.fiscal_quarter_start_date = dim_date.DATE_ACTUAL
+    group by 1,2)
+
+, targets_fq as
+    (select
+        time_period
+        , targets.fiscal_quarter_start_date
+--         , dim_date.FISCAL_YEAR
+        , geo
+        , SUM(target) as booked_target_fq
+     ,MIN(fiscal_quarter_start_date) as first_day_of_fiscal_year
+    from prod.legacy.sheetload_static_targets_web_direct_fy26 targets
+--     left join prod.COMMON.DIM_DATE
+--     on targets.fiscal_quarter_start_date = dim_date.DATE_ACTUAL
+    group by 1,2,3)
+
+, targets_daily_quarter AS (
+
+    SELECT
+      prep_date.fiscal_quarter_name_fy,
+      prep_date.FISCAL_YEAR,
+      prep_date.date_day                                                                AS target_date,
+      prep_date.date_id                                                                 AS target_date_id,
+      DATEADD('day', 1, target_date)                                                    AS report_target_date,
+      DATEDIFF('day', targets_fq.fiscal_quarter_start_date, prep_date.last_day_of_month) + 1
+                                                                                        AS days_of_month,
+      geo,
+      booked_target_fq/DAYS_IN_FISCAL_QUARTER_COUNT                                           AS daily_allocated_target
+      from targets_fq
+      INNER JOIN prep_date
+      ON targets_fq.fiscal_quarter_start_date = prep_date.FIRST_DAY_OF_FISCAL_QUARTER)
+
+, targets_daily_year AS (
+
+    SELECT
+      prep_date.fiscal_year,
+      prep_date.date_day                                                                AS target_date,
+      prep_date.date_id                                                                 AS target_date_id,
+      DATEADD('day', 1, target_date)                                                    AS report_target_date,
+      geo,
+      booked_target_fy/365                                   AS daily_allocated_target_year
+      from targets_fy
+      INNER JOIN prep_date
+      ON targets_fy.first_day_of_fiscal_year = prep_date.FIRST_DAY_OF_FISCAL_YEAR)
+
+, scaffold as
+(
+select fiscal_quarter_name_fy, FISCAL_YEAR, target_date, geo from targets_daily_quarter)
+
+,final AS (
+    select
+        scaffold.fiscal_quarter_name_fy
+         ,scaffold.target_date
+         ,prep_date.day_of_fiscal_quarter
+         ,case when scaffold.geo = 'SMB' then 'BASE'
+               else scaffold.geo end
+          as report_geo_adjusted
+
+         , targets_daily_quarter.daily_allocated_target
+         ,targets_fy.booked_target_fy
+         ,targets_fq.booked_target_fq
+         ,targets_daily_year.daily_allocated_target_year
+         ,current_year.first_day_of_fiscal_quarter AS fiscal_quarter_date
+        , SUM(COALESCE(targets_daily_quarter.daily_allocated_target, 0)) OVER (
+            PARTITION BY scaffold.fiscal_quarter_name_fy,
+                         scaffold.geo
+                ORDER BY scaffold.target_date
+                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+            AS qtd_new_logo_target
+        ,SUM(COALESCE(targets_daily_year.daily_allocated_target_year, 0)) OVER (
+            PARTITION BY scaffold.fiscal_year,
+                         scaffold.geo
+                ORDER BY scaffold.target_date
+                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+            AS ytd_new_logo_target
+    from scaffold
+    left join prep_date on scaffold.target_date = prep_date.date_day
+    left join targets_daily_quarter on scaffold.target_date = targets_daily_quarter.target_date
+        and scaffold.geo = targets_daily_quarter.geo
+    left join targets_fy on scaffold.geo = targets_fy.geo
+        and prep_date.first_day_of_fiscal_year = targets_daily_quarter.target_date
+    left join targets_fq on scaffold.fiscal_quarter_name_fy = targets_fq.time_period
+        and prep_date.first_day_of_fiscal_quarter = targets_daily_quarter.target_date
+        and scaffold.geo = targets_fq.geo
+    left join targets_daily_year on scaffold.target_date = targets_daily_year.target_date
+        and scaffold.geo = targets_daily_year.geo
+    LEFT JOIN PROD.COMMON.DIM_DATE as current_year
+        ON scaffold.target_date = current_year.date_actual
+)
+
+
+SELECT
+    final.*,
+    current_year.DAY_OF_FISCAL_YEAR,
+    current_year.FISCAL_YEAR,
+   current_year.current_date_actual,
+   current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER AS current_fiscal_quarter_date,
+   DATEADD('day',-1,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) AS current_last_day_of_prior_fq,
+    IFF(final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
+    AS is_current_fq,
+    IFF(final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
+    AS is_prior_year_fq,
+    CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
+        WHEN final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY THEN 'py' END
+    AS current_or_prior_year_current_fq,
+    IFF(final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
+    AS is_prior_fq,
+    CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
+        WHEN fiscal_quarter_date = DATEADD('month',-3,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'pq'
+        WHEN fiscal_quarter_date = DATEADD('month',-12,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'py cq'
+        WHEN fiscal_quarter_date = DATEADD('month',-15,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'py pq' END -- back 1 yr(12 mo) + 1 quarter (3mo) = 15mo
+    AS date_master_field
+FROM final
+LEFT JOIN PROD.COMMON.DIM_DATE as current_year
+ON final.target_date = current_year.date_actual
+LEFT JOIN prod.COMMON.DIM_DATE as prior_year
+ON current_year.CURRENT_DATE_ACTUAL = DATEADD('month',12,prior_year.DATE_ACTUAL)
+
