@@ -1,5 +1,135 @@
 
-WITH targets AS (
+WITH opportunity_mapper AS (
+SELECT
+o.dim_crm_account_id,
+p.sfdc_record_id,
+subscription_start_date,
+is_mid_market_plus,
+CASE WHEN REPORT_ROLE_LEVEL_1 = 'SMB' THEN TRUE ELSE FALSE END AS smb_flag,
+sales_qualified_source_name,
+CASE WHEN SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated' THEN TRUE ELSE FALSE END as web_direct_or_sales_assisted,
+REPORT_ROLE_LEVEL_1,
+o.is_new_logo_first_order,
+o.new_logo_count
+FROM
+PROD.restricted_safe_common_mart_sales.mart_crm_opportunity o
+LEFT JOIN 
+PROD.common_mart_marketing.mart_crm_person p ON p.dim_crm_account_id = o.dim_crm_account_id
+
+), sm_trials_prep AS (
+SELECT
+m.campaign_member_created_date,
+p.dim_crm_account_id,
+p.sfdc_record_id
+
+FROM
+PROD.legacy.sfdc_campaign_member m 
+LEFT JOIN 
+PROD.common_mart_marketing.mart_crm_person p ON p.sfdc_record_id::VARCHAR = m.lead_or_contact_id::VARCHAR
+WHERE
+m.campaign_id = '70161000000VwZbAAK'
+GROUP BY ALL
+
+), dotcom_prep AS (
+SELECT
+o.ultimate_parent_namespace_id::VARCHAR AS identifier_to_aggregate,
+COALESCE(o.first_trial_start_date,o.namespace_created_date) AS date_day,
+NULL AS is_mid_market_plus,
+NULL AS smb_flag,
+NULL AS sales_qualified_source_name,
+NULL AS web_direct_or_sales_assisted,
+NULL AS REPORT_ROLE_LEVEL_1,
+NULL AS new_logo_count,
+o.namespace_contains_valuable_signup,
+o.has_team_activation,
+CASE WHEN o.first_trial_start_date IS NOT NULL THEN 'Trial' ELSE 'Free' END AS source_type,
+'.com' AS delivery_type,
+FROM
+PROD.common_mart_product.rpt_namespace_onboarding o
+--LEFT JOIN opportunity_mapper m ON m.sfdc_record_id::VARCHAR = o.sfdc_record_id::VARCHAR
+), sm_trials AS (
+SELECT
+o.dim_crm_account_id::VARCHAR AS identifier_to_aggregate,
+campaign_member_created_date AS date_day,
+m.is_mid_market_plus,
+m.smb_flag,
+m.sales_qualified_source_name,
+m.web_direct_or_sales_assisted,
+m.REPORT_ROLE_LEVEL_1,
+m.new_logo_count,
+NULL AS namespace_contains_valuable_signup,
+NULL AS has_team_activation,
+'Trial' AS source_type, 
+'Self-Managed' AS delivery_type
+FROM
+sm_trials_prep o
+LEFT JOIN
+opportunity_mapper m ON m.sfdc_record_id = o.sfdc_record_id
+), prep_unify AS (
+SELECT
+*
+FROM
+sm_trials 
+UNION ALL 
+SELECT
+*
+FROM
+dotcom_prep
+), dedup AS (
+SELECT
+p.identifier_to_aggregate,
+p.date_day,
+MAX(p.is_mid_market_plus) AS is_mid_market_plus,
+MAX(p.smb_flag) AS smb_flag,
+p.SALES_QUALIFIED_SOURCE_NAME,
+MAX(p.WEB_DIRECT_OR_SALES_ASSISTED) AS web_direct_or_sales_assisted,
+p.report_role_level_1,
+MAX(p.new_logo_count) AS new_logo_count,
+MAX(p.namespace_contains_valuable_signup) AS namepsace_contains_valuable_signup,
+MAX(p.has_team_activation) AS has_team_activation,
+MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END) AS Trialed,
+p.delivery_type
+FROM
+prep_unify p 
+GROUP BY ALL 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY IDENTIFIER_TO_AGGREGATE ORDER BY date_day DESC) = 1
+), data AS (
+SELECT
+dd.date_day AS date_actual,
+dd.first_day_of_week,
+dd.last_day_of_month AS month_year,
+dd.fiscal_quarter_name_fy,
+dd.fiscal_year,
+dd.last_day_of_month AS signup_month,
+dd.fiscal_quarter_name_fy AS signup_fiscal_quarter,
+fq_mature.last_day_of_month AS trial_mature_month,
+fq_mature.fiscal_quarter_name_fy AS trial_mature_fiscal_quarter,
+NULL AS is_mid_market_plus,
+NULL AS smb_flag,
+NULL AS sales_qualified_source_name,
+NULL AS web_direct_or_sales_assisted,
+NULL AS role_level_1,
+delivery_type,
+COUNT(DISTINCT CASE WHEN Trialed = 1 THEN d.identifier_to_aggregate ELSE NULL END) AS trials,
+NULL AS trial_goal,
+COUNT(DISTINCT CASE WHEN Trialed = 1 AND d.namepsace_contains_valuable_signup = TRUE THEN identifier_to_aggregate ELSE NULL END) AS valuable_trials,
+NULL AS valuable_trials_goal,
+NULL AS paying_signup_from_trial,
+COUNT(DISTINCT CASE WHEN has_team_activation = TRUE THEN d.identifier_to_aggregate ELSE NULL END) AS activations,
+NULL AS activations_goal,
+COUNT(DISTINCT CASE WHEN Trialed = 0 THEN d.identifier_to_aggregate ELSE NULL END) AS free_signups,
+NULL AS new_logo_deals,
+NULL AS new_logo_target,
+NULL AS new_logo_target_qtd,
+NULL AS new_logo_target_ytd
+FROM
+dedup d
+JOIN 
+PROD.common.dim_date dd ON dd.date_day = d.date_day
+JOIN 
+PROD.common.dim_date fq_mature ON fq_mature.date_day = DATEADD(DAY,45,d.date_day)
+GROUP BY ALL 
+), targets AS (
   SELECT
     dim_order_type_id,
     dim_sales_qualified_source_id,
@@ -267,7 +397,10 @@ WITH targets AS (
   *
   from
   closed_won_wd_targets
-
+    UNION ALL 
+    SELECT
+    *
+    FROM data 
 )
 
 SELECT
