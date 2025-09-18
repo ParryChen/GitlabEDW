@@ -379,7 +379,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=26) }}
+  {{ dbt_utils.group_by(n=27) }}
 
 ),
 
