@@ -304,8 +304,17 @@ SELECT
     dim_date.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER,
     dim_date.current_day_of_month,
     dim_date.current_first_day_of_week,
-    dim_date.DAYS_IN_FISCAL_QUARTER_COUNt,
-    dim_date.DAYS_IN_MONTH_COUNT
+    CASE
+        WHEN DATEDIFF('day',dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6 THEN dim_date.first_day_of_fiscal_quarter
+        ELSE dim_date.first_day_of_week
+        END AS first_day_of_week_modified,
+    CASE
+        WHEN DATEDIFF('day',dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6 THEN dim_date.current_first_day_of_fiscal_quarter
+        ELSE dim_date.current_first_day_of_week
+        END AS current_first_day_of_week_modified,
+    dim_date.DAYS_IN_FISCAL_QUARTER_COUNT,
+    dim_date.DAYS_IN_MONTH_COUNT,
+    current_date - current_first_day_of_week as current_day_of_week
 FROM ending_union
 LEFT JOIN prod.common.DIM_DATE
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
