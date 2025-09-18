@@ -52,7 +52,7 @@ enriched_tokens AS (
     token_aggregation.gsc_correlation_id,
     token_aggregation.gitlab_global_user_id,
     token_aggregation.agent_name,    
-    token_aggregation.workflow_type
+    token_aggregation.workflow_type,
     token_aggregation.input_tokens,
     token_aggregation.output_tokens,
     token_aggregation.total_tokens,
