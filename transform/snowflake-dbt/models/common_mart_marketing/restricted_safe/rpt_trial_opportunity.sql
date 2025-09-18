@@ -348,7 +348,7 @@ activations_from_trial as (
   null                      AS trials,
   null                      AS valuable_trials,
   null                      AS paying_signup_from_trial,
-  count(ultimate_parent_namespace_id)    as activations_from_vs_trial,
+  count(ultimate_parent_namespace_id)  as activations_from_vs_trial,
   null                      as total_activations,
   null                      as valuable_activations,
   null                      as new_logo_deals,
@@ -402,6 +402,8 @@ total_activations as (
 )
 
 
+
+
 ,ending_union as (
   select
   *
@@ -435,6 +437,13 @@ total_activations as (
   *
   from
   total_activations
+
+  union all 
+
+  select
+  *
+  from
+  free_to_paid
 
 )
 
