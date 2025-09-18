@@ -161,42 +161,11 @@ WITH targets AS (
     on targets.fiscal_quarter_start_date = dim_date.DATE_ACTUAL
     group by 1,2,3,4)
 
--- , targets_fq as
---     (select
---         time_period
---         , targets.fiscal_quarter_start_date
--- --         , dim_date.FISCAL_YEAR
---         , geo
---         , UPPER(segment) AS segment
---         , SUM(target) as booked_target_fq -- full fq target
---      ,MIN(fiscal_quarter_start_date) as first_day_of_fiscal_year
---     from prod.legacy.sheetload_static_targets_web_direct_fy26 targets
--- --     left join prod.COMMON.DIM_DATE
--- --     on targets.fiscal_quarter_start_date = dim_date.DATE_ACTUAL
---     group by 1,2,3,4)
 
 , prep_date AS (
 
     SELECT *
     FROM "PROD".common_prep.prep_date)
-
--- , targets_daily_quarter AS (
---
---     SELECT
---       prep_date.fiscal_quarter_name_fy,
---       prep_date.FISCAL_YEAR,
---       prep_date.date_day                                                                AS target_date,
---       prep_date.date_id                                                                 AS target_date_id,
---       DATEADD('day', 1, target_date)                                                    AS report_target_date,
---       DATEDIFF('day', targets_fq.fiscal_quarter_start_date, prep_date.last_day_of_month) + 1
---                                                                                         AS days_of_month,
---       geo,
-
---       segment,
---       booked_target_fq/DAYS_IN_FISCAL_QUARTER_COUNT                                     AS daily_allocated_target -- daily allocated split across the quarter
---       from targets_fq
---       INNER JOIN prep_date
---       ON targets_fq.fiscal_quarter_start_date = prep_date.FIRST_DAY_OF_FISCAL_QUARTER)
 
 , targets_daily_year AS (
 
