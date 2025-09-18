@@ -55,9 +55,6 @@ with prep_date AS (
       INNER JOIN prep_date
       ON targets_fy.first_day_of_fiscal_year = prep_date.FIRST_DAY_OF_FISCAL_YEAR)
 
-, scaffold as
-(
-select fiscal_quarter_name_fy, FISCAL_YEAR, target_date, geo from targets_daily_quarter)
 
 ,final AS (
     select
@@ -85,7 +82,7 @@ select fiscal_quarter_name_fy, FISCAL_YEAR, target_date, geo from targets_daily_
                 ORDER BY scaffold.target_date
                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
             AS ytd_new_logo_target
-    from scaffold
+    from targets_daily_quarter AS scaffold
     left join prep_date on scaffold.target_date = prep_date.date_day
     left join targets_daily_quarter on scaffold.target_date = targets_daily_quarter.target_date
         and scaffold.geo = targets_daily_quarter.geo
@@ -103,7 +100,7 @@ select fiscal_quarter_name_fy, FISCAL_YEAR, target_date, geo from targets_daily_
 
 SELECT 
     final.fiscal_quarter_name_fy,
-    final.target_date,
+    final.target_date, 
     final.day_of_fiscal_quarter,
     final.report_geo_adjusted,
     final.daily_allocated_target,
