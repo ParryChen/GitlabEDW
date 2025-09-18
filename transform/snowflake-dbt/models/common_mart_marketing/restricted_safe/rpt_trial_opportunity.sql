@@ -298,7 +298,7 @@ WITH targets AS (
 )
 
 SELECT
-    *,
+    ending_union.*,
     dim_date.current_day_of_fiscal_quarter_normalised,
     dim_date.CURRENT_FISCAL_QUARTER_NAME_FY,
     dim_date.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER,
