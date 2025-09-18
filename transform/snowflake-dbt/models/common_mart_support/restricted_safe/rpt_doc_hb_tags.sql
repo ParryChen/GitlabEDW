@@ -1,26 +1,33 @@
-{{ config(materialized='table') }}
+--Building a query to help pull tags and their corresponding ticket data > starting in SQL Format first to enable testing
 
-{{ simple_cte([
-  ('ticket_tag', 'ticket_tag'),
-  ('ticket', 'ticket')
-]) }},
+with ticket_data AS (
+SELECT 
+  fct_support_ticket.dim_support_ticket_id,
+  fct_support_ticket.customer_wait_time_ratio_last_resolution,
+  fct_support_ticket.requester_wait_time_hours, 
+  fct_support_ticket.satisfaction_rating_score,
+  dim_support_ticket.ticket_status,
+  dim_support_ticket.ticket_tags,
+  fct_support_ticket.created_at,
+  fct_support_ticket.solved_at
+  FROM
+    prod.common.fct_support_ticket
+  LEFT JOIN prod.common.dim_support_ticket
+    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
+),
 
-doc_hb_ticket_tags AS (
--- Step 1: Get ticket tags from tags table, focus on those starting with 'doc_' or 'hb_'
-   SELECT
-        tt.tag,
-        COUNT(DISTINCT t.id) AS count,
-        LISTAGG(t.id, ',') WITHIN GROUP (
-            ORDER BY t.id
-        ) AS ticket_ids
-    FROM ticket AS t
-    JOIN ticket_tag AS tt ON t.id = tt.ticket_id
-    WHERE (
-            tt.tag ILIKE 'doc_%'
-            OR tt.tag ILIKE '%hb_%'
-        )
-    GROUP BY tt.tag
-    ORDER BY count DESC),
+final AS (
+SELECT
+  dim_support_ticket_id,
+  customer_wait_time_ratio_last_resolution,
+  requester_wait_time_hours,
+  satisfaction_rating_score,
+  ticket_status,
+  ticket_tags,
+  created_at,
+  solved_at
+FROM ticket_data
+)
 
-
--- Step 2: Get ticket stage when doc or hb was linked 
+SELECT * 
+FROM final;
