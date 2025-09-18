@@ -101,23 +101,33 @@ select fiscal_quarter_name_fy, FISCAL_YEAR, target_date, geo from targets_daily_
 )
 
 
-SELECT
-    final.*,
+SELECT 
+    final.fiscal_quarter_name_fy,
+    final.target_date,
+    final.day_of_fiscal_quarter,
+    final.report_geo_adjusted,
+    final.daily_allocated_target,
+    final.booked_target_fy,
+    final.booked_target_fq,
+    final.daily_allocated_target_year,
+    final.fiscal_quarter_date,
+    final.qtd_new_logo_target,
+    final.ytd_new_logo_target,
     current_year.DAY_OF_FISCAL_YEAR,
     current_year.FISCAL_YEAR,
-   current_year.current_date_actual,
-   current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER AS current_fiscal_quarter_date,
-   DATEADD('day',-1,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) AS current_last_day_of_prior_fq,
+    current_year.current_date_actual,
+    current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER AS current_fiscal_quarter_date,
+    DATEADD('day',-1,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) AS current_last_day_of_prior_fq,
     IFF(final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
     AS is_current_fq,
     IFF(final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
     AS is_prior_year_fq,
-    CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
+       CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
         WHEN final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY THEN 'py' END
     AS current_or_prior_year_current_fq,
-    IFF(final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
+       IFF(final.fiscal_quarter_name_fy = prior_year.FISCAL_QUARTER_NAME_FY, TRUE, FALSE)
     AS is_prior_fq,
-    CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
+       CASE WHEN final.fiscal_quarter_name_fy = current_year.CURRENT_FISCAL_QUARTER_NAME_FY THEN 'cq'
         WHEN fiscal_quarter_date = DATEADD('month',-3,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'pq'
         WHEN fiscal_quarter_date = DATEADD('month',-12,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'py cq'
         WHEN fiscal_quarter_date = DATEADD('month',-15,current_year.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER) THEN 'py pq' END -- back 1 yr(12 mo) + 1 quarter (3mo) = 15mo
@@ -127,4 +137,3 @@ LEFT JOIN PROD.COMMON.DIM_DATE as current_year
 ON final.target_date = current_year.date_actual
 LEFT JOIN prod.COMMON.DIM_DATE as prior_year
 ON current_year.CURRENT_DATE_ACTUAL = DATEADD('month',12,prior_year.DATE_ACTUAL)
-
