@@ -297,24 +297,50 @@ WITH targets AS (
 
 )
 
-SELECT
-    ending_union.*,
+SELECT 
+    ending_union.date_actual,
+    ending_union.first_day_of_week,
+    ending_union.month_year as first_day_of_month,
+    ending_union.fiscal_quarter_name,
+    ending_union.fiscal_year,
+    dim_date.FIRST_DAY_OF_FISCAL_year,
+    ending_union.signup_month,
+    ending_union.signup_fiscal_quarter,
+    ending_union.trial_mature_month,
     dim_date.current_day_of_fiscal_quarter_normalised,
     dim_date.CURRENT_FISCAL_QUARTER_NAME_FY,
     dim_date.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER,
     dim_date.current_day_of_month,
     dim_date.current_first_day_of_week,
     CASE
-        WHEN DATEDIFF('day',dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6 THEN dim_date.first_day_of_fiscal_quarter
-        ELSE dim_date.first_day_of_week
-        END AS first_day_of_week_modified,
+     WHEN DATEDIFF('day',dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6 THEN dim_date.first_day_of_fiscal_quarter
+     ELSE dim_date.first_day_of_week
+     END AS first_day_of_week_modified,
     CASE
-        WHEN DATEDIFF('day',dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6 THEN dim_date.current_first_day_of_fiscal_quarter
-        ELSE dim_date.current_first_day_of_week
-        END AS current_first_day_of_week_modified,
+     WHEN DATEDIFF('day',dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6 THEN dim_date.current_first_day_of_fiscal_quarter
+     ELSE dim_date.current_first_day_of_week
+     END AS current_first_day_of_week_modified,
     dim_date.DAYS_IN_FISCAL_QUARTER_COUNT,
     dim_date.DAYS_IN_MONTH_COUNT,
-    current_date - current_first_day_of_week as current_day_of_week
+    current_date - current_first_day_of_week as current_day_of_week,
+    --data
+    ending_union.trial_mature_fiscal_quarter,
+    ending_union.is_mid_market_plus,
+    ending_union.smb_flag,
+    ending_union.sales_qualified_source_name,
+    ending_union.web_direct_or_sales_assisted,
+    ending_union.role_level_1,
+    ending_union.delivery_type,
+    ending_union.trials,
+    ending_union.trial_goal,
+    ending_union.valuable_trials,
+    ending_union.valuable_trials_goal,
+    ending_union.paying_signup_from_trial,
+    ending_union.activations,
+    ending_union.activations_goal,
+    ending_union.free_signups,
+    ending_union.new_logo_deals,
+    ending_union.new_logo_target
 FROM ending_union
 LEFT JOIN prod.common.DIM_DATE
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
