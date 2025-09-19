@@ -1,5 +1,6 @@
 {{ config({
-    "alias": "zuora_account_source"
+    "alias": "zuora_account_source",
+    "static_analysis": "off"
 }) }}
 
 -- depends_on: {{ ref('zuora_excluded_accounts') }}

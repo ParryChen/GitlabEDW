@@ -35,7 +35,7 @@ WITH stages AS (
           agg = 'MAX',
           then_value = 'stage_entered_on',
           else_value = 'NULL',
-          quote_identifiers = TRUE
+          quote_identifiers = FALSE
       ) }}
     FROM {{ref('greenhouse_application_stages_source')}}
     GROUP BY application_id
