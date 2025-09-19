@@ -220,7 +220,10 @@ renamed AS (
     dascoopcomposer__groove_create_opportunity__c AS groove_create_opportunity_url,
     groove_engagement_score__c AS groove_engagement_score,
     groove_outbound_email_counter__c AS groove_outbound_email_counter,
+<<<<<<< HEAD
+=======
     groove_tag__c AS groove_tag,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
     --gl info
     account_owner__c AS account_owner,

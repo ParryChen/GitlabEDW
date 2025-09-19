@@ -32,6 +32,17 @@ monthly_account_arr AS (
     fy25_account_ranking.fy25_account_rank,
     fy25_account_ranking.is_fy25_top_100_account,
     dim_crm_account.customer_since_date,
+<<<<<<< HEAD
+    DATEDIFF(MONTH, dim_crm_account.customer_since_date, mart_arr_all.arr_month)                                                            AS account_age_months,
+    SUM(mart_arr_all.arr)                                                                                                                   AS total_account_subscription_arr,
+    SUM(IFF(mart_arr_all.product_category = 'Base Products', arr, 0))                                                                       AS total_account_base_products_arr,
+    SUM(IFF(mart_arr_all.product_tier_name ILIKE '%Ultimate%', arr, 0))                                                                     AS total_account_ultimate_arr,
+    SUM(IFF(mart_arr_all.product_category != 'Base Products', arr, 0))                                                                      AS total_account_add_on_arr,
+    COUNT(DISTINCT mart_arr_all.dim_subscription_id_original)                                                                               AS number_of_subscriptions,
+    COUNT(DISTINCT IFF(mart_arr_all.product_category = 'Base Products', dim_subscription_id_original, NULL))                                AS number_of_base_products_subscriptions,
+    COUNT(DISTINCT IFF(mart_arr_all.product_tier_name ILIKE '%Ultimate%', dim_subscription_id_original, NULL))                              AS number_of_ultimate_subscriptions,
+    COUNT(DISTINCT IFF(mart_arr_all.product_category != 'Base Products', dim_subscription_id_original, NULL)) AS number_of_add_on_subscriptions
+=======
     DATEDIFF(MONTH, dim_crm_account.customer_since_date, mart_arr_all.arr_month)                               AS account_age_months,
     SUM(mart_arr_all.arr)                                                                                      AS total_account_subscription_arr,
     SUM(IFF(mart_arr_all.product_category = 'Base Products', arr, 0))                                          AS total_account_base_products_arr,
@@ -41,6 +52,7 @@ monthly_account_arr AS (
     COUNT(DISTINCT IFF(mart_arr_all.product_category = 'Base Products', dim_subscription_id_original, NULL))   AS number_of_base_products_subscriptions,
     COUNT(DISTINCT IFF(mart_arr_all.product_tier_name ILIKE '%Ultimate%', dim_subscription_id_original, NULL)) AS number_of_ultimate_subscriptions,
     COUNT(DISTINCT IFF(mart_arr_all.product_category != 'Base Products', dim_subscription_id_original, NULL))  AS number_of_add_on_subscriptions
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM mart_arr_all
   LEFT JOIN dim_crm_account
     ON mart_arr_all.dim_crm_account_id = dim_crm_account.dim_crm_account_id
@@ -112,7 +124,11 @@ subscription_level_calculations AS (
     (production_usage_data.user_engagement) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                     AS subscription_user_engagement_dollars,
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                           AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                             AS subscription_ci_utilization_dollars,
+<<<<<<< HEAD
+    (production_usage_data.ci_builds_per_billable_user) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)																							AS subscription_ci_builds_per_billable_user_dollars,
+=======
     (production_usage_data.ci_builds_per_billable_user) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                         AS subscription_ci_builds_per_billable_user_dollars,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                            AS subscription_cd_utilization_dollars,
     IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
     production_usage_data.duo_pro_license_user_count,
@@ -121,9 +137,18 @@ subscription_level_calculations AS (
     production_usage_data.duo_enterprise_license_user_count,
     production_usage_data.duo_enterprise_billable_user_count,
     production_usage_data.duo_enterprise_license_utilization,
+<<<<<<< HEAD
+    
+production_usage_data.duo_amazon_q_license_user_count,
+production_usage_data.duo_amazon_q_billable_user_count,
+    production_usage_data.duo_amazon_q_license_utilization,
+
+
+=======
     production_usage_data.duo_amazon_q_license_user_count,
     production_usage_data.duo_amazon_q_billable_user_count,
     production_usage_data.duo_amazon_q_license_utilization,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     production_usage_data.duo_total_license_user_count,
     production_usage_data.duo_total_billable_user_count,
     production_usage_data.duo_total_license_utilization
@@ -166,10 +191,13 @@ account_rollup_calculations AS (
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_ci_builds_per_billable_user_dollars), account_arr_reporting_usage_data))            AS account_weighted_ci_builds_per_billable_user,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_cd_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_cd_utilization,
     IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_security_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_security_utilization,
+<<<<<<< HEAD
+=======
     DIV0(SUM(duo_pro_billable_user_count), SUM(duo_pro_license_user_count))                                                                                          AS account_weighted_duo_pro_license_utilization,
     DIV0(SUM(duo_enterprise_billable_user_count), SUM(duo_enterprise_license_user_count))                                                                            AS account_weighted_duo_enterprise_license_utilization,
     DIV0(SUM(duo_amazon_q_billable_user_count), SUM(duo_amazon_q_license_user_count))                                                                                AS account_weighted_duo_amazon_q_license_utilization,
     DIV0(SUM(duo_total_billable_user_count), SUM(duo_total_license_user_count))                                                                                      AS account_weighted_duo_total_license_utilization,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     (CASE WHEN account_age_months < 3 THEN NULL
       WHEN account_age_months >= 3 AND account_age_months < 7
         THEN (CASE WHEN account_weighted_license_utilization <= 0.10 THEN 25
@@ -221,6 +249,8 @@ account_rollup_calculations AS (
       WHEN account_weighted_security_utilization <= 50 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_security_color,
+<<<<<<< HEAD
+=======
     CASE 
       WHEN account_weighted_duo_pro_license_utilization > 0.65 THEN 'Green'
       WHEN account_weighted_duo_pro_license_utilization >= 0.25 THEN 'Yellow'
@@ -245,6 +275,7 @@ account_rollup_calculations AS (
       WHEN account_weighted_duo_total_license_utilization < 0.25 THEN 'Red'
       ELSE NULL
     END                                                                                                                                                              AS account_level_duo_total_license_utilization_color,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at
   FROM subscription_level_calculations
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
@@ -280,20 +311,26 @@ final AS (
     account_rollup_calculations.account_weighted_ci_builds_per_billable_user,
     account_rollup_calculations.account_weighted_cd_utilization,
     account_rollup_calculations.account_weighted_security_utilization,
+<<<<<<< HEAD
+=======
     account_rollup_calculations.account_weighted_duo_pro_license_utilization,
     account_rollup_calculations.account_weighted_duo_enterprise_license_utilization,
     account_rollup_calculations.account_weighted_duo_amazon_q_license_utilization,
     account_rollup_calculations.account_weighted_duo_total_license_utilization,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     account_rollup_calculations.account_level_license_utilization_color,
     account_rollup_calculations.account_level_user_engagement_color,
     account_rollup_calculations.account_level_scm_color,
     account_rollup_calculations.account_level_ci_color,
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
+<<<<<<< HEAD
+=======
     account_rollup_calculations.account_level_duo_pro_license_utilization_color,
     account_rollup_calculations.account_level_duo_enterprise_license_utilization_color,
     account_rollup_calculations.account_level_duo_amazon_q_license_utilization_color,
     account_rollup_calculations.account_level_duo_total_license_utilization_color,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     account_rollup_calculations.max_ping_created_at,
     {{ dbt_utils.generate_surrogate_key(
         [
@@ -313,6 +350,16 @@ final AS (
 
 SELECT
   *,
+<<<<<<< HEAD
+  LAG(account_level_ci_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)               AS account_level_ci_color_previous_month,
+  LAG(account_level_ci_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)            AS account_level_ci_color_previous_3_month,
+  LAG(account_level_scm_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)              AS account_level_scm_color_previous_month,
+  LAG(account_level_scm_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)           AS account_level_scm_color_previous_3_month,
+  LAG(account_level_cd_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)               AS account_level_cd_color_previous_month,
+  LAG(account_level_cd_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)            AS account_level_cd_color_previous_3_month,
+  LAG(account_level_security_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)         AS account_level_security_color_previous_month,
+  LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)      AS account_level_security_color_previous_3_month
+=======
   LAG(account_level_ci_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)          AS account_level_ci_color_previous_month,
   LAG(account_level_ci_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)       AS account_level_ci_color_previous_3_month,
   LAG(account_level_scm_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)         AS account_level_scm_color_previous_month,
@@ -321,4 +368,5 @@ SELECT
   LAG(account_level_cd_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)       AS account_level_cd_color_previous_3_month,
   LAG(account_level_security_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)    AS account_level_security_color_previous_month,
   LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_3_month
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 FROM final

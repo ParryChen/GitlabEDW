@@ -24,22 +24,38 @@ scoring_windows AS (
             WHEN model_configuration:eval_unit IS NOT NULL THEN model_configuration:eval_unit
             WHEN model_name = 'Propensity to Expand' THEN 3
             WHEN model_name = 'Propensity to Churn/Contract' THEN 6
+<<<<<<< HEAD
+            /* Needs updated when new models are added
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
             WHEN model_name = 'Propensity to Purchase - Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 45
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 6
+<<<<<<< HEAD
+            */
+=======
 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         END AS eval_unit,
              
         CASE 
             WHEN model_configuration:eval_period IS NOT NULL THEN model_configuration:eval_period
             WHEN model_name = 'Propensity to Expand' THEN 'month'
             WHEN model_name = 'Propensity to Churn/Contract' THEN 'month'
+<<<<<<< HEAD
+            /* Needs updated when new models are added
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
             WHEN model_name = 'Propensity to Purchase - Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 'day'
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 'month'
+<<<<<<< HEAD
+            */
+=======
 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         END AS eval_period,
              
         CASE 
@@ -73,12 +89,18 @@ scoring_windows AS (
         SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
         )
     {% endif %}
+<<<<<<< HEAD
+),
+
+-- Account-level evalulation metrics (PtE, PtC)
+=======
     
 ),
 
 /* Account-level evalulation metrics (PtE, PtC) */
 
 -- Determine each account's ARR baseline
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 arr_baseline AS (
     SELECT 
         a.score_date AS baseline_date,
@@ -89,7 +111,11 @@ arr_baseline AS (
         --SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS prev_tier,
         --MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
         --MIN(b.subscription_end_month) AS subscription_end_month
+<<<<<<< HEAD
+    FROM (SELECT DISTINCT score_date FROM scoring_windows) a -- Get all baseline ARR values for all needed dates
+=======
     FROM (SELECT DISTINCT score_date FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all baseline ARR values for all needed dates for PtE and PtC
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.score_date
         AND b.arr_month = DATE_TRUNC('month', DATEADD('month', -1, a.score_date)) -- baseline ARR is always the month prior
@@ -104,13 +130,20 @@ evaluation_arr AS (
         b.dim_crm_account_id,
         SUM(b.arr) AS arr,
         SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS new_tier
+<<<<<<< HEAD
+    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows) a
+=======
     FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all evaluation ARR values for all needed dates for PtE and PtC
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.current_evaluation_date
         AND b.arr_month = a.evaluation_arr_month
     GROUP BY current_evaluation_date, evaluation_arr_month, dim_crm_account_id
 ),
 
+<<<<<<< HEAD
+-- Namespace-level evaluation metrics (PtP)
+=======
 
 /* Namespace-level evaluation metrics (PtP Trials, PtP Free) */
 
@@ -131,6 +164,7 @@ converted_namespaces AS (
 
 
 -- Leaad-level evaulation metrics (PtP Leads)
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 -- TBD
 
 -- Opportunity-level evaulation metrics (Oppty Forecasting)
@@ -153,7 +187,32 @@ joined_data AS (
         scoring_windows.f1_threshold,
         a.score,
         a.decile,
+<<<<<<< HEAD
+        a.importance,
         a.score_group,
+
+
+        /*
+        a.uptier_likely,
+        CASE 
+            WHEN COALESCE(c.new_tier, 0) > COALESCE(b.prev_tier, 0) THEN 'Uptiered' 
+            ELSE 'Did Not Uptier' 
+        END AS uptiered,
+        COALESCE(b.prev_arr, 0) AS prev_arr,
+        COALESCE(c.arr, 0) AS arr,
+        COALESCE(b.prev_tier, 0) AS prev_tier,
+        COALESCE(c.new_tier, 0) AS new_tier,
+        b.is_premium_product_tier,
+        b.subscription_end_month,
+        CASE 
+            WHEN b.prev_arr > 0 THEN (COALESCE(c.arr, 0) / b.prev_arr) - 1
+            ELSE NULL 
+        END AS expansion_pct,
+        */
+
+=======
+        a.score_group,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         CASE 
             WHEN b.prev_arr > 0 AND (COALESCE(c.arr, 0) / b.prev_arr) - 1 > 0.1 THEN 1 
             ELSE 0 
@@ -190,11 +249,19 @@ joined_data AS (
       scoring_windows.f1_threshold,
       a.score,
       a.decile,
+<<<<<<< HEAD
+      a.importance,
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
       a.score_group,
       CASE
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
         ELSE 0
       END AS evaluation_outcome -- contracted_flag
+<<<<<<< HEAD
+      
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     FROM {{ ref('ptc_scores_source') }} a 
     LEFT JOIN arr_baseline b 
        ON a.crm_account_id = b.dim_crm_account_id 
@@ -212,6 +279,8 @@ joined_data AS (
     WHERE b.prev_arr > 0
       AND a.score IS NOT NULL
 
+<<<<<<< HEAD
+=======
     UNION ALL
 
     -- PTP Free
@@ -272,6 +341,7 @@ joined_data AS (
     LEFT JOIN converted_namespaces c 
         ON a.namespace_id = c.namespace_id 
         AND scoring_windows.current_evaluation_date = c.current_evaluation_date
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 )
 

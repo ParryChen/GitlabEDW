@@ -44,6 +44,8 @@ models:
         - name: geo_region
           meta:
             masking_policy: analyst_marketing_sensitive
+<<<<<<< HEAD
+=======
     - name: google_analytics_4_university_events_source
       columns:
         - name: date_part
@@ -67,6 +69,7 @@ models:
         - name: geo_sub_continent
           meta:
             masking_policy: analyst_marketing_sensitive
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     - name: google_analytics_4_user_audiences_source
       columns:
         - name: date_part

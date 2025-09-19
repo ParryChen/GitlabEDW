@@ -81,6 +81,9 @@ structured_behavior AS (
     model_provider,
     feature_enablement_type,
     deployment_type,
+<<<<<<< HEAD
+    user_type
+=======
     user_type,
     request_id,
     agent_name,
@@ -92,6 +95,7 @@ structured_behavior AS (
     ephemeral_5m_input_tokens,
     ephemeral_1h_input_tokens,
     cache_read
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
     {% if is_incremental() %}
@@ -180,6 +184,9 @@ report AS (
     plan.plan_name_modified,
     structured_behavior.dim_behavior_referrer_page_sk,
     structured_behavior.dim_behavior_website_page_sk,
+<<<<<<< HEAD
+    installation.is_internal AS is_internal_installation
+=======
     installation.is_internal AS is_internal_installation,
     structured_behavior.agent_name,
     structured_behavior.request_id,
@@ -191,6 +198,7 @@ report AS (
     structured_behavior.prompt_input_tokens,
     structured_behavior.prompt_output_tokens,
     structured_behavior.prompt_total_tokens
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk

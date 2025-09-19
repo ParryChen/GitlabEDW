@@ -70,7 +70,10 @@ SELECT
   pql_integrations_installed,
   pql_namespace_creator_job_description,
   is_pql,
+<<<<<<< HEAD
+=======
   is_paid_tier_change,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
   is_member_of_public_ultimate_parent_namespace,
   is_member_of_private_ultimate_parent_namespace,

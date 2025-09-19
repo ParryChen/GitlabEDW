@@ -93,6 +93,9 @@ filtered_source as (
             {'field':'feature_enablement_type'},
             {'field':'unique_instance_id'},
             {'field':'ultimate_parent_namespace_id'},
+<<<<<<< HEAD
+            {'field':'user_type'}
+=======
             {'field':'user_type'},
             {'field':'agent_name', 'formula':"gitlab_standard_context['extra']['agent_name']", 'data_type':'varchar'},
             {'field':'workflow_type', 'formula':"gitlab_standard_context['extra']['workflow_type']", 'data_type':'varchar'},
@@ -104,6 +107,7 @@ filtered_source as (
             {'field':'ephemeral_5m_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_5m_input_tokens']", 'data_type':'int'},
             {'field':'ephemeral_1h_input_tokens', 'formula':"gitlab_standard_context['extra']['ephemeral_1h_input_tokens']", 'data_type':'int'},
             {'field':'request_id', 'formula':"gitlab_standard_context['extra']['requestId']", 'data_type':'varchar'}
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
             ]
         )
       }},

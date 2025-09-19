@@ -298,7 +298,10 @@
       fct_crm_person.groove_removed_from_flow_date,
       fct_crm_person.groove_engagement_score,
       fct_crm_person.groove_outbound_email_counter,
+<<<<<<< HEAD
+=======
       dim_crm_person.groove_tag,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
       --MQL and Most Recent Touchpoint info
       dim_crm_person.bizible_mql_touchpoint_id,

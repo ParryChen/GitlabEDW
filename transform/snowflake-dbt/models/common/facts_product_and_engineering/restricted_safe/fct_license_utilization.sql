@@ -3,11 +3,18 @@
     ('prep_product_detail', 'prep_product_detail'),
     ('prep_ping_instance', 'prep_ping_instance'),
     ('prep_subscription', 'prep_subscription'),
+<<<<<<< HEAD
+    ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
+    ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user'),
+    ('gitlab_dotcom_gitlab_subscriptions', 'gitlab_dotcom_gitlab_subscriptions'),
+    ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base'),
+=======
     ('customers_db_license_seat_links_source', 'customers_db_license_seat_links_source'),
     ('prep_order', 'prep_order'),
     ('prep_host', 'prep_host'), 
     ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user'),
     ('gitlab_dotcom_gitlab_subscriptions', 'gitlab_dotcom_gitlab_subscriptions'),
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
     ('prep_date', 'prep_date')
 
@@ -37,6 +44,12 @@ zuora_base AS (
         prep_charge_mrr_daily.dim_namespace_id IS NOT NULL 
           OR prep_charge_mrr_daily.dim_installation_id IS NOT NULL
         )
+<<<<<<< HEAD
+    AND prep_product_detail.assignable_feature_set IS NOT NULL
+  GROUP BY ALL
+
+),
+=======
   GROUP BY ALL
 
 ), 
@@ -141,6 +154,7 @@ unioned_seat_link AS (
   FROM add_on_records
 
 ), 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 seat_link_base AS (
 
@@ -154,16 +168,38 @@ seat_link_base AS (
     product_deployment_type,
     license_user_count        AS license_users,
     active_user_count         AS billable_users
+<<<<<<< HEAD
+  FROM prep_seat_link_installation_daily
+  WHERE assignable_feature_set IS NOT NULL
+  AND assignable_feature_set != 'Duo Core' -- Exclude 'Duo Core' as we need to calculate it's user count based on the is_duo_core_features_enabled
+=======
   FROM unioned_seat_link
   QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, assignable_feature_set ORDER BY updated_at DESC, active_user_count DESC) = 1
 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 ),
 
 most_recent_installation_ping AS (
 
   SELECT 
+<<<<<<< HEAD
+    prep_ping_instance.ping_created_at,
+    prep_ping_instance.dim_subscription_id,
+    prep_ping_instance.dim_installation_id,
+    prep_ping_instance.dim_product_tier_id,
+    prep_ping_instance.is_duo_core_features_enabled,
+    prep_ping_instance.duo_pro_purchased_seats,
+    prep_ping_instance.duo_pro_assigned_seats,
+    prep_ping_instance.duo_enterprise_purchased_seats,
+    prep_ping_instance.duo_enterprise_assigned_seats,
+    prep_ping_instance.duo_amazon_q_purchased_seats,
+    prep_ping_instance.duo_amazon_q_assigned_seats,
+    prep_ping_instance.license_user_count,
+    prep_ping_instance.license_billable_users,
+=======
     prep_ping_instance.*,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     prep_ping_instance.ping_deployment_type AS product_deployment_type,
     prep_subscription.dim_subscription_id_original
   FROM prep_ping_instance
@@ -187,6 +223,10 @@ service_ping_base AS (
     dim_installation_id,
     dim_product_tier_id,
     product_deployment_type,
+<<<<<<< HEAD
+    is_duo_core_features_enabled,
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     'Duo Enterprise'                         AS assignable_feature_set,
     duo_enterprise_purchased_seats           AS license_users,
     duo_enterprise_assigned_seats            AS billable_users
@@ -206,6 +246,10 @@ service_ping_base AS (
     dim_installation_id,
     dim_product_tier_id,
     product_deployment_type,
+<<<<<<< HEAD
+    is_duo_core_features_enabled,
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     'Duo Pro'                                AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
     duo_pro_assigned_seats                   AS billable_users
@@ -225,9 +269,16 @@ service_ping_base AS (
     dim_installation_id,
     dim_product_tier_id,
     product_deployment_type,
+<<<<<<< HEAD
+    is_duo_core_features_enabled,
+    'Duo with Amazon Q'                      AS assignable_feature_set,
+    duo_amazon_q_purchased_seats             AS license_users,
+    duo_amazon_q_assigned_seats              AS billable_users
+=======
     'Duo with Amazon Q'                      AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
     duo_pro_assigned_seats                   AS billable_users
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM most_recent_installation_ping
   WHERE dim_installation_id IS NOT NULL
     AND (
@@ -244,6 +295,10 @@ service_ping_base AS (
     dim_installation_id,
     dim_product_tier_id,
     product_deployment_type,
+<<<<<<< HEAD
+    is_duo_core_features_enabled,
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     'GitLab'                                 AS assignable_feature_set,
     license_user_count                       AS license_users,
     license_billable_users                   AS billable_users
@@ -254,6 +309,48 @@ service_ping_base AS (
       OR license_user_count IS NOT NULL
     )
 
+<<<<<<< HEAD
+  UNION ALL
+
+    SELECT
+      ping_created_at::DATE                 AS report_date,
+      dim_subscription_id,
+      dim_subscription_id_original,
+      dim_installation_id,
+      dim_product_tier_id,
+      product_deployment_type,
+      is_duo_core_features_enabled,
+      'Duo Core'                            AS assignable_feature_set,
+      NULL                                  AS license_users,  -- Duo Core doesn't have separate license counts
+      NULL                                  AS billable_users   -- Duo Core doesn't have separate billable counts
+    FROM most_recent_installation_ping
+    WHERE dim_installation_id IS NOT NULL
+      AND is_duo_core_features_enabled IS NOT NULL
+      -- Exclude installations that have any add-ons
+      AND duo_enterprise_purchased_seats IS NULL
+      AND duo_enterprise_assigned_seats IS NULL
+      AND duo_pro_purchased_seats IS NULL
+      AND duo_pro_assigned_seats IS NULL
+      AND duo_amazon_q_purchased_seats IS NULL
+      AND duo_amazon_q_assigned_seats IS NULL
+
+),
+
+namespaces_with_duo_core_enabled AS (
+
+  SELECT DISTINCT
+    prep_date.date_day,
+    dim_namespace_id,
+    is_duo_core_features_enabled,
+    'Duo Core' AS assignable_feature_set
+  FROM gitlab_dotcom_namespace_settings_snapshots_base
+  INNER JOIN prep_date
+    ON prep_date.date_day >= valid_from
+    AND (prep_date.date_day < valid_to OR valid_to IS NULL)
+    AND prep_date.date_day <= CURRENT_DATE  -- Limit to current date
+  WHERE is_duo_core_features_enabled IS NOT NULL -- Only get records where the flag is NOT NULL
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 ),
 
 map_subscription_namespace_product_gitlab AS (
@@ -269,6 +366,10 @@ map_subscription_namespace_product_gitlab AS (
   FROM map_namespace_subscription_product
   LEFT JOIN prep_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+<<<<<<< HEAD
+    AND prep_product_detail.assignable_feature_set IS NOT NULL
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   WHERE prep_product_detail.product_category = 'Base Products'
 
 ),
@@ -295,6 +396,10 @@ saas_subscriptions AS (
     ON prep_date.date_actual = map_subscription_namespace_product_gitlab.date_actual
       AND gitlab_dotcom_gitlab_subscriptions.namespace_id = map_subscription_namespace_product_gitlab.dim_namespace_id
   WHERE map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
+<<<<<<< HEAD
+  AND map_subscription_namespace_product_gitlab.assignable_feature_set IS NOT NULL
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 ),
 
@@ -305,7 +410,12 @@ joined AS (
       zuora_base.report_date,
       prep_add_on_assignment_license_billable_user.report_date,
       seat_link_base.report_date,
+<<<<<<< HEAD
+      service_ping_base.report_date,
+      namespaces_with_duo_core_enabled.date_day
+=======
       service_ping_base.report_date
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     )::DATE                                                                    AS report_date,
 
     COALESCE(
@@ -317,7 +427,12 @@ joined AS (
     COALESCE(
       zuora_base.dim_namespace_id,
       prep_add_on_assignment_license_billable_user.dim_namespace_id,
+<<<<<<< HEAD
+      saas_subscriptions.dim_namespace_id,
+      namespaces_with_duo_core_enabled.dim_namespace_id
+=======
       saas_subscriptions.dim_namespace_id
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     )::INT                                                                     AS dim_namespace_id,
 
     COALESCE(
@@ -335,6 +450,15 @@ joined AS (
       saas_subscriptions.dim_product_tier_id
     )::VARCHAR                                                                 AS dim_product_tier_id,
 
+<<<<<<< HEAD
+    COALESCE(
+      service_ping_base.is_duo_core_features_enabled,
+      namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
+      NULL  -- Default to NULL when not found in either source
+    )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
+
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     -- License Users
     COALESCE(
       zuora_base.license_users,
@@ -385,7 +509,13 @@ joined AS (
       prep_add_on_assignment_license_billable_user.assignable_feature_set,
       service_ping_base.assignable_feature_set,
       seat_link_base.assignable_feature_set,
+<<<<<<< HEAD
+      saas_subscriptions.assignable_feature_set,
+      service_ping_base.assignable_feature_set,
+      namespaces_with_duo_core_enabled.assignable_feature_set
+=======
       saas_subscriptions.assignable_feature_set
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     )::VARCHAR                                                                 AS assignable_feature_set,
 
     COALESCE(
@@ -415,6 +545,12 @@ joined AS (
     ON zuora_base.report_date = saas_subscriptions.report_date
       AND zuora_base.dim_namespace_id = saas_subscriptions.dim_namespace_id
       AND zuora_base.dim_subscription_id = saas_subscriptions.dim_subscription_id
+<<<<<<< HEAD
+  FULL OUTER JOIN namespaces_with_duo_core_enabled
+    ON COALESCE(zuora_base.report_date, prep_add_on_assignment_license_billable_user.report_date) = namespaces_with_duo_core_enabled.date_day 
+      AND COALESCE(zuora_base.dim_namespace_id, prep_add_on_assignment_license_billable_user.dim_namespace_id) = namespaces_with_duo_core_enabled.dim_namespace_id
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 )
 
@@ -425,15 +561,24 @@ SELECT
   joined.dim_subscription_id,
   prep_subscription.dim_subscription_id_original,
   prep_subscription.dim_crm_account_id,
+<<<<<<< HEAD
+  joined.is_duo_core_features_enabled,
+  joined.assignable_feature_set                          AS assignable_feature_set,
+=======
   joined.assignable_feature_set                                                         AS assignable_feature_set,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   joined.dim_product_tier_id,
   joined.product_deployment_type,
   joined.license_users_source,
   joined.billable_users_source,
   joined.license_users,
   joined.billable_users,
+<<<<<<< HEAD
+  DIV0(joined.billable_users, joined.license_users)      AS utilization_rate
+=======
   DIV0(joined.billable_users, joined.license_users) AS utilization_rate,
 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 FROM joined
 LEFT JOIN prep_subscription
   ON joined.dim_subscription_id = prep_subscription.dim_subscription_id

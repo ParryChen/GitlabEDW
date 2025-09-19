@@ -50,20 +50,26 @@ final AS (
     rpt_product_usage_health_score_account_calcs.account_weighted_ci_builds_per_billable_user,
     rpt_product_usage_health_score_account_calcs.account_weighted_cd_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_security_utilization,
+<<<<<<< HEAD
+=======
     rpt_product_usage_health_score_account_calcs.account_weighted_duo_pro_license_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_duo_enterprise_license_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_duo_amazon_q_license_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_duo_total_license_utilization,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color,
     rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color,
     rpt_product_usage_health_score_account_calcs.account_level_scm_color,
     rpt_product_usage_health_score_account_calcs.account_level_ci_color,
     rpt_product_usage_health_score_account_calcs.account_level_cd_color,
     rpt_product_usage_health_score_account_calcs.account_level_security_color,
+<<<<<<< HEAD
+=======
     rpt_product_usage_health_score_account_calcs.account_level_duo_pro_license_utilization_color,
     rpt_product_usage_health_score_account_calcs.account_level_duo_enterprise_license_utilization_color,
     rpt_product_usage_health_score_account_calcs.account_level_duo_amazon_q_license_utilization_color,
     rpt_product_usage_health_score_account_calcs.account_level_duo_total_license_utilization_color,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     CASE
       WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Green'
         THEN 88
@@ -112,6 +118,8 @@ final AS (
       WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Red'
         THEN 25
     END                                                                          AS gs_security_color_value,
+<<<<<<< HEAD
+=======
     CASE
       WHEN rpt_product_usage_health_score_account_calcs.account_level_duo_pro_license_utilization_color = 'Green'
         THEN 88
@@ -144,18 +152,25 @@ final AS (
       WHEN rpt_product_usage_health_score_account_calcs.account_level_duo_total_license_utilization_color = 'Red'
         THEN 25
     END                                                                          AS gs_duo_total_license_utilization_color_value,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     duo_aggregates.account_level_duo_pro_license_user_count,
     duo_aggregates.account_level_duo_pro_billable_user_count,
     duo_aggregates.account_level_duo_enterprise_license_user_count,
     duo_aggregates.account_level_duo_enterprise_billable_user_count,
     duo_aggregates.account_level_duo_amazon_q_license_user_count,
     duo_aggregates.account_level_duo_amazon_q_billable_user_count,
+<<<<<<< HEAD
+    duo_aggregates.account_level_duo_pro_license_utilization,
+    duo_aggregates.account_level_duo_enterprise_license_utilization,
+    duo_aggregates.account_level_duo_amazon_q_license_utilization
+=======
     duo_aggregates.account_level_duo_total_license_user_count,
     duo_aggregates.account_level_duo_total_billable_user_count,
     duo_aggregates.account_level_duo_pro_license_utilization,
     duo_aggregates.account_level_duo_enterprise_license_utilization,
     duo_aggregates.account_level_duo_amazon_q_license_utilization,
     duo_aggregates.account_level_duo_total_license_utilization
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM rpt_product_usage_health_score_account_calcs
   LEFT JOIN duo_aggregates
     ON rpt_product_usage_health_score_account_calcs.reporting_month = duo_aggregates.reporting_month
