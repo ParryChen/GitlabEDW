@@ -278,6 +278,7 @@ WITH opportunity_mapper AS (
   GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
     )
 
+-- WD Target data
 , prep_date AS (
 
     SELECT *
@@ -313,8 +314,8 @@ FROM prod.restricted_safe_common_mart_sales.rpt_wd_targets_daily --TODO: ADDING 
     )
 
 , closed_won_wd_targets as (
+  
   SELECT
-
     targets_daily_year.target_date AS date_actual,
     first_day_of_week,
     month_year,
@@ -358,24 +359,19 @@ FROM prod.restricted_safe_common_mart_sales.rpt_wd_targets_daily --TODO: ADDING 
     )
 
 ,  ending_union as (
-  select
-  *
-  from
-  closed_won_opps
+
+  SELECT *
+  FROM closed_won_opps
 
   union all
 
-  select
-  *
-  from
-  closed_won_targets
+  SELECT *
+  FROM closed_won_targets
 
   union all
 
-  select
-  *
-  from
-  closed_won_wd_targets
+  SELECT *
+  FROM closed_won_wd_targets
    
   -- UNION ALL -- Trial Data CTE has a lot more columns
     
