@@ -1,5 +1,6 @@
 {{ config(
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    static_analysis="off"
 ) }}
 
 WITH notes AS (
