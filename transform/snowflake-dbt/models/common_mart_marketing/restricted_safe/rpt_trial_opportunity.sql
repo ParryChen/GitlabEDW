@@ -228,8 +228,6 @@ WITH opportunity_mapper AS (
     FROM fo_targets_scaffold
     INNER join prod.common.dim_date
       ON dim_date.date_actual = fo_targets_scaffold.date_actual
-    INNER JOIN days_in_month
-      ON fo_targets_scaffold.first_day_of_month = days_in_month.first_day_of_month
     WHERE fo_targets_scaffold.DATE_ACTUAL > '2025-02-01'
     GROUP BY ALL
     )
@@ -270,8 +268,6 @@ WITH opportunity_mapper AS (
   from prod.restricted_safe_common_mart_sales.mart_crm_opportunity
     join prod.common.dim_date
       on dim_date.date_actual = mart_crm_opportunity.close_date
-    join days_in_month
-      on mart_crm_opportunity.close_month = days_in_month.first_day_of_month
   WHERE 1=1
       and is_booked_net_arr
       and close_date >= '2024-02-01'
@@ -373,7 +369,7 @@ FROM prod.restricted_safe_common_mart_sales.rpt_wd_targets_daily --TODO: ADDING 
   SELECT *
   FROM closed_won_wd_targets
    
-  -- UNION ALL -- Trial Data CTE has a lot more columns
+  -- UNION ALL -- Trial Data CTE has a lot more columns, need to add
     
   -- SELECT
   -- *
