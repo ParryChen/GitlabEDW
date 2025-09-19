@@ -355,10 +355,10 @@ closed_won_wd_targets_prep AS (
     prep_date.fiscal_quarter_name_fy,
     targets_daily_year.FISCAL_YEAR,
     TRUE                                                                                AS is_mid_market_plus,
-    IFF(report_geo_adjusted = 'SMB', TRUE, FALSE)                                      AS smb_flag,
+    IFF(geo = 'SMB', TRUE, FALSE)                                                       AS smb_flag,
     'Web Direct Generated'                                                              AS sales_qualified_source_name,
     'Web Direct'                                                                        AS web_direct_or_sales_assisted,
-    report_geo_adjusted                                                                 AS role_level_1,
+    geo                                                                                 AS role_level_1,
     SUM(daily_allocated_target)                                                         AS new_logo_target,
     SUM(qtd_new_logo_target)                                                            AS qtd_new_logo_target,
     SUM(ytd_new_logo_target)                                                            AS ytd_new_logo_target
@@ -475,6 +475,10 @@ final AS (
     ending_union.sales_qualified_source_name,
     ending_union.web_direct_or_sales_assisted,
     ending_union.role_level_1,
+    CASE 
+      WHEN ending_union.is_mid_market_plus = FALSE
+        AND ending_union.role_level_1 = 'SMB' THEN TRUE
+        ELSE FALSE END                                                                    AS base_flag
     ending_union.delivery_type,
     ending_union.trials,
     ending_union.trial_goal,
