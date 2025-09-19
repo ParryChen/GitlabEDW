@@ -5,16 +5,11 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: marketo
     loader: fivetran
-    loaded_at_field: _FIVETRAN_SYNCED
-
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 36, period: hour}
 
     tables:
       - name: activity_add_to_list
@@ -30,13 +25,16 @@ sources:
       - name: activity_change_segment
       - name: activity_change_status_in_progression
       - name: activity_change_status_in_sfdc_campaign
-        freshness: null
+        config:
+          freshness:
       - name: activity_click_email
       - name: activity_click_link
       - name: activity_convert_lead
-        freshness: null
+        config:
+          freshness:
       - name: activity_delete_lead
-        freshness: null
+        config:
+          freshness:
       - name: activity_email_bounced
       - name: activity_email_bounced_soft
       - name: activity_email_delivered
@@ -50,7 +48,8 @@ sources:
       - name: activity_push_lead_to_marketo
       - name: activity_remove_from_list
       - name: activity_remove_from_sfdc_campaign
-        freshness: null
+        config:
+          freshness:
       - name: activity_request_campaign
       - name: activity_send_alert
       - name: activity_send_email
@@ -62,3 +61,8 @@ sources:
       - name: activity_update_opportunity
       - name: activity_visit_webpage
       - name: lead
+    config:
+      loaded_at_field: _FIVETRAN_SYNCED
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 36, period: hour}

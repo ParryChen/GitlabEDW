@@ -5,30 +5,30 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: data_science
     loader: Airflow
-    loaded_at_field: uploaded_at
-
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 14, period: day}
 
     tables:
-    - name: pte_scores
-    - name: ptc_scores
-    - name: ptpt_scores
-    - name: namespace_segmentation_scores
-    - name: ptpf_scores
-    - name: churn_forecasting_scores
-    - name: ptpl_scores
-    - name: opportunity_forecasting_scores
-    - name: icp_successful_accounts_scores
-    - name: icp_paid_accounts_scores
-    - name: icp_lead_accounts_scores
-    - name: internal_issues_with_sentiment_scores
-    - name: ptpf_self_managed_scores
-    - name: model_scoring_summary
-    - name: model_feature_drift
-    
+      - name: pte_scores
+      - name: ptc_scores
+      - name: ptpt_scores
+      - name: namespace_segmentation_scores
+      - name: ptpf_scores
+      - name: churn_forecasting_scores
+      - name: ptpl_scores
+      - name: opportunity_forecasting_scores
+      - name: icp_successful_accounts_scores
+      - name: icp_paid_accounts_scores
+      - name: icp_lead_accounts_scores
+      - name: internal_issues_with_sentiment_scores
+      - name: ptpf_self_managed_scores
+      - name: model_scoring_summary
+      - name: model_feature_drift
+
+    config:
+      loaded_at_field: uploaded_at
+      freshness:
+        warn_after: {count: 14, period: day}

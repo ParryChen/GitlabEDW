@@ -4,7 +4,6 @@ sources:
   - name: servicenow_prd
     database: RAW
     schema: servicenow_prd
-    loaded_at_field: _fivetran_synced
     loader: fivetran
     description: Servicenow data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/22795)
 
@@ -22,3 +21,5 @@ sources:
       - name: sys_user
       - name: sys_user_group
       - name: task
+    config:
+      loaded_at_field: _fivetran_synced

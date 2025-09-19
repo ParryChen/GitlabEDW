@@ -160,9 +160,10 @@ models:
     description: This is the source model for snapshots of the salesforce account table for cleaning and renaming.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - account_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - account_id
+              - dbt_valid_from
     columns:
       - name: account_id
         data_tests:
@@ -201,19 +202,19 @@ models:
       - name: six_sense_account_buying_stage
         description: The 6QA buting stage of the account
       - name: six_sense_account_numerical_reach_score
-        description:  measure of current outreach activities against optimal quality.
+        description: measure of current outreach activities against optimal quality.
       - name: six_sense_account_update_date
         description: The latest update date and time when 6sense Scores were updated.
       - name: six_sense_account_6_qa_end_date
-        description: The date the account was disqualified from 6QA status 
+        description: The date the account was disqualified from 6QA status
       - name: six_sense_account_6_qa_age_days
-        description: The age of the Account's 6QA data, in days. 
+        description: The age of the Account's 6QA data, in days.
       - name: six_sense_account_6_qa_start_date
-        description: The date the account qualified for 6QA status 
+        description: The date the account qualified for 6QA status
       - name: six_sense_account_intent_score
         description: A measure, between 0 and 100, of how much an account is behaving like accounts with which there is a history of previously opened opportunities.
       - name: six_sense_segments
-        description: The Account's 6QA segment. 
+        description: The Account's 6QA segment.
       - name: gs_health_csm_sentiment
         description: This is what the TAM thinks the health of this account should be - Formerly was just Health Score - Gainsight is the SSOT for this field and its value can only be updated in Gainsight.
       - name: executive_sponsor_id
@@ -241,14 +242,15 @@ models:
   - name: sfdc_bizible_attribution_touchpoint_snapshots_source
     description: Attribution touchpoints from Bizible loaded into Salesforce.
   - name: sfdc_bizible_touchpoint_snapshots_source
-    description: Attribution touchpoints from Bizible loaded into Salesforce.  
+    description: Attribution touchpoints from Bizible loaded into Salesforce.
   - name: sfdc_opportunity_product_snapshots_source
     description: This is the source model for snapshots of salesforce opportunity products
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - opportunity_product_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - opportunity_product_id
+              - dbt_valid_from
     columns:
       - name: opportunity_product_id
         data_tests:
@@ -264,9 +266,10 @@ models:
     description: This is the source model for snapshots of the salesforce contact table.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - contact_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - contact_id
+              - dbt_valid_from
     columns:
       - name: contact_id
         data_tests:
@@ -279,9 +282,10 @@ models:
     description: This is the source model for snapshots of the salesforce lead table.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - lead_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - lead_id
+              - dbt_valid_from
     columns:
       - name: lead_id
         data_tests:
@@ -293,10 +297,8 @@ models:
   - name: sfdc_user_snapshots_source
     description: This is the source model for snapshots of the salesforce user table for cleaning and renaming.
     columns:
-      - name: id
-          - not_null
-      - name: dbt_valid_from
-          - not_null       
+      - name: id - not_null
+      - name: dbt_valid_from - not_null
   - name: zuora_account_snapshots_source
     description: Source layer for Zuora Accounts Snapshots for cleaning and renaming
   - name: zuora_amendment_snapshots_source
@@ -364,7 +366,7 @@ models:
       - name: zuora_contact_id
         description: Zuora contact id associated with the Billing Account Contact
         data_tests:
-          - not_null       
+          - not_null
       - name: billing_account_contact_created_at
         description: The date the billing account contact was created
       - name: billing_account_contact_updated_at
@@ -378,7 +380,7 @@ models:
 
 
   - name: customers_db_cloud_activations_snapshots_base
-    description: This is the base model for snapshotted cloud activations data from the customers.gitlab.com database. 
+    description: This is the base model for snapshotted cloud activations data from the customers.gitlab.com database.
     columns:
       - name: cloud_activation_snapshot_id
         description: Auto-generated primary key when building the snapshot with dbt
@@ -437,11 +439,10 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
-          
+
   - name: gitlab_dotcom_project_settings_snapshots_source
     description: Source model for Gitlab.com project settings snapshot
     columns:
       - name: project_id
         data_tests:
           - not_null
-

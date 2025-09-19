@@ -1,14 +1,15 @@
 version: 2
 
 models:
-  - name:  wk_rpt_gitlab_registered_users_monthly
+  - name: wk_rpt_gitlab_registered_users_monthly
     description: '{{ doc("wk_rpt_gitlab_registered_users_monthly") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reporting_month
-            - delivery_type
-            - deployment_type
+          arguments:
+            combination_of_columns:
+              - reporting_month
+              - delivery_type
+              - deployment_type
     columns:
       - name: reporting_month
         description: First day of the calendar month of the Service Ping and paid seats

@@ -34,19 +34,23 @@ models:
         description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
         data_tests:
           - unique:
-              severity: warn
+              config:
+                severity: warn
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_tier_id
         description: The unique ID of a product tier determined in dim_product_tier.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_id
         description: The ID of the product that contains the product rate plan.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_name
         description: The name of the product
       - name: is_reporter_license
@@ -125,7 +129,8 @@ models:
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_delivery_type
         description: "How product is delivered to customer; SaaS or Self-Managed (or Other)"
       - name: product_deployment_type
@@ -136,30 +141,36 @@ models:
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
   - name: prep_product_tier_api_sandbox
     columns:
       - name: dim_product_tier_id
         description: "The unique identifier of Pricing tiers for Zuora Products"
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_historical_short
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_name_short
         description: Pulls the product tier from `product_tier_name` with the delivery type removed
       - name: product_delivery_type
@@ -174,9 +185,11 @@ models:
         description: Unique id of the Zuora account
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: CRM account ID for the account
       - name: account_number
@@ -202,18 +215,22 @@ models:
       - name: dim_amendment_id
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
   - name: prep_subscription_api_sandbox
     columns:
       - name: dim_subscription_id
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
   - name: mart_arr_api_sandbox
     columns:
       - name: arr
@@ -226,41 +243,49 @@ models:
       - name: billing_account_number
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_name_slugify
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
       - name: arr_month
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_cohort_month
       - name: subscription_cohort_quarter
       - name: mrr
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: months_since_subscription_cohort_start
       - name: quarters_since_subscription_cohort_start
       - name: dim_billing_account_id
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: billing_account_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: unit_of_measure
       - name: quantity
       - name: dim_crm_account_id
@@ -295,9 +320,11 @@ models:
         description: The status of the subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -322,9 +349,11 @@ models:
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-                  values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: is_myb
         description: MYB = Multi-Year Booking. This boolean flag identifies if a subscription is booked for more than one year. This can either be by having a term greater than 12 months or having a linked subscription.
       - name: is_myb_with_multi_subs
@@ -335,9 +364,11 @@ models:
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -347,7 +378,8 @@ models:
       - name: dim_subscription_id_original
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_subscription_id_previous
       - name: amendment_id
       - name: subscription_name_slugify
@@ -356,9 +388,11 @@ models:
         description: The status of the subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -383,9 +417,11 @@ models:
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-                  values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -401,24 +437,28 @@ models:
         description: The unique identifier of the MRR.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: Zuora account id
-      - name:  dim_crm_account_id
+      - name: dim_crm_account_id
         description: account id frm crm
       - name: mrr
         description: Monthly Recurring Revenue value for given month
@@ -433,7 +473,8 @@ models:
         description: The unique identifier of the MRR.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique
       - name: dim_date_id
         description: The identifier of date month in dim_date
@@ -441,27 +482,31 @@ models:
         description: join key for dim_charge
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: join key for dim_billing_account
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: join key for dim_crm_account
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: Zuora account id
-      - name:  dim_crm_account_id
+      - name: dim_crm_account_id
         description: account id frm crm
       - name: mrr
         description: Monthly Recurring Revenue value for given month
@@ -475,28 +520,35 @@ models:
         description: Unique identifier of an order
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: order_description
       - name: order_created_date
       - name: order_date
       - name: order_number
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: order_state
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Complete', 'Executing']
+              arguments:
+                values: ['Complete', 'Executing']
       - name: order_status
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: is_created_by_migration
   - name: dim_product_detail_central_sandbox
     columns:
@@ -504,16 +556,19 @@ models:
         description: The unique ID of each row in dim_product_detail, based on product rate plan charge ID.
         data_tests:
           - unique:
-              severity: warn
+              config:
+                severity: warn
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_tier_id
         description: The unique ID of a product tier determined in dim_product_tier.
       - name: product_id
         description: The ID of the product that contains the product rate plan.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_name
         description: The name of the product
       - name: is_reporter_license
@@ -592,7 +647,8 @@ models:
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_delivery_type
         description: "How product is delivered to customer; SaaS or Self-Managed (or Other)"
       - name: product_deployment_type
@@ -603,7 +659,8 @@ models:
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_category
         description: Categorizes Zuora Products as either Add On Services or Base Products
   - name: prep_product_tier_central_sandbox
@@ -612,23 +669,28 @@ models:
         description: "The unique identifier of Pricing tiers for Zuora Products"
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_historical_short
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_name_short
         description: Pulls the product tier from `product_tier_name` with the delivery type removed
       - name: product_delivery_type
@@ -645,9 +707,11 @@ models:
         description: Unique id of the Zuora account
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: CRM account ID for the account
       - name: account_number
@@ -673,18 +737,22 @@ models:
       - name: dim_amendment_id
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
   - name: prep_subscription_central_sandbox
     columns:
       - name: dim_subscription_id
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
   - name: mart_arr_central_sandbox
     columns:
       - name: arr
@@ -697,41 +765,49 @@ models:
       - name: billing_account_number
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_name_slugify
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
       - name: arr_month
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: subscription_cohort_month
       - name: subscription_cohort_quarter
       - name: mrr
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: months_since_subscription_cohort_start
       - name: quarters_since_subscription_cohort_start
       - name: dim_billing_account_id
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: billing_account_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: product_tier_name
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: unit_of_measure
       - name: quantity
       - name: dim_crm_account_id
@@ -766,9 +842,11 @@ models:
         description: The status of the subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -793,9 +871,11 @@ models:
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-                  values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: is_myb
         description: MYB = Multi-Year Booking. This boolean flag identifies if a subscription is booked for more than one year. This can either be by having a term greater than 12 months or having a linked subscription.
       - name: is_myb_with_multi_subs
@@ -806,9 +886,11 @@ models:
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -818,7 +900,8 @@ models:
       - name: dim_subscription_id_original
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_subscription_id_previous
       - name: amendment_id
       - name: subscription_name_slugify
@@ -827,9 +910,11 @@ models:
         description: The status of the subscription
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired', 'Suspended']
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -854,9 +939,11 @@ models:
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-                  values: ['Sales-Assisted', 'Self-Service']
+              arguments:
+                values: ['Sales-Assisted', 'Self-Service']
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -872,24 +959,28 @@ models:
         description: The unique identifier of the MRR.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: Zuora account id
-      - name:  dim_crm_account_id
+      - name: dim_crm_account_id
         description: account id frm crm
       - name: mrr
         description: Monthly Recurring Revenue value for given month
@@ -904,7 +995,8 @@ models:
         description: The unique identifier of the MRR.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique
       - name: dim_date_id
         description: The identifier of date month in dim_date
@@ -912,27 +1004,31 @@ models:
         description: join key for dim_charge
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: join key for dim_billing_account
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_crm_account_id
         description: join key for dim_crm_account
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_billing_account_id
         description: Zuora account id
-      - name:  dim_crm_account_id
+      - name: dim_crm_account_id
         description: account id frm crm
       - name: mrr
         description: Monthly Recurring Revenue value for given month
@@ -966,29 +1062,36 @@ models:
         description: Unique identifier of a version of an order action
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_order_id
         description: Join key for dim_order_central_sandbox
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: dim_amendment_id
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: order_action_type
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['CreateSubscription', 'RenewSubscription', 'AddProduct', 'RemoveProduct', 'CancelSubscription', 'UpdateProduct', 'OwnerTransfer', 'TermsAndConditions']
+              arguments:
+                values: ['CreateSubscription', 'RenewSubscription', 'AddProduct', 'RemoveProduct', 'CancelSubscription', 'UpdateProduct', 'OwnerTransfer', 'TermsAndConditions']
       - name: order_action_sequence
       - name: is_auto_renew
       - name: cancellation_policy
@@ -1009,26 +1112,32 @@ models:
         description: Unique identifier of an order
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: order_description
       - name: order_created_date
       - name: order_date
       - name: order_number
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: order_state
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
           - accepted_values:
-              values: ['Complete', 'Executing']
+              arguments:
+                values: ['Complete', 'Executing']
       - name: order_status
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: is_created_by_migration
   - name: dim_charge_central_sandbox
     description: Dimension table for unique transactions in Zuora Billing. The table only includes recurring charges at this time. Non-recurring charges will be added in a future iteration.
@@ -1094,7 +1203,7 @@ models:
       - name: base_currency
         description: Currency the transaction is being exchanged to from the transaction currency
       - name: transaction_currency
-        description: Currency the transaction took place in 
+        description: Currency the transaction took place in
       - name: exchange_rate
         description: Rate of exchange between the transaction and base currency
       - name: effective_date
@@ -1114,13 +1223,13 @@ models:
         description: The exchange rate from source to transaction currency
       - name: reciprocal_exchange_rate
         description: The exchange rate from transaction to source currency. Calculated as `1 / consolidated_exchange_rate`
-      
+
   - name: driveload_booking_to_billing_monthly_reconciliation
     description: Output of Finance's analysis determining timing differences between bookings and billings
   - name: driveload_pending_invoices_report
     description: Report of future dates pending invoices in Zuora, e.g. for multiyear ramp order with annual payment schedule
   - name: driveload_invoice_aging_detail
-    description: Report of historical invoice balances and days overdue per accounting period as in Zuora  
+    description: Report of historical invoice balances and days overdue per accounting period as in Zuora
   - name: rpt_arr_no_manual_adjustment_for_sfdc_reconciliation
     description: Report view of [mart_arr](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.mart_arr) without the manual true up adjustments added from Zuora Revenue. This report is used exclusively for the montly Salesforce reconciliation process and is not to be used for financial reporting since it does not include the manually adjusted true up charges.
     columns:
@@ -1133,12 +1242,12 @@ models:
         data_tests:
           - not_null
       - name: subscription_name_slugify
-        data_tests: 
-          - not_null
-      - name:  subscription_name
         data_tests:
           - not_null
-      - name: arr_month 
+      - name: subscription_name
+        data_tests:
+          - not_null
+      - name: arr_month
         data_tests:
           - not_null
       - name: mrr
@@ -1147,10 +1256,10 @@ models:
       - name: dim_billing_account_id
         data_tests:
           - not_null
-      - name: billing_account_name 
-        data_tests: 
+      - name: billing_account_name
+        data_tests:
           - not_null
-      - name: product_tier_name 
+      - name: product_tier_name
         data_tests:
           - not_null
 
@@ -1164,14 +1273,15 @@ models:
 
   - name: wk_fct_available_to_renew_subscription_linkage
     description: A new workspace model with ATR for all Subsriptions and renewal subscription linkage IDs.
-    
+
   - name: wk_prep_yearlies_actual
-    description: a model containing actual values for the yearly items. The model contains both SAFE and MNPI data. 
+    description: a model containing actual values for the yearly items. The model contains both SAFE and MNPI data.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - yearly_name
-            - quarter
+          arguments:
+            combination_of_columns:
+              - yearly_name
+              - quarter
     columns:
       - name: yearly_name
         description: name of the yearly item
@@ -1179,35 +1289,35 @@ models:
           - not_null
       - name: source_table
         description: Snowflake tables where the data is sourced
-      - name: quarter 
+      - name: quarter
         description: fiscal quarter of the reported target & actual
-      - name: actuals_raw 
+      - name: actuals_raw
         description: Raw value of the actuals for the quaerter
 
   - name: wk_yearlies_target_attainment_mnpi
-    description: a model containing both yearlies targets and actuals values. The model contains both SAFE and MNPI data. 
+    description: a model containing both yearlies targets and actuals values. The model contains both SAFE and MNPI data.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - yearly_name
-            - quarter
+          arguments:
+            combination_of_columns:
+              - yearly_name
+              - quarter
     columns:
       - name: yearly_name
-        description: name of the yearly item
-          - not_null
+        description: name of the yearly item - not_null
       - name: yearly_dri
         description: DRI(s) of the yearly item
       - name: yearly_description
         description: description of the yearly item
       - name: is_mnpi
         description: true or false flag to determine whether the yearly item is MNPI
-      - name: quarter 
+      - name: quarter
         description: fiscal quarter of the reported target & actual
       - name: source_table
         description: Snowflake tables where the data is sourced
       - name: targets_raw
         description: Raw value of the target for the quarter
-      - name: actuals_raw 
+      - name: actuals_raw
         description: Raw value of the actuals for the quaerter
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
@@ -1247,9 +1357,8 @@ models:
         description: contract end date
       - name: total_contract_value
         description: total value of aggregrated PO lines by PO number
-        
+
   - name: wk_mart_atr_new_sku_detail
     description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
     columns:
       - name: arr
-

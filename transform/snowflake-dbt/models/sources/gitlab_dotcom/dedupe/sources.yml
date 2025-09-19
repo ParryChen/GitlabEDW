@@ -2,10 +2,8 @@ version: 2
 
 sources:
   - name: gitlab_dotcom
-    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_postgres
-    loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
     loader: Airflow, tap_postgres
     description: Analytics read replica for Gitlab.com data. [Original Issue](https://gitlab.com/gitlab-com/gl-infra/infrastructure/issues/5847)
 
@@ -14,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: alert_management_alert_assignees
@@ -25,28 +20,32 @@ sources:
         identifier: gitlab_db_alert_management_alerts
       - name: application_settings
         identifier: gitlab_db_application_settings
-        freshness:
-          warn_after: { count: 7, period: day }
-          error_after: { count: 30, period: day }
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: approval_merge_request_rules
         identifier: gitlab_db_approval_merge_request_rules
       - name: approvals
         identifier: gitlab_db_approvals
       - name: audit_events
         identifier: gitlab_db_audit_events
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 30, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: audit_events_external_audit_event_destinations
         identifier: gitlab_db_audit_events_external_audit_event_destinations
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 30, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: award_emoji
         identifier: gitlab_db_award_emoji
       - name: banned_users
         identifier: gitlab_db_banned_users
-        freshness: null
+        config:
+          freshness:
       - name: batched_background_migrations
         identifier: gitlab_db_batched_background_migrations
       - name: board_assignees
@@ -64,7 +63,8 @@ sources:
       - name: ci_build_trace_section_names
         identifier: gitlab_db_ci_build_trace_section_names
         description: This table pipeline is deprecated and won't be refreshed, Ref MR https://gitlab.com/gitlab-data/analytics/-/merge_requests/5334.
-        freshness: null
+        config:
+          freshness:
       - name: ci_builds
         identifier: gitlab_db_ci_builds
       - name: ci_builds_metadata
@@ -119,38 +119,48 @@ sources:
         identifier: gitlab_db_clusters_integration_prometheus
       - name: cluster_projects
         identifier: gitlab_db_cluster_projects
-        freshness:
-          warn_after: { count: 3, period: day }
-          error_after: { count: 7, period: day }
+        config:
+          freshness:
+            warn_after: {count: 3, period: day}
+            error_after: {count: 7, period: day}
       - name: clusters
         identifier: gitlab_db_clusters
       - name: clusters_applications_cert_managers
         identifier: gitlab_db_clusters_applications_cert_managers
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_crossplane
         identifier: gitlab_db_clusters_applications_crossplane
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_elastic_stacks
         identifier: gitlab_db_clusters_applications_elastic_stacks
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_helm
         identifier: gitlab_db_clusters_applications_helm
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_ingress
         identifier: gitlab_db_clusters_applications_ingress
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_jupyter
         identifier: gitlab_db_clusters_applications_jupyter
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_knative
         identifier: gitlab_db_clusters_applications_knative
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_prometheus
         identifier: gitlab_db_clusters_applications_prometheus
-        freshness: null
+        config:
+          freshness:
       - name: clusters_applications_runners
         identifier: gitlab_db_clusters_applications_runners
-        freshness: null
+        config:
+          freshness:
       - name: compromised_password_detections
         identifier: gitlab_db_compromised_password_detections
       - name: custom_fields
@@ -164,9 +174,10 @@ sources:
       - name: gitlab_db_container_repositories
       - name: dast_profiles
         identifier: gitlab_db_dast_profiles
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: deployment_approvals
         identifier: gitlab_db_deployment_approvals
       - name: dependency_proxy_packages_settings
@@ -175,12 +186,14 @@ sources:
         identifier: gitlab_db_deployments
       - name: deployment_merge_requests
         identifier: gitlab_db_deployment_merge_requests
-        freshness: null
+        config:
+          freshness:
       - name: elasticsearch_indexed_namespaces
         identifier: gitlab_db_elasticsearch_indexed_namespaces
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 30, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: emails
         identifier: gitlab_db_emails
       - name: environments
@@ -195,12 +208,14 @@ sources:
         identifier: gitlab_db_events
       - name: experiment_users
         identifier: gitlab_db_experiment_users
-        freshness: null #https://gitlab.com/gitlab-data/analytics/-/merge_requests/5998
+        config:
+          freshness:
       - name: external_status_checks
         identifier: gitlab_db_external_status_checks
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: fork_network_members
         identifier: gitlab_db_fork_network_members
       - name: gitlab_subscriptions
@@ -276,7 +291,7 @@ sources:
       - name: namespace_root_storage_statistics
         identifier: gitlab_db_namespace_root_storage_statistics
       - name: namespace_settings
-        identifier:  gitlab_db_namespace_settings
+        identifier: gitlab_db_namespace_settings
       - name: namespace_statistics
         identifier: gitlab_db_namespace_statistics
       - name: namespaces
@@ -307,9 +322,10 @@ sources:
         identifier: gitlab_db_project_auto_devops
       - name: project_features
         identifier: gitlab_db_project_features
-        freshness:
-          warn_after: { count: 2, period: day }
-          error_after: { count: 4, period: day }
+        config:
+          freshness:
+            warn_after: {count: 2, period: day}
+            error_after: {count: 4, period: day}
       - name: project_group_links
         identifier: gitlab_db_project_group_links
       - name: project_import_data
@@ -334,10 +350,12 @@ sources:
         identifier: gitlab_db_protected_branch_push_access_levels
       - name: protected_environment_approval_rules
         identifier: gitlab_db_protected_environment_approval_rules
-        freshness: null
+        config:
+          freshness:
       - name: protected_environments
         identifier: gitlab_db_protected_environments
-        freshness: null
+        config:
+          freshness:
       - name: related_epic_links
         identifier: gitlab_db_related_epic_links
       - name: releases
@@ -360,9 +378,10 @@ sources:
         identifier: gitlab_db_routes
       - name: saml_group_links
         identifier: gitlab_db_saml_group_links
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: saml_providers
         identifier: gitlab_db_saml_providers
       - name: service_desk_settings
@@ -399,9 +418,10 @@ sources:
         identifier: gitlab_db_users
       - name: user_custom_attributes
         identifier: gitlab_db_user_custom_attributes
-        freshness:
-          warn_after: { count: 7, period: day }
-          error_after: { count: 30, period: day }
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: users_security_dashboard_projects
         identifier: gitlab_db_users_security_dashboard_projects
       - name: vulnerabilities
@@ -416,12 +436,14 @@ sources:
         identifier: gitlab_db_vulnerability_state_transitions
       - name: alert_management_http_integrations
         identifier: gitlab_db_alert_management_http_integrations
-        freshness: null
+        config:
+          freshness:
       - name: analytics_cycle_analytics_group_stages
         identifier: gitlab_db_analytics_cycle_analytics_group_stages
-        freshness:
-          warn_after: { count: 3, period: day }
-          error_after: { count: 7, period: day }
+        config:
+          freshness:
+            warn_after: {count: 3, period: day}
+            error_after: {count: 7, period: day}
       - name: approval_merge_request_rule_sources
         identifier: gitlab_db_approval_merge_request_rule_sources
       - name: approval_project_rules
@@ -436,36 +458,42 @@ sources:
         identifier: gitlab_db_authentication_events
       - name: bulk_imports
         identifier: gitlab_db_bulk_imports
-        freshness:
-          warn_after: { count: 14, period: day }
-          error_after: { count: 30, period: day }
+        config:
+          freshness:
+            warn_after: {count: 14, period: day}
+            error_after: {count: 30, period: day}
       - name: bulk_import_entities
         identifier: gitlab_db_bulk_import_entities
-        freshness:
-          warn_after: { count: 10, period: day }
-          error_after: { count: 15, period: day }
+        config:
+          freshness:
+            warn_after: {count: 10, period: day}
+            error_after: {count: 15, period: day}
       - name: cluster_agent_tokens
         identifier: gitlab_db_cluster_agent_tokens
-        freshness:
-          warn_after: { count: 3, period: day }
-          error_after: { count: 7, period: day }
+        config:
+          freshness:
+            warn_after: {count: 3, period: day}
+            error_after: {count: 7, period: day}
       - name: cluster_agents
         identifier: gitlab_db_cluster_agents
-        freshness:
-          warn_after: { count: 3, period: day }
-          error_after: { count: 7, period: day }
+        config:
+          freshness:
+            warn_after: {count: 3, period: day}
+            error_after: {count: 7, period: day}
       - name: container_expiration_policies
         identifier: gitlab_db_container_expiration_policies
       - name: compliance_framework_security_policies
         identifier: gitlab_db_compliance_framework_security_policies
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: compliance_management_frameworks
         identifier: gitlab_db_compliance_management_frameworks
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: compliance_requirements
         identifier: gitlab_db_compliance_requirements
       - name: compliance_requirements_controls
@@ -474,9 +502,10 @@ sources:
         identifier: gitlab_db_csv_issue_imports
       - name: grafana_integrations
         identifier: gitlab_db_grafana_integrations
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 14, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 14, period: day}
       - name: group_import_states
         identifier: gitlab_db_group_import_states
       - name: integrations
@@ -485,16 +514,18 @@ sources:
         identifier: gitlab_db_jira_connect_subscriptions
       - name: jira_imports
         identifier: gitlab_db_jira_imports
-        freshness:
-          warn_after: {count: 7, period: day}
-          error_after: {count: 15, period: day}
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 15, period: day}
       - name: jira_connect_installations
         identifier: gitlab_db_jira_connect_installations
       - name: jira_tracker_data
         identifier: gitlab_db_jira_tracker_data
       - name: ldap_group_links
         identifier: gitlab_db_ldap_group_links
-        freshness: null
+        config:
+          freshness:
       - name: lfs_file_locks
         identifier: gitlab_db_lfs_file_locks
       - name: lfs_objects
@@ -525,10 +556,12 @@ sources:
         identifier: gitlab_db_sentry_issues
       - name: status_page_published_incidents
         identifier: gitlab_db_status_page_published_incidents
-        freshness: null
+        config:
+          freshness:
       - name: status_page_settings
         identifier: gitlab_db_status_page_settings
-        freshness: null
+        config:
+          freshness:
       - name: suggestions
         identifier: gitlab_db_suggestions
       - name: uploads
@@ -561,9 +594,10 @@ sources:
         identifier: gitlab_db_zoekt_indices
       - name: zoom_meetings
         identifier: gitlab_db_zoom_meetings
-        freshness:
-          warn_after: { count: 7, period: day }
-          error_after: { count: 30, period: day }
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: merge_request_diff_commit_users
         identifier: gitlab_db_merge_request_diff_commit_users
       - name: merge_request_diff_commits
@@ -584,3 +618,9 @@ sources:
         identifier: gitlab_db_ai_catalog_items
       - name: ai_catalog_item_consumers
         identifier: gitlab_db_ai_catalog_item_consumers
+    config:
+      tags: ["tdf"]
+      loaded_at_field: DATEADD(sec, _uploaded_at, '1970-01-01')
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

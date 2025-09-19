@@ -4,7 +4,6 @@ sources:
   - name: zengrc
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: tap_zengrc
-    loaded_at_field: __loaded_at
     loader: tap_zengrc
     description: '{{ doc("zengrc_desc") }}'
 
@@ -13,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: assessments
@@ -36,3 +32,8 @@ sources:
         description: '{{ doc("zengrc_programs_desc") }}'
       - name: vendors
         description: '{{ doc("zengrc_vendors_desc") }}'
+    config:
+      loaded_at_field: __loaded_at
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

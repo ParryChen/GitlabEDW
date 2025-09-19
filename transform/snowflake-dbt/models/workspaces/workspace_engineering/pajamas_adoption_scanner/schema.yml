@@ -4,9 +4,10 @@ models:
     description: Adds some additional columns to `adoption_by_group_source` model that are needed for Tableau dashboard
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - group_name
-            - aggregated_at
+          arguments:
+            combination_of_columns:
+              - group_name
+              - aggregated_at
     columns:
       - name: group_name
         data_tests:
@@ -33,7 +34,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['at_risk', 'on_track', 'needs_attention']
+              arguments:
+                values: ['at_risk', 'on_track', 'needs_attention']
       - name: minimum_findings
         data_tests:
           - not_null
@@ -72,7 +74,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['at_risk', 'on_track', 'needs_attention']
+              arguments:
+                values: ['at_risk', 'on_track', 'needs_attention']
       - name: minimum_findings
         data_tests:
           - not_null

@@ -1,5 +1,5 @@
 version: 2
-  
+
 models:
 
   - name: gitlab_dotcom_environments_xf
@@ -11,7 +11,7 @@ models:
           - unique
       - name: project_id
         data_tests:
-          - not_null        
+          - not_null
 
   - name: gitlab_dotcom_internal_notes_xf
     description: '{{ doc("gitlab_dotcom_internal_notes_xf") }}'
@@ -29,7 +29,8 @@ models:
       - name: noteable_type
         data_tests:
           - accepted_values:
-                      values: ['Commit', 'Epic', 'Issue', 'MergeRequest', 'Snippet', 'Wiki', 'DesignManagement::Design']
+              arguments:
+                values: ['Commit', 'Epic', 'Issue', 'MergeRequest', 'Snippet', 'Wiki', 'DesignManagement::Design']
 
   - name: gitlab_dotcom_labels_xf
     description: '{{ doc("gitlab_dotcom_labels_xf") }}'
@@ -108,7 +109,7 @@ models:
     description: '{{ doc("gitlab_dotcom_merge_request_assignment_events") }}'
     columns:
       - name: merge_request_id
-        data_tests: 
+        data_tests:
           - not_null
 
   - name: gitlab_dotcom_merge_requests_merged_authors_xf
@@ -117,16 +118,16 @@ models:
       - name: project_id
       - name: namespace_id
       - name: merge_request_internal_id
-        data_tests: 
+        data_tests:
           - not_null
       - name: merge_request_id
-        data_tests: 
+        data_tests:
           - not_null
       - name: note_author_id
-        data_tests: 
+        data_tests:
           - not_null
       - name: user_name
-        data_tests: 
+        data_tests:
           - not_null
 
   - name: gitlab_dotcom_namespaces_xf
@@ -145,17 +146,20 @@ models:
         description: The **plan_id** associated with the namespace's subscription. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: plan_title
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: plan_is_paid
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
       - name: member_count
         description: Do not use this count, it is incorrect. Use [gitlab_dotcom_memberships](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.gitlab_dotcom_memberships) for member counts.
       - name: project_count
@@ -180,24 +184,24 @@ models:
   - name: gitlab_dotcom_resource_label_events_xf
     description: xf model for gitlab_dotcom_resource_milestone_events joining with issues, epics and mrs.
     columns:
-        - name: resource_label_event_id
-          data_tests:
-            - not_null
-            - unique
+      - name: resource_label_event_id
+        data_tests:
+          - not_null
+          - unique
   - name: gitlab_dotcom_resource_milestone_events_xf
     description: xf model for gitlab_dotcom_resource_milestone_events joining with issues and mrs.
     columns:
-        - name: resource_milestone_event_id
-          data_tests:
-            - not_null
-            - unique
+      - name: resource_milestone_event_id
+        data_tests:
+          - not_null
+          - unique
   - name: gitlab_dotcom_resource_weight_events_xf
     description: xf model for gitlab_dotcom_resource_milestone_events joining with issues
     columns:
-        - name: resource_weight_event_id
-          data_tests:
-            - not_null
-            - unique
+      - name: resource_weight_event_id
+        data_tests:
+          - not_null
+          - unique
 
   - name: gitlab_dotcom_saml_providers_xf
     description: '{{ doc("gitlab_dotcom_saml_providers_xf") }}'
@@ -390,4 +394,3 @@ models:
         description: The content of the note. Masked as 'confidential - masked' if the note is from a non-public, non-internal namespace.
       - name: ultimate_parent_id
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
-

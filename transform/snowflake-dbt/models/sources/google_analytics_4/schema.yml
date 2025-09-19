@@ -1,74 +1,90 @@
 version: 2
 
 models:
-    - name: google_analytics_4_events_source
-      columns:
-        - name: date_part
-          data_tests:
-            - not_null
-        - name: geo_city
+  - name: google_analytics_4_events_source
+    columns:
+      - name: date_part
+        data_tests:
+          - not_null
+      - name: geo_city
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_continent
+      - name: geo_continent
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_country
+      - name: geo_country
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_metro
+      - name: geo_metro
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_region
+      - name: geo_region
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_sub_continent
+      - name: geo_sub_continent
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-    - name: google_analytics_4_pseudonymous_users_source
-      columns:
-        - name: pseudo_user_id
-          data_tests:
-            - not_null
-        - name: date_part
-          data_tests:
-            - not_null
-        - name: geo_city
+  - name: google_analytics_4_pseudonymous_users_source
+    columns:
+      - name: pseudo_user_id
+        data_tests:
+          - not_null
+      - name: date_part
+        data_tests:
+          - not_null
+      - name: geo_city
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_continent
+      - name: geo_continent
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_country
+      - name: geo_country
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_region
+      - name: geo_region
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-    - name: google_analytics_4_university_events_source
-      columns:
-        - name: date_part
-          data_tests:
-            - not_null
-        - name: geo_city
+  - name: google_analytics_4_university_events_source
+    columns:
+      - name: date_part
+        data_tests:
+          - not_null
+      - name: geo_city
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_continent
+      - name: geo_continent
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_country
+      - name: geo_country
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_metro
+      - name: geo_metro
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_region
+      - name: geo_region
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-        - name: geo_sub_continent
+      - name: geo_sub_continent
+        config:
           meta:
             masking_policy: analyst_marketing_sensitive
-    - name: google_analytics_4_user_audiences_source
-      columns:
-        - name: date_part
-          data_tests:
-            - not_null
+  - name: google_analytics_4_user_audiences_source
+    columns:
+      - name: date_part
+        data_tests:
+          - not_null

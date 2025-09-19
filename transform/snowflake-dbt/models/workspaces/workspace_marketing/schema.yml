@@ -98,12 +98,12 @@ models:
         description: The Zoom Info company ID derived from the Salesforce lead object.
       - name: sf_contact_company_id
         description: The Zoom Info company ID derived from the Salesforce contact object.
-  
+
   - name: marketing_press_sov
     description: A table containing Marketing's FY23 success metric for the Awareness stage of the journey. Derived from data sent by an agency in a google sheet and uploaded using driveload.
 
   - name: ga_session_hit
-    description: Joins Google Analytics 360 Session and Hit tables. Each row is a hit with the session data, which is repeated for each hit. 
+    description: Joins Google Analytics 360 Session and Hit tables. Each row is a hit with the session data, which is repeated for each hit.
 
   - name: rpt_create_partner_touchpoints
     description: A view used to find marketing ready partners and create touchpoints for them with hightouch
@@ -113,61 +113,66 @@ models:
   - name: wk_commonroom_organizations
 
   - name: wk_rpt_l2r_cohort_model
-    description: The basis of marketing/sales cohort analyses built from L2R, with pre-defined conversion dates at a per-record granularity. 
+    description: The basis of marketing/sales cohort analyses built from L2R, with pre-defined conversion dates at a per-record granularity.
   - name: wk_prep_person_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk) in Snowflake. Grain is at the individual email activity level, where each record represents a unique email event (identified by email_id and activity timestamp), and a single email can have multiple associated activities.
   - name: wk_prep_person_email
-    description: The model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses. 
+    description: The model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses.
     columns:
       - name: email
-        description: The Person's email address. 
+        description: The Person's email address.
         data_tests:
-            - not_null
-            - unique
+          - not_null
+          - unique
       - name: domain_name
         description: The domain of the person's email address
       - name: job_title
-        description: The Person's Job Title. 
+        description: The Person's Job Title.
       - name: first_name
         description: The Person's First Name.
       - name: last_name
-        description: The Person's Last Name. 
+        description: The Person's Last Name.
       - name: full_name
         description: The Person's Full Name.
       - name: dim_crm_account_id
         description: The Person's SFDC Account ID.
       - name: created_date
-        description: The Person's Creation Date. 
+        description: The Person's Creation Date.
       - name: street
-        description: The Person's Street Address. 
+        description: The Person's Street Address.
       - name: city
         description: The Person's Addresses' City
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: state
         description: The Person's Addresses' State.
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: country
         description: The Person's Addresses' Country.
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: postal_code
-        description: The Person's Addresses' Postal Code. 
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        description: The Person's Addresses' Postal Code.
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: account_name
-        description: The Person's Account/Company Name. 
+        description: The Person's Account/Company Name.
       - name: phone
-        description: The Person's Phone number. 
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        description: The Person's Phone number.
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: is_opted_out
-        description: Boolean - Is the Person opted out of email communication. 
+        description: Boolean - Is the Person opted out of email communication.
       - name: is_gldc_opted_in
-        description: Boolean - Is the person opted in in GitLab Dot Com. 
+        description: Boolean - Is the person opted in in GitLab Dot Com.
       - name: sfdc_record_id
-        description: The Person's SFDC Person ID. 
+        description: The Person's SFDC Person ID.
       - name: is_in_sfdc
         description: Boolean - Is the person in SFDC.
       - name: dim_marketo_person_id
@@ -175,39 +180,39 @@ models:
       - name: is_in_marketo
         description: Boolean - Is the person in Marketo.
       - name: iterable_user_fivetran_id
-        description: The Person's Iterable Person ID. 
+        description: The Person's Iterable Person ID.
       - name: is_in_iterable
         description: Boolean - Is the person in Iterable.
       - name: commonroom_id
-        description: The Person's CommonRoom Person ID. 
+        description: The Person's CommonRoom Person ID.
       - name: is_in_commonroom
         description: Boolean - Is the person in CommonRoom.
       - name: dim_user_id
-        description: The Person's GitLab DotCom Person ID. 
+        description: The Person's GitLab DotCom Person ID.
       - name: is_in_gitlabdotcom
         description: Boolean - Is the person in GitLab Dot Com.
       - name: zuora_contact_id
-        description: The Person's Zuora Person ID. 
+        description: The Person's Zuora Person ID.
       - name: is_in_zuora
         description: Boolean - Is the person in Zuora.
       - name: customer_dot_person_id
-        description: The Person's Customer Dot Person ID. 
+        description: The Person's Customer Dot Person ID.
       - name: is_in_customerdot
-        description: Boolean - Is the person in Customer Dot. 
+        description: Boolean - Is the person in Customer Dot.
       - name: zendesk_person_id
-        description: The Person's Zendesk Person ID. 
+        description: The Person's Zendesk Person ID.
       - name: is_in_zendesk
         description: Boolean - Is the person in Zendesk.
       - name: qualtrics_person_id
-        description: The Person's Qualtrics Person ID. 
+        description: The Person's Qualtrics Person ID.
       - name: is_in_qualtrics
         description: Boolean - Is the person in Qualtrics.
       - name: gainsight_person_id
-        description: The Person's Gainsight Person ID. 
+        description: The Person's Gainsight Person ID.
       - name: is_in_gainsight
         description: Boolean - Is the person in Gainsight.
       - name: levelup_person_id
-        description: The Person's LevelUp Person ID. 
+        description: The Person's LevelUp Person ID.
       - name: is_in_levelup
         description: Boolean - Is the person in LevelUp.
       - name: is_in_rally
@@ -215,7 +220,7 @@ models:
       - name: is_in_mailgun
         description: Boolean - Is the person in Mailgun.
       - name: source_system_array
-        description: An Array of all Source Systems this Person is in. 
+        description: An Array of all Source Systems this Person is in.
 
   - name: rpt_product_usage_marketing
     description: Product usage, Trial, and Namespace data combined together.
@@ -230,7 +235,7 @@ models:
           - unique
 
   - name: rpt_pacing_metrics_model
-    description: Pacing model that displays daily totals of key sales and marketing metrics, in order to drive fast insight and understanding of quarter-over-quarter trends. 
+    description: Pacing model that displays daily totals of key sales and marketing metrics, in order to drive fast insight and understanding of quarter-over-quarter trends.
 
   - name: rpt_event_follow_up
-    description: Model that enables measurement of lead follow up after marketing events. The report analyzes campaign members (people who attended or responded to marketing events) and tracks their journey at different time snapshots - at the event date, 14 days after, 30 days after, and 90 days after the event. It identifies when follow-up is needed (when attendees become qualified leads) and whether that follow-up actually happened (by checking if their status changed). 
+    description: Model that enables measurement of lead follow up after marketing events. The report analyzes campaign members (people who attended or responded to marketing events) and tracks their journey at different time snapshots - at the event date, 14 days after, 30 days after, and 90 days after the event. It identifies when follow-up is needed (when attendees become qualified leads) and whether that follow-up actually happened (by checking if their status changed).

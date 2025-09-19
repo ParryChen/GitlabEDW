@@ -7,8 +7,8 @@ models:
       - name: primary_key
         description: '{{ doc("commonroom_primary_key") }}'
         data_tests:
-            - unique
-            - not_null
+          - unique
+          - not_null
       - name: activity_timestamp
         data_tests:
           - not_null
@@ -17,14 +17,16 @@ models:
           - not_null
       - name: first_activity_date
       - name: full_name
-        meta:
-          sensitive: true
         data_tests:
           - not_null
+        config:
+          meta:
+            sensitive: true
       - name: member_id
       - name: profiles
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: service_name
         data_tests:
           - not_null
@@ -37,30 +39,34 @@ models:
     columns:
       - name: primary_key
         data_tests:
-            - unique
-            - not_null
+          - unique
+          - not_null
       - name: first_activity_date
       - name: first_activity_source
       - name: full_name
         data_tests:
           - not_null
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: impact_points_all_time
       - name: last_activity_date
       - name: location
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: member_ids
         description: '{{ doc("commonroom_member_ids") }}'
       - name: primary_email
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: profiles
-        meta:
-          sensitive: true
         data_tests:
           - not_null
+        config:
+          meta:
+            sensitive: true
       - name: segment_names
       - name: tags
       - name: job_title
@@ -76,8 +82,8 @@ models:
     columns:
       - name: primary_key
         data_tests:
-            - unique
-            - not_null
+          - unique
+          - not_null
       - name: approx_revenue_max
       - name: approx_revenue_min
       - name: domain
@@ -90,14 +96,16 @@ models:
       - name: first_seen_source
       - name: last_seen_date
       - name: location
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: member_count
       - name: organization_name
-        meta:
-          sensitive: true
         data_tests:
           - not_null
+        config:
+          meta:
+            sensitive: true
       - name: _uploaded_at
         description: '{{ doc("_uploaded_at") }}'
       - name: _file_name

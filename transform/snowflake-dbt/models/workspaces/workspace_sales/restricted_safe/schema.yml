@@ -10,27 +10,27 @@ models:
     columns:
       - name: dim_crm_opportunity_id
         data_tests:
-            - not_null
-            - unique
+          - not_null
+          - unique
   - name: wk_rpt_crm_account_reduced
     description: a table with reduced column list from mart_crm_account that is used for testing entitlement tables for Tableau
     columns:
       - name: dim_crm_account_id
         data_tests:
-            - not_null
-            - unique
+          - not_null
+          - unique
   - name: wk_prep_crm_account_share_active
     description: an active account share table with reduced column list
     columns:
       - name: account_id
         data_tests:
-            - not_null
+          - not_null
   - name: wk_prep_crm_opportunity_share_active
     description: an active opportunity share table with reduced column list
     columns:
       - name: opportunity_id
         data_tests:
-            - not_null
+          - not_null
   - name: wk_sales_daily_case_automation_test
     description: >
       This is the test model for the PUMP version so we can test changes to the case creation logic.
@@ -54,13 +54,14 @@ models:
     description: >
       Pre- and post-renewal price and quantity information based on ARR to be joined to opportunities
   - name: wk_sales_gds_opportunities
-    description : >
+    description: >
       Opportunity data with SMB-specific business logic
   - name: wk_sales_gds_account_disposition
-    description : >
+    description: >
       Account data with appended summaries of recent cases and opportunities
-    data_tests: 
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
+          arguments:
             combination_of_columns:
               - dim_crm_account_id
               - snapshot_id
@@ -214,10 +215,11 @@ models:
     description: Historical model tracking account transitions between journey stages over time, showing entry and exit dates and duration in each stage.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_account_id
-            - stage_name
-            - entry_date
+          arguments:
+            combination_of_columns:
+              - dim_crm_account_id
+              - stage_name
+              - entry_date
     columns:
       - name: dim_crm_account_id
         description: Unique identifier for the CRM account
@@ -253,12 +255,13 @@ models:
     description: Comprehensive event log capturing all activities across the Premium-Ultimate customer journey timeline, including subscriptions, product usage, sales activities, and marketing touchpoints.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_account_id
-            - event_date
-            - stage_name
-            - source_type
-            - specific_deployment_type
+          arguments:
+            combination_of_columns:
+              - dim_crm_account_id
+              - event_date
+              - stage_name
+              - source_type
+              - specific_deployment_type
     columns:
       - name: dim_crm_account_id
         description: Unique identifier for the CRM account
@@ -278,7 +281,8 @@ models:
         description: Journey stage associated with this event (Premium Purchase, Premium Ramped, Premium Expansion, Ultimate Consideration, Ultimate Purchase, Ultimate Onboarding, Ultimate Ramped, Ultimate Expansion)
         data_tests:
           - accepted_values:
-              values: ['Premium Purchase', 'Premium Ramped', 'Premium Expansion', 'Ultimate Consideration', 'Ultimate Purchase', 'Ultimate Onboarding', 'Ultimate Ramped', 'Ultimate Expansion']
+              arguments:
+                values: ['Premium Purchase', 'Premium Ramped', 'Premium Expansion', 'Ultimate Consideration', 'Ultimate Purchase', 'Ultimate Onboarding', 'Ultimate Ramped', 'Ultimate Expansion']
       - name: event_date
         description: Date when this event occurred
         data_tests:
@@ -287,7 +291,8 @@ models:
         description: Type of activity that generated this event
         data_tests:
           - accepted_values:
-              values: ['subscription_purchase', 'license_expansion', 'premium_usage_ramp', 'ultimate_trial', 'security_feature_usage', 'ultimate_opportunity', 'ultimate_campaign', 'ultimate_event', 'sa_activity', 'demo_completion', 'security_ramped']
+              arguments:
+                values: ['subscription_purchase', 'license_expansion', 'premium_usage_ramp', 'ultimate_trial', 'security_feature_usage', 'ultimate_opportunity', 'ultimate_campaign', 'ultimate_event', 'sa_activity', 'demo_completion', 'security_ramped']
       - name: specific_deployment_type
         description: Specific deployment type for this event (Self-Managed, GitLab.com, etc.)
       - name: subscription_arr
@@ -298,6 +303,6 @@ models:
         description: Human-readable description of the source type
 
   - name: rpt_pipeline_metrics_combined_snapshot
-    description: >
+    description: >-
       Report table for the metrics pack dashboard, used for end-of-quarter reporting. The metrics are based on the third business day of the following quarter, ensuring they reflect post-EoQ processing.
       The table is formatted by unioning each metric to support a tabular format in Tableau.

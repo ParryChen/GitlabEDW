@@ -19,10 +19,11 @@ models:
     description: '{{ doc("gitlab_dotcom_namespace_historical_daily") }}'
     columns:
       - name: snapshot_day_namespace_id
-        tags: ["tdf"]
         data_tests:
           - not_null
 
+        config:
+          tags: ["tdf"]
   - name: gitlab_dotcom_namespace_lineage
     description: '{{ doc("gitlab_dotcom_namespace_lineage") }}'
     columns:
@@ -65,11 +66,12 @@ models:
     columns:
       - name: snapshot_day_namespace_id
         description: Surrogate key combining snapshot day and namespace ID to uniquely identify each daily namespace snapshot.
-        tags: ["tdf"]
         data_tests:
           - not_null
           # - unique manually tested during development (2021-11-16) and found to pass.  Times out on XS warehouse.
 
+        config:
+          tags: ["tdf"]
       - name: snapshot_day
         description: The calendar date for which this namespace lineage snapshot applies.
       - name: namespace_id
@@ -110,14 +112,14 @@ models:
 
   - name: gitlab_dotcom_namespace_subscription_plan_scd
     description: >-
-      A table that combines the namespace, namespace lineage, and subscription histories with the plan data.  
-      The table is at the grain of namespace_id and a valid from `DATE`.  Note that the valid_from and valid_to
+      A table that combines the namespace, namespace lineage, and subscription histories with the plan data.   The table is at the grain of namespace_id and a valid from `DATE`.  Note that the valid_from and valid_to
       fields are truncated from `TIMESTAMP` to `DATE`.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - combined_valid_from
-            - dim_namespace_id
+          arguments:
+            combination_of_columns:
+              - combined_valid_from
+              - dim_namespace_id
     columns:
       - name: combined_valid_from
       - name: combined_valid_to

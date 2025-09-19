@@ -5,7 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: vulnmapper
     loader: Snowflake
-    loaded_at_field: loaded_at
     description: VulnMapper security data source
     tables:
       - name: advisories
@@ -44,3 +43,5 @@ sources:
         description: Mapping between vulnerabilities and servers from VulnMapper
       - name: vulnerabilities_advisories_mapping
         description: Mapping between vulnerabilities and advisories from VulnMapper
+    config:
+      loaded_at_field: loaded_at

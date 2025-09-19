@@ -36,7 +36,7 @@ models:
               - not_null
           - name: dim_billing_account_id
             description: Zuora account id
-          - name:  dim_crm_account_id
+          - name: dim_crm_account_id
             description: account id frm crm
           - name: mrr
             description: Monthly Recurring Revenue value for given month
@@ -65,7 +65,7 @@ models:
             description: Version number of the rate plan charge
           - name: rate_plan_charge_segment
             description: Segment identifier for the rate plan charge
-          
+
           # Surrogate Keys
           - name: dim_charge_id
             description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
@@ -96,7 +96,7 @@ models:
             description: Date ID for the effective start date (YYYYMMDD format)
           - name: effective_end_date_id
             description: Date ID for the effective end date (YYYYMMDD format)
-          
+
           # Subscription Information
           - name: subscription_status
             description: Current status of the subscription (Active, Cancelled, etc.)
@@ -122,7 +122,7 @@ models:
             description: Number of months of future billings remaining
           - name: is_included_in_arr_calc
             description: Boolean indicating if charge is included in ARR calculations
-          
+
           # Date Fields
           - name: subscription_start_date
             description: Start date of the subscription
@@ -148,7 +148,7 @@ models:
             description: Billing period for the charge
           - name: specific_billing_period
             description: Specific billing period details
-          
+
           # Financial Fields
           - name: mrr
             description: Monthly Recurring Revenue value for the charge
@@ -192,7 +192,7 @@ models:
             description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
           - name: type_of_arr_change
             description: Classification field that categorizes subscription changes as 'New', 'Churn', 'Contraction', 'Expansion', or 'No Impact' based on subscription version and ARR comparison logic
-    
+
 
   - name: prep_charge_base
     description: '{{ doc("prep_charge_base") }}'
@@ -214,7 +214,7 @@ models:
         description: Version number of the rate plan charge
       - name: rate_plan_charge_segment
         description: Segment identifier for the rate plan charge
-      
+
       # Surrogate Keys
       - name: dim_charge_id
         description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
@@ -245,7 +245,7 @@ models:
         description: Date ID for the effective start date (YYYYMMDD format)
       - name: effective_end_date_id
         description: Date ID for the effective end date (YYYYMMDD format)
-      
+
       # Subscription Information
       - name: subscription_status
         description: Current status of the subscription (Active, Cancelled, etc.)
@@ -271,7 +271,7 @@ models:
         description: Number of months of future billings remaining
       - name: is_included_in_arr_calc
         description: Boolean indicating if charge is included in ARR calculations
-      
+
       # Date Fields
       - name: subscription_start_date
         description: Start date of the subscription
@@ -297,7 +297,7 @@ models:
         description: Billing period for the charge
       - name: specific_billing_period
         description: Specific billing period details
-      
+
       # Financial Fields
       - name: mrr
         description: Monthly Recurring Revenue value for the charge
@@ -323,7 +323,7 @@ models:
         description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
-      
+
       # Discount Fields
       - name: otc_discountpercentage__c
         description: One-time charge discount percentage (placeholder for future implementation)
@@ -352,7 +352,7 @@ models:
         description: Version number of the rate plan charge
       - name: rate_plan_charge_segment
         description: Segment identifier for the rate plan charge
-      
+
       # Surrogate Keys
       - name: dim_charge_id
         description: The unique identifier of the rate plan charge (MD5 hash for manual charges, rate_plan_charge_id for others)
@@ -383,7 +383,7 @@ models:
         description: Date ID for the effective start date (YYYYMMDD format)
       - name: effective_end_date_id
         description: Date ID for the effective end date (YYYYMMDD format)
-      
+
       # Subscription Information
       - name: subscription_status
         description: Current status of the subscription (Active, Cancelled, etc.)
@@ -409,7 +409,7 @@ models:
         description: Number of months of future billings remaining
       - name: is_included_in_arr_calc
         description: Boolean indicating if charge is included in ARR calculations
-      
+
       # Date Fields
       - name: subscription_start_date
         description: Start date of the subscription
@@ -435,7 +435,7 @@ models:
         description: Billing period for the charge
       - name: specific_billing_period
         description: Specific billing period details
-      
+
       # Financial Fields
       - name: mrr
         description: Monthly Recurring Revenue value for the charge
@@ -461,7 +461,7 @@ models:
         description: This is a pre-calculated Zuora field pulling values from the rate_plan_charge meaning that is based on the gross_mrr (undiscounted) values. This delta will not match the variance between the tcv in the prep_charge as the prep_charge shows the net_tcv
       - name: is_manual_charge
         description: Boolean flag indicating if this is a manual charge (1 for manual, 0 for standard)
-  
+
   - name: prep_charge_mrr
     description: '{{ doc("prep_charge_mrr") }}'
     columns:
@@ -475,6 +475,7 @@ models:
     description: '{{ doc("prep_charge_mrr_daily") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
+          arguments:
             combination_of_columns:
               - dim_charge_id
               - date_actual
@@ -482,7 +483,7 @@ models:
       - name: date_actual
         description: Date the charge/mrr was effective
       - name: subscription_name
-        description: ' {{ doc("subscription_name") }} ' 
+        description: ' {{ doc("subscription_name") }} '
       - name: subscription_name_slugify
         description: ' {{ doc("original_subscription_name_slugify") }} '
       - name: subscription_version
@@ -607,11 +608,11 @@ models:
         description: ' {{ doc("is_manual_charge") }} '
       - name: type_of_arr_change
         description: ' {{ doc("type_of_arr_change") }} '
-  
   - name: prep_charge_mrr_daily_with_namespace_and_installation
     description: '{{ doc("prep_charge_mrr_daily_with_namespace_and_installation") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
+          arguments:
             combination_of_columns:
               - date_actual
               - dim_charge_id
@@ -622,7 +623,7 @@ models:
       - name: date_actual
         description: Date the charge/mrr was effective
       - name: subscription_name
-        description: ' {{ doc("subscription_name") }} ' 
+        description: ' {{ doc("subscription_name") }} '
       - name: subscription_name_slugify
         description: ' {{ doc("original_subscription_name_slugify") }} '
       - name: subscription_version
@@ -751,7 +752,6 @@ models:
         description: '{{ doc("dim_installation_id") }}'
       - name: dim_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
-  
   - name: prep_crm_account
     description: '{{ doc("prep_crm_account") }}'
     columns:
@@ -785,7 +785,7 @@ models:
         description: for deleted accounts this is the SFDC account they were merged to
       - name: crm_account_created_date
         description: The date on which the CRM account was created in SFDC
-      - name: gs_health_csm_sentiment 
+      - name: gs_health_csm_sentiment
         description: This is what the TAM thinks the health of this account should be - Formerly was just Health Score - Gainsight is the SSOT for this field and its value can only be updated in Gainsight.
       - name: tam_manager
         description: The name of the manager for the tehchnical account manager who manages the account
@@ -799,6 +799,7 @@ models:
     description: '{{ doc("prep_crm_opportunity") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
+          arguments:
             combination_of_columns:
               - dim_crm_opportunity_id
               - snapshot_id
@@ -811,7 +812,7 @@ models:
         description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
-      - name: qsr_status  
+      - name: qsr_status
         description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
       - name: manager_confidence
       - name: renewal_risk_category
@@ -819,7 +820,7 @@ models:
       - name: renewal_swing_arr
         description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
       - name: renewal_manager
-        description:  Renewals Manager supporting this Opportunity
+        description: Renewals Manager supporting this Opportunity
       - name: renewal_forecast_health
         description: Red, Yellow, Green health rating based on the Net ARR field
       - name: cycle_time_in_days
@@ -828,54 +829,44 @@ models:
         description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
       - name: ptc_predicted_renewal_risk_category
         description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
-      - name: created_arr 
+      - name: created_arr
         description: >
           Created ARR associated with the opportunity. The opportunity needs to be eligible, so is_net_arr_pipeline_created needs to be true.
       - name: closed_won_opps
-        description: > 
-          The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and 
-          eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
+        description: >
+          The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and  eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
       - name: closed_opps
         description: >
-          The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), 
-          encompassing both won and lost deals, or sets to 0 if not eligible.
+          The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE),  encompassing both won and lost deals, or sets to 0 if not eligible.
       - name: closed_net_arr
         description: >
           The closed_net_arr field calculates the total Net ARR for deals that closed, regardless of won or loss status
       - name: created_arr_in_snapshot_quarter
         description: >
-          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
-          indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise.
+          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot,  indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise.
       - name: closed_won_opps_in_snapshot_quarter
         description: >
           This field counts the number of opportunities that were closed as won (is_closed_won = TRUE) and are eligible for win rate
-          calculation (is_win_rate_calc = TRUE) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
-          If these conditions are not met, the value is set to 0. 
+          calculation (is_win_rate_calc = TRUE) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date).  If these conditions are not met, the value is set to 0. 
       - name: closed_opps_in_snapshot_quarter
         description: >
-          This field tallies the number of opportunities that were closed (regardless of being won or lost) and are eligible for win rate calculation 
-          (is_win_rate_calc = TRUE) within the snapshot's fiscal quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
+          This field tallies the number of opportunities that were closed (regardless of being won or lost) and are eligible for win rate calculation  (is_win_rate_calc = TRUE) within the snapshot's fiscal quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
       - name: closed_net_arr_in_snapshot_quarter
-        description: > 
-          Calculates the total Net ARR from deals eligible for win rate calculation (is_win_rate_calc = TRUE), 
-          using calculated_deal_count multiplied by net_arr. If not eligible, the value is 0. 
+        description: >
+          Calculates the total Net ARR from deals eligible for win rate calculation (is_win_rate_calc = TRUE),  using calculated_deal_count multiplied by net_arr. If not eligible, the value is 0. 
       - name: booked_net_arr_in_snapshot_quarter
-        description: > 
-          This field computes the Net ARR for opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
-          that are either won (is_won = 1) or are renewals marked as lost (is_renewal = 1 AND is_lost = 1). 
-          It reflects the ARR booked through new wins and renewal scenarios within the quarter.
+        description: >
+          This field computes the Net ARR for opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)  that are either won (is_won = 1) or are renewals marked as lost (is_renewal = 1 AND is_lost = 1).  It reflects the ARR booked through new wins and renewal scenarios within the quarter.
       - name: created_deals_in_snapshot_quarter
-        description: > 
-          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
-          indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise
+        description: >
+          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot,  indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise
       - name: cycle_time_in_days_in_snapshot_quarter
         description: >
           Number of days since created date of opportunity until its closure. For renewal opportunities created date = ARR created date. Only opportunities
           that close within a snapshot quarter
       - name: booked_deal_count_in_snapshot_quarter
         description: >
-          This field computes the Net ARR for won opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
-          where the fpa_master_bookings flag = TRUE.
+          This field computes the Net ARR for won opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)  where the fpa_master_bookings flag = TRUE.
       - name: open_1plus_net_arr_in_snapshot_quarter
         description: >
           Open Net ARR that's expecting to close in the snapshot quarter. It should decrease over time as the end of quarter approaches.
@@ -939,7 +930,7 @@ models:
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
       - name: number_of_sa_activity_tasks
-        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
+        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity.
       - name: sales_qualified_source_name_simplified
         description: A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
       - name: dim_sales_qualified_source_id_simplified
@@ -954,7 +945,7 @@ models:
         description: >
           Count of open 4+ First Order Sales Accepted Opportunities (FO Open Pipeline in 4+ stage)         
       - name: first_order_saos_generated
-        description: > 
+        description: >
           Count of First Order Sales Accepted Opportunities generated (FO Pipeline Generation)
       - name: first_order_booked_deals
         description: >
@@ -964,8 +955,7 @@ models:
           Count of First Order deals that were closed 
       - name: first_order_closed_opps
         description: >
-          Count of First Order Opportunities that are included in win rate calculations. 
-          Calculated as the sum of `new_logo_count` where `is_win_rate_calc` = TRUE.
+          Count of First Order Opportunities that are included in win rate calculations.  Calculated as the sum of `new_logo_count` where `is_win_rate_calc` = TRUE.
       - name: first_order_closed_won_opps
         description: >
           Count of First Order Opportunities that were closed and won, used for win rate calculations.
@@ -1038,9 +1028,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_live") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - dbt_valid_from
     columns:
       - name: account_id
       - name: account_owner
@@ -1344,9 +1335,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_order_type_decommissioned_opportunity_ids") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - opportunity_id
-            - dbt_valid_from     
+          arguments:
+            combination_of_columns:
+              - opportunity_id
+              - dbt_valid_from
     columns:
       - name: opportunity_id
       - name: order_type_of_decommissioned_opportunity
@@ -1357,9 +1349,10 @@ models:
     description: '{{ doc("prep_crm_opportunity_calcs") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - dbt_valid_from
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - dbt_valid_from
     columns:
       - name: account_id
       - name: account_owner
@@ -1980,7 +1973,7 @@ models:
       - name: _last_dbt_run
 
   - name: prep_marketo_activity
-    description: The core prep table of Marketo's activity data. Note - the `dim_marketing_contact` CTE is built off of dim and bdg tables, intentionally, due to the field logic present in those tables that is needed in this prep model. 
+    description: The core prep table of Marketo's activity data. Note - the `dim_marketing_contact` CTE is built off of dim and bdg tables, intentionally, due to the field logic present in those tables that is needed in this prep model.
     columns:
       - name: marketo_activity_sk
         description: The surrogate key for each marketo person's activity.
@@ -2112,7 +2105,7 @@ models:
       - name: is_education_exemption_comment
         description: Boolean field indicating whether or not the quote is exempt from the EDU perspective.
       - name: is_education_approval_required
-        description: Boolean field indicating whether or not the quote needs approvals from the EDU perspective. 
+        description: Boolean field indicating whether or not the quote needs approvals from the EDU perspective.
 
   - name: prep_recurring_charge_subscription_monthly
     description: '{{ doc("prep_recurring_charge_subscription_monthly") }}'
@@ -2121,12 +2114,14 @@ models:
         description: Unique identifier of a version of a subscription
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         description: Identifier of the original subscription in lineage of a given Subscription ID
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         description: ID of the Zuora account associated with a given Subscription ID
         data_tests:
@@ -2142,8 +2137,10 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "gainsight"]
+              arguments:
+                values: ['Active', 'Cancelled', 'Draft', 'Expired']
+        config:
+          tags: ["tdf", "gainsight"]
       - name: unit_of_measure
       - name: total_mrr
         description: Monthly Recurring Revenue value for given month for a given Subscription ID
@@ -2335,7 +2332,7 @@ models:
         description: The date the order action was created
       - name: rate_plan_created_date
         description: The date the rate plan was created
-  
+
   - name: prep_sales_funnel_target
     description: Prep model for SSOT sales funnel targets
     columns:
@@ -2407,7 +2404,7 @@ models:
         description: Role at the company
       - name: jobs_to_be_done
         description: Jobs to be done, or what is to be accomplished
-      
+
   - name: prep_yearlies_target
     description: Unpivoted version of yearlies_target to join with yearlies_actual
     columns:
@@ -2429,11 +2426,12 @@ models:
   - name: prep_sales_dev_user_hierarchy
     description: View of the Sales Dev User Hierarchy
     data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - dim_crm_user_id
-          - snapshot_date
-    columns: 
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - dim_crm_user_id
+              - snapshot_date
+    columns:
       - name: dim_crm_user_id
         description: The SFDC User id
         data_tests:
@@ -2449,15 +2447,15 @@ models:
       - name: sales_dev_rep_manager_full_name
         description: The Sales Dev Rep's Manager's role name from SFDC.
       - name: sales_dev_manager_full_name
-        description: The Sales Dev Rep's Manager's full name. 
+        description: The Sales Dev Rep's Manager's full name.
       - name: sales_dev_leader_employee_number
         description: The Sales Dev Rep's Leader's employee number
       - name: sales_dev_leader_user_role_name
         description: The Sales Dev Rep's Leader's role name from SFDC.
       - name: sales_dev_rep_leader_full_name
-        description: The Sales Dev Rep's Leader's full name. 
+        description: The Sales Dev Rep's Leader's full name.
       - name: snapshot_date
-        description: The date the snapshot was last updated for the hierarchy of that record. 
+        description: The date the snapshot was last updated for the hierarchy of that record.
       - name: sales_dev_rep_user_role_level_1
         description: The Sales Dev Rep's role hierarchy level 1
       - name: sales_dev_rep_user_role_level_2
@@ -2465,10 +2463,10 @@ models:
       - name: sales_dev_rep_user_role_level_3
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
-        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.          
+        description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used.
 
-  - name: prep_zendesk_users_masked_source  
-    description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
+  - name: prep_zendesk_users_masked_source
+    description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.
     columns:
       - name: user_id
         description: Unique identifier for the Zendesk user
@@ -2478,16 +2476,19 @@ models:
       - name: organization_id
       - name: name
         description: Full name of the Zendesk user
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: email
         description: Email address of the Zendesk user
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: phone
         description: Phone number of the Zendesk user
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: is_restricted_agent
         description: Boolean flag indicating if the user is a restricted agent (TRUE if the agent has restrictions on access)
       - name: role
@@ -2498,8 +2499,9 @@ models:
         description: Time zone setting of the Zendesk user
       - name: user_region
         description: Region where the user is located
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: tags
         description: Array of tags associated with the Zendesk user, NULL if no tags are present
       - name: sfdc_account_id

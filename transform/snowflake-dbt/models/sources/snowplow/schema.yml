@@ -1,37 +1,37 @@
 version: 2
 
 models:
-    - name: snowplow_fishtown_good_events_source
-      description: This is the source table for snowplow events captured by Fishtown's infrastructure.
-    
-    - name: snowplow_fishtown_good_events_sample_source
-      description: This is the source table for a subset of snowplow events captured by Fishtown's infrastructure.
-    
-    - name: snowplow_fishtown_bad_events_source
-      description: This is the source table for bad event data sent to Fishtown's infrastructure.
+  - name: snowplow_fishtown_good_events_source
+    description: This is the source table for snowplow events captured by Fishtown's infrastructure.
 
-    - name: snowplow_gitlab_good_events_source
-      description: This is the source table for snowplow events captured by GitLab's infrastructure.
-    
-    - name: snowplow_gitlab_good_events_sample_source
-      description: This is the source table for a subset of snowplow events captured by GitLab's infrastructure.
+  - name: snowplow_fishtown_good_events_sample_source
+    description: This is the source table for a subset of snowplow events captured by Fishtown's infrastructure.
 
-    - name: snowplow_gitlab_bad_events_source
-      description: This is the source table for bad event data sent to GitLab's infrastructure.
+  - name: snowplow_fishtown_bad_events_source
+    description: This is the source table for bad event data sent to Fishtown's infrastructure.
 
-    - name: snowplow_event_counts
-      description: This model counts the number of occurrences for each unique event ID in the Snowplow GitLab good events source. It is materialized incrementally and uses a merge strategy to update event counts.
-      columns:
-        - name: clean_event_id
-          description: A cleaned version of the event ID, ensuring it matches the UUID format.
-        - name: event_count
-          description: The number of times each unique event ID appears in the source data.
-        - name: last_checked
-          description: Timestamp indicating when the count was last updated.
+  - name: snowplow_gitlab_good_events_source
+    description: This is the source table for snowplow events captured by GitLab's infrastructure.
 
-    - name: snowplow_events_source
-      description: Source model for GitLab events where we perform renaming and create derived columns
-      columns:
+  - name: snowplow_gitlab_good_events_sample_source
+    description: This is the source table for a subset of snowplow events captured by GitLab's infrastructure.
+
+  - name: snowplow_gitlab_bad_events_source
+    description: This is the source table for bad event data sent to GitLab's infrastructure.
+
+  - name: snowplow_event_counts
+    description: This model counts the number of occurrences for each unique event ID in the Snowplow GitLab good events source. It is materialized incrementally and uses a merge strategy to update event counts.
+    columns:
+      - name: clean_event_id
+        description: A cleaned version of the event ID, ensuring it matches the UUID format.
+      - name: event_count
+        description: The number of times each unique event ID appears in the source data.
+      - name: last_checked
+        description: Timestamp indicating when the count was last updated.
+
+  - name: snowplow_events_source
+    description: Source model for GitLab events where we perform renaming and create derived columns
+    columns:
       - name: app_id
         description: ' {{ doc("app_id") }} '
       - name: browser_color_depth
@@ -481,24 +481,24 @@ models:
       - name: performance_timing_context
         description: ' {{ doc("performance_timing_context") }} '
 
-    - name: snowplow_gitlab_context_columns
-      description: |
-        This model discovers and catalogs all fields within Snowplow context data for GitLab events.
-        This incremental model builds a comprehensive registry of available context fields without requiring
-        manual schema maintenance. It processes only clean events (event_count = 1) and tracks the first
-        occurrence of each unique field across different context schemas.
+  - name: snowplow_gitlab_context_columns
+    description: |
+      This model discovers and catalogs all fields within Snowplow context data for GitLab events.
+      This incremental model builds a comprehensive registry of available context fields without requiring
+      manual schema maintenance. It processes only clean events (event_count = 1) and tracks the first
+      occurrence of each unique field across different context schemas.
 
-        **Key Features:**
-        - Incremental processing for efficiency
-        - Automatic field discovery from JSON contexts
-        - Preserves first occurrence metadata
+      **Key Features:**
+      - Incremental processing for efficiency
+      - Automatic field discovery from JSON contexts
+      - Preserves first occurrence metadata
 
-        **Supported Context Schemas:**
-        - gitlab_standard, gitlab_service_ping, gitlab_experiment
-        - code_suggestions, ide_extension_version
-        - PerformanceTiming, web_page
-      
-      columns:
+      **Supported Context Schemas:**
+      - gitlab_standard, gitlab_service_ping, gitlab_experiment
+      - code_suggestions, ide_extension_version
+      - PerformanceTiming, web_page
+
+    columns:
       - name: discovery_event_id
         description: "{{ doc('snowplow_context_discovery_event_id') }}"
 
@@ -514,8 +514,8 @@ models:
         description: "{{ doc('snowplow_context_schema_name') }}"
         tests:
           - accepted_values:
-              values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 
-                      'code_suggestions', 'ide_extension_version', 'performance_timing', 'web_page']
+              arguments:
+                values: ['gitlab_standard', 'gitlab_service_ping', 'gitlab_experiment', 'code_suggestions', 'ide_extension_version', 'performance_timing', 'web_page']
 
       - name: discovery_schema_version
         description: "{{ doc('snowplow_context_discovery_schema_version') }}"

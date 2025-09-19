@@ -38,7 +38,7 @@ models:
       - name: is_active
       - name: last_updated
   - name: wk_job_history
-    columns: 
+    columns:
       - name: employee_id
         data_tests:
           - not_null
@@ -83,7 +83,7 @@ models:
       - name: prior_job_start_date
       - name: prior_job_end_date
   - name: wk_talent_flow
-    columns: 
+    columns:
       - name: employee_id
       - name: full_name
       - name: employment_status
@@ -110,7 +110,7 @@ models:
       - name: employee_type
       - name: discretionary_bonus_count
   - name: wk_pto
-    columns: 
+    columns:
       - name: employee_id
       - name: hire_date
       - name: term_date
@@ -127,14 +127,14 @@ models:
       - name: running_pto_sum_ytd
       - name: running_pto_sum_r12
   - name: wk_talent_acquisition_application_recruiter_override
-    columns: 
+    columns:
       - name: application_id
       - name: candidate_id
       - name: job_id
       - name: app_recruiter
       - name: app_recruiter_map_override
   - name: wk_talent_acquisition_candidate_tag
-    columns: 
+    columns:
       - name: candidate_id
       - name: candidate_tag_id
       - name: tag_id
@@ -142,7 +142,7 @@ models:
       - name: candidate_tag_created_at
       - name: candidate_tag_updated_at
   - name: wk_talent_acquisition_candidate_survey
-    columns: 
+    columns:
       - name: candidate_survey_id
       - name: response_date
       - name: department_id
@@ -158,14 +158,14 @@ models:
       - name: candidate_survey_question_7
       - name: candidate_survey_question_8
   - name: wk_talent_acquisition_hiring_manager_survey
-    columns: 
+    columns:
       - name: responded_at
       - name: overall_rating
       - name: sourced_by_ta
       - name: recruiter_communication
       - name: ta_customer_service_rating
   - name: wk_talent_acquisition_offer
-    columns: 
+    columns:
       - name: offer_id
       - name: application_id
       - name: offer_status
@@ -178,7 +178,7 @@ models:
       - name: candidate_country
       - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
-    columns: 
+    columns:
       - name: job_opening_id
       - name: job_id
       - name: opening_id
@@ -196,7 +196,7 @@ models:
       - name: backfill_name
       - name: sales_capacity_date
   - name: wk_talent_acquisition_requisition
-    columns: 
+    columns:
       - name: job_id
       - name: requisition_id
       - name: organization_name
@@ -206,7 +206,7 @@ models:
       - name: job_name
       - name: job_status
       - name: is_template
-      - name: job_created_at  
+      - name: job_created_at
       - name: job_opened_at
       - name: job_closed_at
       - name: job_updated_at
@@ -214,7 +214,7 @@ models:
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type
-      - name: hourly  
+      - name: hourly
       - name: confidential
       - name: finance_id
       - name: planned_hire_date
@@ -223,20 +223,20 @@ models:
       - name: hiring_manager_id
       - name: recruiter_id
       - name: coordinator_id
-      - name: sourcer_id  
+      - name: sourcer_id
       - name: hiring_manager_name
       - name: recruiter_name
       - name: sourcer_name
       - name: coordinator_name
   - name: wk_talent_acquisition_application_stage
-    columns: 
+    columns:
       - name: job_id
       - name: job_stage_order
       - name: job_stage_name_modified
       - name: job_stage_id
       - name: job_stage_milestone
   - name: wk_talent_acquisition
-    columns: 
+    columns:
       - name: id
       - name: job_id
       - name: job_opening_id
@@ -256,7 +256,7 @@ models:
       - name: is_max_record
       - name: is_max_hire_progress_step
   - name: wk_talent_acquisition_application
-    columns: 
+    columns:
       - name: application_id
       - name: candidate_id
       - name: job_id
@@ -266,7 +266,7 @@ models:
       - name: application_recruiter,
       - name: application_recruiter_id,
       - name: application_coordinator,
-      - name: application_coordinator_id,  
+      - name: application_coordinator_id,
       - name: source_name
       - name: source_type
       - name: prospect
@@ -284,7 +284,7 @@ models:
       - name: created_at
       - name: last_updated_at
   - name: wk_talent_acquisition_candidate
-    columns: 
+    columns:
       - name: candidate_id
       - name: candidate_preferred_name
       - name: candidate_company
@@ -303,12 +303,12 @@ models:
       - name: preferred_first
       - name: referral_notes
   - name: wk_sheetload_ta_team_assignment
-    columns: 
+    columns:
       - name: Department
       - name: Team
       - name: Recruiter
   - name: wk_survey_builder
-    columns: 
+    columns:
       - name: survey_id
       - name: survey_key
       - name: is_survey_active
@@ -339,8 +339,7 @@ models:
       - name: rating_description
       - name: rating_value
   - name: wk_talent_acquisition_offices
-    description: Talent acquisition offices model that provides a hierarchical view of Greenhouse offices
-      associated with job postings.
+    description: Talent acquisition offices model that provides a hierarchical view of Greenhouse offices associated with job postings.
     columns:
       - name: job_id
         description: Unique identifier for the job posting from Greenhouse. Includes all jobs regardless of whether they have office assignments.
@@ -349,12 +348,11 @@ models:
       - name: office_name
         description: Name of the office as defined in Greenhouse
       - name: office_hierarchy_level
-        description: The hierarchical level of this office within the organization structure.
-          Level 1 represents top-level offices (no parent), with subsequent levels representing
-          deeper nested offices. Limited to maximum 3 levels.
+        description: The hierarchical level of this office within the organization structure. Level 1 represents top-level offices (no parent), with subsequent levels representing deeper nested offices. Limited to maximum 3 levels.
         tests:
           - accepted_values:
-              values: [1, 2, 3]
+              arguments:
+                values: [1, 2, 3]
       - name: office_parent_id
         description: Identifier of the parent office in the hierarchy. NULL for top-level offices.
       - name: office_created_at
@@ -366,13 +364,13 @@ models:
       - name: lvl_1_office_id
         description: Identifier of the level 1 (top-level) office in the hierarchy
       - name: lvl_2_office_name
-        description: Name of the level 2 office in the hierarchy 
+        description: Name of the level 2 office in the hierarchy
       - name: lvl_2_office_id
-        description: Identifier of the level 2 office in the hierarchy 
+        description: Identifier of the level 2 office in the hierarchy
       - name: lvl_3_office_name
-        description: Name of the level 3 office in the hierarchy 
+        description: Name of the level 3 office in the hierarchy
       - name: lvl_3_office_id
-        description: Identifier of the level 3 office in the hierarchy 
+        description: Identifier of the level 3 office in the hierarchy
   - name: rpt_current_hierarchy_filter
     columns:
       - name: team_id
@@ -383,5 +381,3 @@ models:
       - name: level_team_manager_employee_id
       - name: level_team_name
       - name: level_is_team_active
-      
-        

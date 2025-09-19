@@ -453,9 +453,10 @@ models:
         description: Surrogate key for contact email dimension
       - name: email
         description: Contact email address (natural key from prep_contact_email)
-        meta:
-           masking_policy: sensitive_pii_data_viewer
+        config:
+          meta:
+            masking_policy: sensitive_pii_data_viewer
       - name: dim_crm_account_id
         description: Foreign key to CRM account dimension
       - name: sfdc_record_id
-        description: SFDC identifier (contact_id or lead_id) that establishes the email-to-account relationship 
+        description: SFDC identifier (contact_id or lead_id) that establishes the email-to-account relationship

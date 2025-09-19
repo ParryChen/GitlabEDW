@@ -5,14 +5,12 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: bizible
     loader: Airflow
-        
+
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      error_after: {count: 36, period: hour}
 
     tables:
       - name: biz_accounts
@@ -53,3 +51,6 @@ sources:
       - name: biz_urls
       - name: biz_user_touchpoints
       - name: biz_web_host_mappings
+    config:
+      freshness:
+        error_after: {count: 36, period: hour}

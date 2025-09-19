@@ -57,7 +57,7 @@ models:
       - name: ultimate_parent_account_id
 
   - name: map_person_title_to_persona_group
-    description: This table maps a person's title to one of the predefined title/persona groups, to be used in persona categorization and outreach. 
+    description: This table maps a person's title to one of the predefined title/persona groups, to be used in persona categorization and outreach.
     columns:
       - name: dim_crm_person_id
         data_tests:
@@ -77,14 +77,16 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: product_rate_plan_name
         description: "rate plan name from Zuora product source"
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: product_delivery_type
         description: "How product is delivered to customer; SaaS or Self-Managed (or Other)"
       - name: product_deployment_type
@@ -95,7 +97,8 @@ models:
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: product_category
         description: Categorizes Zuora products as either Add On Services or Base Products.
 
@@ -191,9 +194,10 @@ models:
     description: '{{ doc("map_latest_subscription_namespace_monthly") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_namespace_id
-            - date_month
+          arguments:
+            combination_of_columns:
+              - dim_namespace_id
+              - date_month
 
   - name: map_alternative_lead_demographics
     description: '{{ doc("map_alternative_lead_demographics") }}'
