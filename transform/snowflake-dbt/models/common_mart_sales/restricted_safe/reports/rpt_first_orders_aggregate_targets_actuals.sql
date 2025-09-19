@@ -101,7 +101,7 @@ SELECT
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,
   actuals.sao_count,
-  actuals.open_1plus_sao_count,
+  actuals.open_1plus_sao_count, 
   actuals.open_3plus_sao_count,
   actuals.open_1plus_saos_closing_current_fiscal_quarter_count,
   actuals.open_1plus_saos_closing_current_fiscal_year_count,

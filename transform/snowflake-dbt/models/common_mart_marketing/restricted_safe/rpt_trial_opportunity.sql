@@ -9,11 +9,11 @@ and closed won deals for marketing and sales analysis
     ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
     ('dim_date', 'dim_date'),
-    ('targets', 'fct_sales_funnel_target_pivoted'),
+    -- ('targets', 'fct_sales_funnel_target_pivoted'),
     ('user', 'dim_crm_user_hierarchy'),
-    ('scaffold', 'rpt_gtm_scaffold'),
-    ('prep_date', 'prep_date'),
-    ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
+    -- ('scaffold', 'rpt_gtm_scaffold'),
+    -- ('prep_date', 'prep_date'),
+    -- ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
 ]) }},
 
 opportunity_mapper AS (
@@ -176,112 +176,112 @@ trial_data AS (
 Opportunity and target data section
 */
 
-targets AS (
+-- targets AS (
 
-  SELECT
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    targets.dim_crm_user_hierarchy_sk,
-    target_date_id,
-    SUM(new_logos_daily_allocated_target)                                               AS new_logos_daily_allocated_target,
-    SUM(new_logos_quarterly_allocated_target)                                           AS new_logos_quarterly_allocated_target,
-    SUM(new_logos_yearly_allocated_target)                                              AS new_logos_yearly_allocated_target,
-    SUM(new_logos_quarter_to_date_allocated_target)                                     AS new_logos_quarter_to_date_allocated_target,
-    SUM(new_logos_year_to_date_allocated_target)                                        AS new_logos_year_to_date_allocated_target
-  FROM targets
-  --PROD.restricted_safe_common.fct_sales_funnel_target_pivoted AS targets
-  LEFT JOIN user
-  --PROD.common.dim_crm_user_hierarchy AS user
-    ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
-  WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-  GROUP BY 1, 2, 3, 4
+--   SELECT
+--     dim_order_type_id,
+--     dim_sales_qualified_source_id,
+--     targets.dim_crm_user_hierarchy_sk,
+--     target_date_id,
+--     SUM(new_logos_daily_allocated_target)                                               AS new_logos_daily_allocated_target,
+--     SUM(new_logos_quarterly_allocated_target)                                           AS new_logos_quarterly_allocated_target,
+--     SUM(new_logos_yearly_allocated_target)                                              AS new_logos_yearly_allocated_target,
+--     SUM(new_logos_quarter_to_date_allocated_target)                                     AS new_logos_quarter_to_date_allocated_target,
+--     SUM(new_logos_year_to_date_allocated_target)                                        AS new_logos_year_to_date_allocated_target
+--   FROM targets
+--   --PROD.restricted_safe_common.fct_sales_funnel_target_pivoted AS targets
+--   LEFT JOIN user
+--   --PROD.common.dim_crm_user_hierarchy AS user
+--     ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
+--   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
+--   GROUP BY 1, 2, 3, 4
 
-),
+-- ),
 
-fo_targets_scaffold AS (
+-- fo_targets_scaffold AS (
 
-  SELECT
-    scaffold.date_actual,
-    scaffold.day_of_fiscal_quarter,
-    scaffold.day_of_fiscal_year,
-    scaffold.fiscal_quarter_name_fy,
-    scaffold.fiscal_year,
-    scaffold.first_day_of_month,
-    scaffold.crm_user_role_level_1,
-    scaffold.crm_user_role_level_2,
-    scaffold.sales_qualified_source_name,
-    scaffold.order_type_name,
-    targets.new_logos_daily_allocated_target,
-    targets.new_logos_quarterly_allocated_target,
-    targets.new_logos_yearly_allocated_target,
-    targets.new_logos_quarter_to_date_allocated_target,
-    targets.new_logos_year_to_date_allocated_target
-  FROM scaffold
-  -- PROD.restricted_safe_common_mart_sales.rpt_gtm_scaffold AS scaffold
-  LEFT JOIN targets
-    ON scaffold.date_id = targets.target_date_id
-      AND scaffold.dim_order_type_id = targets.dim_order_type_id
-      AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
-      AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_user_hierarchy_sk
-  LEFT JOIN dim_date
-  -- PROD.common.dim_date AS dim_date
-    ON dim_date.date_actual = scaffold.date_actual
+--   SELECT
+--     scaffold.date_actual,
+--     scaffold.day_of_fiscal_quarter,
+--     scaffold.day_of_fiscal_year,
+--     scaffold.fiscal_quarter_name_fy,
+--     scaffold.fiscal_year,
+--     scaffold.first_day_of_month,
+--     scaffold.crm_user_role_level_1,
+--     scaffold.crm_user_role_level_2,
+--     scaffold.sales_qualified_source_name,
+--     scaffold.order_type_name,
+--     targets.new_logos_daily_allocated_target,
+--     targets.new_logos_quarterly_allocated_target,
+--     targets.new_logos_yearly_allocated_target,
+--     targets.new_logos_quarter_to_date_allocated_target,
+--     targets.new_logos_year_to_date_allocated_target
+--   FROM scaffold
+--   -- PROD.restricted_safe_common_mart_sales.rpt_gtm_scaffold AS scaffold
+--   LEFT JOIN targets
+--     ON scaffold.date_id = targets.target_date_id
+--       AND scaffold.dim_order_type_id = targets.dim_order_type_id
+--       AND scaffold.dim_sales_qualified_source_id = targets.dim_sales_qualified_source_id
+--       AND scaffold.dim_crm_current_account_set_hierarchy_sk = targets.dim_crm_user_hierarchy_sk
+--   LEFT JOIN dim_date
+--   -- PROD.common.dim_date AS dim_date
+--     ON dim_date.date_actual = scaffold.date_actual
 
-),
+-- ),
 
-/*
-Begin union CTEs for combining different data sources
-*/
+-- /*
+-- Begin union CTEs for combining different data sources
+-- */
 
-closed_won_targets AS (
+-- closed_won_targets AS (
 
-  SELECT
-    fo_targets_scaffold.date_actual,
-    fo_targets_scaffold.first_day_of_month                                              AS month_year,
-    fo_targets_scaffold.fiscal_quarter_name_fy                                          AS fiscal_quarter_name,
-    fo_targets_scaffold.fiscal_year,
-    NULL                                                                                AS signup_month,
-    NULL                                                                                AS signup_fiscal_quarter,
-    NULL                                                                                AS trial_mature_month,
-    NULL                                                                                AS trial_mature_fiscal_quarter,
-    CASE
-      WHEN fo_targets_scaffold.fiscal_year <= 2025 
-        AND crm_user_role_level_1 IN ('AMER', 'EMEA', 'APJ')
-        THEN TRUE
-      WHEN fo_targets_scaffold.fiscal_year >= 2026 
-        AND (crm_user_role_level_1 IN ('AMER', 'EMEA', 'APJ') 
-             OR crm_user_role_level_2 = 'SMB_BASE')
-        THEN TRUE
-      ELSE FALSE
-    END                                                                                 AS is_mid_market_plus,
-    CASE WHEN crm_user_role_level_1 = 'SMB' THEN TRUE ELSE FALSE END                   AS smb_flag,
-    sales_qualified_source_name,
-    CASE
-      WHEN SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated' THEN 'Web Direct'
-      ELSE 'Sales Assisted'
-    END                                                                                 AS web_direct_or_sales_assisted,
-    crm_user_role_level_1                                                               AS role_level_1,
-    NULL                                                                                AS delivery_type,
-    NULL                                                                                AS trials,
-    NULL                                                                                AS trial_goal,
-    NULL                                                                                AS valuable_trials,
-    NULL                                                                                AS valuable_trials_goal,
-    NULL                                                                                AS paying_signup_from_trial,
-    NULL                                                                                AS activations,
-    NULL                                                                                AS activations_goal,
-    NULL                                                                                AS free_signups,
-    NULL                                                                                AS new_logo_deals,
-    SUM(new_logos_daily_allocated_target)                                               AS new_logo_target,
-    SUM(new_logos_quarter_to_date_allocated_target)                                     AS new_logo_target_qtd,
-    SUM(new_logos_year_to_date_allocated_target)                                        AS new_logo_target_ytd
-  FROM fo_targets_scaffold
-  INNER JOIN dim_date 
-  --PROD.common.dim_date AS dim_date
-    ON dim_date.date_actual = fo_targets_scaffold.date_actual
-  WHERE fo_targets_scaffold.DATE_ACTUAL > '2025-02-01'
-  GROUP BY ALL
+--   SELECT
+--     fo_targets_scaffold.date_actual,
+--     fo_targets_scaffold.first_day_of_month                                              AS month_year,
+--     fo_targets_scaffold.fiscal_quarter_name_fy                                          AS fiscal_quarter_name,
+--     fo_targets_scaffold.fiscal_year,
+--     NULL                                                                                AS signup_month,
+--     NULL                                                                                AS signup_fiscal_quarter,
+--     NULL                                                                                AS trial_mature_month,
+--     NULL                                                                                AS trial_mature_fiscal_quarter,
+--     CASE
+--       WHEN fo_targets_scaffold.fiscal_year <= 2025 
+--         AND crm_user_role_level_1 IN ('AMER', 'EMEA', 'APJ')
+--         THEN TRUE
+--       WHEN fo_targets_scaffold.fiscal_year >= 2026 
+--         AND (crm_user_role_level_1 IN ('AMER', 'EMEA', 'APJ') 
+--              OR crm_user_role_level_2 = 'SMB_BASE')
+--         THEN TRUE
+--       ELSE FALSE
+--     END                                                                                 AS is_mid_market_plus,
+--     CASE WHEN crm_user_role_level_1 = 'SMB' THEN TRUE ELSE FALSE END                   AS smb_flag,
+--     sales_qualified_source_name,
+--     CASE
+--       WHEN SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated' THEN 'Web Direct'
+--       ELSE 'Sales Assisted'
+--     END                                                                                 AS web_direct_or_sales_assisted,
+--     crm_user_role_level_1                                                               AS role_level_1,
+--     NULL                                                                                AS delivery_type,
+--     NULL                                                                                AS trials,
+--     NULL                                                                                AS trial_goal,
+--     NULL                                                                                AS valuable_trials,
+--     NULL                                                                                AS valuable_trials_goal,
+--     NULL                                                                                AS paying_signup_from_trial,
+--     NULL                                                                                AS activations,
+--     NULL                                                                                AS activations_goal,
+--     NULL                                                                                AS free_signups,
+--     NULL                                                                                AS new_logo_deals,
+--     SUM(new_logos_daily_allocated_target)                                               AS new_logo_target,
+--     SUM(new_logos_quarter_to_date_allocated_target)                                     AS new_logo_target_qtd,
+--     SUM(new_logos_year_to_date_allocated_target)                                        AS new_logo_target_ytd
+--   FROM fo_targets_scaffold
+--   INNER JOIN dim_date 
+--   --PROD.common.dim_date AS dim_date
+--     ON dim_date.date_actual = fo_targets_scaffold.date_actual
+--   WHERE fo_targets_scaffold.DATE_ACTUAL > '2025-02-01'
+--   GROUP BY ALL
 
-),
+-- ),
 
 closed_won_opps AS (
 
@@ -327,91 +327,91 @@ closed_won_opps AS (
 
 ),
 
-/*
-Web Direct target data section
-*/
+-- /*
+-- Web Direct target data section
+-- */
 
-prep_date AS (
+-- prep_date AS (
 
-  SELECT *
-  FROM prep_date
-  -- PROD.common_prep.prep_date
+--   SELECT *
+--   FROM prep_date
+--   -- PROD.common_prep.prep_date
 
-),
+-- ),
 
-rpt_wd_targets_daily AS (
+-- rpt_wd_targets_daily AS (
 
-  SELECT *
-  FROM rpt_wd_targets_daily
-  --PROD.restricted_safe_common_mart_sales.rpt_wd_targets_daily
+--   SELECT *
+--   FROM rpt_wd_targets_daily
+--   --PROD.restricted_safe_common_mart_sales.rpt_wd_targets_daily
 
-),
+-- ),
 
-closed_won_wd_targets_prep AS (
+-- closed_won_wd_targets_prep AS (
 
-  SELECT
-    targets_daily_year.target_date,
-    prep_date.first_day_of_month                                                        AS month_year,
-    prep_date.fiscal_quarter_name_fy,
-    targets_daily_year.FISCAL_YEAR,
-    TRUE                                                                                AS is_mid_market_plus,
-    IFF(geo = 'SMB', TRUE, FALSE)                                                       AS smb_flag,
-    'Web Direct Generated'                                                              AS sales_qualified_source_name,
-    'Web Direct'                                                                        AS web_direct_or_sales_assisted,
-    geo                                                                                 AS role_level_1,
-    SUM(daily_allocated_target)                                                         AS new_logo_target,
-    SUM(qtd_new_logo_target)                                                            AS qtd_new_logo_target,
-    SUM(ytd_new_logo_target)                                                            AS ytd_new_logo_target
-  FROM rpt_wd_targets_daily AS targets_daily_year
-  INNER JOIN prep_date
-  -- PROD.common_prep.prep_date AS prep_date
-    ON targets_daily_year.target_date = prep_date.DATE_ACTUAL
-  GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+--   SELECT
+--     targets_daily_year.target_date,
+--     prep_date.first_day_of_month                                                        AS month_year,
+--     prep_date.fiscal_quarter_name_fy,
+--     targets_daily_year.FISCAL_YEAR,
+--     TRUE                                                                                AS is_mid_market_plus,
+--     IFF(geo = 'SMB', TRUE, FALSE)                                                       AS smb_flag,
+--     'Web Direct Generated'                                                              AS sales_qualified_source_name,
+--     'Web Direct'                                                                        AS web_direct_or_sales_assisted,
+--     geo                                                                                 AS role_level_1,
+--     SUM(daily_allocated_target)                                                         AS new_logo_target,
+--     SUM(qtd_new_logo_target)                                                            AS qtd_new_logo_target,
+--     SUM(ytd_new_logo_target)                                                            AS ytd_new_logo_target
+--   FROM rpt_wd_targets_daily AS targets_daily_year
+--   INNER JOIN prep_date
+--   -- PROD.common_prep.prep_date AS prep_date
+--     ON targets_daily_year.target_date = prep_date.DATE_ACTUAL
+--   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
 
-),
+-- ),
 
-closed_won_wd_targets AS (
+-- closed_won_wd_targets AS (
 
-  SELECT
-    targets_daily_year.target_date                                                      AS date_actual,
-    month_year,
-    fiscal_quarter_name_fy,
-    targets_daily_year.FISCAL_YEAR,
-    NULL                                                                                AS signup_month,
-    NULL                                                                                AS signup_fiscal_quarter,
-    NULL                                                                                AS trial_mature_month,
-    NULL                                                                                AS trial_mature_fiscal_quarter,
-    is_mid_market_plus,
-    smb_flag,
-    sales_qualified_source_name,
-    web_direct_or_sales_assisted,
-    role_level_1,
-    NULL                                                                                AS delivery_type,
-    NULL                                                                                AS trials,
-    NULL                                                                                AS trial_goal,
-    NULL                                                                                AS valuable_trials,
-    NULL                                                                                AS valuable_trials_goal,
-    NULL                                                                                AS paying_signup_from_trial,
-    NULL                                                                                AS activations,
-    NULL                                                                                AS activations_goal,
-    NULL                                                                                AS free_signups,
-    NULL                                                                                AS new_logo_deals,
-    new_logo_target,
-    SUM(COALESCE(new_logo_target, 0)) OVER (
-      PARTITION BY fiscal_quarter_name_fy,
-                   role_level_1,
-                   sales_qualified_source_name
-      ORDER BY target_date
-      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)                                 AS qtd_new_logo_target,
-    SUM(COALESCE(targets_daily_year.new_logo_target, 0)) OVER (
-      PARTITION BY targets_daily_year.FISCAL_YEAR,
-                   role_level_1,
-                   sales_qualified_source_name
-      ORDER BY target_date
-      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)                                 AS ytd_new_logo_target
-  FROM closed_won_wd_targets_prep AS targets_daily_year
+--   SELECT
+--     targets_daily_year.target_date                                                      AS date_actual,
+--     month_year,
+--     fiscal_quarter_name_fy,
+--     targets_daily_year.FISCAL_YEAR,
+--     NULL                                                                                AS signup_month,
+--     NULL                                                                                AS signup_fiscal_quarter,
+--     NULL                                                                                AS trial_mature_month,
+--     NULL                                                                                AS trial_mature_fiscal_quarter,
+--     is_mid_market_plus,
+--     smb_flag,
+--     sales_qualified_source_name,
+--     web_direct_or_sales_assisted,
+--     role_level_1,
+--     NULL                                                                                AS delivery_type,
+--     NULL                                                                                AS trials,
+--     NULL                                                                                AS trial_goal,
+--     NULL                                                                                AS valuable_trials,
+--     NULL                                                                                AS valuable_trials_goal,
+--     NULL                                                                                AS paying_signup_from_trial,
+--     NULL                                                                                AS activations,
+--     NULL                                                                                AS activations_goal,
+--     NULL                                                                                AS free_signups,
+--     NULL                                                                                AS new_logo_deals,
+--     new_logo_target,
+--     SUM(COALESCE(new_logo_target, 0)) OVER (
+--       PARTITION BY fiscal_quarter_name_fy,
+--                    role_level_1,
+--                    sales_qualified_source_name
+--       ORDER BY target_date
+--       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)                                 AS qtd_new_logo_target,
+--     SUM(COALESCE(targets_daily_year.new_logo_target, 0)) OVER (
+--       PARTITION BY targets_daily_year.FISCAL_YEAR,
+--                    role_level_1,
+--                    sales_qualified_source_name
+--       ORDER BY target_date
+--       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)                                 AS ytd_new_logo_target
+--   FROM closed_won_wd_targets_prep AS targets_daily_year
 
-),
+-- ),
 
 ending_union AS (
 
@@ -489,9 +489,9 @@ final AS (
     ending_union.activations_goal,
     ending_union.free_signups,
     ending_union.new_logo_deals,
-    ending_union.new_logo_target,
-    ending_union.new_logo_target_qtd,
-    ending_union.new_logo_target_ytd
+    -- ending_union.new_logo_target,
+    -- ending_union.new_logo_target_qtd,
+    -- ending_union.new_logo_target_ytd
   FROM ending_union
   LEFT JOIN dim_date
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
