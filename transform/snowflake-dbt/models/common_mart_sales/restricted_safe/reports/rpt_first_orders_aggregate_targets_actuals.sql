@@ -49,6 +49,8 @@ fo_targets AS (
     SUM(new_logos_quarterly_allocated_target)                      AS new_logos_quarterly_allocated_target,
     SUM(new_logos_yearly_allocated_target)                         AS new_logos_yearly_allocated_target,
     SUM(new_logos_quarter_to_date_allocated_target)                AS new_logos_quarter_to_date_allocated_target,
+    SUM(new_logos_monthly_allocated_target)                        AS new_logos_monthly_allocated_target,
+    SUM(new_logos_month_to_date_allocated_target)                  AS new_logos_month_to_date_allocated_target,
     SUM(new_logos_year_to_date_allocated_target)                   AS new_logos_year_to_date_allocated_target,
     SUM(saos_daily_allocated_target)                               AS saos_daily_allocated_target,
     SUM(saos_quarterly_allocated_target)                           AS saos_quarterly_allocated_target,
