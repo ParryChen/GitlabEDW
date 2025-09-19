@@ -36,6 +36,7 @@ discount_prep_step_1 AS (
 
   SELECT
     dim_charge.rate_plan_charge_description,
+    dim_charge.rate_plan_charge_name,
     fct_charge.list_price,
     fct_charge.extended_list_price,
     CASE
@@ -149,6 +150,7 @@ discount_prep_step_2 AS (
     dim_date.first_day_of_month,
     discount_prep_step_1.invoice_date,
     discount_prep_step_1.rate_plan_charge_description,
+    discount_prep_step_1.rate_plan_charge_name,
     discount_prep_step_1.invoice_number,
     discount_prep_step_1.invoice_item_id,
     discount_prep_step_1.product_name,
@@ -162,6 +164,7 @@ discount_prep_step_2 AS (
     discount_prep_step_1.billing_period,
     discount_prep_step_1.specific_billing_period,
     discount_prep_step_1.dim_subscription_id,
+    discount_prep_step_1.dim_product_detail_id,
     discount_prep_step_1.subscription_name,
     discount_prep_step_1.term_start_date,
     discount_prep_step_1.term_end_date,
@@ -309,6 +312,7 @@ discount_prep_step_4 AS (
     product_delivery_type,
     product_tier_name,
     rate_plan_charge_description,
+    rate_plan_charge_name,
     CASE
       WHEN deal_path_name IS NULL OR deal_path_name = 'Other'
         THEN 'Direct'
@@ -432,5 +436,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-09-02"
+updated_date="2025-09-18"
 ) }}
