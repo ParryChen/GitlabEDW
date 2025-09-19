@@ -9,12 +9,21 @@ and closed won deals for marketing and sales analysis
     ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
     ('dim_date', 'dim_date'),
-    -- ('targets', 'fct_sales_funnel_target_pivoted'),
-    ('user', 'dim_crm_user_hierarchy')--,
-    -- ('scaffold', 'rpt_gtm_scaffold'),
-    -- ('prep_date', 'prep_date'),
-    -- ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
+    ('user', 'dim_crm_user_hierarchy')
 ]) }},
+
+-- {{ simple_cte([
+--     ('mart_crm_opportunity', 'mart_crm_opportunity'),
+--     ('person', 'mart_crm_person'),
+--     ('member', 'sfdc_campaign_member'),
+--     ('onboarding', 'rpt_namespace_onboarding'),
+--     ('dim_date', 'dim_date'),
+--     -- ('targets', 'fct_sales_funnel_target_pivoted'),
+--     ('user', 'dim_crm_user_hierarchy')
+--     -- ('scaffold', 'rpt_gtm_scaffold'),
+--     -- ('prep_date', 'prep_date'),
+--     -- ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
+-- ]) }},
 
 opportunity_mapper AS (
 
