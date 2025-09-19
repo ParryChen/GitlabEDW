@@ -350,7 +350,7 @@ install_fusion:
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     #- make prepare-dbtf
     #- curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
-    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0-preview.11
+    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --version 2.0.0-preview.21
     - cat /root/.bashrc
     - export PATH="$PATH:/root/.local/bin"
     - alias dbtf=/root/.local/bin/dbt
@@ -367,7 +367,7 @@ parse_db:
   stage: 🛠 dbt Misc
   script:
     - set +e
-    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --version 2.0.0-preview.11 --to /usr/local/bin
+    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --version 2.0.0-preview.21 --to /usr/local/bin
     - /usr/local/bin/dbt compile --profiles-dir profile --target ci --defer --state reference_state
 
 # ======
