@@ -7,7 +7,7 @@
     "materialized": "incremental",
     "unique_key": "dim_package_sk",
     "on_schema_change": "sync_all_columns",
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_package_sk', not_null_test_cols = []) }}"
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_package_sk', not_null_test_cols = []) }}"
     })
 }}
 
