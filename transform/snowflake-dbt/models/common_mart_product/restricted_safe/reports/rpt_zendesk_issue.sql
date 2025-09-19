@@ -9,7 +9,7 @@ with zendesk_data AS (
       date(fct_support_ticket.created_at) as created_at_date,
       fct_support_ticket.is_engineering_involved,
       fct_support_ticket.requester_wait_time_hours,
-      fct_support_ticket.time_to_last_resolution_minutes,--not sure what this field pulls, but assuming its better than 'first resolution', will sync w Dante on this 
+      fct_support_ticket.time_to_last_resolution_minutes,--not sure what this field pulls, but assuming its better than 'first resolution'
       fct_support_ticket.customer_wait_time_ratio_last_resolution,--same for this field 
       dim_support_ticket.gitlab_issue_or_merge_request,
       dim_support_ticket.gitlab_issue as gitlab_issue_url
@@ -22,25 +22,27 @@ with zendesk_data AS (
 
 issue_data AS (
   SELECT
-    rpt_user_request_issue_epic.issue_id,
-    rpt_user_request_issue_epic.issue_epic_title,
-    rpt_user_request_issue_epic.issue_epic_url,
-    rpt_user_request_issue_epic.issue_status,
-    rpt_user_request_issue_epic.issue_epic_type,
-    rpt_user_request_issue_epic.milestone_title,
-    rpt_user_request_issue_epic.product_group,
-    rpt_user_request_issue_epic.product_stage,
-    rpt_user_request_issue_epic.product_category,
+  --M: Updated the data source & removed the repetitive issue_url field, since we already have issue_epic_url :)
+    mart_user_request.issue_id,
+    mart_user_request.issue_epic_title,
+    mart_user_request.issue_epic_url,
+    mart_user_request.issue_status,
+    mart_user_request.issue_epic_type,
+    mart_user_request.milestone_title,
+    mart_user_request.product_group,
+    mart_user_request.product_stage,
+    mart_user_request.product_category,
     rpt_user_request_issue_epic.zendesk_ticket_id_array,
-    rpt_user_request_issue_epic.upvote_count,
+    mart_user_request.upvote_count,
     dim_issue.severity,
     dim_issue.priority,
-    dim_issue.issue_url,
-    rpt_user_request_issue_epic.issue_epic_created_at,
-    rpt_user_request_issue_epic.issue_epic_closed_at
-  FROM prod.common.dim_issue
+    mart_user_request.issue_epic_created_at,
+    mart_user_request.issue_epic_closed_at
+  FROM prod.restricted_safe_common_mart_product.mart_user_request
   LEFT JOIN prod.restricted_safe_common_mart_product.rpt_user_request_issue_epic
-  ON dim_issue.issue_id = rpt_user_request_issue_epic.issue_id
+  ON mart_user_request.issue_id = rpt_user_request_issue_epic.issue_id 
+  LEFT JOIN prod.common.dim_issue
+  ON rpt_user_request_issue_epic.issue_id = dim_issue.issue_id
   -- M: dim_issue seems to only display 'Has Plan' issues, the lineage is from prep_issue
 ),
 
@@ -73,7 +75,6 @@ joined AS (
     issue_data.upvote_count,
     issue_data.severity,
     issue_data.priority,
-    issue_data.issue_url,
     issue_data.issue_epic_created_at,
     issue_data.issue_epic_closed_at,
     
@@ -88,7 +89,7 @@ joined AS (
     -- flags usually start with `is` `is_solved_last_week`
   FROM zendesk_data
   LEFT JOIN issue_data
-    ON zendesk_data.gitlab_issue_url = issue_data.issue_url -- M: switch with the URL field
+    ON zendesk_data.gitlab_issue_url = issue_data.issue_epic_url -- M: switch with the URL field
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON zendesk_data.solved_at_date = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
@@ -123,7 +124,6 @@ created_at_cte AS (
        upvote_count,
        severity,
        priority,
-       issue_url,
        issue_epic_created_at,
        issue_epic_closed_at,
        days_open,
@@ -159,7 +159,6 @@ solved_at_cte AS (
        upvote_count,
        severity,
        priority,
-       issue_url,
        issue_epic_created_at,
        issue_epic_closed_at,
        days_open,
