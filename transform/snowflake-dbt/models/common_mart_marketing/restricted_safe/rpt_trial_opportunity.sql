@@ -184,17 +184,6 @@ WITH opportunity_mapper AS (
     ON dim_date.date_actual = scaffold.date_actual
 )
 
--- , days_in_quarter as (
---   SELECT fiscal_quarter_name_fy, COUNT(DISTINCT date_day) as total_days_in_quarter
---   FROM prod.common.dim_date
---   GROUP BY 1
---     )
-
-, days_in_month as (
-  SELECT first_day_of_month, DAYS_IN_MONTH_COUNT as days_in_month
-  FROM prod.common.dim_date
-    )
-
 -- begin union ctes
 , closed_won_targets as (
 
@@ -289,58 +278,38 @@ WITH opportunity_mapper AS (
   GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
     )
 
-   , targets_fq as
-    (select
-      geo
-      ,first_day_of_fiscal_year
-      ,FISCAL_QUARTER_NAME_FY
-      ,FIRST_DAY_OF_FISCAL_QUARTER
-      , SUM(target) as booked_target_fq
-    from prod.legacy.sheetload_static_targets_web_direct_fy26 targets
-    left join prod.COMMON.DIM_DATE
-    on targets.fiscal_quarter_start_date = dim_date.DATE_ACTUAL
-    group by 1,2,3,4)
-
-
 , prep_date AS (
 
     SELECT *
     FROM "PROD".common_prep.prep_date)
 
-, targets_daily_year AS (
+, rpt_wd_targets_daily AS (
 
-    SELECT
-      prep_date.fiscal_year,
-      prep_date.date_day                                                                AS target_date,
-      prep_date.date_id                                                                 AS target_date_id,
-      DATEADD('day', 1, target_date)                                                    AS report_target_date,
-      geo,
-      booked_target_fq / prep_date.DAYS_IN_FISCAL_QUARTER_COUNT                         AS daily_allocated_target_quarter -- daily allocated target split across the year
-      from targets_fq
-      INNER JOIN prep_date
-        ON targets_fq.first_day_of_fiscal_quarter = prep_date.FIRST_DAY_OF_FISCAL_quarter
-      )
+SELECT *
+FROM prod.restricted_safe_common_mart_sales.rpt_wd_targets_daily --TODO: ADDING WD
+
+)
 
 , closed_won_wd_targets_prep as (
   SELECT
 
     targets_daily_year.target_date,
-    prep_date.first_day_of_week,
+--     prep_date.first_day_of_week,
     prep_date.first_day_of_month        as month_year,
     prep_date.fiscal_quarter_name_fy,
     targets_daily_year.FISCAL_YEAR,
     true                                as is_mid_market_plus,
-    IFF(geo = 'SMB', TRUE, FALSE)       as smb_flag,
+    IFF(report_geo_adjusted = 'BASE', TRUE, FALSE)       as smb_flag,
     'Web Direct Generated'              as sales_qualified_source_name,
     'Web Direct'                        as web_direct_or_sales_assisted,
-    geo                                 as role_level_1,
-    SUM(daily_allocated_target_quarter) AS new_logo_target
-    from targets_daily_year
+    report_geo_adjusted                 as role_level_1,
+    SUM(daily_allocated_target)         AS new_logo_target,
+    SUM(qtd_new_logo_target)            AS qtd_new_logo_target,
+    SUM(ytd_new_logo_target)            AS ytd_new_logo_target
+    from rpt_wd_targets_daily as targets_daily_year
     INNER JOIN "PROD".common_prep.prep_date
       ON targets_daily_year.target_date = prep_date.DATE_ACTUAL
-    join days_in_month
-      on prep_date.first_day_of_month = days_in_month.first_day_of_month
-    GROUP BY 1,2,3,4,5,6,7,8,9,10
+    GROUP BY 1,2,3,4,5,6,7,8,9
     )
 
 , closed_won_wd_targets as (
