@@ -208,7 +208,7 @@
     ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE  
     mart_crm_touchpoint.bizible_touchpoint_date >= {{ min_date }} OR 
-    mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
+    mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_date >= {{ min_date }}
 
   UNION ALL
 
@@ -299,7 +299,7 @@
   LEFT JOIN dim_crm_user campaign_owner_manager
     ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
-    AND mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
+    AND mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_date >= {{ min_date }}
 )
 
 , person_touchpoint_combined AS (
