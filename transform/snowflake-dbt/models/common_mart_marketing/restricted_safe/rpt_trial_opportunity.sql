@@ -120,7 +120,7 @@ dedup AS (
     MAX(prep_unify.WEB_DIRECT_OR_SALES_ASSISTED)                                        AS web_direct_or_sales_assisted,
     prep_unify.report_role_level_1,
     MAX(prep_unify.new_logo_count)                                                      AS new_logo_count,
-    MAX(prep_unify.namespace_contains_valuable_signup)                                  AS namepsace_contains_valuable_signup,
+    MAX(prep_unify.namespace_contains_valuable_signup)                                  AS namespace_contains_valuable_signup,
     MAX(prep_unify.has_team_activation)                                                 AS has_team_activation,
     MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END)                             AS Trialed,
     prep_unify.delivery_type
@@ -150,7 +150,7 @@ trial_data AS (
     COUNT(DISTINCT IFF(Trialed = 1, dedup.identifier_to_aggregate, NULL))              AS trials,
     NULL                                                                                AS trial_goal,
     COUNT(DISTINCT 
-      IFF(Trialed = 1 AND dedup.namepsace_contains_valuable_signup = TRUE, 
+      IFF(Trialed = 1 AND dedup.namespace_contains_valuable_signup = TRUE, 
           identifier_to_aggregate, NULL))                                               AS valuable_trials,
     NULL                                                                                AS valuable_trials_goal,
     NULL                                                                                AS paying_signup_from_trial,
@@ -478,7 +478,7 @@ final AS (
     CASE 
       WHEN ending_union.is_mid_market_plus = FALSE
         AND ending_union.role_level_1 = 'SMB' THEN TRUE
-        ELSE FALSE END                                                                    AS base_flag
+        ELSE FALSE END                                                                    AS base_flag,
     ending_union.delivery_type,
     ending_union.trials,
     ending_union.trial_goal,
@@ -493,7 +493,7 @@ final AS (
     ending_union.new_logo_target_qtd,
     ending_union.new_logo_target_ytd
   FROM ending_union
-  LEFT JOIN PROD.common.DIM_DATE AS dim_date
+  LEFT JOIN dim_date
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
   WHERE MONTH_YEAR < '2026-03-01'
   ORDER BY DATE_ACTUAL
