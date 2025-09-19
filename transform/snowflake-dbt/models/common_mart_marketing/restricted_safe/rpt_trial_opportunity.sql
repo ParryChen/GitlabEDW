@@ -6,7 +6,7 @@ and closed won deals for marketing and sales analysis
 {{ simple_cte([
     ('opportunity', 'mart_crm_opportunity'),
     ('person', 'mart_crm_person'),
-    ('member', 'legacy.sfdc_campaign_member'),
+    ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
     ('dim_date', 'dim_date'),
     ('targets', 'fct_sales_funnel_target_pivoted'),
@@ -46,7 +46,7 @@ sm_trials_prep AS (
   FROM member
   -- PROD.legacy.sfdc_campaign_member AS member
   LEFT JOIN person
-  PROD.common_mart_marketing.mart_crm_person AS person
+  -- PROD.common_mart_marketing.mart_crm_person AS person
     ON person.sfdc_record_id::VARCHAR = member.lead_or_contact_id::VARCHAR
   WHERE member.campaign_id = '70161000000VwZbAAK'
   GROUP BY 1, 2, 3
@@ -71,8 +71,8 @@ dotcom_prep AS (
       ELSE 'Free' 
     END                                                                                 AS source_type,
     '.com'                                                                              AS delivery_type
-  FROM -- onboarding
-  PROD.common_mart_product.rpt_namespace_onboarding AS onboarding
+  FROM onboarding
+  -- PROD.common_mart_product.rpt_namespace_onboarding AS onboarding
 
 ),
 
