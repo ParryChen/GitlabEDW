@@ -157,10 +157,10 @@ trial_data AS (
     COUNT(DISTINCT IFF(has_team_activation = TRUE, dedup.identifier_to_aggregate, NULL)) AS activations,
     NULL                                                                                AS activations_goal,
     COUNT(DISTINCT IFF(Trialed = 0, dedup.identifier_to_aggregate, NULL))              AS free_signups,
-    NULL                                                                                AS new_logo_deals,
-    NULL                                                                                AS new_logo_target,
-    NULL                                                                                AS new_logo_target_qtd,
-    NULL                                                                                AS new_logo_target_ytd
+    NULL                                                                                AS new_logo_deals--,
+    -- NULL                                                                                AS new_logo_target,
+    -- NULL                                                                                AS new_logo_target_qtd,
+    -- NULL                                                                                AS new_logo_target_ytd
   FROM dedup
   INNER JOIN dim_date
   --PROD.common.dim_date AS dim_date
@@ -311,10 +311,10 @@ closed_won_opps AS (
     NULL                                                                                AS activations,
     NULL                                                                                AS activations_goal,
     NULL                                                                                AS free_signups,
-    SUM(new_logo_count)                                                                 AS new_logo_deals,
-    NULL                                                                                AS new_logo_target,
-    NULL                                                                                AS new_logo_target_qtd,
-    NULL                                                                                AS new_logo_target_ytd
+    SUM(new_logo_count)                                                                 AS new_logo_deals--,
+    -- NULL                                                                                AS new_logo_target,
+    -- NULL                                                                                AS new_logo_target_qtd,
+    -- NULL                                                                                AS new_logo_target_ytd
   FROM mart_crm_opportunity
   -- PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS mart_crm_opportunity
   JOIN dim_date
@@ -418,19 +418,20 @@ ending_union AS (
   SELECT *
   FROM closed_won_opps
 
-  UNION ALL
+  -- UNION ALL
 
-  SELECT *
-  FROM closed_won_targets
-
-  UNION ALL
-
-  SELECT *
-  FROM closed_won_wd_targets
-
-  -- UNION ALL -- Trial Data CTE has a lot more columns, need to add
   -- SELECT *
-  -- FROM trial_data 
+  -- FROM closed_won_targets
+
+  -- UNION ALL
+
+  -- SELECT *
+  -- FROM closed_won_wd_targets
+
+  UNION ALL
+
+  SELECT *
+  FROM trial_data 
 
 ),
 
