@@ -12,7 +12,7 @@ and closed won deals for marketing and sales analysis
     ('targets', 'fct_sales_funnel_target_pivoted'),
     ('user', 'dim_crm_user_hierarchy'),
     ('scaffold', 'rpt_gtm_scaffold'),
-    ('prep_date', 'common_prep.prep_date'),
+    ('prep_date', 'prep_date'),
     ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
 ]) }},
 
