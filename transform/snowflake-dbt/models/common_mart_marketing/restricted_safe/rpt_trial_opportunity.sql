@@ -4,7 +4,7 @@ and closed won deals for marketing and sales analysis
 */
 
 {{ simple_cte([
-    ('opportunity', 'mart_crm_opportunity'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('person', 'mart_crm_person'),
     ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
@@ -19,7 +19,7 @@ and closed won deals for marketing and sales analysis
 opportunity_mapper AS (
 
   SELECT
-    opportunity.dim_crm_account_id,
+    mart_crm_opportunity.dim_crm_account_id,
     person.sfdc_record_id,
     subscription_start_date,
     is_mid_market_plus,
@@ -27,13 +27,13 @@ opportunity_mapper AS (
     sales_qualified_source_name,
     IFF(SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated', TRUE, FALSE) AS web_direct_or_sales_assisted,
     REPORT_ROLE_LEVEL_1,
-    opportunity.is_new_logo_first_order,
-    opportunity.new_logo_count
-  FROM opportunity
+    mart_crm_opportunity.is_new_logo_first_order,
+    mart_crm_opportunity.new_logo_count
+  FROM mart_crm_opportunity
   --PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS opportunity
   LEFT JOIN person
   --PROD.common_mart_marketing.mart_crm_person AS person
-    ON person.dim_crm_account_id = opportunity.dim_crm_account_id
+    ON person.dim_crm_account_id = mart_crm_opportunity.dim_crm_account_id
 
 ),
 
@@ -134,7 +134,6 @@ trial_data AS (
 
   SELECT
     dim_date.date_day                                                                   AS date_actual,
-    dim_date.first_day_of_week,
     dim_date.last_day_of_month                                                          AS month_year,
     dim_date.fiscal_quarter_name_fy,
     dim_date.fiscal_year,
@@ -208,7 +207,6 @@ fo_targets_scaffold AS (
     scaffold.fiscal_quarter_name_fy,
     scaffold.fiscal_year,
     scaffold.first_day_of_month,
-    dim_date.first_day_of_week,
     scaffold.crm_user_role_level_1,
     scaffold.crm_user_role_level_2,
     scaffold.sales_qualified_source_name,
@@ -239,7 +237,6 @@ closed_won_targets AS (
 
   SELECT
     fo_targets_scaffold.date_actual,
-    fo_targets_scaffold.first_day_of_week,
     fo_targets_scaffold.first_day_of_month                                              AS month_year,
     fo_targets_scaffold.fiscal_quarter_name_fy                                          AS fiscal_quarter_name,
     fo_targets_scaffold.fiscal_year,
@@ -290,7 +287,6 @@ closed_won_opps AS (
 
   SELECT
     date_actual,
-    first_day_of_week,
     close_month                                                                         AS month_year,
     close_fiscal_quarter_name                                                           AS fiscal_quarter_name,
     close_fiscal_year                                                                   AS fiscal_year,
@@ -378,7 +374,6 @@ closed_won_wd_targets AS (
 
   SELECT
     targets_daily_year.target_date                                                      AS date_actual,
-    first_day_of_week,
     month_year,
     fiscal_quarter_name_fy,
     targets_daily_year.FISCAL_YEAR,
@@ -443,7 +438,6 @@ final AS (
 
   SELECT
     ending_union.date_actual,
-    ending_union.first_day_of_week,
     ending_union.month_year                                                             AS first_day_of_month,
     ending_union.fiscal_quarter_name,
     ending_union.fiscal_year,
@@ -458,7 +452,6 @@ final AS (
     dim_date.CURRENT_FIRST_DAY_OF_MONTH,
     dim_date.CURRENT_DAY_OF_FISCAL_YEAR,
     dim_date.current_day_of_month,
-    dim_date.current_first_day_of_week,
     IFF(DATEDIFF('day', dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6,
         dim_date.first_day_of_fiscal_quarter, 
         dim_date.first_day_of_week)                                                     AS first_day_of_week_modified,
