@@ -376,10 +376,12 @@ FROM prod.restricted_safe_common_mart_sales.rpt_wd_targets_daily --TODO: ADDING 
   *
   from
   closed_won_wd_targets
-    UNION ALL 
-    SELECT
-    *
-    FROM data 
+   
+  -- UNION ALL -- Trial Data CTE has a lot more columns
+    
+  -- SELECT
+  -- *
+  -- FROM trial_data 
 )
 
 SELECT
@@ -435,5 +437,4 @@ FROM ending_union
 LEFT JOIN prod.common.DIM_DATE
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
 WHERE MONTH_YEAR < ' 2026-03-01'
-AND FISCAL_QUARTER_NAME_FY = 'FY26-Q2'
 ORDER BY DATE_ACTUAL
