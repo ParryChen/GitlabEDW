@@ -61,10 +61,7 @@ with prep_date AS (
         scaffold.fiscal_quarter_name_fy
          ,scaffold.target_date
          ,prep_date.day_of_fiscal_quarter
-         ,case when scaffold.geo = 'SMB' then 'BASE'
-               else scaffold.geo end
-          as report_geo_adjusted
-
+         ,scaffold.geo
          , targets_daily_quarter.daily_allocated_target
          ,targets_fy.booked_target_fy
          ,targets_fq.booked_target_fq
@@ -102,7 +99,7 @@ SELECT
     final.fiscal_quarter_name_fy,
     final.target_date, 
     final.day_of_fiscal_quarter,
-    final.report_geo_adjusted,
+    final.geo,
     final.daily_allocated_target,
     final.booked_target_fy,
     final.booked_target_fq,
