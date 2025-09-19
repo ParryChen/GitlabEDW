@@ -1,7 +1,6 @@
 version: 2
 
 models:
-  
   - name: rpt_base_prospects
     description: A report that enables year on year segmentation of base prospect accounts.
     columns:
@@ -9,7 +8,7 @@ models:
         data_tests:
           - not_null
           - unique
-  
+
   - name: rpt_delta_arr_parent_month_8th_calendar_day
     description: '{{ doc("rpt_delta_arr_parent_month_8th_calendar_day") }}'
 
@@ -23,7 +22,7 @@ models:
         data_tests:
           - not_null
           - unique
-    
+
   - name: rpt_crm_opportunity_renewal
     description: '{{ doc("rpt_crm_opportunity_renewal") }}'
 
@@ -40,8 +39,8 @@ models:
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
 
   - name: rpt_stage_progression
-    description: '{{ doc("rpt_stage_progression") }}' 
-    columns: 
+    description: '{{ doc("rpt_stage_progression") }}'
+    columns:
       - name: dim_crm_opportunity_id
         data_tests:
           - not_null
@@ -58,11 +57,9 @@ models:
           - not_null
           - unique
       - name: future_quarters_current_date_normalised_180_days
-        description:
-          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in a future quarter, facilitating current day selection in future quarters in Tableau.
+        description: The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in a future quarter, facilitating current day selection in future quarters in Tableau.
       - name: most_recent_snapshot_date_normalised_180_days
-        description:
-          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in current quarter, facilitating current day selection in current and past quarters in Tableau.
+        description: The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in current quarter, facilitating current day selection in current and past quarters in Tableau.
 
   - name: rpt_pipeline_coverage_daily
     description: '{{ doc("rpt_pipeline_coverage_daily") }}'
@@ -75,36 +72,36 @@ models:
   - name: rpt_sales_clari_net_arr_forecast
     description: '{{ doc("rpt_sales_clari_net_arr_forecast") }}'
     columns:
-    - name: forecast_id
-      description: "Descriptive identifier type for each forecast entry. These are non-unique, being one of new_newlogo_tab1, net_arr_ps_summary or net_arr "
-      data_tests:
-        - not_null
-    - name: user_full_name
-      description: "Full name of the user who created the forecast"
-    - name: user_email
-      description: "Email address of the user who created the forecast"
-    - name: crm_user_id
-      description: "CRM system's unique identifier for the user"
-    - name: sales_team_role
-      description: "User's role within the sales team"
-    - name: parent_role
-      description: "Parent or supervisor role in the sales hierarchy"
-    - name: fiscal_quarter
-      description: "Fiscal quarter the forecast applies to"
-    - name: field_name
-      description: "Name of the forecast field being populated"
-    - name: week_number
-      description: "Sequential week number within the fiscal period"
-    - name: week_start_date
-      description: "Start date of the forecast week"
-    - name: week_end_date
-      description: "End date of the forecast week"
-    - name: field_type
-      description: "Type classification of the forecast field"
-    - name: forecast_value
-      description: "Numerical value of the forecast"
-    - name: is_updated
-      description: "Boolean indicating if forecast has been updated"
+      - name: forecast_id
+        description: "Descriptive identifier type for each forecast entry. These are non-unique, being one of new_newlogo_tab1, net_arr_ps_summary or net_arr "
+        data_tests:
+          - not_null
+      - name: user_full_name
+        description: "Full name of the user who created the forecast"
+      - name: user_email
+        description: "Email address of the user who created the forecast"
+      - name: crm_user_id
+        description: "CRM system's unique identifier for the user"
+      - name: sales_team_role
+        description: "User's role within the sales team"
+      - name: parent_role
+        description: "Parent or supervisor role in the sales hierarchy"
+      - name: fiscal_quarter
+        description: "Fiscal quarter the forecast applies to"
+      - name: field_name
+        description: "Name of the forecast field being populated"
+      - name: week_number
+        description: "Sequential week number within the fiscal period"
+      - name: week_start_date
+        description: "Start date of the forecast week"
+      - name: week_end_date
+        description: "End date of the forecast week"
+      - name: field_type
+        description: "Type classification of the forecast field"
+      - name: forecast_value
+        description: "Numerical value of the forecast"
+      - name: is_updated
+        description: "Boolean indicating if forecast has been updated"
 
   - name: rpt_targets_actuals_multi_grain_daily
     description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'
@@ -122,17 +119,18 @@ models:
     description: Reporting model that combines live results for current quarter pipeline, with the third business day snapshot following the completed quarter for completed quarter results. This model serves as a baseline for marketing reporting and aligns with Sales Analytics pipeline and bookings methodology.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_opportunity_id
-            - pipeline_created_date
+          arguments:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - pipeline_created_date
 
   - name: rpt_first_orders_aggregate_targets_actuals
     description: This model is an aggregated look at First Order Targets and Actuals, filtered to 'Mid-Market Plus' as that is what we are looking at when talking about first orders.
     data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - date_actual
-          - dim_crm_current_account_set_hierarchy_sk
-          - dim_sales_qualified_source_id
-          - dim_order_type_id
-
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - date_actual
+              - dim_crm_current_account_set_hierarchy_sk
+              - dim_sales_qualified_source_id
+              - dim_order_type_id

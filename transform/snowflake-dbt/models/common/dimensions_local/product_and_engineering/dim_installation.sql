@@ -1,5 +1,5 @@
 {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}",
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}",
     "tags":["mnpi_exception"]
 }) }}
 

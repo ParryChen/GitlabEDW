@@ -4,7 +4,6 @@ sources:
   - name: google_analytics_4_bigquery
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: google_analytics_4_bigquery
-    loaded_at_field: uploaded_at
     loader: Airflow, Google Ananlytics 4
     description: Google Ananlytics 4 Data from Bigquery [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/19489)
 
@@ -24,7 +23,7 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', -2),'YYYYMMDD')
-       
+
       - name: pseudonymous_users
         description: "Google Ananlytics 4 pseudonymous_users table"
         external:
@@ -46,3 +45,5 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', -2),'YYYYMMDD')
+    config:
+      loaded_at_field: uploaded_at

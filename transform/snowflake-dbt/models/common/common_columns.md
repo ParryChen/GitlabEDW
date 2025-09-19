@@ -1813,7 +1813,6 @@ Note:
 
 {% enddocs %}
 
-{% enddocs %}
 
 {% docs clean_event_label %}
 
@@ -10214,7 +10213,6 @@ Source taken from page url
 
 {% enddocs %}
 
-{% enddocs %}
 
 {% docs prefix_length %}
 

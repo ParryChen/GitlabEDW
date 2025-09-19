@@ -19,16 +19,19 @@ models:
         description: Returns unknown ID (MD5(-1)) if the `account_id` from `fct_product_usage_wave_1_3_metrics_monthly` is not found in `dim_billing_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: Returns unknown ID (MD5(-1)) if the `dim_crm_account_id` from `dim_billing_account` is not found in `dim_crm_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: subscription_status
         description: Status of the subscription at the time the usage ping was created.
       - name: subscription_start_date
@@ -44,7 +47,8 @@ models:
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: Actual date that the usage ping was created.
       - name: dim_usage_ping_id
@@ -569,32 +573,36 @@ models:
         description: '{{ doc("installation_creation_date") }}'
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
-        
   - name: rpt_gainsight_metrics_monthly_paid_saas
     description: '{{ doc("rpt_gainsight_metrics_monthly_paid_saas") }}'
     columns:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: instance_type
         description: Type of instance (Production/Non-Production)
       - name: subscription_seats
@@ -948,25 +956,30 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "gainsight"]
+        config:
+          tags: ["tdf", "gainsight"]
       - name: instance_type
         description: Type of instance (Production/Non-Production)
       - name: subscription_seats
@@ -1733,10 +1746,11 @@ models:
     description: '{{ doc("mart_ping_namespace_metric_health_score_saas") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reporting_month
-            - dim_subscription_id_original
-            - dim_namespace_id
+          arguments:
+            combination_of_columns:
+              - reporting_month
+              - dim_subscription_id_original
+              - dim_namespace_id
     columns:
       - name: dim_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
@@ -2121,22 +2135,22 @@ models:
         description: The start date of the subscription. This is the start date for any given dim_subscription_id_original
       - name: subscription_name
         description: The name of the subscription as it appears in Zuora
-      - name: dim_subscription_id_original 
-        data_tests: 
+      - name: dim_subscription_id_original
+        data_tests:
           - not_null
         description: Unique identifier of a subscription, does not change when amendments are made to the subscription. This ID will have multiple dim_subscription_id values associated with it for each version of the original subscription
-      - name: dim_subscription_id 
-        data_tests: 
+      - name: dim_subscription_id
+        data_tests:
           - not_null
         description: Unique identifier of a version of a subscription
       - name: ultimate_subscription_flag
         description: This field is a flag that designates if a subscription is an ultimate subscription or not. 1 = Ultimate subscription, 0 = Non-Ultimate subscription
-      - name: delivery_type 
-        data_tests: 
+      - name: delivery_type
+        data_tests:
           - not_null
         description: '{{ doc("product_delivery_type") }}'
-      - name: deployment_type 
-        data_tests: 
+      - name: deployment_type
+        data_tests:
           - not_null
         description: '{{ doc("ping_deployment_type") }}'
       - name: instance_type
@@ -2220,7 +2234,7 @@ models:
       - name: failed_deployments_28_days_event
         description: '{{ doc("failed_deployments_28_days_event_desc") }}'
       - name: completed_deployments_l28d
-        description: The number of deployments completed in the past 28 days (successful_deployments_28_days_event plus failed_deployments_28_days_event). This metric is used to calculate successful_deployments_pct for the CD Use Case Adoption Score. 
+        description: The number of deployments completed in the past 28 days (successful_deployments_28_days_event plus failed_deployments_28_days_event). This metric is used to calculate successful_deployments_pct for the CD Use Case Adoption Score.
       - name: deployments_utilization
         description: The percentage of billable users who have triggered a deployment within the past 28 days (deployments_28_days_user divided by billable_user_count)
       - name: deployments_utilization_score
@@ -2240,7 +2254,7 @@ models:
       - name: successful_deployments_pct_color
         description: The color of the score for successful_deployments_pct either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
       - name: cd_measure_count
-        description: The count of non-null scores for CD metrics (deployments_utilization_score, deployments_per_user_l28d_score, and successful_deployments_pct_score). This field is used as the denominator in cd_score so that all metrics are weighted evenly in the CD Use Case Adoption Score without null scores affecting the weighting 
+        description: The count of non-null scores for CD metrics (deployments_utilization_score, deployments_per_user_l28d_score, and successful_deployments_pct_score). This field is used as the denominator in cd_score so that all metrics are weighted evenly in the CD Use Case Adoption Score without null scores affecting the weighting
       - name: cd_score
         description: The score value (number) for the CD Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on deployments_utilization, deployments_per_user_l28d, and successful_deployments_pct and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
       - name: cd_color
@@ -2283,118 +2297,119 @@ models:
         description: The percentage of billable users creating secure scanners ci builds within the last 28 days (user_unique_users_all_secure_scanners_28_days_user divided billable_user_count)
       - name: secure_scanners_utilization_score
         description: The score value (number) for secure_scanners_utilization that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on secure_scanners_utilization and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: secure_scanners_utilization_color 
+      - name: secure_scanners_utilization_color
         description: The color of the score for secure_scanners_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: average_scans_per_pipeline 
+      - name: average_scans_per_pipeline
         description: The average number of security scans per internal CI pipeline in the past 28 days (sum_of_all_scans_l28d divided by ci_internal_pipelines_28_days_event)
-      - name: average_scans_per_pipeline_score 
+      - name: average_scans_per_pipeline_score
         description: The score value (number) for average_scans_per_pipeline that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on average_scans_per_pipeline and will either be 25, 63, or 88 which reflect red, yellow and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: average_scans_per_pipeline_color 
+      - name: average_scans_per_pipeline_color
         description: The color of the score for average_scans_per_pipeline either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: secret_detection_usage_flag 
+      - name: secret_detection_usage_flag
         description: This field is a flag for if Secret Detection security scans are being used. If secret_detection_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: dependency_scanning_usage_flag 
+      - name: dependency_scanning_usage_flag
         description: This field is a flag for if Dependency Scanning security scans are being used. If dependency_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: container_scanning_usage_flag 
+      - name: container_scanning_usage_flag
         description: This field is a flag for if Container Scanning security scans are being used. If container_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: dast_usage_flag 
+      - name: dast_usage_flag
         description: This field is a flag for if DAST security scans are being used. If dast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: sast_usage_flag 
+      - name: sast_usage_flag
         description: This field is a flag for if SAST security scans are being used. If sast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: coverage_fuzzing_usage_flag 
+      - name: coverage_fuzzing_usage_flag
         description: This field is a flag for if Coverage Fuzzing security scans are being used. If coverage_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: api_fuzzing_usage_flag 
+      - name: api_fuzzing_usage_flag
         description: This field is a flag for if API Fuzzing security scans are being used. If api_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
-      - name: number_of_scanner_types 
-        description: The number of security scan types being used in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing (secret_detection_usage_flag + dependency_scanning_usage_flag + container_scanning_usage_flag + dast_usage_flag + sast_usage_flag + coverage_fuzzing_usage_flag + api_fuzzing_usage_flag) 
-      - name: number_of_scanner_types_score 
+      - name: number_of_scanner_types
+        description: The number of security scan types being used in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing (secret_detection_usage_flag + dependency_scanning_usage_flag + container_scanning_usage_flag + dast_usage_flag + sast_usage_flag + coverage_fuzzing_usage_flag + api_fuzzing_usage_flag)
+      - name: number_of_scanner_types_score
         description: The score value (number) for number_of_scanner_types that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on number_of_scanner_types and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: number_of_scanner_types_color 
+      - name: number_of_scanner_types_color
         description: The color of the score for number_of_scanner_types either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: security_measure_count 
-        description: The count of non-null scores for Security metrics (secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types). This field is used as the denominator in security_score so that all metrics are weighted evenly in the Security Use Case Adoption Score without null scores affecting the weighting 
-      - name: security_score 
+      - name: security_measure_count
+        description: The count of non-null scores for Security metrics (secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types). This field is used as the denominator in security_score so that all metrics are weighted evenly in the Security Use Case Adoption Score without null scores affecting the weighting
+      - name: security_score
         description: The score value (number) for the Security Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: security_color 
+      - name: security_color
         description: The color of the score for the Security Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: security_score_ultimate_only 
+      - name: security_score_ultimate_only
         description: This is the same as security_score but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring and is used by Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: security_color_ultimate_only 
+      - name: security_color_ultimate_only
         description: This is the same as security_color but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
-      - name: license_utilization_weight 
+      - name: license_utilization_weight
         description: This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: user_engagement_weight 
+      - name: user_engagement_weight
         description: This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: scm_weight 
+      - name: scm_weight
         description: This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: ci_weight 
+      - name: ci_weight
         description: This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: cd_weight 
+      - name: cd_weight
         description: This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: security_weight 
+      - name: security_weight
         description: This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: remaining_weight 
+      - name: remaining_weight
         description: This field is used in calculating the weights of License Utilization, User Engagement, SCM, CI, CD, and Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_license_utilization_weight 
+      - name: adjusted_license_utilization_weight
         description: This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_user_engagement_weight 
+      - name: adjusted_user_engagement_weight
         description: This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_scm_weight 
+      - name: adjusted_scm_weight
         description: This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_ci_weight 
+      - name: adjusted_ci_weight
         description: This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_cd_weight 
+      - name: adjusted_cd_weight
         description: This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_security_weight 
+      - name: adjusted_security_weight
         description: This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_license_utilization_score 
+      - name: adjusted_license_utilization_score
         description: This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_user_engagement_score 
+      - name: adjusted_user_engagement_score
         description: This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_scm_score 
+      - name: adjusted_scm_score
         description: This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_ci_score 
+      - name: adjusted_ci_score
         description: This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_cd_score 
+      - name: adjusted_cd_score
         description: This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: adjusted_security_score 
+      - name: adjusted_security_score
         description: This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
-      - name: overall_product_score 
+      - name: overall_product_score
         description: This is the score value (number) for the Overall Product Score. This field mimics how Gainsight sets the Overall Product Score
-      - name: overall_product_color 
+      - name: overall_product_color
         description: This is the color of the overall_product_score either Red, Yellow, or Green. This color will match what is displayed in Gainsight for the color of the Overall Product Score. If the overall_product_score is <= 50 then Red, > 50 and <= 75 then Yellow, > 75 then Green
-      - name: scm_adopted 
+      - name: scm_adopted
         description: This field is a flag for if the SCM Use Case has been adopted. If the scm_color field is Green then 1 otherwise 0
-      - name: ci_adopted 
+      - name: ci_adopted
         description: This field is a flag for if the CI Use Case has been adopted. If the ci_color field is Green then 1 otherwise 0
-      - name: cd_adopted 
+      - name: cd_adopted
         description: This field is a flag for if the CD Use Case has been adopted. If the cd_color field is Green then 1 otherwise 0
-      - name: security_adopted 
+      - name: security_adopted
         description: This field is a flag for if the Security Use Case has been adopted. If the security_color_ultimate_only field is Green then 1 otherwise 0
-      - name: total_use_cases_adopted 
+      - name: total_use_cases_adopted
         description: The total number of Use Cases that are considered adopted. This is the sum of scm_adopted, ci_adopted, cd_adopted, and security_adopted
-      - name: adopted_use_case_names_array 
+      - name: adopted_use_case_names_array
         description: An array field that lists out the names of the Use Cases that are considered adopted
-      - name: adopted_use_case_names_string 
+      - name: adopted_use_case_names_string
         description: A string field that lists out the names of the Use Cases that are considered adopted
-      - name: created_by 
+      - name: created_by
         description: The GitLab user who created this model
-      - name: updated_by 
+      - name: updated_by
         description: The GitLab user who most recently updated this model
-      - name: model_created_date 
-        description: The date this model was created 
-      - name: model_updated_date 
+      - name: model_created_date
+        description: The date this model was created
+      - name: model_updated_date
         description: The date of the most recent update to this model
-      - name: dbt_updated_at 
+      - name: dbt_updated_at
         description: The timestamp of when this model was last built/refreshed
 
   - name: rpt_case_escalation
     description: Comprehensive view of Salesforce cases enriched with account ARR data and product area mapping
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - case_id
-            - dim_crm_account_id
+          arguments:
+            combination_of_columns:
+              - case_id
+              - dim_crm_account_id
     columns:
       - name: dim_crm_account_id
         description: Unique identifier for the Salesforce account associated with the case
@@ -2465,9 +2480,10 @@ models:
     description: '{{ doc("rpt_product_usage_health_score_account_roll_up") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reporting_month
-            - dim_crm_account_id  
+          arguments:
+            combination_of_columns:
+              - reporting_month
+              - dim_crm_account_id
     columns:
       - name: reporting_month
         description: '{{ doc("reporting_month") }}'

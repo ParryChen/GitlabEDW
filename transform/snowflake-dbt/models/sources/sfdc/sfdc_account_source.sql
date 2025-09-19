@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi"],
+    static_analysis="off"
 ) }}
 
 /*

@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: snapshots
     loader: dbt
-    loaded_at_field: dbt_updated_at
-    
     quoting:
       database: true
       schema: false
@@ -75,8 +73,9 @@ sources:
         columns:
           - name: email
             description: User's email address
-            meta:
-              masking_policy: sensitive_pii_data_viewer
+            config:
+              meta:
+                masking_policy: sensitive_pii_data_viewer
       - name: customers_db_billing_accounts_snapshots
       - name: job_profiles_snapshots
       - name: customers_db_billing_account_contacts_snapshots
@@ -85,12 +84,15 @@ sources:
       - name: workday_hcm_job_profiles_snapshots
       - name: workday_employee_mapping_snapshots
         description: Snapshot table tracking changes to employee mappings over time
-        tests:              
+        tests:
           - dbt_utils.expression_is_true:
-              expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
               config:
                 severity: error
+              arguments:
+                expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
         columns:
           - name: greenhouse_candidate_id
             tests:
               - not_null
+    config:
+      loaded_at_field: dbt_updated_at

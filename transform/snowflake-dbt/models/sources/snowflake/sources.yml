@@ -5,23 +5,24 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: snowflake
     loader: Airflow
-    loaded_at_field: to_timestamp_ntz(_uploaded_at::number)
-    
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-        warn_after: {count: 1, period: day}
 
     tables:
       - name: roles
       - name: task_history
         identifier: task_history_view
-        freshness: null
+        config:
+          freshness:
       - name: users
 
+    config:
+      loaded_at_field: to_timestamp_ntz(_uploaded_at::number)
+      freshness:
+        warn_after: {count: 1, period: day}
   - name: snowflake_account_usage
     database: snowflake
     schema: account_usage
@@ -30,7 +31,7 @@ sources:
       database: false
       schema: false
       identifier: false
-    
+
     tables:
       - name: access_history
       - name: query_history
@@ -41,4 +42,3 @@ sources:
       - name: automatic_clustering_history
       - name: cortex_functions_usage_history
       - name: cortex_functions_query_usage_history
-

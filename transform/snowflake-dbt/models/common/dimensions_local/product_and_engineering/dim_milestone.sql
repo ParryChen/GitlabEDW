@@ -1,6 +1,6 @@
 {{ config({
      "tags":["product"],
-     "post-hook": "{{ missing_member_column(primary_key = 'dim_milestone_sk', not_null_test_cols = []) }}",
+     "post_hook": "{{ missing_member_column(primary_key = 'dim_milestone_sk', not_null_test_cols = []) }}",
     "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}

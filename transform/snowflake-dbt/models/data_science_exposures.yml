@@ -133,7 +133,7 @@ exposures:
       - ref('gitlab_dotcom_users_source') 
       - ref('gitlab_dotcom_users_xf') 
       - ref('map_gitlab_dotcom_xmau_metrics') 
-      - ef('mart_crm_attribution_touchpoint') 
+      - ref('mart_crm_attribution_touchpoint') 
       - ref('mart_product_usage_free_user_metrics_monthly') 
       - ref('monthly_stage_usage_by_namespace', v=1) 
       - ref('prep_namespace_order_trial') 
@@ -166,7 +166,7 @@ exposures:
     url: https://gitlab.com/gitlab-data/data-science-projects/oppty-forecasting/-/blob/main/prod/oppty_forecasting_query.sql
     depends_on:
       - ref('dim_crm_account_daily_snapshot') 
-      - ref('dim_crm_opportunity') }}
+      - ref('dim_crm_opportunity')
       - ref('mart_arr_snapshot_bottom_up') 
       - ref('mart_arr_snapshot_model') 
       - ref('mart_crm_attribution_touchpoint') 

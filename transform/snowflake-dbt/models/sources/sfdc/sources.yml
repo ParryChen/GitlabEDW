@@ -2,20 +2,14 @@ version: 2
 
 sources:
   - name: salesforce
-    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: salesforce_v2_stitch
     loader: Stitch
-    loaded_at_field: _sdc_batched_at
-
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-        warn_after: {count: 8, period: hour}
-        error_after: {count: 24, period: hour}
 
     tables:
       - name: account
@@ -165,6 +159,12 @@ sources:
       - name: zqu_zproduct
         identifier: zqu__zproduct__c
         description: '{{ doc("sfdc_zqu_zproduct_source")}}'
-    
 
 
+
+    config:
+      tags: ["tdf"]
+      loaded_at_field: _sdc_batched_at
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

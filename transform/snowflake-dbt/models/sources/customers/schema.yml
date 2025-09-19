@@ -5,36 +5,42 @@ models:
     description: '{{ doc("customers_db_customers_source") }}'
     columns:
       - name: customer_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: customer_first_name
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: customer_last_name
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: customer_phone_number
       - name: customer_email
         data_tests:
           - not_null
           - unique
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: customer_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: customer_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: current_sign_in_at
       - name: last_sign_in_at
       - name: salesforce_account_id
@@ -43,115 +49,133 @@ models:
     description: '{{ doc("customers_db_leads_source") }}'
     columns:
       - name: leads_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: first_name
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: last_name
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: email
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: phone
-        meta:
-          sensitive: true
+        config:
+          meta:
+            sensitive: true
       - name: company_name
-        meta:
-          sensitive: true
-
+        config:
+          meta:
+            sensitive: true
   - name: customers_db_license_seat_links_source
     description: '{{ doc("customers_db_license_seat_links_source") }}'
     columns:
       - name: zuora_subscription_id
       - name: order_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: report_timestamp
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_licenses_source
     description: This table contains data from licenses in customers portal.
     columns:
       - name: license_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_license_versions_source
     description: '{{ doc("customers_db_license_versions_source") }}'
     columns:
       - name: id
         description: Pseudo ID generated to simulate Primary Key
-        tags:
-          - customers_db
         data_tests:
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
+        config:
+          tags:
+            - customers_db
       - name: item_id
         description: Line if for item
-        tags:
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - customers_db
       - name: created_at
         description: Timestamp when the record was created
-        tags:
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - customers_db
       - name: item_type
         description: Item type, for example - License
-        tags:
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - customers_db
       - name: event
         description: Name of the event, for example - create, update
-        tags:
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - customers_db
       - name: whodunnit
         description: Email for licensing
-        tags:
-          - customers_db
-        meta:
-          sensitive: true
+        config:
+          tags:
+            - customers_db
+          meta:
+            sensitive: true
       - name: whodunnit_gitlab
         description: Email for licensing, contains either @gitlab.com email (value from whodunnit)  or NULL
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: whodunnit_gitlab_desc
         description: Email for licensing, contains either @gitlab.com email or NULL. Can contain `Admin` string
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: object
         description: Details about license
-        tags:
-          - customers_db
-        meta:
-          sensitive: true
+        config:
+          tags:
+            - customers_db
+          meta:
+            sensitive: true
       - name: object_changes
         description: Details about license changes
-        tags:
-          - customers_db
-        meta:
-          sensitive: true
+        config:
+          tags:
+            - customers_db
+          meta:
+            sensitive: true
       - name: _uploaded_at
         description: Timestamp when record is inserted in the RAW layer
 
@@ -159,18 +183,20 @@ models:
     description: '{{ doc("customers_db_orders_source") }}'
     columns:
       - name: order_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: customer_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: billing_account_id
       - name: product_rate_plan_id
       - name: subscription_id
@@ -180,17 +206,19 @@ models:
       - name: order_end_date
       - name: order_quanity
       - name: order_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: order_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: order_source
       - name: task_instance
 
@@ -198,12 +226,13 @@ models:
     description: '{{ doc("customers_db_trials_source") }}'
     columns:
       - name: id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: trial_account_id
       - name: gitlab_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
@@ -234,92 +263,100 @@ models:
     description: '{{ doc("customers_db_trial_histories_source") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - gl_namespace_id
-            - trial_type
+          arguments:
+            combination_of_columns:
+              - gl_namespace_id
+              - trial_type
     columns:
       - name: gl_namespace_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_billing_accounts_source
     description: '{{ doc("customers_db_billing_accounts_source") }}'
     columns:
       - name: billing_account_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: zuora_account_id
         description: Related Zuora account ID
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: zuora_account_name
         description: Account name given in Zuora
       - name: sfdc_account_id
         description: Related Salesforce account ID
       - name: billing_account_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: billing_account_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_billing_account_memberships_source
     description: '{{ doc("customers_db_billing_account_memberships_source") }}'
     columns:
       - name: billing_account_membership_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: customer_id
-        description: Membership Customer ID
-          - tdf
-          - customers_db
+        description: Membership Customer ID - tdf - customers_db
         data_tests:
           - not_null
       - name: billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
       - name: billing_account_membership_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: billing_account_membership_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_cloud_activations_source
     description: '{{ doc("customers_db_cloud_activations_source") }}'
     columns:
       - name: cloud_activation_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
       - name: cloud_activation_code
@@ -331,106 +368,120 @@ models:
       - name: seat_utilization_reminder_sent_at
         description: Timestamp when reminder email to submit seat utilization data was sent.
       - name: cloud_activation_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: cloud_activation_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_provisions_source
     description: '{{ doc("customers_db_provisions_source") }}'
     columns:
       - name: subscription_name
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
         description: Zuora subscription name
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: subscription_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
         description: Zuora subscription id
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: subscription_version
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
         description: Zuora subscription version number
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: state
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
         description: The state of the provision
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: state_reason
-        tags:
-          - tdf
-          - customers_db
         description: Reason to justify the set status after auditing
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: contract_effective_date
-        tags:
-          - tdf
-          - customers_db
         description: Contract effective date
 
+        config:
+          tags:
+            - tdf
+            - customers_db
   - name: customers_db_billing_account_contacts_source
     description: '{{ doc("customers_db_billing_account_contacts_source") }}'
     columns:
       - name: billing_account_contact_id
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
           - unique
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: work_email
         description: Billing account contact's work email
       - name: zuora_account_id
         description: Zuora account id associated with the Billing Account Contact
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: zuora_contact_id
         description: Zuora contact id associated with the Billing Account Contact
         data_tests:
           - not_null
           - unique
       - name: billing_account_contact_created_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db
       - name: billing_account_contact_updated_at
-        tags:
-          - tdf
-          - customers_db
         data_tests:
           - not_null
+        config:
+          tags:
+            - tdf
+            - customers_db

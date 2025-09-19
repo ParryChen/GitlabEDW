@@ -1,6 +1,6 @@
 {{ config({
     "tags": ["six_hourly"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_flags_sk', not_null_test_cols = []) }}"
+    "post_hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_flags_sk', not_null_test_cols = []) }}"
     })
 }}
 

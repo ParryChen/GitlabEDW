@@ -2,7 +2,6 @@ version: 2
 
 sources:
   - name: zuora_api_sandbox
-    tags: ["tdf","zuora"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_api_sandbox_stitch
     loader: Stitch
@@ -19,7 +18,8 @@ sources:
             description: Primary Key for Accounts
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
       - name: accounting_period
         identifier: accountingperiod
       - name: amendment
@@ -32,7 +32,7 @@ sources:
       - name: order
         identifier: ORDER
         quoting:
-          identifier: true 
+          identifier: true
       - name: order_action
         identifier: orderaction
       - name: product
@@ -52,3 +52,5 @@ sources:
       - name: revenue_schedule_item
         identifier: revenuescheduleitem
       - name: subscription
+    config:
+      tags: ["tdf", "zuora"]

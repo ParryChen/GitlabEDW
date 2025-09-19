@@ -4,7 +4,6 @@ sources:
   - name: gainsight_customer_success
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gainsight_customer_success
-    loaded_at_field: _fivetran_synced
     loader: fivetran
     description: Gainsight Customer Success [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/14426)
 
@@ -13,9 +12,6 @@ sources:
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
       - name: account_scorecard_history
@@ -45,3 +41,8 @@ sources:
       - name: success_plan
       - name: user_sfdcgitlabproduction
       - name: sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k
+    config:
+      loaded_at_field: _fivetran_synced
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}

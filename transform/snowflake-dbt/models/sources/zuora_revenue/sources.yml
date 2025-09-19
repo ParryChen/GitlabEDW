@@ -2,12 +2,9 @@ version: 2
 
 sources:
   - name: zuora_revenue
-    tags: ["tdf","zuora_revenue"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_revenue
     loader: Stitch
-    loaded_at_field: _sdc_batched_at
-
     quoting:
       database: true
       schema: false
@@ -63,13 +60,13 @@ sources:
 
 
   # New Zuora Revenue source (Snowflake Share-based)
+    config:
+      tags: ["tdf", "zuora_revenue"]
+      loaded_at_field: _sdc_batched_at
   - name: zuora_revenue_share
-    tags: ["tdf","zuora_revenue"]
     database: ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
     schema: zuora_inhevie
     loader: Snowflake Share
-    loaded_at_field: incrementalrefreshdate
-
     quoting:
       database: true
       schema: false
@@ -88,3 +85,6 @@ sources:
       - name: zuora_revenue_share_invoice_accounting_summary
         identifier: revenueaccountingsummary
         description: '{{ doc("zuora_revenue_invoice_accounting_summary_source") }}'
+    config:
+      tags: ["tdf", "zuora_revenue"]
+      loaded_at_field: incrementalrefreshdate

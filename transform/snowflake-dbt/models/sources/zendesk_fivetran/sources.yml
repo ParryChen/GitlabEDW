@@ -5,8 +5,6 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zendesk_fivetran
     loader: fivetran
-    loaded_at_field: _fivetran_synced
-
     quoting:
       database: true
       schema: false
@@ -48,3 +46,5 @@ sources:
       - name: user_segment_group
       - name: user_segment_tag
       - name: user_tag
+    config:
+      loaded_at_field: _fivetran_synced

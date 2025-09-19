@@ -4,7 +4,6 @@ sources:
   - name: gitlab_bigquery
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gitlab_bigquery
-    loaded_at_field: uploaded_at
     loader: bigquery exporter
     description: Data from GitLab product and engineering bigquery instances
 
@@ -25,7 +24,7 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYY-MM-DD')
-       
+
       - name: gke_cluster_resource_usage
         description: "gke_cluster_resource_consumption table exported from bigQuery"
         external:
@@ -36,3 +35,5 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYY-MM-DD')
+    config:
+      loaded_at_field: uploaded_at

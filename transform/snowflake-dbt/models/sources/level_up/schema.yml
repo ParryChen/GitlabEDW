@@ -86,10 +86,11 @@ models:
     description: Returns information about pages within courses that are viewed as a learner
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - user_id
-            - event_timestamp
-            - topic_title
+          arguments:
+            combination_of_columns:
+              - user_id
+              - event_timestamp
+              - topic_title
     columns:
       - name: company_id
       - name: course_id
@@ -184,9 +185,10 @@ models:
     description: Returns information about logins. It includes browser & IP Address information
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - user_id
-            - event_timestamp
+          arguments:
+            combination_of_columns:
+              - user_id
+              - event_timestamp
     columns:
       - name: browser_info
       - name: company_host
@@ -206,9 +208,10 @@ models:
     description: Returns information about logged-in users visiting the platform
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - user_id
-            - event_timestamp
+          arguments:
+            combination_of_columns:
+              - user_id
+              - event_timestamp
     columns:
       - name: company_host
       - name: company_id

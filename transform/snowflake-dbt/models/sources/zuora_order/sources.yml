@@ -2,20 +2,14 @@ version: 2
 
 sources:
   - name: zuora
-    tags: ["tdf","zuora"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: zuora_stitch_rest_api
     loader: Stitch
-    loaded_at_field: _sdc_batched_at
-
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 8, period: hour}
-      error_after: {count: 24, period: hour}
 
     tables:
       - name: order
@@ -28,7 +22,8 @@ sources:
             description: Primary Key for orders
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
       - name: order_action
         identifier: orderaction
         description: '{{ doc("zuora_order_action_source") }}'
@@ -37,4 +32,11 @@ sources:
             description: Primary Key for order actions
             data_tests:
               - dbt_utils.expression_is_true:
-                  expression: "REGEXP '[0-9a-z]{32}'"
+                  arguments:
+                    expression: "REGEXP '[0-9a-z]{32}'"
+    config:
+      tags: ["tdf", "zuora"]
+      loaded_at_field: _sdc_batched_at
+      freshness:
+        warn_after: {count: 8, period: hour}
+        error_after: {count: 24, period: hour}

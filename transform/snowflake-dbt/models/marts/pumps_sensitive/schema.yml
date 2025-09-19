@@ -115,7 +115,7 @@ models:
       - name: last_changed
         description: use in pump copy command, but not mapped to Marketo
       - name: is_paid_tier_change
-        description: A boolean field that find when Marketo and Snowflake paid tier flags do not match 
+        description: A boolean field that find when Marketo and Snowflake paid tier flags do not match
 
   - name: pump_subscription_product_usage
     description: '{{ doc("pump_subscription_product_usage") }}'
@@ -124,10 +124,11 @@ models:
     description: '{{ doc("pump_disaster_relief_fund") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - Employeenumber
-            - Action
-          quote_columns: true
+          arguments:
+            combination_of_columns:
+              - Employeenumber
+              - Action
+            quote_columns: true
     columns:
       - name: Fund
         quote: true
@@ -200,4 +201,3 @@ models:
 
 
       
-  

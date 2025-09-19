@@ -2,52 +2,63 @@ version: 2
 
 models:
   - name: wk_customers_db_license_versions
-    tags: ["exception", "product"]
     description: Self-managed EE instances will send seat link information to the customers portal on a daily basis. This information includes a license version data. Additional detail can be found in [this doc](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/staging/doc/reconciliations.md).
     columns:
       - name: id
         description: Pseudo ID generated to simulate Primary Key
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: item_id
         description: Line if for item
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: created_at
         description: Timestamp when the record was created
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: item_type
         description: Item type, for example - License
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: event
         description: Name of the event, for example - create, update
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: whodunnit
         description: Email for licensing
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: whodunnit_gitlab
         description: Email for licensing, contains either @gitlab.com email (value from whodunnit)  or NULL
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: whodunnit_gitlab_desc
         description: Email for licensing, contains either @gitlab.com email or NULL. Can contain `Admin` string
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: object
         description: Details about license
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: object_changes
         description: Details about license changes
-        tags:
-          - customers_db
+        config:
+          tags:
+            - customers_db
       - name: _uploaded_at
         description: Timestamp when record is inserted in the RAW layer
 
+    config:
+      tags: ["exception", "product"]
   - name: wk_dedicated_runner_logs
     description: Runner usage logs from dedicated customers for usage monitoring on dedicated runners
 
@@ -121,30 +132,30 @@ models:
   - name: wk_ping_installation_latest
     description: ' {{ doc("wk_ping_installation_latest") }} '
     columns:
-    - name: dim_installation_id
-      description: '{{ doc("dim_installation_id") }}'
-    - name: latest_subscription_id
-      description:  '{{ doc("latest_subscription_id") }}'
-    - name: dim_crm_account_id
-      description: '{{ doc("dim_crm_account_id") }}'
-    - name: first_ping_created_at
-      description: '{{ doc("first_ping_created_at") }}'
-    - name: latest_ping_created_at
-      description: '{{ doc("latest_ping_created_at") }}'
-    - name: latest_ping_edition
-      description: '{{ doc("ping_edition") }}'
-    - name: latest_product_tier
-      description: '{{ doc("ping_product_tier") }}'
-    - name: latest_ping_edition_product_tier
-      description: '{{ doc("ping_edition_product_tier") }}'
-    - name: latest_major_minor_version
-      description: '{{ doc("major_minor_version") }}'
-    - name: latest_major_minor_version_num
-      description: '{{ doc("major_minor_version_num") }}'
-    - name: latest_is_internal_installation
-      description: '{{ doc("is_internal_installation") }}'
-    - name: latest_is_paid_subscription
-      description: '{{ doc("is_paid_subscription") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: latest_subscription_id
+        description: '{{ doc("latest_subscription_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: first_ping_created_at
+        description: '{{ doc("first_ping_created_at") }}'
+      - name: latest_ping_created_at
+        description: '{{ doc("latest_ping_created_at") }}'
+      - name: latest_ping_edition
+        description: '{{ doc("ping_edition") }}'
+      - name: latest_product_tier
+        description: '{{ doc("ping_product_tier") }}'
+      - name: latest_ping_edition_product_tier
+        description: '{{ doc("ping_edition_product_tier") }}'
+      - name: latest_major_minor_version
+        description: '{{ doc("major_minor_version") }}'
+      - name: latest_major_minor_version_num
+        description: '{{ doc("major_minor_version_num") }}'
+      - name: latest_is_internal_installation
+        description: '{{ doc("is_internal_installation") }}'
+      - name: latest_is_paid_subscription
+        description: '{{ doc("is_paid_subscription") }}'
 
   - name: wk_account_level_code_suggestions
     description: '{{ doc("wk_account_level_code_suggestions") }}'
@@ -296,8 +307,9 @@ models:
       Each row represents a single workflow with its metrics and attributes.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - workflow_id
+          arguments:
+            combination_of_columns:
+              - workflow_id
     columns:
       - name: workflow_id
         description: Unique identifier for the Duo workflow, created by concatenating event_value (session ID from instance) with dim_instance_id to ensure global uniqueness across instances.
@@ -364,8 +376,7 @@ models:
       - name: duo_workflow_request_category
         description: >
           Human-readable category of the workflow request with normalized labels.
-          Maps from 'chat' → 'Agentic Chat', 'issue_to_merge_request' → 'Issue to MR', 
-          'software_development' → 'Software Development', 'convert_to_gitlab_ci' → 'Convert to GitLab CI/CD'.
+          Maps from 'chat' → 'Agentic Chat', 'issue_to_merge_request' → 'Issue to MR',  'software_development' → 'Software Development', 'convert_to_gitlab_ci' → 'Convert to GitLab CI/CD'.
       - name: event_action_array
         description: String containing all distinct event actions that occurred during the workflow, useful for understanding the workflow path.
       - name: is_cancelled
@@ -393,13 +404,11 @@ models:
       - name: workflow_status
         description: >
           Classified status of the workflow based on event patterns and cancellation flag.
-          Possible values: 'Tool Fail' (contains duo_workflow_tool_failure), 'Stopped' (has success but was cancelled), 
-          'Complete' (has request_duo_workflow_success), 'Failure' (has request_duo_workflow_failure), 'Incomplete' (other cases).
+          Possible values: 'Tool Fail' (contains duo_workflow_tool_failure), 'Stopped' (has success but was cancelled),  'Complete' (has request_duo_workflow_success), 'Failure' (has request_duo_workflow_failure), 'Incomplete' (other cases).
       - name: flow_status
         description: >
           Alternative workflow status classification focusing on completion state.
-          Possible values: 'Stopped' (success but cancelled), 'Complete' (has success), 'Failure' (has failure), 
-          'Tool Executed' (has tool success), 'Incomplete' (other cases).
+          Possible values: 'Stopped' (success but cancelled), 'Complete' (has success), 'Failure' (has failure),  'Tool Executed' (has tool success), 'Incomplete' (other cases).
       - name: finished_status
         description: >
           High-level indication of whether the workflow reached a conclusion.
@@ -442,15 +451,12 @@ models:
         description: Boolean flag indicating if the workflow is considered productive (flow_status = 'Complete' OR count_tool_successes > 0).
       - name: duration_category
         description: >
-          Categorized duration of the workflow: 'Quick (≤1 min)', 'Short (1-5 min)', 'Medium (5-15 min)', 
-          'Long (15-60 min)', or 'Extended (>60 min)'.
+          Categorized duration of the workflow: 'Quick (≤1 min)', 'Short (1-5 min)', 'Medium (5-15 min)',  'Long (15-60 min)', or 'Extended (>60 min)'.
       - name: failure_reason
         description: Array containing distinct error messages or properties from tool failure and workflow failure events. Provides specific details about what went wrong when failures occur.
       - name: error_status
         description: >
-          Categorizes workflow completion status following engineering classification logic: 
-          'Cleaned up' for stuck sessions, 'Tool failure' for tool-only failures, 'No errors' for successful completions, 
-          'Aborted' for intentional stops, 'Stopped' for user cancellations, and 'Fatal error' for session-level failures.  
+          Categorizes workflow completion status following engineering classification logic:  'Cleaned up' for stuck sessions, 'Tool failure' for tool-only failures, 'No errors' for successful completions,  'Aborted' for intentional stops, 'Stopped' for user cancellations, and 'Fatal error' for session-level failures.  
 
   - name: wk_unify_ai_reporting
     description: '{{ doc("wk_unify_ai_reporting") }}'

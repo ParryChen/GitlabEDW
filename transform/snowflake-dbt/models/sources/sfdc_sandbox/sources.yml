@@ -2,19 +2,14 @@ version: 2
 
 sources:
   - name: salesforce_sandbox
-    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: salesforce_stitch_sandbox_v2
     loader: Stitch
-    loaded_at_field: _sdc_batched_at
-
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-        error_after: {count: 24, period: hour}
 
     tables:
       - name: account
@@ -27,3 +22,8 @@ sources:
         identifier: userrole
       - name: lead
       - name: contact
+    config:
+      tags: ["tdf"]
+      loaded_at_field: _sdc_batched_at
+      freshness:
+        error_after: {count: 24, period: hour}

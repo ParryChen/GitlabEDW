@@ -5,111 +5,130 @@ models:
     description: Base model for ops.gitlab.net ci_builds
     columns:
       - name: ci_build_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_ci_pipelines_source
     description: Base model for ops.gitlab.net ci_pipelines
     columns:
       - name: ci_pipeline_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: updated_at
-        tags: ["tdf"]
         data_tests:
           - not_null
-  
+
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_ci_stages_source
     description: Base model for ops.gitlab.net ci_stages
     columns:
       - name: ci_stage_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
 
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_label_links_source
     description: 'Base model for ops.gitlab.net label links. {{ doc("scd_type_two_documentation") }}'
     columns:
       - name: label_link_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
+        config:
+          tags: ["tdf"]
       - name: valid_from
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: valid_to
-        tags: ["tdf"]
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"        
-  
+              arguments:
+                expression: ">= valid_from"
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_labels_source
     description: >-
       Base model for ops.gitlab.net labels, the field `title` is hidden as contains
       PII.
     columns:
       - name: label_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
 
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_members_source
     description: 'Base model for ops.gitlab.net members. {{ doc("scd_type_two_documentation") }}'
     columns:
       - name: member_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique:
-              where: "valid_to = NULL"
+              config:
+                where: "valid_to = NULL"
+        config:
+          tags: ["tdf"]
       - name: valid_from
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: valid_to
-        tags: ["tdf"]
         data_tests:
           - dbt_utils.expression_is_true:
-              expression: ">= valid_from"
-
+              arguments:
+                expression: ">= valid_from"
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_merge_requests_source
     description: >-
       Base model for ops.gitlab.net merge requests, column `merge_params` is hidden
       for privacy concerns.
     columns:
       - name: merge_request_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: updated_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: is_merge_to_master
         description: >-
           This fields queries if the target branch name is "master" and returns
@@ -118,32 +137,38 @@ models:
         description: >-
           The source table has both "state" and "state_id" columns. We use state_id to
           infer the "state" string as we found this gives results that match the API and UI.
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: merge_request_state_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
 
+        config:
+          tags: ["tdf"]
   - name: gitlab_ops_projects_source
     description: Base model for ops.gitlab.net projects
     columns:
       - name: project_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: updated_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: has_avatar
         description: >-
           This field will try to find an avatar file, if none is available will
@@ -175,23 +200,28 @@ models:
       `organization`
     columns:
       - name: user_id
-        tags: ["tdf"]
         data_tests:
           - not_null
           - unique
+        config:
+          tags: ["tdf"]
       - name: created_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: updated_at
-        tags: ["tdf"]
         data_tests:
           - not_null
+        config:
+          tags: ["tdf"]
       - name: role
         description: This is the string translation of the "role" column stored as an integer in the source database. It is converted using the `user_role_mapping` macro.
       - name: role_id
         description: This is the integer representation of a user's role, as it's stored in the database.
-        tags: ["tdf"]
         data_tests:
           - accepted_values:
-              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
+        config:
+          tags: ["tdf"]
