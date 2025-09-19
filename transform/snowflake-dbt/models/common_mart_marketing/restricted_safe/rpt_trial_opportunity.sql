@@ -4,26 +4,12 @@ and closed won deals for marketing and sales analysis
 */
 
 {{ simple_cte([
-    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('opportunity', 'mart_crm_opportunity'),
     ('person', 'mart_crm_person'),
     ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
-    ('dim_date', 'dim_date'),
-    ('user', 'dim_crm_user_hierarchy')
+    ('dim_date', 'dim_date')
 ]) }},
-
--- {{ simple_cte([
---     ('mart_crm_opportunity', 'mart_crm_opportunity'),
---     ('person', 'mart_crm_person'),
---     ('member', 'sfdc_campaign_member'),
---     ('onboarding', 'rpt_namespace_onboarding'),
---     ('dim_date', 'dim_date'),
---     -- ('targets', 'fct_sales_funnel_target_pivoted'),
---     ('user', 'dim_crm_user_hierarchy')
---     -- ('scaffold', 'rpt_gtm_scaffold'),
---     -- ('prep_date', 'prep_date'),
---     -- ('rpt_wd_targets_daily', 'rpt_wd_targets_daily')
--- ]) }},
 
 opportunity_mapper AS (
 
@@ -38,7 +24,7 @@ opportunity_mapper AS (
     REPORT_ROLE_LEVEL_1,
     mart_crm_opportunity.is_new_logo_first_order,
     mart_crm_opportunity.new_logo_count
-  FROM mart_crm_opportunity
+  FROM opportunity as mart_crm_opportunity
   --PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS opportunity
   LEFT JOIN person
   --PROD.common_mart_marketing.mart_crm_person AS person
@@ -324,7 +310,7 @@ closed_won_opps AS (
     -- NULL                                                                                AS new_logo_target,
     -- NULL                                                                                AS new_logo_target_qtd,
     -- NULL                                                                                AS new_logo_target_ytd
-  FROM mart_crm_opportunity
+  FROM opportunity as mart_crm_opportunity
   -- PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS mart_crm_opportunity
   JOIN dim_date
   -- PROD.common.dim_date AS dim_date
