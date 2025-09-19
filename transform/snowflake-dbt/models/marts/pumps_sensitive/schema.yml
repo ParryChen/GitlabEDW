@@ -114,6 +114,11 @@ models:
         description: Mapped to `zuora_created_date__c` in Marketo
       - name: last_changed
         description: use in pump copy command, but not mapped to Marketo
+<<<<<<< HEAD
+=======
+      - name: is_paid_tier_change
+        description: A boolean field that find when Marketo and Snowflake paid tier flags do not match 
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
   - name: pump_subscription_product_usage
     description: '{{ doc("pump_subscription_product_usage") }}'

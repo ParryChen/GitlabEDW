@@ -35,3 +35,17 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', -2),'YYYYMMDD')
+<<<<<<< HEAD
+=======
+
+      - name: events_university
+        description: "event data from university data set https://gitlab.com/gitlab-data/analytics/-/issues/24844"
+        external:
+          location: "@raw.google_analytics_4_bigquery.marketing_ga4_gcs_export/events_university"
+          file_format: "( type = parquet )"
+          auto_refresh: false
+          partitions:
+            - name: date_part
+              data_type: date
+              expression: to_date(split_part(metadata$filename, '/', -2),'YYYYMMDD')
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa

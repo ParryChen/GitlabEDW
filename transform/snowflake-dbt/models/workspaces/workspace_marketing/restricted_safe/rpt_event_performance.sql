@@ -85,7 +85,13 @@
     ON fct_campaign.start_date_id = campaign_start.date_id
 
   WHERE true_event_date >= '2023-02-01'
+<<<<<<< HEAD
   AND campaign_type in ('Owned Event', 'Workshop', 'Executive Roundtables', 'Webcast', 'Sponsored Webcast', 'Conference', 'Speaking Session', 'Virtual Sponsorship', 'Self-Service Virtual Event', 'Vendor Arranged Meetings')
+=======
+  AND campaign_type in ('Owned Event', 'Workshop', 'Executive Roundtables', 'Webcast', 
+                        'Sponsored Webcast', 'Conference', 'Speaking Session', 'Virtual Sponsorship', 
+                        'Self-Service Virtual Event', 'Vendor Arranged Meetings', 'Live Event')
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   AND campaign_status in ('In Progress', 'Planned', 'Completed')
 
 ),

@@ -954,6 +954,7 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% docs prep_seat_link_installation_daily %}
 
+<<<<<<< HEAD
 Contains Seat Link records for every installation and day from the source Seat Link model, with separate records for base-tier subscriptions and each add-on type.
 
 **Grain**: One record per installation per day per assignable feature set (base tier + add-on type)
@@ -971,6 +972,9 @@ Contains Seat Link records for every installation and day from the source Seat L
 - Both CTEs are unioned and deduplicated by `(report_date, dim_installation_id, assignable_feature_set)`
 
 **Exclusions**: Records without host_id and instance_id information are excluded.
+=======
+Contains a Seat Link record for every installation and day from the source Seat Link model. We exclude records that have no add_on_type, host_id and instance_id information.
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 {% enddocs %}
 

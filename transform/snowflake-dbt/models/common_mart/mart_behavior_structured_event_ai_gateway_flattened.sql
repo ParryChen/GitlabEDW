@@ -400,6 +400,20 @@ joined AS (
     flattened_with_installation_id.clean_event_label,
     flattened_with_installation_id.event_property,
     flattened_with_installation_id.unit_primitive,
+<<<<<<< HEAD
+=======
+    flattened_with_installation_id.agent_name,
+    flattened_with_installation_id.request_id,
+    flattened_with_installation_id.workflow_type,
+    flattened_with_installation_id.workflow_id,
+    flattened_with_installation_id.ephemeral_5m_input_tokens,
+    flattened_with_installation_id.ephemeral_1h_input_tokens,
+    flattened_with_installation_id.cache_read,
+    flattened_with_installation_id.prompt_input_tokens,
+    flattened_with_installation_id.prompt_output_tokens,
+    flattened_with_installation_id.prompt_total_tokens,
+
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
     -- customer ids/product information
     COALESCE(

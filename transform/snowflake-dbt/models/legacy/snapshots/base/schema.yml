@@ -437,3 +437,14 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
+<<<<<<< HEAD
+=======
+          
+  - name: gitlab_dotcom_project_settings_snapshots_source
+    description: Source model for Gitlab.com project settings snapshot
+    columns:
+      - name: project_id
+        data_tests:
+          - not_null
+
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa

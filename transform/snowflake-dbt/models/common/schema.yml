@@ -474,6 +474,11 @@ models:
         description: The contact's relationship of the UserGem's past account.
       - name: usergem_past_company
         description: The name of the UserGem's past account.
+<<<<<<< HEAD
+=======
+      - name: groove_tag
+        description: '{{ doc("groove_tag") }}'
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'
@@ -8186,6 +8191,29 @@ models:
         description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
       - name: user_type
         description: ' {{ doc("user_type") }} '
+<<<<<<< HEAD
+=======
+      - name: agent_name
+        description: ' {{ doc("agent_name") }} '
+      - name: workflow_type
+        description: ' {{ doc("workflow_type") }} '
+      - name: workflow_id
+        description: ' {{ doc("workflow_id") }} '
+      - name: prompt_input_tokens
+        description: ' {{ doc("prompt_input_tokens") }} '
+      - name: prompt_output_tokens
+        description: ' {{ doc("prompt_output_tokens") }} '
+      - name: prompt_total_tokens
+        description: ' {{ doc("prompt_total_tokens") }} '
+      - name: request_id
+        description: ' {{ doc("request_id") }} '
+      - name: cache_read
+        description: ' {{ doc("cache_read") }} '
+      - name: ephemeral_5m_input_tokens
+        description: ' {{ doc("ephemeral_5m_input_tokens") }} '
+      - name: ephemeral_1h_input_tokens
+        description: ' {{ doc("ephemeral_1h_input_tokens") }} '
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'

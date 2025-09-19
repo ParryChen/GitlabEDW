@@ -87,11 +87,22 @@ pivoted_data AS (
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_count END), 0) AS stage_package_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = '28d' THEN feature_count END), 0) AS stage_package_28days_features,
         
+<<<<<<< HEAD
         COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END), 0) AS stage_monitor_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END), 0) AS stage_monitor_28days_features,
         
         COALESCE(SUM(CASE WHEN stage_name = 'secure' AND time_frame = 'all' THEN feature_count END), 0) AS stage_secure_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'secure' AND time_frame = '28d' THEN feature_count END), 0) AS stage_secure_28days_features,
+=======
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_count END), 0) AS stage_monitor_alltime_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = '28d' THEN feature_count END), 0) AS stage_monitor_28days_features, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
+
+        COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = 'all' THEN feature_count END), 0) AS stage_analytics_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = '28d' THEN feature_count END), 0) AS stage_analytics_28days_features,
+        
+        COALESCE(SUM(CASE WHEN stage_name IN ('application_security_testing' ,'security_risk_management') AND time_frame = 'all' THEN feature_count END), 0) AS stage_secure_alltime_features,
+        COALESCE(SUM(CASE WHEN stage_name IN ('application_security_testing' ,'security_risk_management') AND time_frame = '28d' THEN feature_count END), 0) AS stage_secure_28days_features,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         
         COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = 'all' THEN feature_count END), 0) AS stage_govern_alltime_features,
         COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = '28d' THEN feature_count END), 0) AS stage_govern_28days_features,
@@ -136,8 +147,14 @@ pivoted_data AS (
         COALESCE(SUM(CASE WHEN stage_name = 'create' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_create_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'verify' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_verify_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'package' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_package_alltime_feature_sum,
+<<<<<<< HEAD
         COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_monitor_alltime_features_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'secure' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_secure_alltime_feature_sum,
+=======
+        COALESCE(SUM(CASE WHEN stage_name = 'monitor' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_monitor_alltime_features_sum, -- Stage has been moved to "analytics" so it is blank. Will be deprecated at a later date
+        COALESCE(SUM(CASE WHEN stage_name = 'analytics' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_analytics_alltime_features_sum,
+        COALESCE(SUM(CASE WHEN stage_name IN ('application_security_testing' ,'security_risk_management') AND time_frame = 'all' THEN feature_sum END), 0) AS stage_secure_alltime_feature_sum,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         COALESCE(SUM(CASE WHEN stage_name = 'govern' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_govern_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'deploy' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_deploy_alltime_feature_sum,
         COALESCE(SUM(CASE WHEN stage_name = 'foundations' AND time_frame = 'all' THEN feature_sum END), 0) AS stage_foundations_alltime_feature_sum,
@@ -160,6 +177,10 @@ final_calculations AS (
         ROUND(DIV0(stage_verify_alltime_feature_sum, all_stages_alltime_feature_sum), 4) AS stage_verify_alltime_share_pct,
         ROUND(DIV0(stage_package_alltime_feature_sum, all_stages_alltime_feature_sum), 4) AS stage_package_alltime_share_pct,
         ROUND(DIV0(stage_monitor_alltime_features_sum, all_stages_alltime_feature_sum), 4) AS stage_monitor_alltime_share_pct,
+<<<<<<< HEAD
+=======
+        ROUND(DIV0(stage_analytics_alltime_features_sum, all_stages_alltime_feature_sum), 4) AS stage_analytics_alltime_share_pct,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         ROUND(DIV0(stage_secure_alltime_feature_sum, all_stages_alltime_feature_sum), 4) AS stage_secure_alltime_share_pct,
         ROUND(DIV0(stage_govern_alltime_feature_sum, all_stages_alltime_feature_sum), 4) AS stage_govern_alltime_share_pct,
         ROUND(DIV0(stage_deploy_alltime_feature_sum, all_stages_alltime_feature_sum), 4) AS stage_deploy_alltime_share_pct,
@@ -184,6 +205,11 @@ SELECT
     stage_package_28days_features,
     stage_monitor_alltime_features,
     stage_monitor_28days_features,
+<<<<<<< HEAD
+=======
+    stage_analytics_alltime_features,
+    stage_analytics_28days_features,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     stage_secure_alltime_features,
     stage_secure_28days_features,
     stage_govern_alltime_features,
@@ -221,6 +247,10 @@ SELECT
     stage_verify_alltime_feature_sum,
     stage_package_alltime_feature_sum,
     stage_monitor_alltime_features_sum,
+<<<<<<< HEAD
+=======
+    stage_analytics_alltime_features_sum,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     stage_secure_alltime_feature_sum,
     stage_govern_alltime_feature_sum,
     stage_deploy_alltime_feature_sum,
@@ -233,6 +263,10 @@ SELECT
     stage_verify_alltime_share_pct,
     stage_package_alltime_share_pct,
     stage_monitor_alltime_share_pct,
+<<<<<<< HEAD
+=======
+    stage_analytics_alltime_share_pct,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     stage_secure_alltime_share_pct,
     stage_govern_alltime_share_pct,
     stage_deploy_alltime_share_pct,
@@ -245,6 +279,10 @@ SELECT
         stage_verify_alltime_share_pct,
         stage_package_alltime_share_pct,
         stage_monitor_alltime_share_pct,
+<<<<<<< HEAD
+=======
+        stage_analytics_alltime_share_pct,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         stage_secure_alltime_share_pct,
         stage_govern_alltime_share_pct,
         stage_deploy_alltime_share_pct,
@@ -255,6 +293,10 @@ SELECT
         WHEN stage_verify_alltime_share_pct THEN 'verify'
         WHEN stage_package_alltime_share_pct THEN 'package'
         WHEN stage_monitor_alltime_share_pct THEN 'monitor'
+<<<<<<< HEAD
+=======
+        WHEN stage_analytics_alltime_share_pct THEN 'analytics'
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         WHEN stage_secure_alltime_share_pct THEN 'secure'
         WHEN stage_govern_alltime_share_pct THEN 'govern'
         WHEN stage_deploy_alltime_share_pct THEN 'deploy'
@@ -297,6 +339,16 @@ SELECT
             ORDER BY snapshot_month
         )
     END AS stage_monitor_months_used,
+<<<<<<< HEAD
+=======
+
+    CASE WHEN stage_analytics_28days_features = 0 THEN 0
+        ELSE ROW_NUMBER() OVER (
+            PARTITION BY dim_namespace_id, CASE WHEN stage_analytics_28days_features > 0 THEN 1 END
+            ORDER BY snapshot_month
+        )
+    END AS stage_analytics_months_used,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     
     CASE WHEN stage_secure_28days_features = 0 THEN 0
         ELSE ROW_NUMBER() OVER (

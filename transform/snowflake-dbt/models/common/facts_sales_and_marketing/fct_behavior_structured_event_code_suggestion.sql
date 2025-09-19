@@ -73,7 +73,14 @@ code_suggestion_context AS (
     fct_behavior_structured_event.has_ide_extension_version_context,
     fct_behavior_structured_event.app_id,
     fct_behavior_structured_event.deployment_type,
+<<<<<<< HEAD
     fct_behavior_structured_event.feature_enablement_type
+=======
+    fct_behavior_structured_event.feature_enablement_type,
+    fct_behavior_structured_event.ephemeral_5m_input_tokens,
+    fct_behavior_structured_event.ephemeral_1h_input_tokens,
+    fct_behavior_structured_event.cache_read
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE

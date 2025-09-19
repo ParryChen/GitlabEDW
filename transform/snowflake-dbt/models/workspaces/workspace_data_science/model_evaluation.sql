@@ -24,24 +24,38 @@ scoring_windows AS (
             WHEN model_configuration:eval_unit IS NOT NULL THEN model_configuration:eval_unit
             WHEN model_name = 'Propensity to Expand' THEN 3
             WHEN model_name = 'Propensity to Churn/Contract' THEN 6
+<<<<<<< HEAD
             /* Needs updated when new models are added
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
             WHEN model_name = 'Propensity to Purchase - Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 45
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 6
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 6
+<<<<<<< HEAD
             */
+=======
+
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         END AS eval_unit,
              
         CASE 
             WHEN model_configuration:eval_period IS NOT NULL THEN model_configuration:eval_period
             WHEN model_name = 'Propensity to Expand' THEN 'month'
             WHEN model_name = 'Propensity to Churn/Contract' THEN 'month'
+<<<<<<< HEAD
             /* Needs updated when new models are added
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
             WHEN model_name = 'Propensity to Purchase - Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Trials' THEN 'day'
             WHEN model_name = 'Propensity to Purchase - SM Free' THEN 'month'
             WHEN model_name = 'Propensity to Purchase - Leads' THEN 'month'
+<<<<<<< HEAD
             */
+=======
+
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         END AS eval_period,
              
         CASE 
@@ -75,9 +89,18 @@ scoring_windows AS (
         SELECT run_id FROM {{ this }} WHERE evaluation_status = 'Complete'
         )
     {% endif %}
+<<<<<<< HEAD
 ),
 
 -- Account-level evalulation metrics (PtE, PtC)
+=======
+    
+),
+
+/* Account-level evalulation metrics (PtE, PtC) */
+
+-- Determine each account's ARR baseline
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 arr_baseline AS (
     SELECT 
         a.score_date AS baseline_date,
@@ -88,7 +111,11 @@ arr_baseline AS (
         --SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS prev_tier,
         --MAX(CASE WHEN b.product_tier_name LIKE '%Premium%' THEN 1 ELSE 0 END) AS is_premium_product_tier,
         --MIN(b.subscription_end_month) AS subscription_end_month
+<<<<<<< HEAD
     FROM (SELECT DISTINCT score_date FROM scoring_windows) a -- Get all baseline ARR values for all needed dates
+=======
+    FROM (SELECT DISTINCT score_date FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all baseline ARR values for all needed dates for PtE and PtC
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.score_date
         AND b.arr_month = DATE_TRUNC('month', DATEADD('month', -1, a.score_date)) -- baseline ARR is always the month prior
@@ -103,14 +130,41 @@ evaluation_arr AS (
         b.dim_crm_account_id,
         SUM(b.arr) AS arr,
         SUM(CASE WHEN b.product_tier_name LIKE '%Ultimate%' THEN 1 ELSE 0 END) AS new_tier
+<<<<<<< HEAD
     FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows) a
+=======
+    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows WHERE model_name IN ('Propensity to Expand', 'Propensity to Churn/Contract' )) a -- Get all evaluation ARR values for all needed dates for PtE and PtC
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     LEFT JOIN {{ ref('mart_arr_snapshot_model') }} b
         ON b.snapshot_date = a.current_evaluation_date
         AND b.arr_month = a.evaluation_arr_month
     GROUP BY current_evaluation_date, evaluation_arr_month, dim_crm_account_id
 ),
 
+<<<<<<< HEAD
 -- Namespace-level evaluation metrics (PtP)
+=======
+
+/* Namespace-level evaluation metrics (PtP Trials, PtP Free) */
+
+-- List of namespaces that converted to a paid account by the evaluation date
+converted_namespaces AS (
+
+    SELECT DISTINCT current_evaluation_date, namespace_id
+    FROM (SELECT DISTINCT current_evaluation_date, evaluation_arr_month FROM scoring_windows WHERE model_name IN ('Propensity to Purchase - Free', 'Propensity to Purchase - Trials')) a
+    INNER JOIN PREP.preparation.gitlab_dotcom_namespace_lineage_historical_daily b
+        ON b.snapshot_day = a.current_evaluation_date
+    INNER JOIN PREP.gitlab_dotcom.gitlab_dotcom_plans_source plan_info
+        ON b.ultimate_parent_plan_id = plan_info.plan_id
+    WHERE plan_is_paid = TRUE --Is the namespace a PAID namespace
+        AND snapshot_day = a.current_evaluation_date --  on the current evaluation date
+        AND namespace_id = ultimate_parent_id -- only parent accounts
+        AND namespace_is_internal = FALSE -- Remove Internal Accounts 
+),
+
+
+-- Leaad-level evaulation metrics (PtP Leads)
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 -- TBD
 
 -- Opportunity-level evaulation metrics (Oppty Forecasting)
@@ -133,6 +187,7 @@ joined_data AS (
         scoring_windows.f1_threshold,
         a.score,
         a.decile,
+<<<<<<< HEAD
         a.importance,
         a.score_group,
 
@@ -155,6 +210,9 @@ joined_data AS (
         END AS expansion_pct,
         */
 
+=======
+        a.score_group,
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
         CASE 
             WHEN b.prev_arr > 0 AND (COALESCE(c.arr, 0) / b.prev_arr) - 1 > 0.1 THEN 1 
             ELSE 0 
@@ -191,13 +249,19 @@ joined_data AS (
       scoring_windows.f1_threshold,
       a.score,
       a.decile,
+<<<<<<< HEAD
       a.importance,
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
       a.score_group,
       CASE
         WHEN b.prev_arr > 0 AND (((COALESCE(c.arr,0) / b.prev_arr) - 1 < -0.1)  OR (c.arr - b.prev_arr < -1000)) THEN 1 -- Contracted by at least 10% or $1000
         ELSE 0
       END AS evaluation_outcome -- contracted_flag
+<<<<<<< HEAD
       
+=======
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
     FROM {{ ref('ptc_scores_source') }} a 
     LEFT JOIN arr_baseline b 
        ON a.crm_account_id = b.dim_crm_account_id 
@@ -215,6 +279,69 @@ joined_data AS (
     WHERE b.prev_arr > 0
       AND a.score IS NOT NULL
 
+<<<<<<< HEAD
+=======
+    UNION ALL
+
+    -- PTP Free
+    SELECT
+        'namespace_id' as entity_type,
+        a.namespace_id as entity_id,
+        scoring_windows.run_id, -- change to a. once populated on that table
+        scoring_windows.model_name,
+        a.model_version, 
+        scoring_windows.sub_model, 
+        a.score_date,
+        scoring_windows.current_evaluation_date,
+        NULL AS evaluation_arr_month,
+        scoring_windows.evaluation_status,
+        scoring_windows.f1_threshold,
+        a.score,
+        a.decile,
+        a.score_group,
+        CASE 
+            WHEN c.namespace_id IS NOT NULL THEN 1 
+            ELSE 0 
+        END AS evaluation_outcome -- converted_flag
+    FROM {{ ref('ptpf_scores_source') }}   a 
+    INNER JOIN scoring_windows scoring_windows
+        ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
+        AND scoring_windows.model_name = 'Propensity to Purchase - Free'
+        AND scoring_windows.sub_model = CASE WHEN a.sub_model = 'ci_builds_more_than_zero_last_6mo' THEN 'CI Builds' WHEN a.sub_model = 'zero_ci_builds_last_6mo' THEN 'Zero CI Builds' END  
+    LEFT JOIN converted_namespaces c 
+        ON a.namespace_id = c.namespace_id 
+        AND scoring_windows.current_evaluation_date = c.current_evaluation_date
+
+    UNION ALL 
+ 
+    -- PTP Trials
+    SELECT
+        'namespace_id' as entity_type,
+        a.namespace_id as entity_id,
+        scoring_windows.run_id, -- change to a. once populated on that table
+        scoring_windows.model_name,
+        a.model_version, 
+        scoring_windows.sub_model, 
+        a.score_date,
+        scoring_windows.current_evaluation_date,
+        NULL AS evaluation_arr_month,
+        scoring_windows.evaluation_status,
+        scoring_windows.f1_threshold,
+        a.score,
+        a.decile,
+        a.score_group,
+        CASE 
+            WHEN c.namespace_id IS NOT NULL THEN 1 
+            ELSE 0 
+        END AS evaluation_outcome -- converted_flag
+    FROM {{ ref('ptpt_scores_source') }}   a 
+    INNER JOIN scoring_windows scoring_windows
+        ON a.score_date = scoring_windows.score_date -- can eventually replace these ONs with run_id and sub_model
+        AND scoring_windows.model_name = 'Propensity to Purchase - Trials'
+    LEFT JOIN converted_namespaces c 
+        ON a.namespace_id = c.namespace_id 
+        AND scoring_windows.current_evaluation_date = c.current_evaluation_date
+>>>>>>> 4485e3866851b1e1a91dbee5d33c12e51597ddfa
 
 )
 
