@@ -438,33 +438,36 @@ final AS (
 
   SELECT
     ending_union.date_actual,
-    ending_union.month_year                                                             AS first_day_of_month,
+    ending_union.month_year,
     ending_union.fiscal_quarter_name,
     ending_union.fiscal_year,
-    dim_date.FIRST_DAY_OF_FISCAL_year,
-    dim_date.FIRST_DAY_OF_FISCAL_QUARTER,
-    ending_union.signup_month,
-    ending_union.signup_fiscal_quarter,
-    ending_union.trial_mature_month,
-    dim_date.current_day_of_fiscal_quarter_normalised,
-    dim_date.CURRENT_FISCAL_QUARTER_NAME_FY,
-    dim_date.CURRENT_FIRST_DAY_OF_FISCAL_QUARTER,
-    dim_date.CURRENT_FIRST_DAY_OF_MONTH,
-    dim_date.CURRENT_DAY_OF_FISCAL_YEAR,
-    dim_date.current_day_of_month,
+    dim_date.first_day_of_fiscal_year,
+    dim_date.first_day_of_fiscal_quarter,
+    ending_union.month_year as first_day_of_month,
     IFF(DATEDIFF('day', dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6,
-        dim_date.first_day_of_fiscal_quarter, 
+        dim_date.first_day_of_fiscal_quarter,
         dim_date.first_day_of_week)                                                     AS first_day_of_week_modified,
+    dim_date.current_fiscal_quarter_name_fy,
+    dim_date.current_fiscal_year,
+    dim_date.current_first_day_of_fiscal_quarter,
+    dim_date.current_first_day_of_month,
+    dim_date.current_first_day_of_fiscal_year,
     IFF(DATEDIFF('day', dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6,
-        dim_date.current_first_day_of_fiscal_quarter, 
+        dim_date.current_first_day_of_fiscal_quarter,
         dim_date.current_first_day_of_week)                                             AS current_first_day_of_week_modified,
-    dim_date.DAYS_IN_FISCAL_QUARTER_COUNT,
-    dim_date.DAYS_IN_MONTH_COUNT,
-    current_date - current_first_day_of_week                                            AS current_day_of_week,
-    ending_union.DATE_ACTUAL - first_day_of_week_modified                               AS day_of_week,
+    dim_date.current_day_of_fiscal_year,
+    dim_date.current_day_of_fiscal_quarter_normalised,
+    dim_date.current_day_of_month,
+    current_date - current_first_day_of_week_modified                                    AS current_day_of_week,
     dim_date.DAY_OF_MONTH,
     dim_date.DAY_OF_FISCAL_QUARTER_NORMALISED,
     dim_date.DAY_OF_FISCAL_YEAR,
+    ending_union.DATE_ACTUAL - first_day_of_week_modified                                AS day_of_week,
+    dim_date.DAYS_IN_FISCAL_QUARTER_COUNT,
+    dim_date.DAYS_IN_MONTH_COUNT,
+    ending_union.signup_month,
+    ending_union.signup_fiscal_quarter,
+    ending_union.trial_mature_month,
     -- Data columns
     ending_union.trial_mature_fiscal_quarter,
     ending_union.is_mid_market_plus,
@@ -486,8 +489,7 @@ final AS (
     ending_union.new_logo_target_qtd,
     ending_union.new_logo_target_ytd
   FROM ending_union
-  LEFT JOIN dim_date
-  -- PROD.common.DIM_DATE AS dim_date
+  LEFT JOIN PROD.common.DIM_DATE AS dim_date
     ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
   WHERE MONTH_YEAR < '2026-03-01'
   ORDER BY DATE_ACTUAL
