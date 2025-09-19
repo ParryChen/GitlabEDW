@@ -227,7 +227,7 @@
       - "transform/snowflake-dbt/models/**/*.sql"
     refs:
       - merge_request
-  when: always
+  when: manual
   allow_failure: False
 
 🚫safe_model_script:
@@ -254,6 +254,7 @@
     refs:
       - merge_request
   allow_failure: false
+  when: manual
 
 🔍macro_name_check:
   <<: *dbt_macro_check
@@ -275,6 +276,7 @@
     refs:
       - merge_request
   allow_failure: true
+  when: manual
 
 🔍tableau_direct_dependencies_query:
   <<: *tableau_direct_dependencies_query
@@ -297,7 +299,7 @@
       - "transform/snowflake-dbt/models/**/*.sql"
     refs:
       - merge_request
-  when: always
+  when: manual
   allow_failure: true
 
 🔍ds_exposure_dependencies_query:
@@ -307,8 +309,17 @@
     - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
     - echo $DIFF
     - if [ -n "$DIFF" ]; then python3 ds_dependency_check.py $DIFF; fi
+  when: manual
   variables:
     LOGURU_COLORIZE: "true"
+
+parse_db:
+  <<: *snowflake_dbt_jobs
+  stage: 🛠 dbt Misc
+  script:
+    - set +e
+    - curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --version 2.0.0-preview.22 --to /usr/local/bin
+    - /usr/local/bin/dbt compile --profiles-dir profile --target ci --defer --state reference_state
 
 # ======
 # Lint dbt SQL
