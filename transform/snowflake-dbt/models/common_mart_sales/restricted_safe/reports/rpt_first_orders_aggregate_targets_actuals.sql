@@ -117,6 +117,8 @@ SELECT
   targets.new_logos_quarterly_allocated_target,
   targets.new_logos_yearly_allocated_target,
   targets.new_logos_quarter_to_date_allocated_target,
+  targets.new_logos_month_to_date_allocated_target,
+  targets.new_logos_monthly_allocated_target,
   targets.new_logos_year_to_date_allocated_target,
   targets.saos_daily_allocated_target,
   targets.saos_quarterly_allocated_target,
