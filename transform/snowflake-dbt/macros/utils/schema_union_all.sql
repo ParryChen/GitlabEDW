@@ -61,7 +61,7 @@
 
           {%- for col in excluded_col -%}
         
-            {%- set excluded_fields = excluded_fields.append(col|upper) -%}
+            {%- do excluded_fields.append(col|upper) -%}
 
           {% endfor %}
 
