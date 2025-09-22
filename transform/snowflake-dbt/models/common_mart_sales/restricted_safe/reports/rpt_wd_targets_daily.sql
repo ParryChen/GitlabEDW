@@ -118,7 +118,6 @@ targets_daily_month AS (
 
 period_to_date AS (
 
--- I need a daily target which increments each day - so 5 day 1, 10 day 2, 15 day 3, etc. For each period.
   SELECT
     scaffold.fiscal_quarter_name_fy,
     scaffold.target_date,
