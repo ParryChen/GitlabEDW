@@ -136,3 +136,5 @@ models:
           - dim_sales_qualified_source_id
           - dim_order_type_id
 
+  - name: rpt_wd_targets_daily
+    description: The report provies a daily allocation of Web Direct new logo targets with period-to-date calculations across yearly, quarterly, monthly, and weekly time periods.
