@@ -1,3 +1,5 @@
+-- add simple cte with a comment about how to alias right within simple cte
+
 WITH my_data AS (
 
   SELECT my_data.*
