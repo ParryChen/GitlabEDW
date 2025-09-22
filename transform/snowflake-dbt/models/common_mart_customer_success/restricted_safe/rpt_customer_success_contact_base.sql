@@ -213,30 +213,7 @@ final AS (
     COALESCE(LOWER(contact_role) LIKE ANY ('%business user%', '%development lead technical%'), FALSE)                            AS is_engineer,
 
     COALESCE(is_cdb_paid_tier = TRUE AND (is_group_maintainer_of_saas_paid_tier = TRUE OR account_type = 'Customer'), FALSE)     AS is_saas_owners,
-    /*
-    CASE
-      WHEN is_jihu_account = FALSE AND LOWER(contact_role) LIKE '%gitlab admin%'
-        THEN 'GITLAB_ADMIN_GC'
-      WHEN sold_to_work_email IS NOT NULL AND gitlab_admins_count=0
-        THEN 'NO_ADMIN_SOLD '
-      WHEN is_cdb_paid_tier = TRUE AND is_group_maintainer_of_saas_paid_tier = TRUE
-        THEN 'SAAS_MAINTAINER_GC'
-      WHEN LOWER(contact_role) LIKE ANY ('%accounting%', '%economic buyer%', '%procurement%')
-        THEN 'PROCUREMENT_GC'
-      WHEN LOWER(contact_role) LIKE ANY ('%champion/influencer%', '%development lead%', '%project manager%')
-        THEN 'MANAGER_GC'
-      WHEN LOWER(contact_role) = 'executive sponsor' AND is_jihu_account = FALSE
-        THEN 'CHAMPION_GC'
-      WHEN LOWER(contact_role) LIKE ANY ('%security lead%','%technical%')
-        THEN 'SECURITY_GC'
-      WHEN LOWER(contact_role) LIKE ANY ('%decision maker%','%economic buyer%','%evaluator%','%executive sponsor%')
-        THEN 'EXECUTIVE_SPONSOR_GC'
-      WHEN LOWER(contact_role) LIKE ANY ('%business user%','%development lead technical%')
-        THEN 'ENGINEER_GC'
-      WHEN (is_cdb_paid_tier = TRUE AND (is_group_maintainer_of_saas_paid_tier = TRUE OR account_type = 'Customer'))
-        THEN 'SAAS OWNERS'
-      ELSE contact_role
-    END                                 AS persona_mapping, */
+
     COALESCE(
       account_type IN ('Customer', 'Prospect', 'Former Customer')
       AND dim_crm_account_id IS NOT NULL
@@ -244,7 +221,7 @@ final AS (
       AND contact_sfdc_id_gc IS NOT NULL
       AND account_id_18 IS NOT NULL
       AND email IS NOT NULL
-      AND restricted_account != 'Restricted Party'
+      AND restricted_account IS NULL
       AND account_sfdc_id_gc IS NOT NULL
       AND account_demographics_geo != 'JIHU'
       AND (usergem_no_longer_at_company = FALSE OR usergem_no_longer_at_company IS NOT NULL), FALSE
