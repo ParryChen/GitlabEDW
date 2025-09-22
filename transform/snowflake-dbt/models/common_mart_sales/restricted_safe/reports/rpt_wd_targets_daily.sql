@@ -58,12 +58,10 @@ targets_daily_quarter AS (
     dim_date.date_day                                                                     AS target_date,
     dim_date.date_id                                                                      AS target_date_id,
     DATEADD('day', 1, target_date)                                                        AS report_target_date,
-    DATEDIFF('day', targets_fq.fiscal_quarter_start_date, dim_date.last_day_of_month) + 1
-      AS days_of_month,
     geo,
 
     -- name change from daily_allocated_target to daily_allocated_target_quarter
-    booked_target_fq / days_in_fiscal_quarter_count                                       AS daily_allocated_target_quarter
+    booked_target_fq / dim_date.days_in_fiscal_quarter_count                              AS daily_allocated_target_quarter
   FROM targets_fq
   INNER JOIN dim_date
     ON targets_fq.fiscal_quarter_start_date = dim_date.first_day_of_fiscal_quarter
@@ -111,8 +109,7 @@ targets_daily_month AS (
     dim_date.date_day                                                                           AS target_date,
     dim_date.date_id                                                                            AS target_date_id,
     DATEADD('day', 1, target_date)                                                              AS report_target_date,
-    DATEDIFF('day', targets_month_flattened.first_day_of_month, dim_date.last_day_of_month) + 1
-      AS days_of_month,
+    dim_date.days_in_month_count                                                                AS days_of_month,
     geo,
     -- name change from daily_allocated_target to daily_allocated_target_month
     booked_target_month / days_of_month                                                         AS daily_allocated_target_month
