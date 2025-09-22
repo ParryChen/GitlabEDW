@@ -195,6 +195,7 @@ final AS (
     period_to_date.fiscal_quarter_date,
     period_to_date.first_day_of_week,
     period_to_date.geo,
+    'Web Direct Generated' AS sales_qualified_source_name,
 
     period_to_date.daily_allocated_target_year,
     period_to_date.daily_allocated_target_quarter,
