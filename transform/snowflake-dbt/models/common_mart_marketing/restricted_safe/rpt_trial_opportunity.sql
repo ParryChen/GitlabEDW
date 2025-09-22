@@ -1,5 +1,5 @@
 /*
-Trial and opportunity data report combining trial signups, opportunity targets, 
+Trial and opportunity data report combining trial signups, opportunity targets,
 and closed won deals for marketing and sales analysis
 */
 
@@ -18,17 +18,17 @@ opportunity_mapper AS (
     person.sfdc_record_id,
     subscription_start_date,
     is_mid_market_plus,
-    IFF(REPORT_ROLE_LEVEL_1 = 'SMB', TRUE, FALSE)                          AS smb_flag,
+    IFF(report_role_level_1 = 'SMB', TRUE, FALSE)                          AS smb_flag,
     sales_qualified_source_name,
-    IFF(SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated', TRUE, FALSE) AS web_direct_or_sales_assisted,
-    REPORT_ROLE_LEVEL_1,
+    IFF(sales_qualified_source_name = 'Web Direct Generated', TRUE, FALSE) AS web_direct_or_sales_assisted,
+    report_role_level_1,
     mart_crm_opportunity.is_new_logo_first_order,
     mart_crm_opportunity.new_logo_count
-  FROM opportunity as mart_crm_opportunity
+  FROM opportunity AS mart_crm_opportunity
   --PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS opportunity
   LEFT JOIN person
   --PROD.common_mart_marketing.mart_crm_person AS person
-    ON person.dim_crm_account_id = mart_crm_opportunity.dim_crm_account_id
+    ON mart_crm_opportunity.dim_crm_account_id = person.dim_crm_account_id
 
 ),
 
@@ -51,21 +51,21 @@ sm_trials_prep AS (
 dotcom_prep AS (
 
   SELECT
-    onboarding.ultimate_parent_namespace_id::VARCHAR                                     AS identifier_to_aggregate,
-    COALESCE(onboarding.first_trial_start_date, onboarding.namespace_created_date)      AS date_day,
-    NULL                                                                                AS is_mid_market_plus,
-    NULL                                                                                AS smb_flag,
-    NULL                                                                                AS sales_qualified_source_name,
-    NULL                                                                                AS web_direct_or_sales_assisted,
-    NULL                                                                                AS REPORT_ROLE_LEVEL_1,
-    NULL                                                                                AS new_logo_count,
+    onboarding.ultimate_parent_namespace_id::VARCHAR                               AS identifier_to_aggregate,
+    COALESCE(onboarding.first_trial_start_date, onboarding.namespace_created_date) AS date_day,
+    NULL                                                                           AS is_mid_market_plus,
+    NULL                                                                           AS smb_flag,
+    NULL                                                                           AS sales_qualified_source_name,
+    NULL                                                                           AS web_direct_or_sales_assisted,
+    NULL                                                                           AS report_role_level_1,
+    NULL                                                                           AS new_logo_count,
     onboarding.namespace_contains_valuable_signup,
     onboarding.has_team_activation,
-    CASE 
-      WHEN onboarding.first_trial_start_date IS NOT NULL THEN 'Trial' 
-      ELSE 'Free' 
-    END                                                                                 AS source_type,
-    '.com'                                                                              AS delivery_type
+    CASE
+      WHEN onboarding.first_trial_start_date IS NOT NULL THEN 'Trial'
+      ELSE 'Free'
+    END                                                                            AS source_type,
+    '.com'                                                                         AS delivery_type
   FROM onboarding
   -- PROD.common_mart_product.rpt_namespace_onboarding AS onboarding
 
@@ -74,21 +74,21 @@ dotcom_prep AS (
 sm_trials AS (
 
   SELECT
-    trials.dim_crm_account_id::VARCHAR                                                  AS identifier_to_aggregate,
-    campaign_member_created_date                                                        AS date_day,
+    trials.dim_crm_account_id::VARCHAR AS identifier_to_aggregate,
+    campaign_member_created_date       AS date_day,
     opportunity_mapper.is_mid_market_plus,
     opportunity_mapper.smb_flag,
     opportunity_mapper.sales_qualified_source_name,
     opportunity_mapper.web_direct_or_sales_assisted,
-    opportunity_mapper.REPORT_ROLE_LEVEL_1,
+    opportunity_mapper.report_role_level_1,
     opportunity_mapper.new_logo_count,
-    NULL                                                                                AS namespace_contains_valuable_signup,
-    NULL                                                                                AS has_team_activation,
-    'Trial'                                                                             AS source_type,
-    'Self-Managed'                                                                      AS delivery_type
+    NULL                               AS namespace_contains_valuable_signup,
+    NULL                               AS has_team_activation,
+    'Trial'                            AS source_type,
+    'Self-Managed'                     AS delivery_type
   FROM sm_trials_prep AS trials
   LEFT JOIN opportunity_mapper
-    ON opportunity_mapper.sfdc_record_id = trials.sfdc_record_id
+    ON trials.sfdc_record_id = opportunity_mapper.sfdc_record_id
 
 ),
 
@@ -109,57 +109,61 @@ dedup AS (
   SELECT
     prep_unify.identifier_to_aggregate,
     prep_unify.date_day,
-    MAX(prep_unify.is_mid_market_plus)                                                  AS is_mid_market_plus,
-    MAX(prep_unify.smb_flag)                                                            AS smb_flag,
-    prep_unify.SALES_QUALIFIED_SOURCE_NAME,
-    MAX(prep_unify.WEB_DIRECT_OR_SALES_ASSISTED)                                        AS web_direct_or_sales_assisted,
+    MAX(prep_unify.is_mid_market_plus)                                AS is_mid_market_plus,
+    MAX(prep_unify.smb_flag)                                          AS smb_flag,
+    prep_unify.sales_qualified_source_name,
+    MAX(prep_unify.web_direct_or_sales_assisted)                      AS web_direct_or_sales_assisted,
     prep_unify.report_role_level_1,
-    MAX(prep_unify.new_logo_count)                                                      AS new_logo_count,
-    MAX(prep_unify.namespace_contains_valuable_signup)                                  AS namespace_contains_valuable_signup,
-    MAX(prep_unify.has_team_activation)                                                 AS has_team_activation,
-    MAX(CASE WHEN SOURCE_TYPE = 'Trial' THEN 1 ELSE 0 END)                             AS Trialed,
+    MAX(prep_unify.new_logo_count)                                    AS new_logo_count,
+    MAX(prep_unify.namespace_contains_valuable_signup)                AS namespace_contains_valuable_signup,
+    MAX(prep_unify.has_team_activation)                               AS has_team_activation,
+    MAX(CASE WHEN prep_unify.source_type = 'Trial' THEN 1 ELSE 0 END) AS trialed,
     prep_unify.delivery_type
   FROM prep_unify
   GROUP BY ALL
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY IDENTIFIER_TO_AGGREGATE ORDER BY date_day DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY prep_unify.identifier_to_aggregate ORDER BY prep_unify.date_day DESC) = 1
 
 ),
 
 trial_data AS (
 
   SELECT
-    dim_date.date_day                                                                   AS date_actual,
-    dim_date.last_day_of_month                                                          AS month_year,
+    dim_date.date_day                                                                    AS date_actual,
+    dim_date.last_day_of_month                                                           AS month_year,
     dim_date.fiscal_quarter_name_fy,
     dim_date.fiscal_year,
-    dim_date.last_day_of_month                                                          AS signup_month,
-    dim_date.fiscal_quarter_name_fy                                                     AS signup_fiscal_quarter,
-    fq_mature.last_day_of_month                                                         AS trial_mature_month,
-    fq_mature.fiscal_quarter_name_fy                                                    AS trial_mature_fiscal_quarter,
-    NULL                                                                                AS is_mid_market_plus,
-    NULL                                                                                AS smb_flag,
-    NULL                                                                                AS sales_qualified_source_name,
-    NULL                                                                                AS web_direct_or_sales_assisted,
-    NULL                                                                                AS role_level_1,
+    dim_date.last_day_of_month                                                           AS signup_month,
+    dim_date.fiscal_quarter_name_fy                                                      AS signup_fiscal_quarter,
+    fq_mature.last_day_of_month                                                          AS trial_mature_month,
+    fq_mature.fiscal_quarter_name_fy                                                     AS trial_mature_fiscal_quarter,
+    NULL                                                                                 AS is_mid_market_plus,
+    NULL                                                                                 AS smb_flag,
+    NULL                                                                                 AS sales_qualified_source_name,
+    NULL                                                                                 AS web_direct_or_sales_assisted,
+    NULL                                                                                 AS role_level_1,
     delivery_type,
-    COUNT(DISTINCT IFF(Trialed = 1, dedup.identifier_to_aggregate, NULL))              AS trials,
-    NULL                                                                                AS trial_goal,
-    COUNT(DISTINCT 
-      IFF(Trialed = 1 AND dedup.namespace_contains_valuable_signup = TRUE, 
-          identifier_to_aggregate, NULL))                                               AS valuable_trials,
-    NULL                                                                                AS valuable_trials_goal,
-    NULL                                                                                AS paying_signup_from_trial,
+    COUNT(DISTINCT IFF(trialed = 1, dedup.identifier_to_aggregate, NULL))                AS trials,
+    NULL                                                                                 AS trial_goal,
+    COUNT(
+      DISTINCT
+      IFF(
+        trialed = 1 AND dedup.namespace_contains_valuable_signup = TRUE,
+        identifier_to_aggregate, NULL
+      )
+    )                                                                                    AS valuable_trials,
+    NULL                                                                                 AS valuable_trials_goal,
+    NULL                                                                                 AS paying_signup_from_trial,
     COUNT(DISTINCT IFF(has_team_activation = TRUE, dedup.identifier_to_aggregate, NULL)) AS activations,
-    NULL                                                                                AS activations_goal,
-    COUNT(DISTINCT IFF(Trialed = 0, dedup.identifier_to_aggregate, NULL))              AS free_signups,
-    NULL                                                                                AS new_logo_deals--,
+    NULL                                                                                 AS activations_goal,
+    COUNT(DISTINCT IFF(trialed = 0, dedup.identifier_to_aggregate, NULL))                AS free_signups,
+    NULL                                                                                 AS new_logo_deals--,
     -- NULL                                                                                AS new_logo_target,
     -- NULL                                                                                AS new_logo_target_qtd,
     -- NULL                                                                                AS new_logo_target_ytd
   FROM dedup
   INNER JOIN dim_date
   --PROD.common.dim_date AS dim_date
-    ON dim_date.date_day = dedup.date_day
+    ON dedup.date_day = dim_date.date_day
   INNER JOIN dim_date AS fq_mature
   -- PROD.common.dim_date AS fq_mature
     ON fq_mature.date_day = DATEADD(DAY, 45, dedup.date_day)
@@ -282,39 +286,39 @@ closed_won_opps AS (
 
   SELECT
     date_actual,
-    close_month                                                                         AS month_year,
-    close_fiscal_quarter_name                                                           AS fiscal_quarter_name,
-    close_fiscal_year                                                                   AS fiscal_year,
-    NULL                                                                                AS signup_month,
-    NULL                                                                                AS signup_fiscal_quarter,
-    NULL                                                                                AS trial_mature_month,
-    NULL                                                                                AS trial_mature_fiscal_quarter,
+    close_month                                   AS month_year,
+    close_fiscal_quarter_name                     AS fiscal_quarter_name,
+    close_fiscal_year                             AS fiscal_year,
+    NULL                                          AS signup_month,
+    NULL                                          AS signup_fiscal_quarter,
+    NULL                                          AS trial_mature_month,
+    NULL                                          AS trial_mature_fiscal_quarter,
     is_mid_market_plus,
-    CASE WHEN REPORT_ROLE_LEVEL_1 = 'SMB' THEN TRUE ELSE FALSE END                     AS smb_flag,
+    COALESCE (report_role_level_1 = 'SMB', FALSE) AS smb_flag,
     sales_qualified_source_name,
     CASE
-      WHEN SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated' THEN 'Web Direct'
+      WHEN sales_qualified_source_name = 'Web Direct Generated' THEN 'Web Direct'
       ELSE 'Sales Assisted'
-    END                                                                                 AS web_direct_or_sales_assisted,
-    report_role_level_1                                                                 AS role_level_1,
-    NULL                                                                                AS delivery_type,
-    NULL                                                                                AS trials,
-    NULL                                                                                AS trial_goal,
-    NULL                                                                                AS valuable_trials,
-    NULL                                                                                AS valuable_trials_goal,
-    NULL                                                                                AS paying_signup_from_trial,
-    NULL                                                                                AS activations,
-    NULL                                                                                AS activations_goal,
-    NULL                                                                                AS free_signups,
-    SUM(new_logo_count)                                                                 AS new_logo_deals--,
+    END                                           AS web_direct_or_sales_assisted,
+    report_role_level_1                           AS role_level_1,
+    NULL                                          AS delivery_type,
+    NULL                                          AS trials,
+    NULL                                          AS trial_goal,
+    NULL                                          AS valuable_trials,
+    NULL                                          AS valuable_trials_goal,
+    NULL                                          AS paying_signup_from_trial,
+    NULL                                          AS activations,
+    NULL                                          AS activations_goal,
+    NULL                                          AS free_signups,
+    SUM(new_logo_count)                           AS new_logo_deals--,
     -- NULL                                                                                AS new_logo_target,
     -- NULL                                                                                AS new_logo_target_qtd,
     -- NULL                                                                                AS new_logo_target_ytd
-  FROM opportunity as mart_crm_opportunity
+  FROM opportunity AS mart_crm_opportunity
   -- PROD.restricted_safe_common_mart_sales.mart_crm_opportunity AS mart_crm_opportunity
-  JOIN dim_date
+  INNER JOIN dim_date
   -- PROD.common.dim_date AS dim_date
-    ON dim_date.date_actual = mart_crm_opportunity.close_date
+    ON mart_crm_opportunity.close_date = dim_date.date_actual
   WHERE 1 = 1
     AND is_booked_net_arr
     AND close_date >= '2024-02-01'
@@ -426,7 +430,7 @@ ending_union AS (
   UNION ALL
 
   SELECT *
-  FROM trial_data 
+  FROM trial_data
 
 ),
 
@@ -439,28 +443,32 @@ final AS (
     ending_union.fiscal_year,
     dim_date.first_day_of_fiscal_year,
     dim_date.first_day_of_fiscal_quarter,
-    ending_union.month_year as first_day_of_month,
-    IFF(DATEDIFF('day', dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6,
-        dim_date.first_day_of_fiscal_quarter,
-        dim_date.first_day_of_week)                                                     AS first_day_of_week_modified,
+    ending_union.month_year                               AS first_day_of_month,
+    IFF(
+      DATEDIFF('day', dim_date.first_day_of_fiscal_quarter, dim_date.date_actual) <= 6,
+      dim_date.first_day_of_fiscal_quarter,
+      dim_date.first_day_of_week
+    )                                                     AS first_day_of_week_modified,
     dim_date.current_fiscal_quarter_name_fy,
     dim_date.current_fiscal_year,
     dim_date.current_first_day_of_fiscal_quarter,
     dim_date.current_first_day_of_month,
     dim_date.current_first_day_of_fiscal_year,
-    IFF(DATEDIFF('day', dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6,
-        dim_date.current_first_day_of_fiscal_quarter,
-        dim_date.current_first_day_of_week)                                             AS current_first_day_of_week_modified,
+    IFF(
+      DATEDIFF('day', dim_date.current_first_day_of_fiscal_quarter, dim_date.current_date_actual) <= 6,
+      dim_date.current_first_day_of_fiscal_quarter,
+      dim_date.current_first_day_of_week
+    )                                                     AS current_first_day_of_week_modified,
     dim_date.current_day_of_fiscal_year,
     dim_date.current_day_of_fiscal_quarter_normalised,
     dim_date.current_day_of_month,
-    current_date - current_first_day_of_week_modified                                    AS current_day_of_week,
-    dim_date.DAY_OF_MONTH,
-    dim_date.DAY_OF_FISCAL_QUARTER_NORMALISED,
-    dim_date.DAY_OF_FISCAL_YEAR,
-    ending_union.DATE_ACTUAL - first_day_of_week_modified                                AS day_of_week,
-    dim_date.DAYS_IN_FISCAL_QUARTER_COUNT,
-    dim_date.DAYS_IN_MONTH_COUNT,
+    CURRENT_DATE - current_first_day_of_week_modified     AS current_day_of_week,
+    dim_date.day_of_month,
+    dim_date.day_of_fiscal_quarter_normalised,
+    dim_date.day_of_fiscal_year,
+    ending_union.date_actual - first_day_of_week_modified AS day_of_week,
+    dim_date.days_in_fiscal_quarter_count,
+    dim_date.days_in_month_count,
     ending_union.signup_month,
     ending_union.signup_fiscal_quarter,
     ending_union.trial_mature_month,
@@ -471,10 +479,8 @@ final AS (
     ending_union.sales_qualified_source_name,
     ending_union.web_direct_or_sales_assisted,
     ending_union.role_level_1,
-    CASE 
-      WHEN ending_union.is_mid_market_plus = FALSE
-        AND ending_union.role_level_1 = 'SMB' THEN TRUE
-        ELSE FALSE END                                                                    AS base_flag,
+    COALESCE (ending_union.is_mid_market_plus = FALSE
+    AND ending_union.role_level_1 = 'SMB', FALSE)         AS base_flag,
     ending_union.delivery_type,
     ending_union.trials,
     ending_union.trial_goal,
@@ -484,15 +490,15 @@ final AS (
     ending_union.activations,
     ending_union.activations_goal,
     ending_union.free_signups,
-    ending_union.new_logo_deals,
+    ending_union.new_logo_deals
     -- ending_union.new_logo_target,
     -- ending_union.new_logo_target_qtd,
     -- ending_union.new_logo_target_ytd
   FROM ending_union
   LEFT JOIN dim_date
-    ON ending_union.DATE_ACTUAL = DIM_DATE.DATE_ACTUAL
-  WHERE MONTH_YEAR < '2026-03-01'
-  ORDER BY DATE_ACTUAL
+    ON ending_union.date_actual = dim_date.date_actual
+  WHERE month_year < '2026-03-01'
+  ORDER BY date_actual
 
 )
 
