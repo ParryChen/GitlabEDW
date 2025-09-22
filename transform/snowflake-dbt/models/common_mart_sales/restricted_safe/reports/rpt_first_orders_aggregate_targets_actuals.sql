@@ -106,6 +106,16 @@ SELECT
   scaffold.crm_user_role_level_3,
   scaffold.sales_qualified_source_name,
   scaffold.order_type_name,
+  -- should I create the MM+ flag here like this? Ignore the one existing in the actuals?
+  CASE 
+      WHEN scaffold.fiscal_year = 2026 
+        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE'
+        THEN TRUE
+      WHEN scaffold.fiscal_year != 2026
+        AND scaffold.crm_user_role_level_1 != 'SMB'
+        THEN TRUE
+      ELSE FALSE END
+    AS is_mid_market_plus,
   actuals.net_arr_pipeline_created,
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,
@@ -122,8 +132,6 @@ SELECT
   actuals.first_order_open_3plus_pipeline_closing_current_fiscal_quarter,
   actuals.first_order_open_1plus_pipeline_closing_current_fiscal_year,
   actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year,
-  -- should we create the mm+ flag here in the scaffold instead of using from actuals?
-  actuals.is_mid_market_plus,
   targets.new_logos_daily_allocated_target,
   targets.new_logos_quarterly_allocated_target,
   targets.new_logos_yearly_allocated_target,
