@@ -63,7 +63,7 @@ targets_daily_quarter AS (
 -- we need to split the quarterly target into 3 months
 targets_month AS (
   SELECT
-    targets_fq.time_period, --fiscal quarter name
+    targets_fq.time_period as fiscal_quarter_name_fy,
     targets_fq.fiscal_quarter_start_date,
     targets_fq.geo,
     -- Divide quarterly target by 3 to get a flat monthly target
@@ -79,8 +79,8 @@ targets_month AS (
 targets_month_flattened AS (
   -- First month of quarter
   SELECT
-    time_period,
     first_month_of_quarter AS first_day_of_month,
+    fiscal_quarter_name_fy,
     geo,
     booked_target_month
   FROM targets_month
@@ -89,8 +89,8 @@ targets_month_flattened AS (
 
   -- Second month of quarter
   SELECT
-    time_period,
     second_month_of_quarter AS first_day_of_month,
+    fiscal_quarter_name_fy,
     geo,
     booked_target_month
   FROM targets_month
@@ -99,8 +99,8 @@ targets_month_flattened AS (
 
   -- Third month of quarter
   SELECT
-    time_period,
     third_month_of_quarter AS first_day_of_month,
+    fiscal_quarter_name_fy,
     geo,
     booked_target_month
   FROM targets_month
