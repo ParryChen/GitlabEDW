@@ -14,9 +14,9 @@ sheetload_static_targets_web_direct_fy26 AS (
 targets_fy AS (
 
   SELECT
-    geo,
-    first_day_of_fiscal_year,
-    SUM(target) AS booked_target_fy
+    targets.geo,
+    dim_date.first_day_of_fiscal_year,
+    SUM(targets.target) AS booked_target_fy
   FROM sheetload_static_targets_web_direct_fy26 AS targets
   LEFT JOIN dim_date
     ON targets.fiscal_quarter_start_date = dim_date.date_actual
@@ -31,8 +31,8 @@ targets_daily_year AS (
     dim_date.date_day             AS target_date,
     dim_date.date_id              AS target_date_id,
     DATEADD('day', 1, target_date) AS report_target_date,
-    geo,
-    booked_target_fy / 365         AS daily_allocated_target_year
+    targets_fy.geo,
+    targets_fy.booked_target_fy / 365         AS daily_allocated_target_year
   FROM targets_fy
   INNER JOIN dim_date
     ON targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
@@ -58,10 +58,10 @@ targets_daily_quarter AS (
     dim_date.date_day                                                                     AS target_date,
     dim_date.date_id                                                                      AS target_date_id,
     DATEADD('day', 1, target_date)                                                        AS report_target_date,
-    geo,
+    targets_fq.geo,
 
     -- name change from daily_allocated_target to daily_allocated_target_quarter
-    booked_target_fq / dim_date.days_in_fiscal_quarter_count                              AS daily_allocated_target_quarter
+    targets_fq.booked_target_fq / dim_date.days_in_fiscal_quarter_count                              AS daily_allocated_target_quarter
   FROM targets_fq
   INNER JOIN dim_date
     ON targets_fq.fiscal_quarter_start_date = dim_date.first_day_of_fiscal_quarter
@@ -109,10 +109,9 @@ targets_daily_month AS (
     dim_date.date_day                                                                           AS target_date,
     dim_date.date_id                                                                            AS target_date_id,
     DATEADD('day', 1, target_date)                                                              AS report_target_date,
-    dim_date.days_in_month_count                                                                AS days_of_month,
-    geo,
+    targets_month_flattened.geo,
     -- name change from daily_allocated_target to daily_allocated_target_month
-    booked_target_month / days_of_month                                                         AS daily_allocated_target_month
+    targets_month_flattened.booked_target_month / dim_date.days_in_month_count                  AS daily_allocated_target_month
   FROM targets_month_flattened
   INNER JOIN dim_date
     ON targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
@@ -128,14 +127,14 @@ period_to_date AS (
     dim_date.first_day_of_week,
     dim_date.first_day_of_month,
     scaffold.geo,
-    targets_daily_quarter.daily_allocated_target_quarter,
+    scaffold.daily_allocated_target_quarter,
     targets_fy.booked_target_fy,
     targets_fq.booked_target_fq,
     targets_daily_year.daily_allocated_target_year,
     monthly_targets.booked_target_month,
     weekly_targets.booked_target_week,
     targets_daily_month.daily_allocated_target_month,
-    current_year.first_day_of_fiscal_quarter AS fiscal_quarter_date,
+    dim_date.first_day_of_fiscal_quarter AS fiscal_quarter_date,
     SUM(COALESCE(targets_daily_month.daily_allocated_target_month, 0))
      OVER (
        PARTITION BY
@@ -144,7 +143,7 @@ period_to_date AS (
        ORDER BY scaffold.target_date
        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
      )                                                  AS mtd_new_logo_target,
-    SUM(COALESCE(targets_daily_quarter.daily_allocated_target_quarter, 0))
+    SUM(COALESCE(scaffold.daily_allocated_target_quarter, 0))
       OVER (
         PARTITION BY
           scaffold.fiscal_quarter_name_fy,
@@ -163,9 +162,6 @@ period_to_date AS (
   FROM targets_daily_quarter AS scaffold
   LEFT JOIN dim_date 
     ON scaffold.target_date = dim_date.date_day
-  LEFT JOIN targets_daily_quarter
-    ON scaffold.target_date = targets_daily_quarter.target_date
-      AND scaffold.geo = targets_daily_quarter.geo
   LEFT JOIN targets_daily_month
     ON scaffold.target_date = targets_daily_month.target_date
       AND scaffold.geo = targets_daily_month.geo
@@ -190,8 +186,7 @@ period_to_date AS (
     ON dim_date.first_day_of_week = weekly_targets.first_day_of_week
     --AND scaffold.fiscal_quarter_name_fy = weekly_targets.fiscal_quarter_name_fy
     AND scaffold.geo = weekly_targets.geo
-  LEFT JOIN dim_date AS current_year
-    ON scaffold.target_date = current_year.date_actual
+
 ),
 
 final AS (
@@ -227,8 +222,7 @@ final AS (
   FROM period_to_date
   LEFT JOIN dim_date AS current_year
     ON period_to_date.target_date = current_year.date_actual
-  LEFT JOIN dim_date AS prior_year
-    ON current_year.current_date_actual = DATEADD('month', 12, prior_year.date_actual)
+
 )
 
 SELECT *
