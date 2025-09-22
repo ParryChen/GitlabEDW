@@ -91,3 +91,5 @@ fact_with_dims AS (
     created_date="2022-05-05",
     updated_date="2024-09-26"
 ) }}
+
+-- change
