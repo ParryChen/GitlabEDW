@@ -189,7 +189,7 @@ final AS (
     period_to_date.daily_allocated_target,
     period_to_date.booked_target_fy,
     period_to_date.booked_target_fq,
-    -- Add monthly target to final output
+    -- Add month to date and monthly target to final output
     period_to_date.booked_target_month,
     period_to_date.daily_allocated_target_year,
     period_to_date.fiscal_quarter_date,
