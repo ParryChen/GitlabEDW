@@ -56,3 +56,7 @@ sources:
 
     tables:
       - name: chargemetrics
+      - name: prepaidbalance
+      - name: validityperiodsummary
+      - name: prepaidbalancefund
+      - name: prepaidbalancetransaction
