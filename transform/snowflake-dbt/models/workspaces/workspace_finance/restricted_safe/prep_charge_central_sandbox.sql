@@ -3,7 +3,7 @@
 ) }}
 
 {{ simple_cte([
-    ('map_merged_crm_account', 'map_merged_crm_account'),
+    ('map_merged_crm_account', 'map_merged_crm_account'), 
     ('zuora_rate_plan', 'zuora_central_sandbox_rate_plan_source'),
     ('zuora_rate_plan_charge', 'zuora_central_sandbox_rate_plan_charge_source'),
     ('zuora_order_action_rate_plan','zuora_query_api_order_action_rate_plan_source'),
