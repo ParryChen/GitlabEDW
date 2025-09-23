@@ -83,7 +83,8 @@ duo_on_sub as (
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
     --AND duo_pro_flag = TRUE
 group by 1
-having duo_pro_flag + duo_ent_flag > 0
+GROUP BY 1
+HAVING duo_pro_flag + duo_ent_flag > 0
 ),
 
 
