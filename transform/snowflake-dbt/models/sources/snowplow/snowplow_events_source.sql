@@ -1,7 +1,7 @@
 {{ config(
     materialized = 'incremental',
     unique_key = "event_id",
-    post_hook =["{{ rolling_window_delete('behavior_at','month', 25) }}"],
+    post_hook =["{{ rolling_window_delete('behavior_at','month', 37) }}"],
     on_schema_change = "sync_all_columns",
     cluster_by = ['behavior_at::DATE'],
     automatic_clustering = true,
@@ -67,22 +67,22 @@ renaming AS (
       br_version::VARCHAR                                                                                    AS browser_minor_version,
       br_viewheight::INT                                                                                     AS browser_view_height,
       br_viewwidth::INT                                                                                      AS browser_view_width,
-      collector_tstamp::TIMESTAMP                                                                            AS collector_timestamp,
+      collector_tstamp::TIMESTAMP                                                                            AS collected_at,
       contexts::VARIANT                                                                                      AS contexts,
       doc_charset::VARCHAR                                                                                   AS doc_charset,
-      TRY_TO_TIMESTAMP(derived_tstamp)                                                                       AS derived_timestamp,
+      TRY_TO_TIMESTAMP(derived_tstamp)                                                                       AS derived_event_at,
       TRY_TO_NUMERIC(doc_height)                                                                             AS doc_height,
       TRY_TO_NUMERIC(doc_width)                                                                              AS doc_width,
       domain_sessionid::VARCHAR                                                                              AS session_id,
       domain_sessionidx::INT                                                                                 AS session_index,
       domain_userid::VARCHAR                                                                                 AS user_snowplow_domain_id,
-      dvce_created_tstamp::TIMESTAMP                                                                         AS device_created_timestamp,
+      dvce_created_tstamp::TIMESTAMP                                                                         AS device_created_at,
       dvce_ismobile::BOOLEAN                                                                                 AS is_device_mobile,
       dvce_screenheight::INT                                                                                 AS device_screen_height,
       dvce_screenwidth::INT                                                                                  AS device_screen_width,
-      dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_timestamp,
+      dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_at,
       dvce_type::VARCHAR                                                                                     AS device_type,
-      etl_tstamp::TIMESTAMP                                                                                  AS etl_timestamp,
+      etl_tstamp::TIMESTAMP                                                                                  AS etl_at,
       event::VARCHAR                                                                                         AS event_type,
       event_format::VARCHAR                                                                                  AS event_format,
       event_id::VARCHAR                                                                                      AS event_id,
@@ -127,7 +127,7 @@ renaming AS (
       se_value::DECIMAL                                                                                      AS event_value,
       unstruct_event::VARIANT                                                                                AS unstructured_event,
       user_fingerprint::INT                                                                                  AS user_fingerprint,
-      useragent::VARCHAR                                                                                     AS useragent,
+      useragent::VARCHAR                                                                                     AS user_agent,
       v_collector::VARCHAR                                                                                   AS collector_version,
       v_etl::VARCHAR                                                                                         AS etl_version,
       v_tracker::VARCHAR                                                                                     AS tracker_version,
@@ -229,9 +229,9 @@ context_flattening AS (
         '%2F', '/'
         )                                                                                                                                                   AS os_timezone,
       IFF(
-        DATE_PART('year', derived_timestamp) > 1970,
-        derived_timestamp, 
-        collector_timestamp
+        DATE_PART('year', derived_event_at) > 1970,
+        derived_event_at, 
+        collected_at
         )::TIMESTAMP                                                                                                                                        AS behavior_at,
       IFF(device_type = 'Tablet' AND is_device_mobile::BOOLEAN = TRUE, FALSE, is_device_mobile::BOOLEAN)::BOOLEAN                                           AS is_device_mobile,
       /* Deployment type:
@@ -255,7 +255,7 @@ context_flattening AS (
       REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                       AS page_url_host_path,
       REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                                                                  AS referrer_url_host_path,
      IFF(app_id IS NOT NULL
-         AND derived_timestamp IS NOT NULL
+         AND derived_event_at IS NOT NULL
          AND (
          (
            -- js backend tracker
@@ -278,7 +278,7 @@ context_flattening AS (
            tracker_version LIKE 'java%'
          )
         )
-        AND IFF(event_name IN ('submit_form', 'focus_form', 'change_form') AND derived_timestamp < '2021-05-26'
+        AND IFF(event_name IN ('submit_form', 'focus_form', 'change_form') AND derived_event_at < '2021-05-26'
             , FALSE
             , TRUE)
         , TRUE
@@ -291,6 +291,44 @@ context_flattening AS (
         ELSE FALSE
       END                                                                                                                                                       AS is_staging_event,
       {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                        AS glm_source,
+
+      --web bot flag
+      IFF((browser_name != 'Robot/Spider' OR browser_name IS NULL)
+      AND (
+        NOT (
+          LOWER(user_agent) LIKE '%bot%'
+          OR LOWER(user_agent) LIKE '%crawl%'
+          OR LOWER(user_agent) LIKE '%slurp%'
+          OR LOWER(user_agent) LIKE '%spider%'
+          OR LOWER(user_agent) LIKE '%archiv%'
+          OR LOWER(user_agent) LIKE '%spinn%'
+          OR LOWER(user_agent) LIKE '%sniff%'
+          OR LOWER(user_agent) LIKE '%seo%'
+          OR LOWER(user_agent) LIKE '%audit%'
+          OR LOWER(user_agent) LIKE '%survey%'
+          OR LOWER(user_agent) LIKE '%pingdom%'
+          OR LOWER(user_agent) LIKE '%worm%'
+          OR LOWER(user_agent) LIKE '%capture%'
+          OR LOWER(user_agent) LIKE '%browsershots%'
+          OR LOWER(user_agent) LIKE '%screenshots%'
+          OR LOWER(user_agent) LIKE '%analyz%'
+          OR LOWER(user_agent) LIKE '%index%'
+          OR LOWER(user_agent) LIKE '%thumb%'
+          OR LOWER(user_agent) LIKE '%check%'
+          OR LOWER(user_agent) LIKE '%facebook%'
+          OR LOWER(user_agent) LIKE '%phantomjs%'
+          OR LOWER(user_agent) LIKE '%a_archiver%'
+          OR LOWER(user_agent) LIKE '%facebookexternalhit%'
+          OR LOWER(user_agent) LIKE '%bingpreview%'
+          OR LOWER(user_agent) LIKE '%360user-agent%'
+          OR LOWER(user_agent) LIKE '%semalt%'
+        )
+        OR user_agent IS NULL
+      )
+      AND COALESCE(browser_type, 'unknown') NOT IN ('Bot/Crawler', 'Robot')
+    , TRUE
+    , FALSE
+    )                                                                                                                                                      AS is_web_bot,
 
       -- cut flags
       IFF(
