@@ -355,8 +355,8 @@ account_base AS (
 {{ dbt_audit(
     cte_ref="account_base",
     created_by="@mfleisher",
-    updated_by="@mfleisher",
+    updated_by="@sglad",
     created_date="2024-07-15",
-    updated_date="2025-02-17"
+    updated_date="2025-09-22"
 ) }}
 
