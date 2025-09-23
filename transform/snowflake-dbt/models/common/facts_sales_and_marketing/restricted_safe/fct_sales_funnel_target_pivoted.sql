@@ -155,7 +155,7 @@ targets_quarterly AS (
 ),
 
 -- Yearly targets
-targets_yearly AS (
+targets_yearly AS ( 
   SELECT 
     fiscal_year,
     target_category_sk,
