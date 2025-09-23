@@ -3318,6 +3318,14 @@ models:
         description: '{{ doc("is_deleted_updated_at") }}'
       - name: pipeline_name_internal_only
         description: '{{ doc("pipeline_name_internal_only") }}'
+      - name: sha
+        description: The SHA hash of the commit that triggered this pipeline
+      - name: source_sha
+        description: In merge request pipelines, the SHA hash of the source branch HEAD at pipeline creation time
+      - name: target_sha
+        description: In merge request pipelines, the SHA hash of the target branch HEAD at pipeline creation time  
+      - name: before_sha
+        description: The SHA hash of the parent/previous commit (what the branch was pointing to before the current commit)
 
   - name: dim_user
     description: '{{ doc("dim_user") }}'
@@ -5649,6 +5657,10 @@ models:
       - name: tam_manager
         description: The name of the manager for the tehchnical account manager who manages the account.
       - name: executive_sponsor
+      - name: engagement_manager
+        description: The name of the engagement manager assigned to the account
+      - name: engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager assigned to the account
         description: executive sponsor of this account
       - name: bdr_next_steps
         description: Outlines the next steps that connect to the prospecting strategy for this account.
