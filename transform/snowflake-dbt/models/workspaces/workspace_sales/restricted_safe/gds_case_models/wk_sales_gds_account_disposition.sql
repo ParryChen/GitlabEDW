@@ -76,7 +76,8 @@ duo_on_sub as (
   SELECT 
     dim_crm_account_id,
     sum(case when CONTAINS(LOWER(product_rate_plan_name), 'duo pro') then 1 else 0 end) AS duo_pro_flag, 
-    sum(case when CONTAINS(LOWER(product_rate_plan_name), 'duo enterprise') then 1 else 0 end) AS duo_ent_flag
+    SUM(IFF(CONTAINS(LOWER(product_rate_plan_name) = TRUE, 'duo pro'), 1, 0)) AS duo_pro_flag,
+    SUM(IFF(CONTAINS(LOWER(product_rate_plan_name) = TRUE, 'duo enterprise'), 1, 0)) AS duo_ent_flag
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
   FROM MART_ARR_all
