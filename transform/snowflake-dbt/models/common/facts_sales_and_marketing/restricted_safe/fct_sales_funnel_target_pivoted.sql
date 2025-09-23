@@ -75,7 +75,7 @@ targets_daily AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', daily_allocated_target, 0))  AS net_arr_pipeline_created_daily_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', daily_allocated_target, 0))  AS churn_contraction_amount_daily_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=17) }}
+  {{ dbt_utils.group_by(n=18) }}
 ),
 
 -- Separate CTE required for monthly, quarterly and yearly aggregations so as to avoid overcounting
