@@ -80,7 +80,7 @@ duo_on_sub as (
     SUM(IFF(CONTAINS(LOWER(product_rate_plan_name) = TRUE, 'duo enterprise'), 1, 0)) AS duo_ent_flag
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
-  FROM MART_ARR_all
+  FROM mart_arr_all
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
     --AND duo_pro_flag = TRUE
 group by 1
