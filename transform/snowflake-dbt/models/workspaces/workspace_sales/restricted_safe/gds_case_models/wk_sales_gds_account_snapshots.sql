@@ -88,6 +88,7 @@ high_value_case_prep AS (
     --    and account_id = '0014M00001gTGESQA4'
     AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
     AND LOWER(prep_crm_case.subject) LIKE 'fy%'
+    AND (contains(lower(prep_crm_case.status), 'open') OR contains(lower(prep_crm_case.status), 'in progress'))
 ),
 
 high_value_case AS (
@@ -265,19 +266,29 @@ account_base AS (
         THEN 'EMEA'
       ELSE 'Other'
     END                                                             AS team,
-    COALESCE(
-      (acct.snapshot_date >= '2024-02-01' AND (emea_accounts.dim_crm_account_id IS NOT NULL OR amer_accounts.dim_crm_account_id IS NOT NULL))
-      OR
-      (
-        acct.snapshot_date < '2024-02-01'
-        AND (acct.carr_account_family <= 30000)
-        AND (acct.parent_crm_account_max_family_employee <= 100 OR acct.parent_crm_account_max_family_employee IS NULL)
-        AND ultimate.dim_parent_crm_account_id IS NULL
-        AND acct.parent_crm_account_sales_segment IN ('SMB', 'Mid-Market', 'Large')
-        AND acct.parent_crm_account_upa_country != 'JP'
-        AND acct.is_jihu_account = FALSE
-      ), FALSE
-    )                                                               AS gds_account_flag,
+    ------updating for this fy
+  COALESCE (
+     (snapshot_date >= '2025-02-10' AND  (emea_accounts.dim_crm_account_id IS NOT NULL OR amer_accounts.dim_crm_account_id IS NOT NULL))
+    OR
+    (snapshot_date < '2025-02-10'
+    and is_jihu_account = 0
+    and (parent_crm_account_region <> 'LATAM' OR parent_crm_account_region IS NULL)
+    and parent_crm_account_upa_country NOT IN ('JP','RU','CN','UA','BY','HK','MO')
+    and (pubsec_type NOT IN ('US-PubSec','ROW-PubSec') OR pubsec_type IS NULL)
+    and record_type_id = '01261000000it9oAAA'
+    -- and carr_account_family > 0
+    and (((parent_crm_account_region NOT IN ('APAC','APJ') AND parent_crm_account_geo NOT IN ('APAC','APJ')) OR parent_crm_account_region IS NULL) OR (parent_crm_account_max_family_employee <= 100 or parent_crm_account_max_family_employee IS NULL))
+    and 
+    (
+    ((parent_crm_account_max_family_employee < 250 OR parent_crm_account_max_family_employee IS NULL) and acct.carr_account_family < 30000)
+    OR
+    (parent_crm_account_max_family_employee >= 250 AND parent_crm_account_max_family_employee < 500
+    AND acct.carr_account_family < 10000 AND acct.parent_crm_account_lam_dev_count < 50 AND customer_since_date < '2024-02-01')
+    )
+
+    )
+    
+    , FALSE)                                                        AS gds_account_flag,
     first_order.fiscal_year                                         AS fo_fiscal_year,
     first_order.close_date                                          AS fo_close_date,
     first_order.net_arr                                             AS fo_net_arr,
@@ -285,7 +296,8 @@ account_base AS (
     --   first_order.fo_opp_name,
     churn.close_date                                                AS churn_close_date,
     churn.net_arr                                                   AS churn_net_arr,
-    NOT COALESCE(fo_fiscal_year <= 2024, FALSE)                     AS new_fy25_fo_flag,
+    --NOT COALESCE(fo_fiscal_year <= 2024, FALSE)                     AS new_fy25_fo_flag,
+    COALESCE(fo_fiscal_year <= 2025, FALSE)                         AS new_fy26_fo_flag, 
     high_value_case.case_owner_name                                 AS high_value_case_owner,
     high_value_case.dim_crm_user_id                                 AS high_value_case_owner_id,
     high_value_case.case_id                                         AS high_value_case_id,
@@ -347,3 +359,4 @@ account_base AS (
     created_date="2024-07-15",
     updated_date="2025-02-17"
 ) }}
+
