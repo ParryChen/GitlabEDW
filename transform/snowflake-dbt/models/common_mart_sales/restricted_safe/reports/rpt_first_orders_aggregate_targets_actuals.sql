@@ -142,6 +142,7 @@ SELECT
   targets.net_arr_daily_allocated_target,
   targets.net_arr_quarterly_allocated_target,
   targets.net_arr_yearly_allocated_target,
+
   targets.net_arr_quarter_to_date_allocated_target,
   targets.net_arr_year_to_date_allocated_target,
   targets.net_arr_pipeline_created_daily_allocated_target,
