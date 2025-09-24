@@ -22,7 +22,7 @@ with zendesk_data AS (
 
 issue_data AS (
   SELECT
-  --M: Updated the data source & removed the repetitive issue_url field, since we already have issue_epic_url :)
+    mart_user_request.dim_ticket_id,
     mart_user_request.issue_id,
     mart_user_request.issue_epic_title,
     mart_user_request.issue_epic_url,
@@ -63,6 +63,7 @@ joined AS (
     zendesk_data.created_at_date,
     
     -- rpt issue fields
+    issue_data.dim_ticket_id,
     issue_data.issue_epic_title,
     issue_data.issue_epic_url,
     issue_data.issue_status,
@@ -89,7 +90,7 @@ joined AS (
     -- flags usually start with `is` `is_solved_last_week`
   FROM zendesk_data
   LEFT JOIN issue_data
-    ON zendesk_data.gitlab_issue_url = issue_data.issue_epic_url -- M: switch with the URL field
+    ON zendesk_data.dim_support_ticket_id = issue_data.dim_ticket_id 
   LEFT JOIN prod.common.dim_date AS solved_dim_date
     ON zendesk_data.solved_at_date = solved_dim_date.date_actual
   LEFT JOIN prod.common.dim_date AS created_dim_date
@@ -112,6 +113,7 @@ created_at_cte AS (
        gitlab_issue_url,
        
        -- issue fields second
+       dim_ticket_id,
        issue_epic_title,
        issue_epic_url,
        issue_status,
@@ -147,6 +149,7 @@ solved_at_cte AS (
        gitlab_issue_url,
        
        -- issue fields second
+       dim_ticket_id,
        issue_epic_title,
        issue_epic_url,
        issue_status,
