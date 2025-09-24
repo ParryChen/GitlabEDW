@@ -13,7 +13,7 @@ actuals AS (
     rpt_actuals.dim_sales_qualified_source_id,
     rpt_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_actuals.actual_date_id,
-    rpt_actuals.is_mid_market_plus,
+    opportunity.is_mid_market_plus,
     SUM(rpt_actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
     SUM(rpt_actuals.booked_net_arr)                                                 AS booked_net_arr,
     SUM(rpt_actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
@@ -74,7 +74,7 @@ fo_targets AS (
   LEFT JOIN user
     ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-  --  AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
+   -- AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
   GROUP BY 1, 2, 3, 4
 
 )
@@ -102,7 +102,7 @@ SELECT
   scaffold.order_type_name,
   CASE 
       WHEN scaffold.fiscal_year = 2026 
-        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE'
+        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE')
         THEN TRUE
       WHEN scaffold.fiscal_year != 2026
         AND scaffold.crm_user_role_level_1 != 'SMB'
@@ -130,7 +130,7 @@ SELECT
   targets.new_logos_yearly_allocated_target,
   targets.new_logos_weekly_allocated_target,
   targets.new_logos_quarter_to_date_allocated_target,
-  targets.new_logos_month_to_date_allocated_target,
+  targets.new_logos_month_to_date_allocated_target, 
   targets.new_logos_week_to_date_allocated_target,
   targets.new_logos_monthly_allocated_target,
   targets.new_logos_year_to_date_allocated_target,
