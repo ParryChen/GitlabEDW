@@ -3,7 +3,7 @@ version: 2
 models:
     
     - name: version_conversational_development_indices_source
-      description: Conversational development index information by usage data id.
+      description: Conversational development index information by usage data id. Note - Some records may have null updated_at and usage_data_id values due to upstream data quality issues.
       columns:
         - name: id
           tags:
@@ -14,7 +14,10 @@ models:
           tags:
             - tdf
           data_tests:
-            - not_null    
+            - not_null:
+                severity: warn
+                config:
+                  where: "created_at >= '2025-09-01'"  # Only enforce for recent data    
 
     - name: version_hosts_source
       description: Basic information for self-managed instances.

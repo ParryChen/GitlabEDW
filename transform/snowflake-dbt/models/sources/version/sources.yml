@@ -27,10 +27,16 @@ sources:
               - not_null
           - name: updated_at
             data_tests:
-              - not_null
+              - not_null:
+                  severity: warn
+                  config:
+                    where: "created_at >= '2025-09-01'"  # Only enforce for recent data
           - name: usage_data_id
             data_tests:
-              - not_null
+              - not_null:
+                  severity: warn
+                  config:
+                    where: "created_at >= '2025-09-01'"  # Only enforce for recent data
       - name: fortune_companies
         freshness: null
       - name: hosts

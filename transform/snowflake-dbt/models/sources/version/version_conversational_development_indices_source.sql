@@ -10,9 +10,9 @@ WITH source AS (
     SELECT *
     FROM {{ source('version', 'conversational_development_indices') }}
     {% if is_incremental() %}
-    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
+    WHERE COALESCE(updated_at, created_at) >= (SELECT MAX(COALESCE(updated_at, created_at)) FROM {{this}})
     {% endif %}
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY COALESCE(updated_at, created_at) DESC) = 1
 
 ), renamed AS (
 
