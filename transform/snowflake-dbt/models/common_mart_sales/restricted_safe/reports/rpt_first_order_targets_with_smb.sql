@@ -29,4 +29,19 @@ targets_aggregated AS (
   LEFT JOIN sqs
   ON targets.dim_sales_qualified_source_id = sqs.dim_sales_qualified_source_id
 
+),
+
+unioned AS (
+
+SELECT *
+FROM smb_targets_aggregated
+
+UNION ALL
+
+SELECT *
+FROM targets_aggregated
+
 )
+
+SELECT *
+FROM unioned
