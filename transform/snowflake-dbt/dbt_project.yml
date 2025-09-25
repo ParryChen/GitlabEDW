@@ -120,6 +120,7 @@ models:
     - "{{ mask_model() }}"
     - "{{ create_latest_version_view() }}"
   +query_tag: dbt
+  +static_analysis: unsafe
 
 
   # ------------------
@@ -837,6 +838,7 @@ snapshots:
     - "{{ mask_model() }}"
     - "alter table {{ this }} set DATA_RETENTION_TIME_IN_DAYS = 30"
   +query_tag: dbt
+  +static_analysis: unsafe
   gitlab_snowflake:
     bizible:
       +tags: ["daily"]

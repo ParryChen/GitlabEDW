@@ -10,4 +10,3 @@ SELECT
   TRUE::BOOLEAN AS the_boolean
 
 
-  --  {{ source('mock_source','mock_source_table') }}

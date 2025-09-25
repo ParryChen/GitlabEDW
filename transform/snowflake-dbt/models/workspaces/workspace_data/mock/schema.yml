@@ -1,14 +1,6 @@
 version: 2
 
-sources:
-  - name: mock_source
-    tables:
-      - name: mock_source_table
-        columns:
-          - name: source_column
-            config:
-              meta:
-                masking_policy: engineer
+
 models:
   - name: data_type_mock_table
     description: This table with mock data used for development.

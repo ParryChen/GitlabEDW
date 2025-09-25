@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    static_analysis="off"
 ) }}
 
 {{ simple_cte([
