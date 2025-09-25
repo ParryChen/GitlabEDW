@@ -4931,3 +4931,50 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: wk_absence
+    description: 'Workspace model for absence data that uses Workday as the source of truth for time off reporting. This model replaces the legacy wk_pto model and provides comprehensive absence tracking for all team members.'
+    columns:
+      - name: employee_id
+        description: 'Workday Employee Identification number'
+        data_tests:
+          - not_null
+      - name: hire_date
+        description: 'Date when the team member was hired'
+        data_tests:
+          - not_null
+      - name: last_date
+        description: 'Date of termination or current date, whichever comes first'
+        data_tests:
+          - not_null
+      - name: date_actual
+        description: 'The specific date for which absence data is being reported'
+        data_tests:
+          - not_null
+      - name: is_time_off_date
+        description: 'Boolean flag indicating whether the employee took time off on this date'
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: time_off_type
+        description: 'Type of time off taken (e.g., Paid Time Off, Sick Leave, etc.) or "No Time Off" if no absence'
+        data_tests:
+          - not_null
+      - name: time_off_reason
+        description: 'Specific reason for the time off, if provided'
+      - name: hours_taken
+        description: 'Number of hours taken as time off on this date'
+        data_tests:
+          - not_null
+      - name: scheduled_work_hours
+        description: 'Number of scheduled work hours for the employee on this date'
+      - name: time_off_day_percent
+        description: 'Percentage of the work day taken as time off (0-1 scale)'
+        data_tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - employee_id
+            - date_actual

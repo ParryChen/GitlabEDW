@@ -1000,6 +1000,23 @@ Prep table to store approved absences that fall on a working day and an addition
 
 {% enddocs %}
 
+{% docs wk_absence %}
+
+Workspace model for absence data that uses Workday as the source of truth for time off reporting. This model replaces the legacy wk_pto model and provides comprehensive absence tracking for all team members.
+
+The model creates a comprehensive view of team member absence data by joining team member history with date dimensions and absence source data from Workday. It provides a daily grain showing whether each team member took time off on any given date during their employment period.
+
+Key features:
+- Uses blended_absence_source which combines Workday and legacy Deel data
+- Provides daily grain for all team members during their employment period
+- Includes time off type classification and hours tracking
+- Calculates time off day percentage for partial day absences
+- Maintains compatibility with existing absence reporting patterns
+
+The grain of this table is one row per employee per date during their employment period.
+
+{% enddocs %}
+
 {% docs prep_crm_case %}
 
 This table contains data about SFDC case objects.
