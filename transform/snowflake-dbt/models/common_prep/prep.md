@@ -1000,6 +1000,16 @@ Prep table to store approved absences that fall on a working day and an addition
 
 {% enddocs %}
 
+{% docs prep_absence %}
+
+Staging model for absence data that uses Workday as the source of truth for time off reporting. This model replaces the legacy wk_pto model and provides comprehensive absence tracking for all team members.
+
+The model creates team member absence history with date dimensions and absence source data from Workday. It provides a daily grain showing whether each team member took time off on any given date during their employment period.
+
+The grain of this table is one row per employee per day during their employment period.
+
+{% enddocs %}
+
 {% docs prep_crm_case %}
 
 This table contains data about SFDC case objects.
