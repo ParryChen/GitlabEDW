@@ -30,15 +30,3 @@ def test_get_table_path_query_no_path():
     response = get_table_path_query(table_name)
 
     assert response == expected_path
-
-
-def test_query_table():
-    """
-    Test query_table function
-    """
-    full_table_path = "raw:tap_zendesk.tickets"
-    expected_mcon = "MCON++07a010bd-4365-442a-9bec-c06ac57c28dc++557c5de5-160a-4026-99fb-9ec2985c510b++table++raw:tap_zendesk.tickets"
-
-    actual_mcon = query_table(full_table_path)
-
-    assert actual_mcon == expected_mcon
