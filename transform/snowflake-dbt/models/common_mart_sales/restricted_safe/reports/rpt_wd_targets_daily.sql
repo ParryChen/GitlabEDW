@@ -368,30 +368,72 @@ final AS (
     period_to_date.geo,
     'Web Direct Generated' AS sales_qualified_source_name,
 
-    -- Web Direct targets
+    -- Web Direct targets (daily targets show every day)
     period_to_date.daily_allocated_target_year,
     period_to_date.daily_allocated_target_quarter,
     period_to_date.daily_allocated_target_month,
 
-    period_to_date.booked_target_fy,
-    period_to_date.booked_target_fq,
-    period_to_date.booked_target_month,
-    period_to_date.booked_target_week,
+    -- Web Direct period targets (only show on first day of period)
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_fiscal_year 
+      THEN period_to_date.booked_target_fy 
+      ELSE NULL 
+    END AS booked_target_fy,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_fiscal_quarter 
+      THEN period_to_date.booked_target_fq 
+      ELSE NULL 
+    END AS booked_target_fq,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_month 
+      THEN period_to_date.booked_target_month 
+      ELSE NULL 
+    END AS booked_target_month,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_week 
+      THEN period_to_date.booked_target_week 
+      ELSE NULL 
+    END AS booked_target_week,
 
+    -- Web Direct period-to-date (show every day)
     period_to_date.ytd_new_logo_target,
     period_to_date.qtd_new_logo_target,
     period_to_date.mtd_new_logo_target,
 
-    -- SMB targets
+    -- SMB targets (daily targets show every day)
     period_to_date.daily_allocated_target_smb_year,
     period_to_date.daily_allocated_target_smb_quarter,
     period_to_date.daily_allocated_target_smb_month,
 
-    period_to_date.booked_target_smb_fy,
-    period_to_date.booked_target_smb_fq,
-    period_to_date.booked_target_smb_month,
-    period_to_date.booked_target_smb_week,
+    -- SMB period targets (only show on first day of period)
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_fiscal_year 
+      THEN period_to_date.booked_target_smb_fy 
+      ELSE NULL 
+    END AS booked_target_smb_fy,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_fiscal_quarter 
+      THEN period_to_date.booked_target_smb_fq 
+      ELSE NULL 
+    END AS booked_target_smb_fq,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_month 
+      THEN period_to_date.booked_target_smb_month 
+      ELSE NULL 
+    END AS booked_target_smb_month,
+    
+    CASE 
+      WHEN current_year.date_actual = current_year.first_day_of_week 
+      THEN period_to_date.booked_target_smb_week 
+      ELSE NULL 
+    END AS booked_target_smb_week,
 
+    -- SMB period-to-date (show every day)
     period_to_date.ytd_smb_target,
     period_to_date.qtd_smb_target,
     period_to_date.mtd_smb_target,
