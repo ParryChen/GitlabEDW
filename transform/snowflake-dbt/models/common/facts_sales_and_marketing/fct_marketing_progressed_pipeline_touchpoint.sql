@@ -154,7 +154,7 @@ mpp_final AS (
 
     -- MPP touchpoint flag
     CASE 
-        WHEN touchpoint_to_first_progression_days >= -90   -- At least within 90 days before first forecast progression
+      WHEN touchpoint_to_first_progression_days <= 90   -- Within 90 days before OR anytime after first forecast progression
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date 
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date
       THEN TRUE
