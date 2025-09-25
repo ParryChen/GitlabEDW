@@ -154,6 +154,7 @@ enhanced_contacts AS (
 -- Final model with all transformations
 final AS (
   SELECT
+    DISTINCT
     -- Primary identifiers
     dim_contact_email_id,
     email,
@@ -216,7 +217,6 @@ final AS (
 
     COALESCE(
       account_type IN ('Customer', 'Prospect', 'Former Customer')
-      AND dim_crm_account_id IS NOT NULL
       AND inactive_gc = FALSE
       AND contact_sfdc_id_gc IS NOT NULL
       AND account_id_18 IS NOT NULL
