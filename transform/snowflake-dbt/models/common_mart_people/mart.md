@@ -16,7 +16,5 @@ Our primary focus for the upcoming iterations is to ensure that this table conta
 
 The grain of this table is one row per pto_uuid per absence_date per dim_team_member_sk combination. 
 
-**Note:** A new workspace model `wk_absence` has been created in the `common_prep` schema that uses Workday as the source of truth for time off reporting. This model will eventually replace the existing `wk_pto` model and provides more accurate reporting using Workday data, eliminating the need for legacy Deel data.
-
 {% enddocs %}
 
