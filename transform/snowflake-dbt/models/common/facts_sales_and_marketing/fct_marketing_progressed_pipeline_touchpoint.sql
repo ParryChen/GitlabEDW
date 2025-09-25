@@ -79,8 +79,8 @@ opportunity_first_forward_progressions AS (
 -- Touchpoint data with forecast stages 
 touchpoint_mpp_base AS (
   SELECT
-    prep_crm_attribution_touchpoint.touchpoint_id AS dim_crm_touchpoint_id,
-    prep_crm_attribution_touchpoint.opportunity_id AS dim_crm_opportunity_id,
+    prep_crm_attribution_touchpoint.touchpoint_id                           AS dim_crm_touchpoint_id,
+    prep_crm_attribution_touchpoint.opportunity_id                          AS dim_crm_opportunity_id,
     prep_crm_attribution_touchpoint.dim_crm_person_id,
     prep_crm_attribution_touchpoint.bizible_touchpoint_date,
     prep_crm_attribution_touchpoint.touchpoint_offer_type,
@@ -102,30 +102,24 @@ touchpoint_mpp_base AS (
     ON prep_crm_attribution_touchpoint.opportunity_id = forecast_snapshots.dim_crm_opportunity_id
     AND forecast_snapshots.snapshot_date <= prep_crm_attribution_touchpoint.bizible_touchpoint_date
   WHERE prep_crm_attribution_touchpoint.is_deleted = FALSE
-  
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id
     ORDER BY COALESCE(forecast_snapshots.snapshot_date, '1900-01-01'::DATE) DESC
   ) = 1
 ),
 
--- NEW CTE: Find forecast progressions using existing forward progression logic
+-- Forecast progressions relative to touchpoint dates 
 touchpoint_progression_analysis AS (
   SELECT 
     touchpoint_mpp_base.dim_crm_touchpoint_id,
-    -- Get the next forward progression after this touchpoint using our existing logic
-    MIN(progression_events.current_forecast_stage) AS touchpoint_forecast_stage_moved_to,
-    -- How many days after the touchpoint did the progression occur?
-    MIN(DATEDIFF(DAY, touchpoint_mpp_base.bizible_touchpoint_date, progression_events.snapshot_date)) AS days_to_progression
+    MIN(progression_events.current_forecast_stage) AS touchpoint_forecast_stage_moved_to, -- Get the next forward progression 
+    MIN(DATEDIFF(DAY, touchpoint_mpp_base.bizible_touchpoint_date, progression_events.snapshot_date)) AS days_to_progression -- Number of days after the touchpoint the prgression occurred
   FROM touchpoint_mpp_base
   INNER JOIN forecasts_with_computed_fields AS progression_events
-    ON touchpoint_mpp_base.dim_crm_opportunity_id = progression_events.dim_crm_opportunity_id
-    -- Look for forward progressions that happened after the touchpoint
-    AND progression_events.snapshot_date > touchpoint_mpp_base.bizible_touchpoint_date
-    -- Only include actual forward progressions 
-    AND progression_events.forward_progression_flag = TRUE
-    -- Only include progressions from the touchpoint's current stage
-    AND progression_events.previous_forecast_stage = touchpoint_mpp_base.touchpoint_forecast_stage
+    ON touchpoint_mpp_base.dim_crm_opportunity_id = progression_events.dim_crm_opportunity_id 
+    AND progression_events.snapshot_date > touchpoint_mpp_base.bizible_touchpoint_date -- Look for forward progressions that happened after the touchpoint
+    AND progression_events.forward_progression_flag = TRUE -- Only include actual forward progressions
+    AND progression_events.previous_forecast_stage = touchpoint_mpp_base.touchpoint_forecast_stage -- Only include progressions from the touchpoint's current stage
   GROUP BY touchpoint_mpp_base.dim_crm_touchpoint_id
 ),
 
@@ -160,7 +154,7 @@ mpp_final AS (
 
     -- MPP touchpoint flag
     CASE 
-        WHEN touchpoint_to_first_progression_days >= -90   -- Within 90 days before first forecast progression
+        WHEN touchpoint_to_first_progression_days >= -90   -- At least within 90 days before first forecast progression
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date 
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date
       THEN TRUE
@@ -171,7 +165,7 @@ mpp_final AS (
     MAX(is_mpp_touchpoint_flag)
       OVER (PARTITION BY touchpoint_with_progression_attribution.dim_crm_opportunity_id) AS is_mpp_opportunity_flag,
     
-    -- Core forecast stage field
+    -- Forecast progression fields
     touchpoint_with_progression_attribution.touchpoint_forecast_stage,
     touchpoint_with_progression_attribution.touchpoint_forecast_stage_moved_to,
     touchpoint_with_progression_attribution.days_to_progression,
