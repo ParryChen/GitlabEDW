@@ -1,56 +1,92 @@
-WITH dim_date AS (
+{{ simple_cte([
+    ('dim_date','dim_date'),
+    ('sheetload_static_targets_web_direct_fy26','sheetload_static_targets_web_direct_fy26'),
+    ('sheetload_smb_fy26_new_logo_targets','sheetload_smb_fy26_new_logo_targets')
+]) }},
 
-  SELECT *
-  FROM prod.common.dim_date
-),
-
-sheetload_static_targets_web_direct_fy26 AS (
-
-  SELECT *
-  FROM prod.legacy.sheetload_static_targets_web_direct_fy26
-
-),
-
-targets_fy AS (
+wd_targets_fy AS (
 
   SELECT
-    targets.geo,
+    wd_targets.geo,
     dim_date.first_day_of_fiscal_year,
-    SUM(targets.target) AS booked_target_fy
-  FROM sheetload_static_targets_web_direct_fy26 AS targets
+    SUM(wd_targets.target) AS booked_target_fy
+  FROM sheetload_static_targets_web_direct_fy26 AS wd_targets
   LEFT JOIN dim_date
-    ON targets.fiscal_quarter_start_date = dim_date.date_actual
+    ON wd_targets.fiscal_quarter_start_date = dim_date.date_actual
   GROUP BY 1, 2
 
 ),
 
-targets_daily_year AS (
+-- SMB targets aggregated by fiscal year
+smb_targets_fy AS (
+
+  SELECT
+    smb_targets.role_level_1 AS geo,
+    smb_targets.sales_qualified_source_name,
+    dim_date.first_day_of_fiscal_year,
+    SUM(smb_targets.quarterly_target_smb) AS booked_target_smb_fy
+  FROM sheetload_smb_fy26_new_logo_targets AS smb_targets
+  LEFT JOIN dim_date
+    ON smb_targets.fiscal_quarter = dim_date.fiscal_quarter_name_fy
+  GROUP BY 1, 2, 3
+
+),
+
+wd_targets_daily_year AS (
 
   SELECT
     dim_date.fiscal_year,
-    dim_date.date_day                 AS target_date,
-    dim_date.date_id                  AS target_date_id,
-    DATEADD('day', 1, target_date)    AS report_target_date,
-    targets_fy.geo,
-    targets_fy.booked_target_fy / 365 AS daily_allocated_target_year
-  FROM targets_fy
+    dim_date.date_day                         AS target_date,
+    dim_date.date_id                          AS target_date_id,
+    DATEADD('day', 1, target_date)            AS report_target_date,
+    wd_targets_fy.geo,
+    wd_targets_fy.booked_target_fy / 365      AS daily_allocated_target_year
+  FROM wd_targets_fy
   INNER JOIN dim_date
-    ON targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
+    ON wd_targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
 ),
 
-targets_fq AS (
+-- SMB daily targets by year
+smb_targets_daily_year AS (
 
   SELECT
-    targets.time_period, -- fiscal quarter name
-    targets.fiscal_quarter_start_date,
-    targets.geo,
-    SUM(targets.target)                    AS booked_target_fq,
-    MIN(targets.fiscal_quarter_start_date) AS first_day_of_fiscal_year
-  FROM sheetload_static_targets_web_direct_fy26 AS targets
+    dim_date.fiscal_year,
+    dim_date.date_day                         AS target_date,
+    dim_date.date_id                          AS target_date_id,
+    DATEADD('day', 1, target_date)            AS report_target_date,
+    smb_targets_fy.geo,
+    smb_targets_fy.sales_qualified_source_name,
+    smb_targets_fy.booked_target_smb_fy / 365 AS daily_allocated_target_smb_year
+  FROM smb_targets_fy
+  INNER JOIN dim_date
+    ON smb_targets_fy.first_day_of_fiscal_year = dim_date.first_day_of_fiscal_year
+),
+
+wd_targets_fq AS (
+
+  SELECT
+    wd_targets.time_period, -- fiscal quarter name
+    wd_targets.fiscal_quarter_start_date,
+    wd_targets.geo,
+    SUM(wd_targets.target)                         AS booked_target_fq,
+    MIN(wd_targets.fiscal_quarter_start_date)      AS first_day_of_fiscal_year
+  FROM sheetload_static_targets_web_direct_fy26 AS wd_targets
   GROUP BY 1, 2, 3
 ),
 
-targets_daily_quarter AS (
+-- SMB targets by fiscal quarter
+smb_targets_fq AS (
+
+  SELECT
+    smb_targets.fiscal_quarter AS time_period, -- fiscal quarter name
+    smb_targets.role_level_1 AS geo,
+    smb_targets.sales_qualified_source_name,
+    SUM(smb_targets.quarterly_target_smb) AS booked_target_smb_fq
+  FROM sheetload_smb_fy26_new_logo_targets AS smb_targets
+  GROUP BY 1, 2, 3
+),
+
+wd_targets_daily_quarter AS (
 
   SELECT
     dim_date.fiscal_quarter_name_fy,
@@ -58,23 +94,40 @@ targets_daily_quarter AS (
     dim_date.date_day                                                   AS target_date,
     dim_date.date_id                                                    AS target_date_id,
     DATEADD('day', 1, target_date)                                      AS report_target_date,
-    targets_fq.geo,
+    wd_targets_fq.geo,
 
     -- name change from daily_allocated_target to daily_allocated_target_quarter
-    targets_fq.booked_target_fq / dim_date.days_in_fiscal_quarter_count AS daily_allocated_target_quarter
-  FROM targets_fq
+    wd_targets_fq.booked_target_fq / dim_date.days_in_fiscal_quarter_count AS daily_allocated_target_quarter
+  FROM wd_targets_fq
   INNER JOIN dim_date
-    ON targets_fq.fiscal_quarter_start_date = dim_date.first_day_of_fiscal_quarter
+    ON wd_targets_fq.fiscal_quarter_start_date = dim_date.first_day_of_fiscal_quarter
 ),
 
-targets_month_flattened AS (
+-- SMB daily targets by quarter
+smb_targets_daily_quarter AS (
 
   SELECT
-    DATEADD('month', month_offset.value, targets_fq.fiscal_quarter_start_date) AS first_day_of_month,
-    targets_fq.time_period                                                     AS fiscal_quarter_name_fy,
-    targets_fq.geo,
-    targets_fq.booked_target_fq / 3                                            AS booked_target_month
-  FROM targets_fq
+    dim_date.fiscal_quarter_name_fy,
+    dim_date.fiscal_year,
+    dim_date.date_day                                                           AS target_date,
+    dim_date.date_id                                                            AS target_date_id,
+    DATEADD('day', 1, target_date)                                              AS report_target_date,
+    smb_targets_fq.geo,
+    smb_targets_fq.sales_qualified_source_name,
+    smb_targets_fq.booked_target_smb_fq / dim_date.days_in_fiscal_quarter_count AS daily_allocated_target_smb_quarter
+  FROM smb_targets_fq
+  INNER JOIN dim_date
+    ON smb_targets_fq.time_period = dim_date.fiscal_quarter_name_fy
+),
+
+wd_targets_month_flattened AS (
+
+  SELECT
+    DATEADD('month', month_offset.value, wd_targets_fq.fiscal_quarter_start_date) AS first_day_of_month,
+    wd_targets_fq.time_period                                                     AS fiscal_quarter_name_fy,
+    wd_targets_fq.geo,
+    wd_targets_fq.booked_target_fq / 3                                            AS booked_target_month
+  FROM wd_targets_fq
   CROSS JOIN (
     SELECT 0 AS value 
     UNION ALL 
@@ -84,36 +137,92 @@ targets_month_flattened AS (
 
 ),
 
-targets_week_flattened AS (
+-- SMB monthly targets flattened
+smb_targets_month_flattened AS (
+
+  SELECT
+    DATEADD('month', month_offset.value, dim_date.first_day_of_fiscal_quarter) AS first_day_of_month,
+    smb_targets_fq.time_period                                                 AS fiscal_quarter_name_fy,
+    smb_targets_fq.geo,
+    smb_targets_fq.sales_qualified_source_name,
+    smb_targets_fq.booked_target_smb_fq / 3                                    AS booked_target_smb_month
+  FROM smb_targets_fq
+  INNER JOIN dim_date
+    ON smb_targets_fq.time_period = dim_date.fiscal_quarter_name_fy
+  CROSS JOIN (
+    SELECT 0 AS value 
+    UNION ALL 
+    SELECT 1 
+    UNION ALL SELECT 2
+  ) AS month_offset
+  WHERE dim_date.day_of_fiscal_quarter = 1 -- Only get first day of each quarter to avoid duplicates
+
+),
+
+wd_targets_week_flattened AS (
 
   -- Calculate weekly target by summing daily targets for each week
   SELECT
     dim_date.first_day_of_week,
     --dim_date.fiscal_quarter_name_fy, -- not adding fiscal quarter in the group by as there are weeks that span 2 quarters
-    targets_daily_quarter.geo,
-    SUM(targets_daily_quarter.daily_allocated_target_quarter) AS booked_target_week
-  FROM targets_daily_quarter
+    wd_targets_daily_quarter.geo,
+    SUM(wd_targets_daily_quarter.daily_allocated_target_quarter) AS booked_target_week
+  FROM wd_targets_daily_quarter
   INNER JOIN dim_date
-    ON targets_daily_quarter.target_date = dim_date.date_day
+    ON wd_targets_daily_quarter.target_date = dim_date.date_day
   GROUP BY 1, 2
 
 ),
 
-targets_daily_month AS (
+-- SMB weekly targets flattened
+smb_targets_week_flattened AS (
+
+  -- Calculate weekly SMB target by summing daily targets for each week
+  SELECT
+    dim_date.first_day_of_week,
+    smb_targets_daily_quarter.geo,
+    smb_targets_daily_quarter.sales_qualified_source_name,
+    SUM(smb_targets_daily_quarter.daily_allocated_target_smb_quarter) AS booked_target_smb_week
+  FROM smb_targets_daily_quarter
+  INNER JOIN dim_date
+    ON smb_targets_daily_quarter.target_date = dim_date.date_day
+  GROUP BY 1, 2, 3
+
+),
+
+wd_targets_daily_month AS (
 
   SELECT
-    targets_month_flattened.first_day_of_month,
+    wd_targets_month_flattened.first_day_of_month,
     dim_date.fiscal_quarter_name_fy,
     dim_date.fiscal_year,
     dim_date.date_day                                                          AS target_date,
     dim_date.date_id                                                           AS target_date_id,
     DATEADD('day', 1, target_date)                                             AS report_target_date,
-    targets_month_flattened.geo,
+    wd_targets_month_flattened.geo,
     -- name change from daily_allocated_target to daily_allocated_target_month
-    targets_month_flattened.booked_target_month / dim_date.days_in_month_count AS daily_allocated_target_month
-  FROM targets_month_flattened
+    wd_targets_month_flattened.booked_target_month / dim_date.days_in_month_count AS daily_allocated_target_month
+  FROM wd_targets_month_flattened
   INNER JOIN dim_date
-    ON targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
+    ON wd_targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
+),
+
+-- SMB daily targets by month
+smb_targets_daily_month AS (
+
+  SELECT
+    smb_targets_month_flattened.first_day_of_month,
+    dim_date.fiscal_quarter_name_fy,
+    dim_date.fiscal_year,
+    dim_date.date_day                                                                  AS target_date,
+    dim_date.date_id                                                                   AS target_date_id,
+    DATEADD('day', 1, target_date)                                                     AS report_target_date,
+    smb_targets_month_flattened.geo,
+    smb_targets_month_flattened.sales_qualified_source_name,
+    smb_targets_month_flattened.booked_target_smb_month / dim_date.days_in_month_count AS daily_allocated_target_smb_month
+  FROM smb_targets_month_flattened
+  INNER JOIN dim_date
+    ON smb_targets_month_flattened.first_day_of_month = dim_date.first_day_of_month
 ),
 
 period_to_date AS (
@@ -125,15 +234,30 @@ period_to_date AS (
     dim_date.first_day_of_week,
     dim_date.first_day_of_month,
     scaffold.geo,
+    
+    -- Web Direct targets
     scaffold.daily_allocated_target_quarter,
-    targets_fy.booked_target_fy,
-    targets_fq.booked_target_fq,
-    targets_daily_year.daily_allocated_target_year,
-    monthly_targets.booked_target_month,
-    weekly_targets.booked_target_week,
-    targets_daily_month.daily_allocated_target_month,
+    wd_targets_fy.booked_target_fy,
+    wd_targets_fq.booked_target_fq,
+    wd_targets_daily_year.daily_allocated_target_year,
+    wd_monthly_targets.booked_target_month,
+    wd_weekly_targets.booked_target_week,
+    wd_targets_daily_month.daily_allocated_target_month,
+    
+    -- SMB targets
+    smb_targets_fy.booked_target_smb_fy,
+    smb_targets_fq.booked_target_smb_fq,
+    smb_targets_daily_year.daily_allocated_target_smb_year,
+    smb_monthly_targets.booked_target_smb_month,
+    smb_weekly_targets.booked_target_smb_week,
+    smb_targets_daily_month.daily_allocated_target_smb_month,
+    smb_scaffold.daily_allocated_target_smb_quarter,
+    smb_scaffold.sales_qualified_source_name AS smb_sales_qualified_source_name,
+    
     dim_date.first_day_of_fiscal_quarter AS fiscal_quarter_date,
-    SUM(COALESCE(targets_daily_month.daily_allocated_target_month, 0))
+    
+    -- Web Direct period-to-date calculations
+    SUM(COALESCE(wd_targets_daily_month.daily_allocated_target_month, 0))
       OVER (
         PARTITION BY
           dim_date.first_day_of_month,
@@ -149,41 +273,88 @@ period_to_date AS (
         ORDER BY scaffold.target_date
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
       )                                  AS qtd_new_logo_target,
-    SUM(COALESCE(targets_daily_year.daily_allocated_target_year, 0))
+    SUM(COALESCE(wd_targets_daily_year.daily_allocated_target_year, 0))
       OVER (
         PARTITION BY
           scaffold.fiscal_year,
           scaffold.geo
         ORDER BY scaffold.target_date
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-      )                                  AS ytd_new_logo_target
-  FROM targets_daily_quarter AS scaffold
+      )                                  AS ytd_new_logo_target,
+      
+    -- SMB period-to-date calculations
+    SUM(COALESCE(smb_targets_daily_month.daily_allocated_target_smb_month, 0))
+      OVER (
+        PARTITION BY
+          dim_date.first_day_of_month,
+          scaffold.geo
+        ORDER BY scaffold.target_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+      )                                  AS mtd_smb_target,
+    SUM(COALESCE(smb_scaffold.daily_allocated_target_smb_quarter, 0))
+      OVER (
+        PARTITION BY
+          scaffold.fiscal_quarter_name_fy,
+          scaffold.geo
+        ORDER BY scaffold.target_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+      )                                  AS qtd_smb_target,
+    SUM(COALESCE(smb_targets_daily_year.daily_allocated_target_smb_year, 0))
+      OVER (
+        PARTITION BY
+          scaffold.fiscal_year,
+          scaffold.geo
+        ORDER BY scaffold.target_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+      )                                  AS ytd_smb_target
+  FROM wd_targets_daily_quarter AS scaffold
   LEFT JOIN dim_date
     ON scaffold.target_date = dim_date.date_day
-  LEFT JOIN targets_daily_month
-    ON scaffold.target_date = targets_daily_month.target_date
-      AND scaffold.geo = targets_daily_month.geo
-  LEFT JOIN targets_fy
-    ON scaffold.geo = targets_fy.geo
+  LEFT JOIN wd_targets_daily_month
+    ON scaffold.target_date = wd_targets_daily_month.target_date
+      AND scaffold.geo = wd_targets_daily_month.geo
+  LEFT JOIN wd_targets_fy
+    ON scaffold.geo = wd_targets_fy.geo
       -- updated join condition to populate booked_target_fy every day, not just the first day of fiscal year
-      -- AND dim_date.first_day_of_fiscal_year = targets_daily_quarter.target_date
-      AND dim_date.first_day_of_fiscal_year = targets_fy.first_day_of_fiscal_year
-  LEFT JOIN targets_fq
-    ON scaffold.fiscal_quarter_name_fy = targets_fq.time_period
+      AND dim_date.first_day_of_fiscal_year = wd_targets_fy.first_day_of_fiscal_year
+  LEFT JOIN wd_targets_fq
+    ON scaffold.fiscal_quarter_name_fy = wd_targets_fq.time_period
       -- updated join condition to populate booked_target_fq every day, not just the first day of fiscal quarter
-      -- AND dim_date.first_day_of_fiscal_quarter = targets_daily_quarter.target_date
-      AND scaffold.fiscal_quarter_name_fy = targets_fq.time_period
-      AND scaffold.geo = targets_fq.geo
-  LEFT JOIN targets_daily_year
-    ON scaffold.target_date = targets_daily_year.target_date
-      AND scaffold.geo = targets_daily_year.geo
-  LEFT JOIN targets_month_flattened AS monthly_targets
-    ON dim_date.first_day_of_month = monthly_targets.first_day_of_month
-      AND scaffold.geo = monthly_targets.geo
-  LEFT JOIN targets_week_flattened AS weekly_targets
-    ON dim_date.first_day_of_week = weekly_targets.first_day_of_week
-    --AND scaffold.fiscal_quarter_name_fy = weekly_targets.fiscal_quarter_name_fy
-      AND scaffold.geo = weekly_targets.geo
+      AND scaffold.fiscal_quarter_name_fy = wd_targets_fq.time_period
+      AND scaffold.geo = wd_targets_fq.geo
+  LEFT JOIN wd_targets_daily_year
+    ON scaffold.target_date = wd_targets_daily_year.target_date
+      AND scaffold.geo = wd_targets_daily_year.geo
+  LEFT JOIN wd_targets_month_flattened AS wd_monthly_targets
+    ON dim_date.first_day_of_month = wd_monthly_targets.first_day_of_month
+      AND scaffold.geo = wd_monthly_targets.geo
+  LEFT JOIN wd_targets_week_flattened AS wd_weekly_targets
+    ON dim_date.first_day_of_week = wd_weekly_targets.first_day_of_week
+    --AND scaffold.fiscal_quarter_name_fy = wd_weekly_targets.fiscal_quarter_name_fy
+      AND scaffold.geo = wd_weekly_targets.geo
+  
+  -- SMB target joins
+  LEFT JOIN smb_targets_daily_quarter AS smb_scaffold
+    ON scaffold.target_date = smb_scaffold.target_date
+      AND scaffold.geo = smb_scaffold.geo
+  LEFT JOIN smb_targets_daily_month
+    ON scaffold.target_date = smb_targets_daily_month.target_date
+      AND scaffold.geo = smb_targets_daily_month.geo
+  LEFT JOIN smb_targets_fy
+    ON scaffold.geo = smb_targets_fy.geo
+      AND dim_date.first_day_of_fiscal_year = smb_targets_fy.first_day_of_fiscal_year
+  LEFT JOIN smb_targets_fq
+    ON scaffold.fiscal_quarter_name_fy = smb_targets_fq.time_period
+      AND scaffold.geo = smb_targets_fq.geo
+  LEFT JOIN smb_targets_daily_year
+    ON scaffold.target_date = smb_targets_daily_year.target_date
+      AND scaffold.geo = smb_targets_daily_year.geo
+  LEFT JOIN smb_targets_month_flattened AS smb_monthly_targets
+    ON dim_date.first_day_of_month = smb_monthly_targets.first_day_of_month
+      AND scaffold.geo = smb_monthly_targets.geo
+  LEFT JOIN smb_targets_week_flattened AS smb_weekly_targets
+    ON dim_date.first_day_of_week = smb_weekly_targets.first_day_of_week
+      AND scaffold.geo = smb_weekly_targets.geo
 
 ),
 
@@ -197,6 +368,7 @@ final AS (
     period_to_date.geo,
     'Web Direct Generated' AS sales_qualified_source_name,
 
+    -- Web Direct targets
     period_to_date.daily_allocated_target_year,
     period_to_date.daily_allocated_target_quarter,
     period_to_date.daily_allocated_target_month,
@@ -209,6 +381,23 @@ final AS (
     period_to_date.ytd_new_logo_target,
     period_to_date.qtd_new_logo_target,
     period_to_date.mtd_new_logo_target,
+
+    -- SMB targets
+    period_to_date.daily_allocated_target_smb_year,
+    period_to_date.daily_allocated_target_smb_quarter,
+    period_to_date.daily_allocated_target_smb_month,
+
+    period_to_date.booked_target_smb_fy,
+    period_to_date.booked_target_smb_fq,
+    period_to_date.booked_target_smb_month,
+    period_to_date.booked_target_smb_week,
+
+    period_to_date.ytd_smb_target,
+    period_to_date.qtd_smb_target,
+    period_to_date.mtd_smb_target,
+    
+    -- SMB sales qualified source name
+    period_to_date.smb_sales_qualified_source_name,
 
     current_year.day_of_fiscal_year,
     current_year.fiscal_year,

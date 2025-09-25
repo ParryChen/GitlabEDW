@@ -137,4 +137,59 @@ models:
           - dim_order_type_id
 
   - name: rpt_wd_targets_daily
-    description: The report provies a daily allocation of Web Direct new logo targets with period-to-date calculations across yearly, quarterly, monthly, and weekly time periods.
+    description: The report provides a daily allocation of Web Direct and SMB new logo targets with period-to-date calculations across yearly, quarterly, monthly, and weekly time periods.
+    columns:
+      - name: fiscal_quarter_name_fy
+        description: Fiscal quarter name in FY format
+      - name: target_date
+        description: The target date for daily allocation
+      - name: geo
+        description: Geographic region or role level
+      - name: sales_qualified_source_name
+        description: Source of the sales qualified lead for Web Direct targets (Web Direct Generated)
+      - name: smb_sales_qualified_source_name
+        description: Source of the sales qualified lead for SMB targets (Web Direct Generated)
+      
+      # Web Direct target columns
+      - name: daily_allocated_target_year
+        description: Daily allocated Web Direct target based on yearly target
+      - name: daily_allocated_target_quarter
+        description: Daily allocated Web Direct target based on quarterly target
+      - name: daily_allocated_target_month
+        description: Daily allocated Web Direct target based on monthly target
+      - name: booked_target_fy
+        description: Total Web Direct target for the fiscal year
+      - name: booked_target_fq
+        description: Total Web Direct target for the fiscal quarter
+      - name: booked_target_month
+        description: Total Web Direct target for the month
+      - name: booked_target_week
+        description: Total Web Direct target for the week
+      - name: ytd_new_logo_target
+        description: Year-to-date Web Direct new logo target
+      - name: qtd_new_logo_target
+        description: Quarter-to-date Web Direct new logo target
+      - name: mtd_new_logo_target
+        description: Month-to-date Web Direct new logo target
+      
+      # SMB target columns
+      - name: daily_allocated_target_smb_year
+        description: Daily allocated SMB target based on yearly target
+      - name: daily_allocated_target_smb_quarter
+        description: Daily allocated SMB target based on quarterly target
+      - name: daily_allocated_target_smb_month
+        description: Daily allocated SMB target based on monthly target
+      - name: booked_target_smb_fy
+        description: Total SMB target for the fiscal year
+      - name: booked_target_smb_fq
+        description: Total SMB target for the fiscal quarter
+      - name: booked_target_smb_month
+        description: Total SMB target for the month
+      - name: booked_target_smb_week
+        description: Total SMB target for the week
+      - name: ytd_smb_target
+        description: Year-to-date SMB target
+      - name: qtd_smb_target
+        description: Quarter-to-date SMB target
+      - name: mtd_smb_target
+        description: Month-to-date SMB target
