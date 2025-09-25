@@ -86,7 +86,7 @@ touchpoint_mpp_base AS (
     prep_crm_attribution_touchpoint.touchpoint_offer_type,
     prep_crm_attribution_touchpoint.bizible_marketing_channel,
 
-    -- Simple forecast stage lookup (as we did originally)
+    -- Find the forecast stage that was applicable at that touchpoint date
     COALESCE(
       LAST_VALUE(forecast_snapshots.current_forecast_stage) 
         OVER (
@@ -113,19 +113,16 @@ touchpoint_mpp_base AS (
 touchpoint_progression_analysis AS (
   SELECT 
     touchpoint_mpp_base.dim_crm_touchpoint_id,
-    
     -- Get the next forward progression after this touchpoint using our existing logic
     MIN(progression_events.current_forecast_stage) AS touchpoint_forecast_stage_moved_to,
-    
     -- How many days after the touchpoint did the progression occur?
     MIN(DATEDIFF(DAY, touchpoint_mpp_base.bizible_touchpoint_date, progression_events.snapshot_date)) AS days_to_progression
-    
   FROM touchpoint_mpp_base
   INNER JOIN forecasts_with_computed_fields AS progression_events
     ON touchpoint_mpp_base.dim_crm_opportunity_id = progression_events.dim_crm_opportunity_id
     -- Look for forward progressions that happened after the touchpoint
     AND progression_events.snapshot_date > touchpoint_mpp_base.bizible_touchpoint_date
-    -- Only include actual forward progressions (using our existing logic!)
+    -- Only include actual forward progressions 
     AND progression_events.forward_progression_flag = TRUE
     -- Only include progressions from the touchpoint's current stage
     AND progression_events.previous_forecast_stage = touchpoint_mpp_base.touchpoint_forecast_stage
@@ -163,7 +160,7 @@ mpp_final AS (
 
     -- MPP touchpoint flag
     CASE 
-        WHEN touchpoint_to_first_progression_days <= 90  -- Within 90 days before first forecast progression
+        WHEN touchpoint_to_first_progression_days >= -90   -- Within 90 days before first forecast progression
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date 
         AND touchpoint_with_progression_attribution.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date
       THEN TRUE
