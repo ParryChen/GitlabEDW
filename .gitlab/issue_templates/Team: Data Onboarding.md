@@ -222,7 +222,7 @@ These instructions will assume that your kubectl configuration was saved at the 
 - [ ] Install [Rancher Desktop](https://rancherdesktop.io/) using the UI installer for your system
   - [ ] Download Rancher Desktop version `1.4.1` from [this release page](https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.4.1)
     - If v1.4.1 doesn't work on Mac M1, try v1.2.1 (tested and confirmed working) or v1.13.1 ([download here](https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.13.1))
-  - [ ] 4GB RAM and 2 CPUs is sufficient for Airflow
+  - [ ] You might need to update the hardware in Rancher to use 4GB RAM and 2 CPUs, which should be sufficient for Airflow
   - [ ] Select `dockerd` container runtime in Container Engine settings
       - [ ] Follow the [version-specific instructions](https://docs.rancherdesktop.io/1.7/ui/preferences/container-engine/) for your Rancher Desktop version
   - [ ] Rancher Desktop automatically adds Docker tools to your system PATH. You can verify this is working by checking Preferences > Application.
