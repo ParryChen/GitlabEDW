@@ -162,12 +162,13 @@ mpp_final AS (
     ) AS touchpoint_to_first_progression_days,
 
     -- MPP touchpoint flag
-    COALESCE(
-      touchpoint_to_first_progression_days <= 90
-      AND touchpoint_with_progression_attribution.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date
-      AND touchpoint_with_progression_attribution.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date, 
-      FALSE
-    ) AS is_mpp_touchpoint_flag,
+    CASE 
+        WHEN touchpoint_to_first_progression_days <= 90  -- Within 90 days before first forecast progression
+        AND touchpoint_with_progression_attribution.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date 
+        AND touchpoint_with_progression_attribution.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date
+      THEN TRUE
+      ELSE FALSE
+    END AS is_mpp_touchpoint_flag,
     
     -- MPP opportunity flag - opportunity level flag if any touchpoint qualifies
     MAX(is_mpp_touchpoint_flag)
