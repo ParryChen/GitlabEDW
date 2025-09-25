@@ -183,7 +183,7 @@ unioned AS (
 ),
 
 final as (
-SELECT *,
+SELECT 
   unioned.*,
   -- Join with dim_date to get the proper week flags
   dim_date.first_day_of_week,
@@ -192,19 +192,19 @@ SELECT *,
   
   -- Use dim_date logic for this week flag (Sunday start)
   CASE
-    WHEN DATEADD('day', -1, dim_date.current_first_day_of_week) = dim_date.first_day_of_week THEN TRUE
+    WHEN current_first_day_of_week_sunday = dim_date.first_day_of_week THEN TRUE
     ELSE FALSE 
   END AS is_this_week,
   
   -- Use dim_date logic for last week flag (Sunday start)
   CASE
-    WHEN DATEADD('day', -7, DATEADD('day', -1, dim_date.current_first_day_of_week)) = dim_date.first_day_of_week THEN TRUE
+    WHEN DATEADD('day', -7, current_first_day_of_week_sunday) = dim_date.first_day_of_week THEN TRUE
     ELSE FALSE 
   END AS is_last_week,
   
   -- Use dim_date logic for week before last week flag (Sunday start, 2 weeks ago)
   CASE
-    WHEN DATEADD('day', -14, DATEADD('day', -1, dim_date.current_first_day_of_week)) = dim_date.first_day_of_week THEN TRUE
+    WHEN DATEADD('day', -14, current_first_day_of_week_sunday) = dim_date.first_day_of_week THEN TRUE
     ELSE FALSE 
   END AS is_week_before_last
 
