@@ -23,7 +23,6 @@ structured_event_renamed AS (
       event_id,
       tracker_version,
       dim_behavior_event_sk,
-      -- Event dimension data (denormalized for performance)
       event,
       event_name,
       event_action,
@@ -242,7 +241,6 @@ structured_events_w_dim AS (
       events_with_plan.page_url_scheme,
       events_with_plan.page_url_host,
       events_with_plan.page_url_fragment,
-      -- Event dimension data (denormalized for performance)
       events_with_plan.event,
       events_with_plan.event_name,
       events_with_plan.event_action,

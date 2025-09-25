@@ -158,7 +158,6 @@ report AS (
     structured_behavior.user_type,
     structured_behavior.page_url_host_path,
     structured_behavior.page_url_host,
-    -- Event data (denormalized from fact table for performance)
     structured_behavior.event_category,
     structured_behavior.event_action,
     structured_behavior.event_label,
