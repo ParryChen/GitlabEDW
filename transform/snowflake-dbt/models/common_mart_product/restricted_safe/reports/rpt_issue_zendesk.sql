@@ -184,22 +184,33 @@ unioned AS (
 
 final as (
 SELECT *,
---M: create two flags - is_past_week,is_week_before 
--- Create flag for past week (last 7 days)
-  CASE 
-    WHEN DATEDIFF('day', actual_date, CURRENT_DATE()) <= 7 
-    THEN TRUE 
-    ELSE FALSE 
-  END AS is_past_week,
+  unioned.*,
+  -- Join with dim_date to get the proper week flags
+  dim_date.first_day_of_week,
+  dim_date.current_first_day_of_week,
+  DATEADD('day', -1, dim_date.current_first_day_of_week) AS current_first_day_of_week_sunday,
   
-  -- Create flag for week before the past week (8-14 days ago)
-  CASE 
-    WHEN DATEDIFF('day', actual_date, CURRENT_DATE()) > 7 
-      AND DATEDIFF('day', actual_date, CURRENT_DATE()) <= 14 
-    THEN TRUE 
+  -- Use dim_date logic for this week flag (Sunday start)
+  CASE
+    WHEN DATEADD('day', -1, dim_date.current_first_day_of_week) = dim_date.first_day_of_week THEN TRUE
     ELSE FALSE 
-  END AS is_week_before
+  END AS is_this_week,
+  
+  -- Use dim_date logic for last week flag (Sunday start)
+  CASE
+    WHEN DATEADD('day', -7, DATEADD('day', -1, dim_date.current_first_day_of_week)) = dim_date.first_day_of_week THEN TRUE
+    ELSE FALSE 
+  END AS is_last_week,
+  
+  -- Use dim_date logic for week before last week flag (Sunday start, 2 weeks ago)
+  CASE
+    WHEN DATEADD('day', -14, DATEADD('day', -1, dim_date.current_first_day_of_week)) = dim_date.first_day_of_week THEN TRUE
+    ELSE FALSE 
+  END AS is_week_before_last
+
 FROM unioned
+LEFT JOIN prod.common.dim_date 
+  ON unioned.actual_date = dim_date.date_actual
 )
 
 SELECT *
