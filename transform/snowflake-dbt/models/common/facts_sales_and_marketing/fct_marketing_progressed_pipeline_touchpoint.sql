@@ -32,12 +32,7 @@ forecast_snapshots_for_opportunities AS (
       OVER (
         PARTITION BY opportunity_forecast_snapshots.dim_crm_opportunity_id
         ORDER BY opportunity_forecast_snapshots.snapshot_date
-      )                                                   AS previous_forecast_stage,
-    LEAD(opportunity_forecast_snapshots.forecast_category_name)
-      OVER (
-        PARTITION BY opportunity_forecast_snapshots.dim_crm_opportunity_id
-        ORDER BY opportunity_forecast_snapshots.snapshot_date
-      )                                                   AS next_forecast_stage
+      )                                                   AS previous_forecast_stage
   FROM prep_crm_opportunity AS opportunity_forecast_snapshots
   INNER JOIN prep_crm_opportunity AS opportunity_live_dates
     ON opportunity_forecast_snapshots.dim_crm_opportunity_id = opportunity_live_dates.dim_crm_opportunity_id
@@ -55,7 +50,7 @@ forecasts_with_computed_fields AS (
     forecast_snapshots_for_opportunities.is_net_arr_pipeline_created,
     forecast_snapshots_for_opportunities.previous_forecast_stage,
     COALESCE(GET(stage_ranks.rank_map, forecast_snapshots_for_opportunities.previous_forecast_stage), -1)::INT AS prev_rank,
-    GET(stage_ranks.rank_map, forecast_snapshots_for_opportunities.current_forecast_stage)::INT                           AS curr_rank,
+    GET(stage_ranks.rank_map, forecast_snapshots_for_opportunities.current_forecast_stage)::INT                AS curr_rank,
 
     -- The business logic for determining forward progressions is as follows:
     -- 1. Where an opportunity did not have a previous forecast and then receives Best Case or Commit
@@ -64,7 +59,7 @@ forecasts_with_computed_fields AS (
     COALESCE(
       (forecast_snapshots_for_opportunities.previous_forecast_stage IS NULL AND curr_rank >= 2) -- Initial Best Case or Commit
       OR (prev_rank >= 0 AND curr_rank > prev_rank), FALSE
-    )                                                                                                                     AS forward_progression_flag
+    )                                                                                                          AS forward_progression_flag
   FROM forecast_snapshots_for_opportunities
   CROSS JOIN stage_ranks
 ),
@@ -81,55 +76,54 @@ opportunity_first_forward_progressions AS (
   GROUP BY 1, 2, 3
 ),
 
--- CLEANED UP: Touchpoint data with forecast stages only
+-- Touchpoint data with forecast stages 
 touchpoint_mpp_base AS (
   SELECT
-    prep_crm_attribution_touchpoint.touchpoint_id                                                                            AS dim_crm_touchpoint_id,
-    prep_crm_attribution_touchpoint.opportunity_id                                                                           AS dim_crm_opportunity_id,
+    prep_crm_attribution_touchpoint.touchpoint_id  AS dim_crm_touchpoint_id,
+    prep_crm_attribution_touchpoint.opportunity_id AS dim_crm_opportunity_id,
     prep_crm_attribution_touchpoint.dim_crm_person_id,
     prep_crm_attribution_touchpoint.bizible_touchpoint_date,
     prep_crm_attribution_touchpoint.touchpoint_offer_type,
     prep_crm_attribution_touchpoint.bizible_marketing_channel,
 
-    -- FIXED: Get the forecast stage as of the touchpoint date with proper prev/next
+    -- Get the forecast stage as of the touchpoint date 
     COALESCE(
-      LAST_VALUE(forecast_snapshots.current_forecast_stage) 
+      LAST_VALUE(forecast_snapshots.current_forecast_stage)
         OVER (
           PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id
           ORDER BY forecast_snapshots.snapshot_date
           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-        ), 
+        ),
       'Pipeline'
-    ) AS touchpoint_forecast_stage,
-    
+    )                                              AS touchpoint_forecast_stage,
+
     -- Get the prev/next from the specific snapshot that corresponds to this touchpoint's forecast stage
     COALESCE(
-      LAST_VALUE(forecast_snapshots.previous_forecast_stage) 
+      LAST_VALUE(forecast_snapshots.previous_forecast_stage)
         OVER (
           PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id
           ORDER BY forecast_snapshots.snapshot_date
           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-        ), 
+        ),
       'Unknown'
-    ) AS previous_touchpoint_forecast_stage,
-    
+    )                                              AS previous_touchpoint_forecast_stage,
+
     COALESCE(
-      LAST_VALUE(forecast_snapshots.next_forecast_stage) 
+      LAST_VALUE(forecast_snapshots.next_forecast_stage)
         OVER (
           PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id
           ORDER BY forecast_snapshots.snapshot_date
           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-        ), 
+        ),
       'Unknown'
-    ) AS next_touchpoint_forecast_stage
+    )                                              AS next_touchpoint_forecast_stage
 
   FROM prep_crm_attribution_touchpoint
   -- Join to get forecast stage as of touchpoint date
   LEFT JOIN forecast_snapshots_for_opportunities AS forecast_snapshots
     ON prep_crm_attribution_touchpoint.opportunity_id = forecast_snapshots.dim_crm_opportunity_id
-    AND forecast_snapshots.snapshot_date <= prep_crm_attribution_touchpoint.bizible_touchpoint_date
+      AND prep_crm_attribution_touchpoint.bizible_touchpoint_date >= forecast_snapshots.snapshot_date
   WHERE prep_crm_attribution_touchpoint.is_deleted = FALSE
-  
   -- Ensure we get only one row per touchpoint with the most recent forecast
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY prep_crm_attribution_touchpoint.touchpoint_id
@@ -137,7 +131,7 @@ touchpoint_mpp_base AS (
   ) = 1
 ),
 
--- UPDATED: Final CTE with MPP logic, model weights, and opportunity progression data
+-- Final CTE with MPP logic, model weights, and opportunity progression data
 mpp_final AS (
   SELECT
     touchpoint_mpp_base.dim_crm_touchpoint_id,
@@ -146,45 +140,38 @@ mpp_final AS (
     touchpoint_mpp_base.bizible_touchpoint_date,
     touchpoint_mpp_base.touchpoint_offer_type,
     touchpoint_mpp_base.bizible_marketing_channel,
-    
-    -- MOVED HERE: Opportunity progression data
-    opportunity_first_forward_progressions.first_forecast_progression_date,
-    
-    -- Days from touchpoint to first progression
-    DATEDIFF(
-      DAY, touchpoint_mpp_base.bizible_touchpoint_date,
-      opportunity_first_forward_progressions.first_forecast_progression_date
-    ) AS touchpoint_to_first_progression_days,
-
-    -- MPP touchpoint flag
     COALESCE(
       touchpoint_to_first_progression_days <= 90
       AND touchpoint_mpp_base.bizible_touchpoint_date > opportunity_first_forward_progressions.pipeline_created_date
-      AND touchpoint_mpp_base.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date, 
+      AND touchpoint_mpp_base.bizible_touchpoint_date <= opportunity_first_forward_progressions.close_date,
       FALSE
-    ) AS is_mpp_touchpoint_flag,
-    
+    )                                                                AS is_mpp_touchpoint_flag,
+        -- MPP opportunity flag - opportunity level flag if any touchpoint qualifies
+    MAX(is_mpp_touchpoint_flag)
+      OVER (PARTITION BY touchpoint_mpp_base.dim_crm_opportunity_id) AS is_mpp_opportunity_flag,
+
+    -- Opportunity progression data
+    opportunity_first_forward_progressions.first_forecast_progression_date,
+    DATEDIFF(
+      DAY, touchpoint_mpp_base.bizible_touchpoint_date,
+      opportunity_first_forward_progressions.first_forecast_progression_date
+    )                                                                AS touchpoint_to_first_progression_days,
     touchpoint_mpp_base.previous_touchpoint_forecast_stage,
     touchpoint_mpp_base.touchpoint_forecast_stage,
     touchpoint_mpp_base.next_touchpoint_forecast_stage,
 
-    COALESCE(mpp_model_weights.model_weight, 0) + 0.12 AS base_mpp_weight, -- Base MPP weight (0.12 + model weight)
-
+    -- Marketing Progressed Pipeline Model weights
+    -- Base MPP weight (0.12 + model weight)
+    COALESCE(mpp_model_weights.model_weight, 0) + 0.12               AS base_mpp_weight, 
     -- Sum of all MPP weights for this opportunity (only for MPP touchpoints)
     SUM(CASE WHEN is_mpp_touchpoint_flag THEN base_mpp_weight ELSE 0 END)
-      OVER (PARTITION BY touchpoint_mpp_base.dim_crm_opportunity_id) AS total_opp_mpp_weight,
-
-    -- MPP opportunity flag - opportunity level flag if any touchpoint qualifies
-    MAX(is_mpp_touchpoint_flag)
-      OVER (PARTITION BY touchpoint_mpp_base.dim_crm_opportunity_id) AS is_mpp_opportunity_flag,
-
-    -- Normalized MPP model weight (adds up to 1)
+      OVER (PARTITION BY touchpoint_mpp_base.dim_crm_opportunity_id) AS total_opp_mpp_weight, 
+  -- Normalized MPP model weight (adds up to 1)
     CASE
       WHEN is_mpp_touchpoint_flag AND total_opp_mpp_weight > 0
         THEN base_mpp_weight / NULLIF(total_opp_mpp_weight, 0)
       ELSE 0
-    END AS mpp_model_weight
-    
+    END                                                              AS mpp_model_weight 
   FROM touchpoint_mpp_base
   INNER JOIN opportunity_first_forward_progressions
     ON touchpoint_mpp_base.dim_crm_opportunity_id = opportunity_first_forward_progressions.dim_crm_opportunity_id
