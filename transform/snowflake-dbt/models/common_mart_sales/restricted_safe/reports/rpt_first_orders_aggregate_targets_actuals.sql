@@ -13,6 +13,7 @@ actuals AS (
     rpt_actuals.dim_sales_qualified_source_id,
     rpt_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_actuals.actual_date_id,
+    opportunity.is_mid_market_plus,
     SUM(rpt_actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
     SUM(rpt_actuals.booked_net_arr)                                                 AS booked_net_arr,
     SUM(rpt_actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
@@ -33,7 +34,7 @@ actuals AS (
   LEFT JOIN opportunity AS opportunity
     ON rpt_actuals.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
   WHERE rpt_actuals.new_logo_count != 0
-    AND opportunity.is_mid_market_plus = TRUE
+    -- AND opportunity.is_mid_market_plus = TRUE
   GROUP BY 1, 2, 3, 4
 
 ),
@@ -45,6 +46,16 @@ fo_targets AS (
     dim_sales_qualified_source_id,
     targets.dim_crm_user_hierarchy_sk,
     target_date_id,
+    -- dont need this as we will defer to the flag from actuals? Or should we create it in the scaffold?
+    -- CASE 
+    --   WHEN targets.fiscal_year = 2026 
+    --     AND (user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE'
+    --     THEN TRUE
+    --   WHEN targets.fiscal_year != 2026
+    --     AND user.crm_user_role_level_1 != 'SMB'
+    --     THEN TRUE
+    --   ELSE FALSE END
+    -- AS is_mid_market_plus,
     SUM(new_logos_daily_allocated_target)                          AS new_logos_daily_allocated_target,
     SUM(new_logos_quarterly_allocated_target)                      AS new_logos_quarterly_allocated_target,
     SUM(new_logos_yearly_allocated_target)                         AS new_logos_yearly_allocated_target,
@@ -69,7 +80,7 @@ fo_targets AS (
   LEFT JOIN user
     ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-    AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
+  --  AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
   GROUP BY 1, 2, 3, 4
 
 )
@@ -95,6 +106,16 @@ SELECT
   scaffold.crm_user_role_level_3,
   scaffold.sales_qualified_source_name,
   scaffold.order_type_name,
+  -- should I create the MM+ flag here like this? Ignore the one existing in the actuals?
+  CASE 
+      WHEN scaffold.fiscal_year = 2026 
+        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE'
+        THEN TRUE
+      WHEN scaffold.fiscal_year != 2026
+        AND scaffold.crm_user_role_level_1 != 'SMB'
+        THEN TRUE
+      ELSE FALSE END
+    AS is_mid_market_plus,
   actuals.net_arr_pipeline_created,
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,
