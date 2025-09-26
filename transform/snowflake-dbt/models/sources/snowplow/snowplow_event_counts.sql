@@ -13,7 +13,7 @@
 ) }}
 
 WITH gitlab AS (
-  
+
   SELECT
     IFF(REGEXP_LIKE(event_id, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'), event_id, NULL) AS clean_event_id,
     uploaded_at
@@ -22,13 +22,14 @@ WITH gitlab AS (
     AND TRY_TO_TIMESTAMP(derived_tstamp) is NOT NULL
     AND clean_event_id IS NOT NULL
   {% if is_incremental() %}
-    AND uploaded_at > (SELECT last_uploaded_at FROM {{ this }} ORDER BY last_uploaded_at DESC LIMIT 1)
+    AND uploaded_at > (SELECT MAX(uploaded_at) FROM {{ this }})
+    AND uploaded_at <= CURRENT_TIMESTAMP() - INTERVAL '15 MINUTES'
   {% endif %}
 
 ),
 
 counts AS (
-  
+
   SELECT
     clean_event_id,
     COUNT(*) AS event_count,
@@ -37,6 +38,6 @@ counts AS (
   GROUP BY 1
 
 )
-    
+
 SELECT *
 FROM counts
