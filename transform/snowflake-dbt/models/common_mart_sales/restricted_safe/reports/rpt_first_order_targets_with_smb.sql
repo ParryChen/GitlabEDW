@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('targets','fct_sales_funnel_target_pivoted'),
-    ('smb_targets','sheetload_smb_fy26_new_logo_targets'),
+    ('smb_targets','sheetload_smb_fy26_new_logo_target'),
     ('user','dim_crm_user_hierarchy'),
     ('sqs','dim_sales_qualified_source')
 ]) }},
