@@ -32,3 +32,5 @@ seeds:
       description: ''
     - name: prep_event_name
       description: ''
+  - name: product_charge_overwrite
+    description: 'Mapping table that contains overrides for product rate plan charge attributes like product_tier_historical, delivery type, and deployment type'

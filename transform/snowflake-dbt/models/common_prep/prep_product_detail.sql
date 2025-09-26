@@ -40,7 +40,7 @@ WITH zuora_product AS (
 ), common_product_tier_mapping AS (
 
     SELECT *
-    FROM {{ ref('map_product_tier') }}
+    FROM {{ ref('map_product_tier_charge') }}
 
 ), joined AS (
 
@@ -59,10 +59,10 @@ WITH zuora_product AS (
       zuora_product.sku                                                                 AS product_sku,
       common_product_tier.product_tier_historical                                       AS product_tier_historical,
       common_product_tier.product_tier_historical_short                                 AS product_tier_historical_short,
-      common_product_tier.product_tier_name                                             AS product_tier_name,
+      common_product_tier_mapping.charge_tier                                           AS product_tier_name,
       common_product_tier.product_tier_name_short                                       AS product_tier_name_short,
-      common_product_tier_mapping.product_delivery_type                                 AS product_delivery_type,
-      common_product_tier_mapping.product_deployment_type                               AS product_deployment_type,
+      common_product_tier_mapping.charge_delivery_type                                  AS product_delivery_type,
+      common_product_tier_mapping.charge_deployment_type                                AS product_deployment_type,
       common_product_tier_mapping.product_category                                      AS product_category,
       sfdc_zuora_product_rate_plan.product_category                                     AS product_rate_plan_category,
       zuora_product_rate_plan_charge.charge_type                                        AS charge_type,
@@ -130,7 +130,7 @@ WITH zuora_product AS (
     INNER JOIN zuora_product_rate_plan_charge_tier
       ON zuora_product_rate_plan_charge.product_rate_plan_charge_id = zuora_product_rate_plan_charge_tier.product_rate_plan_charge_id
     LEFT JOIN common_product_tier_mapping
-      ON zuora_product_rate_plan_charge.product_rate_plan_id = common_product_tier_mapping.product_rate_plan_id
+      ON zuora_product_rate_plan_charge.product_rate_plan_charge_id = common_product_tier_mapping.product_rate_plan_charge_id
     LEFT JOIN common_product_tier
       ON common_product_tier_mapping.product_tier_historical = common_product_tier.product_tier_historical
     WHERE zuora_product.is_deleted = FALSE
@@ -193,10 +193,5 @@ WITH zuora_product AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@ischweickartDD",
-    updated_by="@michellecooper",
-    created_date="2020-12-16",
-    updated_date="2025-04-28"
-) }}
+SELECT *
+FROM final

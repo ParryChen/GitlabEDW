@@ -1,0 +1,120 @@
+PRODUCT_RATE_PLAN_CHARGE_ID,PRODUCT_RATE_PLAN_CHARGE_NAME,PRODUCT_TIER_HISTORICAL,PRODUCT_DELIVERY_TYPE,PRODUCT_TIER_NAME,PRODUCT_DEPLOYMENT_TYPE,PRODUCT_CATEGORY,PRODUCT_RANKING
+2c92a0ff55a0e4910155e44a0ef55f94,Basic Legacy | 2 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e44e88c92ca5,Basic Legacy | 3 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e4523ef33e21,Basic Legacy | 4 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0fd55a0dc780155e457e9be5424,Basic Legacy | 5 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55823ebf01558a9b21dd615b,Basic Legacy | Annual,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55a0e4910155e44a0e4c5f82,Basic | 2 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e44e884b2c9b,Basic | 3 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e4523ea83e17,Basic | 4 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0fd55a0dc780155e457e9375412,Basic | 5 Years,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0fd55822b4801558aa562d57e74,Basic | Annual,Basic,SaaS,Basic,GitLab.com,Base Products,0
+2c92a0fe5a5ad344015a6246d38869d8,GitHost Business Pro | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0ff5a5adca9015a624491ce2a50,GitHost Business Pro | Monthly,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0ff58bdf4ee0158f66dcf381f0e,GitHost Business | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fd55822b4801558a885452415a,GitHost Business | Monthly,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0ff596d3b480159a2b6154042f6,GitHost Corporate | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fd55822bcc0155889c4b605ff2,GitHost Corporate | Monthly,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0ff55823ebd0155838edec022e1,GitHost Developer | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fd55822bcc01558a8c8bbd4c40,GitHost Developer | Monthly,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fc55a0dc530155a18d0e564182,GitHost Startup | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fe55823ee501558a8aba2f72f5,GitHost Startup | Monthly,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0ff5c63e3b3015c88e8f82b245a,GitHost Storage 100GB | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fd56c018c30156c84118e51b34,GitHost Storage 1TB | Annual,GitHost,SaaS,GitHost,GitLab.com,Add On Services,0
+2c92a0fd58bde3770158dac2d40b65f7,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff596d3b490159908d393949bf,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff58bdf4eb0158d699430653cd,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fd58cf57000158d9ea092c17ab,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fd58bde3770158dabd7f233ee3,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fd596d31c90159907d62d564da,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff596d3b480159907b659b77de,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fd590129340159099b277d14bc,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff58bdf4ee0158dac6499760b2,GitLab EE Premium,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fc596d31ea0159908f1ed015a6,GitLab EE Premium | 3 Years,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff596d3b4c015990c490f74827,GitLab EE Premium | 5 Years,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fe58bdf4e00158dac1de1b41c9,GitLab EE Starter,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0fc590128e801590998cd9556a9,GitLab EE Starter,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0fe58bdf4e00158d697a2546dd2,GitLab EE Starter,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff58bdf4ee0158d9e3efaa6cea,GitLab EE Starter,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff58bdf4ee0158d9eef1923a93,GitLab EE Starter,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0fd58c4fff70158d69e16a04443,GitLab EE Starter | 2 Year,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0fe5f98f8fa015fa74a2ad21b62,GitLab EE Ultimate,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0fc5f912d8a015fa74fc4367e33,GitLab EE Ultimate | 2 Year,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0fd5f91363c015fa74fdfc15f9a,GitLab EE Ultimate | 3 Year,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0fe5f98f8fa015fa750ce5a6937,GitLab EE Ultimate | 5 Year,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0fe5f912d8e015fa751d46e70df,GitLab EE Ultimate | Monthly,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0fd55822bcc01558a9ce44c79b5,GitLab Enterprise Edition,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff5901456901591e747bc04f4d,GitLab Enterprise Edition - Monthly,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff55a0e4910155e44a0f455fa2,GitLab Enterprise Edition | 2 Years,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff55a0e4920155e44e892a2caf,GitLab Enterprise Edition | 3 Years,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0ff55a0e4920155e4523f333e2b,GitLab Enterprise Edition | 4 Years,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a0fd55a0dc780155e457ea495430,GitLab Enterprise Edition | 5 Years,Self-Managed - Starter,Self-Managed,Self-Managed - Starter,Self-Managed,Base Products,1
+2c92a00765130b05016518ebaa9b5a50,Gold - 1 Year (Reporter Access),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00e762b9e4a017648e361d341ff,Gold - 1 year EDU-Enterprise-Large (SaaS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0fd762baaa8017648eca8664c3d,Gold - 1 year EDU-Enterprise-Medium (SaaS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0fe762b9e61017648edf6b36bcb,Gold - 1 year EDU-Enterprise-Small (SaaS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a011762baac1017648e09b035dbf,Gold - 1 year EDU-Enterprise-XLarge (SaaS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00765130b05016518ebab035a56,Gold - 2 Year (Reporter Access),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00c6feb968b016fecddbe5c7437,Gold - 3 Year (Reporter Access),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0fe64f40d6501650074520f6bee,Gold - Monthly,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0ff5a840410015aa6dc2ef23d11,Gold Plan,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00763afd6070163da260e724bff,Gold Plan - 1 Year (EDU or OSS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0ff63afe3e40163da7e177720f0,Gold Plan - 1 Year (EDU or OSS),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0086d714ace016d7520162d1e41,Gold Plan - 1 Year (Y Combinator),SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00c6d713ce9016d7521483b2c3c,Gold Plan - 1 Year (Y Combinator) w/ Support,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a011751b650a01752c4568415802,Gold Plan - 1 Year True Up,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Add On Services,3
+2c92a0086513179501651a20521f14af,Gold Plan - 2 Year,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a011751b650b01752c45deed624e,Gold Plan - 2 Year True Up,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Add On Services,3
+2c92a0ff65cb26df0165ce43b8e13d2e,Gold Plan - 3 Year,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00c751b54dc01752c4650b17b5b,Gold Plan - 3 Year True Up,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Add On Services,3
+2c92a0fe751b54b701752c7fef8c6b90,Gold Plan - 4 Year,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00c751b54dc01752c475e1b009f,Gold Plan - 4 Year True Up,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Add On Services,3
+2c92a0ff6fa8003a016faa428db102a8,Gold Plan - 5 Year,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00d751b651401752c47cf200259,Gold Plan - 5 Year True Up,SaaS - Gold,SaaS,SaaS - Ultimate,GitLab.com,Add On Services,3
+2c92a0ff79e592be0179ebe2111a506a,Max Enrollment,SaaS - Ultimate,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00f79e592b40179ebdc430752ea,Max Enrollment,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a00779e586110179ebe3672c3dbf,Max Enrollment,SaaS - Ultimate,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a00c79e586180179ebdae4ed012c,Max Enrollment,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a00d79e5929e0179ebde45e71509,Max Enrollment,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a00e79e585f50179ebe46e755bda,Max Enrollment,SaaS - Ultimate,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a01079e586290179ebd875c13892,Max Enrollment,Self-Managed - Ultimate,Self-Managed,Self-Managed - Ultimate,Self-Managed,Base Products,3
+2c92a0ff79e592c00179ebe09dbd5dff,Max Enrollment,SaaS - Ultimate,SaaS,SaaS - Ultimate,GitLab.com,Base Products,3
+2c92a0ff55a0e4910155e44a0ff25fbe,Plus | 2 Years,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e44e8a112cc3,Plus | 3 Years,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e4523fbe3e3f,Plus | 4 Years,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0fd55a0dc780155e457eb73544d,Plus | 5 Years,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0ff55823ebb01558aa0ee4a0fb3,Plus | Annual,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0fd5819ebbb01581d2c56ef098d,Plus | Annual,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0fd5ba41fdf015ba6993e327780,Plus | Annual - 2 Year,Plus,SaaS,Plus,GitLab.com,Base Products,0
+2c92a0ff6145d07001614f0ca28e6527,Premium - 1 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fc6ec9c0d8016ed1e460b16364,Premium - 1 Year - Eval,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff6145d07001614f0ca18b64fa,Premium - 2 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff6145d07001614f0ca1d46505,Premium - 3 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fd62b7fe7e0162bbd2202d0ede,Premium - 4 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff6145d07001614f0ca2426515,Premium - 5 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff6145d07001614f0ca208650c,Premium - Monthly,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0ff751b652801752c0b7f800968,Premium - Monthly - 1 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a00c751b54da01752c0c22004fcf,Premium - Monthly - 2 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a010751b54d501752c0e5d205c41,Premium - Monthly - 3 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a008751b650701752c0f02ac2290,Premium - Monthly - 4 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a00d751b651d01752c0fe4833c63,Premium - Monthly - 5 Year,Self-Managed - Premium,Self-Managed,Self-Managed - Premium,Self-Managed,Base Products,2
+2c92a0fe5a83f00a015aa6db03c349a6,Silver Plan,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a008751b650701752c42f8ab7d83,Silver Plan - 1 Year True Up,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Add On Services,2
+2c92a0fe627038a5016277a0e64801fd,Silver Plan - 2 Year,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a00e751b549c01752c437b79220c,Silver Plan - 2 Year True Up,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Add On Services,2
+2c92a0fc63afd6130163d5b545ee2b42,Silver Plan - 3 Year,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a00d751b651d01752c43ffd22931,Silver Plan - 3 Year True Up,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Add On Services,2
+2c92a008751b650201752c7ea2c62b0d,Silver Plan - 4 Year,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a00e751b549d01752c446d5a3630,Silver Plan - 4 Year True Up,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Add On Services,2
+2c92a011751b650a01752c7f3c5b4d7d,Silver Plan - 5 Year,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a00f751b651701752c44e4971283,Silver Plan - 5 Year True Up,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Add On Services,2
+2c92a0ff67756a2901677744d4a04b75,Silver Plan - Monthly,SaaS - Silver,SaaS,SaaS - Premium,GitLab.com,Base Products,2
+2c92a0ff55a0e4910155e44a104a5fc8,Standard | 2 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e44e8aa32ccd,Standard | 3 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
+2c92a0ff55a0e4920155e452400a3e49,Standard | 4 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
+2c92a0fd55a0dc780155e457ec04545f,Standard | 5 Years,Standard,SaaS,Standard,GitLab.com,Base Products,0
+2c92a0ff55823ebd01558aa3d0626883,Standard | Annual,Standard,SaaS,Standard,GitLab.com,Base Products,0
+8a12964a926ff13d0192922c48bd090b,Hosted Runners for Dedicated - 1 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a128c63926fd7a40192922c4ae306e7,Hosted Runners for Dedicated - 2 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a12862a926fd7920192922c4c8a53e6,Hosted Runners for Dedicated - 3 Year,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0
+8a12958d926ff1480192922c4e903c9d,Hosted Runners for Dedicated - Monthly,Not Applicable,SaaS,Not Applicable,Dedicated,Add On Services,0

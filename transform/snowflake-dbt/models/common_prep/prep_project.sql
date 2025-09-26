@@ -10,7 +10,6 @@
     ('plans', 'gitlab_dotcom_plans_source'),
     ('prep_namespace', 'prep_namespace'),
     ('projects_source', 'gitlab_dotcom_projects_source'),
-    ('prep_product_tier', 'prep_product_tier'),
     ('gitlab_dotcom_project_ci_cd_settings_source', 'gitlab_dotcom_project_ci_cd_settings_source')
 
 ]) }}
