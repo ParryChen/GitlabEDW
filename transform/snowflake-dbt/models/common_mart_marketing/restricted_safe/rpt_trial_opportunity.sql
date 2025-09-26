@@ -11,7 +11,113 @@ and closed won deals for marketing and sales analysis
     ('dim_date', 'dim_date')
 ]) }},
 
-opportunity_mapper AS (
+WITH first_subscription AS (
+    SELECT
+        dim_installation_id,
+        ping_created_date_month,
+        ping_product_tier,
+        latest_subscription_id
+    FROM {{ ref('mart_ping_instance_metric') }}
+    WHERE is_last_ping_of_week = TRUE
+        AND is_umau = TRUE
+        AND is_internal = FALSE
+        AND is_paid_subscription = TRUE
+        AND latest_subscription_id IS NOT NULL
+        AND is_trial = FALSE
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_date_month) = 1
+),
+
+first_ping_edition AS (
+    SELECT
+        dim_installation_id,
+        ping_edition_product_tier,
+        ping_edition AS first_ping_edition
+    FROM {{ ref('mart_ping_instance') }}
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_installation_id ORDER BY ping_created_at ASC) = 1
+),
+
+first_subscription_and_arr AS (
+    SELECT DISTINCT
+        first_subscription.*,
+        product_tier_name,
+        mart_arr.dim_subscription_id,
+        is_landed_arr_first_order
+    FROM first_subscription
+    INNER JOIN {{ ref('mart_arr') }} AS mart_arr
+        ON latest_subscription_id = dim_subscription_id
+        AND is_licensed_user_base_product = TRUE
+        AND subscription_sales_type = 'Self-Service'
+        AND LOWER(SPLIT_PART(product_tier_name, ' - ', 2)) = LOWER(ping_product_tier)
+),
+
+first_week AS (
+    SELECT
+        mart_ping_instance_metric.dim_installation_id,
+        first_ping_edition,
+        MAX(IFF(is_landed_arr_first_order = TRUE, mart_ping_instance_metric.dim_installation_id, NULL)) AS is_landed_first_order,
+        MAX(parent_crm_account_sales_segment) AS sales_segment,
+        MIN(IFF(is_paid_subscription = TRUE, ping_created_date_week, NULL)) AS first_paid_week,
+        MIN(IFF(mart_ping_instance_metric.is_paid_subscription = FALSE AND is_trial = FALSE, ping_created_date_week, NULL)) AS first_free_week,
+        MIN(IFF(is_trial = TRUE, ping_created_date_week, NULL)) AS first_trial_week
+    FROM {{ ref('mart_ping_instance_metric') }} AS mart_ping_instance_metric
+    INNER JOIN first_ping_edition
+        ON first_ping_edition.dim_installation_id = mart_ping_instance_metric.dim_installation_id
+    LEFT JOIN first_subscription_and_arr
+        ON first_subscription_and_arr.dim_installation_id = mart_ping_instance_metric.dim_installation_id
+    WHERE is_last_ping_of_week = TRUE
+        AND is_umau = TRUE
+        AND is_internal = FALSE
+    GROUP BY 1, 2
+),
+
+trials_prep AS (
+    SELECT
+        first_week.dim_installation_id,
+        first_ping_edition,
+        first_week.sales_segment,
+        DATE_TRUNC('month', first_trial_week) AS trial_month,
+        first_trial_week,
+        first_paid_week,
+        MAX(umau_value) AS umau,
+        COUNT(DISTINCT IFF(metric_value > 0, stage_name, NULL)) AS stages_adopted,
+        IFF(
+            IFNULL(umau, 0) >= 3 OR IFNULL(stages_adopted >= 1, 0),
+            first_week.dim_installation_id, 
+            NULL
+        ) AS activated_installation_id,
+        IFF(
+            DATEDIFF('day', first_trial_week, first_paid_week) BETWEEN 0 AND 75, 
+            first_week.dim_installation_id, 
+            NULL
+        ) AS day_75_conversion_installation_id,
+        IFF(
+            day_75_conversion_installation_id IS NOT NULL AND is_landed_first_order IS NOT NULL, 
+            first_week.dim_installation_id, 
+            NULL
+        ) AS day_75_first_order_installation_id,
+        IFF(
+            first_paid_week IS NOT NULL, 
+            first_week.dim_installation_id, 
+            NULL
+        ) AS all_time_conversion_installation_id,
+        IFF(
+            all_time_conversion_installation_id IS NOT NULL AND is_landed_first_order IS NOT NULL, 
+            first_week.dim_installation_id, 
+            NULL
+        ) AS all_time_first_order_installation_id
+    FROM first_week
+    LEFT JOIN {{ ref('mart_ping_instance_metric') }} AS ping
+        ON ping.dim_installation_id = first_week.dim_installation_id
+        AND DATEDIFF('day', first_trial_week, ping_created_date_week) BETWEEN 0 AND 14
+        AND ping.is_last_ping_of_week = TRUE
+        AND ((ping.is_smau = TRUE AND ping.stage_name IN ('verify', 'plan')) 
+             OR (ping.metrics_path = 'usage_activity_by_stage_monthly.create.merge_requests'))
+        AND ping.is_internal = FALSE
+        AND ping.is_trial = TRUE
+    WHERE first_trial_week IS NOT NULL
+        AND first_trial_week < IFNULL(first_paid_week, CURRENT_DATE)
+    GROUP BY ALL
+), opportunity_mapper AS (
 
   SELECT
     mart_crm_opportunity.dim_crm_account_id,
@@ -27,20 +133,6 @@ opportunity_mapper AS (
   FROM opportunity AS mart_crm_opportunity
   LEFT JOIN person
     ON mart_crm_opportunity.dim_crm_account_id = person.dim_crm_account_id
-
-),
-
-sm_trials_prep AS (
-
-  SELECT
-    member.campaign_member_created_date,
-    person.dim_crm_account_id,
-    person.sfdc_record_id
-  FROM member
-  LEFT JOIN person
-    ON person.sfdc_record_id::VARCHAR = member.lead_or_contact_id::VARCHAR
-  WHERE member.campaign_id = '70161000000VwZbAAK'
-  GROUP BY 1, 2, 3
 
 ),
 
@@ -61,7 +153,7 @@ dotcom_prep AS (
       WHEN onboarding.first_trial_start_date IS NOT NULL THEN 'Trial'
       ELSE 'Free'
     END                                                                            AS source_type,
-    '.com'                                                                         AS delivery_type
+    '.com'                                                                         AS deployment_type
   FROM onboarding
   -- PROD.common_mart_product.rpt_namespace_onboarding AS onboarding
 
@@ -69,23 +161,24 @@ dotcom_prep AS (
 
 sm_trials AS (
 
-  SELECT
-    trials.dim_crm_account_id::VARCHAR AS identifier_to_aggregate,
-    campaign_member_created_date       AS date_day,
-    opportunity_mapper.is_mid_market_plus,
-    opportunity_mapper.smb_flag,
-    opportunity_mapper.sales_qualified_source_name,
-    opportunity_mapper.web_direct_or_sales_assisted,
-    opportunity_mapper.report_role_level_1,
-    opportunity_mapper.new_logo_count,
-    NULL                               AS namespace_contains_valuable_signup,
-    NULL                               AS has_team_activation,
-    'Trial'                            AS source_type,
-    'Self-Managed'                     AS delivery_type
-  FROM sm_trials_prep AS trials
-  LEFT JOIN opportunity_mapper
-    ON trials.sfdc_record_id = opportunity_mapper.sfdc_record_id
 
+SELECT
+    t.dim_installation_id::VARCHAR AS identifier_to_aggregate,
+    t.first_trial_week,
+    NULL AS is_mid_market_plus,
+    NULL AS smb_flag,
+    NULL AS sales_qualified_source_name,
+    NULL AS web_direct_or_sales_assisted,
+    NULL AS report_role_level_1,
+    NULL AS new_logo_count,
+    NULL AS namespace_contains_valuable_signup,
+    CASE 
+        WHEN activated_installation_id IS NULL THEN FALSE 
+        ELSE TRUE 
+    END AS has_team_activation,
+    'Trial' AS source_type,
+    'Self-Managed' AS deployment_type
+FROM trials_prep t
 ),
 
 prep_unify AS (
@@ -114,7 +207,7 @@ dedup AS (
     MAX(prep_unify.namespace_contains_valuable_signup)                AS namespace_contains_valuable_signup,
     MAX(prep_unify.has_team_activation)                               AS has_team_activation,
     MAX(CASE WHEN prep_unify.source_type = 'Trial' THEN 1 ELSE 0 END) AS trialed,
-    prep_unify.delivery_type
+    prep_unify.deployment_type
   FROM prep_unify
   GROUP BY ALL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY prep_unify.identifier_to_aggregate ORDER BY prep_unify.date_day DESC) = 1
@@ -137,7 +230,7 @@ trial_data AS (
     NULL                                                                                 AS sales_qualified_source_name,
     NULL                                                                                 AS web_direct_or_sales_assisted,
     NULL                                                                                 AS role_level_1,
-    delivery_type,
+    deployment_type,
     COUNT(DISTINCT IFF(trialed = 1, dedup.identifier_to_aggregate, NULL))                AS trials,
     NULL                                                                                 AS trial_goal,
     COUNT(
@@ -183,7 +276,7 @@ closed_won_opps AS (
       ELSE 'Sales Assisted'
     END                                           AS web_direct_or_sales_assisted,
     report_role_level_1                           AS role_level_1,
-    NULL                                          AS delivery_type,
+    NULL                                          AS deployment_type,
     NULL                                          AS trials,
     NULL                                          AS trial_goal,
     NULL                                          AS valuable_trials,
@@ -264,7 +357,7 @@ final AS (
     ending_union.role_level_1,
     COALESCE (ending_union.is_mid_market_plus = FALSE
     AND ending_union.role_level_1 = 'SMB', FALSE)         AS base_flag,
-    ending_union.delivery_type,
+    ending_union.deployment_type,
     ending_union.trials,
     ending_union.trial_goal,
     ending_union.valuable_trials,
