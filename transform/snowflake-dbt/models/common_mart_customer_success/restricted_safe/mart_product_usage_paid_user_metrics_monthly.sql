@@ -307,7 +307,6 @@ sm_paid_user_metrics AS (
     monthly_sm_metrics.preferences_security_dashboard_28_days_user,
     monthly_sm_metrics.web_ide_edit_28_days_user,
     monthly_sm_metrics.auto_devops_pipelines_all_time_event,
-    monthly_sm_metrics.projects_prometheus_active_all_time_event,
     monthly_sm_metrics.prometheus_enabled,
     monthly_sm_metrics.prometheus_metrics_enabled,
     monthly_sm_metrics.group_saml_enabled,
@@ -575,7 +574,6 @@ saas_paid_user_metrics AS (
     monthly_saas_metrics.preferences_security_dashboard_28_days_user,
     monthly_saas_metrics.web_ide_edit_28_days_user,
     monthly_saas_metrics.auto_devops_pipelines_all_time_event,
-    monthly_saas_metrics.projects_prometheus_active_all_time_event,
     monthly_saas_metrics.prometheus_enabled,
     monthly_saas_metrics.prometheus_metrics_enabled,
     monthly_saas_metrics.group_saml_enabled,
@@ -727,7 +725,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@bbutterfield",
+    updated_by="@gsaravanan",
     created_date="2021-06-11",
-    updated_date="2025-05-27"
+    updated_date="2025-09-25"
 ) }}

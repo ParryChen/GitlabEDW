@@ -299,10 +299,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -831,10 +827,6 @@ models:
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
         data_tests:
@@ -1201,10 +1193,6 @@ models:
           - dbt_utils.at_least_one
       - name: auto_devops_pipelines_all_time_event
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
-        data_tests:
-          - dbt_utils.at_least_one
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
       - name: prometheus_enabled
@@ -1574,8 +1562,6 @@ models:
         description: '{{ doc("web_ide_edit_28_days_user_desc") }}'
       - name: auto_devops_pipelines_all_time_event
         description: '{{ doc("auto_devops_pipelines_all_time_event_desc") }}'
-      - name: projects_prometheus_active_all_time_event
-        description: '{{ doc("projects_prometheus_active_all_time_event_desc") }}'
       - name: prometheus_enabled
         description: '{{ doc("prometheus_enabled_desc") }}'
       - name: prometheus_metrics_enabled
@@ -1786,8 +1772,6 @@ models:
         description: '{{ doc("redis_hll_counters_incident_management_total_unique_counts_monthly") }}'
       - name: usage_activity_by_stage_monthly.release.releases
         description: '{{ doc("usage_activity_by_stage_monthly_release_releases") }}'
-      - name: counts.projects_prometheus_active
-        description: Count of projects with active Prometheus integration within the namespace.
       - name: usage_activity_by_stage_monthly.plan.projects_jira_active
         description: '{{ doc("usage_activity_by_stage_monthly_plan_projects_jira_active") }}'
       - name: counts.package_events_i_package_push_package_by_deploy_token
