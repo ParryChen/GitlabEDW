@@ -9,8 +9,8 @@ with zendesk_data AS (
       date(fct_support_ticket.created_at) as created_at_date,
       fct_support_ticket.is_engineering_involved,
       fct_support_ticket.requester_wait_time_hours,
-      fct_support_ticket.time_to_last_resolution_minutes,--not sure what this field pulls, but assuming its better than 'first resolution'
-      fct_support_ticket.customer_wait_time_ratio_last_resolution,--same for this field 
+      (fct_support_ticket.time_to_last_resolution_minutes)/60 as time_to_last_resolution_hrs,--converting this field to hours*
+      fct_support_ticket.customer_wait_time_ratio_last_resolution,
       dim_support_ticket.gitlab_issue_or_merge_request,
       dim_support_ticket.gitlab_issue as gitlab_issue_url
   FROM
@@ -55,7 +55,7 @@ joined AS (
     zendesk_data.solved_at,
     zendesk_data.is_engineering_involved,
     zendesk_data.requester_wait_time_hours,
-    zendesk_data.time_to_last_resolution_minutes,
+    zendesk_data.time_to_last_resolution_hrs,
     zendesk_data.customer_wait_time_ratio_last_resolution,
     zendesk_data.gitlab_issue_or_merge_request,
     zendesk_data.gitlab_issue_url,
@@ -86,8 +86,7 @@ joined AS (
       ELSE DATEDIFF('day', issue_data.issue_epic_created_at, issue_data.issue_epic_closed_at)
     END AS days_open
 
-    -- M: add any fields from the V3 that are needed for filtering in Tableau (like tags) remember to add comma to line above when adding new columns
-    -- flags usually start with `is` `is_solved_last_week`
+    
   FROM zendesk_data
   LEFT JOIN issue_data
     ON zendesk_data.dim_support_ticket_id = issue_data.dim_ticket_id 
@@ -107,7 +106,7 @@ created_at_cte AS (
        solved_at,
        is_engineering_involved,
        requester_wait_time_hours,
-       time_to_last_resolution_minutes,
+       time_to_last_resolution_hrs,
        customer_wait_time_ratio_last_resolution,
        gitlab_issue_or_merge_request,
        gitlab_issue_url,
@@ -130,7 +129,8 @@ created_at_cte AS (
        issue_epic_closed_at,
        days_open,
        
-       created_at_date AS actual_date
+       created_at_date AS actual_date,
+       'created' AS row_type --adding to prevent duplicate ticket IDs when filtering, eg by MTTR*
 FROM joined
 ),
 
@@ -143,7 +143,7 @@ solved_at_cte AS (
        solved_at,
        is_engineering_involved,
        requester_wait_time_hours,
-       time_to_last_resolution_minutes,
+       time_to_last_resolution_hrs,
        customer_wait_time_ratio_last_resolution,
        gitlab_issue_or_merge_request,
        gitlab_issue_url,
@@ -166,7 +166,8 @@ solved_at_cte AS (
        issue_epic_closed_at,
        days_open,
        
-       solved_at_date AS actual_date
+       solved_at_date AS actual_date,
+       'solved' AS row_type --adding to prevent duplicate ticket IDs when filtering* 
     FROM joined
     WHERE solved_at_date IS NOT NULL
 ),
