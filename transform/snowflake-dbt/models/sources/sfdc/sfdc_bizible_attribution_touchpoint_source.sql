@@ -4,13 +4,20 @@ WITH source AS (
   FROM {{ source('salesforce', 'bizible_attribution_touchpoint') }}
 
 
+), campaigns AS (
+  SELECT
+    id AS campaign_id,
+    name AS campaign_name,
+    ownerid,
+  FROM {{ source('salesforce', 'campaign') }}
+  WHERE isdeleted = FALSE
 
 ), renamed AS (
 
     SELECT
       id                                      AS touchpoint_id,
       -- sfdc object lookups
-      bizible2__sf_campaign__c                AS campaign_id,
+      COALESCE(true_campaign.campaign_id, source.bizible2__sf_campaign__c) as campaign_id,
       bizible2__opportunity__c                AS opportunity_id,
       bizible2__contact__c                    AS bizible_contact,
       bizible2__account__c                    AS bizible_account,
@@ -77,6 +84,13 @@ WITH source AS (
       createddate                             AS bizible_created_date
 
     FROM source
+    --Swap offline Touchpoint's campaign ID for the correct one when they are linked to a Bizible Owned Campaign. https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2274
+    LEFT JOIN campaigns touchpoint_campaign
+      ON source.bizible2__sf_campaign__c = touchpoint_campaign.campaign_id
+    LEFT JOIN campaigns true_campaign
+      ON true_campaign.campaign_name = bizible_ad_campaign_name
+      AND bizible_form_url IS NULL
+      AND touchpoint_campaign.ownerid = '0054M000003VYp0QAG'
 )
 
 SELECT *
