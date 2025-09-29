@@ -52,6 +52,7 @@ final AS (
     prep_crm_account.record_type_id,
     prep_crm_account.master_record_id,
     prep_crm_account.dim_crm_person_primary_contact_id,
+    prep_crm_account.account_id_18,
 
     --account people
     prep_crm_account.crm_account_owner,
@@ -307,7 +308,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@fmcwilliams",
+    updated_by="@rakhireddy",
     created_date="2020-06-01",
-    updated_date="2024-11-21"
+    updated_date="2025-09-29"
 ) }}

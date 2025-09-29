@@ -1,15 +1,14 @@
 {{ config(
-    materialized="table",
     tags=["mnpi_exception"]
 ) }}
 
 {{ simple_cte([
     ('dim_contact_email','dim_contact_email'),
     ('bdg_contact_email_crm_account','bdg_contact_email_crm_account'),
-    ('sfdc_account_source','sfdc_account_source'),
-    ('sfdc_contact_source','sfdc_contact_source'),
-    ('dim_billing_account','dim_billing_account'),
-    ('company','company')
+    ('dim_crm_account','dim_crm_account'),
+    ('sfdc_contact_pii','sfdc_contact_pii'),
+    ('dim_crm_person','dim_crm_person'),
+    ('dim_billing_account','dim_billing_account')
 ]) }},
 
 -- Base contact email data
@@ -47,46 +46,47 @@ contact_crm_accounts AS (
     bdg.email,
     bdg.dim_crm_account_id,
     bdg.sfdc_record_id,
-    sfdc_account_source.is_jihu_account,
-    sfdc_account_source.account_id_18,
+    dim_crm_account.is_jihu_account,
+    dim_crm_account.account_id_18,
     account_id
   FROM bdg_contact_email_crm_account AS bdg
-  LEFT JOIN sfdc_account_source
-    ON bdg.dim_crm_account_id = sfdc_account_source.account_id
+  LEFT JOIN dim_crm_account
+    ON bdg.dim_crm_account_id = dim_crm_account.account_id
   WHERE bdg.dim_crm_account_id IS NOT NULL
 ),
 
 -- Enhanced SFDC contact data
 sfdc_contact_enhanced AS (
   SELECT
-    contact_email  AS email,
-    contact_id,
-    account_id     AS dim_crm_account_id,
-    contact_role,
-    inactive_contact,
-    account_type,
-    account_demographics_geo,
-    usergem_no_longer_at_company,
+    sfdc_contact_pii.contact_email         AS email,
+    dim_crm_person.sfdc_record_id          AS contact_id,
+    dim_crm_person.dim_crm_account_id,
+    dim_crm_person.person_role             AS contact_role,
+    dim_crm_person.is_no_longer_at_company AS inactive_contact,
+    dim_crm_person.account_type,
+    dim_crm_person.account_demographics_geo,
+    dim_crm_person.usergem_no_longer_at_company,
 
     -- Contact fields mapped to GS Contact 1 equivalent
-    contact_email  AS email_gc,
     CASE
-      WHEN account_id IS NOT NULL THEN contact_id
-    END            AS contact_sfdc_id_gc,
-    is_cdb_paid_tier,
-    is_group_namespace_owner,
-    is_group_maintainer_of_saas_paid_tier,
+      WHEN dim_crm_person.dim_crm_account_id IS NOT NULL THEN dim_crm_person.sfdc_record_id
+    END                                    AS contact_sfdc_id_gc,
+    dim_crm_person.is_cdb_paid_tier,
+    dim_crm_person.is_group_namespace_owner,
+    dim_crm_person.is_group_maintainer_of_saas_paid_tier,
 
     -- Account relationship
-    account_id     AS account_sfdc_id_gc,
+    dim_crm_person.dim_crm_account_id      AS account_sfdc_id_gc,
 
     -- Status field
-    contact_status AS contact_status_gc,
-    gitlab_com_last_login_date
+    dim_crm_person.status                  AS contact_status_gc,
+    dim_crm_person.gitlab_com_last_login_date
 
-  FROM sfdc_contact_source
-  WHERE is_deleted = FALSE
-    AND contact_email IS NOT NULL
+  FROM dim_crm_person
+  INNER JOIN sfdc_contact_pii
+    ON dim_crm_person.email_hash = sfdc_contact_pii.email_hash
+      AND dim_crm_person.sfdc_record_type = 'contact'
+  WHERE email IS NOT NULL
 ),
 
 -- Get billing account details for SOLDTO_GC logic
@@ -95,11 +95,9 @@ billing_accounts AS (
     dim_crm_account_id,
     sold_to_country,
     sold_to_work_email,
-    company.of_git_lab_admins_gc    AS gitlab_admins_count,
-    company.restricted_account_2_gc AS restricted_account
+    gitlab_admins_count,
+    restricted_account
   FROM dim_billing_account
-  LEFT JOIN company
-    ON dim_billing_account.sfdc_account_id = company.sfdc_account_id
   WHERE sold_to_country IS NOT NULL
 ),
 
@@ -116,7 +114,6 @@ enhanced_contacts AS (
     contact_crm_accounts.account_id_18,
 
     -- SFDC Contact enhanced fields (GS Contact 1 replacements)
-    sfdc_enhanced.email_gc,
     sfdc_enhanced.contact_sfdc_id_gc,
     sfdc_enhanced.account_sfdc_id_gc,
     sfdc_enhanced.contact_role,
@@ -145,7 +142,7 @@ enhanced_contacts AS (
   FROM base_contacts
   LEFT JOIN contact_crm_accounts
     ON base_contacts.email = contact_crm_accounts.email
-  LEFT JOIN sfdc_contact_enhanced AS sfdc_enhanced
+  INNER JOIN sfdc_contact_enhanced AS sfdc_enhanced
     ON base_contacts.email = sfdc_enhanced.email
   LEFT JOIN billing_accounts
     ON contact_crm_accounts.dim_crm_account_id = billing_accounts.dim_crm_account_id
@@ -153,8 +150,7 @@ enhanced_contacts AS (
 
 -- Final model with all transformations
 final AS (
-  SELECT
-    DISTINCT
+  SELECT DISTINCT
     -- Primary identifiers
     dim_contact_email_id,
     email,
@@ -227,6 +223,10 @@ final AS (
       AND (usergem_no_longer_at_company = FALSE OR usergem_no_longer_at_company IS NOT NULL), FALSE
     )                                                                                                                            AS cs_source_filter,
     inactive_gc,
+    COALESCE(
+      LOWER(email) LIKE '%support%'
+      AND LOWER(email) NOT LIKE '%@%support%', FALSE
+    )                                                                                                                            AS is_support_email,
     -- SOLDTO_GC 
     COALESCE(
       sold_to_work_email IS NOT NULL

@@ -7,7 +7,8 @@
     ('map_merged_crm_account','map_merged_crm_account'),
     ('zuora_contact','zuora_contact_source'),
     ('zuora_payment_method', 'zuora_payment_method_source'),
-    ('customers_billing_account','customers_db_billing_accounts_source')
+    ('customers_billing_account','customers_db_billing_accounts_source'),
+    ('company','company')
 ]) }},
 
 zuora_account AS (
@@ -64,12 +65,16 @@ cdot_billing_account AS (
     zuora_account_id,
     zuora_account_name,
     customers_billing_account.sfdc_account_id,
+    company.of_git_lab_admins_gc    AS gitlab_admins_count,
+    company.restricted_account_2_gc AS restricted_account,
     billing_account_created_at,
     billing_account_updated_at,
-    'Y' AS exists_in_cdot
+    'Y'                             AS exists_in_cdot
   FROM customers_billing_account
   LEFT JOIN map_merged_crm_account
     ON customers_billing_account.sfdc_account_id = map_merged_crm_account.sfdc_account_id
+  LEFT JOIN company
+    ON customers_billing_account.sfdc_account_id = company.sfdc_account_id
     --Exclude Batch20(test records) from CDot by using Zuora test account IDs.
   WHERE zuora_account_id NOT IN
     (
@@ -104,6 +109,8 @@ final AS (
     zuora_billing_account.sold_to_country,
     zuora_billing_account.sold_to_state,
     zuora_billing_account.sold_to_work_email,
+    cdot_billing_account.gitlab_admins_count,
+    cdot_billing_account.restricted_account,
     cdot_billing_account.sfdc_account_id,
     zuora_billing_account.ssp_channel,
     zuora_billing_account.po_required,
@@ -127,5 +134,5 @@ final AS (
     created_by="@snalamaru",
     updated_by="@rakhireddy",
     created_date="2023-04-24",
-    updated_date="2025-09-15"
+    updated_date="2025-09-29"
 ) }}

@@ -47,6 +47,8 @@ billing_account AS (
     prep_billing_account.sold_to_country,
     prep_billing_account.sold_to_state,
     prep_billing_account.sold_to_work_email,
+    prep_billing_account.gitlab_admins_count,
+    prep_billing_account.restricted_account,
     prep_billing_account.sfdc_account_id,
     prep_billing_account.ssp_channel,
     prep_billing_account.po_required,
@@ -68,5 +70,5 @@ billing_account AS (
     created_by="@snalamaru",
     updated_by="@rakhireddy",
     created_date="2023-04-25",
-    updated_date="2025-09-15"
+    updated_date="2025-09-29"
 ) }}
