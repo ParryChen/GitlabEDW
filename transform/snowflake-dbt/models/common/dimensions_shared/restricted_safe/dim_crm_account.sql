@@ -138,6 +138,7 @@ final AS (
     prep_crm_account.account_phone,
     prep_crm_account.zoominfo_account_phone,
     prep_crm_account.abm_tier,
+    prep_crm_account.absd_campaign,
     prep_crm_account.health_number,
     prep_crm_account.health_score_color,
     prep_crm_account.partner_account_iban_number,
