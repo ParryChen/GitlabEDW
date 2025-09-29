@@ -6,7 +6,6 @@ and closed won deals for marketing and sales analysis
 {{ simple_cte([
     ('opportunity', 'mart_crm_opportunity'),
     ('person', 'mart_crm_person'),
-    ('member', 'sfdc_campaign_member'),
     ('onboarding', 'rpt_namespace_onboarding'),
     ('dim_date', 'dim_date')
 ]) }},
