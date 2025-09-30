@@ -48,7 +48,6 @@ contact_crm_accounts AS (
     bdg.sfdc_record_id,
     dim_crm_account.is_jihu_account,
     dim_crm_account.account_id_18,
-    account_id
   FROM bdg_contact_email_crm_account AS bdg
   LEFT JOIN dim_crm_account
     ON bdg.dim_crm_account_id = dim_crm_account.account_id
