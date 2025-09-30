@@ -193,7 +193,7 @@ final AS (
     -- GS Contact Personas
     COALESCE(is_jihu_account = FALSE AND LOWER(contact_role) LIKE '%gitlab admin%', FALSE)                                       AS is_gitlab_admin,
 
-    COALESCE(sold_to_work_email IS NOT NULL AND gitlab_admins_count = 0, FALSE)                                                  AS is_no_admin_sold,
+    COALESCE(sold_to_work_email IS NOT NULL AND (gitlab_admins_count = 0 OR gitlab_admins_count IS NULL), FALSE)                 AS is_no_admin_sold,
 
     COALESCE(is_cdb_paid_tier = TRUE AND is_group_maintainer_of_saas_paid_tier = TRUE, FALSE)                                    AS is_saas_maintainer,
 
