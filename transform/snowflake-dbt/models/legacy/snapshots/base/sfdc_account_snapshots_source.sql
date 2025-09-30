@@ -46,6 +46,7 @@ renamed AS (
     business_development_rep__c                                                       AS crm_business_dev_rep_id,
     dedicated_service_engineer__c                                                     AS dedicated_service_engineer,
     sdr_assigned__c                                                                   AS crm_sales_dev_rep_id,
+    engagement_manager__c                                                             AS account_engagement_manager_user_id,
     -- solutions_architect__c                     AS solutions_architect,
     technical_account_manager_lu__c                                                   AS technical_account_manager_id,
     executive_sponsor__c                                                              AS executive_sponsor_id,
@@ -218,6 +219,7 @@ renamed AS (
     abm_tier_1_date__c                                                                AS abm_tier_1_date,
     abm_tier_2_date__c                                                                AS abm_tier_2_date,
     abm_tier_3_date__c                                                                AS abm_tier_3_date,
+    absd_campaign__c                                                                  AS absd_campaign,
 
     --demandbase fields
     account_list__c                                                                   AS demandbase_account_list,

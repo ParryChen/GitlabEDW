@@ -846,6 +846,8 @@ models:
         description: Boolean field indicating accounts are located in embargoed countries where GitLab cannot currently conduct business due to trade control laws.
       - name: is_disqualified_account
         description: Boolean field indicating accounts are out of business, noted by our data enrichment providers, account team members, or billing teams.
+      - name: absd_campaign
+        description: ' {{ doc("absd_campaign") }} '
         
   - name: mart_crm_opportunity
     description:  >-
@@ -884,6 +886,10 @@ models:
         description: '{{ doc("contract_reset_opportunity_id") }}'
       - name: invoice_number
         description: '{{ doc("invoice_number") }}'
+      - name: account_engagement_manager_user_id
+        description: The SFDC user ID of the engagement manager assigned to the opportunity
+      - name: account_engagement_manager
+        description: The name of the engagement manager assigned to the opportunity
       - name: opportunity_name
         description: '{{ doc("opportunity_name") }}'
       - name: forecast_category_name
@@ -2221,10 +2227,13 @@ models:
       - name: parent_crm_account_region
         description: '{{ doc("parent_crm_account_region") }}'
       - name: parent_crm_account_country
+      - name: parent_crm_account_country_name
+      - name: dim_product_detail_id
       - name: product_name
       - name: product_delivery_type
       - name: product_tier_name
       - name: rate_plan_charge_description
+      - name: rate_plan_charge_name
       - name: deal_path_name
       - name: subscription_type
       - name: order_type
