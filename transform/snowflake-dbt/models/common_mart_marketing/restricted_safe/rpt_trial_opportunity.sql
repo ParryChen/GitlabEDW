@@ -71,6 +71,10 @@ trial_data AS (
     ON date_day = dim_date.date_day
   INNER JOIN dim_date AS fq_mature
     ON fq_mature.date_day = DATEADD(DAY, 45, date_day)
+  WHERE
+  namespace_type = 'Group'
+  OR 
+  namespace_type IS NULL
   GROUP BY ALL
 
 ),

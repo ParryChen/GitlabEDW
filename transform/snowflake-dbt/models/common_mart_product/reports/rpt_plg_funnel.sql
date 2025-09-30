@@ -262,6 +262,7 @@ GROUP BY ALL
 SELECT
 o.ultimate_parent_namespace_id::VARCHAR AS identifier_to_aggregate,
 m.dim_crm_account_id,
+o.namespace_type,
 o.first_trial_start_date,
 o.namespace_created_date AS created_date,
 is_mid_market_plus,
@@ -272,16 +273,22 @@ REPORT_ROLE_LEVEL_1,
 new_logo_count,
 o.namespace_contains_valuable_signup,
 o.has_team_activation,
-CASE WHEN o.first_trial_start_date IS NOT NULL THEN 'Trial' ELSE 'Free' END AS source_type,
+CASE WHEN o.first_trial_type IN (1, 5) THEN 'Trial' ELSE 'Free' END AS source_type,
 '.com' AS delivery_type,
 FROM
 {{ ref('rpt_namespace_onboarding') }} o
 LEFT JOIN opportunity_mapper m ON m.sfdc_record_id::VARCHAR = o.sfdc_record_id::VARCHAR
-
+WHERE 
+  IFNULL(is_deleted, FALSE) = FALSE --namespace not deleted
+  AND (first_paid_subscription_start_date >= namespace_created_date --namespace converted on/after creation date
+    OR first_paid_subscription_start_date IS NULL) --or namespace did not convert
+  AND (first_trial_type IN (1, 5) --Ultimate trial from free namespace
+    OR first_trial_type IS NULL) --or namespace did not trial
 ), not_dotcom AS (
 SELECT
 d.dim_installation_id::VARCHAR AS identifier_to_aggregate,
 d.dim_crm_account_id,
+NULL AS namespace_type,
 d.first_trial_week AS first_trial_start_date,
 d.first_free_week AS created_date,
 --d.first_edition,
@@ -317,6 +324,7 @@ dotcom_prep
 SELECT
 p.identifier_to_aggregate,
 p.dim_crm_account_id,
+p.namespace_type,
 COALESCE(p.first_trial_start_date,p.created_date) AS date_day, -- intention of this is to have one column for reporting that will defaul to fo_month, trial then created as that seems to be consistent grain wanted.
 p.first_trial_start_date,
 p.created_date,
