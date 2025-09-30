@@ -10,16 +10,66 @@
 
 -- depends_on: {{ ref('internal_gitlab_namespaces') }}
 
-WITH base AS (
+WITH epic_issue_mapping AS (
 
+    -- Get mapping between legacy epic IDs and their corresponding issue IDs
+    SELECT 
+      epic_id,
+      issue_id
+    FROM {{ ref('gitlab_dotcom_epics_source') }}
+    WHERE issue_id IS NOT NULL
+
+), base AS (
+
+    -- Get Epic notes from both legacy Epic notes and work item Issue notes
     SELECT *
     FROM {{ ref('gitlab_dotcom_notes') }}
     WHERE noteable_type = 'Epic'
     {% if is_incremental() %}
-
       AND updated_at >= (SELECT MAX(updated_at) FROM {{this}})
-
     {% endif %}
+    
+    UNION ALL
+    
+    -- Include Epic notes stored as Issue notes (work items)
+    SELECT 
+      gitlab_dotcom_notes.note_id,
+      gitlab_dotcom_notes.note,
+      gitlab_dotcom_notes.noteable_type,
+      epic_issue_mapping.epic_id AS noteable_id,  -- Map issue_id back to epic_id
+      gitlab_dotcom_notes.author_id,
+      gitlab_dotcom_notes.created_at,
+      gitlab_dotcom_notes.updated_at,
+      gitlab_dotcom_notes.project_id,
+      gitlab_dotcom_notes.attachment,
+      gitlab_dotcom_notes.line_code,
+      gitlab_dotcom_notes.commit_id,
+      gitlab_dotcom_notes.system,
+      gitlab_dotcom_notes.st_diff,
+      gitlab_dotcom_notes.updated_by_id,
+      gitlab_dotcom_notes.position,
+      gitlab_dotcom_notes.original_position,
+      gitlab_dotcom_notes.resolved_at,
+      gitlab_dotcom_notes.resolved_by_id,
+      gitlab_dotcom_notes.discussion_id,
+      gitlab_dotcom_notes.original_discussion_id,
+      gitlab_dotcom_notes.confidential,
+      gitlab_dotcom_notes.last_edited_at,
+      gitlab_dotcom_notes.last_edited_by_id,
+      gitlab_dotcom_notes.change_position,
+      gitlab_dotcom_notes.resolved_by_push,
+      gitlab_dotcom_notes.review_id,
+      gitlab_dotcom_notes.note_type,
+      gitlab_dotcom_notes.is_deleted,
+      gitlab_dotcom_notes.is_deleted_updated_at
+    FROM {{ ref('gitlab_dotcom_notes') }}
+    INNER JOIN epic_issue_mapping
+      ON gitlab_dotcom_notes.noteable_type = 'Issue'
+      AND gitlab_dotcom_notes.noteable_id = epic_issue_mapping.issue_id
+    {% if is_incremental() %}
+    WHERE gitlab_dotcom_notes.updated_at >= (SELECT MAX(updated_at) FROM {{this}})
+    {% endif %}
+
 )
 
 , epics AS (

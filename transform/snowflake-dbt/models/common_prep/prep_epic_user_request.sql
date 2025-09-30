@@ -11,14 +11,64 @@
     ('sfdc_opportunity_source', 'sfdc_opportunity_source')
 ]) }}
 
-, epic_notes AS (
+, epic_issue_mapping AS (
 
+    -- Get mapping between legacy epic IDs and their corresponding issue IDs
+    SELECT 
+      epic_id,
+      issue_id
+    FROM {{ ref('gitlab_dotcom_epics_source') }}
+    WHERE issue_id IS NOT NULL
+
+), epic_notes AS (
+
+    -- Get Epic notes from both legacy Epic notes and work item Issue notes
     SELECT
       noteable_id AS epic_id,
       *
     FROM {{ ref('gitlab_dotcom_notes_source') }}
     WHERE noteable_type = 'Epic'
       AND system = FALSE
+    
+    UNION ALL
+    
+    -- Include Epic notes stored as Issue notes (work items)
+    SELECT
+      epic_issue_mapping.epic_id,
+      gitlab_dotcom_notes_source.note_id,
+      gitlab_dotcom_notes_source.note,
+      gitlab_dotcom_notes_source.noteable_type,
+      gitlab_dotcom_notes_source.noteable_id,
+      gitlab_dotcom_notes_source.author_id,
+      gitlab_dotcom_notes_source.created_at,
+      gitlab_dotcom_notes_source.updated_at,
+      gitlab_dotcom_notes_source.project_id,
+      gitlab_dotcom_notes_source.attachment,
+      gitlab_dotcom_notes_source.line_code,
+      gitlab_dotcom_notes_source.commit_id,
+      gitlab_dotcom_notes_source.system,
+      gitlab_dotcom_notes_source.st_diff,
+      gitlab_dotcom_notes_source.updated_by_id,
+      gitlab_dotcom_notes_source.position,
+      gitlab_dotcom_notes_source.original_position,
+      gitlab_dotcom_notes_source.resolved_at,
+      gitlab_dotcom_notes_source.resolved_by_id,
+      gitlab_dotcom_notes_source.discussion_id,
+      gitlab_dotcom_notes_source.original_discussion_id,
+      gitlab_dotcom_notes_source.confidential,
+      gitlab_dotcom_notes_source.last_edited_at,
+      gitlab_dotcom_notes_source.last_edited_by_id,
+      gitlab_dotcom_notes_source.change_position,
+      gitlab_dotcom_notes_source.resolved_by_push,
+      gitlab_dotcom_notes_source.review_id,
+      gitlab_dotcom_notes_source.note_type,
+      gitlab_dotcom_notes_source.is_deleted,
+      gitlab_dotcom_notes_source.is_deleted_updated_at
+    FROM {{ ref('gitlab_dotcom_notes_source') }}
+    INNER JOIN epic_issue_mapping
+      ON gitlab_dotcom_notes_source.noteable_type = 'Issue'
+      AND gitlab_dotcom_notes_source.noteable_id = epic_issue_mapping.issue_id
+    WHERE gitlab_dotcom_notes_source.system = FALSE
 
 ), epic_extended AS (
 
@@ -284,5 +334,5 @@
     created_by="@jpeguero",
     updated_by="@j_kim",
     created_date="2021-10-12",
-    updated_date="2025-06-17"
+    updated_date="2024-07-09"
 ) }}
