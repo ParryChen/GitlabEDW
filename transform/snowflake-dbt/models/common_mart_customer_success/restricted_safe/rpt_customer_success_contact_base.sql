@@ -50,7 +50,7 @@ contact_crm_accounts AS (
     dim_crm_account.account_id_18,
   FROM bdg_contact_email_crm_account AS bdg
   LEFT JOIN dim_crm_account
-    ON bdg.dim_crm_account_id = dim_crm_account.account_id
+    ON bdg.dim_crm_account_id = dim_crm_account.dim_crm_account_id
   WHERE bdg.dim_crm_account_id IS NOT NULL
 ),
 
