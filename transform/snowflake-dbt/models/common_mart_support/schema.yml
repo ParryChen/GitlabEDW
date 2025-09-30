@@ -153,3 +153,19 @@ models:
         description: Count of current active tickets from 'Support Internal Request' form type (subset of current_active_tickets)
       - name: form_tfa_removal_count
         description: Count of current active tickets from '2FA Removal' form type (subset of current_active_tickets)
+
+  - name: rpt_doc_hb_tags
+    description: "{{ doc('rpt_doc_hb_tags') }}"
+    columns:
+      - name: doc_or_hb_tag
+        description: Name of the document or handbook tag from Zendesk tickets
+        tests:
+          - not_null
+      - name: total_tickets
+        description: Total number of tickets that have this tag applied
+        tests:
+          - not_null
+      - name: ticket_ids
+        description: Comma-separated list of ticket IDs that have this tag
+
+
