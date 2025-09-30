@@ -38,8 +38,18 @@
 
     {% endif %}
 
+), epic_issue_mapping AS (
+
+    -- Get mapping between legacy epic IDs and their corresponding issue IDs
+    SELECT 
+      epic_id,
+      issue_id
+    FROM gitlab_dotcom_epics_source
+    WHERE issue_id IS NOT NULL
+
 ), upvote_count AS (
 
+    -- Get Epic award emoji from both legacy Epic awards and work item Issue awards
     SELECT
       awardable_id                                        AS epic_id,
       SUM(IFF(award_emoji_name LIKE 'thumbsup%', 1, 0))   AS thumbsups_count,
@@ -47,6 +57,31 @@
       thumbsups_count - thumbsdowns_count                 AS upvote_count
     FROM gitlab_dotcom_award_emoji_source
     WHERE awardable_type = 'Epic'
+    GROUP BY 1
+    
+    UNION ALL
+    
+    -- Include Epic award emoji stored as Issue awards (work items)
+    SELECT
+      epic_issue_mapping.epic_id,
+      SUM(IFF(gitlab_dotcom_award_emoji_source.award_emoji_name LIKE 'thumbsup%', 1, 0))   AS thumbsups_count,
+      SUM(IFF(gitlab_dotcom_award_emoji_source.award_emoji_name LIKE 'thumbsdown%', 1, 0)) AS thumbsdowns_count,
+      thumbsups_count - thumbsdowns_count                 AS upvote_count
+    FROM gitlab_dotcom_award_emoji_source
+    INNER JOIN epic_issue_mapping
+      ON gitlab_dotcom_award_emoji_source.awardable_type = 'Issue'
+      AND gitlab_dotcom_award_emoji_source.awardable_id = epic_issue_mapping.issue_id
+    GROUP BY 1
+
+), upvote_count_combined AS (
+
+    -- Combine and sum upvotes from both sources, avoiding duplicates
+    SELECT
+      epic_id,
+      SUM(thumbsups_count) AS thumbsups_count,
+      SUM(thumbsdowns_count) AS thumbsdowns_count,
+      SUM(upvote_count) AS upvote_count
+    FROM upvote_count
     GROUP BY 1
 
 ), agg_labels AS (
@@ -116,7 +151,7 @@
       IFF(namespace_prep.visibility_level = 'private',
         ARRAY_CONSTRUCT('private - masked'),
         agg_labels.labels)                                                                   AS labels,
-      IFNULL(upvote_count.upvote_count, 0)                                                   AS upvote_count
+      IFNULL(upvote_count_combined.upvote_count, 0)                                          AS upvote_count
     FROM gitlab_dotcom_epics_source
     LEFT JOIN namespace_prep
       ON gitlab_dotcom_epics_source.group_id = namespace_prep.namespace_id
@@ -131,8 +166,8 @@
         AND gitlab_dotcom_routes_source.source_type = 'Namespace'
     LEFT JOIN agg_labels
         ON agg_labels.epic_id = gitlab_dotcom_epics_source.epic_id
-    LEFT JOIN upvote_count
-      ON upvote_count.epic_id = gitlab_dotcom_epics_source.epic_id
+    LEFT JOIN upvote_count_combined
+      ON upvote_count_combined.epic_id = gitlab_dotcom_epics_source.epic_id
     LEFT JOIN prep_user AS author
       ON gitlab_dotcom_epics_source.author_id = author.user_id
     LEFT JOIN prep_user AS assignee
