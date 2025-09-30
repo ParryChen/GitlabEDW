@@ -8,7 +8,7 @@
     ('zuora_contact','zuora_contact_source'),
     ('zuora_payment_method', 'zuora_payment_method_source'),
     ('customers_billing_account','customers_db_billing_accounts_source'),
-    ('company','company')
+    ('company_gainsight_source','company')
 ]) }},
 
 zuora_account AS (
@@ -18,6 +18,18 @@ zuora_account AS (
   --Exclude Batch20 which are the test accounts. This method replaces the manual dbt seed exclusion file.
   WHERE LOWER(batch) != 'batch20'
     AND is_deleted = FALSE
+
+),
+
+company AS (
+
+SELECT sfdc_account_id,
+      of_git_lab_admins_gc,
+      restricted_account_2_gc
+    FROM company_gainsight_source
+    WHERE (restricted_account_2_gc IS NOT NULL OR of_git_lab_admins_gc IS NOT null)
+    AND status = 'Active' 
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY sfdc_account_id ORDER BY created_date DESC) = 1 
 
 ),
 
@@ -36,6 +48,8 @@ zuora_billing_account AS (
     zuora_contact.country                    AS sold_to_country,
     zuora_contact.state                      AS sold_to_state,
     zuora_contact.work_email                 AS sold_to_work_email,
+    company.of_git_lab_admins_gc             AS gitlab_admins_count,
+    company.restricted_account_2_gc          AS restricted_account,
     zuora_account.ssp_channel,
     CASE
       WHEN zuora_account.po_required = '' THEN 'NO'
@@ -54,6 +68,8 @@ zuora_billing_account AS (
     ON zuora_account.crm_id = map_merged_crm_account.sfdc_account_id
   LEFT JOIN zuora_payment_method
     ON zuora_account.default_payment_method_id = zuora_payment_method.payment_method_id
+  LEFT JOIN company
+    ON zuora_account.crm_id = company.sfdc_account_id  
 
 ),
 
@@ -65,16 +81,12 @@ cdot_billing_account AS (
     zuora_account_id,
     zuora_account_name,
     customers_billing_account.sfdc_account_id,
-    company.of_git_lab_admins_gc    AS gitlab_admins_count,
-    company.restricted_account_2_gc AS restricted_account,
     billing_account_created_at,
     billing_account_updated_at,
     'Y'                             AS exists_in_cdot
   FROM customers_billing_account
   LEFT JOIN map_merged_crm_account
     ON customers_billing_account.sfdc_account_id = map_merged_crm_account.sfdc_account_id
-  LEFT JOIN company
-    ON customers_billing_account.sfdc_account_id = company.sfdc_account_id
     --Exclude Batch20(test records) from CDot by using Zuora test account IDs.
   WHERE zuora_account_id NOT IN
     (
@@ -109,8 +121,8 @@ final AS (
     zuora_billing_account.sold_to_country,
     zuora_billing_account.sold_to_state,
     zuora_billing_account.sold_to_work_email,
-    cdot_billing_account.gitlab_admins_count,
-    cdot_billing_account.restricted_account,
+    zuora_billing_account.gitlab_admins_count,
+    zuora_billing_account.restricted_account,
     cdot_billing_account.sfdc_account_id,
     zuora_billing_account.ssp_channel,
     zuora_billing_account.po_required,
