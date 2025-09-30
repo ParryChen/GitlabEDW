@@ -11,8 +11,17 @@ WITH work_item_epics AS (
     gitlab_dotcom_issues_source.updated_by_id           AS updated_by_id,
     gitlab_dotcom_issues_source.last_edited_by_id       AS last_edited_by_id,
     gitlab_dotcom_issues_source.lock_version            AS lock_version,
-    COALESCE(work_item_dates.start_date, gitlab_dotcom_issues_source.created_at::DATE) AS epic_start_date,
-    COALESCE(work_item_dates.due_date, gitlab_dotcom_issues_source.due_date) AS epic_end_date,
+    -- Epic date handling: prioritize work item dates, fallback to issue dates, then legacy logic
+    CASE
+      WHEN work_item_dates.start_date_is_fixed = TRUE THEN work_item_dates.start_date_fixed
+      WHEN work_item_dates.start_date IS NOT NULL THEN work_item_dates.start_date
+      ELSE gitlab_dotcom_issues_source.created_at::DATE
+    END                                                  AS epic_start_date,
+    CASE
+      WHEN work_item_dates.due_date_is_fixed = TRUE THEN work_item_dates.due_date_fixed
+      WHEN work_item_dates.due_date IS NOT NULL THEN work_item_dates.due_date
+      ELSE gitlab_dotcom_issues_source.due_date
+    END                                                  AS epic_end_date,
     gitlab_dotcom_issues_source.issue_last_edited_at    AS epic_last_edited_at,
     gitlab_dotcom_issues_source.created_at              AS created_at,
     gitlab_dotcom_issues_source.updated_at              AS updated_at,
@@ -20,7 +29,7 @@ WITH work_item_epics AS (
     gitlab_dotcom_issues_source.issue_state_id          AS state_id,
     parent_links.work_item_parent_id                     AS parent_id,  -- Get parent from work_item_parent_links
     gitlab_dotcom_issues_source.relative_position       AS relative_position,
-    NULL::NUMBER                                         AS start_date_sourcing_epic_id,
+    work_item_dates.start_date_sourcing_work_item_id     AS start_date_sourcing_epic_id,  -- Map work item sourcing to epic sourcing
     gitlab_dotcom_issues_source.is_confidential         AS is_confidential,
     gitlab_dotcom_issues_source.issue_id                AS issue_id,
     parent_links.id                                      AS work_item_parent_link_id,
