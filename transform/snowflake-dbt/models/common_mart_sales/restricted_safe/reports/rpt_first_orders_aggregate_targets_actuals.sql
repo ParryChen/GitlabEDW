@@ -13,6 +13,7 @@ actuals AS (
     rpt_actuals.dim_sales_qualified_source_id,
     rpt_actuals.dim_crm_current_account_set_hierarchy_sk,
     rpt_actuals.actual_date_id,
+    opportunity.is_mid_market_plus,
     SUM(rpt_actuals.net_arr_pipeline_created)                                       AS net_arr_pipeline_created,
     SUM(rpt_actuals.booked_net_arr)                                                 AS booked_net_arr,
     SUM(rpt_actuals.first_order_booked_deals)                                       AS booked_new_logo_count,
@@ -46,8 +47,12 @@ fo_targets AS (
     targets.dim_crm_user_hierarchy_sk,
     target_date_id,
     SUM(new_logos_daily_allocated_target)                          AS new_logos_daily_allocated_target,
+    SUM(new_logos_weekly_allocated_target)                         AS new_logos_weekly_allocated_target,
+    SUM(new_logos_monthly_allocated_target)                        AS new_logos_monthly_allocated_target,
     SUM(new_logos_quarterly_allocated_target)                      AS new_logos_quarterly_allocated_target,
     SUM(new_logos_yearly_allocated_target)                         AS new_logos_yearly_allocated_target,
+    SUM(new_logos_week_to_date_allocated_target)                   AS new_logos_week_to_date_allocated_target,
+    SUM(new_logos_month_to_date_allocated_target)                  AS new_logos_month_to_date_allocated_target,
     SUM(new_logos_quarter_to_date_allocated_target)                AS new_logos_quarter_to_date_allocated_target,
     SUM(new_logos_year_to_date_allocated_target)                   AS new_logos_year_to_date_allocated_target,
     SUM(saos_daily_allocated_target)                               AS saos_daily_allocated_target,
@@ -95,6 +100,15 @@ SELECT
   scaffold.crm_user_role_level_3,
   scaffold.sales_qualified_source_name,
   scaffold.order_type_name,
+  CASE 
+      WHEN scaffold.fiscal_year = 2026 
+        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE')
+        THEN TRUE
+      WHEN scaffold.fiscal_year != 2026
+        AND scaffold.crm_user_role_level_1 != 'SMB'
+        THEN TRUE
+      ELSE FALSE END
+    AS is_mid_market_plus,
   actuals.net_arr_pipeline_created,
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,
@@ -114,7 +128,11 @@ SELECT
   targets.new_logos_daily_allocated_target,
   targets.new_logos_quarterly_allocated_target,
   targets.new_logos_yearly_allocated_target,
+  targets.new_logos_weekly_allocated_target,
   targets.new_logos_quarter_to_date_allocated_target,
+  targets.new_logos_month_to_date_allocated_target, 
+  targets.new_logos_week_to_date_allocated_target,
+  targets.new_logos_monthly_allocated_target,
   targets.new_logos_year_to_date_allocated_target,
   targets.saos_daily_allocated_target,
   targets.saos_quarterly_allocated_target,
@@ -124,6 +142,7 @@ SELECT
   targets.net_arr_daily_allocated_target,
   targets.net_arr_quarterly_allocated_target,
   targets.net_arr_yearly_allocated_target,
+
   targets.net_arr_quarter_to_date_allocated_target,
   targets.net_arr_year_to_date_allocated_target,
   targets.net_arr_pipeline_created_daily_allocated_target,
