@@ -2,23 +2,14 @@ with dim_date AS ( SELECT * FROM prod.common.DIM_DATE),
 
 wd_targets AS ( SELECT * FROM PROD.legacy.sheetload_static_targets_web_direct_fy26),
 
-smb_targets AS
+smb_targets AS ( SELECT
+      role_level_1,
+      fiscal_quarter,
+      sales_qualified_source_name,
+      quarterly_target_smb
+  FROM PROD.legacy.sheetload_smb_fy26_new_logo_targets
+  ),
 
-( SELECT
-      'SMB' AS role_level_1,
-      TIME_PERIOD as fiscal_quarter,
-      'Web Direct Generated' AS sales_qualified_source_name,
-      CASE
-          WHEN TIME_PERIOD = 'FY26-Q1' THEN 590
-          WHEN TIME_PERIOD = 'FY26-Q2' THEN 647
-          WHEN TIME_PERIOD = 'FY26-Q3' THEN 620
-          WHEN TIME_PERIOD = 'FY26-Q4' THEN 625
-      END AS quarterly_target_smb
-  FROM ( -- replace with transform/snowflake-dbt/models/legacy/sheetload/sheetload_smb_fy26_new_logo_targets.sql
-    SELECT DISTINCT TIME_PERIOD
-    FROM PROD.legacy.sheetload_static_targets_web_direct_fy26
-  )
-),
 
 wd_targets_fy AS (
 
