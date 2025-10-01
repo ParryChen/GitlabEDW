@@ -13,7 +13,6 @@
 }}
 
 {{ simple_cte([
-    ('event', 'dim_behavior_event'),
     ('namespace', 'dim_namespace'),
     ('project', 'dim_project'),
     ('operating_system', 'dim_behavior_operating_system'),
@@ -150,10 +149,10 @@ report AS (
     structured_behavior.user_type,
     structured_behavior.page_url_host_path,
     structured_behavior.page_url_host,
-    event.event_category,
-    event.event_action,
-    event.event_label,
-    event.event_property,
+    structured_behavior.event_category,
+    structured_behavior.event_action,
+    structured_behavior.event_label,
+    structured_behavior.event_property,
     namespace.dim_namespace_id,
     namespace.ultimate_parent_namespace_id,
     namespace.namespace_is_internal,
@@ -183,8 +182,6 @@ report AS (
     structured_behavior.prompt_output_tokens,
     structured_behavior.prompt_total_tokens
   FROM structured_behavior
-  LEFT JOIN event
-    ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
       AND structured_behavior.deployment_type = 'GitLab.com'
