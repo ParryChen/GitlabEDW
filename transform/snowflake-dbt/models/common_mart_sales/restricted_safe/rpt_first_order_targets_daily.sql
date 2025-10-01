@@ -538,22 +538,6 @@ ON target.DIM_CRM_USER_HIERARCHY_SK = user.DIM_CRM_USER_HIERARCHY_SK
 WHERE target.FISCAL_YEAR BETWEEN 2024 AND 2027
 GROUP BY 1,2,3,4,5),
 
--- aggregated_actuals AS (
-
---     SELECT
---         CLOSE_FISCAL_YEAR                                                                                   as fiscal_year,
---         CLOSE_FISCAL_QUARTER_NAME                                                                           as fiscal_quarter_name_fy,
---         CLOSE_DATE                                                                                          as date_actual,
---         REPORT_ROLE_LEVEL_1                                                                                 as role_level_1,
---         REPORT_ROLE_LEVEL_2                                                                                 as role_level_2,
---         IFF(SALES_QUALIFIED_SOURCE_NAME = 'Web Direct Generated', 'Web Direct Generated', 'Sales Assisted') as sales_qualified_source_name,
---         SUM(NEW_LOGO_COUNT)                                                                                 as booked_new_logos
---     FROM prod.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY
---     WHERE CLOSE_FISCAL_YEAR BETWEEN 2024 AND 2027
---     AND NEW_LOGO_COUNT != 0
---     AND FPA_MASTER_BOOKINGS_FLAG
---     GROUP BY 1,2,3,4,5,6
--- ),
 
 unioned AS (
 
@@ -570,8 +554,7 @@ unioned AS (
         smb_booked_target_fy AS total_booked_target_fy,
         smb_mtd_target AS total_mtd_target,
         smb_qtd_target AS total_qtd_target,
-        smb_ytd_target AS total_ytd_target,
-        -- NULL AS booked_new_logos
+        smb_ytd_target AS total_ytd_target
     FROM smb_wd_final
 
 UNION ALL
@@ -589,28 +572,10 @@ UNION ALL
         NEW_LOGOS_YEARLY_ALLOCATED_TARGET,
         NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,
         NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET,
-        NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET,
-        -- NULL AS booked_new_logos
+        NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET
     FROM aggregated_main_targets)
 
--- UNION ALL
 
---     SELECT
---         date_actual,
---         FISCAL_QUARTER_NAME_FY,
---         FISCAL_YEAR,
---         ROLE_LEVEL_1,
---         ROLE_LEVEL_2,
---         sales_qualified_source_name,
---         NULL AS NEW_LOGOS_DAILY_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_MONTHLY_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_QUARTERLY_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_YEARLY_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_MONTH_TO_DATE_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_QUARTER_TO_DATE_ALLOCATED_TARGET,
---         NULL AS NEW_LOGOS_YEAR_TO_DATE_ALLOCATED_TARGET,
---         booked_new_logos
---     FROM aggregated_actuals)
 
 ,final AS (
 SELECT unioned.*,
@@ -620,4 +585,4 @@ LEFT JOIN PROD.COMMON.DIM_DATE
 ON unioned.target_date = dim_date.DATE_ACTUAL)
 
 SELECT *
-FROM final 
+FROM final
