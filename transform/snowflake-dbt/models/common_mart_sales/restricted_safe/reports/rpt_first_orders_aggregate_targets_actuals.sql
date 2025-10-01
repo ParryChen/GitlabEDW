@@ -34,8 +34,8 @@ actuals AS (
   LEFT JOIN opportunity AS opportunity
     ON rpt_actuals.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
   WHERE rpt_actuals.new_logo_count != 0
-    --AND opportunity.is_mid_market_plus = TRUE
-  GROUP BY 1, 2, 3, 4, 5
+    AND opportunity.is_mid_market_plus = TRUE
+  GROUP BY 1, 2, 3, 4
 
 ),
 
@@ -74,7 +74,7 @@ fo_targets AS (
   LEFT JOIN user
     ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-    --AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
+    AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
   GROUP BY 1, 2, 3, 4
 
 )
