@@ -26,14 +26,14 @@ WITH work_item_epics AS (
     gitlab_dotcom_issues_source.created_at              AS created_at,
     gitlab_dotcom_issues_source.updated_at              AS updated_at,
     gitlab_dotcom_issues_source.issue_closed_at         AS closed_at,
-    gitlab_dotcom_issues_source.issue_state_id          AS state_id,
+    gitlab_dotcom_issues_source.state_id                AS state_id,
     parent_links.work_item_parent_id                     AS parent_id,  -- Get parent from work_item_parent_links
     gitlab_dotcom_issues_source.relative_position       AS relative_position,
     work_item_dates.start_date_sourcing_work_item_id     AS start_date_sourcing_epic_id,  -- Map work item sourcing to epic sourcing
     gitlab_dotcom_issues_source.is_confidential         AS is_confidential,
     gitlab_dotcom_issues_source.issue_id                AS issue_id,
-    parent_links.id                                      AS work_item_parent_link_id,
-    gitlab_dotcom_issues_source.issue_state             AS state,
+    parent_links.work_item_id                                      AS work_item_parent_link_id,
+    gitlab_dotcom_issues_source.state             AS state,
     LENGTH(gitlab_dotcom_issues_source.issue_title)     AS epic_title_length,
     LENGTH(gitlab_dotcom_issues_source.issue_description) AS epic_description_length,
     gitlab_dotcom_issues_source.issue_title             AS epic_title,
@@ -43,7 +43,7 @@ WITH work_item_epics AS (
     ON gitlab_dotcom_issues_source.work_item_type_id = gitlab_dotcom_work_item_type_source.work_item_type_id
   LEFT JOIN {{ ref('gitlab_dotcom_work_item_dates_sources_source') }} work_item_dates
     ON gitlab_dotcom_issues_source.issue_id = work_item_dates.issue_id
-  LEFT JOIN {{ ref('gitlab_dotcom_work_item_parent_links_dedupe_source') }} parent_links
+  LEFT JOIN {{ ref('gitlab_dotcom_work_item_parent_links_source') }} parent_links
     ON gitlab_dotcom_issues_source.issue_id = parent_links.work_item_id
   WHERE gitlab_dotcom_work_item_type_source.work_item_type_name = 'Epic'
 

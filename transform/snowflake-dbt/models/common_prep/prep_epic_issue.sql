@@ -6,7 +6,7 @@
 {{ simple_cte([
     ('prep_issue', 'prep_issue'),
     ('prep_epic', 'prep_epic'),
-    ('gitlab_dotcom_epic_issues_source', 'gitlab_dotcom_epic_issues_source')
+    ('gitlab_dotcom_epic_issues_source', 'gitlab_dotcom_epic_issues_blended')
 ]) }}
 
 , final AS (
