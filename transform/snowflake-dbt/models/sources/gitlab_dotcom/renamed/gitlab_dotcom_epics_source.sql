@@ -1,4 +1,56 @@
-WITH all_epics AS (
+-- Epic data is now sourced from the issues table as work items
+-- Epics are identified by work_item_type_id = 8 (Epic type)
+WITH work_item_epics AS (
+
+  SELECT
+    gitlab_dotcom_issues_source.issue_id                AS epic_id,
+    gitlab_dotcom_issues_source.project_id              AS group_id,  -- For epics, project_id maps to group_id
+    gitlab_dotcom_issues_source.author_id               AS author_id,
+    NULL::NUMBER                                         AS assignee_id,  -- Assignee handling may differ for work items
+    gitlab_dotcom_issues_source.issue_iid               AS epic_internal_id,
+    gitlab_dotcom_issues_source.updated_by_id           AS updated_by_id,
+    gitlab_dotcom_issues_source.last_edited_by_id       AS last_edited_by_id,
+    gitlab_dotcom_issues_source.lock_version            AS lock_version,
+    -- Epic date handling: prioritize work item dates, fallback to issue dates, then legacy logic
+    CASE
+      WHEN work_item_dates.start_date_is_fixed = TRUE THEN work_item_dates.start_date_fixed
+      WHEN work_item_dates.start_date IS NOT NULL THEN work_item_dates.start_date
+      ELSE gitlab_dotcom_issues_source.created_at::DATE
+    END                                                  AS epic_start_date,
+    CASE
+      WHEN work_item_dates.due_date_is_fixed = TRUE THEN work_item_dates.due_date_fixed
+      WHEN work_item_dates.due_date IS NOT NULL THEN work_item_dates.due_date
+      ELSE gitlab_dotcom_issues_source.due_date
+    END                                                  AS epic_end_date,
+    gitlab_dotcom_issues_source.issue_last_edited_at    AS epic_last_edited_at,
+    gitlab_dotcom_issues_source.created_at              AS created_at,
+    gitlab_dotcom_issues_source.updated_at              AS updated_at,
+    gitlab_dotcom_issues_source.issue_closed_at         AS closed_at,
+    gitlab_dotcom_issues_source.state_id                AS state_id,
+    parent_links.work_item_parent_id                     AS parent_id,  -- Get parent from work_item_parent_links
+    gitlab_dotcom_issues_source.relative_position       AS relative_position,
+    work_item_dates.start_date_sourcing_work_item_id     AS start_date_sourcing_epic_id,  -- Map work item sourcing to epic sourcing
+    gitlab_dotcom_issues_source.is_confidential         AS is_confidential,
+    gitlab_dotcom_issues_source.issue_id                AS issue_id,
+    parent_links.work_item_id                                      AS work_item_parent_link_id,
+    gitlab_dotcom_issues_source.state             AS state,
+    LENGTH(gitlab_dotcom_issues_source.issue_title)     AS epic_title_length,
+    LENGTH(gitlab_dotcom_issues_source.issue_description) AS epic_description_length,
+    gitlab_dotcom_issues_source.issue_title             AS epic_title,
+    gitlab_dotcom_issues_source.issue_description       AS epic_description
+  FROM {{ ref('gitlab_dotcom_issues_source') }}
+  LEFT JOIN {{ ref('gitlab_dotcom_work_item_type_source') }}
+    ON gitlab_dotcom_issues_source.work_item_type_id = gitlab_dotcom_work_item_type_source.work_item_type_id
+  LEFT JOIN {{ ref('gitlab_dotcom_work_item_dates_sources_source') }} work_item_dates
+    ON gitlab_dotcom_issues_source.issue_id = work_item_dates.issue_id
+  LEFT JOIN {{ ref('gitlab_dotcom_work_item_parent_links_source') }} parent_links
+    ON gitlab_dotcom_issues_source.issue_id = parent_links.work_item_id
+  WHERE gitlab_dotcom_work_item_type_source.work_item_type_name = 'Epic'
+
+),
+
+-- Legacy epic data for backwards compatibility during transition
+legacy_epics AS (
 
   SELECT
     id::NUMBER                          AS epic_id,
@@ -22,57 +74,29 @@ WITH all_epics AS (
     confidential::BOOLEAN               AS is_confidential,
     issue_id::NUMBER                    AS issue_id,
     work_item_parent_link_id::NUMBER    AS work_item_parent_link_id,
-    {{ map_state_id('state_id') }}                                 AS state,
+    {{ map_state_id('state_id') }}      AS state,
     LENGTH(title)::NUMBER               AS epic_title_length,
-    LENGTH(description)::NUMBER         AS epic_description_length
+    LENGTH(description)::NUMBER         AS epic_description_length,
+    title::VARCHAR                      AS epic_title,
+    description::VARCHAR                AS epic_description
   FROM {{ ref('gitlab_dotcom_epics_dedupe_source') }}
+  -- Only include legacy epics that don't have corresponding work items
+  WHERE issue_id IS NULL OR issue_id NOT IN (
+    SELECT issue_id FROM work_item_epics WHERE issue_id IS NOT NULL
+  )
 
 ),
 
-interal_epics AS (
+-- Combine work item epics with legacy epics, prioritizing work item data
+combined_epics AS (
 
-  SELECT
-    id::NUMBER           AS internal_epic_id,
-    iid::NUMBER          AS internal_epic_iid,
-    title::VARCHAR       AS internal_epic_title,
-    description::VARCHAR AS internal_epic_description -- has this bneen nullifed?
-  FROM {{ ref('gitlab_dotcom_epics_internal_only_dedupe_source') }}
-
-),
-
-joined AS (
-
-  SELECT
-    all_epics.epic_id                       AS epic_id,
-    all_epics.group_id                      AS group_id,
-    all_epics.author_id                     AS author_id,
-    all_epics.assignee_id                   AS assignee_id,
-    all_epics.updated_by_id                 AS updated_by_id,
-    all_epics.last_edited_by_id             AS last_edited_by_id,
-    all_epics.lock_version                  AS lock_version,
-    all_epics.epic_start_date               AS epic_start_date,
-    all_epics.epic_end_date                 AS epic_end_date,
-    all_epics.epic_last_edited_at           AS epic_last_edited_at,
-    all_epics.created_at                    AS created_at,
-    all_epics.updated_at                    AS updated_at,
-    interal_epics.internal_epic_title       AS epic_title,
-    interal_epics.internal_epic_description AS epic_description,
-    all_epics.closed_at                     AS closed_at,
-    all_epics.state_id                      AS state_id,
-    all_epics.parent_id                     AS parent_id,
-    all_epics.relative_position             AS relative_position,
-    all_epics.start_date_sourcing_epic_id   AS start_date_sourcing_epic_id,
-    all_epics.is_confidential               AS is_confidential,
-    all_epics.issue_id                      AS issue_id,
-    all_epics.work_item_parent_link_id      AS work_item_parent_link_id,
-    all_epics.state                         AS state,
-    all_epics.epic_title_length             AS epic_title_length,
-    all_epics.epic_description_length       AS epic_description_length
-  FROM all_epics
-  LEFT JOIN interal_epics
-    ON all_epics.epic_id = interal_epics.internal_epic_id
+  SELECT * FROM work_item_epics
+  
+  UNION ALL
+  
+  SELECT * FROM legacy_epics
 
 )
 
 SELECT *
-FROM joined
+FROM combined_epics

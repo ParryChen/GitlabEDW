@@ -8,17 +8,40 @@
     ('prep_namespace', 'prep_namespace'),
     ('zendesk_ticket', 'zendesk_fivetran_ticket_source'),
     ('zendesk_organization', 'zendesk_fivetran_organization_source'),
-    ('sfdc_opportunity_source', 'sfdc_opportunity_source')
+    ('sfdc_opportunity_source', 'sfdc_opportunity_source'),
+    ('gitlab_dotcom_notes_source','gitlab_dotcom_notes_source')
 ]) }}
 
-, epic_notes AS (
+, epic_issue_mapping AS (
 
+    -- Get mapping between legacy epic IDs and their corresponding issue IDs
+    SELECT 
+      epic_id,
+      issue_id
+    FROM {{ ref('gitlab_dotcom_epics_source') }}
+    WHERE issue_id IS NOT NULL
+
+), epic_notes AS (
+
+    -- Get Epic notes from both legacy Epic notes and work item Issue notes
     SELECT
       noteable_id AS epic_id,
       *
-    FROM {{ ref('gitlab_dotcom_notes_source') }}
+    FROM gitlab_dotcom_notes_source
     WHERE noteable_type = 'Epic'
       AND system = FALSE
+    
+    UNION ALL
+    
+    -- Include Epic notes stored as Issue notes (work items)
+    SELECT
+      epic_issue_mapping.epic_id,
+      gitlab_dotcom_notes_source.*
+    FROM gitlab_dotcom_notes_source
+    INNER JOIN epic_issue_mapping
+      ON gitlab_dotcom_notes_source.noteable_type = 'Issue'
+      AND gitlab_dotcom_notes_source.noteable_id = epic_issue_mapping.issue_id
+    WHERE gitlab_dotcom_notes_source.system = FALSE
 
 ), epic_extended AS (
 
@@ -284,5 +307,5 @@
     created_by="@jpeguero",
     updated_by="@j_kim",
     created_date="2021-10-12",
-    updated_date="2025-06-17"
+    updated_date="2024-07-09"
 ) }}

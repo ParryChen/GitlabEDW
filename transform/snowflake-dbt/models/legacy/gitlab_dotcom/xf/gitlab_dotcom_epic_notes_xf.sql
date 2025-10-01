@@ -10,16 +10,42 @@
 
 -- depends_on: {{ ref('internal_gitlab_namespaces') }}
 
-WITH base AS (
+WITH epic_issue_mapping AS (
 
+    -- Get mapping between legacy epic IDs and their corresponding issue IDs
+    SELECT 
+      epic_id,
+      issue_id
+    FROM {{ ref('gitlab_dotcom_epics_source') }}
+    WHERE issue_id IS NOT NULL
+
+), 
+
+notes AS (
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_notes') }}
+  {% if is_incremental() %}
+    WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
+  {% endif %}
+),
+
+base AS (
+
+    -- Get Epic notes from both legacy Epic notes and work item Issue notes
     SELECT *
-    FROM {{ ref('gitlab_dotcom_notes') }}
+    FROM notes
     WHERE noteable_type = 'Epic'
-    {% if is_incremental() %}
+    
+    UNION ALL
+    
+    -- Include Epic notes stored as Issue notes (work items)
+    SELECT 
+      notes.*
+    FROM notes
+    INNER JOIN epic_issue_mapping
+      ON notes.noteable_type = 'Issue'
+      AND notes.noteable_id = epic_issue_mapping.issue_id
 
-      AND updated_at >= (SELECT MAX(updated_at) FROM {{this}})
-
-    {% endif %}
 )
 
 , epics AS (
