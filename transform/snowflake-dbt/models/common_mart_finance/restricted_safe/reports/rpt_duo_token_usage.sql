@@ -10,6 +10,25 @@
     ('dim_crm_account', 'dim_crm_account')
 ]) }},
 
+unioned AS (
+
+  SELECT * 
+  FROM mart_behavior_structured_event
+  WHERE event_action = 'tokens_per_user_request_prompt'
+    AND app_id = 'gitlab_duo_workflow'
+    AND behavior_at BETWEEN '2025-07-14' AND '2025-08-31'
+    AND event_value IS NOT NULL
+
+  UNION ALL 
+
+  SELECT *
+  FROM mart_behavior_structured_event
+  WHERE event_action LIKE 'token_usage_%'
+    AND app_id = 'gitlab_duo_workflow'
+    AND behavior_date >= '2025-09-01'
+
+), 
+
 token_aggregation AS (
 
   SELECT
@@ -34,9 +53,7 @@ token_aggregation AS (
     SUM(contexts:data[0]:data:extra:cache_read::INT)                                 AS cache_read,
     COUNT(DISTINCT behavior_structured_event_pk)                                     AS llm_requests,
     COUNT(DISTINCT CONCAT(COALESCE(workflow_id, ''), COALESCE(dim_instance_id, ''))) AS workflow_count
-  FROM mart_behavior_structured_event
-  WHERE event_action LIKE 'token_usage%'
-    AND app_id IN ('gitlab_duo_workflow', 'gitlab_ai_gateway')
+  FROM unioned
   {{ dbt_utils.group_by(12) }}
 
 ),
