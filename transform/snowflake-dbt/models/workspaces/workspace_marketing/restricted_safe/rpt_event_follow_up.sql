@@ -376,7 +376,7 @@ final AS (
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN linear_mqls
-    ON campaign_members_snapshot_base.dim_crm_person_id = linear_mqls.dim_crm_person_id
+    ON campaign_members_snapshot_base.sfdc_record_id = linear_mqls.sfdc_record_id
     AND campaign_members_snapshot_base.dim_campaign_id = linear_mqls.dim_campaign_id
   LEFT JOIN sales_dev_activity
     ON mart_crm_person.dim_crm_person_id = sales_dev_activity.dim_crm_person_id
