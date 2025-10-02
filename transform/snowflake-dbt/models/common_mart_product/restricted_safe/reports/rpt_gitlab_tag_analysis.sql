@@ -11,8 +11,8 @@ WITH ticket_tags_unnested AS (
   LEFT JOIN prod.common.fct_support_ticket
     ON dim_support_ticket.dim_support_ticket_id = fct_support_ticket.dim_support_ticket_id,
     LATERAL SPLIT_TO_TABLE(dim_support_ticket.ticket_tags, ',') AS tag
-  WHERE -- filtering at this level -brain hurts when I try any other way :) 
-    fct_support_ticket.created_at BETWEEN '2025-09-21' AND '2025-09-27'
+  --WHERE -- filtering at this level -brain hurts when I try any other way :) 
+    --fct_support_ticket.created_at BETWEEN '2025-09-21' AND '2025-09-27'
     --fct_support_ticket.solved_at BETWEEN '2025-09-21' AND '2025-09-27'
 ),
 
