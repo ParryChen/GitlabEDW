@@ -55,7 +55,7 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md). Additionally, for local db development, request `dbt_local_developer` role |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Atlan |  Data Analyst | Data Analyst | Data Analyst | Data Analyst | Data Analyst | Admin | Access using Lumos |
-|  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
+|  Fivetran | No  | No  | No | No | Yes | No |  |
 |  Airflow |  No | Analyst | Analytics_engineer | Analyst | Admin |Analyst| |
 |  GCP group: `analytics`| No | No | No | Yes  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10306#note_622125437)  |
 |  Slack alias: `@datateam` | No | Yes | Yes | Yes | Yes |  PeopleOps Onboarding |
@@ -216,30 +216,25 @@ Data team uses GCP (Google Cloud Platform) as our cloud provider. GCP credential
 **Ensure you have your service credentials configured, and the ${GOOGLE_APPLICATION_CREDENTIALS} variable is set locally as instructed above**
 
 These instructions will assume that your kubectl configuration was saved at the default location `~/.kube/config`:
-- [ ] Run `gcloud container clusters get-credentials data-ops --zone us-west1-a --project gitlab-analysis` to connect to the Airflow kubernetes cluster, and configure your `~/.kube/config` file
-- [ ] Create a duplicate of this file called `config_docker` by running this command (from any directory in your terminal): `cp ~/.kube/config ~/.kube/config_docker`
-- [ ] Open the copied file in a text editor.
-- [ ] Find the line with `cmd-path: /Users/{your username}/google-cloud-sdk/bin/gcloud` and *replace* it with `cmd-path: /usr/lib/google-cloud-sdk/bin/gcloud`
-
-There are two config files because the `config` file will be used for running kubectl commands locally.
-And the `config_docker` file will be used by the docker containers when you are running Airflow locally. The latter file is passed to the containers via the analytics/docker-compose.yml file.
-
-- [ ] Install [Rancher Desktop](https://rancherdesktop.io/) using the UI install specified for your system
-  - [ ] Make sure to download Rancher Desktop version `1.4.1` - you can find the correct version for your system here https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.4.1
-  - [ ] If you have trouble installing v1.4.1 on a new Mac M1 machine, try v1.2.1, which has been tested and it is known it works
-  - [ ] If that also does not work, try v1.13.1 (You can get it here: https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.13.1)
-  - [ ] Airflow does not require a huge amount of resources, 4GB of RAM and 2 CPUs should be sufficient.
-  - [ ] Ensure that you select the `dockerd` container runtime in `Kubernetes Settings`.
-      - [ ] If you installed v1.13.1 you can find `dockerd` under Preferences and then Container Engine. It can happen that the Preferences screen does not load. A restart of your machine should help.
-  - [ ] Ensure that you select to create symbologic links to the docker command line path (`/usr/local/bin/docker`) in the `Supporting Utilities` section.
-  - [ ] Install the docker-compose cli by running through the below:
-    - `brew install docker docker-compose`
-    - Confirm install
-    - `docker-compose --version`
-    - Optionally, install [command completion](https://docs.docker.com/compose/completion/) for the bash and zsh shell.
-- [ ] Run `make init-airflow` from the base of the analytics directory, this sets up the Airflow db locally.
-- [ ] Run `make airflow` from the base of the analytics directory, this will spin up Airflow at localhost:8080. The default local credentials are specified in the Makefile.
-- [ ] Read the Airflow section on the [Data Infrastructure page](https://about.gitlab.com/handbook/business-ops/data-team/platform/infrastructure/#airflow)
+- [ ] Run `gcloud container clusters get-credentials gitlab-analysis-gke-prod --region us-east1 --project gitlab-analysis` to connect to the Airflow kubernetes cluster, and configure your `~/.kube/config` file
+- [ ] Create a duplicate of this file called `config_docker` by running this command (from any directory in your terminal): `cp ~/.kube/config ~/.kube/config_docker`. 
+  - There are two config files because the `config` file will be used for running kubectl commands locally, and the `config_docker` file will be used by Docker containers when running Airflow locally. The latter file is passed to the containers via the `analytics/docker-compose.yml` file.
+- [ ] Install [Rancher Desktop](https://rancherdesktop.io/) using the UI installer for your system
+  - [ ] Download Rancher Desktop version `1.4.1` from [this release page](https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.4.1)
+    - If v1.4.1 doesn't work on Mac M1, try v1.2.1 (tested and confirmed working) or v1.13.1 ([download here](https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.13.1))
+  - [ ] 4GB RAM and 2 CPUs is sufficient for Airflow
+  - [ ] Select `dockerd` container runtime in Container Engine settings
+      - [ ] Follow the [version-specific instructions](https://docs.rancherdesktop.io/1.7/ui/preferences/container-engine/) for your Rancher Desktop version
+  - [ ] Rancher Desktop automatically adds Docker tools to your system PATH. You can verify this is working by checking Preferences > Application.
+  - [ ] Install Docker Compose:
+    ```bash
+    brew install docker docker-compose
+    ```
+    - Verify installation: `docker-compose --version`
+    - Optional: Install [command completion](https://docs.docker.com/compose/completion/) for bash/zsh
+- [ ] Run `make init-airflow` from the analytics directory root to set up the local Airflow database
+- [ ] Run `make airflow` from the analytics directory root to start Airflow at localhost:8080 (credentials are in the Makefile)
+- [ ] Review the [Airflow infrastructure documentation](https://internal.gitlab.com/handbook/enterprise-data/platform/infrastructure/#airflow)
 
 ### Jupyter
 
@@ -283,14 +278,14 @@ And the `config_docker` file will be used by the docker containers when you are 
 
 ## Data Stack <!-- This section is for providing detailed information to the new team member on the core tools the Data Team uses. -->
 
-On [the Data team handbook page](https://about.gitlab.com/handbook/business-ops/data-team/platform/#extract-and-load), we explain the variety of methods used to extract data from its raw sources (`pipelines`) to load into our Snowflake data warehouse. We use open source dbt (more on this in a moment) as our transformation tool. The bulk of your projects and tasks will be in dbt , so we will spend a lot of time familiarizing yourself with those tools and then dig into specific data sources.
+On [the Data team handbook page](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load), we explain the variety of methods used to extract data from its raw sources (`pipelines`) to load into our Snowflake data warehouse. We use open source dbt (more on this in a moment) as our transformation tool. The bulk of your projects and tasks will be in dbt , so we will spend a lot of time familiarizing yourself with those tools and then dig into specific data sources.
 
 <details>
 
 <summary>Team Member Steps</summary>
 
 - [ ] Review our [Data Stack](https://handbook.gitlab.com/handbook/enterprise-data/platform/) for a general overview of the system.
-- [ ] Review our current data infrastructure is represented in this [system diagram](https://about.gitlab.com/handbook/business-ops/data-team/platform/infrastructure/#system-diagram)
+- [ ] Review our current data infrastructure is represented in this [system diagram](https://internal.gitlab.com/handbook/enterprise-data/platform/infrastructure/#system-diagram)
 
 ### The Data Warehouse - Connecting to Snowflake
 
@@ -333,14 +328,14 @@ _Ensure you've set up your SSH configuration in the previous step as this is req
 
 #### **Learning**
 
-- [ ] Familiarize yourself with [dbt](https://www.getdbt.com/) and how we use it by reading our [dbt Guide](https://about.gitlab.com/handbook/business-ops/data-team/platform/dbt-guide/).
+- [ ] Familiarize yourself with [dbt](https://www.getdbt.com/) and how we use it by reading our [dbt Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/).
 - [ ] Watch [This podcast](https://www.dataengineeringpodcast.com/dbt-data-analytics-episode-81/). It is a general walkthrough of dbt/interview with its creator, Drew Banin.
 - [ ] Read about and and watch [Drew demo dbt docs to Emilie & Taylor](https://blog.getdbt.com/using-dbt-docs/).
 - [ ] Read about [Scaling Knowledge](https://blog.getdbt.com/scaling-knowledge/) and the problem we're trying to solve with our documentation.
 
 #### **References**
 - [ ] Peruse the [Official Docs](https://docs.getdbt.com).
-- [ ] Read our [SQL Style Guide](https://about.gitlab.com/handbook/business-ops/data-team/platform/sql-style-guide/).
+- [ ] Read our [SQL Style Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/sql-style-guide/).
 - [ ] Refer to http://jinja.pocoo.org/docs/2.10/templates/ as a resource for understanding Jinja which is used extensively in dbt.
 - [ ] Bookmark [our own internal documentation](https://dbt.gitlabdata.com). In addition to using dbt to manage our transformations, we use dbt to maintain documentations on those data transformations.
 
@@ -382,7 +377,7 @@ If you ever want to know what queries are going on in the background while you'r
 
 - [ ] Read through [SaaS Metrics 2.0](http://www.forentrepreneurs.com/saas-metrics-2/) to get a good understanding of general SaaS metrics.
 - [ ] Check out [10 Reads for Data Scientists Getting Started with Business Models](https://www.conordewey.com/blog/10-reads-for-data-scientists-getting-started-with-business-models/) and read through the collection of articles to deepen your understanding of SaaS metrics.
-- [ ] Familiarize yourself with the GitLab Metrics Sheet (search in Google Drive, it should come up) which contains most of the key metrics we use at GitLab and the [definitions of these metrics](https://about.gitlab.com/handbook/business-ops/data-team/kpi-index/).
+- [ ] Familiarize yourself with the [GitLab KPI Index](https://handbook.gitlab.com/handbook/company/kpis/#kpi-index).
 - [ ] Optional, for more information on Finance KPIs, you can watch this working session between the Manager, Financial Planning and Analysis and Data Analyst, Finance: [Finance KPIs](https://www.youtube.com/watch?v=dmdilBQb9PY&feature=youtu.be)
 
 ### Triage
@@ -479,7 +474,7 @@ Also referred as SFDC, Salesforce.com (Sales Force Dot Com).
 <summary>Review Steps</summary>
 
 - [ ] To understand how this is implemented at GitLab read [Feature Implementation](https://docs.gitlab.com/ee/development/snowplow/index.html).
-- [ ] Read how we pull data from [S3 into Snowflake](https://about.gitlab.com/handbook/business-ops/data-team/platform/#snowplow-infrastructure)
+- [ ] Read how we pull data from [S3 into Snowflake](https://handbook.gitlab.com/handbook/enterprise-data/platform/snowplow/)
 - [ ] Familiarize yourself with the [Snowplow Open Source documentation](https://github.com/snowplow/snowplow).
 - [ ] Review the [Snowplow dbt package](https://hub.getdbt.com/fishtown-analytics/snowplow/latest/) as it is used in our models. Their documentation does show up in our dbt docs.
 </details>
@@ -545,6 +540,7 @@ SheetLoad is the process by which a Google Sheets and CSVs from GCS or S3 can be
 - Consider joining [Locally Optimistic slack](https://www.locallyoptimistic.com/community/)
 - Consider subscribing to the [Analytics Engineering Roundup](https://roundup.getdbt.com/) (Not required, but recommended).
 - There are many Slack channels organized around interests, such as `#fitlab`, `#bookclub`, and `#woodworking`. There are also many organized by location (these all start with `#loc_`). This is a great way to connect to GitLab team members outside of the Data-team. Join some that are relevant to your interests, if you'd like.
+- `#data-program-coffee-chat` is an optional Slack channel that will help organise a coffee chat with a random colleague in the Data Team once per month.
 - Really really useful resources in [this Drive folder](https://drive.google.com/drive/folders/1wrI_7v0HwCwd-o1ryTv5dlh6GW_JyrSQ?usp=sharing) (GitLab Internal); Read the `a_README` file first.
 
 ### Resources to help you get started with your first issue
@@ -563,7 +559,7 @@ Suggested bookmarks: none of these are required, but bookmarking these links wil
 
 -  1:1 with Manager Agenda
 - [Create new issue in Analytics Project](https://gitlab.com/gitlab-data/analytics/issues/new?issue%5Bassignee_id%5D=&issue%5Bmilestone_id%5D=)
-- [Data team page of Handbook](https://about.gitlab.com/handbook/business-ops/data-team/)
+- [Data team page of Handbook](https://handbook.gitlab.com/handbook/enterprise-data)
 - [dbt Docs](https://docs.getdbt.com)
 - [dbt Discourse](http://discourse.getdbt.com)
 - [GitLab's dbt Documentation](https://dbt.gitlabdata.com)
