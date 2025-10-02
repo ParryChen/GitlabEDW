@@ -153,3 +153,299 @@ models:
         description: Count of current active tickets from 'Support Internal Request' form type (subset of current_active_tickets)
       - name: form_tfa_removal_count
         description: Count of current active tickets from '2FA Removal' form type (subset of current_active_tickets)
+
+  - name: rpt_zendesk_tickets_issue_mr_tag_analysis
+    description: |
+      Comprehensive analysis of Zendesk support tickets that reference GitLab issues and merge requests through tags.
+      This report enables analysis of key product categories and groups affecting support tickets by automatically
+      parsing GitLab issue and merge request references from ticket tags and enriching them with product categorization
+      data from GitLab labels. Provides ticket-level grain with historical trend analysis capabilities.
+      
+      Key features:
+      - Parses both legacy gitlab-org tag formats and newer project_id_reference_iid formats
+      - Supports both GitLab issues and merge requests
+      - Extracts product group, section, category, and stage information from GitLab labels
+      - Provides customer ARR attribution and segmentation
+      - Includes support metrics and engineering involvement tracking
+      - Enables historical comparison and trend analysis
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "total_references = total_issue_references + total_mr_references"
+          config:
+            severity: error
+      - dbt_utils.expression_is_true:
+          expression: "total_references >= 0"
+          config:
+            severity: error
+      - dbt_utils.expression_is_true:
+          expression: "total_arr >= 0 OR total_arr IS NULL"
+          config:
+            severity: warn
+    columns:
+      - name: dim_support_ticket_id
+        description: Unique identifier for the Zendesk support ticket
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('dim_support_ticket')
+              field: dim_support_ticket_id
+      - name: dim_crm_account_id
+        description: CRM account identifier for the customer who created the ticket
+        tests:
+          - relationships:
+              to: ref('dim_crm_account')
+              field: dim_crm_account_id
+              config:
+                severity: warn
+      - name: organization_name
+        description: Name of the support organization associated with the customer
+      - name: crm_account_name
+        description: Name of the CRM account/customer
+      - name: total_arr
+        description: Total Annual Recurring Revenue for the customer account
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "total_arr >= 0 OR total_arr IS NULL"
+              config:
+                severity: error
+      - name: ticket_created_at
+        description: Timestamp when the support ticket was created
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "ticket_created_at <= CURRENT_TIMESTAMP()"
+              config:
+                severity: error
+      - name: ticket_created_month
+        description: Month when the support ticket was created (for time-based analysis)
+        tests:
+          - not_null
+      - name: ticket_created_quarter
+        description: Quarter when the support ticket was created (for time-based analysis)
+        tests:
+          - not_null
+      - name: ticket_created_year
+        description: Year when the support ticket was created (for time-based analysis)
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "ticket_created_year >= 2010 AND ticket_created_year <= EXTRACT(YEAR FROM CURRENT_DATE()) + 1"
+              config:
+                severity: error
+      - name: ticket_priority
+        description: Priority level of the support ticket (P1/P2/P3/P4)
+        tests:
+          - accepted_values:
+              values: ['P1/urgent', 'P2/high', 'P3/normal', 'P4/low', null]
+              config:
+                severity: warn
+      - name: ticket_status
+        description: Current status of the support ticket (new/open/pending/closed/solved)
+        tests:
+          - accepted_values:
+              values: ['new', 'open', 'pending', 'hold', 'closed', 'solved']
+              config:
+                severity: warn
+      - name: support_category
+        description: Support category classification for the ticket
+      - name: gitlab_plan
+        description: GitLab plan/tier associated with the customer
+      - name: customer_priority
+        description: Customer priority classification
+      - name: is_engineering_involved
+        description: Boolean flag indicating if engineering was involved in the ticket resolution
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              config:
+                severity: error
+      - name: is_reduced_effort
+        description: Boolean flag indicating if the ticket was resolved with reduced effort (automated responses, etc.)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              config:
+                severity: error
+      - name: has_plan
+        description: Boolean flag indicating if the customer has a paid GitLab plan
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              config:
+                severity: error
+      - name: is_closed
+        description: Boolean flag indicating if the ticket is closed/resolved
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              config:
+                severity: error
+      - name: satisfaction_score
+        description: Customer satisfaction score for the ticket (if available)
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "satisfaction_score BETWEEN 1 AND 5 OR satisfaction_score IS NULL"
+              config:
+                severity: warn
+      - name: total_issue_references
+        description: Count of distinct GitLab issues referenced in the ticket tags
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "total_issue_references >= 0"
+              config:
+                severity: error
+      - name: total_mr_references
+        description: Count of distinct GitLab merge requests referenced in the ticket tags
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "total_mr_references >= 0"
+              config:
+                severity: error
+      - name: total_references
+        description: Total count of distinct GitLab references (issues + merge requests) in the ticket
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "total_references >= 0"
+              config:
+                severity: error
+          - dbt_utils.expression_is_true:
+              expression: "total_references = total_issue_references + total_mr_references"
+              config:
+                severity: error
+      - name: referenced_issue_iids
+        description: Comma-separated list of GitLab issue IIDs referenced in the ticket
+      - name: referenced_mr_iids
+        description: Comma-separated list of GitLab merge request IIDs referenced in the ticket
+      - name: product_groups
+        description: Comma-separated list of product groups extracted from GitLab issue/MR labels
+      - name: product_sections
+        description: Comma-separated list of product sections extracted from GitLab issue/MR labels
+      - name: product_categories
+        description: Comma-separated list of product categories extracted from GitLab issue/MR labels
+      - name: product_stages
+        description: Comma-separated list of product stages extracted from GitLab issue/MR labels
+      - name: reference_type_labels
+        description: Comma-separated list of reference type labels (bug, feature, maintenance) from GitLab labels
+      - name: primary_product_group
+        description: Primary product group for filtering/grouping (first value from product_groups list)
+      - name: primary_product_section
+        description: Primary product section for filtering/grouping (first value from product_sections list)
+      - name: primary_product_category
+        description: Primary product category for filtering/grouping (first value from product_categories list)
+      - name: primary_product_stage
+        description: Primary product stage for filtering/grouping (first value from product_stages list)
+      - name: project_paths
+        description: Comma-separated list of GitLab project paths where referenced issues/MRs reside
+      - name: project_ids
+        description: Comma-separated list of GitLab project IDs for referenced issues/MRs
+      - name: issue_titles
+        description: Pipe-separated list of GitLab issue titles referenced in the ticket
+      - name: issue_types
+        description: Comma-separated list of issue types for referenced issues
+      - name: issue_severities
+        description: Comma-separated list of issue severities for referenced issues
+      - name: issue_priorities
+        description: Comma-separated list of issue priorities for referenced issues
+      - name: earliest_issue_created_at
+        description: Earliest creation date among all referenced issues
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "earliest_issue_created_at <= CURRENT_TIMESTAMP() OR earliest_issue_created_at IS NULL"
+              config:
+                severity: error
+      - name: latest_issue_closed_at
+        description: Latest closure date among all referenced issues
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "latest_issue_closed_at <= CURRENT_TIMESTAMP() OR latest_issue_closed_at IS NULL"
+              config:
+                severity: error
+          - dbt_utils.expression_is_true:
+              expression: "latest_issue_closed_at >= earliest_issue_created_at OR latest_issue_closed_at IS NULL OR earliest_issue_created_at IS NULL"
+              config:
+                severity: error
+      - name: merge_request_titles
+        description: Pipe-separated list of GitLab merge request titles referenced in the ticket
+      - name: merge_request_states
+        description: Comma-separated list of merge request states for referenced MRs
+      - name: merge_request_statuses
+        description: Comma-separated list of merge request statuses for referenced MRs
+      - name: earliest_mr_created_at
+        description: Earliest creation date among all referenced merge requests
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "earliest_mr_created_at <= CURRENT_TIMESTAMP() OR earliest_mr_created_at IS NULL"
+              config:
+                severity: error
+      - name: latest_mr_merged_at
+        description: Latest merge date among all referenced merge requests
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "latest_mr_merged_at <= CURRENT_TIMESTAMP() OR latest_mr_merged_at IS NULL"
+              config:
+                severity: error
+          - dbt_utils.expression_is_true:
+              expression: "latest_mr_merged_at >= earliest_mr_created_at OR latest_mr_merged_at IS NULL OR earliest_mr_created_at IS NULL"
+              config:
+                severity: error
+      - name: reference_pattern
+        description: |
+          Classification of the reference pattern in the ticket:
+          - 'Issues Only': Ticket references only GitLab issues
+          - 'MRs Only': Ticket references only GitLab merge requests  
+          - 'Mixed (Issues + MRs)': Ticket references both issues and merge requests
+          - 'Unknown': No valid references found
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Issues Only', 'MRs Only', 'Mixed (Issues + MRs)', 'Unknown']
+              config:
+                severity: error
+      - name: days_ticket_to_issue_resolution
+        description: Number of days from ticket creation to the latest referenced issue closure (for closed tickets)
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "days_ticket_to_issue_resolution >= 0 OR days_ticket_to_issue_resolution IS NULL"
+              config:
+                severity: error
+      - name: days_ticket_to_mr_merge
+        description: Number of days from ticket creation to the latest referenced merge request merge (for closed tickets)
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "days_ticket_to_mr_merge >= 0 OR days_ticket_to_mr_merge IS NULL"
+              config:
+                severity: error
+      - name: arr_segment
+        description: |
+          Customer ARR segmentation:
+          - 'Large (100K+)': Customers with ARR >= $100,000
+          - 'Mid-Market (50K-100K)': Customers with ARR between $50,000-$100,000
+          - 'SMB (10K-50K)': Customers with ARR between $10,000-$50,000
+          - 'Small (<10K)': Customers with ARR < $10,000
+          - 'No ARR': Customers with no active ARR
+        tests:
+          - accepted_values:
+              values: ['Large (100K+)', 'Mid-Market (50K-100K)', 'SMB (10K-50K)', 'Small (<10K)', 'No ARR']
+              config:
+                severity: error
+      - name: engineering_involvement_type
+        description: |
+          Classification of engineering involvement in the ticket:
+          - 'Engineering + GitLab References': Ticket has both engineering involvement flag and GitLab references
+          - 'Engineering Only': Ticket has engineering involvement but no GitLab references
+          - 'GitLab References Only': Ticket has GitLab references but no engineering involvement flag
+          - 'Neither': Ticket has neither engineering involvement nor GitLab references
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Engineering + GitLab References', 'Engineering Only', 'GitLab References Only', 'Neither']
+              config:
+                severity: error

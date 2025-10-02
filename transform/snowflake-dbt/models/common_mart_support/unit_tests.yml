@@ -1,0 +1,96 @@
+unit_tests:
+  - name: test_zendesk_tickets_reference_pattern_logic
+    model: rpt_zendesk_tickets_issue_mr_tag_analysis
+    given:
+      - input: ref('dim_support_ticket')
+        rows:
+          - {dim_support_ticket_id: 1, ticket_created_at: '2024-01-01 10:00:00', ticket_priority: 'P2/high', ticket_status: 'open', support_category: 'Technical', is_engineering_involved: true, is_reduced_effort: false, has_plan: true, is_closed: false, satisfaction_score: 4}
+          - {dim_support_ticket_id: 2, ticket_created_at: '2024-01-02 11:00:00', ticket_priority: 'P3/normal', ticket_status: 'closed', support_category: 'Billing', is_engineering_involved: false, is_reduced_effort: true, has_plan: true, is_closed: true, satisfaction_score: 5}
+          - {dim_support_ticket_id: 3, ticket_created_at: '2024-01-03 12:00:00', ticket_priority: 'P1/urgent', ticket_status: 'pending', support_category: 'Technical', is_engineering_involved: true, is_reduced_effort: false, has_plan: false, is_closed: false, satisfaction_score: null}
+      - input: ref('dim_crm_account')
+        rows:
+          - {dim_crm_account_id: 'acc1', crm_account_name: 'Test Company A', total_arr: 150000}
+          - {dim_crm_account_id: 'acc2', crm_account_name: 'Test Company B', total_arr: 75000}
+          - {dim_crm_account_id: 'acc3', crm_account_name: 'Test Company C', total_arr: 5000}
+      - input: ref('prep_support_ticket_tags_and_flags')
+        rows:
+          - {dim_support_ticket_id: 1, gitlab_issue_iids: '123,456', gitlab_mr_iids: null, gitlab_project_paths: 'gitlab-org/gitlab,gitlab-org/omnibus-gitlab', gitlab_project_ids: '278964,20699'}
+          - {dim_support_ticket_id: 2, gitlab_issue_iids: null, gitlab_mr_iids: '789,101112', gitlab_project_paths: 'gitlab-org/gitlab', gitlab_project_ids: '278964'}
+          - {dim_support_ticket_id: 3, gitlab_issue_iids: '131415', gitlab_mr_iids: '161718', gitlab_project_paths: 'gitlab-org/gitlab-runner', gitlab_project_ids: '250833'}
+      - input: ref('dim_issue')
+        rows:
+          - {issue_id: 'issue_123', issue_iid: 123, project_id: 278964, issue_title: 'Test Issue 1', issue_type: 'Bug', severity: 'S2', priority: 'P2', issue_created_at: '2023-12-01 09:00:00', issue_closed_at: null, labels: 'group::manage,section::dev,category::source_code_management,type::bug,severity::2,priority::2'}
+          - {issue_id: 'issue_456', issue_iid: 456, project_id: 20699, issue_title: 'Test Issue 2', issue_type: 'Feature', severity: null, priority: 'P3', issue_created_at: '2023-11-15 14:00:00', issue_closed_at: '2024-01-05 16:00:00', labels: 'group::plan,section::dev,category::project_management,type::feature,priority::3'}
+          - {issue_id: 'issue_131415', issue_iid: 131415, project_id: 250833, issue_title: 'Test Issue 3', issue_type: 'Bug', severity: 'S1', priority: 'P1', issue_created_at: '2024-01-02 08:00:00', issue_closed_at: null, labels: 'group::runner,section::ops,category::continuous_integration,type::bug,severity::1,priority::1'}
+      - input: ref('dim_merge_request')
+        rows:
+          - {merge_request_id: 'mr_789', merge_request_iid: 789, project_id: 278964, merge_request_title: 'Test MR 1', merge_request_state: 'merged', merge_request_status: 'merged', merge_request_created_at: '2023-12-10 10:00:00', merge_request_merged_at: '2023-12-15 15:00:00', labels: 'group::manage,section::dev,category::source_code_management,type::bug'}
+          - {merge_request_id: 'mr_101112', merge_request_iid: 101112, project_id: 278964, merge_request_title: 'Test MR 2', merge_request_state: 'opened', merge_request_status: 'opened', merge_request_created_at: '2024-01-01 13:00:00', merge_request_merged_at: null, labels: 'group::plan,section::dev,category::project_management,type::feature'}
+          - {merge_request_id: 'mr_161718', merge_request_iid: 161718, project_id: 250833, merge_request_title: 'Test MR 3', merge_request_state: 'merged', merge_request_status: 'merged', merge_request_created_at: '2024-01-03 11:00:00', merge_request_merged_at: '2024-01-04 17:00:00', labels: 'group::runner,section::ops,category::continuous_integration,type::maintenance'}
+
+    expect:
+      rows:
+        # Ticket 1: Issues Only - should have Issues Only pattern
+        - {dim_support_ticket_id: 1, total_issue_references: 2, total_mr_references: 0, total_references: 2, reference_pattern: 'Issues Only', engineering_involvement_type: 'Engineering + GitLab References', arr_segment: 'Large (100K+)', primary_product_group: 'manage', primary_product_section: 'dev'}
+        
+        # Ticket 2: MRs Only - should have MRs Only pattern  
+        - {dim_support_ticket_id: 2, total_issue_references: 0, total_mr_references: 2, total_references: 2, reference_pattern: 'MRs Only', engineering_involvement_type: 'GitLab References Only', arr_segment: 'Mid-Market (50K-100K)', primary_product_group: 'manage', primary_product_section: 'dev'}
+        
+        # Ticket 3: Mixed - should have Mixed pattern
+        - {dim_support_ticket_id: 3, total_issue_references: 1, total_mr_references: 1, total_references: 2, reference_pattern: 'Mixed (Issues + MRs)', engineering_involvement_type: 'Engineering + GitLab References', arr_segment: 'Small (<10K)', primary_product_group: 'runner', primary_product_section: 'ops'}
+
+  - name: test_zendesk_tickets_arr_segmentation
+    model: rpt_zendesk_tickets_issue_mr_tag_analysis
+    given:
+      - input: ref('dim_support_ticket')
+        rows:
+          - {dim_support_ticket_id: 1, ticket_created_at: '2024-01-01 10:00:00', ticket_priority: 'P2/high', ticket_status: 'open', support_category: 'Technical', is_engineering_involved: false, is_reduced_effort: false, has_plan: true, is_closed: false, satisfaction_score: null}
+          - {dim_support_ticket_id: 2, ticket_created_at: '2024-01-02 11:00:00', ticket_priority: 'P3/normal', ticket_status: 'closed', support_category: 'Billing', is_engineering_involved: false, is_reduced_effort: false, has_plan: true, is_closed: true, satisfaction_score: null}
+          - {dim_support_ticket_id: 3, ticket_created_at: '2024-01-03 12:00:00', ticket_priority: 'P1/urgent', ticket_status: 'pending', support_category: 'Technical', is_engineering_involved: false, is_reduced_effort: false, has_plan: false, is_closed: false, satisfaction_score: null}
+          - {dim_support_ticket_id: 4, ticket_created_at: '2024-01-04 13:00:00', ticket_priority: 'P4/low', ticket_status: 'solved', support_category: 'General', is_engineering_involved: false, is_reduced_effort: false, has_plan: true, is_closed: true, satisfaction_score: null}
+          - {dim_support_ticket_id: 5, ticket_created_at: '2024-01-05 14:00:00', ticket_priority: 'P2/high', ticket_status: 'new', support_category: 'Technical', is_engineering_involved: false, is_reduced_effort: false, has_plan: false, is_closed: false, satisfaction_score: null}
+      - input: ref('dim_crm_account')
+        rows:
+          - {dim_crm_account_id: 'acc1', crm_account_name: 'Large Customer', total_arr: 250000}
+          - {dim_crm_account_id: 'acc2', crm_account_name: 'Mid Customer', total_arr: 75000}
+          - {dim_crm_account_id: 'acc3', crm_account_name: 'SMB Customer', total_arr: 25000}
+          - {dim_crm_account_id: 'acc4', crm_account_name: 'Small Customer', total_arr: 5000}
+          - {dim_crm_account_id: 'acc5', crm_account_name: 'Free Customer', total_arr: null}
+      - input: ref('prep_support_ticket_tags_and_flags')
+        rows:
+          - {dim_support_ticket_id: 1, gitlab_issue_iids: null, gitlab_mr_iids: null, gitlab_project_paths: null, gitlab_project_ids: null}
+          - {dim_support_ticket_id: 2, gitlab_issue_iids: null, gitlab_mr_iids: null, gitlab_project_paths: null, gitlab_project_ids: null}
+          - {dim_support_ticket_id: 3, gitlab_issue_iids: null, gitlab_mr_iids: null, gitlab_project_paths: null, gitlab_project_ids: null}
+          - {dim_support_ticket_id: 4, gitlab_issue_iids: null, gitlab_mr_iids: null, gitlab_project_paths: null, gitlab_project_ids: null}
+          - {dim_support_ticket_id: 5, gitlab_issue_iids: null, gitlab_mr_iids: null, gitlab_project_paths: null, gitlab_project_ids: null}
+
+    expect:
+      rows:
+        - {dim_support_ticket_id: 1, arr_segment: 'Large (100K+)', total_references: 0, reference_pattern: 'Unknown', engineering_involvement_type: 'Neither'}
+        - {dim_support_ticket_id: 2, arr_segment: 'Mid-Market (50K-100K)', total_references: 0, reference_pattern: 'Unknown', engineering_involvement_type: 'Neither'}
+        - {dim_support_ticket_id: 3, arr_segment: 'SMB (10K-50K)', total_references: 0, reference_pattern: 'Unknown', engineering_involvement_type: 'Neither'}
+        - {dim_support_ticket_id: 4, arr_segment: 'Small (<10K)', total_references: 0, reference_pattern: 'Unknown', engineering_involvement_type: 'Neither'}
+        - {dim_support_ticket_id: 5, arr_segment: 'No ARR', total_references: 0, reference_pattern: 'Unknown', engineering_involvement_type: 'Neither'}
+
+  - name: test_zendesk_tickets_time_calculations
+    model: rpt_zendesk_tickets_issue_mr_tag_analysis
+    given:
+      - input: ref('dim_support_ticket')
+        rows:
+          - {dim_support_ticket_id: 1, ticket_created_at: '2024-01-01 10:00:00', ticket_priority: 'P2/high', ticket_status: 'closed', support_category: 'Technical', is_engineering_involved: false, is_reduced_effort: false, has_plan: true, is_closed: true, satisfaction_score: null}
+      - input: ref('dim_crm_account')
+        rows:
+          - {dim_crm_account_id: 'acc1', crm_account_name: 'Test Company', total_arr: 50000}
+      - input: ref('prep_support_ticket_tags_and_flags')
+        rows:
+          - {dim_support_ticket_id: 1, gitlab_issue_iids: '100', gitlab_mr_iids: '200', gitlab_project_paths: 'gitlab-org/gitlab', gitlab_project_ids: '278964'}
+      - input: ref('dim_issue')
+        rows:
+          - {issue_id: 'issue_100', issue_iid: 100, project_id: 278964, issue_title: 'Test Issue', issue_type: 'Bug', severity: 'S2', priority: 'P2', issue_created_at: '2023-12-15 09:00:00', issue_closed_at: '2024-01-10 17:00:00', labels: 'group::manage,type::bug'}
+      - input: ref('dim_merge_request')
+        rows:
+          - {merge_request_id: 'mr_200', merge_request_iid: 200, project_id: 278964, merge_request_title: 'Test MR', merge_request_state: 'merged', merge_request_status: 'merged', merge_request_created_at: '2023-12-20 11:00:00', merge_request_merged_at: '2024-01-05 14:00:00', labels: 'group::manage,type::bug'}
+
+    expect:
+      rows:
+        - {dim_support_ticket_id: 1, days_ticket_to_issue_resolution: 9, days_ticket_to_mr_merge: 4, earliest_issue_created_at: '2023-12-15 09:00:00', latest_issue_closed_at: '2024-01-10 17:00:00', earliest_mr_created_at: '2023-12-20 11:00:00', latest_mr_merged_at: '2024-01-05 14:00:00'}
