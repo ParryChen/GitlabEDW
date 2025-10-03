@@ -83,7 +83,7 @@ sfdc_contact_enhanced AS (
 
   FROM dim_crm_person
   INNER JOIN sfdc_contact_pii
-    ON dim_crm_person.email_hash = sfdc_contact_pii.contact_email_hash
+    ON dim_crm_person.sfdc_record_id = sfdc_contact_pii.contact_id
       AND dim_crm_person.sfdc_record_type = 'contact'
   WHERE email IS NOT NULL
 ),
@@ -184,7 +184,6 @@ final AS (
     is_gldc_opted_in,
 
     -- GS Contact 1 replacement fields
-    email_gc,
     contact_sfdc_id_gc,
     account_sfdc_id_gc,
     contact_status_gc,
