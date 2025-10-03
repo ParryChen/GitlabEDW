@@ -83,7 +83,7 @@ sfdc_contact_enhanced AS (
 
   FROM dim_crm_person
   INNER JOIN sfdc_contact_pii
-    ON dim_crm_person.email_hash = sfdc_contact_pii.email_hash
+    ON dim_crm_person.email_hash = sfdc_contact_pii.contact_email_hash
       AND dim_crm_person.sfdc_record_type = 'contact'
   WHERE email IS NOT NULL
 ),
