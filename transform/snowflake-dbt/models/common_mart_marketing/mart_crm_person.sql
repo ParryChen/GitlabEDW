@@ -339,10 +339,10 @@
       map_person_territory.report_sales_segment                           AS report_person_sales_segment,
 
       -- Report Order Type fields 
-      map_person_order_type.person_order_type_first                       AS report_person_order_type
+      map_person_order_type.person_order_type_first                       AS report_person_order_type,
 
       -- Sales Dev Worked Fields
-      sales_dev_lead_conversion_prep.is_sales_dev_converted
+      sales_dev_lead_conversion_prep.is_sales_dev_converted,
       IFF(
         sales_dev_lead_conversion_prep.last_sales_dev_activity_date >= 
         mql_date_first_pt.date_day, TRUE, FALSE)                          AS is_sales_dev_worked_mql,
