@@ -22,7 +22,7 @@ renamed AS (
       -- FOREIGN KEYS
       gitlab_dotcom_label_links_source.label_id          AS dim_label_id,
       -- foreign key to different table depending on target type of label
-      IFF(gitlab_dotcom_label_links_source.target_type = 'Issue' AND epic_bridge.epic_id IS NULL,
+      IFF(gitlab_dotcom_label_links_source.target_type = 'Issue' AND issues.epic_id IS NULL,
         gitlab_dotcom_label_links_source.target_id,
         NULL
       ) AS issue_id,
@@ -31,21 +31,21 @@ renamed AS (
         THEN gitlab_dotcom_label_links_source.target_id
         ELSE NULL
       END AS merge_request_id,
-      IFF(epic_bridge.epic_id IS NOT NULL,
-        epic_bridge.epic_id,
-        NULL
-      ) AS epic_id,
+      COALESCE(epics.epic_id,issues.epic_id) AS epic_id,
       --
-      gitlab_dotcom_label_links_source.target_type,
+      IFF(issues.epic_id IS NOT NULL, 'Epic', gitlab_dotcom_label_links_source.target_type) AS target_type,
       gitlab_dotcom_label_links_source.label_link_created_at       AS label_added_at,
       gitlab_dotcom_label_links_source.label_link_updated_at       AS label_updated_at
       --
 
     FROM gitlab_dotcom_label_links_source
-    LEFT JOIN epic_bridge
-      ON (gitlab_dotcom_label_links_source.target_id = epic_bridge.epic_id
+    LEFT JOIN epic_bridge AS issues
+      ON (gitlab_dotcom_label_links_source.target_id = issues.epic_id
       AND gitlab_dotcom_label_links_source.target_type = 'Issue')
-      OR (gitlab_dotcom_label_links_source.target_id = epic_bridge.legacy_epic_id
+      --OR 
+    LEFT JOIN epic_bridge AS epics 
+    ON 
+      (gitlab_dotcom_label_links_source.target_id = epics.legacy_epic_id
       AND gitlab_dotcom_label_links_source.target_type = 'Epic')
 
     -- exclude broken links (deleted labels)
