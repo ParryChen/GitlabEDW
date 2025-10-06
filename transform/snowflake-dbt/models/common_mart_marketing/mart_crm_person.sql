@@ -350,7 +350,7 @@
         sales_dev_lead_conversion_prep.last_sales_dev_activity_date >=
         inquiry_date_pt.date_day, TRUE, FALSE)                            AS is_sales_dev_worked_inquiry 
     FROM fct_crm_person
-    LEFT JOIN dim_crm_person
+    INNER JOIN dim_crm_person
       ON fct_crm_person.dim_crm_person_id = dim_crm_person.dim_crm_person_id
     LEFT JOIN dim_sales_segment
       ON fct_crm_person.dim_account_sales_segment_id = dim_sales_segment.dim_sales_segment_id
