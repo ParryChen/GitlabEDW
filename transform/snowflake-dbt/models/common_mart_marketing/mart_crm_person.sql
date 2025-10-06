@@ -27,7 +27,7 @@
 )
 
 
- final AS (
+, final AS (
 
     SELECT
       fct_crm_person.dim_crm_person_id,
