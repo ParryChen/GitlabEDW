@@ -46,8 +46,7 @@ contact_crm_accounts AS (
     bdg.email,
     bdg.dim_crm_account_id,
     bdg.sfdc_record_id,
-    dim_crm_account.is_jihu_account,
-    dim_crm_account.account_id_18,
+    dim_crm_account.is_jihu_account
   FROM bdg_contact_email_crm_account AS bdg
   LEFT JOIN dim_crm_account
     ON bdg.dim_crm_account_id = dim_crm_account.dim_crm_account_id
@@ -110,7 +109,6 @@ enhanced_contacts AS (
     contact_crm_accounts.dim_crm_account_id,
     contact_crm_accounts.sfdc_record_id,
     contact_crm_accounts.is_jihu_account,
-    contact_crm_accounts.account_id_18,
 
     -- SFDC Contact enhanced fields (GS Contact 1 replacements)
     sfdc_enhanced.contact_sfdc_id_gc,
@@ -142,15 +140,17 @@ enhanced_contacts AS (
   LEFT JOIN contact_crm_accounts
     ON base_contacts.email = contact_crm_accounts.email
   INNER JOIN sfdc_contact_enhanced AS sfdc_enhanced
-    ON base_contacts.email = sfdc_enhanced.email
+    ON base_contacts.email = sfdc_enhanced.email 
+    AND sfdc_enhanced.dim_crm_account_id = contact_crm_accounts.dim_crm_account_id
   LEFT JOIN billing_accounts
-    ON contact_crm_accounts.dim_crm_account_id = billing_accounts.dim_crm_account_id
+    ON contact_crm_accounts.dim_crm_account_id = billing_accounts.dim_crm_account_id 
 ),
 
 -- Final model with all transformations
 final AS (
   SELECT DISTINCT
     -- Primary identifiers
+    {{ dbt_utils.generate_surrogate_key(['dim_contact_email_id','dim_crm_account_id','sfdc_record_id','is_no_admin_sold'])}}   AS rpt_customer_success_contact_base_id,
     dim_contact_email_id,
     email,
     dim_crm_account_id,
@@ -213,7 +213,7 @@ final AS (
       account_type IN ('Customer', 'Prospect', 'Former Customer')
       AND inactive_gc = FALSE
       AND contact_sfdc_id_gc IS NOT NULL
-      AND account_id_18 IS NOT NULL
+      AND dim_crm_account_id IS NOT NULL
       AND email IS NOT NULL
       AND restricted_account IS NULL
       AND account_sfdc_id_gc IS NOT NULL
