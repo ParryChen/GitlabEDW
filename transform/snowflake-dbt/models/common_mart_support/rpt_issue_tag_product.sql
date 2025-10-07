@@ -1,14 +1,19 @@
 --Extracts issue & MR tags linked to Zendesk tickets and relates them to their corresponding product metadata 
+{{ simple_cte([
+    ('dim_support_ticket', 'dim_support_ticket'),
+    ('fct_support_ticket', 'fct_support_ticket'),
+    ('dim_issue', 'dim_issue')
+]) }},
 
-WITH ticket_tags_unnested AS (
+ticket_tags_unnested AS (
   -- Splitting the tags string so each tag gets its own row
   SELECT DISTINCT
     dim_support_ticket.dim_support_ticket_id,
     TRIM(tag.value) AS tag,
     fct_support_ticket.created_at,
     fct_support_ticket.solved_at
-  FROM prod.common.dim_support_ticket
-  LEFT JOIN prod.common.fct_support_ticket
+  FROM dim_support_ticket
+  LEFT JOIN fct_support_ticket
     ON dim_support_ticket.dim_support_ticket_id = fct_support_ticket.dim_support_ticket_id,
     LATERAL SPLIT_TO_TABLE(dim_support_ticket.ticket_tags, ',') AS tag
   --WHERE -- filtering at this level -brain hurts when I try any other way :) 
@@ -99,8 +104,8 @@ issue_data AS (
     mart_user_request.product_category,
     -- Extract the last number from the issue URL for matching
     REGEXP_SUBSTR(dim_issue.issue_url, '[0-9]+$') AS issue_number_from_url
-  FROM prod.common.dim_issue
-  LEFT JOIN prod.restricted_safe_common_mart_product.mart_user_request
+  FROM dim_issue
+  LEFT JOIN mart_user_request
     ON dim_issue.dim_issue_id = mart_user_request.issue_id
   WHERE dim_issue.issue_url IS NOT NULL
 ),

@@ -153,3 +153,6 @@ models:
         description: Count of current active tickets from 'Support Internal Request' form type (subset of current_active_tickets)
       - name: form_tfa_removal_count
         description: Count of current active tickets from '2FA Removal' form type (subset of current_active_tickets)
+
+  - name: rpt_issue_tag_product
+    description: pulls ticket tags and 
