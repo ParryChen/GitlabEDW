@@ -3,6 +3,7 @@
     ('dim_support_ticket', 'dim_support_ticket'),
     ('fct_support_ticket', 'fct_support_ticket'),
     ('dim_issue', 'dim_issue')
+    ('mart_user_request', 'mart_user_request')
 ]) }},
 
 ticket_tags_unnested AS (
