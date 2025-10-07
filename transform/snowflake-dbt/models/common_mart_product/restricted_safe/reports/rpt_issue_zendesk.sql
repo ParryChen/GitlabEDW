@@ -1,4 +1,13 @@
-with zendesk_data AS (
+{{ simple_cte([
+    ('fct_support_ticket','fct_support_ticket'),
+    ('dim_support_ticket','dim_support_ticket'),
+    ('mart_user_request','mart_user_request'),
+    ('rpt_user_request_issue_epic','rpt_user_request_issue_epic'),
+    ('dim_issue','dim_issue'),
+    ('dim_date','dim_date')
+]) }},
+
+zendesk_data AS (
 -- Pulls Zendesk ticket data M: Changed the order here too to keep it consistent
   SELECT
       fct_support_ticket.dim_support_ticket_id,
@@ -13,11 +22,10 @@ with zendesk_data AS (
       fct_support_ticket.customer_wait_time_ratio_last_resolution,
       dim_support_ticket.gitlab_issue_or_merge_request,
       dim_support_ticket.gitlab_issue as gitlab_issue_url
-  FROM
-    prod.common.fct_support_ticket
-  LEFT JOIN prod.common.dim_support_ticket
-    ON FCT_SUPPORT_TICKET.dim_support_ticket_id = DIM_SUPPORT_TICKET.dim_support_ticket_id
-  WHERE FCT_SUPPORT_TICKET.has_plan = 'true'
+  FROM fct_support_ticket
+  LEFT JOIN dim_support_ticket
+    ON fct_support_ticket.dim_support_ticket_id = dim_support_ticket.dim_support_ticket_id
+  WHERE fct_support_ticket.has_plan = 'true'
 ),
 
 issue_data AS (
@@ -38,10 +46,10 @@ issue_data AS (
     dim_issue.priority,
     mart_user_request.issue_epic_created_at,
     mart_user_request.issue_epic_closed_at
-  FROM prod.restricted_safe_common_mart_product.mart_user_request
-  LEFT JOIN prod.restricted_safe_common_mart_product.rpt_user_request_issue_epic
+  FROM mart_user_request
+  LEFT JOIN rpt_user_request_issue_epic
   ON mart_user_request.issue_id = rpt_user_request_issue_epic.issue_id 
-  LEFT JOIN prod.common.dim_issue
+  LEFT JOIN dim_issue
   ON rpt_user_request_issue_epic.issue_id = dim_issue.issue_id
   -- M: dim_issue seems to only display 'Has Plan' issues, the lineage is from prep_issue
 ),
@@ -90,9 +98,9 @@ joined AS (
   FROM zendesk_data
   LEFT JOIN issue_data
     ON zendesk_data.dim_support_ticket_id = issue_data.dim_ticket_id 
-  LEFT JOIN prod.common.dim_date AS solved_dim_date
+  LEFT JOIN dim_date AS solved_dim_date
     ON zendesk_data.solved_at_date = solved_dim_date.date_actual
-  LEFT JOIN prod.common.dim_date AS created_dim_date
+  LEFT JOIN dim_date AS created_dim_date
     ON zendesk_data.created_at_date = created_dim_date.date_actual
 ),
 
@@ -210,7 +218,7 @@ SELECT
   END AS is_week_before_last
 
 FROM unioned
-LEFT JOIN prod.common.dim_date 
+LEFT JOIN dim_date 
   ON unioned.actual_date = dim_date.date_actual
 )
 
