@@ -11,66 +11,89 @@
 }}
 
 {{ simple_cte([
-    ('dim_date', 'dim_date'),
-    ('dim_namespace_plan_hist', 'dim_namespace_plan_hist'),
+    ('dim_date', 'prep_date'),
+    ('dim_namespace_plan_hist', 'prep_namespace_plan_hist'),
     ('plans', 'gitlab_dotcom_plans_source'),
     ('prep_project', 'prep_project'),
-    ('dim_epic', 'dim_epic'),
-    ('dim_namespace', 'dim_namespace'),
+    ('dim_epic', 'prep_epic'),
+    ('dim_namespace', 'prep_namespace'),
     ('gitlab_dotcom_system_note_metadata_source', 'gitlab_dotcom_system_note_metadata_source')
 ]) }}
 
-, gitlab_dotcom_notes_dedupe_source AS (
+, gitlab_dotcom_notes_source AS (
 
     SELECT *
-    FROM {{ ref('gitlab_dotcom_notes_dedupe_source') }}
+    FROM {{ ref('gitlab_dotcom_notes_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
 
     {% endif %}
 
-), joined AS (
+), 
+
+epic_bridge AS (
+  SELECT *
+  FROM {{ ref('bdg_epic_legacy_epic') }}
+),
+
+notable_id_correction AS (
+  SELECT 
+    gitlab_dotcom_notes_source.*,
+    IFF(epics.epic_id IS NOT NULL, epics.epic_id, gitlab_dotcom_notes_source.noteable_id) AS _noteable_id,
+    IFF(issues.epic_id IS NOT NULL, 'Epic', gitlab_dotcom_notes_source.noteable_type) AS _noteable_type
+  FROM gitlab_dotcom_notes_source
+  LEFT JOIN epic_bridge AS issues
+    ON gitlab_dotcom_notes_source.noteable_id = issues.epic_id
+    AND gitlab_dotcom_notes_source.noteable_type = 'Issue'
+  LEFT JOIN epic_bridge AS epics 
+  ON gitlab_dotcom_notes_source.noteable_id = epics.legacy_epic_id
+    AND gitlab_dotcom_notes_source.noteable_type = 'Epic'
+),
+
+joined AS (
 
     SELECT
-      gitlab_dotcom_notes_dedupe_source.id::NUMBER                                            AS dim_note_id,
-      gitlab_dotcom_notes_dedupe_source.author_id::NUMBER                                     AS author_id,
-      gitlab_dotcom_notes_dedupe_source.project_id::NUMBER                                    AS dim_project_id,
+      notable_id_correction.note_id                                            AS dim_note_id,
+      notable_id_correction.note_author_id                                     AS author_id,
+      notable_id_correction.project_id                                    AS dim_project_id,
       IFNULL(prep_project.ultimate_parent_namespace_id::NUMBER,
               dim_namespace.ultimate_parent_namespace_id::NUMBER)                             AS ultimate_parent_namespace_id,
-      gitlab_dotcom_notes_dedupe_source.noteable_id::NUMBER                                   AS noteable_id,
+      notable_id_correction._noteable_id AS noteable_id,
       dim_date.date_id::NUMBER                                                                AS created_date_id,
       IFNULL(dim_namespace_plan_hist.dim_plan_id, 34)::NUMBER                                 AS dim_plan_id,
-      IFF(noteable_type = '', NULL, noteable_type)::VARCHAR                                   AS noteable_type,
-      gitlab_dotcom_notes_dedupe_source.created_at::TIMESTAMP                                 AS created_at,
-      gitlab_dotcom_notes_dedupe_source.updated_at::TIMESTAMP                                 AS updated_at,
-      gitlab_dotcom_notes_dedupe_source.note::VARCHAR                                         AS note,
-      gitlab_dotcom_notes_dedupe_source.attachment::VARCHAR                                   AS attachment,
-      gitlab_dotcom_notes_dedupe_source.line_code::VARCHAR                                    AS line_code,
-      gitlab_dotcom_notes_dedupe_source.commit_id::VARCHAR                                    AS commit_id,
-      gitlab_dotcom_notes_dedupe_source.system::BOOLEAN                                       AS is_system_note,
-      gitlab_dotcom_notes_dedupe_source.updated_by_id::NUMBER                                 AS note_updated_by_id,
-      gitlab_dotcom_notes_dedupe_source.position::VARCHAR                                     AS position_number,
-      gitlab_dotcom_notes_dedupe_source.original_position::VARCHAR                            AS original_position,
-      gitlab_dotcom_notes_dedupe_source.resolved_at::TIMESTAMP                                AS resolved_at,
-      gitlab_dotcom_notes_dedupe_source.resolved_by_id::NUMBER                                AS resolved_by_id,
-      gitlab_dotcom_notes_dedupe_source.discussion_id::VARCHAR                                AS discussion_id,
-      gitlab_dotcom_notes_dedupe_source.cached_markdown_version::NUMBER                       AS cached_markdown_version,
-      gitlab_dotcom_notes_dedupe_source.resolved_by_push::BOOLEAN                             AS resolved_by_push,
-      gitlab_dotcom_system_note_metadata_source.action_type::VARCHAR                          AS action_type,
-      gitlab_dotcom_notes_dedupe_source.pgp_is_deleted::BOOLEAN                               AS is_deleted,
-      gitlab_dotcom_notes_dedupe_source.pgp_is_deleted_updated_at::TIMESTAMP                  AS is_deleted_updated_at
-    FROM gitlab_dotcom_notes_dedupe_source
-    LEFT JOIN prep_project ON gitlab_dotcom_notes_dedupe_source.project_id = prep_project.dim_project_id
-    LEFT JOIN dim_epic ON gitlab_dotcom_notes_dedupe_source.noteable_id = dim_epic.epic_id
+      notable_id_correction._noteable_type AS noteable_type,
+      notable_id_correction.created_at                                 AS created_at,
+      notable_id_correction.updated_at                                AS updated_at,
+      notable_id_correction.note                                         AS note,
+      notable_id_correction.attachment                                   AS attachment,
+      notable_id_correction.line_code                                    AS line_code,
+      notable_id_correction.commit_id                                    AS commit_id,
+      notable_id_correction.system                                       AS is_system_note,
+      notable_id_correction.note_updated_by_id                                 AS note_updated_by_id,
+      notable_id_correction.position                                     AS position_number,
+      notable_id_correction.original_position                            AS original_position,
+      notable_id_correction.resolved_at                                AS resolved_at,
+      notable_id_correction.resolved_by_id                                AS resolved_by_id,
+      notable_id_correction.discussion_id                                AS discussion_id,
+      notable_id_correction.cached_markdown_version                       AS cached_markdown_version,
+      notable_id_correction.resolved_by_push                             AS resolved_by_push,
+      gitlab_dotcom_system_note_metadata_source.action_type                          AS action_type,
+      notable_id_correction.is_deleted                               AS is_deleted,
+      notable_id_correction.is_deleted_updated_at                  AS is_deleted_updated_at
+    FROM notable_id_correction
+    LEFT JOIN prep_project 
+      ON notable_id_correction.project_id = prep_project.dim_project_id
+    LEFT JOIN dim_epic 
+      ON notable_id_correction._noteable_id = dim_epic.epic_id
     LEFT JOIN dim_namespace
         ON dim_epic.dim_namespace_sk = dim_namespace.dim_namespace_sk
     LEFT JOIN dim_namespace_plan_hist ON prep_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
-        AND gitlab_dotcom_notes_dedupe_source.created_at >= dim_namespace_plan_hist.valid_from
-        AND gitlab_dotcom_notes_dedupe_source.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')
-    INNER JOIN dim_date ON TO_DATE(gitlab_dotcom_notes_dedupe_source.created_at) = dim_date.date_day
+        AND notable_id_correction.created_at >= dim_namespace_plan_hist.valid_from
+        AND notable_id_correction.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')
+    INNER JOIN dim_date ON TO_DATE(notable_id_correction.created_at) = dim_date.date_day
     LEFT JOIN gitlab_dotcom_system_note_metadata_source
-      ON gitlab_dotcom_notes_dedupe_source.id = gitlab_dotcom_system_note_metadata_source.note_id
+      ON notable_id_correction.note_id = gitlab_dotcom_system_note_metadata_source.note_id
 
 )
 

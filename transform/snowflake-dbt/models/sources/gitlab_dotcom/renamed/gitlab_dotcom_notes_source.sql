@@ -24,7 +24,9 @@ WITH all_notes AS (
     discussion_id::VARCHAR                                AS discussion_id,
     cached_markdown_version::NUMBER                       AS cached_markdown_version,
     resolved_by_push::BOOLEAN                             AS resolved_by_push,
-    note_html::VARCHAR                                    AS note_html
+    note_html::VARCHAR                                    AS note_html,
+    pgp_is_deleted::BOOLEAN                               AS is_deleted,
+    pgp_is_deleted_updated_at::TIMESTAMP                  AS is_deleted_updated_at
   FROM {{ ref('gitlab_dotcom_notes_dedupe_source') }}
   WHERE note_id NOT IN (203215238) --https://gitlab.com/gitlab-data/analytics/merge_requests/1423
 ),
@@ -63,7 +65,9 @@ combined AS (
     all_notes.cached_markdown_version AS cached_markdown_version,
     all_notes.resolved_by_push        AS resolved_by_push,
     all_notes.review_id               AS review_id,
-    internal_notes.internal_note_html AS note_html
+    internal_notes.internal_note_html AS note_html,
+    all_notes.is_deleted              AS is_deleted,
+    all_notes.is_deleted_updated_at   AS is_deleted_updated_at
   FROM all_notes
   LEFT JOIN internal_notes
     ON all_notes.note_id = internal_notes.internal_note_id

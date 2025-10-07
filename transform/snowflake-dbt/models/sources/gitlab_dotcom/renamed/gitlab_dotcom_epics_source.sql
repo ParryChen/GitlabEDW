@@ -1,7 +1,7 @@
 WITH all_epics AS (
 
   SELECT
-    id::NUMBER                          AS epic_id,
+    issue_id::NUMBER                    AS epic_id,
     group_id::NUMBER                    AS group_id,
     author_id::NUMBER                   AS author_id,
     assignee_id::NUMBER                 AS assignee_id,
@@ -20,6 +20,7 @@ WITH all_epics AS (
     relative_position::NUMBER           AS relative_position,
     start_date_sourcing_epic_id::NUMBER AS start_date_sourcing_epic_id,
     confidential::BOOLEAN               AS is_confidential,
+    id::NUMBER                          AS legacy_epic_id,
     issue_id::NUMBER                    AS issue_id,
     work_item_parent_link_id::NUMBER    AS work_item_parent_link_id,
     {{ map_state_id('state_id') }}                                 AS state,
@@ -47,6 +48,7 @@ joined AS (
     all_epics.group_id                      AS group_id,
     all_epics.author_id                     AS author_id,
     all_epics.assignee_id                   AS assignee_id,
+    all_epics.epic_internal_id              AS epic_internal_id,
     all_epics.updated_by_id                 AS updated_by_id,
     all_epics.last_edited_by_id             AS last_edited_by_id,
     all_epics.lock_version                  AS lock_version,
@@ -67,10 +69,11 @@ joined AS (
     all_epics.work_item_parent_link_id      AS work_item_parent_link_id,
     all_epics.state                         AS state,
     all_epics.epic_title_length             AS epic_title_length,
-    all_epics.epic_description_length       AS epic_description_length
+    all_epics.epic_description_length       AS epic_description_length,
+    all_epics.legacy_epic_id                AS legacy_epic_id
   FROM all_epics
   LEFT JOIN interal_epics
-    ON all_epics.epic_id = interal_epics.internal_epic_id
+    ON all_epics.legacy_epic_id = interal_epics.internal_epic_id
 
 )
 
