@@ -11620,6 +11620,12 @@ models:
           (within 90 days of first progression, after pipeline creation, before close date)
       - name: touchpoint_forecast_stage
         description: '{{ doc("touchpoint_forecast_stage") }}'
+      - name: touchpoint_forecast_stage_moved_to
+        description: 'The next forecast stage the opportunity progressed to after this touchpoint occurred'
+      - name: days_to_progression  
+        description: 'Number of days from touchpoint date to the next forecast stage progression'
+      - name: forecast_progression_type
+        description: 'Human-readable progression attribution (e.g., Pipeline to Best Case) for this touchpoint'
       - name: total_opp_mpp_weight
         description: Sum of all base MPP weights for qualifying touchpoints within the opportunity
       - name: is_mpp_opportunity_flag
