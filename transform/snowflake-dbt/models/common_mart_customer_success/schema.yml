@@ -2569,13 +2569,6 @@ models:
         description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
   - name: rpt_customer_success_contact_base
     description: Reporting model that provides a comprehensive contact profile for analytics and reporting for Customer Success Teams.
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - dim_crm_account_id
-            - dim_contact_email_id
-  - name: rpt_customer_success_contact_base
-    description: Reporting model that provides a comprehensive contact profile for analytics and reporting for Customer Success Teams.
       This model serves as a replacement for the GS Contact 1 object, combining data from dim_contact_email,
       bdg_contact_email_crm_account, sfdc_contact_source, and dim_billing_account to create a comprehensive
       contact profile for surveys and analytics.
