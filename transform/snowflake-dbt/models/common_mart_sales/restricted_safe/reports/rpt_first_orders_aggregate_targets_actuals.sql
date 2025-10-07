@@ -34,8 +34,8 @@ actuals AS (
   LEFT JOIN opportunity AS opportunity
     ON rpt_actuals.dim_crm_opportunity_id = opportunity.dim_crm_opportunity_id
   WHERE rpt_actuals.new_logo_count != 0
-    --AND opportunity.is_mid_market_plus = TRUE
-  GROUP BY 1, 2, 3, 4, 5
+    AND opportunity.is_mid_market_plus = TRUE
+  GROUP BY 1, 2, 3, 4
 
 ),
 
@@ -74,7 +74,7 @@ fo_targets AS (
   LEFT JOIN user
     ON targets.dim_crm_user_hierarchy_sk = user.dim_crm_user_hierarchy_sk
   WHERE dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' -- = 1. New - First Order
-    --AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
+    AND user.crm_user_role_level_1 != 'SMB' OR user.crm_user_role_level_2 = 'SMB_BASE' -- filter to MM+
   GROUP BY 1, 2, 3, 4
 
 )
@@ -100,15 +100,6 @@ SELECT
   scaffold.crm_user_role_level_3,
   scaffold.sales_qualified_source_name,
   scaffold.order_type_name,
-  CASE 
-      WHEN scaffold.fiscal_year = 2026 
-        AND (scaffold.crm_user_role_level_1 != 'SMB' OR scaffold.crm_user_role_level_2 = 'SMB_BASE')
-        THEN TRUE
-      WHEN scaffold.fiscal_year != 2026
-        AND scaffold.crm_user_role_level_1 != 'SMB'
-        THEN TRUE
-      ELSE FALSE END
-    AS is_mid_market_plus,
   actuals.net_arr_pipeline_created,
   actuals.booked_net_arr,
   actuals.booked_new_logo_count,
@@ -126,13 +117,13 @@ SELECT
   actuals.first_order_open_1plus_pipeline_closing_current_fiscal_year,
   actuals.first_order_open_3plus_pipeline_closing_current_fiscal_year,
   targets.new_logos_daily_allocated_target,
+  targets.new_logos_weekly_allocated_target,
+  targets.new_logos_monthly_allocated_target,
   targets.new_logos_quarterly_allocated_target,
   targets.new_logos_yearly_allocated_target,
-  targets.new_logos_weekly_allocated_target,
-  targets.new_logos_quarter_to_date_allocated_target,
-  targets.new_logos_month_to_date_allocated_target, 
+  targets.new_logos_month_to_date_allocated_target,
   targets.new_logos_week_to_date_allocated_target,
-  targets.new_logos_monthly_allocated_target,
+  targets.new_logos_quarter_to_date_allocated_target,
   targets.new_logos_year_to_date_allocated_target,
   targets.saos_daily_allocated_target,
   targets.saos_quarterly_allocated_target,
@@ -142,7 +133,6 @@ SELECT
   targets.net_arr_daily_allocated_target,
   targets.net_arr_quarterly_allocated_target,
   targets.net_arr_yearly_allocated_target,
-
   targets.net_arr_quarter_to_date_allocated_target,
   targets.net_arr_year_to_date_allocated_target,
   targets.net_arr_pipeline_created_daily_allocated_target,
