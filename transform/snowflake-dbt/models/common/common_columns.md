@@ -8264,7 +8264,7 @@ LAM dev count of the parent CRM account. Based on `lam_dev_count` from SFDC Acco
 
 {% docs is_compensation_target_account %}
 
-This field is used for compensation purposes only to identify pre-approved new logo target accounts. Based on `compensation_target_account` from SFDC Account Object
+This field is used for compensation purposes only to identify pre-approved new logo target accounts. Based on `is_compensation_target_account` from SFDC Account Object
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbWUp/view)
 
 {% enddocs %}

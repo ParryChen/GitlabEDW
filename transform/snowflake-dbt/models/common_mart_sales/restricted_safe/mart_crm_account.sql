@@ -149,7 +149,7 @@ final AS (
     dim_crm_account.groove_notes,
     dim_crm_account.groove_engagement_status,
     dim_crm_account.groove_inferred_status,
-    dim_crm_account.compensation_target_account,
+    dim_crm_account.is_compensation_target_account,
     dim_crm_account.account_startup_type,
 
     --D&B Fields
