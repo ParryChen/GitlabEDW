@@ -1,0 +1,3 @@
+--- paste the code here
+-- to move to a new schema copy the full code, navigate to full schema on left, right click folder name, 
+-- click New File, name it rpt_table_name.sql, if you did not drag and drop make sure to delete the old one 
