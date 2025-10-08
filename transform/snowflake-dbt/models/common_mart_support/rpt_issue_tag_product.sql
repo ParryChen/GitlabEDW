@@ -2,7 +2,7 @@
 {{ simple_cte([
     ('dim_support_ticket', 'dim_support_ticket'),
     ('fct_support_ticket', 'fct_support_ticket'),
-    ('dim_issue', 'dim_issue')
+    ('dim_issue', 'dim_issue'),
     ('mart_user_request', 'mart_user_request')
 ]) }},
 
@@ -11,15 +11,15 @@ ticket_tags_unnested AS (
   SELECT DISTINCT
     dim_support_ticket.dim_support_ticket_id,
     TRIM(tag.value) AS tag,
-    fct_support_ticket.created_at,
-    fct_support_ticket.solved_at
+    fct_support_ticket.created_at AS ticket_created_at,
+    fct_support_ticket.solved_at AS ticket_solved_at
   FROM dim_support_ticket
   LEFT JOIN fct_support_ticket
     ON dim_support_ticket.dim_support_ticket_id = fct_support_ticket.dim_support_ticket_id,
     LATERAL SPLIT_TO_TABLE(dim_support_ticket.ticket_tags, ',') AS tag
   --WHERE -- filtering at this level -brain hurts when I try any other way :) 
-    --fct_support_ticket.created_at BETWEEN '2025-09-21' AND '2025-09-27'
-    --fct_support_ticket.solved_at BETWEEN '2025-09-21' AND '2025-09-27'
+    --fct_support_ticket.ticket_created_at BETWEEN '2025-09-21' AND '2025-09-27'
+    --fct_support_ticket.ticket_solved_at BETWEEN '2025-09-21' AND '2025-09-27'
 ),
 
 ticket_tags_aggregated AS (
@@ -96,7 +96,7 @@ issue_data AS (
     dim_issue.milestone_title,
     dim_issue.severity,
     dim_issue.priority,
-    dim_issue.created_at,
+    dim_issue.created_at AS issue_created_at,
     dim_issue.issue_closed_at,
     dim_issue.updated_at,
     dim_issue.weight,
@@ -111,7 +111,7 @@ issue_data AS (
   WHERE dim_issue.issue_url IS NOT NULL
 ),
 
-tag_issue_match AS (
+final AS (
   -- Join tag data with issue details by matching issue numbers
   -- Matches the issue number from the tag (e.g., "20592" from "gitlab-com_gl-infra_production_issue_20592") 
   -- with the issue number at the end of the stored issue URL (e.g., "20592" from 
@@ -121,8 +121,6 @@ tag_issue_match AS (
     tag_with_urls.tag,
     tag_with_urls.ticket_count,
     tag_with_urls.ticket_ids,
-    tag_with_urls.gitlab_url,
-    tag_with_urls.issue_or_mr_type,
     tag_with_urls.issue_mr_number,
     issue_data.issue_id,
     issue_data.issue_title,
@@ -133,12 +131,12 @@ tag_issue_match AS (
     issue_data.severity,
     issue_data.priority,
     issue_data.weight,
-    issue_data.created_at,
-    issue_data.issue_closed_at,
-    issue_data.updated_at,
     issue_data.product_group,
     issue_data.product_stage,
     issue_data.product_category,
+    issue_data.issue_created_at,
+    issue_data.issue_closed_at,
+    issue_data.updated_at,
     -- Add row number to identify duplicates (orders by most recently updated first)
     ROW_NUMBER() OVER (PARTITION BY tag_with_urls.tag ORDER BY issue_data.updated_at DESC NULLS LAST) AS rn
   FROM tag_with_urls
@@ -148,27 +146,7 @@ tag_issue_match AS (
 
 -- Final result: One row per tag with ticket counts and associated issue metadata
 -- Filters to rn=1 to keep only the most recently updated issue when there are duplicates
-SELECT 
-  tag,
-  ticket_count,
-  ticket_ids,
-  gitlab_url,
-  issue_or_mr_type,
-  issue_id,
-  issue_title,
-  issue_url,
-  issue_state,
-  issue_type,
-  severity,
-  priority,
-  milestone_title,
-  product_group,
-  product_stage,
-  product_category,
-  weight,
-  created_at,
-  issue_closed_at,
-  updated_at
-FROM tag_issue_match
+SELECT *
+FROM final
 WHERE rn = 1  -- Only keep the first match per tag (most recently updated)
 ORDER BY ticket_count DESC
