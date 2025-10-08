@@ -150,7 +150,7 @@ enhanced_contacts AS (
 final AS (
   SELECT DISTINCT
     -- Primary identifiers
-    {{ dbt_utils.generate_surrogate_key(['dim_contact_email_id','dim_crm_account_id','sfdc_record_id','is_no_admin_sold'])}}   AS rpt_customer_success_contact_base_id,
+    {{ dbt_utils.generate_surrogate_key(['dim_contact_email_id','dim_crm_account_id','sfdc_record_id','COALESCE(sold_to_work_email IS NOT NULL AND (gitlab_admins_count = 0 OR gitlab_admins_count IS NULL), FALSE)'])}}   AS rpt_customer_success_contact_base_id,
     dim_contact_email_id,
     email,
     dim_crm_account_id,
