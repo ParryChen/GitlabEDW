@@ -74,6 +74,10 @@ renamed AS (
     ee_trial_end_date__c AS ee_trial_end_date,
     industry__c AS industry,
     -- maybe we can exclude this if it's not relevant
+    cdbispaidtier__c as is_cdb_paid_tier,
+    cdb_is_group_namespace_owner__c as is_group_namespace_owner,
+    cdb_group_maintainer_of_saas_paid_tier__c as is_group_maintainer_of_saas_paid_tier,
+    cdb_gitlab_com_last_login_date__c as gitlab_com_last_login_date,
     responded_to_githost_price_change__c AS responded_to_githost_price_change,
     core_check_in_notes__c AS core_check_in_notes,
     leadsource AS lead_source,
@@ -194,6 +198,7 @@ renamed AS (
     usergem__pastaccounttype__c AS usergem_past_account_type,
     usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
     usergem__pastcompany__c AS usergem_past_company,
+    usergem__nolongeratcompany__c as usergem_no_longer_at_company,
 
     --Groove
     groove_active_flows_count__c AS groove_active_flows_count,

@@ -230,6 +230,7 @@ renamed AS (
     usergem__pastaccounttype__c AS usergem_past_account_type,
     usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
     usergem__pastcompany__c AS usergem_past_company,
+    usergem__nolongeratcompany__c AS usergem_no_longer_at_company,
 
     --path factory info
     pathfactory_experience_name__c AS pathfactory_experience_name,

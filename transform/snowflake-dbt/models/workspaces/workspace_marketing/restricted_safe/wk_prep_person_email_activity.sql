@@ -306,24 +306,6 @@ zendesk_emails AS (
   LEFT JOIN {{ ref('zendesk_fivetran_user_source') }} AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
--- qualtrics_emails AS (
-
---     SELECT
---         qualtrics_distribution.distribution_id,
---         qualtrics_distribution.mailing_sent_at,
-
---     FROM PREP.QUALTRICS.QUALTRICS_DISTRIBUTION
---     LEFT JOIN 
---         ON qualtrics_distribution.mailing_list_id=
-
--- data is aggregated by send, not granular by person/email that engaged
-
--- ), rally_emails AS (
-
---     SELECT
-
---     FROM 
---insufficient privileges
 
 mart_marketo_person AS (
   SELECT DISTINCT

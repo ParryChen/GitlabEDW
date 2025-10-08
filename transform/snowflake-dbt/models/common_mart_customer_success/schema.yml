@@ -2567,3 +2567,147 @@ models:
         description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
       - name: account_level_duo_amazon_q_license_utilization
         description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
+  - name: rpt_customer_success_contact_base
+    description: Reporting model that provides a comprehensive contact profile for analytics and reporting for Customer Success Teams.
+      This model serves as a replacement for the GS Contact 1 object, combining data from dim_contact_email,
+      bdg_contact_email_crm_account, sfdc_contact_source, and dim_billing_account to create a comprehensive
+      contact profile for surveys and analytics.
+    
+    columns:
+      # Primary identifiers
+      - name: rpt_customer_success_contact_base_id
+        description: Surrogate key for the rpt model
+        tests:
+          - not_null
+      - name: dim_contact_email_id
+        description: Foreign key for the contact email dimension
+        tests:
+          - not_null
+      #natural key
+      - name: email
+        description: email address
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+        tests:
+          - not_null
+      - name: dim_crm_account_id
+        description: Foreign key to CRM account dimension
+      - name: sfdc_record_id
+        description: SFDC identifier (contact_id or lead_id) that establishes the email-to-account relationship
+      - name: gitlab_com_last_login_date
+        description: Last login date from GitLab.com
+      # Core contact information
+      - name: domain_name
+        description: Email domain extracted from email address
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: first_name
+        description: Contact's first name
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: last_name
+        description: Contact's last name
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: full_name
+        description: Contact's full name, either from source systems or concatenated from first/last name
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: job_title
+        description: Contact's job title
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      # Geographical details
+      - name: street
+        description: Street address
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: city
+        description: City
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: state
+        description: State/province
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: country
+        description: Country
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: postal_code
+        description: Postal/ZIP code
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      # Contact details
+      - name: phone
+        description: Phone number
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: account_name
+        description: Associated account/company name
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      # Opt-out preferences
+      - name: is_opted_out
+        description: Global email opt-out status, prioritized from CRM > Marketo > Gainsight > Rally
+      - name: is_sfdc_opted_out
+        description: Email opt-out status from Salesforce CRM system
+      - name: is_marketo_opted_out
+        description: Email opt-out status from Marketo system
+      - name: is_gainsight_opted_out
+        description: Email opt-out status from Gainsight system
+      - name: is_rally_opted_out
+        description: Email opt-out status from Rally system
+      - name: is_gldc_opted_in
+        description: GitLab.com initial email opt-in value
+      # GS Contact 1 replacement fields
+      - name: email_gc
+        description: Email address (GS Contact 1 replacement). Same as the Email field.
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+      - name: contact_sfdc_id_gc
+        description: SFDC contact ID, only populated when associated with an account (GS Contact 1 replacement)
+      - name: account_sfdc_id_gc
+        description: SFDC account ID from contact record (GS Contact 1 replacement)
+      - name: contact_status_gc
+        description: Contact status, either 'Contact' or 'Lead' based on SFDC record type (GS Contact 1 replacement)
+      - name: contact_role
+        description: Contact role from SFDC
+      # Contact personas
+      - name: is_gitlab_admin
+        description: Whether contact is a GitLab admin based on contact role
+      - name: is_no_admin_sold
+        description: Whether account has sold-to work email but no GitLab admins
+      - name: is_saas_maintainer
+        description: Whether contact is a SaaS maintainer with paid tier and group maintainer status
+      - name: is_procurement
+        description: Whether contact has procurement-related role
+      - name: is_manager
+        description: Whether contact has manager-related role
+      - name: is_champion
+        description: Whether contact is an executive sponsor (non-Jihu)
+      - name: is_security
+        description: Whether contact has security-related role
+      - name: is_executive_sponsor
+        description: Whether contact has executive decision-making role
+      - name: is_engineer
+        description: Whether contact has engineering-related role
+      - name: is_saas_owners
+        description: Whether contact is a SaaS owner with paid tier
+      - name: cs_source_filter
+        description: Filter for Customer Success contacts based on account type, activity status, and other criteria
+      - name: inactive_gc
+        description: Whether the contact is inactive, opposite of active_gc (GS Contact 1 replacement)     
+      - name: soldto_gc
+        description: Whether the account has a sold-to work email and is not a Jihu account (GS Contact 1 replacement)
+      - name: sold_to_country
+        description: Country where the account is sold to, from billing account
+        meta:
+          masking_policy: sensitive_pii_data_viewer
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_contact_email_id
+            - dim_crm_account_id
+            - sfdc_record_id
+            - is_no_admin_sold

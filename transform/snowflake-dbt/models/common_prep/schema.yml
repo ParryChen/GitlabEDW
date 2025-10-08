@@ -2928,6 +2928,8 @@ models:
         description: A currency as defined in Billing Settings in the Zuora UI
       - name: sold_to_country
         description: The country of the sold to contact
+      - name: sold_to_work_email
+        description: The work email of the sold to contact
       - name: ssp_channel
       - name: po_required
       - name: auto_pay
