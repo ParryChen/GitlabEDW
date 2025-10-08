@@ -240,7 +240,6 @@ WITH map_merged_crm_account AS (
       sfdc_account.six_sense_account_6_qa_start_date,
       sfdc_account.six_sense_account_intent_score,
       sfdc_account.six_sense_segments, 
-      sfdc_account.account_id_18,
 
        --Qualified Fields
       sfdc_account.qualified_days_since_last_activity,
